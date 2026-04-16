@@ -1,0 +1,4244 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:camera/camera.dart';
+import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new/ffprobe_kit.dart';
+import 'package:ffmpeg_kit_flutter_new/return_code.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:image/image.dart' as img;
+import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/handlers/social_mode_handler.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_camera_manager.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_live_streaming_manager.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_recording_manager.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/models/social_create_models.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/providers/social_create_provider.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_camera_text_editor_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_camera_background.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_live_video_controls.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_live_with_audio_view.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_live_with_video_view.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_mode_selector.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_music_pill.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_right_toolbar.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_templates_view.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_main_tab_bar.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_filter_row.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_gallery_picker_button.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/services/social_filter_service.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_editor.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_item.dart';
+import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/core/services/deepar_service.dart';
+import 'package:mr_amani_customer_app/core/services/live_streaming_service.dart';
+import 'package:ant_media_flutter/ant_media_flutter.dart';
+import 'package:mr_amani_customer_app/core/services/ant_media_service.dart';
+import 'package:mr_amani_customer_app/core/services/restream_oauth_service.dart';
+import 'package:mr_amani_customer_app/core/services/restream_service.dart';
+import 'package:mr_amani_customer_app/core/network/api_client.dart';
+import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
+import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
+import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/widgets/agora_camera_preview.dart';
+import 'package:mr_amani_customer_app/core/widgets/ant_media_preview.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart'
+    show SelectedImage, SelectedVideo;
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/ar_objects_bottom_sheet.dart'
+    show ArObjectItem;
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart'
+    show AddSongBottomSheet, Song;
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_bottom_sheet.dart'
+    show BringFriendsBottomSheet, FriendItem;
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/effects_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_options_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/restream_choice_bottom_sheet.dart'
+    show LiveStreamChoice, RestreamChoiceBottomSheet;
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/restream_platforms_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_business_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/deepar_camera_widget.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_ar_camera_view.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../services/permission_helper.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_settings_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+
+/// Social media content creation page
+class SocialCreatePage extends StatefulWidget {
+  const SocialCreatePage({super.key, this.extra});
+
+  final Map<String, dynamic>? extra;
+
+  @override
+  State<SocialCreatePage> createState() => _SocialCreatePageState();
+}
+
+// Note: This page has been modularized. The main page now uses:
+// - SocialCreateProvider for state management
+// - SocialCameraManager for camera operations
+// - SocialRecordingManager for recording operations
+// - SocialLiveStreamingManager for live streaming
+// - SocialModeHandler for mode switching
+// - Extracted widgets for UI components
+
+class _SocialCreatePageState extends State<SocialCreatePage>
+    with WidgetsBindingObserver {
+  late final SocialCreateProvider _provider;
+  late final SocialCameraManager _cameraManager;
+  late final SocialRecordingManager _recordingManager;
+  late final SocialLiveStreamingManager _liveStreamingManager;
+  late final SocialModeHandler _modeHandler;
+
+  final GlobalKey _previewKey = GlobalKey();
+  final GlobalKey<SocialArCameraViewState> _arCameraViewKey =
+      GlobalKey<SocialArCameraViewState>();
+
+  Widget _buildFilterPreviewImage(FilterItem filter) {
+    if (filter.imagePath.isEmpty) {
+      return Icon(
+        filter.type == FilterType.arObject
+            ? Icons.view_in_ar
+            : Icons.auto_awesome,
+        color: Colors.black,
+        size: 32.w,
+      );
+    }
+
+    if (filter.imagePath.startsWith('http')) {
+      return Image.network(
+        filter.imagePath,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => Icon(
+          filter.type == FilterType.arObject
+              ? Icons.view_in_ar
+              : Icons.auto_awesome,
+          color: Colors.black,
+          size: 32.w,
+        ),
+      );
+    }
+
+    return Image.asset(
+      filter.imagePath,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => Icon(
+        filter.type == FilterType.arObject
+            ? Icons.view_in_ar
+            : Icons.auto_awesome,
+        color: Colors.black,
+        size: 32.w,
+      ),
+    );
+  }
+
+  /// Small helper that builds an icon-with-label used in the Live tab UI.
+  Widget _liveIconButton(String imageUrl, String label, {VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap ?? () {},
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 48.w,
+            height: 48.w,
+            child: Center(
+              child: imageUrl.toLowerCase().endsWith('.svg')
+                  ? SvgPicture.asset(
+                      imageUrl,
+                      width: 28.w,
+                      height: 28.w,
+                      fit: BoxFit.contain,
+                      colorFilter: const ColorFilter.mode(
+                        Colors.white,
+                        BlendMode.srcIn,
+                      ),
+                      placeholderBuilder: (context) => Icon(
+                        Icons.help_outline,
+                        color: Colors.white,
+                        size: 24.w,
+                      ),
+                    )
+                  : Image.asset(
+                      imageUrl,
+                      width: 28.w,
+                      height: 28.w,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) => Icon(
+                        Icons.help_outline,
+                        color: Colors.white,
+                        size: 24.w,
+                      ),
+                    ),
+            ),
+          ),
+          SizedBox(height: 6.h),
+          Text(
+            label,
+            style: AppTypography.bodySmall.copyWith(
+              color: Colors.white,
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Snap handled by PageView; helper removed.
+
+  // DeepAR integration for AR effects
+  final DeepARService _deepARService = DeepARService.instance;
+  bool _isDeepARInitialized = false;
+  bool _navigationExtrasProcessed = false;
+
+  // Filter service for loading all filters
+  final SocialFilterService _filterService = SocialFilterService.instance;
+  List<FilterItem> _allFilters = [];
+  bool _isLoadingFilters = false;
+
+  // Paged filter selector (swipe by filter, snap by filter)
+  late final PageController _filterPageController;
+  int _currentFilterIndex = 0;
+  bool _isScrollingFilters = false;
+  bool _isApplyingFilterFromScroll = false;
+  Timer? _filterPageDebounce;
+
+  // Live Streaming service listener
+  final LiveStreamingService _liveStreamingService =
+      LiveStreamingService.instance;
+
+  // Restream service
+  final RestreamService _restreamService = RestreamService.instance;
+
+  // Ant Media service (replaces Restream)
+  final AntMediaService _antMediaService = AntMediaService.instance;
+
+  /// Ant Media local stream when publishing (for preview)
+  dynamic _antMediaLocalStream;
+
+  /// Remote conference participant streams (co-hosts in the room).
+  final List<dynamic> _antMediaRemoteStreams = [];
+
+  /// Ant Media room ID for the current conference session.
+  String? _currentAntMediaRoomId;
+
+  /// Whether we've scheduled auto-start for Ant Media (avoid duplicate starts)
+  bool _antMediaAutoStartScheduled = false;
+
+  /// True after connection failed - user must tap Go Live to retry
+  bool _antMediaConnectionFailed = false;
+
+  /// True when user manually stopped - skip error snackbar on ConnectionClosed
+  bool _userStoppedAntMedia = false;
+
+  // Visual selection for Live sub-tabs: 0 = video, 1 = audio.
+  int _liveVisualSelectedIndex = 0;
+
+  /// True when switching between camera and AR mode (dispose/reinit).
+  bool _isCameraSwitching = false;
+
+  /// Deferred AR view: when true, build SocialArCameraView. Kept false briefly after
+  /// entering AR to allow native camera to fully release before ARView is created.
+  bool _arViewReady = false;
+
+  // AR object scale button for +/- controls in AR mode.
+  Widget _buildArScaleButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 40.w,
+        height: 40.w,
+        decoration: BoxDecoration(
+          color: Colors.black.withOpacity(0.6),
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: Colors.white70, width: 1),
+        ),
+        child: Icon(icon, color: Colors.white, size: 22.w),
+      ),
+    );
+  }
+
+  // Asset paths
+
+  static const String _backgroundImagePath =
+      'assets/images/social/social_create_background.png';
+  static const String _videoBackgroundImagePath =
+      'assets/images/social/social_create_video_background.png';
+  static const String _liveVideoBackgroundPath =
+      'assets/images/social/live_video_background.png';
+
+  // Try AR tutorial state - shown once per session when entering AR mode
+  bool _showArTutorial = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Initialize managers and provider
+    _cameraManager = SocialCameraManager();
+    _recordingManager = SocialRecordingManager(_cameraManager);
+    _liveStreamingManager = SocialLiveStreamingManager();
+    _provider = SocialCreateProvider();
+    _modeHandler = SocialModeHandler(
+      provider: _provider,
+      cameraManager: _cameraManager,
+      liveStreamingManager: _liveStreamingManager,
+    );
+
+    // Filters page controller: snap by filter
+    _filterPageController = PageController(viewportFraction: 0.24);
+
+    // Listen to provider state changes to rebuild UI
+    _provider.addListener(_onProviderUpdate);
+
+    // Listen to camera manager state changes
+    _cameraManager.addListener(_onCameraUpdate);
+
+    // Check camera permission and initialize camera for default Photo mode
+    _initializeCamera();
+
+    // Listen to live streaming service changes
+    _liveStreamingService.addListener(_onLiveStreamingUpdate);
+
+    // Load all filters on init
+    _loadAllFilters();
+
+    // Initialize Agora early if we're about to enter live video mode (with camera preview)
+    // Live with Audio does not need video preview
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (_provider.isLiveWithVideo && !_liveStreamingService.isInitialized) {
+        debugPrint('Initializing Agora early for live video preview...');
+        try {
+          await _liveStreamingService.initialize();
+          await _liveStreamingService.ensureVideoPreview(
+            useFrontCamera: _provider.liveUseFrontCamera,
+          );
+          debugPrint('Agora initialized with video preview for live video');
+        } catch (e) {
+          debugPrint('Failed to initialize Agora early: $e');
+        }
+      }
+    });
+  }
+
+  /// Process extra parameters passed from navigation
+  void _processNavigationExtras() {
+    if (_navigationExtrasProcessed) return; // Prevent multiple processing
+
+    final extra = widget.extra;
+    print('=== PROCESSING NAVIGATION EXTRAS ===');
+    print('Extra data: $extra');
+    _navigationExtrasProcessed = true;
+
+    if (extra != null) {
+      // Set post mode if provided
+      final postMode = extra['postMode'] as SocialPostMode?;
+      if (postMode != null) {
+        print('Setting post mode: $postMode');
+        _provider.setPostMode(postMode);
+      }
+
+      // Set initial effect if provided
+      final initialEffect = extra['initialEffect'] as EffectItem?;
+      if (initialEffect != null) {
+        print(
+          'Setting initial effect: ${initialEffect.id} - ${initialEffect.name}',
+        );
+        _provider.setSelectedEffect(initialEffect);
+      }
+
+      // Check if this is cohost mode (joined live as cohost from inbox)
+      final cohost = extra['cohost'] as bool? ?? false;
+      final isAudioOnly = extra['isAudioOnly'] as bool? ?? true;
+      final isAntMediaCohost = extra['isAntMedia'] as bool? ?? false;
+      final cohostAntMediaRoomId = extra['antMediaRoomId'] as String?;
+      final cohostAntMediaStreamId = extra['antMediaStreamId'] as String?;
+      if (cohost) {
+        print('Cohost mode: isAudioOnly=$isAudioOnly, isAntMedia=$isAntMediaCohost');
+        _provider.setMainTabIndex(2); // Live tab
+        _provider.setSelectedModeIndex(5); // Live mode
+        if (isAudioOnly) {
+          _provider.setLiveWithAudio(true);
+          _provider.setLiveWithVideo(false);
+        } else {
+          _provider.setLiveWithVideo(true);
+          _provider.setLiveWithAudio(false);
+        }
+
+        if (isAntMediaCohost &&
+            cohostAntMediaRoomId != null &&
+            cohostAntMediaRoomId.isNotEmpty) {
+          // Ant Media conference co-host: join conference room
+          _provider.setUseAntMedia(true);
+          _currentAntMediaRoomId = cohostAntMediaRoomId;
+          _antMediaAutoStartScheduled = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _joinAntMediaConferenceAsCohost(
+              roomId: cohostAntMediaRoomId,
+              streamId: cohostAntMediaStreamId ?? 'cohost_${DateTime.now().millisecondsSinceEpoch}',
+              isAudioOnly: isAudioOnly,
+            );
+          });
+        } else {
+          // Agora co-host: already in channel
+          _provider.setRecording(true);
+        }
+        _provider.setStartingLive(false);
+      }
+
+      // Pre-select music when navigating from a post with music (e.g. tap on music disc)
+      final selectedSong = extra['selectedSong'] as Song?;
+      if (selectedSong != null) {
+        _provider.setSelectedSong(selectedSong);
+      }
+    }
+    print('=== NAVIGATION EXTRAS PROCESSED ===');
+  }
+
+  Future<void> _initializeCamera() async {
+    if (!mounted) return;
+    final hasPermission = await _cameraManager.checkCameraPermission(context);
+    if (hasPermission) {
+      // Initialize camera for Photo mode (default mode)
+      await _cameraManager.initializeCamera();
+    }
+  }
+
+  /// Re-initialize camera when exiting AR mode (camera was released for AR view).
+  Future<void> _maybeReinitCameraAfterArMode() async {
+    _arViewReady = false;
+    if (!_cameraManager.isCameraInitialized &&
+        !_provider.useDeepARCamera &&
+        !_provider.isArModeActive) {
+      if (mounted) setState(() => _isCameraSwitching = true);
+      await _initializeCamera();
+      if (mounted) setState(() => _isCameraSwitching = false);
+    }
+  }
+
+  /// Start live flow based on currently selected sub-tab (video/audio).
+  /// This bypasses the LiveOptions chooser and proceeds with the same
+  /// permission/restream flows as if the user had chosen the option.
+  Future<void> _startLiveForSelectedTab({bool? forceVideo}) async {
+    // forceVideo: if non-null, use this visual selection rather than provider state.
+    final bool useVideo = forceVideo ?? _provider.isLiveWithVideo;
+    final bool useAudio =
+        !useVideo && (forceVideo == false || _provider.isLiveWithAudio);
+
+    // Ensure camera + mic permission (no request - use PermissionHelper)
+    if (!mounted) return;
+    final hasPermission = await PermissionHelper.instance.checkCameraAndMicForFeature(
+      context,
+      featureName: 'live streaming',
+    );
+    if (!hasPermission) return;
+
+    if (useVideo) {
+      if (!mounted) return;
+      // Show 2-option bottom sheet: Agora Allneeda or 3rd party live (Ant Media)
+      final choice = await RestreamChoiceBottomSheet.show(context);
+      if (choice == null) return; // user cancelled
+
+      _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+      _provider.setUseRestream(false);
+      _restreamService.clear();
+
+      if (_provider.useAntMedia) {
+        _provider.setLiveWithVideo(true);
+        _provider.setLiveWithAudio(false);
+        await _startAntMediaLiveStreaming();
+        return;
+      }
+
+      _provider.setLiveWithVideo(true);
+      _provider.setLiveWithAudio(false);
+      await _startLiveStreaming();
+      return;
+    }
+
+    if (useAudio) {
+      if (!mounted) return;
+      // Show Agora vs Ant Media choice (same as video)
+      final choice = await RestreamChoiceBottomSheet.show(context);
+      if (choice == null) return; // user cancelled
+
+      _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+      _provider.setUseRestream(false);
+
+      _provider.setLiveWithAudio(true);
+      _provider.setLiveWithVideo(false);
+
+      if (_provider.useAntMedia) {
+        await _startAntMediaAudioLiveStreaming();
+      } else {
+        await _startAudioLiveStreaming();
+      }
+      return;
+    }
+  }
+
+  void _onLiveStreamingUpdate() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _onProviderUpdate() {
+    // Debug provider state to help diagnose snapping loops
+    debugPrint(
+      '[_onProviderUpdate] selectedEffect=${_provider.selectedEffect?.id} selectedArObject=${_provider.selectedArObject?.id} isCaptured=${_provider.isCaptured}',
+    );
+    // Avoid rebuilding the entire UI while we're actively applying a filter
+    // as a result of page scroll (prevents snapping loops).
+    if (_isApplyingFilterFromScroll) return;
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _onCameraUpdate() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _applySelectedEffect(EffectItem effect) async {
+    debugPrint('_applySelectedEffect: id=${effect.id}');
+
+    // Mirror logic from _handleFilterTap for effects
+    if (effect.id == 'none') {
+      _provider.setSelectedEffect(null);
+      _provider.setUseDeepARCamera(false);
+      await _deepARService.dispose();
+      _provider.setArModeActive(false);
+      return;
+    }
+
+    if (effect.id == 'emotions' || effect.id == 'vote' || effect.id == 'ar') {
+      // For these special ids, just set provider selection and navigate if needed
+      _provider.setSelectedEffect(effect);
+      _provider.setUseDeepARCamera(false);
+      _provider.setArModeActive(false);
+      // Ensure capture UI remains visible / reset any captured state so user can continue
+      _provider.setCaptured(false);
+      _provider.setRecording(false);
+      _provider.setRecordingDuration(Duration.zero);
+      if (effect.id == 'emotions') {
+        _provider.setPostMode(SocialPostMode.emotions);
+        if (mounted) context.push(AppRoutes.socialEmotions);
+      } else if (effect.id == 'vote') {
+        _provider.setPostMode(SocialPostMode.vote);
+      } else if (effect.id == 'ar') {
+        _provider.setArModeActive(true);
+        _provider.setPostMode(SocialPostMode.ar);
+        _provider.setSelectedEffect(null);
+        _provider.setUseDeepARCamera(false);
+        _provider.setSelectedModeIndex(3); // ensure photo for AR
+      }
+      return;
+    }
+
+    // Default: DeepAR effect
+    _provider.setSelectedEffect(effect);
+    _provider.setUseDeepARCamera(true);
+    _provider.setArModeActive(false);
+
+    if (!_isDeepARInitialized) {
+      final initialized = await _deepARService.initialize();
+      if (initialized) {
+        setState(() {
+          _isDeepARInitialized = true;
+        });
+      }
+    }
+
+    if (_isDeepARInitialized) {
+      await _deepARService.loadEffect(effect.id);
+    }
+  }
+
+  Future<void> _loadAllFilters() async {
+    setState(() {
+      _isLoadingFilters = true;
+    });
+
+    try {
+      final filters = await _filterService.getAllFilters();
+      if (mounted) {
+        // Deduplicate filters by id to remove duplicates
+        final seen = <String>{};
+        final uniqueFilters = <FilterItem>[];
+        for (final f in filters) {
+          if (f.id.isEmpty) continue;
+          if (seen.add(f.id)) {
+            uniqueFilters.add(f);
+          }
+        }
+
+        setState(() {
+          _allFilters = uniqueFilters;
+          _isLoadingFilters = false;
+        });
+
+        // Sync PageController to currently selected filter after filters load
+        // Only sync if user is not actively scrolling
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _allFilters.isEmpty || _isScrollingFilters) return;
+
+          final selectedFilterId = _provider.isArModeActive
+              ? _provider.selectedArObject?.id
+              : _provider.selectedEffect?.id;
+
+          if (selectedFilterId != null) {
+            try {
+              final index = _allFilters.indexWhere(
+                (f) => f.id == selectedFilterId,
+              );
+              if (index >= 0 &&
+                  index < _allFilters.length &&
+                  index != _currentFilterIndex) {
+                _currentFilterIndex = index;
+                if (_filterPageController.hasClients) {
+                  _filterPageController.jumpToPage(index);
+                }
+              }
+            } catch (_) {
+              // Filter not found, keep at index 0 (none/capture)
+            }
+          } else {
+            // No filter selected, go to index 0 (none/capture) only if not already there
+            if (_currentFilterIndex != 0) {
+              _currentFilterIndex = 0;
+              if (_filterPageController.hasClients) {
+                _filterPageController.jumpToPage(0);
+              }
+            }
+          }
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading filters: $e');
+      if (mounted) {
+        setState(() {
+          _isLoadingFilters = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _handleFilterTap(
+    FilterItem filter, {
+    bool fromScroll = false,
+  }) async {
+    debugPrint(
+      'handleFilterTap start: id=${filter.id}, fromScroll=$fromScroll',
+    );
+    // Prevent applying the same filter twice
+    final currentFilterId = _provider.isArModeActive
+        ? _provider.selectedArObject?.id
+        : _provider.selectedEffect?.id;
+
+    if (currentFilterId == filter.id && fromScroll) {
+      // Already on this filter, skip application to prevent state churn
+      debugPrint('handleFilterTap skipped (same filter): ${filter.id}');
+      return;
+    }
+
+    if (filter.type == FilterType.arObject) {
+      // Handle AR object selection - show loader, release camera, then show AR inline
+      final objectUrl = filter.arObjectUrl ?? '';
+      if (objectUrl.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'AR object URL is missing. Please try another object.',
+              ),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+
+      if (!mounted) return;
+      setState(() => _isCameraSwitching = true);
+
+      // Release camera before AR view - both need camera; holding both causes conflict
+      if (_cameraManager.isCameraInitialized) {
+        await _cameraManager.disposeCamera();
+        await Future.delayed(const Duration(milliseconds: 500));
+      }
+
+      if (!mounted) return;
+
+      final arObject = ArObjectItem(
+        id: filter.id,
+        name: filter.name,
+        image: filter.imagePath,
+        categoryId: 0,
+        objectUrl: objectUrl,
+      );
+
+      _provider.setSelectedArObject(arObject);
+      _provider.setSelectedEffect(null);
+      _provider.setUseDeepARCamera(false);
+      _provider.setArModeActive(true);
+      _provider.setPostMode(SocialPostMode.ar);
+      _provider.setSelectedModeIndex(3); // Photo mode for AR
+
+      // Defer AR view build so native camera is fully released (avoids crash)
+      _arViewReady = false;
+      if (mounted) setState(() => _isCameraSwitching = false);
+
+      if (mounted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Future.delayed(const Duration(milliseconds: 600), () {
+            if (mounted && _provider.isArModeActive) {
+              setState(() => _arViewReady = true);
+            }
+          });
+        });
+      }
+    } else {
+      // Handle effect selection
+      final effect = EffectItem(
+        id: filter.id,
+        name: filter.name,
+        imagePath: filter.imagePath,
+        backgroundColor: filter.backgroundColor,
+      );
+
+      if (filter.id == 'none') {
+        _provider.setSelectedEffect(null);
+        _provider.setUseDeepARCamera(false);
+        await _deepARService.dispose();
+        _provider.setArModeActive(false);
+        await _maybeReinitCameraAfterArMode();
+      } else if (filter.id == 'emotions') {
+        // Emotion flow: always navigate to emotions page (text/face input), never capture from camera
+        _provider.setPostMode(SocialPostMode.emotions);
+        if (mounted) context.push(AppRoutes.socialEmotions);
+      } else if (filter.id == 'vote') {
+        if (fromScroll) {
+          _provider.setSelectedEffect(effect);
+          _provider.setUseDeepARCamera(false);
+          _provider.setArModeActive(false);
+          await _maybeReinitCameraAfterArMode();
+        } else {
+          _provider.setPostMode(SocialPostMode.vote);
+          _provider.setSelectedEffect(effect);
+          _provider.setUseDeepARCamera(false);
+          _provider.setArModeActive(false);
+          await _maybeReinitCameraAfterArMode();
+        }
+      } else if (filter.id == 'ar') {
+        if (fromScroll) {
+          _provider.setSelectedEffect(effect);
+          _provider.setUseDeepARCamera(false);
+          _provider.setArModeActive(false);
+          await _maybeReinitCameraAfterArMode();
+        } else {
+          // Try AR - switch to AR mode. Show loader, dispose camera, defer AR view build.
+          if (!mounted) return;
+          setState(() => _isCameraSwitching = true);
+          if (_cameraManager.isCameraInitialized) {
+            await _cameraManager.disposeCamera();
+            await Future.delayed(const Duration(milliseconds: 500));
+          }
+          if (!mounted) return;
+          _arViewReady = false;
+          _provider.setArModeActive(true);
+          _provider.setPostMode(SocialPostMode.ar);
+          _provider.setSelectedEffect(null);
+          _provider.setUseDeepARCamera(false);
+          _provider.setSelectedModeIndex(3); // Photo mode
+          if (mounted) setState(() => _isCameraSwitching = false);
+          if (mounted) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              Future.delayed(const Duration(milliseconds: 600), () {
+                if (mounted && _provider.isArModeActive) {
+                  setState(() => _arViewReady = true);
+                }
+              });
+            });
+          }
+        }
+      } else {
+        // DeepAR effect
+        _provider.setSelectedEffect(effect);
+        _provider.setUseDeepARCamera(true);
+        _provider.setArModeActive(false);
+        await _maybeReinitCameraAfterArMode();
+
+        if (!_isDeepARInitialized) {
+          final initialized = await _deepARService.initialize();
+          if (initialized) {
+            setState(() {
+              _isDeepARInitialized = true;
+            });
+          }
+        }
+
+        if (_isDeepARInitialized) {
+          await _deepARService.loadEffect(effect.id);
+        }
+      }
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+
+    // Ensure live streaming is stopped if the app goes to background
+    // or is detached unexpectedly while a live is ongoing.
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      if (_provider.isRecording) {
+        // This will stop Agora + Restream and reset UI recording state
+        _stopLiveStreaming();
+      } else if (_liveStreamingService.isStreaming) {
+        // Fallback safety: stop streaming via manager if recording flag is out of sync
+        _liveStreamingManager.stopLiveStreaming();
+      }
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Process navigation extras when dependencies change (including initial setup)
+    _processNavigationExtras();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    // Remove all listeners first
+    _provider.removeListener(_onProviderUpdate);
+    _cameraManager.removeListener(_onCameraUpdate);
+    _liveStreamingService.removeListener(_onLiveStreamingUpdate);
+
+    // Dispose managers
+    _recordingManager.dispose();
+    _cameraManager.dispose();
+    _liveStreamingManager.dispose();
+    _provider.dispose();
+
+    // Clean up DeepAR if it was used
+    if (_isDeepARInitialized) {
+      _deepARService.dispose();
+    }
+    // Note: Don't dispose _liveStreamingService here as it's a singleton
+    // that should persist across page navigations. Just stop streaming if active.
+    if (_liveStreamingService.isStreaming) {
+      _liveStreamingService.stopStreaming();
+    }
+    _filterPageDebounce?.cancel();
+    _filterPageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _onSwitchCamera() async {
+    if (_provider.selectedModeIndex == 4) {
+      // Video mode - switch video camera
+      await _cameraManager.switchVideoCamera();
+    } else {
+      // Photo mode - switch mobile scanner camera
+      await _cameraManager.switchCamera();
+    }
+  }
+
+  Future<void> _onToggleFlash() async {
+    await _cameraManager.toggleTorch();
+    _provider.toggleTorch();
+  }
+
+  // Future<void> _navigateToCreate() async {
+  //   // Apply any text overlays added in this preview screen before navigating.
+  //   // await _applyOverlaysToImagesIfNeeded();
+  //
+  //   await _applyOverlaysToImagesIfNeeded();
+  //   await Future.delayed(const Duration(milliseconds: 100)); // ensure write complete
+  //
+  //   final extra = <String, dynamic>{'images': _images, 'videos': _videos};
+  //   if (widget.createPostExtras != null) {
+  //     extra.addAll(widget.createPostExtras!);
+  //   }
+  //   context.push(AppRoutes.socialCreatePost, extra: extra);
+  // }
+
+  Future<void> _onTextTap() async {
+    final result = await Navigator.push<SocialTextOverlayItem>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SocialCameraTextEditorPage(
+          cameraController: _cameraManager.cameraController,
+        ),
+      ),
+    );
+
+    if (!mounted || result == null) return;
+    _provider.addOverlayText(result);
+  }
+
+  Future<void> _openTextEditor({SocialTextOverlayItem? item}) async {
+    // Use the extracted text overlay editor
+    final result = await SocialTextOverlayEditor.show(context, item: item);
+    if (result != null) {
+      if (item != null) {
+        _provider.updateOverlayText(result);
+      } else {
+        _provider.addOverlayText(result);
+      }
+    }
+  }
+
+  Future<void> _capturePhotoAndNavigate() async {
+    File? file;
+
+    // If Try AR mode with placed object, capture from AR view snapshot
+    if (_provider.isArModeActive) {
+      file = await _arCameraViewKey.currentState?.takeSnapshot();
+      if (file == null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not capture AR scene. Try again.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+    } else if (_provider.useDeepARCamera && _provider.selectedEffect != null) {
+      // If DeepAR effect is selected, capture from DeepAR
+      file = await _deepARService.takeSnapshot();
+      // Flip DeepAR image if front camera
+      if (file != null && _cameraManager.cameraController != null) {
+        final isFrontCamera =
+            _cameraManager.cameraController!.description.lensDirection ==
+            CameraLensDirection.front;
+        if (isFrontCamera) {
+          file = await _flipImageHorizontally(file);
+        }
+      }
+    } else {
+      // Otherwise, capture from normal camera (already flips if front camera)
+      file = await _recordingManager.capturePhoto(
+        previewKey: _previewKey,
+        context: context,
+      );
+    }
+
+    if (file != null && mounted) {
+      // Render text overlays onto the image
+      file = await _renderTextOverlaysOnImage(file);
+
+      final isVoteMode =
+          _provider.postMode == SocialPostMode.vote ||
+          _provider.selectedEffect?.id == 'vote';
+
+      final effect = _provider.selectedEffect;
+
+      // Preview screen first (Your Story | Next), then Next goes to create post
+      // context.push(
+      //   AppRoutes.socialPostPreviewSelect,
+      //   extra: <String, dynamic>{
+      //     'images': [
+      //       SelectedImage(
+      //         id: DateTime.now().millisecondsSinceEpoch.toString(),
+      //         path: file.path,
+      //       ),
+      //     ],
+      //     'videos': <SelectedVideo>[],
+      //     'effect': effect,
+      //     'postMode': isVoteMode ? SocialPostMode.vote : _provider.postMode,
+      //     'voteState': _provider.voteState,
+      //     'selectedSong': _provider.selectedSong,
+      //   },
+      // );
+
+      context.push(
+        AppRoutes.socialCreatePost,
+        extra: <String, dynamic>{
+          'images': [
+            SelectedImage(
+              id: DateTime.now().millisecondsSinceEpoch.toString(),
+              path: file.path,
+            ),
+          ],
+          'videos': <SelectedVideo>[],
+          'textOverlays': List<SocialTextOverlayItem>.from(_provider.overlayTexts),
+          'effect': effect,
+          'postMode': isVoteMode ? SocialPostMode.vote : _provider.postMode,
+          'voteState': _provider.voteState,
+          'selectedSong': _provider.selectedSong,
+        },
+      );
+    }
+  }
+
+  /// Flip image horizontally using image package
+  Future<File> _flipImageHorizontally(File file) async {
+    try {
+      final bytes = await file.readAsBytes();
+      final image = img.decodeImage(bytes);
+      if (image != null) {
+        final flippedImage = img.flipHorizontal(image);
+        final flippedBytes = img.encodeJpg(flippedImage);
+        await file.writeAsBytes(flippedBytes, flush: true);
+        debugPrint('Image flipped horizontally');
+      }
+    } catch (e) {
+      debugPrint('Error flipping image: $e');
+    }
+    return file;
+  }
+
+  /// Render text overlays onto an image using Flutter's rendering pipeline
+  Future<File> _renderTextOverlaysOnImage(File file) async {
+    try {
+      if (_provider.overlayTexts.isEmpty) {
+        return file; // No text overlays to render
+      }
+
+      final bytes = await file.readAsBytes();
+      final codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      final uiImage = frame.image;
+      final imageWidth = uiImage.width;
+      final imageHeight = uiImage.height;
+
+      // Get screen size for position scaling
+      final screenSize = MediaQuery.of(context).size;
+
+      // Scale factor to convert screen coordinates to image coordinates
+      final scaleX = imageWidth / screenSize.width;
+      final scaleY = imageHeight / screenSize.height;
+
+      // Create a picture recorder to draw text
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(
+        recorder,
+        Rect.fromLTWH(0, 0, imageWidth.toDouble(), imageHeight.toDouble()),
+      );
+
+      // Draw the original image first
+      final paint = Paint();
+      canvas.drawImage(uiImage, Offset.zero, paint);
+
+      // Render each text overlay
+      for (final overlay in _provider.overlayTexts) {
+        try {
+          // Scale position from screen coordinates to image coordinates
+          final x = overlay.position.dx * scaleX;
+          final y = overlay.position.dy * scaleY;
+
+          // Scale font size
+          final fontSize = overlay.fontSize * scaleX;
+
+          // Create text style
+          final textStyle = TextStyle(
+            color: overlay.color,
+            fontSize: fontSize,
+            fontWeight: FontWeight.w600,
+            fontFamily: GoogleFonts.poppins().fontFamily,
+          );
+
+          // Create text painter
+          final textPainter = TextPainter(
+            text: TextSpan(text: overlay.text, style: textStyle),
+            textAlign: overlay.alignment,
+            textDirection: TextDirection.ltr,
+          );
+          textPainter.layout();
+
+          // Draw background if needed
+          if (overlay.hasBackground) {
+            final paddingX = 10 * scaleX;
+            final paddingY = 6 * scaleY;
+            final bgRect = Rect.fromLTWH(
+              x - paddingX,
+              y - paddingY,
+              textPainter.width + paddingX * 2,
+              textPainter.height + paddingY * 2,
+            );
+            final bgColor =
+                overlay.backgroundColor ?? Colors.black.withOpacity(0.5);
+            final bgPaint = Paint()
+              ..color = bgColor
+              ..style = PaintingStyle.fill;
+            canvas.drawRRect(
+              RRect.fromRectAndRadius(bgRect, Radius.circular(12 * scaleX)),
+              bgPaint,
+            );
+          }
+
+          // Draw text
+          textPainter.paint(canvas, Offset(x, y));
+        } catch (e) {
+          debugPrint('Error rendering text overlay ${overlay.id}: $e');
+        }
+      }
+
+      // Convert picture to image
+      final picture = recorder.endRecording();
+      final renderedImage = await picture.toImage(imageWidth, imageHeight);
+      final byteData = await renderedImage.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      if (byteData != null) {
+        final pngBytes = byteData.buffer.asUint8List();
+        // Convert PNG to JPG to maintain format
+        final pngImage = img.decodeImage(pngBytes);
+        if (pngImage != null) {
+          final jpgBytes = img.encodeJpg(pngImage, quality: 95);
+          await file.writeAsBytes(jpgBytes, flush: true);
+          debugPrint('Text overlays rendered on image');
+        }
+      }
+
+      // Dispose resources
+      uiImage.dispose();
+      picture.dispose();
+      renderedImage.dispose();
+    } catch (e) {
+      debugPrint('Error rendering text overlays on image: $e');
+    }
+    return file;
+  }
+
+  /// Renders text overlays onto a video file using dart:ui PNG + FFmpeg overlay filter.
+  Future<String> _renderTextOverlaysOnVideo(
+    String videoPath,
+    List<SocialTextOverlayItem> overlays,
+  ) async {
+    debugPrint('\n🎬 ========== VIDEO OVERLAY RENDERING START ==========');
+    debugPrint('Input video path: $videoPath');
+    debugPrint('Number of overlays: ${overlays.length}');
+
+    try {
+      if (overlays.isEmpty) {
+        debugPrint('⚠️ No overlays to render, returning original video');
+        return videoPath;
+      }
+
+      final inputFile = File(videoPath);
+      if (!await inputFile.exists()) {
+        debugPrint('❌ Video file does not exist: $videoPath');
+        return videoPath;
+      }
+
+      // Get actual video dimensions via FFprobe; fall back to screen size
+      final screenSize = MediaQuery.of(context).size;
+      int videoWidth = screenSize.width.round();
+      int videoHeight = screenSize.height.round();
+      try {
+        final probeSession = await FFprobeKit.getMediaInformation(videoPath);
+        final info = await probeSession.getMediaInformation();
+        if (info != null) {
+          for (final stream in info.getStreams()) {
+            final w = stream.getWidth();
+            final h = stream.getHeight();
+            if (w != null && h != null && w > 0 && h > 0) {
+              videoWidth = w;
+              videoHeight = h;
+              break;
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint('FFprobe failed, using screen dimensions: $e');
+      }
+
+      debugPrint('Video dimensions: ${videoWidth}x$videoHeight');
+
+      // Render overlays to a transparent PNG using Flutter dart:ui
+      final pngPath = await _renderOverlaysToPng(
+        overlays,
+        videoWidth,
+        videoHeight,
+        screenSize,
+        inputFile.parent.path,
+      );
+
+      if (pngPath == null) {
+        debugPrint('❌ Failed to render overlay PNG, returning original video');
+        return videoPath;
+      }
+
+      final directory = await getTemporaryDirectory();
+      final outputPath =
+          '${directory.path}/video_overlay_${DateTime.now().millisecondsSinceEpoch}.mp4';
+
+      debugPrint('Output path: $outputPath');
+
+      final args = <String>[
+        '-y',
+        '-i', videoPath,
+        '-loop', '1', '-i', pngPath,
+        '-filter_complex', '[0:v][1:v]overlay=0:0:shortest=1',
+        '-map', '0:a?',
+        '-c:v', 'libx264',
+        '-preset', 'ultrafast',
+        '-crf', '23',
+        '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac',
+        '-b:a', '128k',
+        outputPath,
+      ];
+
+      debugPrint('Executing FFmpeg...');
+
+      final session = await FFmpegKit.executeWithArguments(args);
+      final returnCode = await session.getReturnCode();
+      final logs = await session.getOutput();
+
+      // Clean up temp overlay PNG
+      try { await File(pngPath).delete(); } catch (_) {}
+
+      debugPrint('FFmpeg return code: $returnCode');
+
+      if (ReturnCode.isSuccess(returnCode)) {
+        final outputFile = File(outputPath);
+        if (await outputFile.exists()) {
+          final outputSize = await outputFile.length();
+          debugPrint('✅ SUCCESS: Output file created (${(outputSize / 1024 / 1024).toStringAsFixed(2)} MB)');
+
+          try {
+            await inputFile.delete();
+            debugPrint('Original file deleted');
+          } catch (e) {
+            debugPrint('Warning: Could not delete original file: $e');
+          }
+
+          debugPrint('🎬 ========== VIDEO OVERLAY RENDERING SUCCESS ==========\n');
+          return outputPath;
+        } else {
+          debugPrint('❌ FAILED: Output file not created');
+          debugPrint('FFmpeg logs:\n$logs');
+        }
+      } else {
+        debugPrint('❌ FAILED: FFmpeg returned error code: $returnCode');
+        debugPrint('FFmpeg logs:\n$logs');
+      }
+    } catch (e, stackTrace) {
+      debugPrint('❌ EXCEPTION during video overlay rendering:');
+      debugPrint('Error: $e');
+      debugPrint('Stack trace:\n$stackTrace');
+    }
+
+    debugPrint('🎬 ========== VIDEO OVERLAY RENDERING FAILED - RETURNING ORIGINAL ==========\n');
+    return videoPath;
+  }
+
+  /// Renders [overlays] to a transparent PNG at [videoWidth]x[videoHeight]
+  /// using Flutter's dart:ui engine. Returns the PNG file path, or null on failure.
+  Future<String?> _renderOverlaysToPng(
+    List<SocialTextOverlayItem> overlays,
+    int videoWidth,
+    int videoHeight,
+    Size screenSize,
+    String outputDir,
+  ) async {
+    try {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+
+      final safeScreenWidth = screenSize.width <= 0 ? 1.0 : screenSize.width;
+      final safeScreenHeight = screenSize.height <= 0 ? 1.0 : screenSize.height;
+
+      for (final overlay in overlays) {
+        final text = overlay.isUppercase ? overlay.text.toUpperCase() : overlay.text;
+        if (text.isEmpty) continue;
+
+        final scaledX = (overlay.position.dx / safeScreenWidth) * videoWidth;
+        final scaledY = (overlay.position.dy / safeScreenHeight) * videoHeight;
+        final scaledFontSize =
+            ((overlay.fontSize / safeScreenWidth) * videoWidth).clamp(10.0, 400.0);
+
+        final textPainter = TextPainter(
+          text: TextSpan(
+            text: text,
+            style: TextStyle(
+              color: overlay.color,
+              fontSize: scaledFontSize,
+              fontWeight: overlay.fontWeight,
+              fontStyle: overlay.fontStyle,
+            ),
+          ),
+          textAlign: overlay.alignment,
+          textDirection: TextDirection.ltr,
+        );
+        textPainter.layout();
+
+        if (overlay.hasBackground) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromLTWH(
+                scaledX - 10,
+                scaledY - 6,
+                textPainter.width + 20,
+                textPainter.height + 12,
+              ),
+              const Radius.circular(12),
+            ),
+            Paint()
+              ..color = overlay.backgroundColor ?? Colors.black.withOpacity(0.5),
+          );
+        }
+
+        textPainter.paint(canvas, Offset(scaledX, scaledY));
+      }
+
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(videoWidth, videoHeight);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+
+      if (byteData == null) return null;
+
+      final pngPath = '$outputDir/overlay_${DateTime.now().millisecondsSinceEpoch}.png';
+      await File(pngPath).writeAsBytes(byteData.buffer.asUint8List());
+      return pngPath;
+    } catch (e) {
+      debugPrint('Error rendering overlay PNG: $e');
+      return null;
+    }
+  }
+
+  /// Rotate video horizontally for front camera recordings
+  /// Uses FFmpeg to flip the video horizontally
+  Future<String?> _rotateVideoHorizontally(String videoPath) async {
+    try {
+      final inputFile = File(videoPath);
+      if (!await inputFile.exists()) {
+        debugPrint('Input video file does not exist: $videoPath');
+        return null;
+      }
+
+      // Create output file path
+      final directory = await getTemporaryDirectory();
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final outputPath = '${directory.path}/rotated_video_$timestamp.mp4';
+
+      // FFmpeg command to flip video horizontally
+      // Using hflip filter to flip horizontally (mirror effect)
+      final ffmpegCommand =
+          '-i "$videoPath" -vf "hflip" -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k "$outputPath"';
+
+      debugPrint('Rotating video horizontally with FFmpeg...');
+      debugPrint('FFmpeg command: $ffmpegCommand');
+
+      final session = await FFmpegKit.execute(ffmpegCommand);
+      final returnCode = await session.getReturnCode();
+
+      if (ReturnCode.isSuccess(returnCode)) {
+        debugPrint('Video rotated horizontally successfully');
+        // Delete original file and return new path
+        try {
+          await inputFile.delete();
+        } catch (e) {
+          debugPrint('Error deleting original video: $e');
+        }
+        return outputPath;
+      } else {
+        final logs = await session.getOutput();
+        debugPrint('FFmpeg error: ${logs ?? "Unknown error"}');
+        debugPrint('Failed to rotate video, using original');
+        return videoPath; // Return original if rotation fails
+      }
+    } catch (e) {
+      debugPrint('Error rotating video horizontally: $e');
+      return videoPath; // Return original if rotation fails
+    }
+  }
+
+  /// Start in-app video recording (15s or 60s mode)
+  Future<void> _startVideoRecording() async {
+    bool success = false;
+
+    // If DeepAR effect is selected, use DeepAR for recording
+    if (_provider.useDeepARCamera && _provider.selectedEffect != null) {
+      success = await _deepARService.startRecording();
+    } else {
+      // Otherwise, use normal camera recording
+      success = await _recordingManager.startVideoRecording();
+    }
+
+    if (success) {
+      _provider.setRecording(true);
+      final maxSec = _provider.maxRecordingDurationSeconds;
+      _recordingManager.startRecordingTimer(
+        onDurationUpdate: (duration) {
+          _provider.setRecordingDuration(duration);
+          // Auto-stop when max duration reached
+          if (duration.inSeconds >= maxSec) {
+            _stopVideoRecording();
+          }
+        },
+      );
+    }
+  }
+
+  /// Stop in-app video recording and navigate to create post
+  Future<void> _stopVideoRecording() async {
+    // Stop timer and recording state immediately
+    _recordingManager.stopRecordingTimer();
+    _provider.setRecording(false);
+    _provider.setRecordingDuration(Duration.zero);
+
+    // Show loading dialog while processing video
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.7),
+      barrierDismissible: false,
+      builder: (context) => const _VideoProcessingLoadingDialog(),
+    );
+
+    String? videoPath;
+    bool isFrontCamera = false;
+
+    try {
+      // If DeepAR effect is selected, use DeepAR for recording
+      if (_provider.useDeepARCamera && _provider.selectedEffect != null) {
+        videoPath = await _deepARService.stopRecording();
+
+        // Check camera direction from camera manager (if available)
+        // DeepAR uses the same camera as the camera manager
+        if (videoPath != null && _cameraManager.cameraController != null) {
+          isFrontCamera =
+              _cameraManager.cameraController!.description.lensDirection ==
+              CameraLensDirection.front;
+        }
+      } else {
+        // Otherwise, use normal camera recording
+        videoPath = await _recordingManager.stopVideoRecording();
+
+        // Check if front camera
+        if (videoPath != null && _cameraManager.cameraController != null) {
+          isFrontCamera =
+              _cameraManager.cameraController!.description.lensDirection ==
+              CameraLensDirection.front;
+        }
+      }
+
+      // Rotate video horizontally if front camera
+      if (videoPath != null && isFrontCamera) {
+        debugPrint('Front camera video detected, rotating horizontally...');
+        videoPath = await _rotateVideoHorizontally(videoPath);
+      }
+
+      // Close loading dialog
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+
+      if (videoPath != null && mounted) {
+        // Render text overlays onto the video file BEFORE navigating
+        if (_provider.overlayTexts.isNotEmpty) {
+          debugPrint('🎬 Rendering ${_provider.overlayTexts.length} text overlays on video...');
+          // Show loading dialog for overlay rendering
+          showDialog(
+            context: context,
+            barrierColor: Colors.black.withOpacity(0.7),
+            barrierDismissible: false,
+            builder: (context) => const _VideoProcessingLoadingDialog(),
+          );
+          
+          videoPath = await _renderTextOverlaysOnVideo(videoPath, _provider.overlayTexts);
+          
+          // Close loading dialog
+          if (mounted) {
+            Navigator.of(context).pop();
+          }
+        }
+        
+        final isVoteMode =
+            _provider.postMode == SocialPostMode.vote ||
+            _provider.selectedEffect?.id == 'vote';
+
+        // Preview screen first (Your Story | Next), then Next goes to create post
+        // context.push(
+        //   AppRoutes.socialPostPreviewSelect,
+        //   extra: <String, dynamic>{
+        //     'images': <SelectedImage>[],
+        //     'videos': [
+        //       SelectedVideo(
+        //         id: DateTime.now().millisecondsSinceEpoch.toString(),
+        //         path: videoPath,
+        //       ),
+        //     ],
+        //     'effect': _provider.selectedEffect,
+        //     'postMode': isVoteMode ? SocialPostMode.vote : _provider.postMode,
+        //     'voteState': _provider.voteState,
+        //     'selectedSong': _provider.selectedSong,
+        //   },
+        // );
+        context.push(
+          AppRoutes.socialCreatePost,
+          extra: <String, dynamic>{
+            'images': <SelectedImage>[],
+            'videos': [
+              SelectedVideo(
+                id: DateTime.now().millisecondsSinceEpoch.toString(),
+                path: videoPath,
+              ),
+            ],
+            // After FFmpeg bake, text is in the pixels — don't stack duplicate Flutter overlays.
+            'textOverlays': videoPath.contains('video_overlay_')
+                ? <SocialTextOverlayItem>[]
+                : List<SocialTextOverlayItem>.from(_provider.overlayTexts),
+            'effect': _provider.selectedEffect,
+            'postMode': isVoteMode ? SocialPostMode.vote : _provider.postMode,
+            'voteState': _provider.voteState,
+            'selectedSong': _provider.selectedSong,
+          },
+        );
+      }
+    } catch (e) {
+      debugPrint('Error processing video: $e');
+      // Close loading dialog on error
+      if (mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error processing video: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+
+  void _startRecording() {
+    _provider.setRecording(true);
+    _provider.setRecordingDuration(Duration.zero);
+    _recordingManager.startRecordingTimer(
+      onDurationUpdate: (duration) {
+        _provider.setRecordingDuration(duration);
+      },
+    );
+  }
+
+  void _stopRecording() {
+    _recordingManager.stopRecordingTimer();
+    _provider.setRecording(false);
+    _provider.setRecordingDuration(Duration.zero);
+  }
+
+  /// Start live streaming with Agora and optional Restream
+  /// Note: Restream OAuth and configuration is done during mode selection,
+  /// so this method just starts the streaming with already configured credentials.
+  Future<void> _startLiveStreaming() async {
+    try {
+      // Prevent multiple parallel start attempts
+      if (_provider.isStartingLive) {
+        debugPrint('Start live requested while another start is in progress');
+        return;
+      }
+      _provider.setStartingLive(true);
+
+      // Dispose camera controller to release camera resource before Agora takes over
+      // This prevents ERROR_CAMERA_IN_USE errors
+      if (_cameraManager.isCameraInitialized) {
+        debugPrint(
+          'Stopping camera controller before starting Agora streaming...',
+        );
+        await _cameraManager.disposeCamera();
+        // Add a small delay to ensure camera is fully released
+        await Future.delayed(const Duration(milliseconds: 300));
+      }
+
+      // If DeepAR is selected for preview/effects, ensure it's initialized and effect loaded
+      if (_provider.useDeepARCamera && _provider.selectedEffect != null) {
+        debugPrint(
+          'Initializing DeepAR before starting live to apply effect...',
+        );
+        try {
+          final initialized = await _deepARService.initialize();
+          if (initialized) {
+            await _deepARService.loadEffect(_provider.selectedEffect!.id);
+            debugPrint(
+              'DeepAR effect loaded for live: ${_provider.selectedEffect!.id}',
+            );
+          } else {
+            debugPrint('DeepAR failed to initialize before live');
+          }
+        } catch (e) {
+          debugPrint('Error initializing/loading DeepAR before live: $e');
+        }
+      }
+
+      // Determine live subject from title input.
+      // If user didn't add a title, use a safe default to satisfy backend validation.
+      final rawTitle = _provider.titleController.text.trim();
+      final liveSubject = rawTitle.isNotEmpty
+          ? rawTitle
+          : 'Live Stream Session';
+
+      // Get user's profile image for the live stream
+      final profileProvider = Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      );
+      final userImageUrl = profileProvider.userProfile?.userImage;
+
+      // Start Agora streaming using SocialMedia_Live/create API for token.
+      // This waits for channel join callback and returns success status.
+      final channelJoined = await _liveStreamingService.startStreaming(
+        liveSubject: liveSubject,
+        profilePic: userImageUrl,
+        audience18Plus: _provider.liveAudience18Plus,
+        captionsEnabled: _provider.liveCaptionsEnabled,
+        allowGifts: _provider.liveGiftsEnabled,
+        useFrontCamera: _provider.liveUseFrontCamera,
+      );
+
+      if (!channelJoined) {
+        // Clean up Agora resources if join failed (stopStreaming tears down video/camera)
+        debugPrint('Channel join failed, cleaning up Agora resources...');
+        try {
+          await _liveStreamingService.stopStreaming();
+        } catch (cleanupError) {
+          debugPrint('Error during cleanup: $cleanupError');
+        }
+        throw Exception(
+          'Failed to join Agora channel - Invalid token or connection issue',
+        );
+      }
+
+      // If Restream is configured and enabled, start RTMP push
+      // Now safe to call because channel join is confirmed
+      if (_restreamService.isEnabled && _restreamService.isConfigured()) {
+        debugPrint(
+          'SocialCreatePage: Starting RTMP push to Restream with '
+          'rtmpUrl=${_restreamService.rtmpUrl}, '
+          'streamKey=${_restreamService.streamKey}, '
+          'enabledPlatforms=${_restreamService.enabledPlatformNames}',
+        );
+        await _liveStreamingService.startRtmpPush(
+          rtmpUrl: _restreamService.rtmpUrl!,
+          streamKey: _restreamService.streamKey!,
+        );
+        _restreamService.setConnected(true);
+        debugPrint(
+          'SocialCreatePage: RTMP push to Restream started successfully. '
+          'fullRtmpUrl=${_restreamService.getFullRtmpUrl()}',
+        );
+      }
+
+      // Start UI recording state
+      _startRecording();
+
+      debugPrint('Live streaming started successfully');
+    } catch (e) {
+      debugPrint('Failed to start live streaming: $e');
+
+      // Reinitialize camera if streaming failed so user can still use the UI
+      if (!_cameraManager.isCameraInitialized &&
+          _cameraManager.hasCameraPermission) {
+        debugPrint('Reinitializing camera after streaming failure...');
+        try {
+          await _cameraManager.initializeCamera();
+        } catch (cameraError) {
+          debugPrint('Failed to reinitialize camera: $cameraError');
+        }
+      }
+
+      // Show error to user
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to start live stream: $e')),
+        );
+      }
+    } finally {
+      _provider.setStartingLive(false);
+    }
+  }
+
+  /// Start Ant Media live streaming (replaces Restream flow)
+  Future<void> _startAntMediaLiveStreaming() async {
+    if (_provider.isStartingLive) return;
+    if (_antMediaService.isPublishing) return; // Already publishing
+    _antMediaConnectionFailed = false; // Allow retry
+    _userStoppedAntMedia =
+        false; // Reset so next stop is treated as user-initiated
+    _provider.setStartingLive(true);
+
+    try {
+      // Dispose Flutter camera before Ant Media's WebRTC getUserMedia - prevents ERROR_CAMERA_IN_USE
+      if (_cameraManager.isCameraInitialized) {
+        debugPrint(
+          'Stopping camera controller before starting Ant Media streaming...',
+        );
+        await _cameraManager.disposeCamera();
+        // await Future.delayed(const Duration(milliseconds: 300));
+        await Future.delayed(const Duration(milliseconds: 500));
+      }
+
+      // Check camera permission (no request - use PermissionHelper)
+      if (!mounted) return;
+      final hasCam = await PermissionHelper.instance.checkForFeature(
+        context,
+        permission: Permission.camera,
+        featureName: 'live streaming',
+      );
+      if (!hasCam) return;
+
+      // Create live entry via API with platform=antmedia and antmedia_streamId
+      final rawTitle = _provider.titleController.text.trim();
+      final liveSubject = rawTitle.isNotEmpty
+          ? rawTitle
+          : 'Live Stream Session';
+      final profileProvider = Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      );
+      final userId = profileProvider.userProfile?.userId ?? 0;
+      final streamId = '${userId}_${DateTime.now().millisecondsSinceEpoch}';
+
+      final createResult = await _liveStreamingService.createAntMediaLive(
+        liveSubject: liveSubject,
+        streamId: streamId,
+        profilePic: profileProvider.userProfile?.userImage,
+        audience18Plus: _provider.liveAudience18Plus,
+        captionsEnabled: _provider.liveCaptionsEnabled,
+        allowGifts: _provider.liveGiftsEnabled,
+      );
+
+      if (createResult == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Failed to create live session. Please try again.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+
+      _currentAntMediaRoomId = createResult.antMediaRoomId;
+
+      await _antMediaService.joinConference(
+        roomId: createResult.antMediaRoomId,
+        streamId: createResult.antMediaStreamId,
+        onLocalStream: (stream) {
+          debugPrint('AntMedia conference: onLocalStream received');
+          if (mounted) {
+            setState(() => _antMediaLocalStream = stream);
+          }
+        },
+          onStateChange: (state) {
+          debugPrint('AntMedia conference: onStateChange $state');
+          if (!mounted) return;
+          switch (state) {
+            case HelperState.CallStateNew:
+              _liveStreamingService.setAntMediaStreaming(true);
+              _startRecording();
+              _provider.setStartingLive(false);
+              // Start with same camera as practice mode (front/back).
+              // anthelper may not be ready immediately; delay once.
+              if (_provider.liveUseFrontCamera) {
+                Future.delayed(const Duration(milliseconds: 400), () {
+                  _antMediaService.switchCamera();
+                });
+              }
+              break;
+            case HelperState.CallStateBye:
+              setState(() {
+                _antMediaLocalStream = null;
+                _antMediaRemoteStreams.clear();
+              });
+              _liveStreamingService.setAntMediaStreaming(false);
+              _stopRecording();
+              break;
+            case HelperState.ConnectionOpen:
+              debugPrint('AntMedia conference: WebSocket connected');
+              break;
+            case HelperState.ConnectionClosed:
+              if (!_userStoppedAntMedia) {
+                _antMediaAutoStartScheduled = false;
+                _antMediaConnectionFailed = true;
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Ant Media connection failed. Tap Go Live to retry.',
+                      ),
+                      backgroundColor: Colors.red,
+                      duration: Duration(seconds: 4),
+                    ),
+                  );
+                }
+              }
+              _provider.setStartingLive(false);
+              _liveStreamingService.setAntMediaStreaming(false);
+              if (mounted) setState(() {});
+              _stopRecording();
+              break;
+            case HelperState.ConnectionError:
+              if (!_userStoppedAntMedia) {
+                _antMediaAutoStartScheduled = false;
+                _antMediaConnectionFailed = true;
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Ant Media connection error. Tap Go Live to retry.',
+                      ),
+                      backgroundColor: Colors.red,
+                      duration: Duration(seconds: 4),
+                    ),
+                  );
+                }
+              }
+              _provider.setStartingLive(false);
+              _liveStreamingService.setAntMediaStreaming(false);
+              if (mounted) setState(() {});
+              _stopRecording();
+              break;
+          }
+        },
+        onAddRemoteStream: (stream) {
+          debugPrint('AntMedia conference: onAddRemoteStream');
+          if (mounted) {
+            setState(() {
+              _antMediaRemoteStreams.add(stream);
+            });
+          }
+        },
+        onRemoveRemoteStream: (stream) {
+          debugPrint('AntMedia conference: onRemoveRemoteStream');
+          if (mounted) {
+            setState(() {
+              _antMediaRemoteStreams.remove(stream);
+            });
+          }
+        },
+        onUpdateConferenceUser: (streams) {
+          debugPrint('AntMedia conference: onUpdateConferenceUser');
+          if (mounted) {
+            setState(() {
+              _antMediaRemoteStreams.clear();
+              if (streams is List) {
+                _antMediaRemoteStreams.addAll(streams);
+              } else {
+                _antMediaRemoteStreams.add(streams);
+              }
+            });
+          }
+        },
+      );
+      debugPrint('Ant Media conference live streaming started');
+    } catch (e) {
+      debugPrint('Failed to start Ant Media live: $e');
+      // Reinitialize camera on failure so user can retry
+      if (!_cameraManager.isCameraInitialized &&
+          _cameraManager.hasCameraPermission) {
+        debugPrint('Reinitializing camera after Ant Media failure...');
+        try {
+          await _cameraManager.initializeCamera();
+        } catch (cameraError) {
+          debugPrint('Failed to reinitialize camera: $cameraError');
+        }
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to start Ant Media stream: $e')),
+        );
+      }
+    } finally {
+      _provider.setStartingLive(false);
+    }
+  }
+
+  /// Stop Ant Media live streaming
+  Future<void> _stopAntMediaLiveStreaming() async {
+    try {
+      _userStoppedAntMedia = true;
+      _antMediaAutoStartScheduled =
+          true; // Prevent auto-restart when user stops
+      await _antMediaService.stopPublishing();
+      _liveStreamingService.setAntMediaStreaming(false);
+      await _liveStreamingService.endLiveSession();
+      if (mounted) {
+        setState(() {
+          _antMediaLocalStream = null;
+          _antMediaRemoteStreams.clear();
+          _currentAntMediaRoomId = null;
+        });
+      }
+      _stopRecording();
+      debugPrint('Ant Media live streaming stopped');
+    } catch (e) {
+      debugPrint('Failed to stop Ant Media live: $e');
+    }
+  }
+
+  /// Join an Ant Media conference room as co-host.
+  /// Called when navigating from inbox with Ant Media co-host extras.
+  Future<void> _joinAntMediaConferenceAsCohost({
+    required String roomId,
+    required String streamId,
+    bool isAudioOnly = false,
+  }) async {
+    if (_antMediaService.isPublishing) return;
+
+    try {
+      if (_cameraManager.isCameraInitialized) {
+        await _cameraManager.disposeCamera();
+        await Future.delayed(const Duration(milliseconds: 300));
+      }
+
+      await _antMediaService.joinConference(
+        roomId: roomId,
+        streamId: streamId,
+        isAudioOnly: isAudioOnly,
+        onLocalStream: (stream) {
+          debugPrint('AntMedia cohost: onLocalStream received');
+          if (mounted) {
+            setState(() => _antMediaLocalStream = stream);
+          }
+        },
+        onStateChange: (state) {
+          debugPrint('AntMedia cohost: onStateChange $state');
+          if (!mounted) return;
+          switch (state) {
+            case HelperState.CallStateNew:
+              _liveStreamingService.setAntMediaStreaming(true);
+              _startRecording();
+              break;
+            case HelperState.CallStateBye:
+              setState(() {
+                _antMediaLocalStream = null;
+                _antMediaRemoteStreams.clear();
+              });
+              _liveStreamingService.setAntMediaStreaming(false);
+              _stopRecording();
+              break;
+            case HelperState.ConnectionClosed:
+            case HelperState.ConnectionError:
+              _liveStreamingService.setAntMediaStreaming(false);
+              if (mounted) setState(() {});
+              _stopRecording();
+              break;
+            default:
+              break;
+          }
+        },
+        onAddRemoteStream: (stream) {
+          if (mounted) {
+            setState(() => _antMediaRemoteStreams.add(stream));
+          }
+        },
+        onRemoveRemoteStream: (stream) {
+          if (mounted) {
+            setState(() => _antMediaRemoteStreams.remove(stream));
+          }
+        },
+        onUpdateConferenceUser: (streams) {
+          if (mounted) {
+            setState(() {
+              _antMediaRemoteStreams.clear();
+              if (streams is List) {
+                _antMediaRemoteStreams.addAll(streams);
+              } else {
+                _antMediaRemoteStreams.add(streams);
+              }
+            });
+          }
+        },
+      );
+      debugPrint('AntMedia cohost: joined conference room=$roomId');
+    } catch (e) {
+      debugPrint('AntMedia cohost: failed to join conference - $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to join live as co-host: $e')),
+        );
+      }
+    }
+  }
+
+  /// Invite a single friend to the current live (video or audio).
+  /// Uses /api/v2/SocialMedia_Live/addUser/:id with body { "userId": "mongo_id" }.
+  /// Path param and body userId must be MongoDB ObjectIds.
+  Future<void> _inviteFriendToLive(FriendItem friend) async {
+    final liveMongoId = _liveStreamingService.currentLiveMongoId;
+    if (liveMongoId == null || liveMongoId.isEmpty) {
+      debugPrint(
+        'InviteFriendToLive: No current live Mongo ID available. User must be live before inviting.',
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Start your live first before inviting friends.'),
+          ),
+        );
+      }
+      return;
+    }
+
+    final dio = ApiClient.instance;
+    final userMongoId = friend.id;
+
+    try {
+      debugPrint(
+        'InviteFriendToLive: inviting userId=$userMongoId to liveId=$liveMongoId',
+      );
+      final antMediaRoomId = _currentAntMediaRoomId ??
+          _liveStreamingService.antMediaRoomId;
+      await dio.post(
+        ApiEndpoints.addUserToSocialMediaLive(liveMongoId),
+        data: {
+          'userId': userMongoId,
+          if (_provider.useAntMedia && antMediaRoomId != null) ...{
+            'roomId': antMediaRoomId,
+            'antmedia_roomId': antMediaRoomId,
+          },
+        },
+      );
+      debugPrint('InviteFriendToLive: invitation sent successfully');
+    } catch (e) {
+      debugPrint('InviteFriendToLive: failed to send invitation - $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to invite friend to live.')),
+        );
+      }
+    }
+  }
+
+  /// Stop live streaming
+  Future<void> _stopLiveStreaming() async {
+    try {
+      // Stop RTMP push if active
+      if (_restreamService.isConnected && _restreamService.isConfigured()) {
+        debugPrint(
+          'SocialCreatePage: Stopping RTMP push to Restream with '
+          'rtmpUrl=${_restreamService.rtmpUrl}, '
+          'streamKey=${_restreamService.streamKey}',
+        );
+        await _liveStreamingService.stopRtmpPush(
+          rtmpUrl: _restreamService.rtmpUrl!,
+          streamKey: _restreamService.streamKey!,
+        );
+        _restreamService.setConnected(false);
+        debugPrint('SocialCreatePage: RTMP push to Restream stopped.');
+      }
+
+      // Stop Agora streaming
+      await _liveStreamingService.stopStreaming();
+
+      // Stop UI recording state
+      _stopRecording();
+
+      // Reinitialize camera for preview after stopping Agora
+      // This allows the camera preview to work again in the UI
+      if (!_cameraManager.isCameraInitialized &&
+          _cameraManager.hasCameraPermission) {
+        debugPrint('Reinitializing camera after stopping Agora streaming...');
+        await _cameraManager.initializeCamera();
+      }
+
+      debugPrint('Live streaming stopped successfully');
+    } catch (e) {
+      debugPrint('Failed to stop live streaming: $e');
+    }
+  }
+
+  /// Start audio-only live streaming with Agora
+  Future<void> _startAudioLiveStreaming() async {
+    try {
+      // Prevent multiple parallel start attempts
+      if (_provider.isStartingLive) {
+        debugPrint(
+          'Start audio live requested while another start is in progress',
+        );
+        return;
+      }
+      _provider.setStartingLive(true);
+
+      // Determine live subject from title input
+      final rawTitle = _provider.liveTitleController.text.trim();
+      final liveSubject = rawTitle.isNotEmpty ? rawTitle : 'Audio Live Session';
+
+      // Get user's profile image for the audio live stream
+      final profileProvider = Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      );
+      final userImageUrl = profileProvider.userProfile?.userImage;
+
+      // Start Agora audio-only streaming
+      final channelJoined = await _liveStreamingService.startStreaming(
+        liveSubject: liveSubject,
+        isAudioOnly: true,
+        profilePic: userImageUrl,
+        audience18Plus: _provider.liveAudience18Plus,
+        captionsEnabled: _provider.liveCaptionsEnabled,
+        allowGifts: _provider.liveGiftsEnabled,
+      );
+
+      if (!channelJoined) {
+        debugPrint('Audio channel join failed, cleaning up...');
+        try {
+          await _liveStreamingService.stopStreaming();
+        } catch (cleanupError) {
+          debugPrint('Error during cleanup: $cleanupError');
+        }
+        throw Exception('Failed to join Agora channel for audio live');
+      }
+
+      // Start UI recording state
+      _startRecording();
+
+      debugPrint('Audio live streaming started successfully');
+    } catch (e) {
+      debugPrint('Failed to start audio live streaming: $e');
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to start audio live: $e')),
+        );
+      }
+    } finally {
+      _provider.setStartingLive(false);
+    }
+  }
+
+  /// Start Ant Media audio-only live streaming (same UI as Agora audio).
+  /// Same flow as video: dispose Flutter camera first to prevent ImageReader buffer overflow
+  /// and publishTimeoutError. SDK has no audio-only option; we disable camera via toggleCam(false).
+  Future<void> _startAntMediaAudioLiveStreaming() async {
+    if (_provider.isStartingLive) return;
+    if (_antMediaService.isPublishing) return;
+    _antMediaConnectionFailed = false;
+    _userStoppedAntMedia = false;
+    _provider.setStartingLive(true);
+
+    try {
+      // Dispose Flutter camera before Ant Media's WebRTC getUserMedia - prevents
+      // ImageReader buffer overflow and publishTimeoutError (same as video live)
+      if (_cameraManager.isCameraInitialized) {
+        debugPrint(
+          'Stopping camera controller before starting Ant Media audio streaming...',
+        );
+        await _cameraManager.disposeCamera();
+        await Future.delayed(const Duration(milliseconds: 300));
+      }
+
+      // Check camera + mic (no request - use PermissionHelper). SDK needs both; we toggleCam(false) for audio-only.
+      if (!mounted) return;
+      final hasPermission = await PermissionHelper.instance.checkCameraAndMicForFeature(
+        context,
+        featureName: 'audio live',
+      );
+      if (!hasPermission) return;
+
+      // Create live entry via API with isAudioOnly
+      final rawTitle = _provider.liveTitleController.text.trim();
+      final liveSubject = rawTitle.isNotEmpty ? rawTitle : 'Audio Live Session';
+      final profileProvider = Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      );
+      final userId = profileProvider.userProfile?.userId ?? 0;
+      final streamId = '${userId}_${DateTime.now().millisecondsSinceEpoch}';
+
+      final createResult = await _liveStreamingService.createAntMediaLive(
+        liveSubject: liveSubject,
+        streamId: streamId,
+        profilePic: profileProvider.userProfile?.userImage,
+        audience18Plus: _provider.liveAudience18Plus,
+        captionsEnabled: _provider.liveCaptionsEnabled,
+        allowGifts: _provider.liveGiftsEnabled,
+        isAudioOnly: true,
+      );
+
+      if (createResult == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Failed to create audio live session. Please try again.',
+              ),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+
+      _currentAntMediaRoomId = createResult.antMediaRoomId;
+
+      await _antMediaService.joinConference(
+        roomId: createResult.antMediaRoomId,
+        streamId: createResult.antMediaStreamId,
+        isAudioOnly: true,
+        onLocalStream: (stream) {
+          debugPrint('AntMedia audio conference: onLocalStream received');
+          if (mounted) {
+            setState(() => _antMediaLocalStream = stream);
+          }
+        },
+        onStateChange: (state) {
+          debugPrint('AntMedia audio conference: onStateChange $state');
+          if (!mounted) return;
+          switch (state) {
+            case HelperState.CallStateNew:
+              _liveStreamingService.setAntMediaStreaming(true);
+              _startRecording();
+              _provider.setStartingLive(false);
+              break;
+            case HelperState.CallStateBye:
+              setState(() {
+                _antMediaLocalStream = null;
+                _antMediaRemoteStreams.clear();
+              });
+              _liveStreamingService.setAntMediaStreaming(false);
+              _stopRecording();
+              break;
+            case HelperState.ConnectionOpen:
+              debugPrint('AntMedia audio conference: WebSocket connected');
+              break;
+            case HelperState.ConnectionClosed:
+              if (!_userStoppedAntMedia) {
+                _antMediaConnectionFailed = true;
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Ant Media connection failed. Tap Go Live to retry.',
+                      ),
+                      backgroundColor: Colors.red,
+                      duration: Duration(seconds: 4),
+                    ),
+                  );
+                }
+              }
+              _provider.setStartingLive(false);
+              _liveStreamingService.setAntMediaStreaming(false);
+              if (mounted) setState(() {});
+              _stopRecording();
+              break;
+            case HelperState.ConnectionError:
+              if (!_userStoppedAntMedia) {
+                _antMediaConnectionFailed = true;
+                if (mounted) {
+                  Future.delayed(const Duration(seconds: 2), () {
+                    if (mounted) {
+                      _startAntMediaAudioLiveStreaming(); // retry
+                    }
+                  });
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Ant Media connection error. Tap Go Live to retry.',
+                      ),
+                      backgroundColor: Colors.red,
+                      duration: Duration(seconds: 4),
+                    ),
+                  );
+                }
+              }
+              _provider.setStartingLive(false);
+              _liveStreamingService.setAntMediaStreaming(false);
+              if (mounted) setState(() {});
+              _stopRecording();
+              break;
+          }
+        },
+        onAddRemoteStream: (stream) {
+          debugPrint('AntMedia audio conference: onAddRemoteStream');
+          if (mounted) {
+            setState(() {
+              _antMediaRemoteStreams.add(stream);
+            });
+          }
+        },
+        onRemoveRemoteStream: (stream) {
+          debugPrint('AntMedia audio conference: onRemoveRemoteStream');
+          if (mounted) {
+            setState(() {
+              _antMediaRemoteStreams.remove(stream);
+            });
+          }
+        },
+        onUpdateConferenceUser: (streams) {
+          debugPrint('AntMedia audio conference: onUpdateConferenceUser');
+          if (mounted) {
+            setState(() {
+              _antMediaRemoteStreams.clear();
+              if (streams is List) {
+                _antMediaRemoteStreams.addAll(streams);
+              } else {
+                _antMediaRemoteStreams.add(streams);
+              }
+            });
+          }
+        },
+      );
+      debugPrint('Ant Media audio conference live streaming started');
+    } catch (e) {
+      debugPrint('Failed to start Ant Media audio live: $e');
+      // Reinitialize camera on failure so user can use photo/video mode (same as video)
+      if (!_cameraManager.isCameraInitialized &&
+          _cameraManager.hasCameraPermission) {
+        debugPrint('Reinitializing camera after Ant Media audio failure...');
+        try {
+          await _cameraManager.initializeCamera();
+        } catch (cameraError) {
+          debugPrint('Failed to reinitialize camera: $cameraError');
+        }
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to start Ant Media audio live: $e')),
+        );
+      }
+    } finally {
+      _provider.setStartingLive(false);
+    }
+  }
+
+  /// Stop audio-only live streaming
+  Future<void> _stopAudioLiveStreaming() async {
+    try {
+      // Stop Agora streaming
+      await _liveStreamingService.stopStreaming();
+
+      // Stop UI recording state
+      _stopRecording();
+
+      debugPrint('Audio live streaming stopped successfully');
+    } catch (e) {
+      debugPrint('Failed to stop audio live streaming: $e');
+    }
+  }
+
+  String _getBackgroundImage() {
+    // Live with Video mode has its own background
+    if (_provider.isLiveWithVideo) {
+      return _liveVideoBackgroundPath;
+    }
+    if (_provider.selectedModeIndex == 4) {
+      // Video mode
+      return _videoBackgroundImagePath;
+    }
+    return _backgroundImagePath;
+  }
+
+  Future<void> _handleModeTap(int index) async {
+    await _modeHandler.handleModeTap(
+      context,
+      index,
+      onRecordingStop: _stopRecording,
+      onVideoRecordingStop: () {
+        _recordingManager.stopRecordingTimer();
+        _provider.setRecording(false);
+      },
+    );
+  }
+
+  Widget _buildLiveSubTab(
+    String label,
+    IconData icon,
+    bool isSelected,
+    VoidCallback onTap,
+  ) {
+    // Plain text tabs: selected = white, unselected = gray.
+    return GestureDetector(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+        child: Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: 14.sp,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            color: isSelected ? Colors.white : Colors.white.withOpacity(0.6),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCaptureButtonWithFilters(BuildContext context) {
+    if (_allFilters.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final selectedFilterId = _provider.isArModeActive
+        ? _provider.selectedArObject?.id
+        : _provider.selectedEffect?.id;
+
+    FilterItem? selectedFilter;
+    if (selectedFilterId != null) {
+      try {
+        selectedFilter = _allFilters.firstWhere(
+          (f) => f.id == selectedFilterId,
+        );
+      } catch (_) {
+        selectedFilter = null;
+      }
+    }
+
+    // Treat "none" as no filter for capture button visuals
+    if (selectedFilter != null && selectedFilter.id == 'none') {
+      selectedFilter = null;
+    }
+
+    final filterSize = 70.r;
+
+    // Build filter chip widget
+    Widget buildFilterWidget(FilterItem filter, bool isSelected) {
+      final isNone = filter.id == 'none';
+      return Container(
+        width: filterSize,
+        height: filterSize,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: isSelected
+                ? const Color(0xFF4A6CF7)
+                : Colors.white.withOpacity(0.6),
+            width: 2.w,
+          ),
+        ),
+        child: ClipOval(
+          child: isNone
+              ? Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      // colors: [Color(0xFFFF6B6B), Color(0xFFFF9557)],
+                      colors: [
+                        // Color(0xFF4A6CF7),
+                        // Color(0xFF6A5BFF),
+                        Color(0xFF51A2FF), // blue
+                        Color(0xFFAD46FF), // purple
+                      ],
+                    ),
+                  ),
+                  child: Center(
+                    child: Image.asset(
+                      'assets/icons/social/solar_camera_bold.png',
+                      width: 32.w,
+                      height: 32.w,
+                      fit: BoxFit.contain,
+                      color: Colors.white,
+                      colorBlendMode: BlendMode.srcIn,
+                      errorBuilder: (_, __, ___) => Icon(
+                        Icons.camera_alt,
+                        color: Colors.white,
+                        size: 28.w,
+                      ),
+                    ),
+                  ),
+                )
+              : filter.imagePath.isEmpty
+              ? Container(
+                  color: filter.backgroundColor ?? const Color(0xFF2A2A2A),
+                  child: Icon(
+                    filter.type == FilterType.arObject
+                        ? Icons.view_in_ar
+                        : Icons.auto_awesome,
+                    color: Colors.white,
+                    size: 28.w,
+                  ),
+                )
+              : filter.imagePath.startsWith('http')
+              ? Image.network(
+                  filter.imagePath,
+                  width: filterSize,
+                  height: filterSize,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: filter.backgroundColor ?? const Color(0xFF2A2A2A),
+                    child: Icon(
+                      filter.type == FilterType.arObject
+                          ? Icons.view_in_ar
+                          : Icons.auto_awesome,
+                      color: Colors.white,
+                      size: 28.w,
+                    ),
+                  ),
+                )
+              : Image.asset(
+                  filter.imagePath,
+                  width: filterSize,
+                  height: filterSize,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: filter.backgroundColor ?? const Color(0xFF2A2A2A),
+                    child: Icon(
+                      filter.type == FilterType.arObject
+                          ? Icons.view_in_ar
+                          : Icons.auto_awesome,
+                      color: Colors.white,
+                      size: 28.w,
+                    ),
+                  ),
+                ),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 90.h,
+      width: double.infinity,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Filters row: PageView with snap-by-filter (no free scroll)
+          SizedBox(
+            height: 90.h,
+            width: double.infinity,
+            child: PageView.builder(
+              key: PageStorageKey<String>('social_create_filter_page'),
+              controller: _filterPageController,
+              physics: const PageScrollPhysics(),
+              itemCount: _allFilters.length,
+              allowImplicitScrolling: true,
+              onPageChanged: (index) {
+                // Immediate debug
+                debugPrint('PageView raw onPageChanged index=$index');
+                // Debounce rapid page changes - only apply when user stops on a page
+                _filterPageDebounce?.cancel();
+                _filterPageDebounce = Timer(
+                  const Duration(milliseconds: 350),
+                  () async {
+                    if (_isApplyingFilterFromScroll) return;
+                    if (!mounted) return;
+                    _currentFilterIndex = index;
+                    final filter = _allFilters[index];
+                    debugPrint(
+                      'Filter page changed (debounced): index=$index, id=${filter.id}, name=${filter.name}',
+                    );
+                    // Prevent provider-triggered rebuilds while applying filter from scroll
+                    _isApplyingFilterFromScroll = true;
+                    final currentFilterId = _provider.isArModeActive
+                        ? _provider.selectedArObject?.id
+                        : _provider.selectedEffect?.id;
+                    if (currentFilterId != filter.id) {
+                      await _handleFilterTap(filter, fromScroll: true);
+                    }
+                    _isApplyingFilterFromScroll = false;
+                    // Ensure PageView stays on this page (animate to avoid rebuild jumps)
+                    if (_filterPageController.hasClients) {
+                      try {
+                        await _filterPageController.animateToPage(
+                          index,
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOut,
+                        );
+                      } catch (_) {
+                        // ignore if controller disposed
+                      }
+                    }
+                    if (mounted) setState(() {});
+                  },
+                );
+              },
+              itemBuilder: (context, index) {
+                final filter = _allFilters[index];
+                final isSelected = index == _currentFilterIndex;
+                return Center(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () async {
+                      if (!mounted) return;
+                      _filterPageDebounce?.cancel();
+                      _currentFilterIndex = index;
+                      // Animate to center
+                      if (_filterPageController.hasClients) {
+                        try {
+                          await _filterPageController.animateToPage(
+                            index,
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeOut,
+                          );
+                        } catch (_) {
+                          // ignore if controller disposed
+                        }
+                      }
+                      if (!mounted) return;
+                      // Apply filter on tap
+                      final currentFilterId = _provider.isArModeActive
+                          ? _provider.selectedArObject?.id
+                          : _provider.selectedEffect?.id;
+                      if (currentFilterId != filter.id) {
+                        _isApplyingFilterFromScroll = true;
+                        await _handleFilterTap(filter, fromScroll: false);
+                        _isApplyingFilterFromScroll = false;
+                      }
+                      if (mounted) setState(() {});
+                    },
+                    child: SizedBox(
+                      width: filterSize,
+                      height: filterSize,
+                      child: buildFilterWidget(filter, isSelected),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          // Capture button centered on top
+          GestureDetector(
+            onTap: () async {
+              if (_provider.selectedModeIndex == 3) {
+                await _capturePhotoAndNavigate();
+              } else if (_provider.selectedModeIndex == 0 ||
+                  _provider.selectedModeIndex == 1 ||
+                  _provider.selectedModeIndex == 4) {
+                // 60s, 15s, or Video - video recording
+                if (_provider.isArModeActive) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Video recording in AR is not supported. '
+                          'Switch off AR to record your video.',
+                        ),
+                        duration: Duration(seconds: 4),
+                        backgroundColor: Colors.orange,
+                      ),
+                    );
+                  }
+                  return;
+                }
+                final isCurrentlyRecording =
+                    (_provider.useDeepARCamera &&
+                        _provider.selectedEffect != null)
+                    ? _deepARService.isRecording
+                    : _recordingManager.isVideoRecording;
+                if (isCurrentlyRecording) {
+                  await _stopVideoRecording();
+                } else {
+                  await _startVideoRecording();
+                }
+              } else {
+                if (_provider.isRecording) {
+                  _stopRecording();
+                } else {
+                  _startRecording();
+                }
+              }
+            },
+            child: Builder(
+              builder: (context) {
+                final isVideoMode =
+                    _provider.selectedModeIndex == 0 ||
+                    _provider.selectedModeIndex == 1 ||
+                    _provider.selectedModeIndex == 4;
+                final isRecordingVideo =
+                    (_provider.useDeepARCamera &&
+                        _provider.selectedEffect != null)
+                    ? _deepARService.isRecording
+                    : _recordingManager.isVideoRecording;
+
+                // 60s/15s video mode: show record or stop button
+                if (isVideoMode) {
+                  return SizedBox(
+                    width: 80.w,
+                    height: 80.h,
+                    child: SvgPicture.asset(
+                      isRecordingVideo
+                          ? 'assets/icons/social/social_create_stop_button.svg'
+                          : 'assets/icons/social/social_create_record_button.svg',
+                      width: 80.w,
+                      height: 80.h,
+                      fit: BoxFit.contain,
+                    ),
+                  );
+                }
+
+                // Photo/other: show capture circle
+                return Container(
+                  width: 80.w,
+                  height: 80.h,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2.w),
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 70.w,
+                      height: 70.h,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: selectedFilter == null
+                            ? const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  // Color(0xFF4A6CF7),
+                                  // Color(0xFF6A5BFF)
+                                  Color(0xFF51A2FF), // blue
+                                  Color(0xFFAD46FF), // purple
+                                ],
+                              )
+                            : null,
+                        color: selectedFilter != null ? Colors.white : null,
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: selectedFilter == null
+                          ? Center(
+                              child: Image.asset(
+                                'assets/icons/social/solar_camera_bold.png',
+                                width: 36.w,
+                                height: 36.w,
+                                fit: BoxFit.contain,
+                                color: Colors.white,
+                                colorBlendMode: BlendMode.srcIn,
+                                errorBuilder: (_, __, ___) => Icon(
+                                  Icons.camera_alt,
+                                  color: Colors.white,
+                                  size: 32.w,
+                                ),
+                              ),
+                            )
+                          : _buildFilterPreviewImage(selectedFilter),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUiControlsStack(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+
+    final modeLabels = [
+      localizations.translate('socialCreateMode60s') ?? '60s',
+      localizations.translate('socialCreateMode15s') ?? '15s',
+      localizations.translate('socialCreateModeText') ?? 'Text',
+      localizations.translate('socialCreateModePhoto') ?? 'Photo',
+      localizations.translate('socialCreateModeVideo') ?? 'Video',
+      localizations.translate('socialCreateModeLive') ?? 'Live',
+      localizations.translate('socialCreateModeAudio') ?? 'Audio',
+      localizations.translate('socialCreateModeTemplates') ?? 'Templates',
+      localizations.translate('socialCreateModeBusiness') ?? 'Tag Business',
+    ];
+
+    return SafeArea(
+      child: Stack(
+        children: [
+          // Music pill - top center (only show when a song is selected)
+          if (!_provider.isDraggingOverlay &&
+              _provider.selectedSong != null) ...[
+            Positioned(
+              top: 12.h,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: SocialMusicPill(
+                  title: _provider.selectedSong!.title,
+                  onRemove: () {
+                    _provider.clearSelectedSong();
+                  },
+                ),
+              ),
+            ),
+          ],
+          // AR object scale controls (only when AR mode and an object is selected)
+          if (_provider.isArModeActive &&
+              _provider.selectedArObject != null) ...[
+            Positioned(
+              right: 16.w,
+              bottom: 300.h,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildArScaleButton(
+                    icon: Icons.add,
+                    onTap: () =>
+                        _arCameraViewKey.currentState?.increaseObjectScale(),
+                  ),
+                  SizedBox(height: 12.h),
+                  _buildArScaleButton(
+                    icon: Icons.remove,
+                    onTap: () =>
+                        _arCameraViewKey.currentState?.decreaseObjectScale(),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          // Text overlay gesture handlers - visible and draggable
+          // Hide text overlays in video mode (index 4)
+          if (_provider.selectedModeIndex != 4) ...[
+            for (final item in _provider.overlayTexts)
+              Positioned(
+                top: item.position.dy,
+                left: item.position.dx,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (!_provider.isDraggingOverlay) {
+                      _openTextEditor(item: item);
+                    }
+                  },
+                  onPanStart: (details) {
+                    _provider.setDraggingOverlay(true);
+                    _provider.setNearDelete(false);
+                  },
+                  onPanUpdate: (details) {
+                    final size = MediaQuery.of(context).size;
+                    final overlayTexts = _provider.overlayTexts;
+                    final index = overlayTexts.indexWhere(
+                      (t) => t.id == item.id,
+                    );
+                    if (index == -1) {
+                      return;
+                    }
+                    final current = overlayTexts[index];
+                    final newDx = (current.position.dx + details.delta.dx)
+                        .clamp(0.0, size.width - 100);
+                    final newDy = (current.position.dy + details.delta.dy)
+                        .clamp(0.0, size.height - 100);
+                    _provider.updateOverlayText(
+                      current.copyWith(position: Offset(newDx, newDy)),
+                    );
+
+                    // Highlight delete area when close to bottom (bottom 20% of screen)
+                    _provider.setNearDelete(newDy > size.height * 0.8);
+                  },
+                  onPanEnd: (details) {
+                    final size = MediaQuery.of(context).size;
+                    // Trash behavior: drop in bottom 20% to delete
+                    final overlayTexts = _provider.overlayTexts;
+                    final index = overlayTexts.indexWhere(
+                      (t) => t.id == item.id,
+                    );
+                    if (index != -1 &&
+                        overlayTexts[index].position.dy > size.height * 0.8) {
+                      _provider.removeOverlayText(item.id);
+                    }
+                    _provider.setDraggingOverlay(false);
+                    _provider.setNearDelete(false);
+                  },
+                  onPanCancel: () {
+                    _provider.setDraggingOverlay(false);
+                    _provider.setNearDelete(false);
+                  },
+                  // Match the actual text overlay widget for proper hit testing
+                  child: Container(
+                    padding: item.hasBackground
+                        ? EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h)
+                        : EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                    decoration: item.hasBackground
+                        ? BoxDecoration(
+                            color: Colors.black.withOpacity(0.5),
+                            borderRadius: BorderRadius.circular(12.r),
+                          )
+                        : null,
+                    child: Text(
+                      item.text,
+                      textAlign: item.alignment,
+                      style: GoogleFonts.poppins(
+                        color: item.color,
+                        fontSize: item.fontSize.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+          // Right toolbar icons
+          if (!_provider.isDraggingOverlay) ...[
+            Positioned(
+              right: 7.w,
+              top: 12.h,
+              child: SocialRightToolbar(
+                isMicExpanded: _provider.isMicExpanded,
+                isTorchOn: _provider.isTorchOn,
+                onCameraSwitch: _onSwitchCamera,
+                onFlashToggle: _onToggleFlash,
+                onTextTap: _onTextTap,
+                onToggleMic: () {
+                  _provider.toggleMicExpanded();
+                },
+                onMusicTap: () async {
+                  final song = await AddSongBottomSheet.show(context);
+                  if (song != null) {
+                    _provider.setSelectedSong(song);
+                  }
+                },
+              ),
+            ),
+          ],
+          // Delete icon at bottom - always visible when dragging
+          if (_provider.isDraggingOverlay) ...[
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 20.h,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 20.w,
+                    vertical: 12.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _provider.isNearDelete
+                        ? Colors.red.withOpacity(0.95)
+                        : Colors.black.withOpacity(0.8),
+                    borderRadius: BorderRadius.circular(25.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _provider.isNearDelete
+                            ? Colors.red.withOpacity(0.5)
+                            : Colors.black.withOpacity(0.3),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.delete_outline,
+                        color: Colors.white,
+                        size: _provider.isNearDelete ? 28.w : 24.w,
+                      ),
+                      SizedBox(width: 10.w),
+                      Text(
+                        _provider.isNearDelete
+                            ? 'Release to delete'
+                            : 'Drag here to remove',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 14.sp,
+                          fontWeight: _provider.isNearDelete
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+
+          // Sub-tabs (60s, 15s, Photo, Voice, Text) + gallery picker - only in Post tab.
+          // Do NOT show on Live screen (mainTabIndex == 2).
+          if (_provider.mainTabIndex == 0 &&
+              !(_provider.isCaptured && _provider.selectedEffect != null) &&
+              !_provider.isDraggingOverlay &&
+              _provider.mainTabIndex != 2) ...[
+            Positioned(
+              left: 11.w,
+              right: 11.w,
+              bottom: _provider.isLiveWithVideo ? 180.h : 200.h,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SocialModeSelector(
+                      labels: [
+                        modeLabels[0], // 60s
+                        modeLabels[1], // 15s
+                        modeLabels[3], // Photo
+                        modeLabels[6], // Audio/Voice
+                        modeLabels[2], // Text
+                      ],
+                      selectedIndex: _provider.selectedModeIndex == 0
+                          ? 0
+                          : _provider.selectedModeIndex == 1
+                          ? 1
+                          : _provider.selectedModeIndex == 3
+                          ? 2
+                          : _provider.selectedModeIndex == 6
+                          ? 3
+                          : _provider.selectedModeIndex == 2
+                          ? 4
+                          : 2,
+                      isRecording: _provider.isRecording,
+                      recordingDuration: _provider.recordingDuration,
+                      isVideoMode:
+                          _provider.selectedModeIndex == 0 ||
+                          _provider.selectedModeIndex == 1 ||
+                          _provider.selectedModeIndex == 4,
+                      maxDurationSeconds: _provider.maxRecordingDurationSeconds,
+                      onModeTap: (index) async {
+                        final actualIndex = index == 0
+                            ? 0
+                            : index == 1
+                            ? 1
+                            : index == 2
+                            ? 3
+                            : index == 3
+                            ? 6
+                            : 2;
+                        await _handleModeTap(actualIndex);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          // Bottom indicator bar (shown for Live with Video)
+          if (_provider.isLiveWithVideo) ...[
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 3.h,
+              child: Center(
+                child: Container(
+                  width: 124.w,
+                  height: 6.h,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2A2A2A),
+                    borderRadius: BorderRadius.circular(100.r),
+                  ),
+                ),
+              ),
+            ),
+          ],
+          // Live with Video UI (shown when Live with Video is active)
+          if (_provider.isLiveWithVideo) ...[
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SocialLiveWithVideoControls(
+                titleController: _provider.titleController,
+                onRecordTap: () {
+                  // Handle go live action
+                  if (_provider.isRecording) {
+                    _stopRecording();
+                  } else {
+                    _startRecording();
+                  }
+                },
+                isRecording: _provider.isRecording,
+              ),
+            ),
+          ],
+          // Small tutorial overlay for Try AR mode (center of screen)
+          if (_provider.isArModeActive && _showArTutorial) ...[
+            Positioned.fill(
+              child: Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 12.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.78),
+                      borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(
+                        color: const Color(0xFF4A6CF7),
+                        width: 1.2,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              'How to use AR',
+                              style: AppTypography.bodyMedium.copyWith(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const Spacer(),
+                            GestureDetector(
+                              onTap: () {
+                                if (mounted) {
+                                  setState(() {
+                                    _showArTutorial = false;
+                                  });
+                                }
+                              },
+                              child: Icon(
+                                Icons.close,
+                                size: 18.w,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 8.h),
+                        Text(
+                          '1. Move your phone slowly to find a flat surface.',
+                          style: AppTypography.bodySmall.copyWith(
+                            fontSize: 12.sp,
+                            color: Colors.white.withOpacity(0.9),
+                          ),
+                        ),
+                        SizedBox(height: 4.h),
+                        Text(
+                          '2. When a grid/net appears, the surface is ready.',
+                          style: AppTypography.bodySmall.copyWith(
+                            fontSize: 12.sp,
+                            color: Colors.white.withOpacity(0.9),
+                          ),
+                        ),
+                        SizedBox(height: 4.h),
+                        Text(
+                          '3. Tap "Objects" and pick an object to place it.',
+                          style: AppTypography.bodySmall.copyWith(
+                            fontSize: 12.sp,
+                            color: Colors.white.withOpacity(0.9),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+          // Capture button and filters row - combined horizontal scrollable row
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 80.h, // Above main tab bar
+            child: IgnorePointer(
+              ignoring:
+                  !(_provider.mainTabIndex == 0 &&
+                      !(_provider.isCaptured &&
+                          _provider.selectedEffect != null) &&
+                      !_provider.isLiveWithVideo &&
+                      !_provider.isDraggingOverlay),
+              child: Opacity(
+                opacity:
+                    (_provider.mainTabIndex == 0 &&
+                        !(_provider.isCaptured &&
+                            _provider.selectedEffect != null) &&
+                        !_provider.isLiveWithVideo &&
+                        !_provider.isDraggingOverlay)
+                    ? 1
+                    : 0,
+                child: _isLoadingFilters || _allFilters.isEmpty
+                    ? Center(
+                        child: SizedBox(
+                          height: 80.h,
+                          width: 80.w,
+                          child: const ThemedLoader(useLightColor: true, strokeWidth: 2),
+                        ),
+                      )
+                    : _buildCaptureButtonWithFilters(context),
+              ),
+            ),
+          ),
+
+          // Main tab bar at bottom
+          if (!_provider.isDraggingOverlay) ...[
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SocialMainTabBar(
+                selectedIndex: _provider.mainTabIndex,
+                onTabTap: (index) {
+                  _provider.setMainTabIndex(index);
+                  if (index == 2) {
+                    // Live tab - show sub-tabs for live with video/audio
+                    // This will be handled in the Live tab view
+                  }
+                },
+                trailing: _provider.mainTabIndex == 0
+                    ? SocialGalleryPickerButton(size: 44)
+                    : null,
+              ),
+            ),
+          ],
+          // Close button (X) - top-left with circular semi-transparent background
+          if (!_provider.isDraggingOverlay) ...[
+            Positioned(
+              left: 16.w,
+              top: 10.h,
+              child: GestureDetector(
+                onTap: () {
+                  if (_provider.selectedEffect != null) {
+                    _provider.setSelectedEffect(null);
+                    _provider.setCaptured(false);
+                    _provider.setRecording(false);
+                    _provider.setRecordingDuration(Duration.zero);
+                    _recordingManager.stopRecordingTimer();
+                    _provider.setSelectedModeIndex(3); // Reset to Photo
+                  } else {
+                    Navigator.of(context).pop();
+                  }
+                },
+                child: Container(
+                  width: 40.w,
+                  height: 40.h,
+                  decoration: BoxDecoration(
+                    color: AppColors.cameraSemiTransparentWhite23,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Icon(Icons.close, color: Colors.white, size: 20.w),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+
+    final modeLabels = [
+      localizations.translate('socialCreateMode60s') ?? '60s',
+      localizations.translate('socialCreateMode15s') ?? '15s',
+      localizations.translate('socialCreateModeText') ?? 'Text',
+      localizations.translate('socialCreateModePhoto') ?? 'Photo',
+      localizations.translate('socialCreateModeVideo') ?? 'Video',
+      localizations.translate('socialCreateModeLive') ?? 'Live',
+      localizations.translate('socialCreateModeAudio') ?? 'Audio',
+      localizations.translate('socialCreateModeTemplates') ?? 'Templates',
+      localizations.translate('socialCreateModeBusiness') ?? 'Tag Business',
+    ];
+
+    // Show Templates view when Templates tab is selected
+    if (_provider.mainTabIndex == 1) {
+      return SocialTemplatesView(
+        selectedCategory: _provider.selectedTemplateCategory,
+        onCategoryChanged: (index) {
+          _provider.setSelectedTemplateCategory(index);
+        },
+        onClose: () {
+          _provider.setMainTabIndex(0); // Reset to Post tab
+          _provider.setSelectedTemplateCategory(0);
+        },
+      );
+    }
+
+    // Show Live with Video view when Live with Video mode is active
+    if (_provider.isLiveWithVideo) {
+      // Build camera preview based on current state
+      // The preview will update when the widget rebuilds (e.g., when Agora initializes)
+      Widget? cameraPreview;
+
+      if (_provider.useAntMedia) {
+        // Ant Media conference flow - show local + remote streams
+        if (_antMediaLocalStream != null) {
+          if (_antMediaRemoteStreams.isNotEmpty) {
+            // Split screen: local + remote conference participants
+            cameraPreview = Column(
+              children: [
+                Expanded(
+                  child: AntMediaPreview(mediaStream: _antMediaLocalStream),
+                ),
+                for (final remoteStream in _antMediaRemoteStreams)
+                  Expanded(
+                    child: AntMediaPreview(mediaStream: remoteStream),
+                  ),
+              ],
+            );
+            debugPrint(
+              'SocialCreatePage: Ant Media split view - ${_antMediaRemoteStreams.length} remote(s)',
+            );
+          } else {
+            cameraPreview = AntMediaPreview(mediaStream: _antMediaLocalStream);
+          }
+          debugPrint('SocialCreatePage: Using Ant Media preview');
+        } else {
+          cameraPreview = Container(
+            color: Colors.black,
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (_provider.isStartingLive)
+                    const ThemedLoader(useLightColor: true)
+                  else
+                    Icon(Icons.live_tv, color: Colors.white54, size: 64.w),
+                  SizedBox(height: 16.h),
+                  Text(
+                    _provider.isStartingLive
+                        ? 'Connecting to Ant Media...'
+                        : _antMediaConnectionFailed
+                        ? 'Connection failed. Tap Go Live to retry.'
+                        : 'Tap Go Live to start streaming',
+                    style: TextStyle(color: Colors.white70, fontSize: 16.sp),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+      } else if (_liveStreamingService.isInitialized &&
+          _liveStreamingService.engine != null) {
+        // Agora is initialized - use Agora preview
+        cameraPreview = AgoraCameraPreview(
+          rtcEngine: _liveStreamingService.engine,
+        );
+        debugPrint('SocialCreatePage: Using Agora camera preview');
+      } else if (_provider.useDeepARCamera) {
+        // DeepAR camera
+        cameraPreview = DeepARCameraWidget(
+          initialEffect: _provider.selectedEffect?.id,
+          onInitialized: () {
+            debugPrint('DeepAR camera initialized for live video');
+          },
+          onError: (error) {
+            debugPrint('DeepAR error in live video: $error');
+          },
+        );
+      } else if (!_provider.isLiveWithVideo &&
+          _cameraManager.cameraController != null &&
+          _cameraManager.cameraController!.value.isInitialized) {
+        // Flutter camera - only when NOT in live video mode.
+        // In live mode we use Agora/DeepAR; camera is disposed when live starts.
+        cameraPreview = ClipRect(
+          child: FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(
+              width:
+                  _cameraManager.cameraController!.value.previewSize?.height ??
+                  1080,
+              height:
+                  _cameraManager.cameraController!.value.previewSize?.width ??
+                  1920,
+              child: CameraPreview(_cameraManager.cameraController!),
+            ),
+          ),
+        );
+      } else {
+        // Fallback - show loading indicator instead of black screen
+        cameraPreview = Container(
+          color: Colors.black,
+          child: const Center(
+            child: ThemedLoader(useLightColor: true),
+          ),
+        );
+        debugPrint(
+          'SocialCreatePage: No camera preview available, showing loading indicator',
+        );
+      }
+
+      // Auto-start Ant Media when entering live screen (so camera shows immediately)
+      if (_provider.useAntMedia &&
+          !_antMediaService.isPublishing &&
+          !_provider.isRecording &&
+          !_antMediaAutoStartScheduled &&
+          !_antMediaConnectionFailed) {
+        _antMediaAutoStartScheduled = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _startAntMediaLiveStreaming();
+        });
+      }
+
+      return ListenableBuilder(
+        listenable: Listenable.merge([
+          _liveStreamingService,
+          _provider,
+          if (_provider.useAntMedia) _antMediaService,
+        ]),
+        builder: (context, _) => SocialLiveWithVideoView(
+          titleController: _provider.titleController,
+          selectedFriends: _provider.selectedFriends,
+          cameraPreview: cameraPreview,
+          comments: const [], // TODO: Connect to real-time comment data
+          audienceCount: _liveStreamingService.audienceCount,
+          onRemoveFriend: (index) {
+            _provider.removeFriend(index);
+          },
+          onMusicTap: () async {
+            final song = await AddSongBottomSheet.show(context);
+            if (song != null) {
+              _provider.setSelectedSong(song);
+            }
+          },
+          onClose: () async {
+            // Ensure live stream is properly stopped when closing the live page
+            if (_provider.isRecording) {
+              if (_provider.useAntMedia) {
+                await _stopAntMediaLiveStreaming();
+              } else {
+                await _stopLiveStreaming();
+              }
+            }
+            _antMediaAutoStartScheduled = false;
+            _antMediaConnectionFailed = false;
+            _provider.setLiveWithVideo(false);
+            _provider.setSelectedModeIndex(3); // Reset to Photo
+            _provider.clearSelectedFriends();
+          },
+          onBringFriendsTap: () async {
+            final selectedFriends = await BringFriendsBottomSheet.show(context);
+            if (selectedFriends != null && selectedFriends.isNotEmpty) {
+              // Send invite for each selected friend (one API call per user)
+              for (final friend in selectedFriends) {
+                await _inviteFriendToLive(friend);
+              }
+              _provider.setSelectedFriends(selectedFriends);
+            }
+          },
+          onRecordTap: () async {
+            // Handle record action for live video
+            if (_provider.isRecording) {
+              if (_provider.useAntMedia) {
+                await _stopAntMediaLiveStreaming();
+              } else {
+                await _stopLiveStreaming();
+              }
+            } else {
+              if (_provider.useAntMedia) {
+                await _startAntMediaLiveStreaming();
+              } else {
+                await _startLiveStreaming();
+              }
+            }
+          },
+          isRecording: _provider.isRecording,
+          isStartingLive: _provider.isStartingLive,
+          recordingDuration: _provider.recordingDuration,
+          selectedModeIndex: _provider.selectedModeIndex,
+          modeLabels: modeLabels,
+          onModeTap: (index) async {
+            _provider.setSelectedModeIndex(index);
+            // Stop recording if switching modes
+            if (_provider.isRecording) {
+              _stopRecording();
+            }
+            // Navigate to Audio Record page when Audio mode is selected (index 6)
+            if (index == 6) {
+              context.push(AppRoutes.socialAudioRecord);
+            }
+            // Show Live options bottom sheet when Live is clicked (index 5)
+            if (index == 5) {
+              final option = await LiveOptionsBottomSheet.show(context);
+              if (option == LiveOptionType.video) {
+                // Check microphone permission (no request - use PermissionHelper)
+                if (!mounted) return;
+                final hasMic = await PermissionHelper.instance.checkForFeature(
+                  context,
+                  permission: Permission.microphone,
+                  featureName: 'live streaming',
+                );
+                if (!hasMic) return;
+                // Ask if user wants to use Agora or Ant Media
+                if (mounted) {
+                  final choice = await RestreamChoiceBottomSheet.show(context);
+                  if (choice == null) return; // User cancelled
+
+                  _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+                  _provider.setUseRestream(false);
+
+                  if (_provider.useAntMedia) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Connecting to Ant Media...'),
+                        duration: Duration(seconds: 1),
+                      ),
+                    );
+                  } else {
+                    _restreamService.clear();
+                  }
+                }
+
+                // Initialize Agora with video preview before setting live mode (only when not using Ant Media)
+                if (!_provider.useAntMedia &&
+                    !_liveStreamingService.isInitialized) {
+                  debugPrint(
+                    'Initializing Agora before entering live video mode...',
+                  );
+                  try {
+                    await _liveStreamingService.initialize();
+                    await _liveStreamingService.ensureVideoPreview(
+                      useFrontCamera: _provider.liveUseFrontCamera,
+                    );
+                    debugPrint(
+                      'Agora initialized with video preview before live mode',
+                    );
+                  } catch (e) {
+                    debugPrint(
+                      'Failed to initialize Agora before live mode: $e',
+                    );
+                    // Continue anyway - will initialize when starting live
+                  }
+                }
+
+                // Set Live with Video mode
+                _provider.setLiveWithVideo(true);
+                _provider.setLiveWithAudio(false);
+                _provider.setSelectedModeIndex(5); // Keep Live selected
+              } else if (option == LiveOptionType.audio) {
+                // Ask if user wants Agora or Ant Media (same as video)
+                if (mounted) {
+                  final choice = await RestreamChoiceBottomSheet.show(context);
+                  if (choice == null) return;
+                  _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+                  _provider.setUseRestream(false);
+                  if (_provider.useAntMedia) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Ant Media audio live ready'),
+                        duration: Duration(seconds: 1),
+                      ),
+                    );
+                  }
+                }
+                _provider.setLiveWithAudio(true);
+                _provider.setLiveWithVideo(false);
+                _provider.setMicExpanded(true);
+                _provider.setSelectedModeIndex(5); // Keep Live selected
+              } else {
+                // User cancelled, reset to previous mode
+                _provider.setSelectedModeIndex(3); // Reset to Photo
+              }
+            } else {
+              // Reset Live with Video and Live with Audio when switching to other modes
+              _provider.setLiveWithVideo(false);
+              _provider.setLiveWithAudio(false);
+            }
+            // Show Tag Business bottom sheet when Tag Business is selected (index 8)
+            if (index == 8) {
+              await TagBusinessBottomSheet.show(context);
+            }
+          },
+          onCameraSwitchTap: () async {
+            if (_provider.useAntMedia) {
+              _antMediaService.switchCamera();
+            } else if (_liveStreamingService.isInitialized) {
+              await _liveStreamingService.switchCamera();
+            } else if (_provider.useDeepARCamera) {
+              await DeepARService.instance.switchCamera();
+            } else {
+              await _cameraManager.switchCamera();
+            }
+            if (_provider.mainTabIndex == 2) {
+              _provider.toggleLiveCameraFacing();
+            }
+          },
+          onFlashTap: _onToggleFlash,
+          isTorchOn: _provider.isTorchOn,
+          useAntMedia: _provider.useAntMedia,
+        ),
+      );
+    }
+
+    // Show Live tab view when Live tab is selected (but not if Live with Video/Audio is active)
+    if (_provider.mainTabIndex == 2 &&
+        !_provider.isLiveWithVideo &&
+        !_provider.isLiveWithAudio) {
+      // Figma asset fallbacks (use network if local asset missing)
+      // Local asset paths (downloaded from Figma)
+      const flipIconUrl = 'assets/images/social/figma_flip.svg';
+      const enhanceIconUrl = 'assets/images/social/figma_enhance.svg';
+      const effectsIconUrl = 'assets/images/social/figma_effects.svg';
+      const settingsIconUrl = 'assets/images/social/figma_settings.svg';
+      const shareIconUrl = 'assets/images/social/figma_share.svg';
+
+      // Show Live tab selection UI with sub-tabs + practice overlay and Go LIVE CTA
+      return Scaffold(
+        backgroundColor: AppColors.cameraBackground,
+        body: Stack(
+          children: [
+            // Camera preview (background) - if a DeepAR effect is selected show DeepAR preview
+            if (_provider.useDeepARCamera && _provider.selectedEffect != null)
+              Positioned.fill(
+                child: DeepARCameraWidget(
+                  initialEffect: _provider.selectedEffect?.id,
+                  onInitialized: () {
+                    debugPrint('DeepAR initialized in Live selection preview');
+                  },
+                  onError: (error) {
+                    debugPrint('DeepAR error in Live preview: $error');
+                  },
+                ),
+              )
+            else
+              SocialCameraBackground(
+                isPhotoMode: true,
+                isVideoMode: false,
+                hasCameraPermission: _cameraManager.hasCameraPermission,
+                cameraController: _cameraManager.cameraController,
+                backgroundImagePath: _liveVideoBackgroundPath,
+              ),
+
+            // Safe area content
+            SafeArea(
+              child: Stack(
+                children: [
+                  // Close button (top-left)
+                  Positioned(
+                    left: 16.w,
+                    top: 10.h,
+                    child: GestureDetector(
+                      onTap: () {
+                        _provider.setMainTabIndex(0); // Reset to Post tab
+                      },
+                      child: Container(
+                        width: 40.w,
+                        height: 40.h,
+                        decoration: BoxDecoration(
+                          color: AppColors.cameraSemiTransparentWhite23,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 20.w,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // Practice mode overlay near top (title + description + Practice now)
+                  Positioned(
+                    left: 22.w,
+                    right: 22.w,
+                    top: 100.h,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Practice mode is available',
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 20.sp,
+                          ),
+                        ),
+                        SizedBox(height: 8.h),
+                        Text(
+                          'This mode is only visible to you. You’ll have 30 seconds or more to explore LIVE features.',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: Colors.white.withOpacity(0.85),
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        GestureDetector(
+                          onTap: () async {
+                            // Open practice video in an in-app WebView dialog
+                            const videoUrl =
+                                'https://www.youtube.com/shorts/PL1hVDIusE4';
+                            await showDialog(
+                              context: context,
+                              builder: (context) =>
+                                  PracticeVideoDialog(videoUrl: videoUrl),
+                            );
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 20.w,
+                              vertical: 12.h,
+                            ),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 1.5,
+                              ),
+                              borderRadius: BorderRadius.circular(30.r),
+                              color: Colors.transparent,
+                            ),
+                            child: Text(
+                              'Practice now',
+                              style: AppTypography.bodyMedium.copyWith(
+                                color: Colors.white,
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Row of icon buttons (Flip, Enhance, Effects, Settings, Share) above Go LIVE
+                  Positioned(
+                    left: 22.w,
+                    right: 22.w,
+                    bottom: 200.h,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          _liveIconButton(
+                            flipIconUrl,
+                            'Flip',
+                            onTap: () async {
+                              // Switch between primary (back) and secondary (front) camera (UI only, not sent to API)
+                              if (_liveStreamingService.isInitialized) {
+                                await _liveStreamingService.switchCamera();
+                              } else if (_provider.useDeepARCamera) {
+                                await DeepARService.instance.switchCamera();
+                              } else {
+                                await _cameraManager.switchCamera();
+                              }
+                              _provider.toggleLiveCameraFacing();
+                            },
+                          ),
+                          SizedBox(width: 18.w),
+                          _liveIconButton(
+                            enhanceIconUrl,
+                            'Enhance',
+                            onTap: () {
+                              // Open enhance/effects sheet
+                              EffectsBottomSheet.show(context);
+                            },
+                          ),
+                          SizedBox(width: 18.w),
+                          _liveIconButton(
+                            effectsIconUrl,
+                            'Effects',
+                            onTap: () async {
+                              final EffectItem? selected =
+                                  await EffectsBottomSheet.show(context);
+                              if (selected != null) {
+                                await _applySelectedEffect(selected);
+                              }
+                            },
+                          ),
+                          SizedBox(width: 18.w),
+                          _liveIconButton(
+                            settingsIconUrl,
+                            'Settings',
+                            onTap: () {
+                              LiveSettingsBottomSheet.show(
+                                context,
+                                provider: _provider,
+                              );
+                            },
+                          ),
+                          SizedBox(width: 18.w),
+                          _liveIconButton(
+                            shareIconUrl,
+                            'Share',
+                            onTap: () {
+                              Share.share('Join my live stream!');
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Go LIVE CTA - big pill button
+                  Positioned(
+                    left: 22.w,
+                    right: 22.w,
+                    bottom: 120.h,
+                    child: GestureDetector(
+                      onTap: () async {
+                        // If already actively live via provider, proceed with provider state.
+                        if (_provider.isLiveWithVideo ||
+                            _provider.isLiveWithAudio) {
+                          await _startLiveForSelectedTab();
+                          return;
+                        }
+
+                        // Otherwise use the visual selection to decide the flow (no immediate provider change).
+                        final visualVideoSelected =
+                            _liveVisualSelectedIndex == 0;
+                        await _startLiveForSelectedTab(
+                          forceVideo: visualVideoSelected,
+                        );
+                      },
+                      child: Container(
+                        height: 56.h,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFF575C).withOpacity(0.85),
+                          borderRadius: BorderRadius.circular(33.r),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.4),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Text(
+                            'Go LIVE',
+                            style: AppTypography.bodyLarge.copyWith(
+                              color: Colors.white,
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // Live sub-tabs (Live with Video, Live with Audio only) - show selection state
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 60.h, // Above main tab bar
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20.w),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _buildLiveSubTab(
+                              'Live with Video',
+                              Icons.videocam,
+                              _liveVisualSelectedIndex == 0,
+                              () {
+                                setState(() {
+                                  _liveVisualSelectedIndex = 0;
+                                });
+                              },
+                            ),
+                            SizedBox(width: 20.w),
+                            _buildLiveSubTab(
+                              'Live with Audio only',
+                              Icons.mic,
+                              _liveVisualSelectedIndex == 1,
+                              () {
+                                setState(() {
+                                  _liveVisualSelectedIndex = 1;
+                                });
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // Main tab bar
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: SocialMainTabBar(
+                      selectedIndex: _provider.mainTabIndex,
+                      onTabTap: (index) {
+                        _provider.setMainTabIndex(index);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Show Live with Audio view when Live with Audio mode is active
+    if (_provider.isLiveWithAudio) {
+      final profileProvider = Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      );
+      final userImageUrl = profileProvider.userProfile?.userImage;
+
+      return ListenableBuilder(
+        listenable: _liveStreamingService,
+        builder: (context, _) => SocialLiveWithAudioView(
+          titleController: _provider.liveTitleController,
+          isMicExpanded: _provider.isMicExpanded,
+          selectedFriends: _provider.selectedFriends,
+          isStartingLive: _provider.isStartingLive,
+          profileImageUrl: userImageUrl,
+          comments: const [], // TODO: Connect to real-time comment data
+          audienceCount: _liveStreamingService.audienceCount,
+          onRemoveFriend: (index) {
+            _provider.removeFriend(index);
+          },
+          onToggleMic: () {
+            _provider.toggleMicExpanded();
+          },
+          onMusicTap: () async {
+            final song = await AddSongBottomSheet.show(context);
+            if (song != null) {
+              _provider.setSelectedSong(song);
+            }
+          },
+          onClose: () async {
+            // Stop audio streaming if active (Agora or Ant Media)
+            if (_provider.isRecording) {
+              if (_provider.useAntMedia) {
+                await _stopAntMediaLiveStreaming();
+              } else {
+                await _stopAudioLiveStreaming();
+              }
+            }
+            _provider.setLiveWithAudio(false);
+            _provider.setSelectedModeIndex(3); // Reset to Photo
+            _provider.setMicExpanded(false);
+            _provider.clearSelectedFriends();
+          },
+          onBringFriendsTap: () async {
+            final selectedFriends = await BringFriendsBottomSheet.show(context);
+            if (selectedFriends != null && selectedFriends.isNotEmpty) {
+              // Send invite for each selected friend (one API call per user)
+              for (final friend in selectedFriends) {
+                await _inviteFriendToLive(friend);
+              }
+              _provider.setSelectedFriends(selectedFriends);
+            }
+          },
+          onRecordTap: () async {
+            // Handle record action for live audio (Agora or Ant Media)
+            if (_provider.isRecording) {
+              if (_provider.useAntMedia) {
+                await _stopAntMediaLiveStreaming();
+              } else {
+                await _stopAudioLiveStreaming();
+              }
+            } else {
+              if (_provider.useAntMedia) {
+                await _startAntMediaAudioLiveStreaming();
+              } else {
+                await _startAudioLiveStreaming();
+              }
+            }
+          },
+          isRecording: _provider.isRecording,
+          recordingDuration: _provider.recordingDuration,
+          selectedModeIndex: _provider.selectedModeIndex,
+          modeLabels: modeLabels,
+          onModeTap: (index) async {
+            _provider.setSelectedModeIndex(index);
+            // Stop recording if switching modes
+            if (_provider.isRecording) {
+              _stopRecording();
+            }
+            // Navigate to Audio Record page when Audio mode is selected (index 6)
+            if (index == 6) {
+              context.push(AppRoutes.socialAudioRecord);
+            }
+            // Show Live options bottom sheet when Live is clicked (index 5)
+            if (index == 5) {
+              final option = await LiveOptionsBottomSheet.show(context);
+              if (option == LiveOptionType.video) {
+                // Check microphone permission (no request - use PermissionHelper)
+                if (!mounted) return;
+                final hasMic = await PermissionHelper.instance.checkForFeature(
+                  context,
+                  permission: Permission.microphone,
+                  featureName: 'live streaming',
+                );
+                if (!hasMic) return;
+                // Ask if user wants to use Agora or Ant Media
+                if (mounted) {
+                  final choice = await RestreamChoiceBottomSheet.show(context);
+                  if (choice == null) return; // User cancelled
+
+                  _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+                  _provider.setUseRestream(false);
+
+                  if (_provider.useAntMedia) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Connecting to Ant Media...'),
+                        duration: Duration(seconds: 1),
+                      ),
+                    );
+                  } else {
+                    _restreamService.clear();
+                  }
+                }
+
+                // Initialize Agora when not using Ant Media
+                if (!_provider.useAntMedia &&
+                    !_liveStreamingService.isInitialized) {
+                  try {
+                    await _liveStreamingService.initialize();
+                    await _liveStreamingService.ensureVideoPreview(
+                      useFrontCamera: _provider.liveUseFrontCamera,
+                    );
+                  } catch (e) {
+                    debugPrint('Failed to initialize Agora: $e');
+                  }
+                }
+
+                // Set Live with Video mode
+                _provider.setLiveWithVideo(true);
+                _provider.setLiveWithAudio(false);
+                _provider.setSelectedModeIndex(5); // Keep Live selected
+              } else if (option == LiveOptionType.audio) {
+                // Ask if user wants Agora or Ant Media (same as video)
+                if (mounted) {
+                  final choice = await RestreamChoiceBottomSheet.show(context);
+                  if (choice == null) return;
+                  _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+                  _provider.setUseRestream(false);
+                  if (_provider.useAntMedia) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Ant Media audio live ready'),
+                        duration: Duration(seconds: 1),
+                      ),
+                    );
+                  }
+                }
+                _provider.setLiveWithAudio(true);
+                _provider.setLiveWithVideo(false);
+                _provider.setMicExpanded(true);
+                _provider.setSelectedModeIndex(5); // Keep Live selected
+              } else {
+                // User cancelled, reset to previous mode
+                _provider.setSelectedModeIndex(3); // Reset to Photo
+              }
+            } else {
+              // Reset Live with Video and Live with Audio when switching to other modes
+              _provider.setLiveWithVideo(false);
+              _provider.setLiveWithAudio(false);
+            }
+            // Show Tag Business bottom sheet when Tag Business is selected (index 8)
+            if (index == 8) {
+              await TagBusinessBottomSheet.show(context);
+            }
+          },
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.cameraBackground,
+      body: Container(
+        color: AppColors.cameraBackground,
+        child: Stack(
+          children: [
+            // RepaintBoundary should only wrap camera preview and content overlays (text overlays)
+            // This ensures UI controls are NOT captured in photos
+            RepaintBoundary(
+              key: _previewKey,
+              child: Stack(
+                children: [
+                  // Camera / background layer - AR view, DeepAR, or normal camera
+                  if (_provider.isArModeActive)
+                    _arViewReady
+                        ? Positioned.fill(
+                            child: SocialArCameraView(
+                              key: _arCameraViewKey,
+                              selectedObjectUrl:
+                                  _provider.selectedArObject?.objectUrl,
+                            ),
+                          )
+                        : const Positioned.fill(
+                            child: ColoredBox(color: Colors.black),
+                          )
+                  else if (_provider.useDeepARCamera &&
+                      _provider.selectedEffect != null)
+                    // DeepAR camera with AR effects
+                    Positioned.fill(
+                      child: DeepARCameraWidget(
+                        initialEffect: _provider.selectedEffect!.id,
+                        onInitialized: () {
+                          debugPrint('DeepAR camera initialized');
+                        },
+                        onError: (error) {
+                          debugPrint('DeepAR error: $error');
+                          // Fall back to normal camera on error
+                          _provider.setUseDeepARCamera(false);
+                        },
+                      ),
+                    )
+                  else
+                    // Normal camera (CameraController for both photo and video)
+                    SocialCameraBackground(
+                      isPhotoMode: _provider.selectedModeIndex == 3,
+                      isVideoMode:
+                          _provider.selectedModeIndex == 4 ||
+                          _provider.selectedModeIndex == 0 ||
+                          _provider.selectedModeIndex == 1,
+                      hasCameraPermission: _cameraManager.hasCameraPermission,
+                      cameraController: _cameraManager.cameraController,
+                      backgroundImagePath: _getBackgroundImage(),
+                    ),
+
+                  // Text overlays are now rendered directly onto the image during capture
+                  // No need to include them in RepaintBoundary anymore
+                ],
+              ),
+            ),
+            // All UI controls are OUTSIDE RepaintBoundary so they won't be captured
+            _buildUiControlsStack(context),
+            // Loader when switching between camera and AR mode, or when AR view is loading
+            if (_isCameraSwitching ||
+                (_provider.isArModeActive && !_arViewReady))
+              Positioned.fill(
+                child: Container(
+                  color: Colors.black54,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const ThemedLoader(useLightColor: true),
+                        SizedBox(height: 16.h),
+                        Text(
+                          _provider.isArModeActive && !_arViewReady
+                              ? 'Loading AR...'
+                              : 'Switching camera...',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Dialog widget that shows a YouTube video in an in-app WebView.
+class PracticeVideoDialog extends StatefulWidget {
+  const PracticeVideoDialog({super.key, required this.videoUrl});
+
+  final String videoUrl;
+
+  @override
+  State<PracticeVideoDialog> createState() => _PracticeVideoDialogState();
+}
+
+class _PracticeVideoDialogState extends State<PracticeVideoDialog> {
+  late final WebViewController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..loadRequest(Uri.parse(widget.videoUrl));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 24.h),
+      backgroundColor: Colors.black,
+      child: SizedBox(
+        height: 540.h,
+        child: Column(
+          children: [
+            // Header with close button
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+              child: Row(
+                children: [
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: Container(
+                      width: 36.w,
+                      height: 36.w,
+                      decoration: BoxDecoration(
+                        color: Colors.white24,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.close, color: Colors.white, size: 20.w),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8.r),
+                child: WebViewWidget(controller: _controller),
+              ),
+            ),
+            SizedBox(height: 8.h),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Loading dialog shown while processing video
+class _VideoProcessingLoadingDialog extends StatelessWidget {
+  const _VideoProcessingLoadingDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: EdgeInsets.symmetric(horizontal: 40.w),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Loading GIF
+          Image.asset(
+            'assets/gif/loading.gif',
+            width: 250.w,
+            height: 250.w,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              // Fallback to circular progress indicator if GIF fails to load
+              return SizedBox(
+                width: 250.w,
+                height: 250.w,
+                child: Center(
+                  child: ThemedLoader(useLightColor: true),
+                ),
+              );
+            },
+          ),
+          SizedBox(height: 20.h),
+          Text(
+            'Processing video...',
+            style: GoogleFonts.poppins(
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

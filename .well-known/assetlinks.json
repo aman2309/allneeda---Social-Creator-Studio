@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.amani.group",
+      "sha256_cert_fingerprints": [
+        "B2:E1:48:89:96:08:8F:5E:80:15:F1:E3:37:E1:95:95:11:14:26:DD:2F:E3:54:CE:98:CB:56:F4:E5:35:AE:30"
+      ]
+    }
+  }
+]

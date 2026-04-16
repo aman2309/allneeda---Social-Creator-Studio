@@ -1,0 +1,312 @@
+# AI Agent Rules for Mr. Amani Customer App
+
+## AI Agent Behavior Rules
+
+### CRITICAL: Do Not Run App Automatically
+- **NEVER** run the Flutter app automatically using `flutter run` command
+- **NEVER** start the app in the background
+- Only run the app if the user explicitly requests it
+- Focus on code implementation and testing without running the full app
+
+### CRITICAL: Do Not Create Documentation Files
+- **NEVER** create .md documentation files automatically after implementing features
+- **NEVER** create status reports, implementation summaries, or feature documentation in .md format
+- Keep documentation in code comments and inline documentation only
+- Exception: Only create .md files when explicitly requested by the user
+
+### CRITICAL: Do Not Add APIs Without User Provision
+- **NEVER** add API calls or integrate APIs that are not explicitly provided by the user
+- **NEVER** assume API endpoints, request/response structures, or API behavior
+- **ALWAYS** wait for the user to provide API details (endpoint, method, request body, response structure) before implementing
+- **ONLY** implement APIs that the user has explicitly shared via curl commands, API documentation, or direct specification
+- If API integration is needed but not provided, ask the user for the API details first
+
+## Project Architecture
+
+### Architecture Pattern
+- **Feature-based Clean Architecture** - Each feature has domain, data, and presentation layers
+- **State Management**: Use Provider pattern consistently
+- **Error Handling**: Use `Either<Failure, T>` from dartz package
+- **Dependency Injection**: Use get_it for DI container
+
+### Directory Structure
+```
+lib/
+├── core/                    # Shared functionality across features
+│   ├── constants/          # App-wide constants
+│   ├── error/              # Failure classes
+│   ├── network/            # API client, interceptors
+│   ├── themes/             # Colors, typography, theme
+│   ├── localization/       # Translations
+│   ├── widgets/            # Shared widgets
+│   ├── utils/              # Utilities
+│   ├── di/                 # Dependency injection
+│   ├── navigation/         # AppRouter
+│   └── [analytics, notifications, payments, monitoring]/
+│
+└── features/               # Feature modules
+    ├── {feature_name}/
+    │   ├── domain/         # Entities, repositories (interfaces), use cases
+    │   ├── data/           # Models, datasources, repository implementations
+    │   └── presentation/   # Providers, pages, widgets
+```
+
+## Coding Rules
+
+### Daily Change Log Rule
+- Every working day, add a new change log entry at the **top** of the designated change log section in the main tracking file.
+- Format the date line as `YYYY-MM-DD` (e.g. `2025-12-15`).
+- Under each date, only add **very short bullet points** for main changes, e.g. `- login page API added`, `- home banner UI updated`, `- order history bug fixed`.
+
+### 1. Feature Development
+- **ALWAYS** follow the three-layer structure: domain → data → presentation
+- **NEVER** put business logic in presentation layer
+- **NEVER** put UI code in domain layer
+- Each feature should be independent and self-contained
+
+### 2. Domain Layer Rules
+- Entities must be pure Dart classes with no dependencies
+- Repository interfaces only (no implementations)
+- Use cases contain all business logic
+- Use cases return `Either<Failure, T>` for error handling
+- **NO** imports from data or presentation layers
+
+### 3. Data Layer Rules
+- Models extend domain entities
+- Implement repository interfaces from domain
+- Remote data sources use Dio client from core
+- Local data sources use shared_preferences or secure_storage
+- **NO** business logic in data layer
+
+### 4. Presentation Layer Rules
+- Use Provider for state management
+- Pages should be simple and delegate to providers
+- Widgets should be reusable
+- **NO** direct API calls from presentation
+- **NO** business logic in widgets
+
+### 5. Error Handling
+- Always use Failure classes from `core/error/failures.dart`
+- Repositories return `Either<Failure, T>`
+- Providers handle failures and expose them to UI
+- Use `AppErrorWidget` from `core/widgets` for error display
+
+### 6. State Management
+- Use Provider pattern consistently
+- One provider per feature (or sub-feature)
+- Providers extend `ChangeNotifier`
+- Use `Consumer` widget for reactive UI updates
+
+### 7. Network Layer
+- ALWAYS use `ApiClient.instance` from `core/network` (or `DioClient` wrapper for new code)
+- Use `ApiEndpoints` for endpoint definitions
+- Handle errors through interceptors
+- Map API errors to `Failure` classes
+- **ALWAYS** use `pretty_dio_logger` for API request/response logging (configured in `ApiClient`)
+- **ALWAYS** use `AppSnackbar` for showing error messages from API responses
+- Error messages are automatically extracted from server responses and displayed via snackbars
+- Server error message extraction supports multiple formats: `message`, `error`, `msg`, `errors` (array/map)
+- **NEVER** create custom logging interceptors - use `pretty_dio_logger` instead
+- **NEVER** manually show error messages in UI - errors are automatically handled by error interceptor
+
+### 7.1. API Integration Structure
+- **ALWAYS** follow the architecture defined in `API_INTEGRATION_STRUCTURE.md`
+- All API integration must follow the Clean Architecture pattern with proper layering
+- Use `DioClient` wrapper for new remote data source implementations
+- Use `NetworkInfo` to check connectivity before API calls in repositories
+- Throw custom exceptions (`ServerException`, `NotFoundException`, etc.) from remote data sources
+- Map custom exceptions to failures in repository implementations
+- Remote data sources should use `DioClient` and throw custom exceptions
+- Repository implementations should check network connectivity and map exceptions to failures
+
+### 8. Dependency Injection
+- Register all dependencies in `core/di/injection_container.dart`
+- Use `get_it` for service locator pattern
+- Register in this order: data sources → repositories → use cases → providers
+- Use lazy singletons for repositories and services
+- Use factories for providers
+
+### 9. Navigation
+- Define routes in `core/navigation/app_router.dart`
+- Use `go_router` for navigation
+- Feature routes should be grouped together
+- Use named routes consistently
+
+#### Navigation Methods:
+- **USE `context.push()`** - Default navigation method (adds to stack, allows back navigation)
+  - Use for: Moving between related screens, forms, details pages
+  - Examples: Login → Register, List → Detail, Form pages
+  
+- **USE `context.go()`** - Only when replacing entire navigation stack
+  - Use for: After login/logout, onboarding completion, deep state changes
+  - Examples: Splash → Onboarding, Login success → Home, Logout → Login
+  
+- **USE `context.pop()`** - To go back to previous screen
+  - Use for: Cancel buttons, back navigation, after successful submission
+
+**Rule**: Default to `context.push()` unless you need to replace the navigation stack
+
+#### Lazy Loading for Navigation Pages with IndexedStack:
+- **CRITICAL**: When using `IndexedStack` in navigation pages (like bottom navigation), **NEVER** call APIs in `initState()` or `build()` methods
+- **ALWAYS** implement lazy loading pattern:
+  1. Add a `loadPageData()` method to each page that contains API calls
+  2. Track which pages have been initialized using a `Set<int>` in the parent navigation page
+  3. Call `loadPageData()` only when a page becomes visible for the first time
+  4. Use `GlobalKey` for each page to access state and call `loadPageData()`
+  5. Remove all API calls from `initState()` and move them to `loadPageData()`
+- **Why**: `IndexedStack` keeps all children alive, so all pages initialize immediately, causing unnecessary API calls
+- **Example Pattern**:
+  ```dart
+  // In navigation page:
+  final Set<int> _initializedPages = {};
+  void _initializePage(int pageIndex) {
+    if (_initializedPages.contains(pageIndex)) return;
+    _initializedPages.add(pageIndex);
+    (_pageKeys[pageIndex].currentState as dynamic)?.loadPageData();
+  }
+  
+  // In child page:
+  bool _hasInitialized = false;
+  void loadPageData() {
+    if (_hasInitialized || !mounted) return;
+    _hasInitialized = true;
+    // Make API calls here
+  }
+  ```
+
+### 10. Theming
+- Use `AppColors` from `core/themes/app_colors.dart`
+- Use `AppTypography` from `core/themes/app_typography.dart`
+- Use `AppIcons` from `core/themes/app_icons.dart`
+- Support both light and dark themes
+
+### 11. Localization
+- Use `AppLocalizations` for all user-facing strings
+- Add translations to translation maps in `app_localizations.dart`
+- Support English and Arabic
+
+### 12. Testing
+- Write unit tests for use cases
+- Write widget tests for important UI components
+- Use `mockito` for mocking
+- Generate mocks with `build_runner`
+- Test files should mirror `lib` structure
+
+### 13. Code Style
+- Follow Dart/Flutter style guide
+- Use meaningful variable and function names
+- Add documentation comments for public APIs
+- Use `const` constructors where possible
+- Prefer `final` over `var`
+- Use null safety properly
+
+### 14. Imports
+- Group imports: dart → package → relative
+- Use absolute imports for core modules
+- Use relative imports within same feature
+- Remove unused imports
+
+### 15. Asset Management
+- **ALWAYS** remove unused assets from `pubspec.yaml` and file system
+- **ALWAYS** remove duplicate asset entries in `pubspec.yaml`
+- Before adding new assets, check if similar assets already exist
+- Use `scripts/find_unused_assets.py` to identify unused assets periodically
+- **NEVER** keep assets that are not referenced in the codebase
+- Keep `pubspec.yaml` assets list clean and organized (no duplicates)
+
+### 16. Widgets
+- Extract reusable widgets to `core/widgets`
+- Feature-specific widgets go in `feature/presentation/widgets`
+- Use `const` widgets where possible
+- Keep widgets small and focused
+
+## Feature-Specific Rules
+
+### Home Services Feature
+- Owned by: Home Services Team
+- Follow same architecture as other features
+
+### Food Feature
+- Owned by: Food Team
+- Follow same architecture as other features
+
+### Shopping Feature
+- Owned by: Shopping Team
+- Follow same architecture as other features
+
+### IT Services Feature
+- Owned by: IT Services Team
+- Follow same architecture as other features
+
+## Common Mistakes to Avoid
+
+1. ❌ **DON'T** put business logic in providers - use use cases
+2. ❌ **DON'T** import data/presentation in domain layer
+3. ❌ **DON'T** create providers without use cases
+4. ❌ **DON'T** use `setState` in providers - use `notifyListeners`
+5. ❌ **DON'T** hardcode strings - use localization
+6. ❌ **DON'T** hardcode colors - use `AppColors`
+7. ❌ **DON'T** create API calls directly in widgets
+8. ❌ **DON'T** skip error handling
+9. ❌ **DON'T** forget to register dependencies in DI container
+10. ❌ **DON'T** forget to add routes to `AppRouter`
+11. ❌ **DON'T** keep unused assets in `pubspec.yaml` or file system
+12. ❌ **DON'T** add duplicate asset entries in `pubspec.yaml`
+
+## When Adding New Code
+
+### Adding a New Feature
+1. Create feature directory with domain/data/presentation structure
+2. Create entity in `domain/entities`
+3. Create repository interface in `domain/repositories`
+4. Create use case in `domain/usecases`
+5. Create model in `data/models`
+6. Create data sources in `data/datasources`
+7. Implement repository in `data/repositories`
+8. Create provider in `presentation/providers`
+9. Create pages in `presentation/pages`
+10. Register routes in `core/navigation/app_router.dart`
+11. Register providers in `lib/main.dart`
+12. Register dependencies in `core/di/injection_container.dart`
+
+### Adding a New Use Case
+1. Create use case class in `domain/usecases`
+2. Accept repository interface in constructor
+3. Return `Either<Failure, T>`
+4. Register in DI container
+5. Use in provider
+
+### Adding a New Widget
+1. Check if it should be in `core/widgets` (shared) or `feature/widgets` (specific)
+2. Make it `const` if possible
+3. Accept necessary parameters
+4. Use `AppColors` and `AppTypography`
+5. Add documentation
+
+## Code Review Checklist
+
+- [ ] Follows Clean Architecture pattern
+- [ ] No business logic in presentation layer
+- [ ] Uses `Either<Failure, T>` for error handling
+- [ ] Uses Provider for state management
+- [ ] Uses shared widgets from `core` when possible
+- [ ] Uses `AppColors`, `AppTypography`, `AppIcons`
+- [ ] Uses localization for user-facing strings
+- [ ] Dependencies registered in DI container
+- [ ] Routes added to `AppRouter`
+- [ ] Tests written for use cases
+- [ ] No unused imports
+- [ ] No unused assets in `pubspec.yaml`
+- [ ] No duplicate asset entries
+- [ ] Follows naming conventions
+
+## Important Reminders
+
+- **ALWAYS** maintain layer independence
+- **ALWAYS** use dependency injection
+- **ALWAYS** handle errors properly
+- **ALWAYS** use Provider for state management
+- **ALWAYS** follow the established architecture
+- **NEVER** break the dependency rule (domain → data → presentation)
+- **NEVER** put UI code in domain or data layers
+- **NEVER** put business logic in presentation layer

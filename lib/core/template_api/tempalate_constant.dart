@@ -1,0 +1,10 @@
+class TemplateApiConstants {
+  static const String baseUrl = "https://flyweistechnologies.com/api/api";
+
+  static const String getTemplates = "/v2/Template/getAll";
+  static const String saveTemplate = "/v2/Template/unSavedAndSavedTemplate/";
+  static const String useTemplate = "/v2/Template/usedByTemplate/";
+
+  static const String getSavedTemplates = "/v2/Template/getSavedTemplate";
+
+}

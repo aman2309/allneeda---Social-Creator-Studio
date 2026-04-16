@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "603748810350",
+    "project_id": "allneeda-3bbbf",
+    "storage_bucket": "allneeda-3bbbf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:603748810350:android:1f9795bd77e49bd7b2307f",
+        "android_client_info": {
+          "package_name": "com.amani.group"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "603748810350-gg2tkmp8gnc8lqkuqghgab608akq98am.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.amani.group",
+            "certificate_hash": "60829b101aa0af6ce26a5395f9abbb9ba75445c2"
+          }
+        },
+        {
+          "client_id": "603748810350-va8ub4arrsqp010rfg08jgjp716ii0j2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA61GoFxMrlj0fHshC1UokvYioQSoogPDw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "603748810350-va8ub4arrsqp010rfg08jgjp716ii0j2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

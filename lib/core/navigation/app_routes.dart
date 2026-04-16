@@ -1,0 +1,263 @@
+/// App route paths - centralized route definitions
+class AppRoutes {
+  AppRoutes._();
+
+  // Core routes
+  static const String splash = '/splash';
+  static const String onboarding = '/onboarding';
+  static const String interestSelection = '/interest-selection';
+  static const String permissionsRequest = '/permissions';
+  static const String auth = '/auth';
+  static const String login = '/login';
+  static const String register = '/register';
+  static const String signupDob = '/signup-dob';
+  static const String otpVerification = '/otp-verification';
+  static const String dashboard = '/dashboard';
+  static const String servicesDashboard = '/services-dashboard';
+  static const String mainNavigation = '/main';
+  static const String socialNavigation = '/social';
+  static const String socialMessages = '/social/messages';
+  static const String socialMessageDetail = '/social/messages/detail';
+  static const String socialChatSettings = '/social/messages/settings';
+  static const String socialChatProfileEdit =
+      '/social/messages/settings/profile-edit';
+  static const String socialChatPrivacySettings =
+      '/social/messages/settings/privacy';
+  static const String socialChatBlockedContacts =
+      '/social/messages/settings/privacy/blocked-contacts';
+  static const String socialChatLastSeenOnlineSettings =
+      '/social/messages/settings/privacy/last-seen-online';
+  static const String socialAccountSettings =
+      '/social/messages/settings/account';
+  static const String socialSecurityNotifications =
+      '/social/messages/settings/account/security-notifications';
+  static const String socialDeactivateAccount =
+      '/social/messages/settings/account/deactivate';
+  static const String socialDeleteAccount =
+      '/social/messages/settings/account/delete';
+  static const String socialDeactivateAccountOtp =
+      '/social/messages/settings/account/deactivate/otp';
+  static const String socialDeactivateAccountReason =
+      '/social/messages/settings/account/deactivate/reason';
+  static const String socialDeactivateAccountConfirm =
+      '/social/messages/settings/account/deactivate/confirm';
+  static const String socialChangePhoneNumber =
+      '/social/messages/settings/account/change-phone-number';
+  static const String socialEmailAddress =
+      '/social/messages/settings/account/email-address';
+  static const String socialProfilePhotoPrivacy =
+      '/social/messages/settings/privacy/profile-photo';
+  static const String socialChatGroupPrivacySettings =
+      '/social/messages/settings/privacy/groups';
+  static const String socialChatNotificationSettings =
+      '/social/messages/settings/notifications';
+  static const String socialArchiveChatSettings =
+      '/social/messages/archive-settings';
+  static const String socialChatWallpaper = '/social/messages/chat-wallpaper';
+  static const String socialChooseWallpaper =
+      '/social/messages/choose-wallpaper';
+  static const String socialChatBackup = '/social/messages/chat-backup';
+  static const String socialChatLockSettings =
+      '/social/messages/chat-lock-settings';
+  static const String socialChatLock = '/social/messages/chat-lock';
+  static const String socialAppLockSettings =
+      '/social/messages/app-lock-settings';
+  static const String socialContactInfo = '/social/contact-info';
+  static const String socialAudioCall = '/social/audio-call';
+  static const String socialVideoCall = '/social/video-call';
+  static const String socialBecomeCreator = '/social/become-creator';
+  static const String socialNewRoom = '/social/new-room';
+  static const String liveMusicRoom = '/social/live-music-room';
+  static const String socialMusicRoom = '/social/music-room';
+  static const String socialLiveRoomsSearch = '/social/live-rooms-search';
+  static const String socialLiveStreams = '/social/live-streams';
+  static const String socialSearch = '/social/search';
+  static const String socialFollowBuddies = '/social/follow-buddies';
+  static const String socialProfileSettings = '/social/profile-settings';
+  static const String socialChangeDob = '/social/change-dob';
+  static const String socialChangeDobChooseMethod = '/social/change-dob/choose-method';
+  static const String socialChangeDobFacialAge = '/social/change-dob/facial-age';
+  static const String socialChangeDobCamera = '/social/change-dob/camera';
+  static const String socialChangeDobSuccess = '/social/change-dob/success';
+  // ID and Selfies flow
+  static const String socialChangeDobIdSelect = '/social/change-dob/id-select';
+  static const String socialChangeDobIdFrontCapture = '/social/change-dob/id-front-capture';
+  static const String socialChangeDobIdFrontPreview = '/social/change-dob/id-front-preview';
+  static const String socialChangeDobIdBackCapture = '/social/change-dob/id-back-capture';
+  static const String socialChangeDobIdBackPreview = '/social/change-dob/id-back-preview';
+  static const String socialChangeDobIdSelfie = '/social/change-dob/id-selfie';
+  static const String socialHelpFeedback = '/social/help-feedback';
+  static const String socialContactUs = '/social/contact-us';
+  static const String socialProfileEdit = '/social/profile-edit';
+  static const String socialUserProfile = '/social/user-profile';
+  static const String socialCreateProfile = '/social/create-profile';
+  static const String socialCreate = '/social/create';
+  static const String socialCreatePost = '/social/create-post';
+  static const String socialPostPreviewSelect = '/social/post-preview-select';
+  static const String socialTextPostCompose = '/social/text-post-compose';
+  static const String socialTextPostStyleSelect = '/social/text-post-style-select';
+  static const String socialStoryView = '/social/story-view';
+  static const String socialRemix = '/social/remix';
+  static const String socialEmotions = '/social/emotions';
+  static const String socialEmotionResult = '/social/emotions/result';
+  static const String socialMoods = '/social/moods';
+  static const String socialLocationSelect = '/social/location-select';
+  static const String socialPostPreview = '/social/post-preview';
+  static const String socialSinglePost = '/social/post';
+  static const String socialPostsScroll = '/social/posts-scroll';
+  static const String socialViewVotes = '/social/view-votes';
+  static const String socialAudioRecord = '/social/create/audio-record';
+  static const String socialArEffectPost = '/social/ar-effect-post';
+  static const String socialPersonalProfileSetup =
+      '/social/personal-profile-setup';
+  static const String socialPersonalProfileComplete =
+      '/social/personal-profile-complete';
+  static const String socialPersonalProfileLoader =
+      '/social/personal-profile-loader';
+  static const String socialProfessionalProfileSetup =
+      '/social/professional-profile-setup';
+  static const String socialProfessionalProfileCategory =
+      '/social/professional-profile-category';
+  static const String socialProfessionalProfileComplete =
+      '/social/professional-profile-complete';
+  static const String socialProfessionalProfileCustomise =
+      '/social/professional-profile-customise';
+  static const String socialProfessionalProfileInviteFriends =
+      '/social/professional-profile-invite-friends';
+  static const String socialProfessionalProfileNotifications =
+      '/social/professional-profile-notifications';
+  static const String socialEarningsSummary = '/social/earnings-summary';
+  static const String socialEarningsDetails = '/social/earnings-details';
+  static const String socialTransactionDetail = '/social/transaction-detail';
+  static const String socialAnalyticsInsights = '/social/analytics-insights';
+  static const String socialSoundDetail = '/social/sound/detail';
+  static const String socialScanQr = '/social/scan-qr';
+  static const String socialInviteRefer = '/social/invite-refer';
+  static const String socialInviteSendTo = '/social/invite-refer/send-to';
+  static const String socialTransferChats = '/social/messages/transfer-chats';
+  static const String socialExplore = '/social/explore';
+  static const String exploreDetail = '/explore/detail';
+  static const String exploreProductDetail = '/explore/product-detail';
+  static const String restaurantProfile = '/restaurant-profile';
+  static const String socialCart = '/social/cart';
+  static const String socialPaymentSelection = '/social/payment-selection';
+  static const String socialPaymentSuccess = '/social/payment-success';
+  static const String socialAddCard = '/social/add-card';
+  static const String virtualCoinRecharge = '/social/virtual-coin-recharge';
+  static const String virtualCoinRechargeSuccess =
+      '/social/virtual-coin-recharge-success';
+  static const String home = '/';
+  static const String messages = '/messages';
+  static const String messageDetail = '/message-detail';
+  static const String call = '/call';
+  static const String proBiz = '/pro-biz';
+  static const String orders = '/orders';
+  static const String trackOrder = '/orders/track';
+  static const String orderRefund = '/orders/refund';
+  static const String orderDetail = '/orders/detail';
+  static const String yourCart = '/orders/your-cart';
+  static const String profile = '/profile';
+  static const String promotionDetail = '/promotion-detail';
+  static const String shoppingDeals = '/shopping-deals';
+  static const String shoppingSearch = '/shopping-search';
+  static const String mobilesAccessories = '/mobiles-accessories';
+  static const String shop = '/shop';
+  static const String scheduleMeeting = '/schedule-meeting';
+  static const String favorites = '/favorites';
+  static const String helpSupport = '/help-support';
+  static const String foodServices = '/food-services';
+  static const String foodRestaurant = '/food-restaurant';
+  static const String productDetail = '/product-detail';
+  static const String foodTruckOccasion = '/food-services/occasion';
+  static const String foodTruckWedding = '/food-services/wedding';
+  static const String foodTruckCuisine = '/food-services/cuisine';
+  static const String foodTruckFoods = '/food-services/foods';
+  static const String foodTruckMenuOptions = '/food-services/menu-options';
+  static const String foodTruckGuestCount = '/food-services/guest-count';
+  static const String foodTruckVendingGuestCount =
+      '/food-services/vending-guest-count';
+  static const String foodTruckVendingDate = '/food-services/vending-date';
+  static const String foodTruckVendingLocation =
+      '/food-services/vending-location';
+  static const String foodTruckVendingMinimumGuarantee =
+      '/food-services/vending-minimum-guarantee';
+  static const String foodTruckEventDetails = '/food-services/event-details';
+  static const String foodTruckOccasionTypeSelection =
+      '/food-services/occasion-type-selection';
+  static const String foodTruckDate = '/food-services/date';
+  static const String foodTruckLocation = '/food-services/location';
+  static const String foodTruckBudget = '/food-services/budget';
+  static const String foodTruckContact = '/food-services/contact';
+  static const String foodTruckAddOns = '/food-services/add-ons';
+  static const String foodTruckSummary = '/food-services/summary';
+  static const String foodTruckSuccess = '/food-services/success';
+  static const String foodTruckWhatHappensNext =
+      '/food-services/what-happens-next';
+  static const String contactSupport = '/help-support/contact';
+  static const String servicesContact = '/services/contact';
+  static const String chatSupport = '/help-support/chat';
+  static const String camera = '/camera';
+  static const String reportIssue = '/help-support/report';
+  static const String faq = '/help-support/faq';
+  static const String faqDetail = '/help-support/faq/detail';
+  static const String aboutApp = '/help-support/about';
+  static const String paymentMethods = '/payment-methods';
+  static const String addCard = '/payment-methods/add';
+  static const String ecommercePaymentSelection =
+      '/ecommerce/payment-selection';
+  static const String ecommerceAddCard = '/ecommerce/add-card';
+  static const String ecommercePaymentSuccess = '/ecommerce/payment-success';
+  static const String productPaymentSuccess = '/product/payment-success';
+  static const String ecommerceTrackOrder = '/ecommerce/track-order';
+  static const String foodTruckBookings = '/food-truck-bookings';
+  static const String savedAddresses = '/saved-addresses';
+  static const String addAddress = '/saved-addresses/add';
+  static const String offersCoupons = '/offers-coupons';
+  static const String inviteRefer = '/invite-refer';
+  static const String inviteSendTo = '/invite-refer/send-to';
+  static const String openCart = '/open-cart';
+  static const String foodStoreDetail = '/food-store-detail';
+  static const String foodEventDetails = '/food/event-details';
+  static const String notifications = '/notifications';
+  static const String socialNotifications = '/social/notifications';
+  static const String groceryEssentials = '/grocery-essentials';
+  static const String groceryStoreDetail = '/grocery-store-detail';
+  static const String jobsComingSoon = '/jobs-coming-soon';
+  static const String searchFood = '/search-food';
+  static const String foodCuisineMenu = '/food-cuisine-menu';
+  static const String allCategories = '/all-categories';
+  static const String governmentIdSelection =
+      '/food-services/government-id-selection';
+  static const String idCardPhoto = '/food-services/id-card-photo';
+  static const String idCardReview = '/food-services/id-card-review';
+  static const String idCardSelfie = '/food-services/id-card-selfie';
+  static const String languageSelection = '/language-selection';
+  static const String chooseTheme = '/choose-theme';
+  static const String termsConditions = '/terms-conditions';
+  static const String changePasswordResetMethod =
+      '/change-password/reset-method';
+  static const String changePasswordOtp = '/change-password/otp';
+  static const String changePasswordNewPassword =
+      '/change-password/new-password';
+  static const String changePasswordSuccess = '/change-password/reset-success';
+  static const String privacyPolicy = '/privacy-policy';
+  static const String notificationSettings = '/notification-settings';
+  static const String feedback = '/feedback';
+  static const String socialFeedback = '/social-feedback';
+  static const String changePassword = '/change-password';
+  static const String profileDetail = '/profile-detail';
+  static const String profileEdit = '/profile-edit';
+  static const String servicePrivacyPolicy = '/service-privacy-policy';
+  static const String socialMap = '/social/map';
+  static const String socialDownloads = '/social/downloads';
+  static const String socialOfflineMediaViewer = '/social/offline-media';
+  static const String allneedaStudio = '/social/allneeda-studio';
+  static const String studioSettings = '/social/studio-settings';
+  static const String studioCurrency = '/social/studio-currency';
+
+  // Feature routes (to be added)
+  // static const String homeServices = '/home-services';
+  // static const String food = '/food';
+  // static const String shopping = '/shopping';
+  // static const String itServices = '/it-services';
+}

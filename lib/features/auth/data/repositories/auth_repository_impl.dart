@@ -1,0 +1,202 @@
+import 'package:dartz/dartz.dart';
+
+import '../../../../core/error/exceptions.dart';
+import '../../../../core/error/failures.dart';
+import '../../../../core/network/network_info.dart';
+import '../../domain/entities/otp_response.dart';
+import '../../domain/entities/update_location_response.dart';
+import '../../domain/entities/user_login_response.dart';
+import '../../domain/entities/user_registration_response.dart';
+import '../../domain/entities/verify_otp_response.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../datasources/auth_remote_data_source.dart';
+
+/// Authentication repository implementation
+class AuthRepositoryImpl implements AuthRepository {
+  AuthRepositoryImpl({
+    required this.remoteDataSource,
+    required this.networkInfo,
+  });
+
+  final AuthRemoteDataSource remoteDataSource;
+  final NetworkInfo networkInfo;
+
+  @override
+  Future<Either<Failure, UserLoginResponse>> checkUserLogin(
+    String phoneNo,
+  ) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final response = await remoteDataSource.checkUserLogin(phoneNo);
+        return Right(response);
+      } on ValidationException catch (e) {
+        return Left(ValidationFailure(message: e.message, errors: e.errors));
+      } on NotFoundException catch (e) {
+        return Left(ServerFailure(message: e.message, statusCode: 404));
+      } on ServerException catch (e) {
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
+      } on NetworkException catch (e) {
+        return Left(NetworkFailure(message: e.message));
+      } catch (e) {
+        return Left(UnknownFailure(message: e.toString()));
+      }
+    } else {
+      return Left(NetworkFailure(message: 'No internet connection'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, OtpResponse>> sendOTP(String phoneNumber) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final response = await remoteDataSource.sendOTP(phoneNumber);
+        return Right(response);
+      } on ValidationException catch (e) {
+        return Left(ValidationFailure(message: e.message, errors: e.errors));
+      } on NotFoundException catch (e) {
+        return Left(ServerFailure(message: e.message, statusCode: 404));
+      } on ServerException catch (e) {
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
+      } on NetworkException catch (e) {
+        return Left(NetworkFailure(message: e.message));
+      } catch (e) {
+        return Left(UnknownFailure(message: e.toString()));
+      }
+    } else {
+      return Left(NetworkFailure(message: 'No internet connection'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, OtpResponse>> resendOTP(
+    String phoneNo,
+    String role,
+  ) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final response = await remoteDataSource.resendOTP(phoneNo, role);
+        return Right(response);
+      } on ValidationException catch (e) {
+        return Left(ValidationFailure(message: e.message, errors: e.errors));
+      } on NotFoundException catch (e) {
+        return Left(ServerFailure(message: e.message, statusCode: 404));
+      } on ServerException catch (e) {
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
+      } on NetworkException catch (e) {
+        return Left(NetworkFailure(message: e.message));
+      } catch (e) {
+        return Left(UnknownFailure(message: e.toString()));
+      }
+    } else {
+      return Left(NetworkFailure(message: 'No internet connection'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, VerifyOtpResponse>> verifyOTP(
+    String phoneNo,
+    String otp, {
+    String role = 'User',
+    List<String> hobby = const [],
+  }) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final response = await remoteDataSource.verifyOTP(
+          phoneNo,
+          otp,
+          role: role,
+          hobby: hobby,
+        );
+        return Right(response);
+      } on ValidationException catch (e) {
+        return Left(ValidationFailure(message: e.message, errors: e.errors));
+      } on NotFoundException catch (e) {
+        return Left(ServerFailure(message: e.message, statusCode: 404));
+      } on ServerException catch (e) {
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
+      } on NetworkException catch (e) {
+        return Left(NetworkFailure(message: e.message));
+      } catch (e) {
+        return Left(UnknownFailure(message: e.toString()));
+      }
+    } else {
+      return Left(NetworkFailure(message: 'No internet connection'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserRegistrationResponse>> createUser({
+    required String firstName,
+    required String lastName,
+    required String phoneNo,
+    required String dob,
+    required bool isAgreeTermsConditions,
+    required int roleId,
+    required bool status,
+    String? userImage,
+    List<String> hobby = const [],
+  }) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final response = await remoteDataSource.createUser(
+          firstName: firstName,
+          lastName: lastName,
+          phoneNo: phoneNo,
+          dob: dob,
+          isAgreeTermsConditions: isAgreeTermsConditions,
+          roleId: roleId,
+          status: status,
+          userImage: userImage,
+          hobby: hobby,
+        );
+        return Right(response);
+      } on ValidationException catch (e) {
+        return Left(ValidationFailure(message: e.message, errors: e.errors));
+      } on NotFoundException catch (e) {
+        return Left(ServerFailure(message: e.message, statusCode: 404));
+      } on ServerException catch (e) {
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
+      } on NetworkException catch (e) {
+        return Left(NetworkFailure(message: e.message));
+      } catch (e) {
+        return Left(UnknownFailure(message: e.toString()));
+      }
+    } else {
+      return Left(NetworkFailure(message: 'No internet connection'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, UpdateLocationResponse>> updateLocation(
+    List<double> coordinates,
+  ) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final response = await remoteDataSource.updateLocation(coordinates);
+        return Right(response);
+      } on NotFoundException catch (e) {
+        return Left(ServerFailure(message: e.message, statusCode: 404));
+      } on ServerException catch (e) {
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
+      } on NetworkException catch (e) {
+        return Left(NetworkFailure(message: e.message));
+      } catch (e) {
+        return Left(UnknownFailure(message: e.toString()));
+      }
+    } else {
+      return Left(NetworkFailure(message: 'No internet connection'));
+    }
+  }
+}

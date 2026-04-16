@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- App Name -->
+    <string name="app_name">Amani Customer</string>
+
+    <!-- Facebook App ID -->
+    <string name="facebook_app_id">4342589579341865</string>
+
+    <!-- Facebook Login Protocol -->
+    <string name="fb_login_protocol_scheme">fb4342589579341865</string>
+
+    <!-- Facebook Client Token -->
+    <!-- Dashboard → Settings → Advanced में मिलेगा -->
+    <string name="facebook_client_token">f4dd116b18bb1d110b44ce47f7386da6</string>
+
+</resources>

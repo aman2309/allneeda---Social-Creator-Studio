@@ -1,0 +1,27 @@
+// Firestore Security Rules for Live Comments & Reactions
+// Copy and paste this into Firebase Console > Firestore > Rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Live comments and reactions (comments, hearts, gifts)
+    match /live_comments/{liveId}/comments/{commentId} {
+      // Allow anyone to read (for viewers and host)
+      allow read: if true;
+      
+      // Allow authenticated users to write
+      // For testing without auth, change to: allow write: if true;
+      allow write: if request.auth != null;
+      
+      // Validate: requires userName, message, timestamp
+      // type can be 'comment', 'heart', or 'gift'
+      // For heart/gift, message is short placeholder ('heart'/'gift')
+      allow create: if request.auth != null 
+        && request.resource.data.keys().hasAll(['userName', 'message', 'timestamp'])
+        && request.resource.data.userName is string
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 500;
+    }
+  }
+}
