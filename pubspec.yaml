@@ -128,7 +128,7 @@ dependencies:
   
   # Audio Recording
   record: 6.1.2
-  change_app_package_name: ^1.5.0
+#  change_app_package_name: ^1.5.0
   deepar_flutter_plus: ^0.2.1
   # In-app webview for practice video dialog
   webview_flutter: ^4.13.1
@@ -138,7 +138,7 @@ dependencies:
   vector_math: ^2.1.4
 
   # Live Streaming
-  rtmp_streaming: ^1.0.0
+#  rtmp_streaming: ^1.0.0
   agora_rtc_engine: ^6.3.2
   ant_media_flutter: ^1.5.4
   flutter_web_auth_2: ^4.1.0
