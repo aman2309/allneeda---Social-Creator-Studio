@@ -1,0 +1,485 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/home/dashboard_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/social_inbox_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_profile_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/rooms/social_rooms_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_bottom_navigation_bar.dart';
+import 'package:mr_amani_customer_app/core/presentation/widgets/social_intro_overlay.dart';
+import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
+
+/// Main navigation for social media experience with bottom navigation bar.
+class SocialMainNavigationPage extends StatefulWidget {
+  const SocialMainNavigationPage({
+    super.key,
+    this.initialIndex = 0,
+    this.shouldRefresh = false,
+    this.dashboardInitialTabIndex,
+    this.pendingPostId,
+  });
+
+  final int initialIndex;
+  final bool shouldRefresh;
+  final int? dashboardInitialTabIndex;
+  /// Post ID from deep link to open after this page is built (back will land on dashboard me tab).
+  final int? pendingPostId;
+
+  @override
+  State<SocialMainNavigationPage> createState() =>
+      _SocialMainNavigationPageState();
+}
+
+class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
+    with RouteAware {
+  // _currentIndex tracks bottom nav index (0-4), where 2 is Create button
+  late int _currentIndex = _clampBottomNavIndex(widget.initialIndex);
+  // _displayedPageIndex tracks which page to show in IndexedStack (0-3, no Create)
+  late int _displayedPageIndex = _mapToPageIndex(_currentIndex);
+
+  final GlobalKey _dashboardPageKey = GlobalKey();
+  final GlobalKey _messagesPageKey = GlobalKey();
+  final GlobalKey _roomsPageKey = GlobalKey();
+  final GlobalKey _profilePageKey = GlobalKey();
+
+  // Track which pages have been initialized to prevent duplicate API calls
+  final Set<int> _initializedPages = {};
+
+  List<Widget> _pages = [];
+  bool _showIntro = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Create pages with shouldRefresh passed to DashboardPage
+    _pages = [
+      DashboardPage(
+        key: _dashboardPageKey,
+        shouldRefresh: widget.shouldRefresh,
+        initialTabIndex: widget.dashboardInitialTabIndex,
+      ),
+      SocialInboxPage(key: _messagesPageKey),
+      SocialRoomsPage(key: _roomsPageKey),
+      SocialProfilePage(key: _profilePageKey),
+    ];
+
+    // Ensure that when dashboard home is displayed, currentIndex is 0
+    // This ensures the home tab is always selected when dashboard home is visible
+    if (_displayedPageIndex == 0 && _currentIndex != 0) {
+      _currentIndex = 0;
+    }
+
+    // Handle refresh in initState if shouldRefresh is true (e.g. after posting a reel)
+    if (widget.shouldRefresh && _displayedPageIndex == 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _dashboardPageKey.currentState != null) {
+          (_dashboardPageKey.currentState as dynamic).refreshData();
+        }
+      });
+    }
+
+    // Check if intro overlay should show (first-time user post-auth)
+    // SocialIntroOverlay.shouldShow().then((show) {
+    //   if (mounted && show) {
+    //     setState(() => _showIntro = true);
+    //   }
+    // });
+    Future.microtask(() async {
+      final show = await SocialIntroOverlay.shouldShow();
+
+      if (!mounted) return;
+
+      if (show) {
+        setState(() {
+          _showIntro = true;
+        });
+      }
+    });
+
+    // Initialize the initial visible page
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initializePage(_displayedPageIndex);
+      // Pause dashboard videos if not starting on dashboard tab
+      if (_displayedPageIndex != 0) {
+        _pauseDashboardVideos();
+      }
+      // Push single post from deep link (back will land on dashboard me tab)
+      // Small delay ensures navigator is ready and dashboard has built
+      if (widget.pendingPostId != null) {
+        final postId = widget.pendingPostId!;
+        Future.delayed(const Duration(milliseconds: 300), () {
+          if (mounted) {
+            context.push('${AppRoutes.socialSinglePost}?postId=$postId');
+          }
+        });
+      }
+    });
+    // Index 3 is now Services (opens MainNavigation), so no Rooms dialog.
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Subscribe to route observer to track navigation events
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) {
+      appRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void dispose() {
+    appRouteObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPushNext() {
+    // Called when a new route is pushed on top of this route
+    // Always pause dashboard videos when navigating away (regardless of current tab)
+    // This handles edge cases where videos might still be playing
+    _pauseDashboardVideos();
+  }
+
+  @override
+  void didPopNext() {
+    // Called when returning to this route from a pushed route
+    // Ensure bottom nav is visible and state is correct
+    if (mounted) {
+      setState(() {
+        // Force rebuild to ensure bottom nav is visible
+        if (_displayedPageIndex == 0 && _currentIndex != 0) {
+          _currentIndex = 0;
+        }
+      });
+      // Resume videos when returning to DashboardPage
+      if (_displayedPageIndex == 0) {
+        _resumeDashboardVideos();
+      }
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant SocialMainNavigationPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Handle refresh parameter change - switch to dashboard and trigger full reel refresh
+    // (e.g. after posting a reel so the new post appears at the top)
+    if (widget.shouldRefresh) {
+      // Switch to dashboard tab (index 0) if not already there
+      if (_currentIndex != 0 || _displayedPageIndex != 0) {
+        setState(() {
+          _currentIndex = 0;
+          _displayedPageIndex = 0;
+        });
+      }
+      // Trigger full refresh on dashboard so reels are reloaded from page 1
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _dashboardPageKey.currentState != null) {
+          (_dashboardPageKey.currentState as dynamic).refreshData();
+        }
+      });
+      // Also try after a short delay to ensure providers are available
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (mounted && _dashboardPageKey.currentState != null) {
+          (_dashboardPageKey.currentState as dynamic).refreshData();
+        }
+      });
+    }
+
+    if (oldWidget.initialIndex != widget.initialIndex) {
+      final newIndex = _clampBottomNavIndex(widget.initialIndex);
+      if (newIndex != _currentIndex) {
+        setState(() {
+          _currentIndex = newIndex;
+          _displayedPageIndex = _mapToPageIndex(_currentIndex);
+        });
+        // Initialize the page if it hasn't been initialized yet
+        final newPageIndex = _mapToPageIndex(newIndex);
+        _initializePage(newPageIndex);
+
+        // Refresh data when navigating to a page
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _refreshPageData(newPageIndex);
+          }
+        });
+
+        // If Rooms page (index 3) is now visible, trigger its visibility callback
+        if (newIndex == 3 && _roomsPageKey.currentState != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            (_roomsPageKey.currentState as dynamic).showDialogIfNeeded();
+          });
+        }
+      }
+    }
+    // Ensure that when dashboard home is displayed, currentIndex is 0
+    // This ensures the home tab is always selected when dashboard home is visible
+    if (_displayedPageIndex == 0 && _currentIndex != 0) {
+      setState(() {
+        _currentIndex = 0;
+      });
+    }
+  }
+
+  /// Initialize a page when it becomes visible for the first time
+  void _initializePage(int pageIndex) {
+    if (_initializedPages.contains(pageIndex)) {
+      return; // Already initialized
+    }
+
+    _initializedPages.add(pageIndex);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      switch (pageIndex) {
+        case 0: // DashboardPage
+          (_dashboardPageKey.currentState as dynamic)?.loadPageData();
+          break;
+        case 1: // SocialMessagesPage
+          (_messagesPageKey.currentState as dynamic)?.loadPageData();
+          break;
+        case 2: // SocialRoomsPage
+          (_roomsPageKey.currentState as dynamic)?.loadPageData();
+          break;
+        case 3: // SocialProfilePage
+          (_profilePageKey.currentState as dynamic)?.loadPageData();
+          break;
+      }
+    });
+  }
+
+  /// Refresh data for a page when navigating to it
+  void _refreshPageData(int pageIndex) {
+    if (!mounted) return;
+
+    switch (pageIndex) {
+      case 0: // DashboardPage
+        (_dashboardPageKey.currentState as dynamic)?.refreshData();
+        break;
+      case 1: // SocialMessagesPage
+        (_messagesPageKey.currentState as dynamic)?.refreshData();
+        break;
+      case 2: // SocialRoomsPage
+        (_roomsPageKey.currentState as dynamic)?.refreshData();
+        break;
+      case 3: // SocialProfilePage
+        (_profilePageKey.currentState as dynamic)?.refreshData();
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+
+    // Ensure that when dashboard home is displayed, currentIndex is 0
+    // This check runs on every build to catch cases like returning from Create page or Live streams
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_displayedPageIndex == 0 && _currentIndex != 0 && mounted) {
+        setState(() {
+          _currentIndex = 0;
+        });
+      }
+    });
+
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: _showIntro
+          ? SocialIntroOverlay(
+              onIntroComplete: () async {
+                await SocialIntroOverlay.markShown(); // 🔥 ensure saved
+                setState(() => _showIntro = false);
+              },
+              child: IndexedStack(
+                index: _displayedPageIndex,
+                children: _pages,
+              ),
+            )
+          : IndexedStack(index: _displayedPageIndex, children: _pages),
+      bottomNavigationBar: SocialBottomNavigationBar(
+        currentIndex: _currentIndex,
+        onItemTap: _handleNavTap,
+        localizations: localizations,
+      ),
+    );
+  }
+
+  void _handleNavTap(int index) {
+    // // Index 2 is the Create button - navigate to SocialCreatePage as separate page
+    // if (index == 2) {
+    //   // Pause videos when navigating to Create page
+    //   _pauseDashboardVideos();
+    //   // context.push(AppRoutes.socialCreate);
+    //   GlobalAudioController.stopAll();
+    //
+    //   Future.microtask(() {
+    //     if (!mounted) return;
+    //     context.push(AppRoutes.socialCreate);
+    //   });
+    //
+    //
+    //   // Keep _currentIndex as 2 so the Create button stays highlighted
+    //   setState(() {
+    //     _currentIndex = 2;
+    //     // Keep showing the previous page (don't change _displayedPageIndex)
+    //   });
+    //   return;
+    // }
+    if (index == 2) {
+      // ✅ STEP 1: Stop everything (video + audio)
+      _pauseDashboardVideos();
+
+      // 🔥 STEP 2: HARD RESET AUDIO (restart jaisa)
+      try {
+        GlobalAudioController.stopAll();
+      } catch (e) {
+        debugPrint("Audio stop error: $e");
+      }
+
+      // 🔥 STEP 3: FORCE CLEAN DASHBOARD STATE (VERY IMPORTANT)
+      try {
+        (_dashboardPageKey.currentState as dynamic)?.stopAllMedia();
+      } catch (e) {
+        debugPrint("Dashboard reset error: $e");
+      }
+
+      // 🔥 STEP 4: SMALL DELAY (IMPORTANT - race condition fix)
+      Future.delayed(const Duration(milliseconds: 150), () {
+        if (!mounted) return;
+
+        // ✅ STEP 5: Navigate
+        context.push(AppRoutes.socialCreate);
+      });
+
+      // Keep create selected
+      setState(() {
+        _currentIndex = 2;
+      });
+
+      return;
+    }
+
+    // Index 3 is Services - open Services screen (MainNavigation) instead of Rooms.
+    // Keep the currently displayed social page intact (similar to Create behavior).
+    if (index == 3) {
+      _pauseDashboardVideos();
+      context.push(AppRoutes.mainNavigation);
+      setState(() {
+        _currentIndex = 3;
+        // Keep showing the previous page (don't change _displayedPageIndex)
+      });
+      return;
+    }
+
+    final previousPageIndex = _displayedPageIndex;
+    // For other indices, update both current index and displayed page
+    final newPageIndex = _mapToPageIndex(index);
+    setState(() {
+      _currentIndex = index;
+      _displayedPageIndex = newPageIndex;
+    });
+
+    // When tapping Home, ensure dashboard shows For Me tab
+    if (index == 0 && _dashboardPageKey.currentState != null) {
+      (_dashboardPageKey.currentState as dynamic).switchToForMeTab();
+    }
+
+    // Handle video playback based on page visibility
+    if (previousPageIndex == 0 && newPageIndex != 0) {
+      // Leaving DashboardPage - pause videos
+      _pauseDashboardVideos();
+    } else if (previousPageIndex != 0 && newPageIndex == 0) {
+      // Entering DashboardPage - resume videos
+      _resumeDashboardVideos();
+    }
+
+    // Initialize the page if it hasn't been initialized yet
+    _initializePage(newPageIndex);
+
+    // Refresh data when navigating to a page
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _refreshPageData(newPageIndex);
+    });
+
+    // Rooms is no longer a bottom-nav destination (Services took its place).
+  }
+
+  /// Pause videos on DashboardPage
+  // void _pauseDashboardVideos() {
+  //   if (_dashboardPageKey.currentState != null) {
+  //     (_dashboardPageKey.currentState as dynamic).pauseVideos();
+  //   }
+  // }
+
+  // void _pauseDashboardVideos() {
+  //   if (_dashboardPageKey.currentState != null) {
+  //     final state = _dashboardPageKey.currentState as dynamic;
+  //
+  //     state.stopAllMedia(); // notifier stop
+  //
+  //     // 🔥 EXTRA: force rebuild next frame (IMPORTANT)
+  //     WidgetsBinding.instance.addPostFrameCallback((_) {
+  //       if (mounted) {
+  //         setState(() {}); // 🔥 force UI update
+  //       }
+  //     });
+  //   }
+  // }
+
+  Future<void> _pauseDashboardVideos() async {
+    if (_dashboardPageKey.currentState != null) {
+      final state = _dashboardPageKey.currentState as dynamic;
+
+      // 🔥 STOP VIDEOS
+      state.stopAllMedia();
+
+      // 🔥 FORCE INDEX INVALID (no card active)
+      state._currentVideoIndexNotifier.value = -1;
+
+      // 🔥 STOP AUDIO (MAIN FIX)
+      await GlobalAudioController.stopAll();
+    }
+  }
+
+  // void _pauseDashboardVideos() {
+  //   if (_dashboardPageKey.currentState != null) {
+  //     final state = _dashboardPageKey.currentState as dynamic;
+  //
+  //     state.stopAllMedia(); // 🔥 USE THIS (NOT pauseVideos)
+  //   }
+  // }
+  /// Resume videos on DashboardPage
+  void _resumeDashboardVideos() {
+    if (_dashboardPageKey.currentState != null) {
+      (_dashboardPageKey.currentState as dynamic).resumeVideos();
+    }
+  }
+
+  /// Maps bottom nav index (0-4) to page index (0-3)
+  /// Bottom nav: 0=Home, 1=Messages, 2=Create, 3=Services, 4=Profile
+  /// Pages: 0=Home, 1=Messages, 2=Rooms (legacy), 3=Profile
+
+  int _mapToPageIndex(int bottomNavIndex) {
+    if (bottomNavIndex < 0) return 0;
+    if (bottomNavIndex == 0) return 0; // Home
+    if (bottomNavIndex == 1) return 1; // Messages
+    if (bottomNavIndex == 2)
+      return _displayedPageIndex; // Create - keep current page
+    if (bottomNavIndex == 3)
+      return _displayedPageIndex; // Services - keep current page
+    if (bottomNavIndex == 4) return 3; // Profile
+    return 0;
+  }
+
+  /// Clamps bottom nav index to valid range (0-4)
+  int _clampBottomNavIndex(int index) {
+    if (index < 0) return 0;
+    if (index > 4) return 4;
+    return index;
+  }
+}
