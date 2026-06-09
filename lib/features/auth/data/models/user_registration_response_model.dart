@@ -1,5 +1,12 @@
 import '../../domain/entities/user_registration_response.dart';
 
+String? _asString(dynamic value) => value?.toString();
+
+int? _asInt(dynamic value) {
+  if (value is int) return value;
+  return int.tryParse(value?.toString() ?? '');
+}
+
 /// User registration response model
 class UserRegistrationResponseModel extends UserRegistrationResponse {
   const UserRegistrationResponseModel({
@@ -11,10 +18,10 @@ class UserRegistrationResponseModel extends UserRegistrationResponse {
   factory UserRegistrationResponseModel.fromJson(Map<String, dynamic> json) {
     // Extract user data from nested structure: data.user
     Map<String, dynamic>? userData;
-    if (json['data'] != null) {
+    if (json['data'] is Map<String, dynamic>) {
       final data = json['data'] as Map<String, dynamic>;
       // Check if user is nested under data.user
-      if (data['user'] != null) {
+      if (data['user'] is Map<String, dynamic>) {
         userData = data['user'] as Map<String, dynamic>;
       } else {
         // Fallback: use data directly if user is not nested
@@ -45,8 +52,10 @@ class UserRegistrationDataModel extends UserRegistrationData {
   const UserRegistrationDataModel({
     required super.firstName,
     required super.lastName,
+    super.email,
     super.password,
     required super.phoneNo,
+    super.countryCode,
     required super.dob,
     required super.isAgreeTermsConditions,
     required super.roleId,
@@ -68,21 +77,27 @@ class UserRegistrationDataModel extends UserRegistrationData {
     super.updatedAt,
     super.referralCode,
     super.userId,
+    super.otp,
+    super.expiresAt,
+    super.userCreated,
+    super.pendingRegistrationId,
   });
 
   factory UserRegistrationDataModel.fromJson(Map<String, dynamic> json) {
     return UserRegistrationDataModel(
-      firstName: json['firstName'] as String,
-      lastName: json['lastName'] as String,
-      password: json['password'] as String?,
-      phoneNo: json['phoneNo'] as String,
-      dob: json['dob'] as String,
+      firstName: _asString(json['firstName']) ?? '',
+      lastName: _asString(json['lastName']) ?? '',
+      email: _asString(json['Email']) ?? _asString(json['email']),
+      password: _asString(json['password']),
+      phoneNo: _asString(json['phoneNo']) ?? '',
+      countryCode: _asString(json['countryCode']),
+      dob: _asString(json['dob']) ?? '',
       isAgreeTermsConditions: json['isAgreeTermsConditions'] as bool? ?? false,
-      roleId: json['role_id'] as int? ?? 2,
-      languageId: json['language_id'] as int?,
-      countryId: json['country_id'] as int?,
-      stateId: json['state_id'] as int?,
-      cityId: json['city_id'] as int?,
+      roleId: _asInt(json['role_id']) ?? 2,
+      languageId: _asInt(json['language_id']),
+      countryId: _asInt(json['country_id']),
+      stateId: _asInt(json['state_id']),
+      cityId: _asInt(json['city_id']),
       status: json['status'] as bool? ?? true,
       isLoginPermissions: json['Islogin_permissions'] as bool? ?? true,
       permissionsDeviceLocation:
@@ -91,14 +106,18 @@ class UserRegistrationDataModel extends UserRegistrationData {
       registrationType: json['RegistrationType'] as String? ?? 'Individual',
       passwordChangeOTPVerified:
           json['passwordChangeOTPVerified'] as bool? ?? false,
-      invitedBy: json['invitedBy'] as String?,
-      createdBy: json['created_by'] as String?,
-      updatedBy: json['updated_by'] as String?,
-      id: json['_id'] as String?,
-      createdAt: json['created_at'] as String?,
-      updatedAt: json['updated_at'] as String?,
-      referralCode: json['ReferralCode'] as String?,
-      userId: json['user_id'] as int?,
+      invitedBy: _asString(json['invitedBy']),
+      createdBy: _asString(json['created_by']),
+      updatedBy: _asString(json['updated_by']),
+      id: _asString(json['_id']),
+      createdAt: _asString(json['created_at']),
+      updatedAt: _asString(json['updated_at']),
+      referralCode: _asString(json['ReferralCode']),
+      userId: _asInt(json['user_id']),
+      otp: _asString(json['otp']),
+      expiresAt: _asString(json['expiresAt']),
+      userCreated: json['userCreated'] as bool?,
+      pendingRegistrationId: _asString(json['pendingRegistrationId']),
     );
   }
 
@@ -106,8 +125,10 @@ class UserRegistrationDataModel extends UserRegistrationData {
     return {
       'firstName': firstName,
       'lastName': lastName,
+      if (email != null) 'email': email,
       if (password != null) 'password': password,
       'phoneNo': phoneNo,
+      if (countryCode != null) 'countryCode': countryCode,
       'dob': dob,
       'isAgreeTermsConditions': isAgreeTermsConditions,
       'role_id': roleId,
@@ -129,6 +150,11 @@ class UserRegistrationDataModel extends UserRegistrationData {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (referralCode != null) 'ReferralCode': referralCode,
       if (userId != null) 'user_id': userId,
+      if (otp != null) 'otp': otp,
+      if (expiresAt != null) 'expiresAt': expiresAt,
+      if (userCreated != null) 'userCreated': userCreated,
+      if (pendingRegistrationId != null)
+        'pendingRegistrationId': pendingRegistrationId,
     };
   }
 }

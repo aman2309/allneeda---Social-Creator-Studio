@@ -4,6 +4,10 @@
   import 'package:mr_amani_customer_app/core/presentation/models/promotion.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/auth/auth_welcome_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/auth/change_password_page.dart';
+  import 'package:mr_amani_customer_app/core/presentation/pages/auth/change_password_new_password_page.dart';
+  import 'package:mr_amani_customer_app/core/presentation/pages/auth/change_password_otp_page.dart';
+  import 'package:mr_amani_customer_app/core/presentation/pages/auth/change_password_reset_method_page.dart';
+  import 'package:mr_amani_customer_app/core/presentation/pages/auth/change_password_success_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/auth/login_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/auth/otp_verification_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/auth/register_page.dart';
@@ -113,7 +117,6 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/marketing/a
   import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_location_select_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_downloads_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_offline_media_viewer_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_account_info.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_delete_account_page.dart';
   import 'package:mr_amani_customer_app/features/offline_media/data/models/offline_media_item.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_map_page.dart';
@@ -216,28 +219,18 @@ import 'package:mr_amani_customer_app/social_connect.dart';
   class AppRouter {
     AppRouter._();
 
+    /// Opens a shared post on top of home. Back returns to feed.
+    static void openSharedPost(int postId) {
+      if (!DeepLinkService.shouldOpenPost(postId)) return;
+    router.go(AppRoutes.socialNavigation);
+    Future.delayed(const Duration(milliseconds: 350), () {
+      router.push('${AppRoutes.socialSinglePost}?postId=$postId');
+    });
+    }
+
     static final GoRouter router = GoRouter(
       navigatorKey: navigatorKey,
       initialLocation: AppRoutes.splash,
-      redirect: (context, state) {
-        try {
-          // Handle deep link URL (platform may pass full URL when app opens from link)
-          // IMPORTANT: Never redirect unauthenticated users to social - it crashes.
-          // Always route through splash so it can check auth and show login first.
-          int? postId = DeepLinkService.parsePostIdFromUri(state.uri);
-          if (postId == null) {
-            final loc = state.uri.toString();
-            final postMatch = RegExp(r'/post/(\d+)').firstMatch(loc);
-            if (postMatch != null) {
-              postId = int.tryParse(postMatch.group(1)!);
-            }
-          }
-          if (postId != null) {
-            return '${AppRoutes.splash}?deepLinkPostId=$postId';
-          }
-        } catch (_) {}
-        return null;
-      },
       // initialLocation: AppRoutes.governmentIdSelection,
       // initialLocation: AppRoutes.mainNavigation,
       // initialLocation: AppRoutes.login,
@@ -247,9 +240,19 @@ import 'package:mr_amani_customer_app/social_connect.dart';
       // initialLocation: AppRoutes.socialNavigation,
       observers: [appRouteObserver],
       routes: [
-        // Deep link route: /post/123 - redirect to splash so auth is checked first
+        // Deep link routes - redirect to splash so auth is checked first
         GoRoute(
           path: '/post/:id',
+          redirect: (context, state) {
+            final id = state.pathParameters['id'];
+            if (id != null && id.isNotEmpty) {
+              return '${AppRoutes.splash}?deepLinkPostId=$id';
+            }
+            return null;
+          },
+        ),
+        GoRoute(
+          path: '/api/post/:id',
           redirect: (context, state) {
             final id = state.pathParameters['id'];
             if (id != null && id.isNotEmpty) {
@@ -684,15 +687,17 @@ import 'package:mr_amani_customer_app/social_connect.dart';
             final shouldRefresh = state.uri.queryParameters['refresh'] == 'true';
             final dashboardTabIndex =
                 int.tryParse(state.uri.queryParameters['tab'] ?? '');
-            final pendingPostIdStr = state.uri.queryParameters['pendingPostId'];
-            final pendingPostId = pendingPostIdStr != null
-                ? int.tryParse(pendingPostIdStr)
+            final extra = state.extra;
+            final openPostId = extra is Map<String, dynamic>
+                ? extra['openPostId'] as int?
                 : null;
+            final resumePlaybackToken = state.uri.queryParameters['t'];
             return SocialMainNavigationPage(
               initialIndex: initialIndex,
               shouldRefresh: shouldRefresh,
               dashboardInitialTabIndex: dashboardTabIndex,
-              pendingPostId: pendingPostId,
+              openPostId: openPostId,
+              resumePlaybackToken: resumePlaybackToken,
             );
           },
         ),
@@ -728,7 +733,18 @@ import 'package:mr_amani_customer_app/social_connect.dart';
         GoRoute(
           path: AppRoutes.socialTextPostCompose,
           name: 'socialTextPostCompose',
-          builder: (context, state) => const SocialTextPostComposePage(),
+          builder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>? ?? {};
+            return SocialTextPostComposePage(
+              initialTextPostContent: extra['textPostContent'] as String?,
+              initialBgColor: extra['bgColor'] as int?,
+              selectedStyleIndex: extra['selectedStyleIndex'] as int? ?? 0,
+              returnToStyleSelect:
+                  extra['returnToStyleSelect'] as bool? ?? false,
+              openColorOptionsOnStart:
+                  extra['openColorOptions'] as bool? ?? false,
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.socialTextPostStyleSelect,
@@ -738,6 +754,8 @@ import 'package:mr_amani_customer_app/social_connect.dart';
             return SocialTextPostStyleSelectPage(
               textPostContent: extra['textPostContent'] as String? ?? '[]',
               initialBgColor: extra['bgColor'] as int?,
+              initialSelectedStyleIndex:
+                  extra['selectedStyleIndex'] as int? ?? 0,
             );
           },
         ),
@@ -794,6 +812,17 @@ import 'package:mr_amani_customer_app/social_connect.dart';
                           mapExtra?['textOverlays'] as List,
                         )
                       : const <SocialTextOverlayItem>[],
+              initialTextOverlaysPerIndex:
+                  mapExtra?['textOverlaysPerIndex'] is Map
+                      ? Map<int, SocialTextOverlayItem>.from(
+                          (mapExtra!['textOverlaysPerIndex'] as Map).map(
+                            (key, value) => MapEntry(
+                              key is int ? key : int.parse(key.toString()),
+                              value as SocialTextOverlayItem,
+                            ),
+                          ),
+                        )
+                      : null,
               postMode:
                   mapExtra?['postMode'] as SocialPostMode? ??
                   SocialPostMode.normal,
@@ -808,6 +837,9 @@ import 'package:mr_amani_customer_app/social_connect.dart';
               initialLocation: mapExtra?['location'] as String?,
               isTextPost: mapExtra?['isTextPost'] as bool? ?? false,
               textPostContent: mapExtra?['textPostContent'] as String?,
+              textPostTemplateIndex:
+                  mapExtra?['textPostTemplateIndex'] as int? ?? 0,
+              textPostBgColor: mapExtra?['textPostBgColor'] as int?,
             );
           },
         ),
@@ -895,6 +927,8 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           builder: (context, state) {
             final postIdStr = state.uri.queryParameters['postId'];
             final postId = postIdStr != null ? int.tryParse(postIdStr) : null;
+            final openComments =
+                state.uri.queryParameters['openComments'] == 'true';
 
             if (postId == null) {
               // If no postId provided, show error or navigate back
@@ -903,7 +937,10 @@ import 'package:mr_amani_customer_app/social_connect.dart';
                 body: const Center(child: Text('Post ID not provided')),
               );
             }
-            return SocialSinglePostPage(postId: postId);
+            return SocialSinglePostPage(
+              postId: postId,
+              openCommentsOnLoad: openComments,
+            );
           },
         ),
         GoRoute(
@@ -1109,17 +1146,6 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           builder: (context, state) => const SocialSecurityNotificationsPage(),
         ),
         GoRoute(
-          path: AppRoutes.socialAccountInfo,
-          builder: (context, state) {
-            final isDelete =
-                (state.extra as Map?)?['isDeleteAccount'] ?? false;
-
-            return SocialAccountInfoPage(
-              isDeleteAccount: isDelete,
-            );
-          },
-        ),
-        GoRoute(
           path: AppRoutes.socialDeactivateAccount,
           name: 'socialDeactivateAccount',
           builder: (context, state) => const SocialDeactivateAccountPage(),
@@ -1129,28 +1155,11 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           name: 'socialDeleteAccount',
           builder: (context, state) => const DeleteAccountPage(),
         ),
-        // GoRoute(
-        //   path: AppRoutes.socialDeactivateAccountOtp,
-        //   name: 'socialDeactivateAccountOtp',
-        //   builder: (context, state) {
-        //     final extra = state.extra;
-        //     if (extra is Map<String, dynamic>) {
-        //       return SocialDeactivateAccountOtpPage(
-        //         phoneNumber: extra['phoneNumber'] as String? ?? '',
-        //         debugOtp: extra['debugOtp'] as String?,
-        //       );
-        //     }
-        //     return SocialDeactivateAccountOtpPage(
-        //       phoneNumber: extra is String ? extra : '', countryCode: '',
-        //     );
-        //   },
-        // ),
         GoRoute(
           path: AppRoutes.socialDeactivateAccountOtp,
           name: 'socialDeactivateAccountOtp',
           builder: (context, state) {
             final extra = state.extra;
-
             if (extra is Map<String, dynamic>) {
               return SocialDeactivateAccountOtpPage(
                 phoneNumber: extra['phoneNumber'] as String? ?? '',
@@ -1158,10 +1167,8 @@ import 'package:mr_amani_customer_app/social_connect.dart';
                 debugOtp: extra['debugOtp'] as String?,
               );
             }
-
             return SocialDeactivateAccountOtpPage(
               phoneNumber: extra is String ? extra : '',
-              countryCode: '+1',
             );
           },
         ),
@@ -1738,7 +1745,11 @@ import 'package:mr_amani_customer_app/social_connect.dart';
         GoRoute(
           path: AppRoutes.reportIssue,
           name: 'reportIssue',
-          builder: (context, state) => const ReportIssuePage(),
+          builder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>?;
+            final realPostId = extra?['realPostId'] as int?;
+            return ReportIssuePage(realPostId: realPostId);
+          },
         ),
         GoRoute(
           path: AppRoutes.paymentMethods,
@@ -1949,25 +1960,40 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           name: 'changePassword',
           builder: (context, state) => const ChangePasswordPage(),
         ),
-        // GoRoute(
-        //   path: AppRoutes.otpVerification,
-        //   name: 'otpVerification',
-        //   builder: (context, state) {
-        //     final phoneNumber = state.uri.queryParameters['phoneNumber'];
-        //     final otp = state.uri.queryParameters['otp'];
-        //
-        //     return OtpVerificationPage(phoneNumber: phoneNumber, otp: otp);
-        //   },
-        // ),
+        GoRoute(
+          path: AppRoutes.changePasswordResetMethod,
+          name: 'changePasswordResetMethod',
+          builder: (context, state) => const ChangePasswordResetMethodPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.changePasswordOtp,
+          name: 'changePasswordOtp',
+          builder: (context, state) {
+            final email = state.uri.queryParameters['email'] ?? '';
+            final otp = state.uri.queryParameters['otp'];
+            return ChangePasswordOtpPage(email: email, otp: otp);
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.changePasswordNewPassword,
+          name: 'changePasswordNewPassword',
+          builder: (context, state) {
+            final email = state.uri.queryParameters['email'] ?? '';
+            return ChangePasswordNewPasswordPage(email: email);
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.changePasswordSuccess,
+          name: 'changePasswordSuccess',
+          builder: (context, state) => const ChangePasswordSuccessPage(),
+        ),
         GoRoute(
           path: AppRoutes.otpVerification,
           name: 'otpVerification',
           builder: (context, state) {
-            return OtpVerificationPage(
-              phoneNumber: state.uri.queryParameters['phoneNumber'],
-              countryCode: state.uri.queryParameters['countryCode'],
-              otp: state.uri.queryParameters['otp'],
-            );
+            final phoneNumber = state.uri.queryParameters['phoneNumber'];
+            final otp = state.uri.queryParameters['otp'];
+            return OtpVerificationPage(phoneNumber: phoneNumber, otp: otp);
           },
         ),
         GoRoute(

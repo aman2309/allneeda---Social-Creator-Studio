@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'core/constants/app_constants.dart';
@@ -32,88 +33,135 @@ import 'features/food/presentation/providers/cart_provider.dart';
 import 'features/food/presentation/providers/restaurant_item_category_provider.dart';
 import 'features/food/presentation/providers/restaurant_item_provider.dart';
 import 'features/friend_requests/presentation/providers/friend_request_provider.dart';
+import 'features/referral/presentation/providers/referral_provider.dart';
 import 'features/id_verification/presentation/providers/id_verification_provider.dart';
 import 'features/services/presentation/providers/services_provider.dart';
 import 'features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'features/social_reels/presentation/providers/story_provider.dart';
 import 'features/social_rooms/presentation/providers/room_category_provider.dart';
-import 'firebase_options.dart';
+import 'social_login/social_auth_service.dart';
 
-void _initDeepLinkListener() {
+const MethodChannel _deepLinkIntentChannel =
+    MethodChannel('com.amani.group/deeplink');
+
+Future<bool> _isLaunchDeepLink() async {
+  if (kIsWeb) return false;
+  try {
+    final result =
+        await _deepLinkIntentChannel.invokeMethod<bool>('isLaunchDeepLink');
+    return result ?? false;
+  } catch (_) {
+    return false;
+  }
+}
+
+Future<String?> _getLaunchDeepLinkUri() async {
+  if (kIsWeb) return null;
+  try {
+    return await _deepLinkIntentChannel.invokeMethod<String>('getLaunchDeepLink');
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<void> _clearAndroidInitialDeepLinkIntent() async {
+  if (kIsWeb) return;
+  try {
+    await _deepLinkIntentChannel.invokeMethod('clearInitialDeepLinkIntent');
+  } catch (e) {
+    debugPrint('🔗 Clear initial intent error: $e');
+  }
+}
+
+void _handleDeepLinkUri(Uri uri, {bool fromColdStart = false}) {
+  final postId = DeepLinkService.parsePostIdFromUri(uri);
+  if (postId == null) return;
+
+  debugPrint('🔗 Deep link: $uri (coldStart=$fromColdStart)');
+  // Clear activity intent immediately after handling a deep link so
+  // launcher restarts don't replay the last ACTION_VIEW intent.
+  _clearAndroidInitialDeepLinkIntent();
+
+  TokenStorage.isAuthenticated().then((isAuth) async {
+    if (isAuth) {
+      AppRouter.openSharedPost(postId);
+      return;
+    }
+
+    await DeepLinkService.setPendingPostId(postId);
+    final isInterestDone = await OnboardingInterestStorage.isInterestShown();
+    if (isInterestDone) {
+      AppRouter.router.go(AppRoutes.login);
+    } else {
+      AppRouter.router.go(AppRoutes.interestSelection);
+    }
+  });
+}
+
+void _initDeepLinkListener({String? skipInitialUri}) {
   final appLinks = AppLinks();
-  appLinks.uriLinkStream.listen((uri) {
-    final postId = DeepLinkService.parsePostIdFromUri(uri);
-    if (postId == null) return;
-    TokenStorage.isAuthenticated().then((isAuth) async {
-      if (isAuth) {
-        AppRouter.router.go(
-          '${AppRoutes.socialNavigation}?tab=0&pendingPostId=$postId',
-        );
-      } else {
-        DeepLinkService.setPendingPostId(postId);
-        // Navigate to onboarding/login so user can sign in, then will be redirected to reel
-        // AppRouter.router.go(AppRoutes.onboarding);
-        // AppRouter.router.go(AppRoutes.interestSelection);
-        final isInterestDone =  await OnboardingInterestStorage.isInterestShown();
-        print("🚀 APP START InterestShown => $isInterestDone");
+  var skipUri = skipInitialUri;
 
-        if (isInterestDone) {
-          AppRouter.router.go(AppRoutes.login);
-        } else {
-          AppRouter.router.go(AppRoutes.interestSelection);
-        }
-      }
-    });
+  appLinks.uriLinkStream.listen((uri) {
+    if (skipUri != null && uri.toString() == skipUri) {
+      skipUri = null;
+      return;
+    }
+    _handleDeepLinkUri(uri);
   });
 }
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Capture initial deep link as early as possible (improves cold start reliability)
-  try {
-    final uri = await AppLinks().getInitialLink();
-    if (uri != null) {
-      final postId = DeepLinkService.parsePostIdFromUri(uri);
+  String? launchUri;
+  final launchDeepLink = await _isLaunchDeepLink();
+  if (launchDeepLink) {
+    launchUri = await _getLaunchDeepLinkUri();
+    if (launchUri != null) {
+      final postId = DeepLinkService.parsePostIdFromUri(Uri.parse(launchUri));
       if (postId != null) {
-        DeepLinkService.coldStartPostId = postId;
+        DeepLinkService.setLaunchPostId(postId);
+        debugPrint('🔗 Launch deep link post: $postId');
       }
     }
-  } catch (_) {}
+    await _clearAndroidInitialDeepLinkIntent();
+  } else {
+    await DeepLinkService.clearAll();
+    debugPrint('🔗 Normal launch — cleared deep-link state');
+  }
 
-  // Initialize Firebase
   await Firebase.initializeApp();
 
-  // Initialize Stripe
-  Stripe.publishableKey = AppConstants.stripePublishableKey;
-  Stripe.merchantIdentifier = 'merchant.com.mramani'; // Optional: for Apple Pay
+  try {
+    await SocialAuthService.ensureGoogleSignInInitialized();
+  } catch (e) {
+    debugPrint('Google Sign-In init error: $e');
+  }
 
-  // Initialize dependency injection
+  Stripe.publishableKey = AppConstants.stripePublishableKey;
+  Stripe.merchantIdentifier = 'merchant.com.mramani';
+
   try {
     await di.init();
   } catch (e) {
     debugPrint('Dependency injection initialization error: $e');
   }
 
-  // Initialize upload notifications (system notification for progress)
   try {
     await UploadNotificationService.initialize();
   } catch (e) {
     debugPrint('Upload notification init error: $e');
   }
 
-  // Listen for deep links when app is in background/foreground
-  _initDeepLinkListener();
+  _initDeepLinkListener(skipInitialUri: launchUri);
 
-  // Ant Media: start foreground service (Android). Permissions are requested
-  // centrally in the permissions flow (after interest selection), not at startup.
   if (!kIsWeb && ant_media_platform.isAntMediaAndroid) {
     try {
       AntMediaFlutter.startForegroundService();
     } catch (_) {}
   }
 
-  // Run app with error handling
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.presentError(details);
     debugPrint('Flutter error: ${details.exception}');
@@ -135,7 +183,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
-      designSize: const Size(375, 812), // iPh one X design size
+      designSize: const Size(375, 812),
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
@@ -161,6 +209,7 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(
               create: (_) => di.sl<FriendRequestProvider>(),
             ),
+            ChangeNotifierProvider(create: (_) => di.sl<ReferralProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<OtherUsersProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<SocialReelProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<StoryProvider>()),

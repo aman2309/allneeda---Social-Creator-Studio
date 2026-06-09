@@ -5,9 +5,11 @@ import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/error/failures.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
 import 'package:mr_amani_customer_app/core/widgets/user_initials_avatar.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/reel_model.dart';
@@ -23,6 +25,7 @@ import 'package:provider/provider.dart';
 
 import '../widgets/social_bottom_navigation_bar.dart';
 
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:video_thumbnail/video_thumbnail.dart';
 
@@ -74,7 +77,6 @@ class _UserProfilePageState extends State<UserProfilePage>
 
   final ScrollController _scrollController = ScrollController();
 
-
   List<RoomModel> _rooms = [];
   bool _isLoadingRooms = false;
   String? _roomsError;
@@ -99,13 +101,21 @@ class _UserProfilePageState extends State<UserProfilePage>
     _scrollController.addListener(_onScroll); // 👈 ADD THIS
 
     _loadData();
+    if (widget.isFollowed && !widget.isOwnProfile) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        context.read<FriendRequestProvider>().loadFriends();
+      });
+    }
   }
+
   void _onScroll() {
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
       _loadMorePosts();
     }
   }
+
   Future<void> _loadMorePosts() async {
     if (_isLoadingMore || !_hasMorePosts) return;
 
@@ -136,11 +146,7 @@ class _UserProfilePageState extends State<UserProfilePage>
       });
       return;
     }
-    await Future.wait([
-      _loadProfile(),
-      _loadPosts(),
-      _loadRooms(),
-    ]);
+    await Future.wait([_loadProfile(), _loadPosts(), _loadRooms()]);
   }
 
   Future<void> _loadProfile() async {
@@ -287,36 +293,129 @@ class _UserProfilePageState extends State<UserProfilePage>
     return 'An unexpected error occurred';
   }
 
+  /// Numeric creator id used on reels (`createdBy`); prefer loaded profile over route id.
+  String _creatorIdForFeedSync() {
+    final profileUserId = _profile?.userId;
+    if (profileUserId != null) return profileUserId.toString();
+    return widget.userId;
+  }
+
+  /// Sync follow state to home feed for every id that may be stored locally.
+  void _syncFollowStateToFeed(BuildContext context, bool isFollowed) {
+    final reelProvider = context.read<SocialReelProvider>();
+    final ids = <String>{
+      _creatorIdForFeedSync(),
+      widget.userId.trim(),
+      if (_profile?.id != null) _profile!.id.trim(),
+    }.where((id) => id.isNotEmpty);
+    for (final id in ids) {
+      reelProvider.updateCreatorFollowed(id, isFollowed);
+    }
+  }
+
   Future<void> _handleFollow(BuildContext context) async {
     if (widget.userId.isEmpty) return;
     setState(() => _isFollowed = true);
     final provider = context.read<FriendRequestProvider>();
     final success = await provider.sendRequest(widget.userId);
     if (mounted) {
-      if (success) {
-        context.read<SocialReelProvider>().updateCreatorFollowed(
-              widget.userId,
-              true,
-            );
+      final alreadySent = provider.isFriendRequestAlreadySent;
+      if (success || alreadySent) {
+        _syncFollowStateToFeed(context, true);
+        if (alreadySent) {
+          AppSnackbar.showInfo(
+            provider.sendRequestFailureMessage,
+            context: context,
+          );
+        }
       } else {
         setState(() => _isFollowed = false);
+        AppSnackbar.showError(
+          provider.sendRequestFailureMessage,
+          context: context,
+        );
       }
     }
   }
 
-  Future<void> _handleUnfollow(BuildContext context) async {
-    final loc = AppLocalizations.of(context);
-    /// ---------------- MONGO ID ----------------
-    final mongoId = await TokenStorage.getMongoUserId();
+  static final RegExp _mongoObjectIdPattern = RegExp(r'^[a-fA-F0-9]{24}$');
 
-    if (mongoId == null || mongoId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("User ID not found")),
-      );
-      return;
+  /// Mongo _id of the profile user (entry in auth user's followings) for delete API.
+  String? _resolveFollowingMongoId(BuildContext context) {
+    final profileMongoId = _profile?.id.trim();
+    if (profileMongoId != null &&
+        profileMongoId.isNotEmpty &&
+        _mongoObjectIdPattern.hasMatch(profileMongoId)) {
+      return profileMongoId;
     }
 
-    print("mongo id >>>>>>>>${mongoId}");
+    final routeUserId = widget.userId.trim();
+    if (routeUserId.isNotEmpty && _mongoObjectIdPattern.hasMatch(routeUserId)) {
+      return routeUserId;
+    }
+
+    final numericUserId = int.tryParse(routeUserId);
+    if (numericUserId != null) {
+      for (final friend in context.read<FriendRequestProvider>().friends) {
+        if (friend.userId == numericUserId) {
+          final mongoId = friend.userMongoId.trim();
+          if (mongoId.isNotEmpty && _mongoObjectIdPattern.hasMatch(mongoId)) {
+            return mongoId;
+          }
+        }
+      }
+    }
+
+    return null;
+  }
+
+  /// Resolves the id for unfollow API; loads profile/friends first when needed.
+  Future<String?> _ensureFollowingMongoId(BuildContext context) async {
+    var id = _resolveFollowingMongoId(context);
+    if (id != null && id.isNotEmpty) return id;
+
+    if (_profile == null) {
+      if (_isLoadingProfile) {
+        while (_isLoadingProfile && mounted) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+      } else {
+        await _loadProfile();
+      }
+      id = _resolveFollowingMongoId(context);
+      if (id != null && id.isNotEmpty) return id;
+    }
+
+    final friendProvider = context.read<FriendRequestProvider>();
+    if (friendProvider.friends.isEmpty && !friendProvider.isLoadingFriends) {
+      await friendProvider.loadFriends();
+    } else if (friendProvider.isLoadingFriends) {
+      while (friendProvider.isLoadingFriends && mounted) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }
+
+    id = _resolveFollowingMongoId(context);
+    if (id != null && id.isNotEmpty) return id;
+
+    final profileId = _profile?.id.trim();
+    if (profileId != null && profileId.isNotEmpty) return profileId;
+
+    final routeUserId = widget.userId.trim();
+    if (routeUserId.isNotEmpty) return routeUserId;
+
+    return null;
+  }
+
+  Future<void> _handleUnfollow(BuildContext context) async {
+    final loc = AppLocalizations.of(context);
+
+    setState(() => _isFollowLoading = true);
+    final followingMongoId = await _ensureFollowingMongoId(context);
+    if (mounted) setState(() => _isFollowLoading = false);
+
+    final apiUserId = followingMongoId?.trim() ?? '';
+    if (apiUserId.isEmpty) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -336,48 +435,120 @@ class _UserProfilePageState extends State<UserProfilePage>
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: Text(
-              loc?.translate('socialProfileUnfollow') ?? 'Unfollow',
-            ),
+            child: Text(loc?.translate('socialProfileUnfollow') ?? 'Unfollow'),
           ),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
+
+    final friendProvider = context.read<FriendRequestProvider>();
+    final reelProvider = context.read<SocialReelProvider>();
+    final numericCreatorId = _creatorIdForFeedSync();
+    final creatorIdsForRevert = <String>{
+      numericCreatorId,
+      widget.userId.trim(),
+      if (_profile?.id != null) _profile!.id.trim(),
+    }.where((id) => id.isNotEmpty).toList();
+
+    // Optimistic UI: update profile, feed, and friends list immediately.
     setState(() => _isFollowed = false);
-    final provider = context.read<FriendRequestProvider>();
-    // final success = await provider.removeFriend(widget.userId);
-    final success = await provider.removeFriend(mongoId);
-    if (mounted) {
-      if (success) {
-        context.read<SocialReelProvider>().updateCreatorFollowed(
-              widget.userId,
-              false,
-            );
-      } else {
-        setState(() => _isFollowed = true);
-      }
-    }
+    _syncFollowStateToFeed(context, false);
+    friendProvider.markFriendUnfollowed(
+      mongoId: apiUserId,
+      numericUserId: numericCreatorId,
+    );
+
+    // API runs in background; revert only if it fails.
+    unawaited(
+      _runUnfollowInBackground(
+        friendProvider: friendProvider,
+        reelProvider: reelProvider,
+        followingMongoId: apiUserId,
+        creatorIdsForRevert: creatorIdsForRevert,
+      ),
+    );
   }
 
-  void _navigateToSinglePost(
+  Future<void> _runUnfollowInBackground({
+    required FriendRequestProvider friendProvider,
+    required SocialReelProvider reelProvider,
+    required String followingMongoId,
+    required List<String> creatorIdsForRevert,
+  }) async {
+    final success = await friendProvider.removeFriend(
+      followingMongoId,
+      updateLocalList: false,
+    );
+
+    if (success) return;
+
+    for (final id in creatorIdsForRevert) {
+      reelProvider.updateCreatorFollowed(id, true);
+    }
+    await friendProvider.refreshFriends();
+
+    if (!mounted) return;
+    setState(() => _isFollowed = true);
+    final loc = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          loc?.translate('socialProfileUnfollowFailed') ??
+              'Could not unfollow. Please try again.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _navigateToSinglePost(
     BuildContext context,
     ReelModel post,
     int index,
     List<ReelModel> posts,
-  ) {
+  ) async {
     if (post.realPostId == null) return;
-    if (posts.length > 1) {
-      context.push(
-        AppRoutes.socialPostsScroll,
-        extra: {
-          'posts': posts,
-          'initialIndex': index,
-        },
+    await GlobalFeedPlayback.suspendHomeFeed();
+    if (!context.mounted) return;
+    final result = await context.push<Object?>(
+      AppRoutes.socialPostsScroll,
+      extra: {'posts': posts, 'initialIndex': index},
+    );
+    if (!mounted) return;
+    _applyPostEngagementUpdates(result);
+    unawaited(_loadProfile());
+  }
+
+  int? _intFromEngagementUpdate(Map<dynamic, dynamic> update, String key) {
+    final value = update[key];
+    return value is int ? value : null;
+  }
+
+  void _applyPostEngagementUpdates(Object? result) {
+    if (result is! Map) return;
+
+    var hasChanges = false;
+    final updatedPosts = _posts.map((post) {
+      final realPostId = post.realPostId;
+      if (realPostId == null) return post;
+
+      final rawUpdate = result[realPostId];
+      if (rawUpdate is! Map) return post;
+
+      hasChanges = true;
+      return post.copyWith(
+        totalLike: _intFromEngagementUpdate(rawUpdate, 'likes'),
+        totalComment: _intFromEngagementUpdate(rawUpdate, 'comments'),
+        totalSaves: _intFromEngagementUpdate(rawUpdate, 'saves'),
+        likedByMe: rawUpdate['isLiked'] is bool
+            ? rawUpdate['isLiked'] as bool
+            : post.likedByMe,
+        realPostLikeId: rawUpdate['realPostLikeId'] as int?,
       );
-    } else {
-      context.push('${AppRoutes.socialSinglePost}?postId=${post.realPostId}');
-    }
+    }).toList();
+
+    if (!hasChanges || !mounted) return;
+    setState(() => _posts = updatedPosts);
   }
 
   @override
@@ -397,17 +568,22 @@ class _UserProfilePageState extends State<UserProfilePage>
         : widget.userName;
     // When viewing other users: respect privacy policies - hide bio/persona if "Only Me"
     // Use only _profile data when viewing others (never widget.userBio) to respect privacy
-    final bool canShowBio = widget.isOwnProfile ||
+    final bool canShowBio =
+        widget.isOwnProfile ||
         (_profile?.bioPolicies == null || _profile!.bioPolicies != 'Only Me');
-    final bool canShowPersona = widget.isOwnProfile ||
-        (_profile?.personTypePolicies == null || _profile!.personTypePolicies != 'Only Me');
+    final bool canShowPersona =
+        widget.isOwnProfile ||
+        (_profile?.personTypePolicies == null ||
+            _profile!.personTypePolicies != 'Only Me');
     final bio = widget.isOwnProfile
-        ? (_profile?.bio ?? widget.userBio ??
-            localizations.translate('socialProfileBio'))
+        ? (_profile?.bio ??
+              widget.userBio ??
+              localizations.translate('socialProfileBio'))
         : (canShowBio ? (_profile?.bio ?? '') : '');
     final persona = widget.isOwnProfile
-        ? (_profile?.personType ?? widget.userPersona ??
-            localizations.translate('socialProfilePersona'))
+        ? (_profile?.personType ??
+              widget.userPersona ??
+              localizations.translate('socialProfilePersona'))
         : (canShowPersona ? (_profile?.personType ?? '') : '');
     final profileImagePath = _profile?.userImage ?? widget.userAvatar;
     final followLabel = localizations.translate('dashboardFollow') ?? 'Follow';
@@ -423,12 +599,14 @@ class _UserProfilePageState extends State<UserProfilePage>
       ),
       _ProfileStatData(
         value: _formatCount(_profile?.followersCount ?? 0),
-        label: localizations.translate('socialProfileStatFollowers') ??
+        label:
+            localizations.translate('socialProfileStatFollowers') ??
             'Followers',
       ),
       _ProfileStatData(
         value: _formatCount(_profile?.followingCount ?? 0),
-        label: localizations.translate('socialProfileStatFollowings') ??
+        label:
+            localizations.translate('socialProfileStatFollowings') ??
             'Followings',
       ),
       _ProfileStatData(
@@ -498,14 +676,17 @@ class _UserProfilePageState extends State<UserProfilePage>
     //   return p.videoUrl.isNotEmpty && !isAudio;
     // }
 
-    bool isAudioPost(ReelModel p) {
-      return p.songImage != null &&
-          p.songImage!.startsWith('#') &&
-          p.songImage!.length >= 7;
-    }
+    bool isAudioPost(ReelModel p) => AudioPostUtils.isReelAudioPost(
+      songImage: p.songImage,
+      postType: p.postType,
+      songs: p.songs,
+      videoUrls: p.videoUrl,
+      imageUrls: p.image,
+    );
     bool isVideoPost(ReelModel p) {
       return p.videoUrl.isNotEmpty && !isAudioPost(p);
     }
+
     return Scaffold(
       backgroundColor: const Color(0xff111111),
       body: SafeArea(
@@ -515,7 +696,6 @@ class _UserProfilePageState extends State<UserProfilePage>
             Expanded(
               child: SingleChildScrollView(
                 // controller: _scrollController,
-
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 10.h),
                   child: Column(
@@ -533,9 +713,11 @@ class _UserProfilePageState extends State<UserProfilePage>
                         followLabel: followLabel,
                         unfollowLabel: unfollowLabel,
                         messageLabel: messageLabel,
-                        isInfluencer: (_profile?.influencer != null) ||
+                        isInfluencer:
+                            (_profile?.influencer != null) ||
                             widget.isInfluencer,
-                        totalEarn: _profile?.influencer?['totalEarn']?.toString() ??
+                        totalEarn:
+                            _profile?.influencer?['totalEarn']?.toString() ??
                             widget.totalEarn,
                         isFollowed: _isFollowed,
                         isOwnProfile: widget.isOwnProfile,
@@ -597,7 +779,9 @@ class _UserProfilePageState extends State<UserProfilePage>
                             //   controller: _scrollController,
                             // ),
                             _ProfileGalleryGrid(
-                              posts: _posts.where((p) => isVideoPost(p)).toList(),
+                              posts: _posts
+                                  .where((p) => isVideoPost(p))
+                                  .toList(),
                               isLoading: _isLoadingPosts,
                               error: _postsError,
                               onRetry: _loadPosts,
@@ -613,7 +797,12 @@ class _UserProfilePageState extends State<UserProfilePage>
                             /// 🖼 IMAGES
                             _ProfileGalleryGrid(
                               posts: _posts
-                                  .where((p) => p.image.isNotEmpty && p.videoUrl.isEmpty)
+                                  .where(
+                                    (p) =>
+                                        p.image.isNotEmpty &&
+                                        p.videoUrl.isEmpty &&
+                                        !isAudioPost(p),
+                                  )
                                   .toList(),
                               isLoading: _isLoadingPosts,
                               error: _postsError,
@@ -623,8 +812,12 @@ class _UserProfilePageState extends State<UserProfilePage>
                                 post,
                                 index,
                                 _posts
-                                    .where((p) =>
-                                p.image.isNotEmpty && p.videoUrl.isEmpty)
+                                    .where(
+                                      (p) =>
+                                          p.image.isNotEmpty &&
+                                          p.videoUrl.isEmpty &&
+                                          !isAudioPost(p),
+                                    )
                                     .toList(),
                               ),
                               controller: _scrollController,
@@ -632,11 +825,7 @@ class _UserProfilePageState extends State<UserProfilePage>
 
                             /// 🎵 AUDIO
                             _ProfileGalleryGrid(
-                              posts: _posts
-                                  .where((p) =>
-                              p.songImage != null &&
-                                  p.songImage!.startsWith('#'))
-                                  .toList(),
+                              posts: _posts.where(isAudioPost).toList(),
                               isLoading: _isLoadingPosts,
                               error: _postsError,
                               onRetry: _loadPosts,
@@ -644,14 +833,11 @@ class _UserProfilePageState extends State<UserProfilePage>
                                 context,
                                 post,
                                 index,
-                                _posts
-                                    .where((p) =>
-                                p.songImage != null &&
-                                    p.songImage!.startsWith('#'))
-                                    .toList(),
+                                _posts.where(isAudioPost).toList(),
                               ),
                               controller: _scrollController,
                             ),
+
                             /// 🔁 REPOST (NEW)
                             _ProfileGalleryGrid(
                               posts: _posts.where((p) => isRepost(p)).toList(),
@@ -885,7 +1071,10 @@ class _ProfileOverviewSection extends StatelessWidget {
                       ? Colors.white.withOpacity(0.2)
                       : const Color(0xFF880084),
                   textColor: Colors.white,
-                  onTap: isFollowed ? onUnfollowTap : onFollowTap,
+                  isLoading: isLoading,
+                  onTap: isLoading
+                      ? null
+                      : (isFollowed ? onUnfollowTap : onFollowTap),
                 ),
               if (!isOwnProfile) SizedBox(height: 12.h),
 
@@ -911,18 +1100,20 @@ class _ProfileMiniButton extends StatelessWidget {
     required this.label,
     required this.backgroundColor,
     this.textColor = Colors.white,
+    this.isLoading = false,
     this.onTap,
   });
 
   final String label;
   final Color backgroundColor;
   final Color textColor;
+  final bool isLoading;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: isLoading ? null : onTap,
       child: Container(
         height: 36.h,
         decoration: BoxDecoration(
@@ -930,14 +1121,23 @@ class _ProfileMiniButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(100.r),
         ),
         alignment: Alignment.center,
-        child: Text(
-          label,
-          style: AppTypography.bodyMedium.copyWith(
-            fontSize: 14.sp,
-            color: textColor,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        child: isLoading
+            ? SizedBox(
+                width: 18.w,
+                height: 18.w,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: textColor,
+                ),
+              )
+            : Text(
+                label,
+                style: AppTypography.bodyMedium.copyWith(
+                  fontSize: 14.sp,
+                  color: textColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
       ),
     );
   }
@@ -1133,10 +1333,7 @@ class _ProfileTabBar extends StatelessWidget {
         labelColor: Colors.white,
         unselectedLabelColor: Colors.white.withOpacity(0.5),
 
-        labelStyle: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
+        labelStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         unselectedLabelStyle: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w400,
@@ -1153,7 +1350,6 @@ class _ProfileTabBar extends StatelessWidget {
           Tab(text: "Images"),
           Tab(text: "Audio"),
           Tab(text: "Repost"), // ✅ NEW
-
           // Tab(text: "Rooms"),
           // Tab(text: "All"),
         ],
@@ -1174,11 +1370,9 @@ class _GradientTabIndicator extends Decoration {
 class _GradientPainter extends BoxPainter {
   @override
   void paint(Canvas canvas, Offset offset, ImageConfiguration config) {
-    final Rect rect = Offset(
-      offset.dx,
-      config.size!.height - 3,
-    ) &
-    Size(config.size!.width, 3);
+    final Rect rect =
+        Offset(offset.dx, config.size!.height - 3) &
+        Size(config.size!.width, 3);
 
     final Paint paint = Paint()
       ..shader = const LinearGradient(
@@ -1189,14 +1383,12 @@ class _GradientPainter extends BoxPainter {
       ).createShader(rect)
       ..style = PaintingStyle.fill;
 
-    final RRect rRect = RRect.fromRectAndRadius(
-      rect,
-      const Radius.circular(3),
-    );
+    final RRect rRect = RRect.fromRectAndRadius(rect, const Radius.circular(3));
 
     canvas.drawRRect(rRect, paint);
   }
 }
+
 bool _isVideoUrl(String url) {
   final lowerUrl = url.toLowerCase();
   return lowerUrl.endsWith('.mp4') ||
@@ -1276,10 +1468,7 @@ class _ProfileGalleryGrid extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: Padding(
           padding: EdgeInsets.only(top: 40.h),
-          child: Text(
-            "No posts yet",
-            style: TextStyle(color: Colors.white),
-          ),
+          child: Text("No posts yet", style: TextStyle(color: Colors.white)),
         ),
       );
     }
@@ -1325,9 +1514,13 @@ class _ProfileGalleryGrid extends StatelessWidget {
         String? imageUrl = post.coverImage.isNotEmpty
             ? post.coverImage
             : (post.image.isNotEmpty ? post.image.first : null);
-        final isAudioPost = post.songImage != null &&
-            post.songImage!.startsWith('#') &&
-            post.songImage!.length >= 7;
+        final isAudioPost = AudioPostUtils.isReelAudioPost(
+          songImage: post.songImage,
+          postType: post.postType,
+          songs: post.songs,
+          videoUrls: post.videoUrl,
+          imageUrls: post.image,
+        );
         // bool isVideoThumbnail = false;
         // String? videoUrl;
         // if (!isAudioPost &&
@@ -1369,7 +1562,7 @@ class _ProfileGalleryGrid extends StatelessWidget {
 }
 
 class _GalleryTile extends StatelessWidget {
-   _GalleryTile({
+  _GalleryTile({
     this.imageUrl,
     this.videoUrl,
     this.isVideoThumbnail = false,
@@ -1385,15 +1578,6 @@ class _GalleryTile extends StatelessWidget {
   final ReelModel post;
   final VoidCallback? onTap;
 
-  Color? _parseHexColor(String? hex) {
-    if (hex == null || !hex.startsWith('#') || hex.length < 7) return null;
-    try {
-      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
-    } catch (_) {
-      return null;
-    }
-  }
-
   String _overlayText() {
     if (post.title.trim().isNotEmpty) return post.title.trim();
     if (post.caption != null && post.caption!.trim().isNotEmpty) {
@@ -1401,6 +1585,35 @@ class _GalleryTile extends StatelessWidget {
     }
     if (post.description.trim().isNotEmpty) return post.description.trim();
     return '';
+  }
+
+  Widget _buildAudioProfileTile(ReelModel post) {
+    final coverUrl = AudioPostUtils.resolveAudioCoverImageUrl(
+      coverImage: post.coverImage,
+      imageUrls: post.image,
+    );
+    final bgColor = AudioPostUtils.parseBackgroundColor(post.songImage);
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (coverUrl != null)
+          Image.network(
+            coverUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => ColoredBox(color: bgColor),
+            loadingBuilder: (context, child, progress) {
+              if (progress == null) return child;
+              return ColoredBox(color: bgColor);
+            },
+          )
+        else
+          ColoredBox(color: bgColor),
+        Center(
+          child: Icon(Icons.mic_rounded, color: Colors.white, size: 40.w),
+        ),
+      ],
+    );
   }
 
   final Map<String, Uint8List> _thumbnailCache = {};
@@ -1426,6 +1639,7 @@ class _GalleryTile extends StatelessWidget {
       return null;
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final overlayText = _overlayText();
@@ -1480,50 +1694,45 @@ class _GalleryTile extends StatelessWidget {
         children: [
           Positioned.fill(
             child: isAudioPost
-                ? Container(
-              color: _parseHexColor(post.songImage) ?? Colors.grey[800],
-              child: Center(
-                child: Icon(Icons.music_note, color: Colors.white, size: 40.w),
-              ),
-            )
-            //     : isVideoThumbnail && videoUrl != null
-            //     ? VideoThumbnailWidget(
-            //   videoUrl: videoUrl!,
-            //   fit: BoxFit.cover,
-            // )
+                ? _buildAudioProfileTile(post)
+                //     : isVideoThumbnail && videoUrl != null
+                //     ? VideoThumbnailWidget(
+                //   videoUrl: videoUrl!,
+                //   fit: BoxFit.cover,
+                // )
                 : isVideoThumbnail && videoUrl != null
                 ? FutureBuilder<Uint8List?>(
-              future: getVideoThumbnail(videoUrl!),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.done &&
-                    snapshot.data != null) {
-                  return Image.memory(
-                    snapshot.data!,
+                    future: getVideoThumbnail(videoUrl!),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.done &&
+                          snapshot.data != null) {
+                        return Image.memory(
+                          snapshot.data!,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity,
+                        );
+                      }
+
+                      return Container(
+                        color: Colors.grey[800],
+                        child: Center(
+                          child: Icon(
+                            Icons.play_arrow_rounded,
+                            color: Colors.white,
+                            size: 28.w,
+                          ),
+                        ),
+                      );
+                    },
+                  )
+                : imageUrl != null && imageUrl!.isNotEmpty
+                ? Image.network(
+                    imageUrl!,
                     fit: BoxFit.cover,
                     width: double.infinity,
                     height: double.infinity,
-                  );
-                }
-
-                return Container(
-                  color: Colors.grey[800],
-                  child: Center(
-                    child: Icon(
-                      Icons.play_arrow_rounded,
-                      color: Colors.white,
-                      size: 28.w,
-                    ),
-                  ),
-                );
-              },
-            )
-                : imageUrl != null && imageUrl!.isNotEmpty
-                ? Image.network(
-              imageUrl!,
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-            )
+                  )
                 : Container(color: Colors.grey[800]),
           ),
 
@@ -1590,9 +1799,7 @@ class _RoomGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Center(
-        child: ThemedLoader(),
-      );
+      return const Center(child: ThemedLoader());
     }
 
     if (error != null) {

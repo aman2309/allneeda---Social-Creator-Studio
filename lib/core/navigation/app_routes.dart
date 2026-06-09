@@ -29,7 +29,6 @@ class AppRoutes {
       '/social/messages/settings/privacy/last-seen-online';
   static const String socialAccountSettings =
       '/social/messages/settings/account';
-  static const socialAccountInfo = '/socialAccountInfo';
   static const String socialSecurityNotifications =
       '/social/messages/settings/account/security-notifications';
   static const String socialDeactivateAccount =

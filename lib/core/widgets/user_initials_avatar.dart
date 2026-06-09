@@ -12,12 +12,15 @@ class UserInitialsAvatar extends StatelessWidget {
     this.lastName,
     required this.size,
     this.imageUrl,
+    this.heroTag,
   });
 
   final String? firstName;
   final String? lastName;
   final double size;
   final String? imageUrl;
+  /// When set, wraps the avatar in a [Hero]. Must be unique in the subtree.
+  final String? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -51,28 +54,30 @@ class UserInitialsAvatar extends StatelessWidget {
     //   );
     // }
     if (hasValidImage) {
-      return Hero(
-        tag: imageUrl!, // SAME TAG
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
-            ),
-            shape: BoxShape.circle,
+      final avatar = Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
           ),
-          child: Padding(
-            padding: EdgeInsets.all(size * 0.05),
-            child: ClipOval(
-              child: CachedNetworkImage(
-                imageUrl: imageUrl!,
-                fit: BoxFit.cover,
-              ),
+          shape: BoxShape.circle,
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(size * 0.05),
+          child: ClipOval(
+            child: CachedNetworkImage(
+              imageUrl: imageUrl!,
+              fit: BoxFit.cover,
             ),
           ),
         ),
       );
+
+      if (heroTag != null && heroTag!.isNotEmpty) {
+        return Hero(tag: heroTag!, child: avatar);
+      }
+      return avatar;
     }
     return _buildInitialsPlaceholder();
   }

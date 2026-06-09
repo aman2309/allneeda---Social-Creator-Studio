@@ -1,4 +1,3 @@
-import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -13,8 +12,6 @@ import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key, this.initialDeepLinkPostId});
 
-  /// Post ID from deep link when app was opened from shared reel (e.g. from router redirect).
-  /// Used when platform passes /post/123 to GoRouter before splash loads.
   final int? initialDeepLinkPostId;
 
   @override
@@ -47,54 +44,29 @@ class _SplashPageState extends State<SplashPage>
     int? deepLinkPostId;
 
     try {
-      // Check if user is authenticated
       isAuthenticated = await TokenStorage.isAuthenticated();
 
-      // Check for deep link (app opened from shared reel link)
-      // 1) Router redirect (platform passed /post/123 to GoRouter)
-      // 2) Cold start capture (getInitialLink in main)
-      // 3) Fallback: getInitialLink() when called from splash
-      deepLinkPostId = widget.initialDeepLinkPostId ??
-          DeepLinkService.coldStartPostId;
-      if (deepLinkPostId == null) {
-        try {
-          final appLinks = AppLinks();
-          final uri = await appLinks.getInitialLink();
-          if (uri != null) {
-            deepLinkPostId = DeepLinkService.parsePostIdFromUri(uri);
-          }
-        } catch (e) {
-          debugPrint('🔗 Splash: Error getting initial link: $e');
-        }
-      }
-      // Clear cold start id after use so it's not reused
-      if (DeepLinkService.coldStartPostId != null) {
-        DeepLinkService.coldStartPostId = null;
-      }
-      if (deepLinkPostId != null) {
-        debugPrint('🔗 Splash: Deep link post ID: $deepLinkPostId');
-      }
+      deepLinkPostId =
+          widget.initialDeepLinkPostId ?? DeepLinkService.takeLaunchPostId();
 
-      // Log token if it exists
-      final token = await TokenStorage.getAccessToken();
-      if (token != null && token.isNotEmpty) {
-        debugPrint('🔑 Splash Screen: Token found');
+      if (deepLinkPostId != null) {
+        debugPrint('🔗 Splash: opening deep link post $deepLinkPostId');
       } else {
-        debugPrint('⚠️ Splash Screen: No token found');
+        await DeepLinkService.clearAll();
       }
     } catch (e) {
       debugPrint('❌ Splash Screen: Error checking authentication: $e');
       isAuthenticated = false;
+      deepLinkPostId = null;
+      await DeepLinkService.clearAll();
     }
 
-    // Navigate after 3 seconds
     Future.delayed(const Duration(seconds: 3), () async {
       if (!mounted) return;
 
       if (isAuthenticated) {
         if (deepLinkPostId != null) {
-          // Navigate to social (me tab) and push single post
-          context.go('${AppRoutes.socialNavigation}?tab=0&pendingPostId=$deepLinkPostId');
+          AppRouter.openSharedPost(deepLinkPostId);
         } else {
           context.go(AppRoutes.socialNavigation);
         }
@@ -102,9 +74,6 @@ class _SplashPageState extends State<SplashPage>
         if (deepLinkPostId != null) {
           await DeepLinkService.setPendingPostId(deepLinkPostId);
         }
-        // Always show onboarding/login when not authenticated (fixes black screen)
-        // context.go(AppRoutes.onboarding);
-        // context.go(AppRoutes.interestSelection);
         final route = await OnboardingInterestStorage.getNextRoute();
         AppRouter.router.go(route);
       }
@@ -128,58 +97,32 @@ class _SplashPageState extends State<SplashPage>
             colors: [Color(0xFFF5F5F5), Color(0xFFFFFFFF)],
           ),
         ),
-        child: Stack(
-          children: [
-            // // Top image
-            // Positioned(
-            //   left: 1.sw / 2 - 167.w,
-            //   top: 18.h,
-            //   child: ClipRRect(
-            //     borderRadius: BorderRadius.circular(50.r),
-            //     child: Image.asset(
-            //       'assets/images/top_image.png',
-            //       width: 334.w,
-            //       height: 20.h,
-            //       fit: BoxFit.cover,
-            //     ),
-            //   ),
-            // ),
-            // Logo and App Name
-            Center(
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Logo
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(100.r),
-                          child: Image.asset(
-                            'assets/images/logo_ellipse.png',
-                            height: 120.715.h,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 16.h),
-                    // App Name
-                    Text(
-                      'Allneeda',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: const Color(0xFFCF2027), // Red color from design
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13.777.sp,
-                      ),
-                    ),
-                  ],
+        child: Center(
+          child: FadeTransition(
+            opacity: _fadeAnimation,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(100.r),
+                  child: Image.asset(
+                    'assets/images/logo_ellipse.png',
+                    height: 120.715.h,
+                    fit: BoxFit.contain,
+                  ),
                 ),
-              ),
+                SizedBox(height: 16.h),
+                Text(
+                  'Allneeda',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: const Color(0xFFCF2027),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.777.sp,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

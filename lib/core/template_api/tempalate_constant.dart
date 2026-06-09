@@ -1,5 +1,7 @@
+import '../constants/app_constants.dart';
+
 class TemplateApiConstants {
-  static const String baseUrl = "https://flyweistechnologies.com/api/api";
+  static String get baseUrl => AppConstants.apiV2BaseUrl;
 
   static const String getTemplates = "/v2/Template/getAll";
   static const String saveTemplate = "/v2/Template/unSavedAndSavedTemplate/";

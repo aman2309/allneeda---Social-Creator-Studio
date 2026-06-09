@@ -6,9 +6,21 @@ import '../themes/app_typography.dart';
 /// Global navigator key for showing snackbars from anywhere
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+/// When false, HTTP error snackbars (status outside 200–300) from the network interceptor are suppressed.
+bool showServerErrorToasts = true;
+
 /// Snackbar utility class for showing error and success messages
 class AppSnackbar {
   AppSnackbar._();
+
+  /// Show server/API error snackbar (gated by [showServerErrorToasts]).
+  static void showServerError(String message, {BuildContext? context}) {
+    if (!showServerErrorToasts) {
+      debugPrint('AppSnackbar (server error suppressed): $message');
+      return;
+    }
+    showError(message, context: context);
+  }
 
   /// Show error snackbar
   static void showError(String message, {BuildContext? context}) {

@@ -10,6 +10,12 @@ class AntMediaConfig {
 
   /// WebSocket URL for Ant Media Server
   static String get websocketUrl => 'wss://$domain/$applicationName/websocket';
+
+  /// MP4 playback URL for a recorded Ant Media stream (VOD).
+  static String? vodMp4Url(String? streamId) {
+    if (streamId == null || streamId.isEmpty) return null;
+    return 'https://$domain/$applicationName/streams/$streamId.mp4';
+  }
 }
 
 /// Service for Ant Media WebRTC streaming (publish and play).

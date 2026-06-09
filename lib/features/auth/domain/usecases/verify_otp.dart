@@ -10,17 +10,7 @@ class VerifyOTP {
 
   final AuthRepository _repository;
 
-  // Future<Either<Failure, VerifyOtpResponse>> call(VerifyOtpParams params) async {
-  //   return _repository.verifyOTP(
-  //     params.phoneNo,
-  //     params.otp,
-  //     role: params.role,
-  //     hobby: params.hobby,
-  //   );
-  // }
-  Future<Either<Failure, VerifyOtpResponse>> call(
-      VerifyOtpParams params,
-      ) async {
+  Future<Either<Failure, VerifyOtpResponse>> call(VerifyOtpParams params) async {
     return _repository.verifyOTP(
       params.phoneNo,
       params.countryCode,
@@ -32,23 +22,6 @@ class VerifyOTP {
 }
 
 /// Parameters for VerifyOTP use case
-// class VerifyOtpParams extends Equatable {
-//   const VerifyOtpParams({
-//     required this.phoneNo,
-//     required this.otp,
-//     this.role = 'User',
-//     this.hobby = const [],
-//   });
-//
-//   final String phoneNo;
-//   final String otp;
-//   final String role;
-//   final List<String> hobby;
-//
-//   @override
-//   List<Object> get props => [phoneNo, otp, role, hobby];
-// }
-
 class VerifyOtpParams extends Equatable {
   const VerifyOtpParams({
     required this.phoneNo,
@@ -65,11 +38,6 @@ class VerifyOtpParams extends Equatable {
   final List<String> hobby;
 
   @override
-  List<Object> get props => [
-    phoneNo,
-    countryCode,
-    otp,
-    role,
-    hobby,
-  ];
+  List<Object> get props => [phoneNo, countryCode, otp, role, hobby];
 }
+

@@ -11,29 +11,13 @@ class CheckUserLogin {
   final AuthRepository _repository;
 
   Future<Either<Failure, UserLoginResponse>> call(Params params) async {
-    // return _repository.checkUserLogin(params.phoneNo);
-    return _repository.checkUserLogin(
-      params.phoneNo,
-      params.countryCode,
-    );
+    return _repository.checkUserLogin(params.phoneNo, params.countryCode);
   }
 }
 
 /// Parameters for CheckUserLogin use case
-// class Params extends Equatable {
-//   const Params({required this.phoneNo});
-//
-//   final String phoneNo;
-//
-//   @override
-//   List<Object> get props => [phoneNo];
-// }
-
 class Params extends Equatable {
-  const Params({
-    required this.phoneNo,
-    required this.countryCode,
-  });
+  const Params({required this.phoneNo, required this.countryCode});
 
   final String phoneNo;
   final String countryCode;
@@ -41,3 +25,4 @@ class Params extends Equatable {
   @override
   List<Object> get props => [phoneNo, countryCode];
 }
+

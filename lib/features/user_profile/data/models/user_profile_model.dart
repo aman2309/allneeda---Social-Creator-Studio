@@ -53,8 +53,15 @@ class UserProfileModel extends UserProfile {
     super.hobbyPolicies,
   });
 
-  static String? _parsePolicy(Map<String, dynamic> json, String key1, String key2, String key3) {
-    return json[key1] as String? ?? json[key2] as String? ?? json[key3] as String?;
+  static String? _parsePolicy(
+    Map<String, dynamic> json,
+    String key1,
+    String key2,
+    String key3,
+  ) {
+    return json[key1] as String? ??
+        json[key2] as String? ??
+        json[key3] as String?;
   }
 
   /// Helper method to extract int from JSON value that can be int, Map (with user_id), or null
@@ -67,6 +74,14 @@ class UserProfileModel extends UserProfile {
       if (v is int) return v;
       if (v is String) return int.tryParse(v);
     }
+    return null;
+  }
+
+  static int? _parseOptionalInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
     return null;
   }
 
@@ -143,20 +158,62 @@ class UserProfileModel extends UserProfile {
       address: json['address'] as String?,
       personType: json['personType'] as String?,
       userImage: json['user_image'] as String? ?? json['userImage'] as String?,
-      followersCount: json['followersCount'] as int?,
-      followingCount: json['followingCount'] as int?,
+      followersCount: _parseOptionalInt(
+        json['followerCount'] ?? json['followersCount'],
+      ),
+      followingCount: _parseOptionalInt(json['followingCount']),
       postCount: json['postCount'] as int?,
       likeCount: json['likeCount'] as int?,
       influencer: json['influencer'] as Map<String, dynamic>?,
       virtualCoin: json['virtualCoin'] as int?,
-      bioPolicies: _parsePolicy(json, 'bioPolicies', 'BioPolicies', 'bio_policies'),
-      personTypePolicies: _parsePolicy(json, 'personTypePolicies', 'PersonTypePolicies', 'person_type_policies'),
-      firstNamePolicies: _parsePolicy(json, 'firstNamePolicies', 'FirstNamePolicies', 'first_name_policies'),
-      phoneNoPolicies: _parsePolicy(json, 'phoneNoPolicies', 'PhoneNoPolicies', 'phone_no_policies'),
-      dobPolicies: _parsePolicy(json, 'dobPolicies', 'DobPolicies', 'dob_policies'),
-      emailPolicies: _parsePolicy(json, 'emailPolicies', 'EmailPolicies', 'email_policies'),
-      addressPolicies: _parsePolicy(json, 'addressPolicies', 'AddressPolicies', 'address_policies'),
-      hobbyPolicies: _parsePolicy(json, 'hobbyPolicies', 'HobbyPolicies', 'hobby_policies'),
+      bioPolicies: _parsePolicy(
+        json,
+        'bioPolicies',
+        'BioPolicies',
+        'bio_policies',
+      ),
+      personTypePolicies: _parsePolicy(
+        json,
+        'personTypePolicies',
+        'PersonTypePolicies',
+        'person_type_policies',
+      ),
+      firstNamePolicies: _parsePolicy(
+        json,
+        'firstNamePolicies',
+        'FirstNamePolicies',
+        'first_name_policies',
+      ),
+      phoneNoPolicies: _parsePolicy(
+        json,
+        'phoneNoPolicies',
+        'PhoneNoPolicies',
+        'phone_no_policies',
+      ),
+      dobPolicies: _parsePolicy(
+        json,
+        'dobPolicies',
+        'DobPolicies',
+        'dob_policies',
+      ),
+      emailPolicies: _parsePolicy(
+        json,
+        'emailPolicies',
+        'EmailPolicies',
+        'email_policies',
+      ),
+      addressPolicies: _parsePolicy(
+        json,
+        'addressPolicies',
+        'AddressPolicies',
+        'address_policies',
+      ),
+      hobbyPolicies: _parsePolicy(
+        json,
+        'hobbyPolicies',
+        'HobbyPolicies',
+        'hobby_policies',
+      ),
     );
   }
 

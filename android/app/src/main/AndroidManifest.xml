@@ -79,6 +79,11 @@
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
 
+            <!-- Required when using app_links: Flutter 3.27+ intercepts intents by default -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false" />
+
             <!-- LAUNCH -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -93,13 +98,51 @@
 <!--                <data android:scheme="allneeda" android:host="x-callback" />-->
 <!--            </intent-filter>-->
 
-            <!-- EXISTING -->
+            <!-- Flyweis HTTPS App Links (Android 9+ auto-open when domain is verified) -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="flyweistechnologies.com" android:pathPrefix="/" />
-                <data android:scheme="http" android:host="flyweistechnologies.com" android:pathPrefix="/" />
+                <data
+                    android:scheme="https"
+                    android:host="flyweistechnologies.com"
+                    android:pathPrefix="/api/post" />
+                <data
+                    android:scheme="https"
+                    android:host="flyweistechnologies.com"
+                    android:pathPrefix="/post" />
+                <data
+                    android:scheme="https"
+                    android:host="flyweistechnologies.com"
+                    android:pathPrefix="/refer" />
+            </intent-filter>
+
+            <!-- Flyweis HTTPS fallback (chooser if verification not done yet) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="flyweistechnologies.com"
+                    android:pathPrefix="/api/post" />
+                <data
+                    android:scheme="https"
+                    android:host="flyweistechnologies.com"
+                    android:pathPrefix="/post" />
+                <data
+                    android:scheme="https"
+                    android:host="flyweistechnologies.com"
+                    android:pathPrefix="/refer" />
+            </intent-filter>
+
+            <!-- Custom scheme used by web fallback (allneeda://post/123) and referrals (allneeda://refer/CODE) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="allneeda" android:host="post" />
+                <data android:scheme="allneeda" android:host="refer" />
             </intent-filter>
 
         </activity>
@@ -121,7 +164,7 @@
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyAg8y5vBeNfHiLpGTVl_k64oUJQWQfvvgw" />
+            android:value="AIzaSyD4DzY9Rd2GPbZb1WulCqRtPdI9lo2fvNM" />
 
         <meta-data
             android:name="com.deepar.license_key"
@@ -183,7 +226,7 @@
 
                 <data
                     android:scheme="allneeda"
-                    android:host="tiktok-callback" />
+                    android:host="tiktok-auth" />
             </intent-filter>
 
         </activity>

@@ -16,9 +16,10 @@ class UserRegistrationData {
   const UserRegistrationData({
     required this.firstName,
     required this.lastName,
-    this.email, // ✅ NEW
+    this.email,
     this.password,
     required this.phoneNo,
+    this.countryCode,
     required this.dob,
     required this.isAgreeTermsConditions,
     required this.roleId,
@@ -40,13 +41,18 @@ class UserRegistrationData {
     this.updatedAt,
     this.referralCode,
     this.userId,
+    this.otp,
+    this.expiresAt,
+    this.userCreated,
+    this.pendingRegistrationId,
   });
 
   final String firstName;
   final String lastName;
-  final String? email; // ✅ NEW
+  final String? email;
   final String? password;
   final String phoneNo;
+  final String? countryCode;
   final String dob;
   final bool isAgreeTermsConditions;
   final int roleId;
@@ -68,5 +74,8 @@ class UserRegistrationData {
   final String? updatedAt;
   final String? referralCode;
   final int? userId;
+  final String? otp;
+  final String? expiresAt;
+  final bool? userCreated;
+  final String? pendingRegistrationId;
 }
-
