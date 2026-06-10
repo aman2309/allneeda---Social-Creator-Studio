@@ -120,49 +120,34 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
                       onTap: () => context.push(AppRoutes.socialDownloads),
                     ),
                     SizedBox(height: 12.h),
-                    // _SettingsMenuItem(
-                    //   label: 'Deactivate my account',
-                    //   onTap: () => context.push(AppRoutes.socialDeactivateAccount),
-                    // ),
                     _SettingsMenuItem(
                       label: 'Deactivate my account',
-                      onTap: () => context.push(
-                        AppRoutes.socialAccountInfo,
-                        extra: {
-                          'isDeleteAccount': false,
-                        },
-                      ),
+                      onTap: () => context.push(AppRoutes.socialDeactivateAccount),
                     ),
                     SizedBox(height: 12.h),
 
-                    // _SettingsMenuItem(
-                    //   label: 'Delete my account',
-                    //   // onTap: () => _showDeleteAccountDialog(context),
-                    //   // onTap: () => _showDeleteReasonBottomSheet(context),
-                    //   onTap: () => context.push(AppRoutes.socialDeleteAccount),
-                    //
-                    //
-                    // ),
                     _SettingsMenuItem(
                       label: 'Delete my account',
-                      onTap: () => context.push(
-                        AppRoutes.socialAccountInfo,
-                        extra: {
-                          'isDeleteAccount': true,
-                        },
-                      ),
+                      // onTap: () => _showDeleteAccountDialog(context),
+                      // onTap: () => _showDeleteReasonBottomSheet(context),
+                      onTap: () => context.push(AppRoutes.socialDeleteAccount),
+
+
                     ),
                     SizedBox(height: 12.h),
                     _LogoutButton(
                       label: logoutLabel,
-                      onTap: () async {
-                        context.read<SocialReelProvider>().clearCacheOnLogout();
-                        context.read<StoryProvider>().clearCacheOnLogout();
-                        context.read<ProfileProvider>().clearCacheOnLogout();
-                        await LogoutService.clearAllOnLogout();
-                        if (context.mounted) {
-                          context.go(AppRoutes.login);
-                        }
+                      onTap: () {
+                        LogoutService.logoutAndNavigate(
+                          context,
+                          clearProviderCaches: () {
+                            context
+                                .read<SocialReelProvider>()
+                                .clearCacheOnLogout();
+                            context.read<StoryProvider>().clearCacheOnLogout();
+                            context.read<ProfileProvider>().clearCacheOnLogout();
+                          },
+                        );
                       },
                     ),
                   ],
@@ -578,8 +563,23 @@ class _ProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<ProfileProvider>(
       builder: (context, profileProvider, _) {
+        final userProfile = profileProvider.userProfile;
+        if (userProfile == null) {
+          return Container(
+            height: 137.h,
+            decoration: BoxDecoration(
+              color: const Color(0xFF2A2A2A),
+              borderRadius: BorderRadius.circular(14.r),
+            ),
+            alignment: Alignment.center,
+            child: const ThemedLoader(useLightColor: true),
+          );
+        }
+
         final profileImagePath = profileProvider.profileImagePath;
-        final profileName = profileProvider.profileName;
+        final first = userProfile.firstName.trim();
+        final last = userProfile.lastName.trim();
+        final profileName = '$first $last'.trim();
 
         // Check if image is a network URL
         final bool isNetworkImage =
@@ -701,7 +701,7 @@ class _ProfileCard extends StatelessWidget {
                     /// NAME
                     Expanded(
                       child: Text(
-                        profileName.isNotEmpty ? profileName : 'User',
+                        profileName.isNotEmpty ? profileName : '',
                         style: AppTypography.h4.copyWith(
                           fontSize: 18.sp,
                           color: Colors.white,

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/active_live_broadcast_overlay.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/live_reaction_effects_overlay.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_live_comment_list.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
@@ -42,6 +43,12 @@ class SocialLiveWithVideoView extends StatefulWidget {
     this.comments = const [],
     this.audienceCount = 0,
     this.useAntMedia = false,
+    this.selectedSongTitle,
+    this.onRemoveSong,
+    this.onEndLive,
+    this.onEffectsTap,
+    this.onShareTap,
+    this.onMoreTap,
   });
 
   final TextEditingController titleController;
@@ -49,7 +56,7 @@ class SocialLiveWithVideoView extends StatefulWidget {
   final ValueChanged<int> onRemoveFriend;
   final ValueChanged<int>? onRemoveRemoteUser;
   final VoidCallback onMusicTap;
-  final VoidCallback onClose;
+  final Future<void> Function() onClose;
   final VoidCallback onBringFriendsTap;
   final VoidCallback onRecordTap;
   final bool isRecording;
@@ -76,6 +83,13 @@ class SocialLiveWithVideoView extends StatefulWidget {
   /// When true, using Ant Media instead of Agora (mic/camera use Ant Media)
   final bool useAntMedia;
 
+  final String? selectedSongTitle;
+  final VoidCallback? onRemoveSong;
+  final Future<void> Function()? onEndLive;
+  final VoidCallback? onEffectsTap;
+  final VoidCallback? onShareTap;
+  final VoidCallback? onMoreTap;
+
   @override
   State<SocialLiveWithVideoView> createState() =>
       _SocialLiveWithVideoViewState();
@@ -92,12 +106,16 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
 
   // Track when live streaming started for timer
   DateTime? _liveStartTime;
+  /// Frozen when the host confirms "End now" so the timer stops immediately.
+  DateTime? _liveFrozenAt;
 
   /// Controller for host to type and send comments (separate from live title).
   late final TextEditingController _hostCommentController;
 
   bool _isMuted = false;
+  bool _showCommentInput = false;
   Timer? _durationTimer;
+  final FocusNode _hostCommentFocusNode = FocusNode();
 
   @override
   void initState() {
@@ -138,9 +156,33 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
   }
 
   @override
+  void didUpdateWidget(SocialLiveWithVideoView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isRecording && !widget.isRecording) {
+      _freezeLiveTimer();
+    } else if (!oldWidget.isRecording && widget.isRecording) {
+      _liveFrozenAt = null;
+    }
+  }
+
+  void _freezeLiveTimer() {
+    _durationTimer?.cancel();
+    _durationTimer = null;
+    if (_liveStartTime != null) {
+      _liveFrozenAt = DateTime.now();
+    }
+  }
+
+  Future<void> _handleCloseOrEndLive() async {
+    final handler = widget.onEndLive ?? widget.onClose;
+    await handler();
+  }
+
+  @override
   void dispose() {
     _durationTimer?.cancel();
     _hostCommentController.dispose();
+    _hostCommentFocusNode.dispose();
     _restreamService.removeListener(_onRestreamServiceChanged);
     _liveStreamingService.removeListener(_onLiveStreamingServiceChanged);
     super.dispose();
@@ -197,6 +239,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
       // Track live start time
       if (_liveStreamingService.isStreaming && _liveStartTime == null) {
         _liveStartTime = DateTime.now();
+        _liveFrozenAt = null;
         _durationTimer?.cancel();
         _durationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
           if (mounted) setState(() {});
@@ -205,10 +248,10 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
           'SocialLiveWithVideoView: Live streaming started at $_liveStartTime',
         );
       } else if (!_liveStreamingService.isStreaming && _liveStartTime != null) {
-        _durationTimer?.cancel();
-        _durationTimer = null;
+        _freezeLiveTimer();
         debugPrint('SocialLiveWithVideoView: Live streaming stopped');
         _liveStartTime = null;
+        _liveFrozenAt = null;
       }
 
       setState(() {});
@@ -451,184 +494,199 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
               ),
             ),
 
+          if (widget.isRecording) const _LiveVideoGridOverlay(),
+
           SafeArea(
             child: Stack(
               children: [
-                // Top bar per Figma 52-38389: X left, Title pill center, Audience count right
-                Positioned(
-                  top: 10.h,
-                  left: 0,
-                  right: 0,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: Row(
-                      children: [
-                        // Dismiss button (X) - top left
-                        GestureDetector(
-                          onTap: widget.onClose,
-                          child: Container(
-                            width: 40.w,
-                            height: 40.w,
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.5),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.close,
-                              color: Colors.white,
-                              size: 22.w,
+                if (widget.isRecording)
+                  ActiveLiveBroadcastOverlay(
+                    audienceCount: widget.audienceCount,
+                    liveStartTime: _liveStartTime,
+                    liveTimerEnd: _liveFrozenAt,
+                    commentManager: _liveStreamingService.commentManager,
+                    hostCommentController: _hostCommentController,
+                    onSendComment: (message) async {
+                      try {
+                        await _liveStreamingService.commentManager.addComment(
+                          message: message,
+                          userName: 'Host',
+                        );
+                        _hostCommentController.clear();
+                      } catch (e) {
+                        debugPrint('Failed to send comment: $e');
+                      }
+                    },
+                    onClose: _handleCloseOrEndLive,
+                    onEndLive: _handleCloseOrEndLive,
+                    onMicTap: () async {
+                      setState(() => _isMuted = !_isMuted);
+                      if (widget.useAntMedia) {
+                        _antMediaService.muteMic(_isMuted);
+                      } else {
+                        await _liveStreamingService.toggleMute(_isMuted);
+                      }
+                    },
+                    isMuted: _isMuted,
+                    musicTitle: widget.selectedSongTitle,
+                    onMusicTap: widget.onMusicTap,
+                    onRemoveMusic: widget.onRemoveSong,
+                    onEffectsTap: widget.onEffectsTap,
+                    onShareTap: widget.onShareTap,
+                    onChatTap: () {
+                      setState(() => _showCommentInput = !_showCommentInput);
+                      if (_showCommentInput) {
+                        _hostCommentFocusNode.requestFocus();
+                      }
+                    },
+                    onBringFriendsTap: widget.onBringFriendsTap,
+                    onMoreTap: widget.onMoreTap,
+                  ),
+
+                if (widget.isRecording && _showCommentInput)
+                  Positioned(
+                    left: 12.w,
+                    right: 12.w,
+                    bottom: 88.h,
+                    child: ListenableBuilder(
+                      listenable: _liveStreamingService.commentManager,
+                      builder: (context, _) {
+                        final profileProvider = context.mounted
+                            ? Provider.of<ProfileProvider?>(
+                                context,
+                                listen: false,
+                              )
+                            : null;
+                        final baseName =
+                            (profileProvider?.profileName ?? '').trim();
+                        final userProfile = profileProvider?.userProfile;
+                        final displayName = baseName.isNotEmpty
+                            ? baseName
+                            : (userProfile != null
+                                  ? '${userProfile.firstName} ${userProfile.lastName}'
+                                        .trim()
+                                  : 'Host');
+
+                        return _LiveVideoCommentInput(
+                          commentController: _hostCommentController,
+                          comments: const [],
+                          onSendComment: (message) async {
+                            try {
+                              await _liveStreamingService.commentManager
+                                  .addComment(
+                                    userName: displayName.isNotEmpty
+                                        ? displayName
+                                        : 'Host',
+                                    message: message,
+                                    userAvatarUrl:
+                                        profileProvider
+                                                ?.profileImagePath
+                                                .isNotEmpty ==
+                                            true
+                                        ? profileProvider!.profileImagePath
+                                        : null,
+                                    userId: profileProvider?.userProfile?.userId
+                                        .toString(),
+                                  );
+                              _hostCommentController.clear();
+                              setState(() => _showCommentInput = false);
+                            } catch (e) {
+                              debugPrint('Failed to send comment: $e');
+                            }
+                          },
+                        );
+                      },
+                    ),
+                  ),
+
+                if (!widget.isRecording)
+                  Positioned(
+                    top: 10.h,
+                    left: 0,
+                    right: 0,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: Row(
+                        children: [
+                          GestureDetector(
+                            onTap: widget.onClose,
+                            child: Container(
+                              width: 40.w,
+                              height: 40.w,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.5),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.close,
+                                color: Colors.white,
+                                size: 22.w,
+                              ),
                             ),
                           ),
-                        ),
-                        SizedBox(width: 12.w),
-                        // Title pill (editable) - center
-                        Expanded(
-                          child: Container(
-                            height: 40.h,
-                            padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: Container(
+                              height: 40.h,
+                              padding: EdgeInsets.symmetric(horizontal: 16.w),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.5),
+                                borderRadius: BorderRadius.circular(20.r),
+                              ),
+                              child: TextField(
+                                controller: widget.titleController,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: 'Live title...',
+                                  hintStyle: GoogleFonts.poppins(
+                                    fontSize: 14.sp,
+                                    color: Colors.white.withOpacity(0.6),
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    vertical: 10.h,
+                                  ),
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 12.w),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10.w,
+                              vertical: 6.h,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.black.withOpacity(0.5),
                               borderRadius: BorderRadius.circular(20.r),
                             ),
-                            child: TextField(
-                              controller: widget.titleController,
-                              style: GoogleFonts.poppins(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: 'Live title...',
-                                hintStyle: GoogleFonts.poppins(
-                                  fontSize: 14.sp,
-                                  color: Colors.white.withOpacity(0.6),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.people,
+                                  color: Colors.white,
+                                  size: 16.w,
                                 ),
-                                contentPadding: EdgeInsets.symmetric(
-                                  vertical: 10.h,
+                                SizedBox(width: 4.w),
+                                Text(
+                                  '${widget.audienceCount}',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
                                 ),
-                                border: InputBorder.none,
-                                isDense: true,
-                              ),
+                              ],
                             ),
                           ),
-                        ),
-                        SizedBox(width: 12.w),
-                        // Audience count + live indicator - top right
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 6.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.5),
-                            borderRadius: BorderRadius.circular(20.r),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.people,
-                                color: Colors.white,
-                                size: 16.w,
-                              ),
-                              SizedBox(width: 4.w),
-                              Text(
-                                '${widget.audienceCount}',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                // Comment section + add comment - right side, aligned, no bg (Figma)
-                if (widget.isRecording)
-                  Positioned(
-                    right: 16.w,
-                    bottom: 120.h,
-                    top: 120.h,
-                    width: 0.6.sw,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.max,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        const Spacer(),
-                        ListenableBuilder(
-                          listenable: _liveStreamingService.commentManager,
-                          builder: (context, _) {
-                            final comments =
-                                _liveStreamingService.commentManager.comments;
-                            if (comments.isEmpty) {
-                              return const SizedBox.shrink();
-                            }
-                            return SocialLiveCommentList(
-                              comments: comments,
-                              compact: true,
-                              scrollable: true,
-                            );
-                          },
-                        ),
-                        SizedBox(height: 8.h),
-                        ListenableBuilder(
-                          listenable: _liveStreamingService.commentManager,
-                          builder: (context, child) {
-                            final profileProvider = context.mounted
-                                ? Provider.of<ProfileProvider?>(
-                                    context,
-                                    listen: false,
-                                  )
-                                : null;
-                            final baseName =
-                                (profileProvider?.profileName ?? '').trim();
-                            final userProfile = profileProvider?.userProfile;
-                            final displayName = baseName.isNotEmpty
-                                ? baseName
-                                : (userProfile != null
-                                      ? '${userProfile.firstName} ${userProfile.lastName}'
-                                            .trim()
-                                      : 'Host');
-                            final effectiveName = displayName.isNotEmpty
-                                ? displayName
-                                : 'Host';
-
-                            return _LiveVideoCommentInput(
-                              commentController: _hostCommentController,
-                              comments:
-                                  _liveStreamingService.commentManager.comments,
-                              onSendComment: (message) async {
-                                try {
-                                  await _liveStreamingService.commentManager
-                                      .addComment(
-                                        userName: effectiveName,
-                                        message: message,
-                                        userAvatarUrl:
-                                            profileProvider
-                                                    ?.profileImagePath
-                                                    .isNotEmpty ==
-                                                true
-                                            ? profileProvider!.profileImagePath
-                                            : null,
-                                        userId: profileProvider
-                                            ?.userProfile
-                                            ?.userId
-                                            .toString(),
-                                      );
-                                } catch (e) {
-                                  debugPrint('Failed to send comment: $e');
-                                }
-                              },
-                            );
-                          },
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
 
@@ -690,11 +748,11 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
                       ),
                     ),
                   ),
-                // Right toolbar icons
-                Positioned(
-                  right: 20.w,
-                  top: 100.h,
-                  child: _VideoRightToolbar(
+                if (!widget.isRecording)
+                  Positioned(
+                    right: 20.w,
+                    top: 100.h,
+                    child: _VideoRightToolbar(
                     onMusicTap: widget.onMusicTap,
                     isRestreamEnabled: widget.useAntMedia
                         ? _antMediaService.isPublishing
@@ -748,16 +806,14 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
                     onFlashTap: widget.onFlashTap,
                     isTorchOn: widget.isTorchOn,
                   ),
-                ),
+                  ),
 
-                // Mode selector removed for live streaming screen.
-
-                // Record / Bring Friends / Live duration / Mic controls at bottom (Figma 52-38389)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 10.h,
-                  child: _LiveVideoControls(
+                if (!widget.isRecording)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 10.h,
+                    child: _LiveVideoControls(
                     onRecordTap: widget.onRecordTap,
                     onBringFriendsTap: widget.onBringFriendsTap,
                     isRecording: widget.isRecording,
@@ -773,7 +829,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
                       }
                     },
                   ),
-                ),
+                  ),
               ],
             ),
           ),
@@ -784,9 +840,9 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
 }
 
 const String _liveVideoPreviewPath =
-    'assets/images/social/live_video_preview.png';
+    'assets/images/social/live_video_preview.webp';
 const String _liveVideoTopMainPath =
-    'assets/images/social/live_video_top_main.png';
+    'assets/images/social/live_video_top_main.webp';
 const String _liveVideoBottomLeftPath =
     'assets/images/social/live_video_bottom_left.png';
 const String _liveVideoBottomRightPath =

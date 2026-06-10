@@ -31,6 +31,7 @@ class CreateStoryRequestModel {
     this.location,
     this.link,
     this.isVisibility = true,
+    this.allowUserToDownload = false,
   });
 
   final String title;
@@ -58,10 +59,12 @@ class CreateStoryRequestModel {
   final List<String>? voteOptions;
   final String? voteExpiry;
   final String? challengeEffectName;
+
   /// GeoJSON Point: { "type": "Point", "coordinates": [longitude, latitude] }
   final Map<String, dynamic>? location;
   final String? link;
   final bool isVisibility;
+  final bool allowUserToDownload;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> json = <String, dynamic>{
@@ -145,6 +148,7 @@ class CreateStoryRequestModel {
     json['link'] = link ?? '';
 
     json['isVisibility'] = isVisibility;
+    json['allowUserToDownload'] = allowUserToDownload;
 
     return json;
   }

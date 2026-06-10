@@ -1898,7 +1898,8 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                     // QR code option
                     GestureDetector(
                       onTap: () {
-                        // TODO: Handle QR code scan
+                        Navigator.of(context).pop();
+                        context.push(AppRoutes.socialScanQr);
                       },
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

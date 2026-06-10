@@ -38,6 +38,18 @@ class FriendRequestProvider extends ChangeNotifier {
   Failure? get error => _error;
   List<FriendRequest> get friendRequests => _friendRequests;
   List<Friend> get friends => _friends;
+  bool get isFriendRequestAlreadySent =>
+      _isFriendRequestAlreadySentMessage(_error?.message);
+  String get sendRequestFailureMessage {
+    final message = _error?.message?.trim();
+    return message != null && message.isNotEmpty
+        ? message
+        : 'Failed to send friend request';
+  }
+
+  static bool _isFriendRequestAlreadySentMessage(String? message) {
+    return message?.trim().toLowerCase() == 'friend request already sent';
+  }
 
   /// Get pending friend requests
   List<FriendRequest> get pendingFriendRequests {
@@ -73,6 +85,7 @@ class FriendRequestProvider extends ChangeNotifier {
 
   /// Send a friend request
   Future<bool> sendRequest(String receiverId) async {
+    _error = null;
     final result = await _sendFriendRequest(receiverId);
 
     return result.fold(
@@ -82,6 +95,7 @@ class FriendRequestProvider extends ChangeNotifier {
         return false;
       },
       (_) {
+        _error = null;
         notifyListeners();
         return true;
       },
@@ -153,8 +167,30 @@ class FriendRequestProvider extends ChangeNotifier {
     await loadFriends();
   }
 
-  /// Remove/unfollow a friend
-  Future<bool> removeFriend(String userId) async {
+  /// Instantly remove a friend from the local list (optimistic UI).
+  void markFriendUnfollowed({String? mongoId, String? numericUserId}) {
+    final mongo = mongoId?.trim() ?? '';
+    final numeric = numericUserId?.trim() ?? '';
+    if (mongo.isEmpty && numeric.isEmpty) return;
+
+    _friends.removeWhere((f) {
+      if (mongo.isNotEmpty && (f.userMongoId == mongo || f.id == mongo)) {
+        return true;
+      }
+      if (numeric.isNotEmpty && f.userId.toString() == numeric) {
+        return true;
+      }
+      return false;
+    });
+    notifyListeners();
+  }
+
+  /// Remove/unfollow a friend. Set [updateLocalList] to false when the list
+  /// was already updated via [markFriendUnfollowed].
+  Future<bool> removeFriend(
+    String userId, {
+    bool updateLocalList = true,
+  }) async {
     final result = await _removeFriend(userId);
 
     return result.fold(
@@ -164,9 +200,9 @@ class FriendRequestProvider extends ChangeNotifier {
         return false;
       },
       (_) {
-        // Remove from local friends list
-        _friends.removeWhere((f) => f.userId.toString() == userId);
-        notifyListeners();
+        if (updateLocalList) {
+          markFriendUnfollowed(mongoId: userId, numericUserId: userId);
+        }
         return true;
       },
     );

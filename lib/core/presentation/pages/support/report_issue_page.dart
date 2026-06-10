@@ -2,44 +2,69 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
-import 'package:mr_amani_customer_app/core/widgets/inputs/app_text_field.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
-import 'package:mr_amani_customer_app/core/widgets/services_app_bar.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/usecases/upload_file.dart';
 import 'package:mr_amani_customer_app/features/privacy_policy/presentation/providers/help_provider.dart';
+import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:provider/provider.dart';
 
+/// Full-page report form used for help/support and social reel reporting.
 class ReportIssuePage extends StatefulWidget {
-  const ReportIssuePage({super.key});
+  const ReportIssuePage({super.key, this.realPostId});
+
+  /// When set, submits via reel report API instead of help/support API.
+  final int? realPostId;
 
   @override
   State<ReportIssuePage> createState() => _ReportIssuePageState();
 }
 
 class _ReportIssuePageState extends State<ReportIssuePage> {
-  late final TextEditingController _typeController;
+  static const List<String> _reportReasons = [
+    'Safety',
+    'Spam',
+    'Harassment',
+    'Hate speech',
+    'Violence',
+    'False information',
+    'Intellectual property',
+    'Other',
+  ];
+
+  static const List<String> _reportTypes = [
+    'General',
+    'Content',
+    'Nudity',
+    'Copyright',
+    'Other',
+  ];
+
   late final TextEditingController _descriptionController;
   final ImagePicker _imagePicker = ImagePicker();
   final UploadFile _uploadFile = di.sl<UploadFile>();
+
+  String? _selectedReason;
+  String? _selectedReportType;
   File? _selectedImage;
+  bool _isSubmitting = false;
   bool _hasShownSuccessDialog = false;
+
+  bool get _isReelReport => widget.realPostId != null;
 
   @override
   void initState() {
     super.initState();
-    _typeController = TextEditingController();
     _descriptionController = TextEditingController();
   }
 
   @override
   void dispose() {
-    _typeController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -48,14 +73,22 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    if (_isReelReport) {
+      return Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: _buildReelReportBody(context, l10n),
+        ),
+      );
+    }
+
     return ChangeNotifierProvider(
       create: (_) => di.sl<HelpProvider>(),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.black,
         body: SafeArea(
           child: Consumer<HelpProvider>(
             builder: (context, provider, _) {
-              // Show success dialog when submission is successful
               if (provider.reportIssueResponse != null &&
                   provider.reportIssueResponse!.success &&
                   !_hasShownSuccessDialog) {
@@ -69,136 +102,15 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
                 });
               }
 
-              // Reset flag when response is cleared (new submission started)
               if (provider.reportIssueResponse == null) {
                 _hasShownSuccessDialog = false;
               }
 
-              return Column(
-                children: [
-                  const ServicesAppBar(
-                    useSliver: false,
-                    activeAction: ServicesAppBarAction.help,
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20.w,
-                      vertical: 12.h,
-                    ),
-                    child: Row(
-                      children: [
-                        const _BackButton(),
-                        SizedBox(width: 12.w),
-                        Text(
-                          l10n.reportIssueTitle,
-                          style: AppTypography.h2.copyWith(
-                            fontSize: 20.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.lightBlack,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      child: SingleChildScrollView(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF0F0F0),
-                            borderRadius: BorderRadius.circular(20.r),
-                          ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 20.w,
-                            vertical: 24.h,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _FieldSection(
-                                label: l10n.reportIssueTypeLabel,
-                                child: _InputContainer(
-                                  child: AppTextField(
-                                    controller: _typeController,
-                                    hintText: l10n.reportIssueTypeValue,
-                                    fillColor: Colors.transparent,
-                                    showBorder: false,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: 18.h),
-                              _FieldSection(
-                                label: l10n.reportIssueDescriptionLabel,
-                                child: _InputContainer(
-                                  height: 96.h,
-                                  child: AppTextField(
-                                    controller: _descriptionController,
-                                    hintText: l10n.reportIssueDescriptionValue,
-                                    maxLines: 4,
-                                    height:
-                                        88.h, // 96.h - 8.h (vertical padding)
-                                    fillColor: Colors.transparent,
-                                    showBorder: false,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: 18.h),
-                              _FieldSection(
-                                label: l10n.reportIssueAttachmentLabel,
-                                child: _AttachmentPreview(
-                                  selectedImage: _selectedImage,
-                                  onUpload: () => _pickImage(context),
-                                  onRemove: () {
-                                    setState(() {
-                                      _selectedImage = null;
-                                    });
-                                  },
-                                ),
-                              ),
-                              SizedBox(height: 32.h),
-                              SizedBox(
-                                width: double.infinity,
-                                height: 48.h,
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    elevation: 4,
-                                    backgroundColor: AppColors.brandRed,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10.r),
-                                    ),
-                                    shadowColor: Colors.black.withOpacity(0.25),
-                                  ),
-                                  onPressed: provider.isSubmittingIssue
-                                      ? null
-                                      : () => _submitReport(provider, l10n),
-                                  child: provider.isSubmittingIssue
-                                      ? SizedBox(
-                                          width: 20.w,
-                                          height: 20.w,
-                                          child: ThemedLoader(
-                                            useLightColor: true,
-                                            strokeWidth: 2.w,
-                                          ),
-                                        )
-                                      : Text(
-                                          l10n.reportIssueSubmitButton,
-                                          style: AppTypography.button.copyWith(
-                                            fontSize: 16.sp,
-                                            letterSpacing: 0,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 24.h),
-                ],
+              return _buildForm(
+                context,
+                l10n,
+                isSubmitting: provider.isSubmittingIssue,
+                onSubmit: () => _submitHelpReport(provider, l10n),
               );
             },
           ),
@@ -207,65 +119,217 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
     );
   }
 
-  Future<void> _submitReport(
+  Widget _buildReelReportBody(BuildContext context, AppLocalizations l10n) {
+    return _buildForm(
+      context,
+      l10n,
+      isSubmitting: _isSubmitting,
+      onSubmit: () => _submitReelReport(context, l10n),
+    );
+  }
+
+  Widget _buildForm(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required bool isSubmitting,
+    required VoidCallback onSubmit,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _BackButton(onTap: () => context.pop()),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.reportIssueTitle,
+                      style: AppTypography.h2.copyWith(
+                        fontSize: 22.sp,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        height: 1.2,
+                      ),
+                    ),
+                    SizedBox(height: 6.h),
+                    Text(
+                      'Lorem Ipsum is simply dummy text',
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w400,
+                        color: const Color(0xFF9B9B9B),
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: 18.h),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 18.w),
+          child: Container(
+            height: 1.h,
+            color: const Color(0xFF2A2A2A),
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(18.w, 22.h, 18.w, 24.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ReportDropdown(
+                  hint: 'Select a reason',
+                  value: _selectedReason,
+                  items: _reportReasons,
+                  onChanged: (value) => setState(() => _selectedReason = value),
+                ),
+                SizedBox(height: 14.h),
+                _ReportDropdown(
+                  hint: 'Report type',
+                  value: _selectedReportType,
+                  items: _reportTypes,
+                  onChanged: (value) =>
+                      setState(() => _selectedReportType = value),
+                ),
+                SizedBox(height: 14.h),
+                _DescriptionField(
+                  controller: _descriptionController,
+                  label: l10n.reportIssueDescriptionLabel,
+                ),
+                SizedBox(height: 14.h),
+                _ScreenshotUpload(
+                  selectedImage: _selectedImage,
+                  label: l10n.reportIssueAttachmentLabel,
+                  onTap: () => _pickImage(context),
+                  onRemove: () => setState(() => _selectedImage = null),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 20.h),
+          child: _GradientSubmitButton(
+            label: l10n.reportIssueSubmitButton,
+            isLoading: isSubmitting,
+            onPressed: isSubmitting ? null : onSubmit,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _submitReelReport(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
+    if (!_validateForm(l10n)) return;
+
+    final provider = context.read<SocialReelProvider>();
+
+    setState(() => _isSubmitting = true);
+
+    try {
+      final screenshotUrl = await _uploadScreenshotIfNeeded();
+      if (screenshotUrl == null && _selectedImage != null) {
+        return;
+      }
+
+      final success = await provider.reportReel(
+        realPostId: widget.realPostId!,
+        reason: _selectedReason!,
+        reportType: _selectedReportType!,
+        issueDescription: _descriptionController.text.trim(),
+        screenshot: screenshotUrl ?? '',
+      );
+
+      if (!mounted) return;
+
+      if (success) {
+        context.pop();
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
+  Future<void> _submitHelpReport(
     HelpProvider provider,
     AppLocalizations l10n,
   ) async {
-    // Validate form
-    if (_typeController.text.trim().isEmpty) {
-      AppSnackbar.showError(l10n.reportIssueTypeRequired);
+    if (!_validateForm(l10n)) return;
+
+    final screenshotUrl = await _uploadScreenshotIfNeeded();
+    if (screenshotUrl == null && _selectedImage != null) {
       return;
+    }
+
+    await provider.submitReportIssue(
+      branchId: 1,
+      typeIssue: _selectedReason!,
+      description: _descriptionController.text.trim(),
+      screenShot: screenshotUrl ?? '',
+      status: true,
+    );
+
+    if (provider.reportIssueError != null) {
+      return;
+    }
+
+    if (provider.reportIssueResponse != null &&
+        provider.reportIssueResponse!.success) {
+      _descriptionController.clear();
+      setState(() {
+        _selectedReason = null;
+        _selectedReportType = null;
+        _selectedImage = null;
+      });
+    }
+  }
+
+  bool _validateForm(AppLocalizations l10n) {
+    if (_selectedReason == null || _selectedReason!.isEmpty) {
+      AppSnackbar.showError('Please select a reason');
+      return false;
+    }
+
+    if (_selectedReportType == null || _selectedReportType!.isEmpty) {
+      AppSnackbar.showError('Please select a report type');
+      return false;
     }
 
     if (_descriptionController.text.trim().isEmpty) {
       AppSnackbar.showError(l10n.reportIssueDescriptionRequired);
-      return;
+      return false;
     }
 
-    // Upload image first if one is selected
-    String screenshotUrl = '';
-    if (_selectedImage != null) {
-      try {
-        final uploadResult = await _uploadFile(_selectedImage!.path);
-        final uploadedFile = uploadResult.fold((failure) {
-          AppSnackbar.showError('Failed to upload image: ${failure.message}');
-          return null;
-        }, (uploadedFile) => uploadedFile);
+    return true;
+  }
 
-        if (uploadedFile == null) {
-          return; // Stop submission if upload failed
-        }
+  Future<String?> _uploadScreenshotIfNeeded() async {
+    if (_selectedImage == null) return '';
 
-        screenshotUrl = uploadedFile.url;
-      } catch (e) {
-        AppSnackbar.showError('Failed to upload image: $e');
-        return;
-      }
-    }
-
-    // Submit report (using default branchId of 1, can be updated later to get from user context)
-    await provider.submitReportIssue(
-      branchId: 1, // TODO: Get from user context or settings
-      typeIssue: _typeController.text.trim(),
-      description: _descriptionController.text.trim(),
-      screenShot: screenshotUrl,
-      status: true,
-    );
-
-    // Handle error if any
-    if (provider.reportIssueError != null) {
-      // Error is already shown via snackbar by error interceptor
-      return;
-    }
-
-    // Clear form on success
-    if (provider.reportIssueResponse != null &&
-        provider.reportIssueResponse!.success) {
-      _typeController.clear();
-      _descriptionController.clear();
-      setState(() {
-        _selectedImage = null;
-      });
+    try {
+      final uploadResult = await _uploadFile(_selectedImage!.path);
+      return uploadResult.fold((failure) {
+        AppSnackbar.showError('Failed to upload image: ${failure.message}');
+        return null;
+      }, (uploadedFile) => uploadedFile.url);
+    } catch (e) {
+      AppSnackbar.showError('Failed to upload image: $e');
+      return null;
     }
   }
 
@@ -314,218 +378,294 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
 }
 
 class _BackButton extends StatelessWidget {
-  const _BackButton();
+  const _BackButton({required this.onTap});
+
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => Navigator.of(context).pop(),
-      child: Container(
-        width: 36.w,
-        height: 36.w,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 8.r,
-              offset: Offset(0, 4.h),
-            ),
-          ],
-        ),
-        child: Icon(Icons.arrow_back, size: 18.w, color: Colors.black),
-      ),
+      onTap: onTap,
+      child: Icon(Icons.arrow_back, size: 24.w, color: Colors.white),
     );
   }
 }
 
-class _FieldSection extends StatelessWidget {
-  const _FieldSection({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTypography.bodySmall.copyWith(
-            fontSize: 12.sp,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
-        ),
-        SizedBox(height: 8.h),
-        child,
-      ],
-    );
-  }
-}
-
-class _InputContainer extends StatelessWidget {
-  const _InputContainer({required this.child, this.height});
-
-  final Widget child;
-  final double? height;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.9),
-        borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(
-          color: const Color(0xFF878787).withOpacity(0.45),
-          width: 1.w,
-        ),
-      ),
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-      alignment: height != null ? Alignment.topLeft : Alignment.centerLeft,
-      child: child,
-    );
-  }
-}
-
-class _AttachmentPreview extends StatelessWidget {
-  const _AttachmentPreview({
-    required this.onUpload,
-    this.selectedImage,
-    this.onRemove,
+class _ReportDropdown extends StatelessWidget {
+  const _ReportDropdown({
+    required this.hint,
+    required this.value,
+    required this.items,
+    required this.onChanged,
   });
 
-  final VoidCallback onUpload;
-  final File? selectedImage;
-  final VoidCallback? onRemove;
+  final String hint;
+  final String? value;
+  final List<String> items;
+  final ValueChanged<String?> onChanged;
+
+  static const Color _fieldColor = Color(0xFF353536);
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 80.h,
+      height: 56.h,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(
-          color: const Color(0xFF878787).withOpacity(0.45),
-          width: 1.w,
-        ),
-        image: selectedImage != null
-            ? DecorationImage(
-                image: FileImage(selectedImage!),
-                fit: BoxFit.cover,
-              )
-            : null,
-        color: selectedImage == null ? const Color(0xFFF0F0F0) : null,
+        color: _fieldColor,
+        borderRadius: BorderRadius.circular(14.r),
       ),
-      child: Stack(
-        children: [
-          if (selectedImage == null)
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: EdgeInsets.only(right: 12.w),
-                child: GestureDetector(
-                  onTap: onUpload,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 6.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.brandRed,
-                      borderRadius: BorderRadius.circular(8.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 4.r,
-                          offset: Offset(0, 2.h),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context)!.reportIssueUploadButton,
-                          style: AppTypography.bodyMedium.copyWith(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                        SizedBox(width: 6.w),
-                        Icon(
-                          Icons.cloud_upload_outlined,
-                          size: 18.w,
-                          color: Colors.white,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: value,
+          isExpanded: true,
+          icon: Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 24.w,
+            color: Colors.white,
+          ),
+          dropdownColor: _fieldColor,
+          borderRadius: BorderRadius.circular(14.r),
+          style: AppTypography.bodyMedium.copyWith(
+            fontSize: 15.sp,
+            fontWeight: FontWeight.w500,
+            color: Colors.white,
+          ),
+          hint: Text(
+            hint,
+            style: AppTypography.bodyMedium.copyWith(
+              fontSize: 15.sp,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
             ),
-          if (selectedImage != null)
-            Positioned.fill(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10.r),
-                child: Image.file(selectedImage!, fit: BoxFit.cover),
-              ),
-            ),
-          if (selectedImage != null)
-            Positioned(
-              top: 8.h,
-              right: 8.w,
-              child: GestureDetector(
-                onTap: onRemove,
-                child: Container(
-                  width: 24.w,
-                  height: 24.w,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
-                    shape: BoxShape.circle,
+          ),
+          items: items.map((item) {
+            return DropdownMenuItem<String>(
+              value: item,
+              child: Text(item),
+            );
+          }).toList(),
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+}
+
+class _DescriptionField extends StatelessWidget {
+  const _DescriptionField({
+    required this.controller,
+    required this.label,
+  });
+
+  final TextEditingController controller;
+  final String label;
+
+  static const Color _fieldColor = Color(0xFF353536);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      constraints: BoxConstraints(minHeight: 130.h),
+      decoration: BoxDecoration(
+        color: _fieldColor,
+        borderRadius: BorderRadius.circular(14.r),
+      ),
+      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 14.h),
+      alignment: Alignment.topLeft,
+      child: TextField(
+        controller: controller,
+        maxLines: null,
+        minLines: 5,
+        keyboardType: TextInputType.multiline,
+        style: AppTypography.bodyMedium.copyWith(
+          fontSize: 14.sp,
+          fontWeight: FontWeight.w500,
+          color: Colors.white,
+          height: 1.4,
+        ),
+        decoration: InputDecoration(
+          hintText: label,
+          hintStyle: AppTypography.bodyMedium.copyWith(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w500,
+            color: const Color(0xFF9B9B9B),
+            height: 1.4,
+          ),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
+          isDense: true,
+          contentPadding: EdgeInsets.zero,
+        ),
+      ),
+    );
+  }
+}
+
+class _ScreenshotUpload extends StatelessWidget {
+  const _ScreenshotUpload({
+    required this.selectedImage,
+    required this.label,
+    required this.onTap,
+    required this.onRemove,
+  });
+
+  final File? selectedImage;
+  final String label;
+  final VoidCallback onTap;
+  final VoidCallback onRemove;
+
+  static const Color _fieldColor = Color(0xFF353536);
+
+  String get _attachTitle {
+    final optionalPattern = RegExp(r'\s*[\(\（].*[\)\）]\s*$');
+    return label.replaceAll(optionalPattern, '').trim();
+  }
+
+  String? get _attachOptional {
+    final match = RegExp(r'[\(\（]([^)\）]+)[\)\）]\s*$').firstMatch(label);
+    if (match == null) return null;
+    return '(${match.group(1)})';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final optionalText = _attachOptional;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        height: 118.h,
+        decoration: BoxDecoration(
+          color: _fieldColor,
+          borderRadius: BorderRadius.circular(14.r),
+          image: selectedImage != null
+              ? DecorationImage(
+                  image: FileImage(selectedImage!),
+                  fit: BoxFit.cover,
+                )
+              : null,
+        ),
+        child: selectedImage == null
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.image_outlined,
+                    size: 32.w,
+                    color: Colors.white,
                   ),
-                  child: Icon(Icons.close, size: 16.w, color: Colors.white),
-                ),
-              ),
-            ),
-          if (selectedImage != null)
-            Positioned(
-              bottom: 8.h,
-              right: 8.w,
-              child: GestureDetector(
-                onTap: onUpload,
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 4.h,
+                  SizedBox(height: 10.h),
+                  Text(
+                    _attachTitle,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF9B9B9B),
+                      height: 1.3,
+                    ),
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.brandRed,
-                    borderRadius: BorderRadius.circular(6.r),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.edit, size: 14.w, color: Colors.white),
-                      SizedBox(width: 4.w),
-                      Text(
-                        'Change',
-                        style: AppTypography.bodySmall.copyWith(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w600,
+                  if (optionalText != null)
+                    Text(
+                      optionalText,
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF9B9B9B),
+                        height: 1.3,
+                      ),
+                    ),
+                ],
+              )
+            : Stack(
+                children: [
+                  Positioned(
+                    top: 8.h,
+                    right: 8.w,
+                    child: GestureDetector(
+                      onTap: onRemove,
+                      child: Container(
+                        width: 26.w,
+                        height: 26.w,
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.55),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.close,
+                          size: 16.w,
                           color: Colors.white,
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
+      ),
+    );
+  }
+}
+
+class _GradientSubmitButton extends StatelessWidget {
+  const _GradientSubmitButton({
+    required this.label,
+    required this.isLoading,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool isLoading;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 54.h,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [Color(0xFFFF467E), Color(0xFFFF9557)],
+          ),
+          borderRadius: BorderRadius.circular(32.r),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(32.r),
+            child: Center(
+              child: isLoading
+                  ? SizedBox(
+                      width: 22.w,
+                      height: 22.w,
+                      child: const ThemedLoader(
+                        useLightColor: true,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : Text(
+                      label,
+                      style: AppTypography.button.copyWith(
+                        fontSize: 17.sp,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -557,7 +697,7 @@ class _SubmissionDialog extends StatelessWidget {
               style: AppTypography.bodyMedium.copyWith(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
-                color: AppColors.lightBlack,
+                color: const Color(0xFF333333),
               ),
             ),
           ],
@@ -577,17 +717,9 @@ class _UploadFromBottomSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 4.r,
-            offset: Offset(0, -2.h),
-          ),
-        ],
       ),
       child: Stack(
         children: [
-          // Title
           Positioned(
             top: 26.h,
             left: 0,
@@ -597,31 +729,20 @@ class _UploadFromBottomSheet extends StatelessWidget {
                 'Upload From',
                 style: AppTypography.bodyMedium.copyWith(
                   fontSize: 16.sp,
-                  color: AppColors.lightBlack,
+                  color: const Color(0xFF333333),
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 0.18,
                 ),
               ),
             ),
           ),
-          // Close button
           Positioned(
             top: 24.h,
             right: 20.w,
             child: GestureDetector(
               onTap: () => Navigator.of(context).pop(),
-              child: SizedBox(
-                width: 26.6.w,
-                height: 26.6.w,
-                child: Icon(
-                  Icons.close,
-                  size: 25.w,
-                  color: AppColors.lightBlack,
-                ),
-              ),
+              child: Icon(Icons.close, size: 25.w),
             ),
           ),
-          // Camera and Files options
           Positioned(
             top: 78.h,
             left: 0,
@@ -630,82 +751,26 @@ class _UploadFromBottomSheet extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Camera option
                   GestureDetector(
                     onTap: () => Navigator.of(context).pop(ImageSource.camera),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 56.w,
-                          height: 56.w,
-                          alignment: Alignment.center,
-                          child: Image.asset(
-                            'assets/icons/social/solar_camera_bold.png',
-                            width: 56.w,
-                            height: 56.w,
-                            color: AppColors.lightBlack,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Icon(
-                                Icons.camera_alt,
-                                size: 56.w,
-                                color: AppColors.lightBlack,
-                              );
-                            },
-                          ),
-                        ),
+                        Icon(Icons.camera_alt, size: 48.w),
                         SizedBox(height: 4.h),
-                        Text(
-                          'Camera',
-                          style: AppTypography.bodyMedium.copyWith(
-                            fontSize: 12.sp,
-                            color: AppColors.lightBlack,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.12,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColors.lightBlack,
-                          ),
-                        ),
+                        const Text('Camera'),
                       ],
                     ),
                   ),
                   SizedBox(width: 86.w),
-                  // Files option
                   GestureDetector(
                     onTap: () => Navigator.of(context).pop(ImageSource.gallery),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 56.w,
-                          height: 56.w,
-                          alignment: Alignment.center,
-                          child: Image.asset(
-                            'assets/icons/social/solar_file_bold.png',
-                            width: 56.w,
-                            height: 56.w,
-                            color: AppColors.lightBlack,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Icon(
-                                Icons.folder,
-                                size: 56.w,
-                                color: AppColors.lightBlack,
-                              );
-                            },
-                          ),
-                        ),
+                        Icon(Icons.photo_library, size: 48.w),
                         SizedBox(height: 4.h),
-                        Text(
-                          'Files',
-                          style: AppTypography.bodyMedium.copyWith(
-                            fontSize: 12.sp,
-                            color: AppColors.lightBlack,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.12,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColors.lightBlack,
-                          ),
-                        ),
+                        const Text('Files'),
                       ],
                     ),
                   ),

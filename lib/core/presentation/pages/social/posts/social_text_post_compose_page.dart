@@ -12,7 +12,24 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/soc
 /// - Bg color options, text styling options, text input
 /// - Send/Next proceeds to style selection screen
 class SocialTextPostComposePage extends StatefulWidget {
-  const SocialTextPostComposePage({super.key});
+  const SocialTextPostComposePage({
+    super.key,
+    this.initialTextPostContent,
+    this.initialBgColor,
+    this.selectedStyleIndex = 0,
+    this.returnToStyleSelect = false,
+    this.openColorOptionsOnStart = false,
+  });
+
+  /// When set, pre-fills the editor (e.g. returning from style select via Aa).
+  final String? initialTextPostContent;
+  final int? initialBgColor;
+  /// Template index to preserve on [returnToStyleSelect].
+  final int selectedStyleIndex;
+  /// Pops with updated content instead of pushing style select again.
+  final bool returnToStyleSelect;
+  /// Opens the background color row immediately (palette from style select).
+  final bool openColorOptionsOnStart;
 
   @override
   State<SocialTextPostComposePage> createState() =>
@@ -61,6 +78,82 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
     Colors.blue,
     Colors.green,
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _hydrateFromInitialContent();
+    if (widget.openColorOptionsOnStart) {
+      _showColorOptions = true;
+    }
+  }
+
+  void _hydrateFromInitialContent() {
+    final raw = widget.initialTextPostContent;
+    if (raw == null || raw.isEmpty) return;
+
+    try {
+      final list = jsonDecode(raw) as List;
+      if (list.isEmpty || list.first is! Map) return;
+      final item = Map<String, dynamic>.from(list.first as Map);
+
+      final text = item['text'] as String? ?? '';
+      _textController.text = text;
+
+      final textColorHex = item['textColor'] as String?;
+      if (textColorHex != null) {
+        final parsed = _parseHexColor(textColorHex);
+        if (parsed != null) _textColor = parsed;
+      }
+
+      final bgHex = item['backgroundColor'] as String?;
+      if (item['hasBackground'] as bool? ?? false) {
+        _hasBackground = true;
+        final parsedBg = bgHex != null ? _parseHexColor(bgHex) : null;
+        if (parsedBg != null) _textBgColor = parsedBg;
+      }
+
+      _textAlign = _parseAlign(item['alignment'] as String?);
+      _fontSize = (item['fontSize'] as num?)?.toDouble() ?? 24;
+
+      if (item['isUppercase'] as bool? ?? false) {
+        _textStylePreset = _TextStylePreset.uppercase;
+      } else if (item['fontWeight'] == 'bold') {
+        _textStylePreset = _TextStylePreset.bold;
+      } else if (item['fontStyle'] == 'italic') {
+        _textStylePreset = _TextStylePreset.italic;
+      }
+    } catch (_) {
+      // Keep defaults if JSON is invalid.
+    }
+
+    if (widget.initialBgColor != null) {
+      _bgColor = Color(widget.initialBgColor!);
+    }
+  }
+
+  Color? _parseHexColor(String hex) {
+    if (!hex.startsWith('#') || hex.length < 7) return null;
+    try {
+      final h = hex.substring(1);
+      final v =
+          h.length == 8 ? int.parse(h, radix: 16) : int.parse('FF$h', radix: 16);
+      return Color(v);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  TextAlign _parseAlign(String? a) {
+    switch (a?.toLowerCase()) {
+      case 'left':
+        return TextAlign.left;
+      case 'right':
+        return TextAlign.right;
+      default:
+        return TextAlign.center;
+    }
+  }
 
   @override
   void dispose() {
@@ -121,15 +214,25 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
     ];
     final textPostContent = jsonEncode(textPostItems);
 
-    if (mounted) {
-      context.push(
-        AppRoutes.socialTextPostStyleSelect,
-        extra: {
-          'textPostContent': textPostContent,
-          'bgColor': _bgColor.value,
-        },
-      );
+    if (!mounted) return;
+
+    if (widget.returnToStyleSelect) {
+      context.pop<Map<String, dynamic>>({
+        'textPostContent': textPostContent,
+        'bgColor': _bgColor.value,
+        'selectedStyleIndex': widget.selectedStyleIndex,
+      });
+      return;
     }
+
+    context.push(
+      AppRoutes.socialTextPostStyleSelect,
+      extra: {
+        'textPostContent': textPostContent,
+        'bgColor': _bgColor.value,
+        'selectedStyleIndex': 0,
+      },
+    );
   }
 
   void _toggleStyleOptions() {

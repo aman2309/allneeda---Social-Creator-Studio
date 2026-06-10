@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:dio/dio.dart';
@@ -6,7 +7,42 @@ import 'package:flutter/foundation.dart';
 
 import '../network/api_client.dart';
 import '../network/api_endpoints.dart';
+import 'ant_media_service.dart';
 import 'comment_manager.dart';
+
+/// Remote and/or local paths for downloading a finished live session.
+class LiveRecordingSource {
+  const LiveRecordingSource({
+    this.remoteUrl,
+    this.localPath,
+    this.liveMongoId,
+    this.deleteSucceeded = false,
+    this.downloadApiSucceeded = false,
+  });
+
+  final String? remoteUrl;
+  final String? localPath;
+
+  /// Mongo _id used with SocialMedia_Live/download after DELETE.
+  final String? liveMongoId;
+
+  /// Whether DELETE /SocialMedia_Live/delete succeeded.
+  final bool deleteSucceeded;
+
+  /// Whether GET /SocialMedia_Live/download returned success.
+  final bool downloadApiSucceeded;
+
+  bool get hasSource {
+    if (localPath != null && localPath!.isNotEmpty) {
+      if (File(localPath!).existsSync()) return true;
+    }
+    return remoteUrl != null && remoteUrl!.isNotEmpty;
+  }
+
+  /// End + download APIs completed, or a local recording exists.
+  bool get isDownloadReady =>
+      hasSource || (deleteSucceeded && downloadApiSucceeded);
+}
 
 /// Service for managing live streaming with Agora
 class LiveStreamingService extends ChangeNotifier {
@@ -24,6 +60,12 @@ class LiveStreamingService extends ChangeNotifier {
 
   /// MongoDB _id for API calls (addUser, delete, getById expect Mongo ObjectId)
   String? _currentLiveMongoId;
+
+  /// Preserved after DELETE for SocialMedia_Live/download.
+  String? _pendingDownloadMongoId;
+
+  bool _lastDeleteLiveSucceeded = false;
+
   int _audienceCount = 0;
   Timer? _audienceCountTimer;
 
@@ -32,6 +74,12 @@ class LiveStreamingService extends ChangeNotifier {
 
   /// Completer to track when channel join is complete
   Completer<bool>? _joinChannelCompleter;
+
+  /// Completer to track when leaveChannel completes
+  Completer<void>? _leaveChannelCompleter;
+
+  /// Guards against overlapping joinChannel calls
+  bool _isJoiningChannel = false;
 
   /// True when video is enabled and camera preview is running (video mode only).
   bool _videoSetupDone = false;
@@ -50,6 +98,13 @@ class LiveStreamingService extends ChangeNotifier {
 
   /// True when joined as co-host via Ant Media conference (not Agora).
   bool _isAntMediaCohost = false;
+
+  /// Local Agora media-recorder output path (video lives only).
+  String? _localRecordingPath;
+
+  bool _isLocalRecording = false;
+
+  MediaRecorder? _mediaRecorder;
 
   // Agora App ID
   static const String agoraAppId = '1c6504cd50c3409abd842038110c344c';
@@ -162,6 +217,28 @@ class LiveStreamingService extends ChangeNotifier {
             _remoteUids.remove(remoteUid);
             notifyListeners();
           },
+          onLeaveChannel: (connection, stats) {
+            debugPrint(
+              'LiveStreamingService: Left channel ${connection.channelId}',
+            );
+            _isChannelJoined = false;
+            _localUid = null;
+            _completeLeaveChannelCompleter();
+            notifyListeners();
+          },
+          onConnectionStateChanged: (connection, state, reason) {
+            debugPrint(
+              'LiveStreamingService: Connection state=$state, reason=$reason',
+            );
+            if (state == ConnectionStateType.connectionStateDisconnected) {
+              _isChannelJoined = false;
+              _localUid = null;
+              _completeLeaveChannelCompleter();
+            } else if (state ==
+                ConnectionStateType.connectionStateConnected) {
+              _isChannelJoined = true;
+            }
+          },
         ),
       );
 
@@ -258,6 +335,141 @@ class LiveStreamingService extends ChangeNotifier {
     }
   }
 
+  void _completeLeaveChannelCompleter() {
+    if (_leaveChannelCompleter != null &&
+        !_leaveChannelCompleter!.isCompleted) {
+      _leaveChannelCompleter!.complete();
+    }
+  }
+
+  /// Leaves any active Agora channel and waits until disconnected.
+  /// Prevents ERR_JOIN_CHANNEL_REJECTED (-17) on retry.
+  Future<void> _ensureChannelLeft() async {
+    if (_engine == null) {
+      _isChannelJoined = false;
+      _localUid = null;
+      return;
+    }
+
+    ConnectionStateType? connectionState;
+    try {
+      connectionState = await _engine!.getConnectionState();
+    } catch (e) {
+      debugPrint(
+        'LiveStreamingService: getConnectionState failed (continuing leave): $e',
+      );
+    }
+
+    if (connectionState ==
+        ConnectionStateType.connectionStateDisconnected) {
+      _isChannelJoined = false;
+      _localUid = null;
+      return;
+    }
+
+    debugPrint(
+      'LiveStreamingService: Leaving channel before join '
+      '(joined=$_isChannelJoined, state=$connectionState)',
+    );
+
+    _leaveChannelCompleter = Completer<void>();
+    try {
+      await _engine!.leaveChannel();
+    } catch (e) {
+      debugPrint('LiveStreamingService: leaveChannel error: $e');
+      _completeLeaveChannelCompleter();
+    }
+
+    if (_leaveChannelCompleter != null &&
+        !_leaveChannelCompleter!.isCompleted) {
+      await _leaveChannelCompleter!.future.timeout(
+        const Duration(seconds: 3),
+        onTimeout: () {
+          debugPrint('LiveStreamingService: leaveChannel wait timed out');
+        },
+      );
+    }
+
+    _leaveChannelCompleter = null;
+    _isChannelJoined = false;
+    _localUid = null;
+    _remoteUids.clear();
+  }
+
+  /// Joins channel after ensuring disconnected; retries once on -17.
+  Future<void> _joinChannelSafely({
+    required String token,
+    required String channelName,
+    required int uid,
+    required bool isAudioOnly,
+  }) async {
+    if (_engine == null) {
+      throw StateError('Agora engine not initialized');
+    }
+    if (_isJoiningChannel) {
+      throw StateError('Channel join already in progress');
+    }
+
+    _isJoiningChannel = true;
+    try {
+      await _ensureChannelLeft();
+
+      final options = ChannelMediaOptions(
+        channelProfile: ChannelProfileType.channelProfileLiveBroadcasting,
+        clientRoleType: ClientRoleType.clientRoleBroadcaster,
+        publishCameraTrack: !isAudioOnly,
+        publishMicrophoneTrack: true,
+      );
+
+      try {
+        await _engine!.joinChannel(
+          token: token,
+          channelId: channelName,
+          uid: uid,
+          options: options,
+        );
+      } on AgoraRtcException catch (e) {
+        final rejected = e.code == -17 || e.code == 17;
+        if (!rejected) rethrow;
+
+        debugPrint(
+          'LiveStreamingService: join rejected (-17), leaving and retrying once',
+        );
+        await _ensureChannelLeft();
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        await _engine!.joinChannel(
+          token: token,
+          channelId: channelName,
+          uid: uid,
+          options: options,
+        );
+      }
+    } finally {
+      _isJoiningChannel = false;
+    }
+  }
+
+  Future<void> _cleanupAfterFailedJoin({
+    bool keepVideoPreview = true,
+    bool endLiveOnBackend = true,
+  }) async {
+    await _ensureChannelLeft();
+    _isStreaming = false;
+    _isChannelJoined = false;
+    _joinChannelCompleter = null;
+
+    if (endLiveOnBackend && _currentLiveId != null) {
+      await _endSocialMediaLive();
+      _currentLiveId = null;
+      _currentLiveMongoId = null;
+    }
+
+    if (!keepVideoPreview) {
+      await _teardownVideoForStreaming();
+    }
+    notifyListeners();
+  }
+
   /// Start live streaming.
   ///
   /// This now uses the SocialMedia_Live/create API to generate the Agora
@@ -300,6 +512,14 @@ class LiveStreamingService extends ChangeNotifier {
           'LiveStreamingService: Already streaming and joined, returning true',
         );
         return true;
+      }
+
+      // Clear stale SDK channel state (e.g. previous failed join left engine in-channel)
+      if (_isChannelJoined || _isJoiningChannel) {
+        debugPrint(
+          'LiveStreamingService: Stale channel state detected, leaving first',
+        );
+        await _ensureChannelLeft();
       }
 
       // Audio-only: tear down video so no camera is used. Video: ensure video/preview is set up.
@@ -347,17 +567,12 @@ class LiveStreamingService extends ChangeNotifier {
       // Store channel name for media push
       _currentChannelName = channelName;
 
-      // Join channel - this is async, actual join happens in callback
-      await _engine!.joinChannel(
+      // Join channel - callback confirms success; leave first to avoid -17
+      await _joinChannelSafely(
         token: token,
-        channelId: channelName,
+        channelName: channelName,
         uid: uid,
-        options: ChannelMediaOptions(
-          channelProfile: ChannelProfileType.channelProfileLiveBroadcasting,
-          clientRoleType: ClientRoleType.clientRoleBroadcaster,
-          publishCameraTrack: !isAudioOnly,
-          publishMicrophoneTrack: true,
-        ),
+        isAudioOnly: isAudioOnly,
       );
 
       debugPrint(
@@ -401,24 +616,21 @@ class LiveStreamingService extends ChangeNotifier {
           await commentManager.initializeForLive(_currentLiveId.toString());
         }
 
+        if (!isAudioOnly) {
+          await startLocalRecording();
+        }
+
         return true;
       } else {
         debugPrint(
           'LiveStreamingService: Failed to join channel (joinSuccess=false)',
         );
-        _isStreaming = false;
-        _isChannelJoined = false;
-        await _teardownVideoForStreaming();
-        notifyListeners();
+        await _cleanupAfterFailedJoin();
         return false;
       }
     } catch (e) {
       debugPrint('LiveStreamingService: Exception in startStreaming - $e');
-      _isStreaming = false;
-      _isChannelJoined = false;
-      _joinChannelCompleter = null;
-      await _teardownVideoForStreaming();
-      notifyListeners();
+      await _cleanupAfterFailedJoin();
       rethrow;
     }
   }
@@ -765,6 +977,10 @@ class LiveStreamingService extends ChangeNotifier {
         return true;
       }
 
+      if (_isChannelJoined || _isJoiningChannel) {
+        await _ensureChannelLeft();
+      }
+
       // Audio-only: no video. Video: setup video for cohost.
       if (isAudioOnly) {
         await _teardownVideoForStreaming();
@@ -779,16 +995,11 @@ class LiveStreamingService extends ChangeNotifier {
         'LiveStreamingService: Joining as cohost: channel=$channelName, uid=$cohostUid, audioOnly=$isAudioOnly',
       );
 
-      await _engine!.joinChannel(
+      await _joinChannelSafely(
         token: token,
-        channelId: channelName,
+        channelName: channelName,
         uid: cohostUid,
-        options: ChannelMediaOptions(
-          channelProfile: ChannelProfileType.channelProfileLiveBroadcasting,
-          clientRoleType: ClientRoleType.clientRoleBroadcaster,
-          publishCameraTrack: !isAudioOnly,
-          publishMicrophoneTrack: true,
-        ),
+        isAudioOnly: isAudioOnly,
       );
 
       _isStreaming = true;
@@ -811,18 +1022,17 @@ class LiveStreamingService extends ChangeNotifier {
         return true;
       }
 
-      _isStreaming = false;
-      _isChannelJoined = false;
-      await _teardownVideoForStreaming();
-      notifyListeners();
+      await _cleanupAfterFailedJoin(
+        keepVideoPreview: !isAudioOnly,
+        endLiveOnBackend: false,
+      );
       return false;
     } catch (e) {
       debugPrint('LiveStreamingService: joinAsCohost failed - $e');
-      _isStreaming = false;
-      _isChannelJoined = false;
-      _joinChannelCompleter = null;
-      await _teardownVideoForStreaming();
-      notifyListeners();
+      await _cleanupAfterFailedJoin(
+        keepVideoPreview: true,
+        endLiveOnBackend: false,
+      );
       rethrow;
     }
   }
@@ -846,39 +1056,300 @@ class LiveStreamingService extends ChangeNotifier {
     }
   }
 
-  /// Stop live streaming
-  Future<void> stopStreaming() async {
-    if (!_isStreaming) {
-      debugPrint('LiveStreamingService: Not currently streaming');
+  /// Stops local Agora recording only. Call before ending the live session.
+  Future<void> stopLocalRecordingForDownload() => stopLocalRecording();
+
+  /// DELETE live on backend, then fetch download URL. Does not tear down Agora/Ant Media.
+  Future<LiveRecordingSource> finalizeHostLiveEnd({
+    String? antMediaStreamId,
+    bool pollUntilReady = true,
+  }) async {
+    if (_currentLiveId != null) {
+      await endLiveSession();
+    } else {
+      _pendingDownloadMongoId ??= _currentLiveMongoId;
+      debugPrint(
+        'LiveStreamingService: finalizeHostLiveEnd without liveId, '
+        'mongoId=$_pendingDownloadMongoId',
+      );
+    }
+    return resolveRecordingForDownload(
+      antMediaStreamId: antMediaStreamId,
+      pollUntilReady: pollUntilReady,
+    );
+  }
+
+  /// Leaves Agora channel and releases camera after live ended (no DELETE).
+  Future<void> tearDownLiveRtcMedia() async {
+    if (!_isStreaming && !_isChannelJoined && _engine == null) {
       return;
     }
 
     try {
-      // End the social media live session via API
-      await endLiveSession();
-
-      await _engine?.leaveChannel();
+      await _ensureChannelLeft();
       _isStreaming = false;
       _isChannelJoined = false;
       _localUid = null;
       _joinChannelCompleter = null;
-      _currentLiveId = null;
-      _currentLiveMongoId = null;
       _remoteUids.clear();
       _currentAntMediaRoomId = null;
       _currentAntMediaStreamId = null;
       _isAntMediaCohost = false;
 
-      // Release camera (teardown video preview if it was used)
       await _teardownVideoForStreaming();
-
-      // Stop audience count polling
       stopAudienceCountPolling();
-
-      // Clear comments for this live session
       await commentManager.clearComments();
-
       notifyListeners();
+      debugPrint('LiveStreamingService: RTC media torn down');
+    } catch (e) {
+      debugPrint('LiveStreamingService: tearDownLiveRtcMedia failed - $e');
+    }
+  }
+
+  /// Resolves download URL after DELETE via SocialMedia_Live/download/{mongoId}.
+  /// Call only after [endLiveSession] / stream stop has completed.
+  Future<LiveRecordingSource> resolveRecordingForDownload({
+    String? antMediaStreamId,
+    bool pollUntilReady = true,
+  }) async {
+    final mongoId = _pendingDownloadMongoId;
+    var downloadApiSucceeded = false;
+    String? remoteUrl;
+
+    if (mongoId != null && mongoId.isNotEmpty) {
+      debugPrint(
+        'LiveStreamingService: resolveRecordingForDownload mongoId=$mongoId',
+      );
+      final result = await fetchLiveDownload(
+        mongoId,
+        pollUntilReady: pollUntilReady,
+      );
+      downloadApiSucceeded = result.apiSuccess;
+      remoteUrl = result.url;
+      debugPrint(
+        'LiveStreamingService: download API done success=$downloadApiSucceeded '
+        'url=${remoteUrl != null}',
+      );
+    } else {
+      debugPrint(
+        'LiveStreamingService: skip download API — no pending mongo id',
+      );
+    }
+
+    remoteUrl ??= AntMediaConfig.vodMp4Url(
+      antMediaStreamId ?? _currentAntMediaStreamId,
+    );
+
+    return LiveRecordingSource(
+      remoteUrl: remoteUrl,
+      localPath: _localRecordingPath,
+      liveMongoId: mongoId,
+      deleteSucceeded: _lastDeleteLiveSucceeded,
+      downloadApiSucceeded: downloadApiSucceeded,
+    );
+  }
+
+  /// GET /SocialMedia_Live/download/{mongoId} — available after DELETE succeeds.
+  Future<String?> fetchLiveDownloadUrl(
+    String mongoId, {
+    bool pollUntilReady = true,
+    int maxAttempts = 10,
+    Duration retryDelay = const Duration(seconds: 2),
+  }) async {
+    final result = await fetchLiveDownload(
+      mongoId,
+      pollUntilReady: pollUntilReady,
+      maxAttempts: maxAttempts,
+      retryDelay: retryDelay,
+    );
+    return result.url;
+  }
+
+  /// Polls download API until [url] is set, attempts exhausted, or [maxWait] elapsed.
+  Future<({bool apiSuccess, String? url})> fetchLiveDownload(
+    String mongoId, {
+    bool pollUntilReady = true,
+    int maxAttempts = 6,
+    Duration retryDelay = const Duration(seconds: 2),
+    Duration maxWait = const Duration(seconds: 20),
+  }) async {
+    final attempts = pollUntilReady ? maxAttempts : 1;
+    var lastApiSuccess = false;
+    final deadline = DateTime.now().add(maxWait);
+
+    for (var i = 0; i < attempts; i++) {
+      if (DateTime.now().isAfter(deadline)) break;
+
+      debugPrint(
+        'LiveStreamingService: download API attempt ${i + 1}/$attempts',
+      );
+      final result = await _requestLiveDownload(mongoId);
+      lastApiSuccess = result.apiSuccess;
+      if (result.url != null && result.url!.isNotEmpty) {
+        return (apiSuccess: true, url: result.url);
+      }
+      if (!pollUntilReady) {
+        return (apiSuccess: result.apiSuccess, url: null);
+      }
+      if (i < attempts - 1 && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(retryDelay);
+      }
+    }
+    return (apiSuccess: lastApiSuccess, url: null);
+  }
+
+  /// Start Agora local MP4 recording (host video lives).
+  Future<void> startLocalRecording() async {
+    if (_engine == null ||
+        _isLocalRecording ||
+        _currentChannelName == null ||
+        _localUid == null) {
+      return;
+    }
+    try {
+      final dir = Directory('${Directory.systemTemp.path}/live_recordings');
+      if (!await dir.exists()) await dir.create(recursive: true);
+      final path =
+          '${dir.path}/live_${DateTime.now().millisecondsSinceEpoch}.mp4';
+
+      _mediaRecorder = await _engine!.createMediaRecorder(
+        RecorderStreamInfo(channelId: _currentChannelName, uid: _localUid),
+      );
+      await _mediaRecorder!.startRecording(
+        MediaRecorderConfiguration(
+          storagePath: path,
+          containerFormat: MediaRecorderContainerFormat.formatMp4,
+        ),
+      );
+      _localRecordingPath = path;
+      _isLocalRecording = true;
+      debugPrint('LiveStreamingService: Local recording started at $path');
+    } catch (e) {
+      debugPrint('LiveStreamingService: Failed to start local recording - $e');
+      _mediaRecorder = null;
+      _isLocalRecording = false;
+    }
+  }
+
+  /// Stop Agora local recording and keep [localPath] for download.
+  Future<void> stopLocalRecording() async {
+    if (!_isLocalRecording) return;
+    try {
+      await _mediaRecorder?.stopRecording();
+      if (_mediaRecorder != null && _engine != null) {
+        await _engine!.destroyMediaRecorder(_mediaRecorder!);
+      }
+      debugPrint(
+        'LiveStreamingService: Local recording stopped at $_localRecordingPath',
+      );
+    } catch (e) {
+      debugPrint('LiveStreamingService: Failed to stop local recording - $e');
+    } finally {
+      _mediaRecorder = null;
+      _isLocalRecording = false;
+    }
+  }
+
+  void clearRecordingCache() {
+    _localRecordingPath = null;
+    _isLocalRecording = false;
+    _mediaRecorder = null;
+    _pendingDownloadMongoId = null;
+  }
+
+  Future<({bool apiSuccess, String? url})> _requestLiveDownload(
+    String mongoId,
+  ) async {
+    try {
+      debugPrint(
+        'LiveStreamingService: fetch download URL for mongoId=$mongoId',
+      );
+      final response = await _dio.get(
+        ApiEndpoints.downloadSocialMediaLive(mongoId),
+      );
+      if (response.statusCode != 200) {
+        return (apiSuccess: false, url: null);
+      }
+      final body = response.data;
+      final apiSuccess = body is Map && body['success'] == true;
+      final url = _parseLiveDownloadApiResponse(body);
+      return (apiSuccess: apiSuccess, url: url);
+    } catch (e) {
+      debugPrint('LiveStreamingService: download API failed - $e');
+      return (apiSuccess: false, url: null);
+    }
+  }
+
+  static String? _parseLiveDownloadApiResponse(dynamic body) {
+    if (body is! Map) return null;
+    final data = body['data'];
+    if (data is! Map) return null;
+    final map = Map<String, dynamic>.from(data);
+
+    final downloadUrl = map['downloadUrl'];
+    if (downloadUrl is String && downloadUrl.isNotEmpty) return downloadUrl;
+
+    final files = map['downloadFiles'];
+    if (files is List && files.isNotEmpty) {
+      for (final item in files) {
+        if (item is String && item.isNotEmpty) return item;
+        if (item is Map) {
+          final fileMap = Map<String, dynamic>.from(item);
+          for (final key in [
+            'url',
+            'downloadUrl',
+            'fileUrl',
+            'path',
+            'mp4Url',
+          ]) {
+            final value = fileMap[key];
+            if (value is String && value.isNotEmpty) return value;
+          }
+        }
+      }
+    }
+
+    return _parseRecordingUrlFromLiveData(map);
+  }
+
+  static String? _parseRecordingUrlFromLiveData(Map<String, dynamic> data) {
+    const keys = [
+      'liveVideoUrl',
+      'recordingUrl',
+      'videoUrl',
+      'vodUrl',
+      'playbackUrl',
+      'streamUrl',
+      'mp4Url',
+      'liveRecordingUrl',
+      'downloadUrl',
+    ];
+    for (final key in keys) {
+      final value = data[key];
+      if (value is String && value.isNotEmpty) return value;
+    }
+    final recording = data['recording'];
+    if (recording is Map<String, dynamic>) {
+      return _parseRecordingUrlFromLiveData(recording);
+    }
+    return null;
+  }
+
+  /// Stop live streaming
+  Future<void> stopStreaming() async {
+    final hadActiveSession =
+        _isStreaming || _isChannelJoined || _currentLiveId != null;
+    if (!hadActiveSession) {
+      debugPrint('LiveStreamingService: Not currently streaming');
+      return;
+    }
+
+    try {
+      await stopLocalRecording();
+      if (_currentLiveId != null) {
+        await endLiveSession();
+      }
+      await tearDownLiveRtcMedia();
       debugPrint('LiveStreamingService: Streaming stopped');
     } catch (e) {
       debugPrint('LiveStreamingService: Failed to stop streaming - $e');
@@ -903,17 +1374,20 @@ class LiveStreamingService extends ChangeNotifier {
 
   /// End live session via delete API. Call when host stops (Agora or Ant Media).
   /// Used by stopStreaming (Agora) and Ant Media stop flow.
-  Future<void> endLiveSession() async {
-    await _endSocialMediaLive();
+  Future<bool> endLiveSession() async {
+    _pendingDownloadMongoId =
+        _currentLiveMongoId ?? _pendingDownloadMongoId;
+    _lastDeleteLiveSucceeded = await _endSocialMediaLive();
     _currentLiveId = null;
     _currentLiveMongoId = null;
+    return _lastDeleteLiveSucceeded;
   }
 
   /// End social media live session via API
-  Future<void> _endSocialMediaLive() async {
+  Future<bool> _endSocialMediaLive() async {
     if (_currentLiveId == null) {
       debugPrint('LiveStreamingService: No live ID to end');
-      return;
+      return false;
     }
 
     try {
@@ -928,20 +1402,21 @@ class LiveStreamingService extends ChangeNotifier {
         debugPrint(
           'LiveStreamingService: Social media live ended successfully',
         );
-      } else {
-        debugPrint('LiveStreamingService: Failed to end social media live');
-        debugPrint('  - Status: ${response.statusCode}');
-        debugPrint('  - Response: ${response.data}');
+        return true;
       }
+      debugPrint('LiveStreamingService: Failed to end social media live');
+      debugPrint('  - Status: ${response.statusCode}');
+      debugPrint('  - Response: ${response.data}');
+      return false;
     } on DioException catch (e) {
       debugPrint(
         'LiveStreamingService: End social media live API error - ${e.message}',
       );
       debugPrint('  - Response: ${e.response?.data}');
-      // Don't rethrow - we don't want to fail the stop if API fails
+      return false;
     } catch (e) {
       debugPrint('LiveStreamingService: Failed to end social media live - $e');
-      // Don't rethrow - we don't want to fail the stop if API fails
+      return false;
     }
   }
 
@@ -1115,8 +1590,10 @@ class LiveStreamingService extends ChangeNotifier {
   /// Reset the service state without disposing the ChangeNotifier
   /// Use this when navigating away from the live page
   Future<void> reset() async {
-    if (_isStreaming) {
+    if (_isStreaming || _isChannelJoined || _currentLiveId != null) {
       await stopStreaming();
+    } else {
+      await _ensureChannelLeft();
     }
 
     await _teardownVideoForStreaming();

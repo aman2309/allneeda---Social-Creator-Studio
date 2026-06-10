@@ -752,15 +752,26 @@ class _VideoPreviewDialogState extends State<_VideoPreviewDialog> {
       body: SafeArea(
         child: Stack(
           children: [
-            // Video player
-            Center(
+            // Video player — cover fill (matches camera + create-post preview)
+            Positioned.fill(
               child: _isInitialized
-                  ? AspectRatio(
-                      aspectRatio: _controller.value.aspectRatio,
-                      child: VideoPlayer(_controller),
+                  ? ClipRect(
+                      child: FittedBox(
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                        child: SizedBox(
+                          width: _controller.value.size.width > 0
+                              ? _controller.value.size.width
+                              : 1,
+                          height: _controller.value.size.height > 0
+                              ? _controller.value.size.height
+                              : 1,
+                          child: VideoPlayer(_controller),
+                        ),
+                      ),
                     )
-                  : ThemedLoader(
-                      strokeWidth: 2.w,
+                  : Center(
+                      child: ThemedLoader(strokeWidth: 2.w),
                     ),
             ),
             if (widget.textOverlays.isNotEmpty && _isInitialized)
@@ -781,6 +792,7 @@ class _VideoPreviewDialogState extends State<_VideoPreviewDialog> {
                           SocialTextOverlayItem.isHorizontallyFlippedVideoPath(
                         widget.videoPath,
                       ),
+                      mediaFit: BoxFit.cover,
                     );
                   },
                 ),

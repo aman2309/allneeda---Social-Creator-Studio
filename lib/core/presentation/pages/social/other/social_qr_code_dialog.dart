@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../themes/app_colors.dart';
 import '../../../../themes/app_typography.dart';
 import '../../../providers/profile/profile_provider.dart';
+import '../../../../utils/qr_scan_navigation.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 
 class SocialQrCodeDialog extends StatefulWidget {
@@ -92,8 +93,11 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
     final resolvedProfileImagePath =
         widget.profileImagePath ?? providerProfileImagePath;
 
-    final defaultQrData =
-        widget.qrData ?? 'https://moneychat.app/user/jennywilson';
+    final authUserId = userProfile?.userId;
+    final profileShareLink = authUserId != null && authUserId > 0
+        ? QrScanNavigation.profileShareLinkForUserId(authUserId)
+        : null;
+    final defaultQrData = widget.qrData ?? profileShareLink ?? '';
 
     // final qrBytes = _decodeBase64Qr(profileProvider.qrCodeImageBase64);
     final qrBytes = profileProvider.qrImageBytes;
@@ -194,10 +198,12 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
                         child: _ActionButton(
                           icon: Icons.link,
                           label: 'COPY LINK',
-                          onTap: () => _copyLink(
-                            widget.parentContext ?? context,
-                            defaultQrData,
-                          ),
+                          onTap: defaultQrData.isEmpty
+                              ? null
+                              : () => _copyLink(
+                                    widget.parentContext ?? context,
+                                    defaultQrData,
+                                  ),
                         ),
                       ),
                       SizedBox(width: 10.w),
@@ -205,10 +211,12 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
                         child: _ActionButton(
                           icon: Icons.share,
                           label: 'SHARE LINK',
-                          onTap: () => _shareLink(
-                            widget.parentContext ?? context,
-                            defaultQrData,
-                          ),
+                          onTap: defaultQrData.isEmpty
+                              ? null
+                              : () => _shareLink(
+                                    widget.parentContext ?? context,
+                                    defaultQrData,
+                                  ),
                         ),
                       ),
                     ],
@@ -421,18 +429,21 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.icon,
     required this.label,
-    required this.onTap,
+    this.onTap,
   });
 
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onTap != null;
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: Opacity(
+        opacity: enabled ? 1 : 0.4,
+        child: Container(
         height: 50.h,
         decoration: BoxDecoration(
           border: Border.all(color: AppColors.dashboardPink, width: 1.w),
@@ -458,6 +469,7 @@ class _ActionButton extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

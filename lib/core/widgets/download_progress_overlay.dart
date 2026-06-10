@@ -29,8 +29,9 @@ class DownloadProgressOverlay {
     _progressNotifier.value = 0;
 
     final overlayState = context != null
-        ? Overlay.of(context)
-        : (navigatorKey.currentState?.overlay);
+        ? (Overlay.maybeOf(context, rootOverlay: true) ??
+              navigatorKey.currentState?.overlay)
+        : navigatorKey.currentState?.overlay;
 
     if (overlayState == null) return;
 
@@ -105,7 +106,8 @@ class _DownloadProgressBanner extends StatelessWidget {
         // Position above main bottom nav (BottomNavBar ~69.h, SocialBottomNav ~65.h)
         final bottomNavHeight = 72.h;
         return Positioned(
-          bottom: MediaQuery.of(context).padding.bottom + bottomNavHeight + 12.h,
+          bottom:
+              MediaQuery.of(context).padding.bottom + bottomNavHeight + 12.h,
           left: 24.w,
           right: 24.w,
           child: Material(
@@ -141,7 +143,9 @@ class _DownloadProgressBanner extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          progress >= 100 ? 'Download complete' : 'Downloading...',
+                          progress >= 100
+                              ? 'Download complete'
+                              : 'Downloading...',
                           style: AppTypography.bodyMedium.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,

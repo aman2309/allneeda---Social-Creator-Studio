@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../../../features/referral/domain/entities/referral_contact.dart';
+import '../../../../features/referral/presentation/providers/referral_provider.dart';
+import '../../../widgets/app_cached_network_image.dart';
 import 'invite_refer_success_dialog.dart';
 
 class InviteSendToPage extends StatefulWidget {
@@ -14,32 +19,19 @@ class InviteSendToPage extends StatefulWidget {
 
 class _InviteSendToPageState extends State<InviteSendToPage> {
   final TextEditingController _searchController = TextEditingController();
-  final Set<String> _selectedContacts = {};
-
-  // Mock data - in a real app, this would come from a provider/state
-  final List<ContactData> _frequentlyContacted = [
-    ContactData(id: '1', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png'),
-    ContactData(id: '2', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png'),
-    ContactData(id: '3', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png'),
-    ContactData(id: '4', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png'),
-  ];
-
-  final List<ContactData> _allContacts = [
-    ContactData(id: '5', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png', isSelected: true),
-    ContactData(id: '6', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png', isSelected: true),
-    ContactData(id: '7', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png', isSelected: true),
-    ContactData(id: '8', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png', isSelected: true),
-  ];
+  final Set<int> _selectedUserIds = {};
 
   @override
   void initState() {
     super.initState();
-    // Initialize selected contacts
-    for (var contact in _allContacts) {
-      if (contact.isSelected) {
-        _selectedContacts.add(contact.id);
+    _searchController.addListener(() => setState(() {}));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final provider = context.read<ReferralProvider>();
+      if (provider.screenData == null) {
+        provider.loadScreen();
       }
-    }
+    });
   }
 
   @override
@@ -48,30 +40,49 @@ class _InviteSendToPageState extends State<InviteSendToPage> {
     super.dispose();
   }
 
-  void _toggleContactSelection(String contactId) {
+  List<ReferralContact> _filterContacts(List<ReferralContact> contacts) {
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isEmpty) return contacts;
+    return contacts.where((contact) {
+      final phone = '${contact.countryCode}${contact.phoneNo}'.toLowerCase();
+      return contact.name.toLowerCase().contains(query) ||
+          contact.phoneNo.contains(query) ||
+          phone.contains(query);
+    }).toList();
+  }
+
+  void _toggleContactSelection(int userId) {
     setState(() {
-      if (_selectedContacts.contains(contactId)) {
-        _selectedContacts.remove(contactId);
+      if (_selectedUserIds.contains(userId)) {
+        _selectedUserIds.remove(userId);
       } else {
-        _selectedContacts.add(contactId);
+        _selectedUserIds.add(userId);
       }
     });
   }
 
-  void _handleSendNow() {
-    // Show success dialog for 5 seconds
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const InviteReferSuccessDialog(),
+  Future<void> _handleSendNow(ReferralProvider provider) async {
+    if (_selectedUserIds.isEmpty || provider.isSendingInvite) return;
+
+    final success = await provider.sendInvite(
+      recipientUserIds: _selectedUserIds.toList(),
+      message: provider.shareInfo?.shareMessage,
     );
 
-    // Close dialog after 5 seconds
-    Future.delayed(const Duration(seconds: 5), () {
-      if (mounted) {
-        Navigator.of(context).pop(); // Close dialog
-        context.pop(); // Go back to invite page
+    if (!mounted || !success) return;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => const InviteReferSuccessDialog(),
+    );
+
+    Future.delayed(const Duration(seconds: 3), () {
+      if (!mounted) return;
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
       }
+      context.pop();
     });
   }
 
@@ -81,42 +92,74 @@ class _InviteSendToPageState extends State<InviteSendToPage> {
       backgroundColor: const Color(0xFF111111),
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            _Header(),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 8.h),
-                    _ShareLinkButton(),
-                    SizedBox(height: 10.h),
-                    _SearchField(controller: _searchController),
-                    SizedBox(height: 10.h),
-                    _SectionTitle(title: 'Frequently Contacted'),
-                    SizedBox(height: 10.h),
-                    _ContactList(
-                      contacts: _frequentlyContacted,
-                      selectedContacts: _selectedContacts,
-                      onContactTap: _toggleContactSelection,
-                    ),
-                    SizedBox(height: 10.h),
-                    _SectionTitle(title: 'All Contacts'),
-                    SizedBox(height: 10.h),
-                    _ContactList(
-                      contacts: _allContacts,
-                      selectedContacts: _selectedContacts,
-                      onContactTap: _toggleContactSelection,
-                    ),
-                    SizedBox(height: 100.h), // Space for bottom button
-                  ],
+        child: Consumer<ReferralProvider>(
+          builder: (context, provider, _) {
+            final sendTo = provider.screenData?.sendToSheet;
+            final frequent = _filterContacts(provider.frequentlyContacted);
+            final all = _filterContacts(provider.allContacts);
+
+            return Column(
+              children: [
+                _Header(title: sendTo?.title ?? 'Send to'),
+                Expanded(
+                  child: provider.isLoadingScreen && provider.screenData == null
+                      ? const Center(
+                          child: CircularProgressIndicator(color: Colors.white),
+                        )
+                      : SingleChildScrollView(
+                          padding: EdgeInsets.symmetric(horizontal: 20.w),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(height: 8.h),
+                              _ShareLinkButton(
+                                label: sendTo?.shareLinkButtonText ?? 'SHARE LINK',
+                                shareMessage: provider.shareInfo?.shareMessage,
+                              ),
+                              SizedBox(height: 10.h),
+                              _SearchField(
+                                controller: _searchController,
+                                hint: sendTo?.searchPlaceholder ??
+                                    'Search Name or Number',
+                              ),
+                              SizedBox(height: 10.h),
+                              if (frequent.isNotEmpty) ...[
+                                _SectionTitle(
+                                  title: sendTo?.frequentlyContactedTitle ??
+                                      'Frequently Contacted',
+                                ),
+                                SizedBox(height: 10.h),
+                                _ContactList(
+                                  contacts: frequent,
+                                  selectedUserIds: _selectedUserIds,
+                                  onContactTap: _toggleContactSelection,
+                                ),
+                                SizedBox(height: 10.h),
+                              ],
+                              _SectionTitle(
+                                title: sendTo?.allContactsTitle ?? 'All Contacts',
+                              ),
+                              SizedBox(height: 10.h),
+                              _ContactList(
+                                contacts: all,
+                                selectedUserIds: _selectedUserIds,
+                                onContactTap: _toggleContactSelection,
+                              ),
+                              SizedBox(height: 100.h),
+                            ],
+                          ),
+                        ),
                 ),
-              ),
-            ),
-            _SendNowButton(onTap: _handleSendNow),
-          ],
+                _SendNowButton(
+                  label: sendTo?.sendButtonText ?? 'SEND NOW',
+                  isLoading: provider.isSendingInvite,
+                  onTap: _selectedUserIds.isEmpty
+                      ? null
+                      : () => _handleSendNow(provider),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -124,6 +167,10 @@ class _InviteSendToPageState extends State<InviteSendToPage> {
 }
 
 class _Header extends StatelessWidget {
+  const _Header({required this.title});
+
+  final String title;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -132,7 +179,7 @@ class _Header extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'Send to',
+            title,
             style: GoogleFonts.poppins(
               fontSize: 20.sp,
               fontWeight: FontWeight.w600,
@@ -162,11 +209,19 @@ class _Header extends StatelessWidget {
 }
 
 class _ShareLinkButton extends StatelessWidget {
+  const _ShareLinkButton({required this.label, this.shareMessage});
+
+  final String label;
+  final String? shareMessage;
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        // TODO: Implement share link functionality
+      onTap: () async {
+        final message = shareMessage ?? '';
+        if (message.isNotEmpty) {
+          await Share.share(message);
+        }
       },
       child: Container(
         height: 61.h,
@@ -200,7 +255,7 @@ class _ShareLinkButton extends StatelessWidget {
             ),
             SizedBox(width: 13.w),
             Text(
-              'SHARE LINK',
+              label,
               style: GoogleFonts.inter(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
@@ -218,9 +273,10 @@ class _ShareLinkButton extends StatelessWidget {
 }
 
 class _SearchField extends StatelessWidget {
-  const _SearchField({required this.controller});
+  const _SearchField({required this.controller, required this.hint});
 
   final TextEditingController controller;
+  final String hint;
 
   @override
   Widget build(BuildContext context) {
@@ -242,7 +298,7 @@ class _SearchField extends StatelessWidget {
           color: const Color(0xFF6A6C6B),
         ),
         decoration: InputDecoration(
-          hintText: 'Search Name or Number',
+          hintText: hint,
           hintStyle: GoogleFonts.inter(
             fontSize: 12.sp,
             fontWeight: FontWeight.w500,
@@ -295,13 +351,13 @@ class _SectionTitle extends StatelessWidget {
 class _ContactList extends StatelessWidget {
   const _ContactList({
     required this.contacts,
-    required this.selectedContacts,
+    required this.selectedUserIds,
     required this.onContactTap,
   });
 
-  final List<ContactData> contacts;
-  final Set<String> selectedContacts;
-  final ValueChanged<String> onContactTap;
+  final List<ReferralContact> contacts;
+  final Set<int> selectedUserIds;
+  final ValueChanged<int> onContactTap;
 
   @override
   Widget build(BuildContext context) {
@@ -317,11 +373,11 @@ class _ContactList extends StatelessWidget {
       child: Column(
         children: [
           ...contacts.map((contact) {
-            final isSelected = selectedContacts.contains(contact.id);
+            final isSelected = selectedUserIds.contains(contact.userId);
             return _ContactItem(
               contact: contact,
               isSelected: isSelected,
-              onTap: () => onContactTap(contact.id),
+              onTap: () => onContactTap(contact.userId),
             );
           }),
         ],
@@ -337,7 +393,7 @@ class _ContactItem extends StatelessWidget {
     required this.onTap,
   });
 
-  final ContactData contact;
+  final ReferralContact contact;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -357,20 +413,21 @@ class _ContactItem extends StatelessWidget {
                 color: Colors.white,
               ),
               child: ClipOval(
-                child: Image.asset(
-                  contact.avatar,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Colors.grey,
-                      child: Icon(
-                        Icons.person,
-                        size: 24.w,
-                        color: Colors.white,
+                child: contact.image.startsWith('http')
+                    ? AppCachedNetworkImage(
+                        imageUrl: contact.image,
+                        fit: BoxFit.cover,
+                        width: 40.w,
+                        height: 40.w,
+                      )
+                    : Container(
+                        color: Colors.grey,
+                        child: Icon(
+                          Icons.person,
+                          size: 24.w,
+                          color: Colors.white,
+                        ),
                       ),
-                    );
-                  },
-                ),
               ),
             ),
             SizedBox(width: 10.w),
@@ -429,9 +486,15 @@ class _ContactItem extends StatelessWidget {
 }
 
 class _SendNowButton extends StatelessWidget {
-  const _SendNowButton({required this.onTap});
+  const _SendNowButton({
+    required this.label,
+    required this.onTap,
+    this.isLoading = false,
+  });
 
-  final VoidCallback onTap;
+  final String label;
+  final VoidCallback? onTap;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -441,45 +504,43 @@ class _SendNowButton extends StatelessWidget {
         color: const Color(0xFF111111),
       ),
       child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          height: 50.h,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFFF467E), Color(0xFFFF9557)],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
-            borderRadius: BorderRadius.circular(6.r),
-          ),
-          child: Center(
-            child: Text(
-              'SEND NOW',
-              style: GoogleFonts.inter(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
+        onTap: isLoading ? null : onTap,
+        child: Opacity(
+          opacity: onTap == null ? 0.5 : 1,
+          child: Container(
+            width: double.infinity,
+            height: 50.h,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFFF467E), Color(0xFFFF9557)],
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
               ),
+              borderRadius: BorderRadius.circular(6.r),
+            ),
+            child: Center(
+              child: isLoading
+                  ? SizedBox(
+                      width: 22.w,
+                      height: 22.w,
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      label,
+                      style: GoogleFonts.inter(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
             ),
           ),
         ),
       ),
     );
   }
-}
-
-class ContactData {
-  const ContactData({
-    required this.id,
-    required this.name,
-    required this.avatar,
-    this.isSelected = false,
-  });
-
-  final String id;
-  final String name;
-  final String avatar;
-  final bool isSelected;
 }
 

@@ -24,17 +24,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<UserLoginResponse> checkUserLogin(
-      String phoneNo,
-      String countryCode,
-      ) async {
+    String phoneNo,
+    String countryCode,
+  ) async {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.userLogin,
-        // data: {'phoneNo': phoneNo},
-        data: {
-          'phoneNo': phoneNo,
-          'countryCode': countryCode,
-        },
+        data: {'phoneNo': phoneNo, 'countryCode': countryCode},
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -95,6 +91,77 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       if (e is ServerException ||
           e is NotFoundException ||
           e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<VerifyOtpResponse> loginWithEmail(String email, String password) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.userLogin,
+        data: {'email': email, 'password': password},
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data as Map<String, dynamic>;
+        return VerifyOtpResponseModel.fromJson(data);
+      } else {
+        throw ServerException(
+          'Failed to login with email',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw const NotFoundException('User not found');
+      } else if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      } else {
+        final responseData = e.response?.data;
+        if (responseData is Map<String, dynamic>) {
+          final errorsList = responseData['errors'];
+          if (errorsList is List && errorsList.isNotEmpty) {
+            final firstError = errorsList.first;
+            if (firstError is Map<String, dynamic> &&
+                firstError.containsKey('field') &&
+                firstError.containsKey('message')) {
+              final validationErrors = <ValidationError>[];
+              for (final errorItem in errorsList) {
+                if (errorItem is Map<String, dynamic>) {
+                  validationErrors.add(
+                    ValidationError(
+                      field: errorItem['field'] as String? ?? '',
+                      message: errorItem['message'] as String? ?? '',
+                      value: errorItem['value'],
+                    ),
+                  );
+                }
+              }
+              throw ValidationException(
+                responseData['message'] as String? ?? 'Validation failed',
+                errors: validationErrors,
+              );
+            }
+          }
+        }
+        throw ServerException(
+          e.response?.data?['message'] as String? ??
+              e.message ??
+              'Server error occurred',
+          statusCode: e.response?.statusCode,
+        );
+      }
+    } catch (e) {
+      if (e is ServerException ||
+          e is NotFoundException ||
+          e is NetworkException ||
+          e is ValidationException) {
         rethrow;
       }
       throw ServerException(e.toString());
@@ -188,13 +255,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<OtpResponse> resendOTP(
-      String phoneNo,
-      String countryCode,
-      String role) async {
+    String phoneNo,
+    String countryCode,
+    String role,
+  ) async {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.resendOtp,
-        // data: {'phoneNo': phoneNo, 'role': role},
         data: {
           'phoneNo': phoneNo,
           'countryCode': countryCode,
@@ -277,12 +344,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.verifyOTP,
-        // data: {
-        //   'phoneNo': phoneNo,
-        //   'otp': otp,
-        //   'role': role,
-        //   'hobby': hobby.isEmpty ? ['', ''] : hobby,
-        // },
         data: {
           'phoneNo': phoneNo,
           'countryCode': countryCode,
@@ -360,12 +421,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<UserRegistrationResponse> createUser({
     required String firstName,
     required String lastName,
-    String? email, // ✅ ADD THIS
-
+    String? email,
     required String phoneNo,
     required String countryCode,
     required String dob,
     required bool isAgreeTermsConditions,
+    required String password,
     required int roleId,
     required bool status,
     String? userImage,
@@ -390,16 +451,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         'countryCode': countryCode,
         'dob': dob,
         'isAgreeTermsConditions': isAgreeTermsConditions,
+        'password': password,
         'role_id': roleId,
         'status': status,
         'RegistrationType': 'Individual',
-        // 'hobby': hobby.isEmpty ? ['', ''] : hobby,
-
-        /// ✅ ONLY SEND HOBBY IF AVAILABLE
-        if (hobby.isNotEmpty) 'hobby': hobby,
-
-
-        /// ✅ EMAIL ADD (NO BREAK)
+        'hobby': hobby.isEmpty ? ['', ''] : hobby,
         if (email != null && email.isNotEmpty) 'Email': email,
       };
       if (userImage != null && userImage.isNotEmpty) {
@@ -572,18 +628,60 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
+  Future<Map<String, dynamic>> getDeactivateInfo() async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.deactivateAccountInfo,
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final raw = response.data;
+        if (raw is Map<String, dynamic>) {
+          return raw;
+        }
+        if (raw is Map) {
+          return Map<String, dynamic>.from(raw);
+        }
+        throw ServerException(
+          'Invalid deactivate info response',
+          statusCode: response.statusCode,
+        );
+      } else {
+        throw ServerException(
+          'Failed to load deactivate info',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
   Future<OtpResponse> sendOtpForDeactivate(
-      String phoneNo,
-      String countryCode
-      ) async {
+    String phoneNo,
+    String countryCode,
+  ) async {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.sendOtpForDeactivate,
-        // data: {'phoneNo': phoneNo},
-        data: {
-          'phoneNo': phoneNo,
-          'countryCode': countryCode,
-        },
+        data: {'countryCode': countryCode, 'phoneNo': phoneNo},
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -617,16 +715,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> verifyOTPForDeactivate(String phoneNo,String countryCode, String otp) async {
+  Future<void> verifyOTPForDeactivate(String otp) async {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.verifyOTPForDeactivate,
-        data: {
-          'phoneNo': phoneNo,
-          'countryCode': countryCode,
-          'otp': otp,
-          'role': 'User',
-        },
+        data: {'otp': otp},
       );
 
       if (response.statusCode != 200 && response.statusCode != 201) {
@@ -675,6 +768,122 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       if (response.statusCode != 200 && response.statusCode != 201) {
         throw ServerException(
           'Failed to deactivate account',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<OtpResponse> forgotPasswordMobileVerify({required String email}) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.forgotPasswordMobileVerify,
+        data: {'Email': email},
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data as Map<String, dynamic>;
+        return OtpResponseModel.fromJson(data);
+      }
+
+      throw ServerException(
+        response.data?['message'] as String? ??
+            'Failed to send verification code',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> forgotPasswordOtpVerify({
+    required String email,
+    required String otp,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.forgotPasswordOtpVerify,
+        data: {'Email': email, 'otp': otp},
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          response.data?['message'] as String? ?? 'Failed to verify OTP',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> forgotPasswordChangePassword({
+    required String email,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.forgotPasswordChangePassword,
+        data: {'Email': email, 'newPassword': newPassword},
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          response.data?['message'] as String? ??
+              'Failed to reset password',
           statusCode: response.statusCode,
         );
       }

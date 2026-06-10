@@ -1,114 +1,118 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/presentation/widgets/auth/otp_input_widget.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/widgets/services_app_bar.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/core/utils/otp_service.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
-import 'package:mr_amani_customer_app/features/auth/domain/usecases/resend_otp.dart';
+import 'package:mr_amani_customer_app/features/auth/domain/usecases/forgot_password_mobile_verify.dart';
+import 'package:mr_amani_customer_app/features/auth/domain/usecases/forgot_password_otp_verify.dart';
 
-/// Change Password flow - OTP verification page
+/// Forgot password - OTP verification page (matches login OTP layout)
 class ChangePasswordOtpPage extends StatefulWidget {
-  const ChangePasswordOtpPage({super.key, this.phoneNumber = ''});
+  const ChangePasswordOtpPage({
+    super.key,
+    this.email = '',
+    this.otp,
+  });
 
-  final String phoneNumber;
+  final String email;
+  final String? otp;
 
   @override
   State<ChangePasswordOtpPage> createState() => _ChangePasswordOtpPageState();
 }
 
 class _ChangePasswordOtpPageState extends State<ChangePasswordOtpPage> {
-  static const int _otpLength = 4;
+  final GlobalKey<OtpInputWidgetState> _otpKey =
+      GlobalKey<OtpInputWidgetState>();
 
-  late final List<TextEditingController> _otpControllers = List.generate(
-    _otpLength,
-    (_) => TextEditingController(),
-  );
-  late final List<FocusNode> _focusNodes = List.generate(
-    _otpLength,
-    (_) => FocusNode(),
-  );
-
+  String _otp = '';
+  int _remainingSeconds = 30;
   Timer? _timer;
-  int _secondsRemaining = 45;
-  bool _canResend = false;
+  bool _isTimerActive = true;
+  bool _isVerifying = false;
   bool _isResending = false;
 
   @override
   void initState() {
     super.initState();
     _startTimer();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _focusNodes.first.requestFocus();
+
+    if (widget.otp != null && widget.otp!.isNotEmpty) {
+      _autofillOtp(widget.otp!);
+    } else {
+      _loadSavedOtp();
+    }
+  }
+
+  void _autofillOtp(String otp) {
+    final digits = otp.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) return;
+
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
+      setState(() {
+        _otp = digits.length > 4 ? digits.substring(0, 4) : digits;
+        _otpKey.currentState?.setOtp(_otp);
+      });
     });
+  }
+
+  Future<void> _loadSavedOtp() async {
+    final otp = await OtpService.getDebugOtp();
+    if (!mounted || otp == null || otp.isEmpty) return;
+    _autofillOtp(otp);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    for (final controller in _otpControllers) {
-      controller.dispose();
-    }
-    for (final focusNode in _focusNodes) {
-      focusNode.dispose();
-    }
     super.dispose();
   }
 
   void _startTimer() {
-    _canResend = false;
-    _secondsRemaining = 45;
     _timer?.cancel();
+    _remainingSeconds = 30;
+    _isTimerActive = true;
+
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
       setState(() {
-        if (_secondsRemaining > 0) {
-          _secondsRemaining--;
+        if (_remainingSeconds > 0) {
+          _remainingSeconds--;
         } else {
-          _canResend = true;
-          _timer?.cancel();
+          _isTimerActive = false;
+          timer.cancel();
         }
       });
     });
   }
 
-  String _extractPhoneDigits(String formatted) {
-    final digits = formatted.replaceAll(RegExp(r'[^\d]'), '');
-    return digits.length > 10 ? digits.substring(digits.length - 10) : digits;
-  }
-
-  String _extractCountryCode(String formatted) {
-    final match = RegExp(r'\+(\d{1,3})').firstMatch(formatted);
-
-    if (match != null) {
-      return '+${match.group(1)}';
+  void _onOtpChanged(String value) {
+    setState(() => _otp = value);
+    if (value.length == 4) {
+      FocusScope.of(context).unfocus();
     }
-
-    return '+1';
   }
 
   Future<void> _resendCode() async {
-    if (!_canResend || _isResending) return;
+    if (_isTimerActive || _isResending) return;
 
-    final phoneNumber = widget.phoneNumber;
-    if (phoneNumber.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Phone number not available. Please go back and try again.',
-            style: AppTypography.bodySmall.copyWith(
-              fontSize: 12.sp,
-              color: Colors.white,
-            ),
-          ),
-          backgroundColor: AppColors.brandRed,
-        ),
+    final email = widget.email;
+    if (email.isEmpty) {
+      AppSnackbar.showError(
+        'Email not available. Please go back and try again.',
+        context: context,
       );
       return;
     }
@@ -116,77 +120,45 @@ class _ChangePasswordOtpPageState extends State<ChangePasswordOtpPage> {
     setState(() => _isResending = true);
 
     try {
-      // final phoneNo = _extractPhoneDigits(phoneNumber);
-      // final resendOTP = sl<ResendOTP>();
-      // final result = await resendOTP(
-      //   ResendOtpParams(phoneNo: phoneNo, role: 'User'),
-      // );
-      //
-      final phoneNo = _extractPhoneDigits(phoneNumber);
-
-      final countryCode = _extractCountryCode(phoneNumber);
-
-      final resendOTP = sl<ResendOTP>();
-
-      final result = await resendOTP(
-        ResendOtpParams(
-          phoneNo: phoneNo,
-          countryCode: countryCode,
-          role: 'User',
-        ),
+      final forgotPasswordMobileVerify = sl<ForgotPasswordMobileVerify>();
+      final result = await forgotPasswordMobileVerify(
+        ForgotPasswordMobileVerifyParams(email: email),
       );
+
       if (!mounted) return;
 
       result.fold(
         (failure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                failure.message ?? 'Failed to resend OTP',
-                style: AppTypography.bodySmall.copyWith(
-                  fontSize: 12.sp,
-                  color: Colors.white,
-                ),
-              ),
-              backgroundColor: AppColors.brandRed,
-            ),
+          AppSnackbar.showError(
+            failure.message ?? 'Failed to resend OTP',
+            context: context,
           );
         },
-        (_) {
-          _startTimer();
-          for (final controller in _otpControllers) {
-            controller.clear();
+        (response) async {
+          if (response.otp != null && response.otp!.isNotEmpty && kDebugMode) {
+            await OtpService.saveDebugOtp(response.otp!);
           }
-          _focusNodes.first.requestFocus();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'OTP resent successfully.',
-                style: AppTypography.bodySmall.copyWith(
-                  fontSize: 12.sp,
-                  color: Colors.white,
-                ),
-              ),
-              backgroundColor: Colors.green,
-            ),
-          );
+
+          _startTimer();
+          _otpKey.currentState?.clearOtp();
+
+          final newOtp = response.otp?.trim();
+          if (mounted) {
+            setState(() => _otp = '');
+          }
+
+          if (newOtp != null && newOtp.isNotEmpty) {
+            _autofillOtp(newOtp);
+          }
+
+          if (mounted) {
+            AppSnackbar.showSuccess(
+              'OTP resent successfully.',
+              context: context,
+            );
+          }
         },
       );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Failed to resend OTP. Please try again.',
-              style: AppTypography.bodySmall.copyWith(
-                fontSize: 12.sp,
-                color: Colors.white,
-              ),
-            ),
-            backgroundColor: AppColors.brandRed,
-          ),
-        );
-      }
     } finally {
       if (mounted) {
         setState(() => _isResending = false);
@@ -194,275 +166,254 @@ class _ChangePasswordOtpPageState extends State<ChangePasswordOtpPage> {
     }
   }
 
-  void _onOtpDigitChanged(String value, int index) {
-    if (value.isNotEmpty) {
-      if (index < _otpLength - 1) {
-        _focusNodes[index + 1].requestFocus();
-      } else {
-        _focusNodes[index].unfocus();
-        _checkOtpComplete();
+  Future<void> _verifyOtp() async {
+    if (_otp.length != 4 || _isVerifying) return;
+
+    final email = widget.email;
+    if (email.isEmpty) {
+      AppSnackbar.showError(
+        'Email not available. Please go back and try again.',
+        context: context,
+      );
+      return;
+    }
+
+    setState(() => _isVerifying = true);
+
+    try {
+      final forgotPasswordOtpVerify = sl<ForgotPasswordOtpVerify>();
+      final result = await forgotPasswordOtpVerify(
+        ForgotPasswordOtpVerifyParams(email: email, otp: _otp),
+      );
+
+      if (!mounted) return;
+
+      result.fold(
+        (failure) {
+          AppSnackbar.showError(
+            failure.message ?? 'Invalid OTP. Please try again.',
+            context: context,
+          );
+        },
+        (_) async {
+          await OtpService.clearDebugOtp();
+          if (!mounted) return;
+          final encodedEmail = Uri.encodeComponent(email);
+          context.push(
+            '${AppRoutes.changePasswordNewPassword}?email=$encodedEmail',
+          );
+        },
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isVerifying = false);
       }
     }
   }
 
-  void _checkOtpComplete() {
-    if (_isOtpComplete()) {
-      setState(() {});
-    }
-  }
-
-  bool _isOtpComplete() {
-    return _otpControllers.every(
-      (controller) => controller.text.trim().isNotEmpty,
-    );
-  }
-
-  void _verifyOtp() {
-    if (_isOtpComplete()) {
-      final otp = _otpControllers.map((c) => c.text).join();
-      // TODO: Implement OTP verification logic
-      debugPrint('OTP: $otp');
-      context.push(AppRoutes.changePasswordNewPassword);
-    }
-  }
-
-  String _formatTime(int seconds) {
+  String _formatTimer(int seconds) {
     final minutes = seconds ~/ 60;
     final secs = seconds % 60;
-    return '${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+    return '${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}s';
   }
 
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
+    final email = widget.email.isNotEmpty ? widget.email : 'your email';
 
     return Scaffold(
       backgroundColor: Colors.white,
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: Column(
-          children: [
-            const ServicesAppBar(useSliver: false, locationName: 'New York'),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 44.w,
-                          height: 44.w,
-                          child: IconButton(
-                            icon: Icon(
-                              Icons.arrow_back_ios_new,
-                              size: 18.w,
-                              color: Colors.grey,
-                            ),
-                            onPressed: () => context.pop(),
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          'OTP Verification',
-                          style: AppTypography.h3.copyWith(
-                            fontSize: 22.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.lightBlack,
-                          ),
-                        ),
-                        const Spacer(),
-                        SizedBox(width: 44.w),
-                      ],
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom + 16.h,
+          ),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 39.w),
+            child: Column(
+              children: [
+                SizedBox(height: 40.h),
+                Container(
+                  width: 143.w,
+                  height: 140.928.h,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEEEEEE),
+                    borderRadius: BorderRadius.circular(84.r),
+                  ),
+                  child: Center(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(84.r),
+                      child: Image.asset(
+                        'assets/images/logo_ellipse.png',
+                        width: 143.w,
+                        height: 140.928.h,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const SizedBox.shrink();
+                        },
+                      ),
                     ),
-                    SizedBox(height: 24.h),
-                    Align(
-                      alignment: Alignment.center,
-                      child: Container(
-                        width: 354.w,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 22.w,
-                          vertical: 28.h,
+                  ),
+                ),
+                SizedBox(height: 18.h),
+                Text(
+                  localizations.forgotPasswordOtpTitle,
+                  style: GoogleFonts.poppins(
+                    fontSize: 24.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.lightBlack,
+                  ),
+                ),
+                SizedBox(height: 53.h),
+                RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    style: GoogleFonts.poppins(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.normal,
+                      color: const Color(0xFF202020),
+                    ),
+                    children: [
+                      TextSpan(
+                        text: '${localizations.forgotPasswordOtpDescription}\n',
+                      ),
+                      TextSpan(
+                        text: email,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.lightBlack,
                         ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEDEDED),
-                          borderRadius: BorderRadius.circular(16.r),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 38.h),
+                OtpInputWidget(
+                  key: _otpKey,
+                  onChanged: _onOtpChanged,
+                  length: 4,
+                ),
+                SizedBox(height: 30.h),
+                RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    style: GoogleFonts.poppins(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.normal,
+                      color: const Color(0xFFB7BCCA),
+                    ),
+                    children: [
+                      TextSpan(text: '${localizations.otpExpireIn} '),
+                      TextSpan(
+                        text: _isTimerActive
+                            ? _formatTimer(_remainingSeconds)
+                            : '00:00s',
+                        style: GoogleFonts.poppins(
+                          fontSize: 10.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.lightBlack,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            RichText(
-                              textAlign: TextAlign.center,
-                              text: TextSpan(
-                                style: AppTypography.bodyMedium.copyWith(
-                                  fontSize: 13.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: const Color(0xFF6F6F6F),
-                                ),
-                                children: [
-                                  TextSpan(
-                                    text: '* ',
-                                    style: TextStyle(
-                                      color: const Color(0xFFE80202),
-                                      fontSize: 15.sp,
-                                    ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                TextButton(
+                  onPressed: (_isTimerActive || _isResending) ? null : _resendCode,
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20.w,
+                      vertical: 12.h,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: _isResending
+                      ? SizedBox(
+                          width: 16.w,
+                          height: 16.h,
+                          child: ThemedLoader(strokeWidth: 2.w),
+                        )
+                      : Text(
+                          _isTimerActive
+                              ? '${localizations.otpResendCode} (${_formatTimer(_remainingSeconds)})'
+                              : localizations.otpResendCode,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w600,
+                            color: (_isTimerActive || _isResending)
+                                ? const Color(0xFFB7BCCA)
+                                : AppColors.brandRed,
+                          ),
+                        ),
+                ),
+                SizedBox(height: 52.h),
+                SizedBox(
+                  width: 330.w,
+                  height: 50.h,
+                  child: IgnorePointer(
+                    ignoring: _isVerifying,
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 180),
+                      opacity: _isVerifying ? 0.85 : 1,
+                      child: ElevatedButton(
+                        onPressed: _otp.length != 4
+                            ? null
+                            : () async {
+                                if (_isVerifying) return;
+                                FocusScope.of(context).unfocus();
+                                await _verifyOtp();
+                              },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.brandRed,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor:
+                              AppColors.brandRed.withOpacity(0.3),
+                          disabledForegroundColor:
+                              Colors.white.withOpacity(0.5),
+                          elevation: 0,
+                          shadowColor: Colors.transparent,
+                          splashFactory: NoSplash.splashFactory,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                        ),
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          child: _isVerifying
+                              ? SizedBox(
+                                  key: const ValueKey('loader'),
+                                  width: 20.w,
+                                  height: 20.h,
+                                  child: ThemedLoader(
+                                    useLightColor: true,
+                                    strokeWidth: 2.w,
                                   ),
-                                  const TextSpan(
-                                    text: 'Enter 4 Digit OTP sent to ',
-                                  ),
-                                  TextSpan(
-                                    text: widget.phoneNumber.isNotEmpty
-                                        ? widget.phoneNumber
-                                        : '+91 9900227827',
-                                    style: AppTypography.bodyMedium.copyWith(
-                                      fontSize: 13.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.lightBlack,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: 24.h),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: List.generate(_otpLength, (index) {
-                                final hasValue =
-                                    _otpControllers[index].text.isNotEmpty;
-                                return _buildOtpBox(index, hasValue);
-                              }),
-                            ),
-                            SizedBox(height: 36.h),
-                            Column(
-                              children: [
-                                Text(
-                                  'Resend OTP',
-                                  style: AppTypography.bodySmall.copyWith(
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w400,
-                                    color: const Color(0xFFA7A7A7),
-                                  ),
-                                ),
-                                SizedBox(height: 4.h),
-                                GestureDetector(
-                                  onTap: (_canResend && !_isResending)
-                                      ? _resendCode
-                                      : null,
-                                  child: _isResending
-                                      ? SizedBox(
-                                          width: 16.w,
-                                          height: 16.h,
-                                          child: ThemedLoader(strokeWidth: 2.w),
-                                        )
-                                      : Text(
-                                          _canResend
-                                              ? localizations.otpResendCode
-                                              : 'In ${_formatTime(_secondsRemaining)}',
-                                          style: AppTypography.bodyMedium.copyWith(
-                                            fontSize: 12.sp,
-                                            fontWeight: FontWeight.w600,
-                                            color: _canResend
-                                                ? AppColors.brandRed
-                                                : const Color(0xFFA7A7A7),
-                                          ),
-                                        ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 32.h),
-                            SizedBox(
-                              width: double.infinity,
-                              height: 54.h,
-                              child: ElevatedButton(
-                                onPressed: _isOtpComplete() ? _verifyOtp : null,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.brandRed,
-                                  foregroundColor: Colors.white,
-                                  disabledBackgroundColor: AppColors.brandRed
-                                      .withOpacity(0.4),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18.r),
-                                  ),
-                                  elevation: 0,
-                                ),
-                                child: Text(
+                                )
+                              : Text(
                                   localizations.forgotPasswordOtpVerifyContinue,
-                                  style: AppTypography.button.copyWith(
+                                  key: const ValueKey('text'),
+                                  style: GoogleFonts.poppins(
                                     fontSize: 14.sp,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     color: Colors.white,
                                   ),
                                 ),
-                              ),
-                            ),
-                          ],
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                SizedBox(height: 20.h),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildOtpBox(int index, bool hasValue) {
-    final focusNode = _focusNodes[index];
-    final bool isFocused = focusNode.hasFocus;
-    final Color borderColor = isFocused
-        ? AppColors.lightBlack
-        : const Color(0xFFDADADA);
-    final Color fillColor = hasValue ? Colors.white : const Color(0xFFF3F3F3);
-
-    return Container(
-      width: 55.w,
-      height: 55.w,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: borderColor, width: 1.2.w),
-        color: fillColor,
-      ),
-      child: TextField(
-        controller: _otpControllers[index],
-        focusNode: focusNode,
-        textAlign: TextAlign.center,
-        keyboardType: TextInputType.number,
-        maxLength: 1,
-        style: AppTypography.h4.copyWith(
-          fontSize: 18.sp,
-          fontWeight: FontWeight.w600,
-          color: AppColors.lightBlack,
-        ),
-        decoration: const InputDecoration(
-          counterText: '',
-          border: InputBorder.none,
-        ),
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        onChanged: (value) => _onOtpDigitChanged(value, index),
-        onTap: () {
-          _otpControllers[index].selection = TextSelection.fromPosition(
-            TextPosition(offset: _otpControllers[index].text.length),
-          );
-        },
-        onEditingComplete: () {
-          if (index < _otpLength - 1) {
-            _focusNodes[index + 1].requestFocus();
-          } else {
-            _focusNodes[index].unfocus();
-          }
-        },
-        onSubmitted: (_) {
-          if (index < _otpLength - 1) {
-            _focusNodes[index + 1].requestFocus();
-          } else {
-            _checkOtpComplete();
-          }
-        },
       ),
     );
   }
 }
-

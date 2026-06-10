@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/notification.dart';
+import '../../domain/entities/notifications_list_result.dart';
 import '../../domain/usecases/get_notifications.dart';
 import '../../domain/usecases/delete_notification.dart';
 import '../../domain/usecases/update_notification.dart';
@@ -17,13 +18,20 @@ class NotificationProvider extends ChangeNotifier {
   final DeleteNotification _deleteNotification;
   final UpdateNotification _updateNotification;
 
+  static const int _defaultPageLimit = 10;
+
   bool _isLoading = false;
+  bool _isLoadingMore = false;
   Failure? _error;
   List<Notification> _notifications = [];
+  NotificationPagination? _pagination;
 
   bool get isLoading => _isLoading;
+  bool get isLoadingMore => _isLoadingMore;
   Failure? get error => _error;
   List<Notification> get notifications => _notifications;
+  NotificationPagination? get pagination => _pagination;
+  bool get hasNextPage => _pagination?.hasNextPage ?? false;
 
   /// Get unread notifications
   List<Notification> get unreadNotifications {
@@ -64,13 +72,17 @@ class NotificationProvider extends ChangeNotifier {
     return grouped;
   }
 
-  /// Load notifications
+  /// Load notifications (first page or append when [page] > 1).
   Future<void> loadNotifications({
     int page = 1,
-    int limit = 10,
+    int limit = _defaultPageLimit,
   }) async {
-    _isLoading = true;
-    _error = null;
+    final isFirstPage = page == 1;
+    _isLoading = isFirstPage;
+    _isLoadingMore = !isFirstPage;
+    if (isFirstPage) {
+      _error = null;
+    }
     notifyListeners();
 
     final result = await _getNotifications(
@@ -81,17 +93,32 @@ class NotificationProvider extends ChangeNotifier {
       (failure) {
         _error = failure;
         _isLoading = false;
+        _isLoadingMore = false;
       },
-      (notifications) {
-        _notifications = notifications;
+      (response) {
+        if (isFirstPage) {
+          _notifications = response.notifications;
+        } else {
+          _notifications = [..._notifications, ...response.notifications];
+        }
+        _pagination = response.pagination;
         _isLoading = false;
+        _isLoadingMore = false;
       },
     );
 
     notifyListeners();
   }
 
-  /// Refresh notifications
+  /// Load the next page when the user scrolls near the end of the list.
+  Future<void> loadMoreNotifications() async {
+    if (_isLoading || _isLoadingMore || !hasNextPage) return;
+
+    final nextPage = (_pagination?.currentPage ?? 1) + 1;
+    await loadNotifications(page: nextPage);
+  }
+
+  /// Refresh notifications (resets to page 1).
   Future<void> refreshNotifications() async {
     await loadNotifications();
   }
@@ -113,6 +140,14 @@ class NotificationProvider extends ChangeNotifier {
         return true;
       },
     );
+  }
+
+  /// Removes a notification from the local list without calling the API.
+  /// Use after actions (e.g. friend request accept) where the server may delete
+  /// the notification before a mark-as-read update can succeed.
+  void removeNotificationLocally(int notificationId) {
+    _notifications.removeWhere((n) => n.notificationId == notificationId);
+    notifyListeners();
   }
 
   /// Mark notification as read

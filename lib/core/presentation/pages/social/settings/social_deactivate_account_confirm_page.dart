@@ -167,7 +167,7 @@ class _ProceedText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Text(
-        'Proceed to deactivate this account',
+        'Proceed to delete this account',
         style: AppTypography.bodyMedium.copyWith(
           fontSize: 16.sp,
           fontWeight: FontWeight.w600,

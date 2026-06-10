@@ -323,11 +323,9 @@ class _NotificationRow extends StatelessWidget {
                           notification.friendRequestId!,
                         );
                         if (success && context.mounted) {
-                          // Mark notification as read after accepting
-                          await notificationProvider.markAsRead(
+                          notificationProvider.removeNotificationLocally(
                             notification.notificationId,
                           );
-                          // Refresh notifications to update UI
                           await notificationProvider.refreshNotifications();
                         }
                       }
@@ -345,11 +343,9 @@ class _NotificationRow extends StatelessWidget {
                           notification.friendRequestId!,
                         );
                         if (success && context.mounted) {
-                          // Mark notification as read after rejecting
-                          await notificationProvider.markAsRead(
+                          notificationProvider.removeNotificationLocally(
                             notification.notificationId,
                           );
-                          // Refresh notifications to update UI
                           await notificationProvider.refreshNotifications();
                         }
                       }

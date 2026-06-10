@@ -1,17 +1,22 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/inputs/app_text_field.dart';
-import 'package:mr_amani_customer_app/core/widgets/services_app_bar.dart';
+import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import 'package:mr_amani_customer_app/features/auth/domain/usecases/forgot_password_change_password.dart';
 
-/// Change Password flow - create new password page
+/// Forgot password - set new password page (matches login OTP layout)
 class ChangePasswordNewPasswordPage extends StatefulWidget {
-  const ChangePasswordNewPasswordPage({super.key});
+  const ChangePasswordNewPasswordPage({super.key, this.email = ''});
+
+  final String email;
 
   @override
   State<ChangePasswordNewPasswordPage> createState() =>
@@ -25,6 +30,7 @@ class _ChangePasswordNewPasswordPageState
   final _confirmPasswordController = TextEditingController();
   bool _isNewPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -36,23 +42,50 @@ class _ChangePasswordNewPasswordPageState
   bool get _isFormValid {
     return _newPasswordController.text.isNotEmpty &&
         _confirmPasswordController.text.isNotEmpty &&
-        _newPasswordController.text == _confirmPasswordController.text;
+        _newPasswordController.text == _confirmPasswordController.text &&
+        _newPasswordController.text.length >= 8;
   }
 
-  void _savePassword() {
-    if (_formKey.currentState!.validate()) {
-      if (_newPasswordController.text != _confirmPasswordController.text) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Passwords do not match'),
-            backgroundColor: Colors.red,
-          ),
-        );
-        return;
-      }
+  Future<void> _savePassword() async {
+    if (!_formKey.currentState!.validate() || _isSaving) return;
 
-      // TODO: Implement password reset API call
-      context.go(AppRoutes.changePasswordSuccess);
+    final email = widget.email;
+    if (email.isEmpty) {
+      AppSnackbar.showError(
+        'Session expired. Please restart the reset process.',
+        context: context,
+      );
+      return;
+    }
+
+    setState(() => _isSaving = true);
+
+    try {
+      final forgotPasswordChangePassword = sl<ForgotPasswordChangePassword>();
+      final result = await forgotPasswordChangePassword(
+        ForgotPasswordChangePasswordParams(
+          email: email,
+          newPassword: _newPasswordController.text,
+        ),
+      );
+
+      if (!mounted) return;
+
+      result.fold(
+        (failure) {
+          AppSnackbar.showError(
+            failure.message ?? 'Failed to reset password. Please try again.',
+            context: context,
+          );
+        },
+        (_) {
+          context.go(AppRoutes.changePasswordSuccess);
+        },
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
     }
   }
 
@@ -82,187 +115,180 @@ class _ChangePasswordNewPasswordPageState
 
     return Scaffold(
       backgroundColor: Colors.white,
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: Column(
-          children: [
-            const ServicesAppBar(useSliver: false, locationName: 'New York'),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: 44.w,
-                            height: 44.w,
-                            child: IconButton(
-                              icon: Icon(
-                                Icons.arrow_back_ios_new,
-                                size: 18.w,
-                                color: Colors.grey,
-                              ),
-                              onPressed: () => context.pop(),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom + 16.h,
+          ),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 39.w),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  SizedBox(height: 40.h),
+                  Container(
+                    width: 143.w,
+                    height: 140.928.h,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEEEEEE),
+                      borderRadius: BorderRadius.circular(84.r),
+                    ),
+                    child: Center(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(84.r),
+                        child: Image.asset(
+                          'assets/images/logo_ellipse.png',
+                          width: 143.w,
+                          height: 140.928.h,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const SizedBox.shrink();
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 18.h),
+                  Text(
+                    'Set New Password',
+                    style: GoogleFonts.poppins(
+                      fontSize: 24.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.lightBlack,
+                    ),
+                  ),
+                  SizedBox(height: 53.h),
+                  Text(
+                    'Create a strong password for your account',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.normal,
+                      color: const Color(0xFF202020),
+                    ),
+                  ),
+                  SizedBox(height: 38.h),
+                  AppTextField(
+                    controller: _newPasswordController,
+                    hintText: localizations.newPasswordPlaceholder,
+                    obscureText: !_isNewPasswordVisible,
+                    keyboardType: TextInputType.visiblePassword,
+                    height: 46.h,
+                    fillColor: const Color(0xFFE7E7E7),
+                    borderColor: Colors.grey,
+                    borderRadius: BorderRadius.circular(6.r),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _isNewPasswordVisible
+                            ? Icons.visibility
+                            : Icons.visibility_off,
+                        size: 18.w,
+                        color: Colors.grey,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _isNewPasswordVisible = !_isNewPasswordVisible;
+                        });
+                      },
+                    ),
+                    onChanged: (_) => setState(() {}),
+                    validator: _validatePassword,
+                  ),
+                  SizedBox(height: 16.h),
+                  AppTextField(
+                    controller: _confirmPasswordController,
+                    hintText: localizations.newPasswordConfirmPlaceholder,
+                    obscureText: !_isConfirmPasswordVisible,
+                    keyboardType: TextInputType.visiblePassword,
+                    height: 46.h,
+                    fillColor: const Color(0xFFE7E7E7),
+                    borderColor: Colors.grey,
+                    borderRadius: BorderRadius.circular(6.r),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _isConfirmPasswordVisible
+                            ? Icons.visibility
+                            : Icons.visibility_off,
+                        size: 18.w,
+                        color: Colors.grey,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _isConfirmPasswordVisible =
+                              !_isConfirmPasswordVisible;
+                        });
+                      },
+                    ),
+                    onChanged: (_) => setState(() {}),
+                    validator: _validateConfirmPassword,
+                  ),
+                  SizedBox(height: 52.h),
+                  SizedBox(
+                    width: 330.w,
+                    height: 50.h,
+                    child: IgnorePointer(
+                      ignoring: _isSaving,
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 180),
+                        opacity: _isSaving ? 0.85 : 1,
+                        child: ElevatedButton(
+                          onPressed: _isFormValid
+                              ? () async {
+                                  if (_isSaving) return;
+                                  FocusScope.of(context).unfocus();
+                                  await _savePassword();
+                                }
+                              : null,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.brandRed,
+                            foregroundColor: Colors.white,
+                            disabledBackgroundColor:
+                                AppColors.brandRed.withOpacity(0.3),
+                            disabledForegroundColor:
+                                Colors.white.withOpacity(0.5),
+                            elevation: 0,
+                            shadowColor: Colors.transparent,
+                            splashFactory: NoSplash.splashFactory,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r),
                             ),
                           ),
-                        ],
-                      ),
-                      SizedBox(height: 24.h),
-                      Text(
-                        'Set New Password',
-                        style: AppTypography.h3.copyWith(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.lightBlack,
-                        ),
-                      ),
-                      SizedBox(height: 28.h),
-                      Container(
-                        width: 354.w,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 20.w,
-                          vertical: 26.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEDEDED),
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            RichText(
-                              text: TextSpan(
-                                style: AppTypography.bodyMedium.copyWith(
-                                  fontSize: 13.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.lightBlack,
-                                ),
-                                children: const [
-                                  TextSpan(
-                                    text: '* ',
-                                    style: TextStyle(
-                                      color: Color(0xFFE80202),
-                                      fontSize: 15,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 220),
+                            child: _isSaving
+                                ? SizedBox(
+                                    key: const ValueKey('loader'),
+                                    width: 20.w,
+                                    height: 20.h,
+                                    child: ThemedLoader(
+                                      useLightColor: true,
+                                      strokeWidth: 2.w,
+                                    ),
+                                  )
+                                : Text(
+                                    localizations.newPasswordSaveButton,
+                                    key: const ValueKey('text'),
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
                                     ),
                                   ),
-                                  TextSpan(text: 'Set New Password'),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: 12.h),
-                            AppTextField(
-                              controller: _newPasswordController,
-                              hintText: localizations.newPasswordPlaceholder,
-                              obscureText: !_isNewPasswordVisible,
-                              keyboardType: TextInputType.visiblePassword,
-                              borderColor: const Color(0xFFE2E2E2),
-                              fillColor: Colors.white,
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  _isNewPasswordVisible
-                                      ? Icons.visibility
-                                      : Icons.visibility_off,
-                                  size: 18.w,
-                                  color: Colors.grey,
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    _isNewPasswordVisible =
-                                        !_isNewPasswordVisible;
-                                  });
-                                },
-                              ),
-                              onChanged: (value) => setState(() {}),
-                              validator: _validatePassword,
-                            ),
-                            SizedBox(height: 24.h),
-                            RichText(
-                              text: TextSpan(
-                                style: AppTypography.bodyMedium.copyWith(
-                                  fontSize: 13.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.lightBlack,
-                                ),
-                                children: const [
-                                  TextSpan(
-                                    text: '* ',
-                                    style: TextStyle(
-                                      color: Color(0xFFE80202),
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  TextSpan(text: 'Confirm New Password'),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: 12.h),
-                            AppTextField(
-                              controller: _confirmPasswordController,
-                              hintText:
-                                  localizations.newPasswordConfirmPlaceholder,
-                              obscureText: !_isConfirmPasswordVisible,
-                              keyboardType: TextInputType.visiblePassword,
-                              borderColor: const Color(0xFFE2E2E2),
-                              fillColor: Colors.white,
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  _isConfirmPasswordVisible
-                                      ? Icons.visibility
-                                      : Icons.visibility_off,
-                                  size: 18.w,
-                                  color: Colors.grey,
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    _isConfirmPasswordVisible =
-                                        !_isConfirmPasswordVisible;
-                                  });
-                                },
-                              ),
-                              onChanged: (value) => setState(() {}),
-                              validator: _validateConfirmPassword,
-                            ),
-                            SizedBox(height: 32.h),
-                            SizedBox(
-                              width: double.infinity,
-                              height: 54.h,
-                              child: ElevatedButton(
-                                onPressed: _isFormValid ? _savePassword : null,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.brandRed,
-                                  foregroundColor: Colors.white,
-                                  disabledBackgroundColor: AppColors.brandRed
-                                      .withOpacity(0.4),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18.r),
-                                  ),
-                                  elevation: 0,
-                                ),
-                                child: Text(
-                                  localizations.newPasswordSaveButton,
-                                  style: AppTypography.button.copyWith(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                  SizedBox(height: 20.h),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
-

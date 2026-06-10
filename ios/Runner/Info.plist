@@ -57,16 +57,26 @@
 	<string>This app needs access to your location to provide location-based services</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>This app uses Face ID to authenticate and verify your identity</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Allneeda needs access to your contacts so you can invite friends from your address book.</string>
 	<key>GMSApiKey</key>
-	<string>AIzaSyAg8y5vBeNfHiLpGTVl_k64oUJQWQfvvgw</string>
+	<string>AIzaSyD4DzY9Rd2GPbZb1WulCqRtPdI9lo2fvNM</string>
 	<key>DeepARLicenseKey</key>
 	<string>d96ded4d94dde3f10fbe5ae153f9dfa00581f9abf463902feed53afeb24af86a7f33cda570c93e35</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>amani</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>allneeda</string>
 			</array>
 		</dict>
 	</array>

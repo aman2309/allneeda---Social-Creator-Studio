@@ -1,42 +1,77 @@
-
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 
+import '../core/constants/app_constants.dart';
+
+/// Thrown when Google Sign-In fails due to Firebase / SHA-1 misconfiguration.
+class GoogleSignInConfigException implements Exception {
+  GoogleSignInConfigException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
 
 class SocialAuthService {
+  static bool _googleSignInInitialized = false;
+  static Future<void>? _googleSignInInitFuture;
 
-  /// ================= GOOGLE (FIXED NEW API) =================
+  /// GoogleSignIn.initialize() must run exactly once per app lifecycle.
+  static Future<void> ensureGoogleSignInInitialized() {
+    if (_googleSignInInitialized) {
+      return Future<void>.value();
+    }
+    _googleSignInInitFuture ??= GoogleSignIn.instance
+        .initialize(serverClientId: AppConstants.googleWebClientId)
+        .then((_) {
+      _googleSignInInitialized = true;
+    });
+    return _googleSignInInitFuture!;
+  }
+
+  /// Debug SHA-1 for this machine — must be added in Firebase for `com.amani.group`.
+  static const String debugSha1 =
+      'A8:2A:DA:AC:A5:E2:4D:66:56:0A:79:DD:F7:2E:D7:1C:1A:18:D4:DC';
+
+  static String get _configHelpMessage =>
+      'Google sign-in failed after choosing an account. '
+      'Add debug SHA-1 $debugSha1 to Firebase project allneeda-3bbbf '
+      '(package com.amani.group), download a new google-services.json, '
+      'then rebuild the app.';
+
+  /// ================= GOOGLE =================
   Future<Map<String, dynamic>?> google() async {
+    await ensureGoogleSignInInitialized();
+
+    final GoogleSignIn signIn = GoogleSignIn.instance;
+
     try {
-      print("🚀 STEP 1: Google init start");
+      final GoogleSignInAccount user = await signIn.authenticate(
+        scopeHint: const <String>['email', 'profile'],
+      );
 
-      final GoogleSignIn signIn = GoogleSignIn.instance;
-
-      print("📌 STEP 2: Initializing...");
-      await signIn.initialize(); // ✅ FIXED
-
-      print("📌 STEP 3: supports?");
-      print("✅ ${signIn.supportsAuthenticate()}");
-
-      print("📌 STEP 4: authenticate start");
-
-      final GoogleSignInAccount user = await signIn.authenticate();
-
-      print("🎉 SUCCESS => ${user.email}");
-
-      final name = user.displayName?.split(" ") ?? [];
+      final name = user.displayName?.split(' ') ?? [];
 
       return {
-        "firstName": name.isNotEmpty ? name.first : "",
-        "lastName": name.length > 1 ? name.last : "",
-        "email": user.email,
+        'firstName': name.isNotEmpty ? name.first : '',
+        'lastName': name.length > 1 ? name.last : '',
+        'email': user.email,
       };
+    } on GoogleSignInException catch (e, stack) {
+      debugPrint(
+        'GoogleSignInException: code=${e.code} '
+        'description=${e.description} details=${e.details}',
+      );
+      debugPrintStack(stackTrace: stack);
 
-    } catch (e, stack) {
-      print("❌ FINAL ERROR => $e");
-      print("❌ STACK => $stack");
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        // Android Credential Manager often reports SHA/config errors as "canceled".
+        throw GoogleSignInConfigException(_configHelpMessage);
+      }
       rethrow;
     }
   }

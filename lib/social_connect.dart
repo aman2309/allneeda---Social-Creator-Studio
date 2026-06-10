@@ -2,6 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
+import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
+import 'package:mr_amani_customer_app/core/services/cross_posting_tiktok_service.dart';
+import 'package:mr_amani_customer_app/core/services/cross_posting_twitter_service.dart';
+import 'package:mr_amani_customer_app/core/services/cross_posting_youtube_service.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 
 /// ===============================================
@@ -57,14 +61,7 @@ class SocialConnectPage extends StatefulWidget {
 }
 
 class _SocialConnectPageState extends State<SocialConnectPage> {
-  static const String _connectionsApi =
-      "https://api-dev.allneeda.com/cross-posting/api/social/connections";
-
-  static const String _xConnectApi =
-      "https://api-dev.allneeda.com/cross-posting/api/social/connect/x";
-
-  static const String _youtubeConnectApi =
-      "https://api-dev.allneeda.com/cross-posting/api/social/connect/youtube";
+  static const String _connectionsApi = ApiEndpoints.crossPostingConnections;
 
   final Dio _dio = Dio();
 
@@ -128,19 +125,17 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
         "$_connectionsApi/$mongoId",
       );
 
-      final data = response.data;
+      final connections =
+          ApiEndpoints.parseCrossPostingConnections(response.data);
 
-      if (data == null) return;
-
-      final connections = data["connections"];
-
-      if (connections == null || connections is! List) return;
+      if (connections == null) return;
 
       selectedPlatformIds.clear();
 
       for (final item in connections) {
-        final platform =
-        item["platform"]?.toString().toLowerCase().trim();
+        final platform = ApiEndpoints.normalizeCrossPostingPlatformId(
+          item["platform"]?.toString(),
+        );
 
         final connectionId = item["_id"]?.toString();
 
@@ -191,6 +186,10 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
         await connectYouTube(item);
         break;
 
+      case 'tiktok':
+        await connectTikTok(item);
+        break;
+
       default:
         _markConnected(item);
         break;
@@ -206,40 +205,44 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
       ) async {
     try {
       item.isConnecting = true;
-
       setState(() {});
 
       final mongoId = await TokenStorage.getMongoUserId();
+      if (mongoId == null || mongoId.isEmpty) {
+        throw Exception('User id not found');
+      }
 
-
-      final connectUrl =
-          "$_xConnectApi/$mongoId";
-
-      final result = await FlutterWebAuth2.authenticate(
-        url: connectUrl,
-        callbackUrlScheme: "allneeda",
+      final twitterService = CrossPostingTwitterService(dio: _dio);
+      final callbackUri = await twitterService.authenticate();
+      await twitterService.completeFromCallback(
+        callbackUri: callbackUri,
+        mongoUserId: mongoId,
       );
 
-      final uri = Uri.parse(result);
+      await loadConnectedPlatforms();
 
-      final status = uri.queryParameters["status"];
+      if (!item.isConnected) {
+        throw Exception('X connection was not saved');
+      }
 
-      if (status == "success") {
-        _markConnected(item);
+      if (!selectedPlatformIds.contains(item.id)) {
+        selectedPlatformIds.add(item.id);
+      }
 
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("X connected successfully"),
-            ),
-          );
-        }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('X connected successfully')),
+        );
       }
     } catch (e) {
-      debugPrint("X CONNECT ERROR => $e");
+      debugPrint('X CONNECT ERROR => $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
     } finally {
       item.isConnecting = false;
-
       setState(() {});
     }
   }
@@ -248,45 +251,96 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
   /// YOUTUBE CONNECT
   /// ===============================================
 
-  Future<void> connectYouTube(
-      CrossPostPlatform item,
-      ) async {
+  Future<void> connectYouTube(CrossPostPlatform item) async {
     try {
       item.isConnecting = true;
-
       setState(() {});
 
       final mongoId = await TokenStorage.getMongoUserId();
+      if (mongoId == null || mongoId.isEmpty) {
+        throw Exception('User id not found');
+      }
 
-
-      final connectUrl =
-          "$_youtubeConnectApi/$mongoId";
-
-      final result = await FlutterWebAuth2.authenticate(
-        url: connectUrl,
-        callbackUrlScheme: "allneeda",
+      final youtubeService = CrossPostingYoutubeService(dio: _dio);
+      final callbackUri = await youtubeService.authenticate();
+      await youtubeService.completeFromCallback(
+        callbackUri: callbackUri,
+        mongoUserId: mongoId,
       );
 
-      final uri = Uri.parse(result);
+      await loadConnectedPlatforms();
 
-      final status = uri.queryParameters["status"];
+      if (!item.isConnected) {
+        throw Exception('YouTube connection was not saved');
+      }
 
-      if (status == "success") {
-        _markConnected(item);
+      if (!selectedPlatformIds.contains(item.id)) {
+        selectedPlatformIds.add(item.id);
+      }
 
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("YouTube connected successfully"),
-            ),
-          );
-        }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('YouTube connected successfully')),
+        );
       }
     } catch (e) {
-      debugPrint("YOUTUBE CONNECT ERROR => $e");
+      debugPrint('YOUTUBE CONNECT ERROR => $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
     } finally {
       item.isConnecting = false;
+      setState(() {});
+    }
+  }
 
+  /// ===============================================
+  /// TIKTOK CONNECT
+  /// ===============================================
+
+  Future<void> connectTikTok(CrossPostPlatform item) async {
+    try {
+      item.isConnecting = true;
+      setState(() {});
+
+      final mongoId = await TokenStorage.getMongoUserId();
+      if (mongoId == null || mongoId.isEmpty) {
+        throw Exception('User id not found');
+      }
+
+      final tiktokService = CrossPostingTiktokService(dio: _dio);
+      final callbackUri = await tiktokService.authenticate();
+      await tiktokService.completeFromCallback(
+        callbackUri: callbackUri,
+        mongoUserId: mongoId,
+      );
+
+      await loadConnectedPlatforms();
+
+      if (!item.isConnected) {
+        throw Exception('TikTok connection was not saved');
+      }
+
+      if (!selectedPlatformIds.contains(item.id)) {
+        selectedPlatformIds.add(item.id);
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('TikTok connected successfully')),
+        );
+      }
+    } catch (e) {
+      debugPrint('TIKTOK CONNECT ERROR => $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
+    } finally {
+      item.isConnecting = false;
       setState(() {});
     }
   }
@@ -308,25 +362,106 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
     setState(() {});
   }
 
-  /// ===============================================
-  /// TOGGLE ENABLE / DISABLE
-  /// ===============================================
-
-  void _toggleSelection(
-      CrossPostPlatform item,
-      bool value,
-      ) {
-    item.isSelected = value;
+  /// Switch off: DELETE connection. Switch on: OAuth connect (same as social post).
+  Future<void> _onPlatformSwitchChanged(
+    CrossPostPlatform item,
+    bool value,
+  ) async {
+    if (item.isConnecting) return;
 
     if (value) {
-      if (!selectedPlatformIds.contains(item.id)) {
-        selectedPlatformIds.add(item.id);
-      }
-    } else {
-      selectedPlatformIds.remove(item.id);
+      await _connectPlatform(item);
+      return;
     }
 
-    setState(() {});
+    await _disconnectPlatform(item);
+  }
+
+  Future<void> _disconnectPlatform(CrossPostPlatform item) async {
+    final connectionId = item.meta?['connectionId']?.toString();
+    if (connectionId == null || connectionId.isEmpty) {
+      item.isConnected = false;
+      item.isSelected = false;
+      item.meta = null;
+      selectedPlatformIds.remove(item.id);
+      if (mounted) setState(() {});
+      return;
+    }
+
+    try {
+      item.isConnecting = true;
+      setState(() {});
+
+      await _dio.delete(
+        ApiEndpoints.crossPostingConnectionById(connectionId),
+      );
+
+      item.isConnected = false;
+      item.isSelected = false;
+      item.meta = null;
+      selectedPlatformIds.remove(item.id);
+    } catch (e) {
+      debugPrint('DISCONNECT ERROR => $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to disconnect ${item.name}')),
+        );
+      }
+    } finally {
+      item.isConnecting = false;
+      if (mounted) setState(() {});
+    }
+  }
+
+  bool _isPlatformSwitchOn(CrossPostPlatform item) =>
+      item.isConnected && item.isSelected;
+
+  /// Connect / Deactivated pill — tap to enable (same as switch on).
+  Widget _buildPlatformActionPill({
+    required CrossPostPlatform item,
+    required List<Color> onGradient,
+    required List<Color> offGradient,
+    required String onLabel,
+    required String offLabel,
+  }) {
+    final isOn = _isPlatformSwitchOn(item);
+    final canEnable = !isOn && !item.isConnecting;
+
+    final pill = Container(
+      height: 36.h,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(100.r),
+        gradient: LinearGradient(
+          colors: isOn ? onGradient : offGradient,
+        ),
+      ),
+      child: Center(
+        child: item.isConnecting
+            ? SizedBox(
+                width: 16.w,
+                height: 16.w,
+                child: const CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              )
+            : Text(
+                isOn ? onLabel : offLabel,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+      ),
+    );
+
+    if (!canEnable) return pill;
+
+    return GestureDetector(
+      onTap: () => _onPlatformSwitchChanged(item, true),
+      child: pill,
+    );
   }
 
   /// ===============================================
@@ -675,10 +810,10 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
                     Transform.scale(
                       scale: 0.82,
                       child: Switch(
-                        value: item.isSelected,
-                        onChanged: (v) {
-                          _toggleSelection(item, v);
-                        },
+                        value: _isPlatformSwitchOn(item),
+                        onChanged: item.isConnecting
+                            ? null
+                            : (v) => _onPlatformSwitchChanged(item, v),
                         activeColor: Colors.white,
                         activeTrackColor:
                         const Color(0xFF24E26A),
@@ -692,7 +827,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
                 SizedBox(height: 2.h),
 
                 Text(
-                  item.isSelected
+                  _isPlatformSwitchOn(item)
                       ? '${item.name} connected successfully'
                       : 'Connect ${item.name} for cross posting',
                   maxLines: 2,
@@ -707,35 +842,18 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
 
                 SizedBox(height: 12.h),
 
-                Container(
-                  height: 36.h,
-                  decoration: BoxDecoration(
-                    borderRadius:
-                    BorderRadius.circular(100.r),
-                    gradient: LinearGradient(
-                      colors: item.isSelected
-                          ? [
-                        const Color(0xFF17C964),
-                        const Color(0xFF12B857),
-                      ]
-                          : [
-                        const Color(0xFF0F8A45),
-                        const Color(0xFF0A6B35),
-                      ],
-                    ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      item.isSelected
-                          ? "Connected"
-                          : "Deactivated",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
+                _buildPlatformActionPill(
+                  item: item,
+                  onGradient: const [
+                    Color(0xFF17C964),
+                    Color(0xFF12B857),
+                  ],
+                  offGradient: const [
+                    Color(0xFF0F8A45),
+                    Color(0xFF0A6B35),
+                  ],
+                  onLabel: 'Connected',
+                  offLabel: 'Deactivated',
                 ),
               ],
             ),
@@ -757,26 +875,42 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           _buildIcon(item.icon),
 
           SizedBox(width: 14.w),
 
           Expanded(
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  item.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 17.sp,
-                    fontWeight: FontWeight.w700,
-                    height: 1.1,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 17.sp,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                        ),
+                      ),
+                    ),
+                    Transform.scale(
+                      scale: 0.82,
+                      child: Switch(
+                        value: _isPlatformSwitchOn(item),
+                        onChanged: item.isConnecting
+                            ? null
+                            : (v) => _onPlatformSwitchChanged(item, v),
+                        activeColor: Colors.white,
+                        activeTrackColor: const Color(0xFF24E26A),
+                        inactiveTrackColor: Colors.white24,
+                      ),
+                    ),
+                  ],
                 ),
 
                 SizedBox(height: 4.h),
@@ -795,44 +929,18 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
 
                 SizedBox(height: 12.h),
 
-                GestureDetector(
-                  onTap: item.isConnecting
-                      ? null
-                      : () => _connectPlatform(item),
-                  child: Container(
-                    height: 36.h,
-                    decoration: BoxDecoration(
-                      borderRadius:
-                      BorderRadius.circular(100.r),
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFFFF1F44),
-                          Color(0xFFE31335),
-                        ],
-                      ),
-                    ),
-                    child: Center(
-                      child: item.isConnecting
-                          ? SizedBox(
-                        width: 16.w,
-                        height: 16.w,
-                        child:
-                        const CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                          : Text(
-                        "Connect",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13.sp,
-                          fontWeight:
-                          FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
+                _buildPlatformActionPill(
+                  item: item,
+                  onGradient: const [
+                    Color(0xFF17C964),
+                    Color(0xFF12B857),
+                  ],
+                  offGradient: const [
+                    Color(0xFFFF1F44),
+                    Color(0xFFE31335),
+                  ],
+                  onLabel: 'Connected',
+                  offLabel: 'Connect',
                 ),
               ],
             ),

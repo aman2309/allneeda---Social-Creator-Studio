@@ -9,22 +9,26 @@ class CreatePostStoryBottomSheet extends StatelessWidget {
     super.key,
     required this.onPostSelected,
     required this.onStorySelected,
+    this.showStoryOption = true,
   });
 
   final VoidCallback onPostSelected;
   final VoidCallback onStorySelected;
+  final bool showStoryOption;
 
   /// Static method to show the bottom sheet
   static Future<void> show(
     BuildContext context, {
     VoidCallback? onPostSelected,
     VoidCallback? onStorySelected,
+    bool showStoryOption = true,
   }) {
     return showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => CreatePostStoryBottomSheet(
+        showStoryOption: showStoryOption,
         onPostSelected: () {
           Navigator.of(context).pop();
           onPostSelected?.call();
@@ -106,49 +110,51 @@ class CreatePostStoryBottomSheet extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(height: 10.h),
-          // Create Story option
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 13.w),
-            child: GestureDetector(
-              onTap: onStorySelected,
-              child: Container(
-                width: 367.w,
-                height: 60.h,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF353536),
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-                child: Row(
-                  children: [
-                    SizedBox(width: 21.w),
-                    SvgPicture.asset(
-                      'assets/icons/social/create_story_icon.svg',
-                      width: 18.w,
-                      height: 18.h,
-                      colorFilter: const ColorFilter.mode(
-                        Colors.white,
-                        BlendMode.srcIn,
+          if (showStoryOption) ...[
+            SizedBox(height: 10.h),
+            // Create Story option
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 13.w),
+              child: GestureDetector(
+                onTap: onStorySelected,
+                child: Container(
+                  width: 367.w,
+                  height: 60.h,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF353536),
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
+                  child: Row(
+                    children: [
+                      SizedBox(width: 21.w),
+                      SvgPicture.asset(
+                        'assets/icons/social/create_story_icon.svg',
+                        width: 18.w,
+                        height: 18.h,
+                        colorFilter: const ColorFilter.mode(
+                          Colors.white,
+                          BlendMode.srcIn,
+                        ),
+                        errorBuilder: (context, error, stackTrace) =>
+                            Icon(Icons.person, color: Colors.white, size: 18.w),
                       ),
-                      errorBuilder: (context, error, stackTrace) =>
-                          Icon(Icons.person, color: Colors.white, size: 18.w),
-                    ),
-                    SizedBox(width: 10.w),
-                    Text(
-                      'Create Story',
-                      style: GoogleFonts.poppins(
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
-                        letterSpacing: 0.2,
-                        height: 1.4,
+                      SizedBox(width: 10.w),
+                      Text(
+                        'Create Story',
+                        style: GoogleFonts.poppins(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                          letterSpacing: 0.2,
+                          height: 1.4,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
           SizedBox(height: 20.h),
         ],
       ),

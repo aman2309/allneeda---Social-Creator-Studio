@@ -8,7 +8,7 @@ import '../datasources/social_reel_remote_data_source.dart';
 import '../models/ar_categories_response_model.dart';
 import '../models/ar_objects_response_model.dart';
 import '../models/create_reel_promote_request_model.dart';
-import '../models/create_reel_report_request_model.dart';
+import '../models/report_reel_request_model.dart';
 import '../models/create_reel_request_model.dart';
 import '../models/create_re_share_reel_request_model.dart';
 import '../models/create_reel_why_post_request_model.dart';
@@ -45,13 +45,17 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
         coverImage: params.coverImage,
         status: params.status,
         reelType: params.reelType,
+        postType: params.postType,
         songs: params.songs,
         trackId: params.trackId,
         songImage: params.songImage,
         caption: params.caption,
         hashtag: params.hashtag,
+        shareTo: params.shareTo,
+        tiktokOptions: params.tiktokOptions,
         shoppingDealsItemId: params.shoppingDealsItemId,
         tagged: params.tagged,
+        businessTag: params.businessTag,
         effectImage: params.effectImage,
         effectName: params.effectName,
         isEffectApplied: params.isEffectApplied,
@@ -118,6 +122,7 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
       return Left(UnknownFailure(message: e.toString()));
     }
   }
+
   @override
   Future<Either<Failure, Unit>> createReShareReel(
     CreateReShareReelParams params,
@@ -192,6 +197,7 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
         location: params.location,
         link: params.link,
         isVisibility: params.isVisibility,
+        allowUserToDownload: params.allowDownload,
       );
 
       await remoteDataSource.createStory(request);
@@ -283,6 +289,28 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
   }
 
   @override
+  Future<Either<Failure, int?>> recordReelView(int realPostId) async {
+    if (!await networkInfo.isConnected) {
+      return const Left(NetworkFailure(message: 'No internet connection'));
+    }
+
+    try {
+      final updatedViewCount = await remoteDataSource.recordReelView(
+        realPostId,
+      );
+      return Right(updatedViewCount);
+    } on NotFoundException catch (e) {
+      return Left(ServerFailure(message: e.message, statusCode: 404));
+    } on ServerException catch (e) {
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(message: e.message));
+    } catch (e) {
+      return Left(UnknownFailure(message: e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, ReelResponseModel>> getReelsByAuth(
     GetReelsByAuthParams params,
   ) async {
@@ -357,13 +385,19 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
   }
 
   @override
-  Future<Either<Failure, ReelResponseModel>> getSavedReelsByAuth() async {
+  Future<Either<Failure, ReelResponseModel>> getSavedReelsByAuth({
+    int page = 1,
+    int limit = 10,
+  }) async {
     if (!await networkInfo.isConnected) {
       return const Left(NetworkFailure(message: 'No internet connection'));
     }
 
     try {
-      final response = await remoteDataSource.getSavedReelsByAuth();
+      final response = await remoteDataSource.getSavedReelsByAuth(
+        page: page,
+        limit: limit,
+      );
       return Right(response);
     } on NotFoundException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: 404));
@@ -400,9 +434,9 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
 
   @override
   Future<Either<Failure, SearchHomeDataResponseModel>> searchHomeData(
-      String search, {
-        String filter = "all", // ✅ default safe
-      }) async {
+    String search, {
+    String filter = "all", // ✅ default safe
+  }) async {
     if (!await networkInfo.isConnected) {
       return const Left(NetworkFailure(message: 'No internet connection'));
     }
@@ -424,7 +458,6 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
       return Left(UnknownFailure(message: e.toString()));
     }
   }
-
 
   @override
   Future<Either<Failure, SingleReelResponseModel>> getReelById(
@@ -564,6 +597,7 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
       return Left(UnknownFailure(message: e.toString()));
     }
   }
+
   @override
   Future<Either<Failure, int?>> likeReel({
     required int realPostId,
@@ -613,6 +647,7 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
     required int realPostId,
     required int shareBy,
     required bool status,
+    int? shareTo,
   }) async {
     if (!await networkInfo.isConnected) {
       return const Left(NetworkFailure(message: 'No internet connection'));
@@ -623,6 +658,7 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
         realPostId: realPostId,
         shareBy: shareBy,
         status: status,
+        shareTo: shareTo,
       );
       return const Right(unit);
     } on ServerException catch (e) {
@@ -640,19 +676,61 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
     required int reportBy,
     required String description,
   }) async {
+    return reportReel(
+      realPostId: realPostId,
+      reason: 'Other',
+      reportType: 'General',
+      issueDescription: description,
+    );
+  }
+
+  @override
+  Future<Either<Failure, Unit>> reportReel({
+    required int realPostId,
+    required String reason,
+    required String reportType,
+    required String issueDescription,
+    String screenshot = '',
+  }) async {
     if (!await networkInfo.isConnected) {
       return const Left(NetworkFailure(message: 'No internet connection'));
     }
 
     try {
-      final request = CreateReelReportRequestModel(
-        realPostId: realPostId,
-        reportBy: reportBy,
-        description: description,
+      await remoteDataSource.reportReel(
+        realPostId,
+        ReportReelRequestModel(
+          reason: reason,
+          reportType: reportType,
+          issueDescription: issueDescription,
+          screenshot: screenshot,
+        ),
       );
-
-      await remoteDataSource.createReelReport(request);
       return const Right(unit);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(message: e.message));
+    } catch (e) {
+      return Left(UnknownFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Map<String, dynamic>>>> getReelReportsByAuth({
+    int page = 1,
+    int limit = 10,
+  }) async {
+    if (!await networkInfo.isConnected) {
+      return const Left(NetworkFailure(message: 'No internet connection'));
+    }
+
+    try {
+      final response = await remoteDataSource.getReelReportsByAuth(
+        page: page,
+        limit: limit,
+      );
+      return Right(response.data);
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {

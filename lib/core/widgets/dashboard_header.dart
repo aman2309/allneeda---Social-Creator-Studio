@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -13,7 +15,7 @@ class DashboardTab {
   final bool isSelected;
 }
 
-/// Dashboard header with horizontal scrollable tabs and services button
+/// Dashboard header with top tabs (flex: icons tighter than text; no vertical dividers).
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({
     super.key,
@@ -46,10 +48,6 @@ class DashboardHeader extends StatelessWidget {
       'assets/icons/dashboard/dashboard_live_stream_icon.png';
   static const _usersIconPath =
       'assets/icons/dashboard/dashboard_users_icon.png';
-  static const _locationIconPath =
-      'assets/icons/dashboard/dashboard_location_icon.png';
-  static const _headerLogoPath = 'assets/images/header_logo.png';
-  static const _allneedaLogoPath = 'assets/images/allneeda_logo_transparent.png';
 
   @override
   Widget build(BuildContext context) {
@@ -66,24 +64,31 @@ class DashboardHeader extends StatelessWidget {
         const BoxDecoration(
           color: Colors.black,
         );
-    final defaultSeparatorWidth = separatorWidth ?? 6.w;
+
+    int slotFlex(Widget item) {
+      if (item is HeaderIconItem) return 1;
+      if (item is HeaderTextItem) return 2;
+      return 1;
+    }
+
+    final rowChildren = <Widget>[
+      for (var i = 0; i < headerItems.length; i++)
+        Expanded(
+          flex: slotFlex(headerItems[i]),
+          child: Center(
+            child: headerItems[i],
+          ),
+        ),
+    ];
 
     Widget content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
+        SizedBox(
           height: 41.h,
-          decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.23),
-            borderRadius: BorderRadius.circular(14.r),
-          ),
-          padding: EdgeInsets.symmetric(horizontal: 8.w),
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            itemCount: headerItems.length,
-            separatorBuilder: (_, __) => SizedBox(width: defaultSeparatorWidth),
-            itemBuilder: (context, index) => Center(child: headerItems[index]),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: rowChildren,
           ),
         ),
       ],
@@ -149,87 +154,12 @@ class DashboardHeader extends StatelessWidget {
         isSelected: selectedTabIndex == 4,
         onTap: () => onTabSelected?.call(4),
       ),
-      HeaderIconItem(
-        assetPath: _locationIconPath,
-        width: 40,
-        height: 50,
-        isSelected: selectedTabIndex == 5,
-        onTap: () => onTabSelected?.call(5),
-      ),
       HeaderTextItem(
-        label: labelOrDefault(2, 'Local'),
+        label: labelOrDefault(2, 'Trending'),
         isSelected: isSelected(2),
         onTap: () => onTabSelected?.call(2),
       ),
     ];
-  }
-}
-
-/// For Me tab with Allneeda logo beside it
-class _ForMeWithLogoItem extends StatelessWidget {
-  const _ForMeWithLogoItem({
-    required this.label,
-    required this.isSelected,
-    required this.allneedaLogoPath,
-    this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final String allneedaLogoPath;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget content = SizedBox(
-      height: 33.h,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Image.asset(
-            allneedaLogoPath,
-            height: 18.h,
-            fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-          ),
-          SizedBox(width: 6.w),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                label,
-                style: AppTypography.button.copyWith(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.2.sp,
-                  color: Colors.white,
-                ),
-              ),
-              SizedBox(height: 4.h),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                height: 2.h,
-                width: 32.w,
-                decoration: BoxDecoration(
-                  color: isSelected ? Colors.white : Colors.transparent,
-                  borderRadius: BorderRadius.circular(1.r),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-
-    if (onTap != null) {
-      return GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: content,
-      );
-    }
-    return content;
   }
 }
 
@@ -248,52 +178,73 @@ class HeaderTextItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget content = SizedBox(
-      height: 33.h,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            label,
-            style: AppTypography.button.copyWith(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.2.sp,
-              color: Colors.white,
-            ),
-          ),
-          // AnimatedContainer(
-          //   duration: const Duration(milliseconds: 200),
-          //   height: 2.h,
-          //   width: 32.w,
-          //   decoration: BoxDecoration(
-          //     color: isSelected ? Colors.white : Colors.transparent,
-          //     borderRadius: BorderRadius.circular(1.r),
-          //   ),
-          // ),
-          SizedBox(height: 6.h),
+    final textScaler = MediaQuery.textScalerOf(context);
+    final baseStyle = AppTypography.button.copyWith(
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.2.sp,
+      color: Colors.white,
+    );
 
-          /// 🔥 FIGMA STYLE UNDERLINE
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            height: 3.h,
-            width: isSelected ? (label.length * 9.5).w : 0,
-            // 👆 dynamic width = text width feel
+    Widget content = LayoutBuilder(
+      builder: (context, constraints) {
+        final maxW = constraints.maxWidth;
+        if (maxW <= 0) {
+          return SizedBox(height: 33.h);
+        }
 
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(2.r),
-              gradient: isSelected
-                  ? const LinearGradient(
-                colors: [
-                  Color(0xFF51A2FF), // blue
-                  Color(0xFFAD46FF), // purple
-                ],
-              )
-                  : null,
-            ),
+        // Full label, no ellipsis: scale down uniformly to fit cell (Figma-style).
+        final labelStyle = baseStyle.copyWith(fontSize: 16.sp);
+        final tp = TextPainter(
+          text: TextSpan(text: label, style: labelStyle),
+          textDirection: Directionality.of(context),
+          maxLines: 1,
+          textScaler: textScaler,
+        )..layout(maxWidth: double.infinity);
+        final intrinsicW = tp.width;
+        final underlineW =
+            isSelected ? math.min(intrinsicW, maxW) * 0.98 : 0.0;
+
+        return SizedBox(
+          height: 33.h,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: maxW,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.center,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
+                    textAlign: TextAlign.center,
+                    style: labelStyle,
+                  ),
+                ),
+              ),
+              SizedBox(height: 6.h),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                height: 3.h,
+                width: underlineW,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(2.r),
+                  gradient: isSelected
+                      ? const LinearGradient(
+                          colors: [
+                            Color(0xFF51A2FF),
+                            Color(0xFFAD46FF),
+                          ],
+                        )
+                      : null,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
 
     if (onTap != null) {

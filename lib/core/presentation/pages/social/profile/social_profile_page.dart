@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,9 +14,13 @@ import 'package:mr_amani_customer_app/core/template_api/template_service.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
+import 'package:mr_amani_customer_app/core/utils/profile_content_cache.dart';
+import 'package:mr_amani_customer_app/core/utils/profile_grid_refresh_notifier.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/core/widgets/user_initials_avatar.dart';
+import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/widgets/video_thumbnail_widget.dart';
 import 'package:mr_amani_customer_app/features/reel_draft/data/models/reel_draft_model.dart';
 import 'package:mr_amani_customer_app/features/reel_draft/domain/repositories/reel_draft_repository.dart';
@@ -85,12 +91,11 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   // final UpdateReel _updateReel = sl<UpdateReel>();
   final SocialReelRepository _reelRepository = sl<SocialReelRepository>();
   bool _hasInitialized = false;
+  int _lastProfileSessionGeneration = 0;
 
   late final TabController _tabController;
 
-
   bool _hasRetriedProfile = false;
-
 
   final ScrollController _scrollController = ScrollController();
 
@@ -98,7 +103,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   int _limit = 20;
   bool _hasMore = true;
 
-/// Saved template
+  /// Saved template
   List<TemplateModel> _savedTemplates = [];
   bool _isLoadingSavedTemplates = false;
   String? _savedTemplatesError;
@@ -180,33 +185,46 @@ class _SocialProfilePageState extends State<SocialProfilePage>
         loadMorePosts();
       }
     });
+    ProfileGridRefreshNotifier.instance.addListener(
+      _onProfileGridRefreshRequested,
+    );
     // Note: Profile data is loaded via loadPageData() when page becomes visible
   }
 
-  Future<void> _loadSavedTemplates() async {
-    setState(() {
-      _isLoadingSavedTemplates = true;
+  void _onProfileGridRefreshRequested() {
+    if (!mounted) return;
+    if (!_hasInitialized) return;
+    _currentPage = 1;
+    _hasMore = true;
+    refreshIncremental();
+  }
+
+  Future<void> _loadSavedTemplates({bool showLoading = true}) async {
+    if (showLoading) {
+      setState(() {
+        _isLoadingSavedTemplates = true;
+        _savedTemplatesError = null;
+      });
+    } else {
       _savedTemplatesError = null;
-    });
+    }
 
     try {
       final token = await TokenStorage.getAccessToken();
 
-      final data =
-      await TemplateService().getSavedTemplates(token);
+      final data = await TemplateService().getSavedTemplates(token);
 
-      print("📦 SAVED TEMPLATE COUNT: ${data.length}");
-
+      if (!mounted) return;
       setState(() {
         _savedTemplates = data;
         _isLoadingSavedTemplates = false;
+        _persistToCache();
       });
     } catch (e) {
-      print("❌ SAVED TEMPLATE ERROR: $e");
-
+      if (!mounted) return;
       setState(() {
         _isLoadingSavedTemplates = false;
-        _savedTemplatesError = "Failed to load templates";
+        _savedTemplatesError = 'Failed to load templates';
       });
     }
   }
@@ -224,43 +242,131 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     }
   }
 
+  void _onProfileSessionChanged() {
+    _hasInitialized = false;
+    _currentPage = 1;
+    _hasMore = true;
+    setState(() {
+      _posts = [];
+      _rooms = [];
+      _savedReels = [];
+      _drafts = [];
+      _savedTemplates = [];
+      _postsError = null;
+      _roomsError = null;
+      _savedReelsError = null;
+      _draftsError = null;
+      _savedTemplatesError = null;
+    });
+  }
+
+  void _syncProfileSessionIfNeeded(ProfileProvider profileProvider) {
+    final generation = profileProvider.profileSessionGeneration;
+    if (generation == _lastProfileSessionGeneration) return;
+    _lastProfileSessionGeneration = generation;
+    _onProfileSessionChanged();
+  }
+
+  void _restoreFromCacheIfAvailable() {
+    if (!ProfileContentCache.isValid) return;
+
+    setState(() {
+      if (ProfileContentCache.posts != null) {
+        _posts = List<ReelModel>.from(ProfileContentCache.posts!);
+      }
+      if (ProfileContentCache.rooms != null) {
+        _rooms = List<RoomModel>.from(ProfileContentCache.rooms!);
+      }
+      if (ProfileContentCache.savedReels != null) {
+        _savedReels = List<ReelModel>.from(ProfileContentCache.savedReels!);
+      }
+      if (ProfileContentCache.drafts != null) {
+        _drafts = List<ReelDraftModel>.from(ProfileContentCache.drafts!);
+      }
+      if (ProfileContentCache.savedTemplates != null) {
+        _savedTemplates = List<TemplateModel>.from(
+          ProfileContentCache.savedTemplates!,
+        );
+      }
+    });
+  }
+
+  void _persistToCache() {
+    ProfileContentCache.save(
+      posts: _posts,
+      rooms: _rooms,
+      savedReels: _savedReels,
+      drafts: _drafts,
+      savedTemplates: _savedTemplates,
+    );
+  }
+
   /// Called when page becomes visible to load data
   void loadPageData() {
-    if (_hasInitialized || !mounted) return;
+    if (!mounted) return;
+
+    final profileProvider = Provider.of<ProfileProvider>(
+      context,
+      listen: false,
+    );
+    _syncProfileSessionIfNeeded(profileProvider);
+
+    if (_hasInitialized) return;
     _hasInitialized = true;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final profileProvider = Provider.of<ProfileProvider>(
-        context,
-        listen: false,
-      );
-      // Only load profile if not already cached (cache is handled in provider)
-      profileProvider.loadProfile();
-      _loadPosts();
-      _loadRooms();
-      _loadSavedReels();
-      _loadSavedTemplates();
 
-      _loadDrafts();
+      if (profileProvider.userProfile != null) {
+        _restoreFromCacheIfAvailable();
+      }
+
+      profileProvider.loadProfile(forceRefresh: true);
+
+      final hasCachedGrid = ProfileContentCache.isValid && _posts.isNotEmpty;
+      _loadPosts(showLoading: !hasCachedGrid);
+      // _loadRooms(showLoading: _rooms.isEmpty);
+      _loadSavedReels(showLoading: _savedReels.isEmpty);
+      _loadSavedTemplates(showLoading: _savedTemplates.isEmpty);
+      _loadDrafts(showLoading: _drafts.isEmpty);
     });
-
-
   }
 
-  /// Called to refresh data when navigating to this page
+  /// Soft refresh when returning to profile — keeps cached UI visible.
   void refreshData() {
     if (!mounted) return;
-    // Reset initialization flag to allow reload
-    _hasInitialized = false;
-    // Reload data
-    loadPageData();
 
+    final profileProvider = Provider.of<ProfileProvider>(
+      context,
+      listen: false,
+    );
+    _syncProfileSessionIfNeeded(profileProvider);
+
+    if (!_hasInitialized) {
+      loadPageData();
+      return;
+    }
+
+    _currentPage = 1;
+    _hasMore = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      profileProvider.loadProfile(forceRefresh: true);
+      _loadPosts(showLoading: false);
+      // _loadRooms(showLoading: false);
+      _loadSavedReels(showLoading: false);
+      _loadSavedTemplates(showLoading: false);
+      _loadDrafts(showLoading: false);
+    });
   }
 
   /// Called to refresh only incremental changes (used after creating/deleting content)
   void refreshIncremental() {
     if (!mounted) return;
+
+    _currentPage = 1;
+    _hasMore = true;
 
     debugPrint(
       'SocialProfilePage.refreshIncremental: Starting incremental refresh',
@@ -274,12 +380,11 @@ class _SocialProfilePageState extends State<SocialProfilePage>
           context,
           listen: false,
         );
-        // Refresh profile data incrementally (this is usually cached anyway)
-        profileProvider.loadProfile();
+        profileProvider.loadProfile(forceRefresh: true);
 
         // Refresh each tab's data incrementally instead of full reload
         _refreshPostsIncremental();
-        _refreshRoomsIncremental();
+        // _refreshRoomsIncremental();
         _refreshSavedReelsIncremental();
         _refreshDraftsIncremental();
 
@@ -361,10 +466,10 @@ class _SocialProfilePageState extends State<SocialProfilePage>
       if (!mounted) return;
 
       result.fold(
-            (failure) {
+        (failure) {
           debugPrint("❌ Refresh failed: ${failure.message}");
         },
-            (response) {
+        (response) {
           final newData = response.data;
 
           debugPrint("✅ API SUCCESS → ${newData.length} items");
@@ -387,6 +492,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                 final bPin = (b.pinVideo ?? false) ? 1 : 0;
                 return bPin.compareTo(aPin);
               });
+            _persistToCache();
           });
         },
       );
@@ -438,6 +544,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
       _isLoadingPosts = false;
     });
   }
+
   /// Refresh rooms incrementally without full reload
   Future<void> _refreshRoomsIncremental() async {
     if (_isLoadingRooms) return; // Don't refresh if already loading
@@ -594,17 +701,19 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   //   }
   // }
 
-  Future<void> _loadPosts() async {
-    debugPrint("🚀 _loadPosts START");
-
-    setState(() {
-      _isLoadingPosts = true;
+  Future<void> _loadPosts({bool showLoading = true}) async {
+    if (showLoading) {
+      setState(() {
+        _isLoadingPosts = true;
+        _postsError = null;
+        _currentPage = 1;
+        _hasMore = true;
+      });
+    } else {
       _postsError = null;
-
-      /// 🔥 RESET PAGINATION
       _currentPage = 1;
       _hasMore = true;
-    });
+    }
 
     try {
       final params = GetReelsByAuthParams(
@@ -622,7 +731,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
       if (!mounted) return;
 
       result.fold(
-            (failure) {
+        (failure) {
           debugPrint("❌ API FAILED: ${failure.message}");
 
           setState(() {
@@ -630,7 +739,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
             _postsError = _mapFailureToMessage(failure);
           });
         },
-            (response) {
+        (response) {
           final data = response.data;
 
           debugPrint("✅ API SUCCESS → ${data.length} posts");
@@ -650,14 +759,12 @@ class _SocialProfilePageState extends State<SocialProfilePage>
               final bPin = (b.pinVideo ?? false) ? 1 : 0;
               return bPin.compareTo(aPin);
             });
+            _persistToCache();
           });
-
-          debugPrint("📊 Posts updated: ${_posts.length}");
         },
       );
     } catch (e, stack) {
-      debugPrint("🔥 EXCEPTION in _loadPosts: $e");
-      debugPrint("📍 STACK: $stack");
+      debugPrint("Exception in _loadPosts: $e\n$stack");
 
       if (!mounted) return;
 
@@ -667,51 +774,58 @@ class _SocialProfilePageState extends State<SocialProfilePage>
       });
     }
   }
-  Future<void> _loadRooms() async {
-    setState(() {
-      _isLoadingRooms = true;
-      _roomsError = null;
-    });
 
-    final params = const GetRoomsByAuthParams(
-      page: 1,
-      limit: 10,
-      status: true,
-      sortBy: 'created_at',
-      sortOrder: 'desc',
-    );
+  // Future<void> _loadRooms({bool showLoading = true}) async {
+  //   if (showLoading) {
+  //     setState(() {
+  //       _isLoadingRooms = true;
+  //       _roomsError = null;
+  //     });
+  //   } else {
+  //     _roomsError = null;
+  //   }
+  //
+  //   final params = const GetRoomsByAuthParams(
+  //     page: 1,
+  //     limit: 10,
+  //     status: true,
+  //     sortBy: 'created_at',
+  //     sortOrder: 'desc',
+  //   );
+  //
+  //   final result = await _getRoomsByAuth(params);
+  //
+  //   if (mounted) {
+  //     result.fold(
+  //       (failure) {
+  //         setState(() {
+  //           _isLoadingRooms = false;
+  //           _roomsError = _mapFailureToMessage(failure);
+  //         });
+  //       },
+  //       (response) {
+  //         setState(() {
+  //           _isLoadingRooms = false;
+  //           _rooms = response.data;
+  //           _persistToCache();
+  //         });
+  //       },
+  //     );
+  //   }
+  // }
 
-    final result = await _getRoomsByAuth(params);
-
-    if (mounted) {
-      result.fold(
-        (failure) {
-          setState(() {
-            _isLoadingRooms = false;
-            _roomsError = _mapFailureToMessage(failure);
-          });
-        },
-        (response) {
-          setState(() {
-            _isLoadingRooms = false;
-            _rooms = response.data;
-          });
-        },
-      );
-    }
-  }
-
-  Future<void> _loadSavedReels() async {
-
-    setState(() {
-      _isLoadingSavedReels = true;
+  Future<void> _loadSavedReels({bool showLoading = true}) async {
+    if (showLoading) {
+      setState(() {
+        _isLoadingSavedReels = true;
+        _savedReelsError = null;
+      });
+    } else {
       _savedReelsError = null;
-    });
-    _loadSavedTemplates();
-
+    }
+    _loadSavedTemplates(showLoading: showLoading && _savedTemplates.isEmpty);
 
     final result = await _reelRepository.getSavedReelsByAuth();
-
 
     if (mounted) {
       result.fold(
@@ -725,17 +839,22 @@ class _SocialProfilePageState extends State<SocialProfilePage>
           setState(() {
             _isLoadingSavedReels = false;
             _savedReels = response.data;
+            _persistToCache();
           });
         },
       );
     }
   }
 
-  Future<void> _loadDrafts() async {
-    setState(() {
-      _isLoadingDrafts = true;
+  Future<void> _loadDrafts({bool showLoading = true}) async {
+    if (showLoading) {
+      setState(() {
+        _isLoadingDrafts = true;
+        _draftsError = null;
+      });
+    } else {
       _draftsError = null;
-    });
+    }
 
     const params = GetReelDraftsByAuthParams(
       page: 1,
@@ -759,6 +878,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
           setState(() {
             _isLoadingDrafts = false;
             _drafts = response.data;
+            _persistToCache();
           });
         },
       );
@@ -780,11 +900,11 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     // Refresh posts, rooms, saved reels, and drafts in parallel
     await Future.wait([
       _loadPosts(),
-      _loadRooms(),
+      // _loadRooms(),
       _loadSavedReels(),
       _loadSavedTemplates(),
 
-    _loadDrafts(),
+      _loadDrafts(),
     ]);
   }
 
@@ -820,24 +940,72 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     );
   }
 
-  void _navigateToSinglePost(
+  Future<void> _navigateToSinglePost(
     BuildContext context,
     ReelModel post,
     int index,
     List<ReelModel> posts,
-  ) {
+  ) async {
     if (post.realPostId == null) return;
-    if (posts.length > 1) {
-      context.push(
-        AppRoutes.socialPostsScroll,
-        extra: {
-          'posts': posts,
-          'initialIndex': index,
-        },
+    await GlobalFeedPlayback.suspendHomeFeed();
+    if (!context.mounted) return;
+    final result = await context.push<Object?>(
+      AppRoutes.socialPostsScroll,
+      extra: {'posts': posts, 'initialIndex': index},
+    );
+    if (!mounted) return;
+    _applyPostEngagementUpdates(result);
+    unawaited(
+      Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      ).loadProfile(forceRefresh: true),
+    );
+  }
+
+  int? _intFromEngagementUpdate(Map<dynamic, dynamic> update, String key) {
+    final value = update[key];
+    return value is int ? value : null;
+  }
+
+  void _applyPostEngagementUpdates(Object? result) {
+    if (result is! Map) return;
+
+    ReelModel applyUpdate(ReelModel post, Map<dynamic, dynamic> rawUpdate) {
+      return post.copyWith(
+        totalLike: _intFromEngagementUpdate(rawUpdate, 'likes'),
+        totalComment: _intFromEngagementUpdate(rawUpdate, 'comments'),
+        totalSaves: _intFromEngagementUpdate(rawUpdate, 'saves'),
+        likedByMe: rawUpdate['isLiked'] is bool
+            ? rawUpdate['isLiked'] as bool
+            : post.likedByMe,
+        realPostLikeId: rawUpdate['realPostLikeId'] as int?,
       );
-    } else {
-      context.push('${AppRoutes.socialSinglePost}?postId=${post.realPostId}');
     }
+
+    var hasChanges = false;
+    List<ReelModel> applyToList(List<ReelModel> source) {
+      return source.map((post) {
+        final realPostId = post.realPostId;
+        if (realPostId == null) return post;
+
+        final rawUpdate = result[realPostId];
+        if (rawUpdate is! Map) return post;
+
+        hasChanges = true;
+        return applyUpdate(post, rawUpdate);
+      }).toList();
+    }
+
+    final updatedPosts = applyToList(_posts);
+    final updatedSavedReels = applyToList(_savedReels);
+
+    if (!hasChanges || !mounted) return;
+    setState(() {
+      _posts = updatedPosts;
+      _savedReels = updatedSavedReels;
+      _persistToCache();
+    });
   }
 
   void _handleOpenDraft(BuildContext context, ReelDraftModel draft) {
@@ -908,6 +1076,9 @@ class _SocialProfilePageState extends State<SocialProfilePage>
 
   @override
   void dispose() {
+    ProfileGridRefreshNotifier.instance.removeListener(
+      _onProfileGridRefreshRequested,
+    );
     _tabController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -1074,49 +1245,66 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   //     },
   //   );
   // }
-
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
 
-    /// ✅ 🔥 LOAD DATA ONLY ONCE (IMPORTANT)
-    if (!_hasInitialized) {
-      loadPageData(); // already tumhare code me hai
-    }
-
     return Consumer<ProfileProvider>(
       builder: (context, profileProvider, _) {
         final userProfile = profileProvider.userProfile;
-        final isLoading = profileProvider.isLoading;
 
-        /// 🔥 LOADING STATE (SAFE)
-        if (isLoading && userProfile == null) {
-          return const Scaffold(
-            backgroundColor: Color(0xff111111),
+        if (userProfile == null) {
+          final errorMessage = profileProvider.errorMessage;
+
+          return Scaffold(
+            backgroundColor: const Color(0xff111111),
             body: Center(
-              child: ThemedLoader(),
+              child: profileProvider.isLoading
+                  ? const ThemedLoader()
+                  : Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 24.w),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            errorMessage?.isNotEmpty == true
+                                ? errorMessage!
+                                : 'Unable to load profile',
+                            textAlign: TextAlign.center,
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: AppColors.textPrimaryDark,
+                            ),
+                          ),
+                          SizedBox(height: 16.h),
+                          ElevatedButton(
+                            onPressed: () {
+                              profileProvider.loadProfile(forceRefresh: true);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.dashboardPink,
+                              foregroundColor: Colors.white,
+                            ),
+                            child: Text(
+                              localizations.translate(
+                                    'socialProfessionalProfileInviteRetry',
+                                  ) ??
+                                  'Try again',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
             ),
           );
         }
 
-        /// 🔥 NAME BUILD (SAFE)
-        String name = '';
-        if (userProfile != null) {
-          final first = (userProfile.firstName ?? '').trim();
-          final last = (userProfile.lastName ?? '').trim();
-          name = '$first $last'.trim();
-        }
-
-        /// 🔥 FALLBACK NAME
-        final displayName = name.isNotEmpty
-            ? name
-            : (profileProvider.profileName.isNotEmpty
-            ? profileProvider.profileName
-            : '');
+        final first = userProfile.firstName.trim();
+        final last = userProfile.lastName.trim();
+        final displayName = '$first $last'.trim();
 
         /// 🔥 EXTRA DATA
-        final String? bio = userProfile?.bio;
-        final String? persona = userProfile?.personType;
+        final String? bio = userProfile.bio;
+        final String? persona = userProfile.personType;
 
         /// 🔥 LOCALIZED LABELS
         final editLabel =
@@ -1128,21 +1316,17 @@ class _SocialProfilePageState extends State<SocialProfilePage>
         /// 🔥 PROFILE IMAGE CHECK
         final profileImagePath = profileProvider.profileImagePath;
         final bool hasProfileImage =
-            profileImagePath.isNotEmpty &&
-                profileImagePath.startsWith('http');
+            profileImagePath.isNotEmpty && profileImagePath.startsWith('http');
 
         /// 🔥 NAME SPLIT SAFE
-        String? firstName = userProfile?.firstName;
-        String? lastName = userProfile?.lastName;
+        var firstName = userProfile.firstName;
+        var lastName = userProfile.lastName;
 
-        if ((firstName == null || firstName.isEmpty) &&
-            (lastName == null || lastName.isEmpty) &&
-            displayName.isNotEmpty) {
+        if (firstName.isEmpty && lastName.isEmpty && displayName.isNotEmpty) {
           final parts = displayName.trim().split(RegExp(r'\s+'));
 
-          firstName = parts.isNotEmpty ? parts.first : null;
-          lastName =
-          parts.length > 1 ? parts.sublist(1).join(' ') : null;
+          firstName = parts.isNotEmpty ? parts.first : '';
+          lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
         }
 
         /// 🔥 FINAL UI CALL (NO CHANGE)
@@ -1641,88 +1825,92 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     /// ✅ ITEM WIDTH
     final totalSpacing = spacing * (crossAxisCount - 1);
 
-    final itemWidth =
-        (screenWidth - totalSpacing - 16.w) / crossAxisCount;
+    final itemWidth = (screenWidth - totalSpacing - 16.w) / crossAxisCount;
 
     /// ✅ ITEM HEIGHT
     final itemHeight = itemWidth / childAspectRatio;
 
     /// ✅ FINAL HEIGHT
-    final totalHeight =
-        (rows * itemHeight) + ((rows - 1) * spacing);
+    final totalHeight = (rows * itemHeight) + ((rows - 1) * spacing);
 
     /// ✅ EXTRA BOTTOM SAFE SPACE
     return totalHeight + 40.h;
   }
+
+  bool _isAudioPost(ReelModel post) => AudioPostUtils.isReelAudioPost(
+    songImage: post.songImage,
+    postType: post.postType,
+    songs: post.songs,
+    videoUrls: post.videoUrl,
+    imageUrls: post.image,
+  );
+
   double getCurrentTabHeight(double screenWidth) {
-    final videoPosts =
-    _posts.where((p) => p.videoUrl.isNotEmpty).toList();
+    final videoPosts = _posts
+        .where((p) => p.videoUrl.isNotEmpty && !_isAudioPost(p))
+        .toList();
 
-    final imagePosts =
-    _posts.where((p) =>
-    p.image.isNotEmpty &&
-        p.videoUrl.isEmpty).toList();
+    final imagePosts = _posts
+        .where(
+          (p) => p.image.isNotEmpty && p.videoUrl.isEmpty && !_isAudioPost(p),
+        )
+        .toList();
 
-    final audioPosts =
-    _posts.where((p) =>
-    p.songImage != null &&
-        p.songImage!.startsWith('#')).toList();
+    final audioPosts = _posts.where(_isAudioPost).toList();
 
-    final privatePosts =
-    _posts.where((p) => p.isVisibility == false).toList();
+    final privatePosts = _posts.where((p) => p.isVisibility == false).toList();
 
     switch (_tabController.index) {
-
-    /// VIDEO
+      /// VIDEO
       case 0:
         return getDynamicGridHeight(
           itemCount: videoPosts.length,
           screenWidth: screenWidth,
         );
 
-    /// IMAGE
+      /// IMAGE
       case 1:
         return getDynamicGridHeight(
           itemCount: imagePosts.length,
           screenWidth: screenWidth,
         );
 
-    /// AUDIO
+      /// AUDIO
       case 2:
         return getDynamicGridHeight(
           itemCount: audioPosts.length,
           screenWidth: screenWidth,
         );
 
-    /// LIVE
+      /// LIVE
       case 3:
         return getDynamicGridHeight(
           itemCount: _rooms.length,
           screenWidth: screenWidth,
         );
 
-    /// PRIVATE
+      /// PRIVATE
       case 4:
         return getDynamicGridHeight(
           itemCount: privatePosts.length,
           screenWidth: screenWidth,
         );
 
-    /// SAVED
+      /// SAVED
       case 5:
         return getDynamicGridHeight(
           itemCount: _savedReels.length,
           screenWidth: screenWidth,
         );
 
-    /// DRAFT
+      /// DRAFT
       case 6:
         return getDynamicGridHeight(
           itemCount: _drafts.length,
           screenWidth: screenWidth,
         );
 
-    /// REPOST
+      /// REPOST
       case 7:
         return getDynamicGridHeight(
           itemCount: privatePosts.length,
@@ -1733,6 +1921,38 @@ class _SocialProfilePageState extends State<SocialProfilePage>
         return 400.h;
     }
   }
+
+  Widget _buildNestedTabScrollView({
+    required Key key,
+    required List<Widget> slivers,
+  }) {
+    return Builder(
+      builder: (context) {
+        final tabSlivers = <Widget>[
+          SliverOverlapInjector(
+            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+          ),
+          ...slivers,
+        ];
+        if (widget.showBottomNav) {
+          tabSlivers.add(SliverToBoxAdapter(child: SizedBox(height: 88.h)));
+        }
+        return RefreshIndicator(
+          onRefresh: _refreshProfile,
+          color: AppColors.dashboardPink,
+          backgroundColor: const Color(0xff111111),
+          child: CustomScrollView(
+            key: key,
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            slivers: tabSlivers,
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildContent({
     required BuildContext context,
     required AppLocalizations localizations,
@@ -1752,11 +1972,16 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     final followersCount = userProfile?.followersCount ?? 0;
     final followingCount = userProfile?.followingCount ?? 0;
     final likeCount = userProfile?.likeCount ?? 0;
-    final screenWidth = MediaQuery.of(context).size.width;
 
-    final videoPosts = _posts.where((p) => p.videoUrl.isNotEmpty).toList();
-    final imagePosts = _posts.where((p) => p.image.isNotEmpty && p.videoUrl.isEmpty).toList();
-    final audioPosts = _posts.where((p) => p.songImage != null && p.songImage!.startsWith('#')).toList();
+    final videoPosts = _posts
+        .where((p) => p.videoUrl.isNotEmpty && !_isAudioPost(p))
+        .toList();
+    final imagePosts = _posts
+        .where(
+          (p) => p.image.isNotEmpty && p.videoUrl.isEmpty && !_isAudioPost(p),
+        )
+        .toList();
+    final audioPosts = _posts.where(_isAudioPost).toList();
     final privatePosts = _posts.where((p) => p.isVisibility == false).toList();
     final stats = [
       _ProfileStatData(value: '$postCount', label: 'Post'),
@@ -1770,916 +1995,197 @@ class _SocialProfilePageState extends State<SocialProfilePage>
       body: Stack(
         children: [
           SafeArea(
-            child: RefreshIndicator(
-              onRefresh: _refreshProfile,
-              color: AppColors.dashboardPink,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(8.w, 20.h, 8.w, 10.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      /// HEADER
-                      _ProfileQuickActions(
-                        isInfluencer: userProfile?.influencer != null,
-                        profileName: name,
-                        name: name,
-                        bio: bio,
-                      ),
-
-                      SizedBox(height: 20.h),
-
-                      _ProfileOverviewSection(
-                        profileImagePath:
-                        hasProfileImage ? profileImagePath : null,
-                        firstName: firstName,
-                        lastName: lastName,
-                        name: name,
-                        bio: bio,
-                        persona: persona,
-                        editLabel: editLabel,
-                        shareLabel: shareLabel,
-                        onEditTap: () async {
-                          await context.push(AppRoutes.socialProfileEdit);
-                          Future.delayed(const Duration(seconds: 2), () {
-                            profileProvider.loadProfile(forceRefresh: true);
-                          });
-                        },
-                        onShareTap: () {
-                          final shareText =
-                              'Check out $name${bio != null ? '\n$bio' : ''}';
-                          Share.share(shareText);
-                        },
-                        isInfluencer: userProfile?.influencer != null,
-                        profileProvider: profileProvider,
-                      ),
-
-                      if (userProfile?.influencer == null) ...[
-                        SizedBox(height: 12.h),
-                        _BecomeInfluencerButton(
-                          onTap: () async {
-                            await context.push(
-                                AppRoutes.socialBecomeCreator);
-                            profileProvider.loadProfile(forceRefresh: true);
-                          },
-                          followersCount: followersCount, // 🔥 ADD THIS
-
-                        ),
-                        SizedBox(height: 8.h),
-                        const _AlneedaStudioButton(),
-                      ],
-
-                      SizedBox(height: 22.h),
-
-                      _ProfileStatsRow(stats: stats),
-
-                      SizedBox(height: 28.h),
-
-                      /// TAB BAR
-                      _ProfileTabBar(controller: _tabController),
-
-                      SizedBox(height: 12.h),
-
-
-                      // LayoutBuilder(
-                      //   builder: (context, constraints) {
-                      //     return ConstrainedBox(
-                      //       constraints: BoxConstraints(
-                      //         minHeight: constraints.maxHeight,
-                      //       ),
-                      //       child:TabBarView(
-                      //         controller: _tabController,
-                      //         physics: const NeverScrollableScrollPhysics(),
-                      //         children: [
-                      //
-                      //           /// 1️⃣ VIDEO
-                      //           _ProfileGalleryGrid(
-                      //             posts: _posts.where((p) => p.videoUrl.isNotEmpty).toList(),
-                      //             isLoading: _isLoadingPosts,
-                      //             error: _postsError,
-                      //             onRetry: _loadPosts,
-                      //             onPostTap: (post, index) =>
-                      //                 _navigateToSinglePost(
-                      //                   context,
-                      //                   post,
-                      //                   index,
-                      //                   _posts.where((p) => p.videoUrl.isNotEmpty).toList(),
-                      //                 ),
-                      //             scrollController: _scrollController,
-                      //           ),
-                      //
-                      //           /// 2️⃣ IMAGES
-                      //           _ProfileGalleryGrid(
-                      //             posts: _posts.where((p) =>
-                      //             p.image.isNotEmpty && p.videoUrl.isEmpty).toList(),
-                      //             isLoading: _isLoadingPosts,
-                      //             error: _postsError,
-                      //             onRetry: _loadPosts,
-                      //             onPostTap: (post, index) =>
-                      //                 _navigateToSinglePost(
-                      //                   context,
-                      //                   post,
-                      //                   index,
-                      //                   _posts.where((p) =>
-                      //                   p.image.isNotEmpty && p.videoUrl.isEmpty).toList(),
-                      //                 ),
-                      //             scrollController: _scrollController,
-                      //           ),
-                      //
-                      //           /// 3️⃣ AUDIO
-                      //           _ProfileGalleryGrid(
-                      //             posts: _posts.where((p) =>
-                      //             p.songImage != null &&
-                      //                 p.songImage!.startsWith('#')).toList(),
-                      //             isLoading: _isLoadingPosts,
-                      //             error: _postsError,
-                      //             onRetry: _loadPosts,
-                      //             onPostTap: (post, index) =>
-                      //                 _navigateToSinglePost(
-                      //                   context,
-                      //                   post,
-                      //                   index,
-                      //                   _posts.where((p) =>
-                      //                   p.songImage != null &&
-                      //                       p.songImage!.startsWith('#')).toList(),
-                      //                 ),
-                      //             scrollController: _scrollController,
-                      //           ),
-                      //
-                      //           /// 4️⃣ LIVE
-                      //           _RoomGrid(
-                      //             rooms: _rooms,
-                      //             isLoading: _isLoadingRooms,
-                      //             error: _roomsError,
-                      //             onRetry: _loadRooms,
-                      //           ),
-                      //
-                      //           /// 5️⃣ PRIVATE
-                      //           _ProfileGalleryGrid(
-                      //             posts: _posts.where((p) => p.isVisibility == false).toList(),
-                      //             isLoading: _isLoadingPosts,
-                      //             error: _postsError,
-                      //             onRetry: _loadPosts,
-                      //             onPostTap: (post, index) =>
-                      //                 _navigateToSinglePost(
-                      //                   context,
-                      //                   post,
-                      //                   index,
-                      //                   _posts.where((p) => p.isVisibility == false).toList(),
-                      //                 ),
-                      //             scrollController: _scrollController,
-                      //           ),
-                      //
-                      //           _ProfileGalleryGrid(
-                      //             posts: _savedReels,
-                      //             isLoading: _isLoadingSavedReels,
-                      //             error: _savedReelsError,
-                      //             onRetry: _loadSavedReels,
-                      //             onPostTap: (post, index) =>
-                      //                 _navigateToSinglePost(
-                      //                   context,
-                      //                   post,
-                      //                   index,
-                      //                   _savedReels,
-                      //                 ),
-                      //             scrollController: _scrollController,
-                      //           ),
-                      //
-                      //           // CustomScrollView(
-                      //           //   // controller: _scrollController,
-                      //           //   slivers: [
-                      //           //
-                      //           //     /// 🔥 SAVED REELS
-                      //           //     // SliverPadding(
-                      //           //     //   padding: EdgeInsets.all(4),
-                      //           //     //   sliver: SliverGrid(
-                      //           //     //     delegate: SliverChildBuilderDelegate(
-                      //           //     //           (context, index) {
-                      //           //     //         final post = _savedReels[index];
-                      //           //     //
-                      //           //     //         return GestureDetector(
-                      //           //     //           onTap: () => _navigateToSinglePost(
-                      //           //     //               context, post, index, _savedReels),
-                      //           //     //           child: Image.network(
-                      //           //     //             post.image.isNotEmpty ? post.image.first : '',
-                      //           //     //             fit: BoxFit.cover,
-                      //           //     //           ),
-                      //           //     //         );
-                      //           //     //       },
-                      //           //     //       childCount: _savedReels.length,
-                      //           //     //     ),
-                      //           //     //     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      //           //     //       crossAxisCount: 3,
-                      //           //     //       crossAxisSpacing: 4,
-                      //           //     //       mainAxisSpacing: 4,
-                      //           //     //       childAspectRatio: 0.7,
-                      //           //     //     ),
-                      //           //     //   ),
-                      //           //     // ),
-                      //           //     _ProfileGalleryGrid(
-                      //           //       posts: _savedReels,
-                      //           //       isLoading: _isLoadingSavedReels,
-                      //           //       error: _savedReelsError,
-                      //           //       onRetry: _loadSavedReels,
-                      //           //       onPostTap: (post, index) =>
-                      //           //           _navigateToSinglePost(
-                      //           //             context,
-                      //           //             post,
-                      //           //             index,
-                      //           //             _savedReels,
-                      //           //           ),
-                      //           //       scrollController: _scrollController,
-                      //           //     ),
-                      //           //     /// 🔥 TITLE
-                      //           //     if (_savedTemplates.isNotEmpty)
-                      //           //       SliverToBoxAdapter(
-                      //           //         child: Padding(
-                      //           //           padding: EdgeInsets.symmetric(vertical: 10.h),
-                      //           //           child: Text(
-                      //           //             "Saved Templates",
-                      //           //             style: TextStyle(color: Colors.white, fontSize: 16.sp),
-                      //           //           ),
-                      //           //         ),
-                      //           //       ),
-                      //           //
-                      //           //     /// 🔥 LOADING
-                      //           //     // if (_isLoadingSavedTemplates)
-                      //           //     //   SliverToBoxAdapter(
-                      //           //     //     child: Center(child: CircularProgressIndicator()),
-                      //           //     //   ),
-                      //           //
-                      //           //     /// 🔥 EMPTY
-                      //           //     if (!_isLoadingSavedTemplates && _savedTemplates.isEmpty)
-                      //           //       SliverToBoxAdapter(
-                      //           //         child: Padding(
-                      //           //           padding: EdgeInsets.all(20),
-                      //           //           child: Center(
-                      //           //             child: Text(
-                      //           //               "No Saved Templates",
-                      //           //               style: TextStyle(color: Colors.white),
-                      //           //             ),
-                      //           //           ),
-                      //           //         ),
-                      //           //       ),
-                      //           //
-                      //           //     /// 🔥 TEMPLATE GRID
-                      //           //     SliverPadding(
-                      //           //       padding: EdgeInsets.all(4),
-                      //           //       sliver: SliverGrid(
-                      //           //         delegate: SliverChildBuilderDelegate(
-                      //           //               (context, index) {
-                      //           //             final template = _savedTemplates[index];
-                      //           //
-                      //           //             return GestureDetector(
-                      //           //               onTap: () {
-                      //           //                 print("🚀 OPEN TEMPLATE: ${template.templateId}");
-                      //           //               },
-                      //           //               child: ClipRRect(
-                      //           //                 borderRadius: BorderRadius.circular(10),
-                      //           //                 child: Image.network(
-                      //           //                   template.previewImage,
-                      //           //                   fit: BoxFit.cover,
-                      //           //                 ),
-                      //           //               ),
-                      //           //             );
-                      //           //           },
-                      //           //           childCount: _savedTemplates.length,
-                      //           //         ),
-                      //           //         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      //           //           crossAxisCount: 3,
-                      //           //           crossAxisSpacing: 4,
-                      //           //           mainAxisSpacing: 4,
-                      //           //           childAspectRatio: 0.7,
-                      //           //         ),
-                      //           //       ),
-                      //           //     ),
-                      //           //   ],
-                      //           // ),
-                      //
-                      //
-                      //           /// 7️⃣ DRAFT
-                      //           _DraftGalleryGrid(
-                      //             drafts: _drafts,
-                      //             isLoading: _isLoadingDrafts,
-                      //             error: _draftsError,
-                      //             onRetry: _loadDrafts,
-                      //             onDraftTap: (draft) =>
-                      //                 _showDraftOptionsBottomSheet(context, draft),
-                      //           ),
-                      //
-                      //           /// 8️⃣ REPOST
-                      //           _ProfileGalleryGrid(
-                      //             posts: _posts.where((p) => p.isVisibility == false).toList(),
-                      //             isLoading: _isLoadingPosts,
-                      //             error: _postsError,
-                      //             onRetry: _loadPosts,
-                      //             onPostTap: (post, index) =>
-                      //                 _navigateToSinglePost(
-                      //                   context,
-                      //                   post,
-                      //                   index,
-                      //                   _posts.where((p) => p.isVisibility == false).toList(),
-                      //                 ),
-                      //             scrollController: _scrollController,
-                      //           ),
-                      //         ],
-                      //       ),
-                      //     );
-                      //   },
-                      // ),
-                      // SizedBox(
-                      //     // height: _posts.lengthMediaQuery.of(context).size.height * 0.85, // ✅ FIXED HEIGHT
-                      //
-                      //     height: getDynamicGridHeight(
-                      //       itemCount: videoPosts.length,
-                      //       screenWidth: screenWidth,
-                      //     ),
-                      //     child:TabBarView(
-                      //       controller: _tabController,
-                      //       physics: const NeverScrollableScrollPhysics(),
-                      //       children: [
-                      //
-                      //         /// 1️⃣ VIDEO
-                      //         _ProfileGalleryGrid(
-                      //           posts: _posts.where((p) => p.videoUrl.isNotEmpty).toList(),
-                      //           isLoading: _isLoadingPosts,
-                      //           error: _postsError,
-                      //           onRetry: _loadPosts,
-                      //           onPostTap: (post, index) =>
-                      //               _navigateToSinglePost(
-                      //                 context,
-                      //                 post,
-                      //                 index,
-                      //                 _posts.where((p) => p.videoUrl.isNotEmpty).toList(),
-                      //               ),
-                      //           scrollController: _scrollController,
-                      //         ),
-                      //
-                      //         /// 2️⃣ IMAGES
-                      //         _ProfileGalleryGrid(
-                      //           posts: _posts.where((p) =>
-                      //           p.image.isNotEmpty && p.videoUrl.isEmpty).toList(),
-                      //           isLoading: _isLoadingPosts,
-                      //           error: _postsError,
-                      //           onRetry: _loadPosts,
-                      //           onPostTap: (post, index) =>
-                      //               _navigateToSinglePost(
-                      //                 context,
-                      //                 post,
-                      //                 index,
-                      //                 _posts.where((p) =>
-                      //                 p.image.isNotEmpty && p.videoUrl.isEmpty).toList(),
-                      //               ),
-                      //           scrollController: _scrollController,
-                      //         ),
-                      //
-                      //         /// 3️⃣ AUDIO
-                      //         _ProfileGalleryGrid(
-                      //           posts: _posts.where((p) =>
-                      //           p.songImage != null &&
-                      //               p.songImage!.startsWith('#')).toList(),
-                      //           isLoading: _isLoadingPosts,
-                      //           error: _postsError,
-                      //           onRetry: _loadPosts,
-                      //           onPostTap: (post, index) =>
-                      //               _navigateToSinglePost(
-                      //                 context,
-                      //                 post,
-                      //                 index,
-                      //                 _posts.where((p) =>
-                      //                 p.songImage != null &&
-                      //                     p.songImage!.startsWith('#')).toList(),
-                      //               ),
-                      //           scrollController: _scrollController,
-                      //         ),
-                      //
-                      //         /// 4️⃣ LIVE
-                      //         _RoomGrid(
-                      //           rooms: _rooms,
-                      //           isLoading: _isLoadingRooms,
-                      //           error: _roomsError,
-                      //           onRetry: _loadRooms,
-                      //         ),
-                      //
-                      //         /// 5️⃣ PRIVATE
-                      //         _ProfileGalleryGrid(
-                      //           posts: _posts.where((p) => p.isVisibility == false).toList(),
-                      //           isLoading: _isLoadingPosts,
-                      //           error: _postsError,
-                      //           onRetry: _loadPosts,
-                      //           onPostTap: (post, index) =>
-                      //               _navigateToSinglePost(
-                      //                 context,
-                      //                 post,
-                      //                 index,
-                      //                 _posts.where((p) => p.isVisibility == false).toList(),
-                      //               ),
-                      //           scrollController: _scrollController,
-                      //         ),
-                      //
-                      //         _ProfileGalleryGrid(
-                      //           posts: _savedReels,
-                      //           isLoading: _isLoadingSavedReels,
-                      //           error: _savedReelsError,
-                      //           onRetry: _loadSavedReels,
-                      //           onPostTap: (post, index) =>
-                      //               _navigateToSinglePost(
-                      //                 context,
-                      //                 post,
-                      //                 index,
-                      //                 _savedReels,
-                      //               ),
-                      //           scrollController: _scrollController,
-                      //         ),
-                      //
-                      //         // CustomScrollView(
-                      //         //   // controller: _scrollController,
-                      //         //   slivers: [
-                      //         //
-                      //         //     /// 🔥 SAVED REELS
-                      //         //     // SliverPadding(
-                      //         //     //   padding: EdgeInsets.all(4),
-                      //         //     //   sliver: SliverGrid(
-                      //         //     //     delegate: SliverChildBuilderDelegate(
-                      //         //     //           (context, index) {
-                      //         //     //         final post = _savedReels[index];
-                      //         //     //
-                      //         //     //         return GestureDetector(
-                      //         //     //           onTap: () => _navigateToSinglePost(
-                      //         //     //               context, post, index, _savedReels),
-                      //         //     //           child: Image.network(
-                      //         //     //             post.image.isNotEmpty ? post.image.first : '',
-                      //         //     //             fit: BoxFit.cover,
-                      //         //     //           ),
-                      //         //     //         );
-                      //         //     //       },
-                      //         //     //       childCount: _savedReels.length,
-                      //         //     //     ),
-                      //         //     //     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      //         //     //       crossAxisCount: 3,
-                      //         //     //       crossAxisSpacing: 4,
-                      //         //     //       mainAxisSpacing: 4,
-                      //         //     //       childAspectRatio: 0.7,
-                      //         //     //     ),
-                      //         //     //   ),
-                      //         //     // ),
-                      //         //     _ProfileGalleryGrid(
-                      //         //       posts: _savedReels,
-                      //         //       isLoading: _isLoadingSavedReels,
-                      //         //       error: _savedReelsError,
-                      //         //       onRetry: _loadSavedReels,
-                      //         //       onPostTap: (post, index) =>
-                      //         //           _navigateToSinglePost(
-                      //         //             context,
-                      //         //             post,
-                      //         //             index,
-                      //         //             _savedReels,
-                      //         //           ),
-                      //         //       scrollController: _scrollController,
-                      //         //     ),
-                      //         //     /// 🔥 TITLE
-                      //         //     if (_savedTemplates.isNotEmpty)
-                      //         //       SliverToBoxAdapter(
-                      //         //         child: Padding(
-                      //         //           padding: EdgeInsets.symmetric(vertical: 10.h),
-                      //         //           child: Text(
-                      //         //             "Saved Templates",
-                      //         //             style: TextStyle(color: Colors.white, fontSize: 16.sp),
-                      //         //           ),
-                      //         //         ),
-                      //         //       ),
-                      //         //
-                      //         //     /// 🔥 LOADING
-                      //         //     // if (_isLoadingSavedTemplates)
-                      //         //     //   SliverToBoxAdapter(
-                      //         //     //     child: Center(child: CircularProgressIndicator()),
-                      //         //     //   ),
-                      //         //
-                      //         //     /// 🔥 EMPTY
-                      //         //     if (!_isLoadingSavedTemplates && _savedTemplates.isEmpty)
-                      //         //       SliverToBoxAdapter(
-                      //         //         child: Padding(
-                      //         //           padding: EdgeInsets.all(20),
-                      //         //           child: Center(
-                      //         //             child: Text(
-                      //         //               "No Saved Templates",
-                      //         //               style: TextStyle(color: Colors.white),
-                      //         //             ),
-                      //         //           ),
-                      //         //         ),
-                      //         //       ),
-                      //         //
-                      //         //     /// 🔥 TEMPLATE GRID
-                      //         //     SliverPadding(
-                      //         //       padding: EdgeInsets.all(4),
-                      //         //       sliver: SliverGrid(
-                      //         //         delegate: SliverChildBuilderDelegate(
-                      //         //               (context, index) {
-                      //         //             final template = _savedTemplates[index];
-                      //         //
-                      //         //             return GestureDetector(
-                      //         //               onTap: () {
-                      //         //                 print("🚀 OPEN TEMPLATE: ${template.templateId}");
-                      //         //               },
-                      //         //               child: ClipRRect(
-                      //         //                 borderRadius: BorderRadius.circular(10),
-                      //         //                 child: Image.network(
-                      //         //                   template.previewImage,
-                      //         //                   fit: BoxFit.cover,
-                      //         //                 ),
-                      //         //               ),
-                      //         //             );
-                      //         //           },
-                      //         //           childCount: _savedTemplates.length,
-                      //         //         ),
-                      //         //         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      //         //           crossAxisCount: 3,
-                      //         //           crossAxisSpacing: 4,
-                      //         //           mainAxisSpacing: 4,
-                      //         //           childAspectRatio: 0.7,
-                      //         //         ),
-                      //         //       ),
-                      //         //     ),
-                      //         //   ],
-                      //         // ),
-                      //
-                      //
-                      //         /// 7️⃣ DRAFT
-                      //         _DraftGalleryGrid(
-                      //           drafts: _drafts,
-                      //           isLoading: _isLoadingDrafts,
-                      //           error: _draftsError,
-                      //           onRetry: _loadDrafts,
-                      //           onDraftTap: (draft) =>
-                      //               _showDraftOptionsBottomSheet(context, draft),
-                      //         ),
-                      //
-                      //         /// 8️⃣ REPOST
-                      //         _ProfileGalleryGrid(
-                      //           posts: _posts.where((p) => p.isVisibility == false).toList(),
-                      //           isLoading: _isLoadingPosts,
-                      //           error: _postsError,
-                      //           onRetry: _loadPosts,
-                      //           onPostTap: (post, index) =>
-                      //               _navigateToSinglePost(
-                      //                 context,
-                      //                 post,
-                      //                 index,
-                      //                 _posts.where((p) => p.isVisibility == false).toList(),
-                      //               ),
-                      //           scrollController: _scrollController,
-                      //         ),
-                      //       ],
-                      //     )
-                      // )
-
-                      // SizedBox(
-                      //   // height: 200,
-                      //   height: getDynamicGridHeight(
-                      //     itemCount: privatePosts.length,
-                      //     screenWidth: screenWidth,
-                      //   ),
-                      //   child: TabBarView(
-                      //     controller: _tabController,
-                      //     physics: const NeverScrollableScrollPhysics(),
-                      //     children: [
-                      //
-                      //       /// 1️⃣ VIDEO
-                      //       SizedBox(
-                      //         height: getDynamicGridHeight(
-                      //           itemCount: videoPosts.length,
-                      //           screenWidth: screenWidth,
-                      //         ),
-                      //         child: _ProfileGalleryGrid(
-                      //           posts: videoPosts,
-                      //           isLoading: _isLoadingPosts,
-                      //           error: _postsError,
-                      //           onRetry: _loadPosts,
-                      //           onPostTap: (post, index) =>
-                      //               _navigateToSinglePost(context, post, index, videoPosts),
-                      //         ),
-                      //       ),
-                      //
-                      //       /// 2️⃣ IMAGES
-                      //       SizedBox(
-                      //         height: getDynamicGridHeight(
-                      //           itemCount: imagePosts.length,
-                      //           screenWidth: screenWidth,
-                      //         ),
-                      //         child: _ProfileGalleryGrid(
-                      //           posts: imagePosts,
-                      //           isLoading: _isLoadingPosts,
-                      //           error: _postsError,
-                      //           onRetry: _loadPosts,
-                      //           onPostTap: (post, index) =>
-                      //               _navigateToSinglePost(context, post, index, imagePosts),
-                      //         ),
-                      //       ),
-                      //
-                      //       /// 3️⃣ AUDIO
-                      //       SizedBox(
-                      //         height: getDynamicGridHeight(
-                      //           itemCount: audioPosts.length,
-                      //           screenWidth: screenWidth,
-                      //         ),
-                      //         child: _ProfileGalleryGrid(
-                      //           posts: audioPosts,
-                      //           isLoading: _isLoadingPosts,
-                      //           error: _postsError,
-                      //           onRetry: _loadPosts,
-                      //           onPostTap: (post, index) =>
-                      //               _navigateToSinglePost(context, post, index, audioPosts),
-                      //         ),
-                      //       ),
-                      //
-                      //       /// 4️⃣ LIVE (no height needed)
-                      //       _RoomGrid(
-                      //         rooms: _rooms,
-                      //         isLoading: _isLoadingRooms,
-                      //         error: _roomsError,
-                      //         onRetry: _loadRooms,
-                      //       ),
-                      //
-                      //       /// 5️⃣ PRIVATE
-                      //       SizedBox(
-                      //         height: getDynamicGridHeight(
-                      //           itemCount: privatePosts.length,
-                      //           screenWidth: screenWidth,
-                      //         ),
-                      //         child: _ProfileGalleryGrid(
-                      //           posts: privatePosts,
-                      //           isLoading: _isLoadingPosts,
-                      //           error: _postsError,
-                      //           onRetry: _loadPosts,
-                      //           onPostTap: (post, index) =>
-                      //               _navigateToSinglePost(context, post, index, privatePosts),
-                      //         ),
-                      //       ),
-                      //
-                      //       /// 6️⃣ SAVED
-                      //       SizedBox(
-                      //         height: getDynamicGridHeight(
-                      //           itemCount: _savedReels.length,
-                      //           screenWidth: screenWidth,
-                      //         ),
-                      //         child: _ProfileGalleryGrid(
-                      //           posts: _savedReels,
-                      //           isLoading: _isLoadingSavedReels,
-                      //           error: _savedReelsError,
-                      //           onRetry: _loadSavedReels,
-                      //           onPostTap: (post, index) =>
-                      //               _navigateToSinglePost(context, post, index, _savedReels),
-                      //         ),
-                      //       ),
-                      //
-                      //       /// 7️⃣ DRAFT
-                      //       _DraftGalleryGrid(
-                      //         drafts: _drafts,
-                      //         isLoading: _isLoadingDrafts,
-                      //         error: _draftsError,
-                      //         onRetry: _loadDrafts,
-                      //         onDraftTap: (draft) =>
-                      //             _showDraftOptionsBottomSheet(context, draft),
-                      //       ),
-                      //
-                      //       /// 8️⃣ REPOST
-                      //       SizedBox(
-                      //         height: getDynamicGridHeight(
-                      //           itemCount: privatePosts.length,
-                      //           screenWidth: screenWidth,
-                      //         ),
-                      //         child: _ProfileGalleryGrid(
-                      //           posts: privatePosts,
-                      //           isLoading: _isLoadingPosts,
-                      //           error: _postsError,
-                      //           onRetry: _loadPosts,
-                      //           onPostTap: (post, index) =>
-                      //               _navigateToSinglePost(context, post, index, privatePosts),
-                      //         ),
-                      //       ),
-                      //     ],
-                      //   ),
-                      // )
-
-                      // SizedBox(
-                      //   height: getDynamicGridHeight(
-                      //     itemCount: imagePosts.length,
-                      //     screenWidth: screenWidth,
-                      //   ),
-                      //
-                      //   child: TabBarView(
-                      //     controller: _tabController,
-                      //     physics: const NeverScrollableScrollPhysics(),
-                      //     children: [
-                      //
-                      //       /// 1️⃣ VIDEO
-                      //       _ProfileGalleryGrid(
-                      //         posts: videoPosts,
-                      //         isLoading: _isLoadingPosts,
-                      //         error: _postsError,
-                      //         onRetry: _loadPosts,
-                      //         onPostTap: (post, index) =>
-                      //             _navigateToSinglePost(context, post, index, videoPosts),
-                      //       ),
-                      //
-                      //       /// 2️⃣ IMAGES
-                      //       _ProfileGalleryGrid(
-                      //         posts: imagePosts,
-                      //         isLoading: _isLoadingPosts,
-                      //         error: _postsError,
-                      //         onRetry: _loadPosts,
-                      //         onPostTap: (post, index) =>
-                      //             _navigateToSinglePost(context, post, index, imagePosts),
-                      //       ),
-                      //
-                      //       /// 3️⃣ AUDIO
-                      //       _ProfileGalleryGrid(
-                      //         posts: audioPosts,
-                      //         isLoading: _isLoadingPosts,
-                      //         error: _postsError,
-                      //         onRetry: _loadPosts,
-                      //         onPostTap: (post, index) =>
-                      //             _navigateToSinglePost(context, post, index, audioPosts),
-                      //       ),
-                      //
-                      //       /// 4️⃣ LIVE
-                      //       _RoomGrid(
-                      //         rooms: _rooms,
-                      //         isLoading: _isLoadingRooms,
-                      //         error: _roomsError,
-                      //         onRetry: _loadRooms,
-                      //       ),
-                      //
-                      //       /// 5️⃣ PRIVATE
-                      //       _ProfileGalleryGrid(
-                      //         posts: privatePosts,
-                      //         isLoading: _isLoadingPosts,
-                      //         error: _postsError,
-                      //         onRetry: _loadPosts,
-                      //         onPostTap: (post, index) =>
-                      //             _navigateToSinglePost(context, post, index, privatePosts),
-                      //       ),
-                      //
-                      //       /// 6️⃣ SAVED
-                      //       _ProfileGalleryGrid(
-                      //         posts: _savedReels,
-                      //         isLoading: _isLoadingSavedReels,
-                      //         error: _savedReelsError,
-                      //         onRetry: _loadSavedReels,
-                      //         onPostTap: (post, index) =>
-                      //             _navigateToSinglePost(context, post, index, _savedReels),
-                      //       ),
-                      //
-                      //       /// 7️⃣ DRAFT
-                      //       _DraftGalleryGrid(
-                      //         drafts: _drafts,
-                      //         isLoading: _isLoadingDrafts,
-                      //         error: _draftsError,
-                      //         onRetry: _loadDrafts,
-                      //         onDraftTap: (draft) =>
-                      //             _showDraftOptionsBottomSheet(context, draft),
-                      //       ),
-                      //
-                      //       /// 8️⃣ REPOST
-                      //       _ProfileGalleryGrid(
-                      //         posts: privatePosts,
-                      //         isLoading: _isLoadingPosts,
-                      //         error: _postsError,
-                      //         onRetry: _loadPosts,
-                      //         onPostTap: (post, index) =>
-                      //             _navigateToSinglePost(context, post, index, privatePosts),
-                      //       ),
-                      //     ],
-                      //   ),
-                      // )
-
-                      AnimatedBuilder(
-                        animation: _tabController,
-                        builder: (context, child) {
-
-                          return AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
-                            curve: Curves.easeInOut,
-
-                            height: getCurrentTabHeight(screenWidth),
-
-                            child: TabBarView(
-                              controller: _tabController,
-                              physics: const NeverScrollableScrollPhysics(),
-                              children: [
-
-                                /// 1️⃣ VIDEO
-                                _ProfileGalleryGrid(
-                                  posts: videoPosts,
-                                  isLoading: _isLoadingPosts,
-                                  error: _postsError,
-                                  onRetry: _loadPosts,
-                                  onPostTap: (post, index) =>
-                                      _navigateToSinglePost(
-                                          context,
-                                          post,
-                                          index,
-                                          videoPosts),
-                                ),
-
-                                /// 2️⃣ IMAGES
-                                _ProfileGalleryGrid(
-                                  posts: imagePosts,
-                                  isLoading: _isLoadingPosts,
-                                  error: _postsError,
-                                  onRetry: _loadPosts,
-                                  onPostTap: (post, index) =>
-                                      _navigateToSinglePost(
-                                          context,
-                                          post,
-                                          index,
-                                          imagePosts),
-                                ),
-
-                                /// 3️⃣ AUDIO
-                                _ProfileGalleryGrid(
-                                  posts: audioPosts,
-                                  isLoading: _isLoadingPosts,
-                                  error: _postsError,
-                                  onRetry: _loadPosts,
-                                  onPostTap: (post, index) =>
-                                      _navigateToSinglePost(
-                                          context,
-                                          post,
-                                          index,
-                                          audioPosts),
-                                ),
-
-                                /// 4️⃣ LIVE
-                                _RoomGrid(
-                                  rooms: _rooms,
-                                  isLoading: _isLoadingRooms,
-                                  error: _roomsError,
-                                  onRetry: _loadRooms,
-                                ),
-
-                                /// 5️⃣ PRIVATE
-                                _ProfileGalleryGrid(
-                                  posts: privatePosts,
-                                  isLoading: _isLoadingPosts,
-                                  error: _postsError,
-                                  onRetry: _loadPosts,
-                                  onPostTap: (post, index) =>
-                                      _navigateToSinglePost(
-                                          context,
-                                          post,
-                                          index,
-                                          privatePosts),
-                                ),
-
-                                /// 6️⃣ SAVED
-                                _ProfileGalleryGrid(
-                                  posts: _savedReels,
-                                  isLoading: _isLoadingSavedReels,
-                                  error: _savedReelsError,
-                                  onRetry: _loadSavedReels,
-                                  onPostTap: (post, index) =>
-                                      _navigateToSinglePost(
-                                          context,
-                                          post,
-                                          index,
-                                          _savedReels),
-                                ),
-
-                                /// 7️⃣ DRAFT
-                                _DraftGalleryGrid(
-                                  drafts: _drafts,
-                                  isLoading: _isLoadingDrafts,
-                                  error: _draftsError,
-                                  onRetry: _loadDrafts,
-                                  onDraftTap: (draft) =>
-                                      _showDraftOptionsBottomSheet(
-                                          context,
-                                          draft),
-                                ),
-
-                                /// 8️⃣ REPOST
-                                _ProfileGalleryGrid(
-                                  posts: privatePosts,
-                                  isLoading: _isLoadingPosts,
-                                  error: _postsError,
-                                  onRetry: _loadPosts,
-                                  onPostTap: (post, index) =>
-                                      _navigateToSinglePost(
-                                          context,
-                                          post,
-                                          index,
-                                          privatePosts),
-                                ),
-                              ],
+            child: NestedScrollView(
+              controller: _scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              headerSliverBuilder: (context, innerBoxIsScrolled) {
+                return [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(8.w, 20.h, 8.w, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _ProfileQuickActions(
+                            isInfluencer: userProfile?.influencer != null,
+                            profileName: name,
+                            name: name,
+                            bio: bio,
+                          ),
+                          SizedBox(height: 20.h),
+                          _ProfileOverviewSection(
+                            profileImagePath: hasProfileImage
+                                ? profileImagePath
+                                : null,
+                            firstName: firstName,
+                            lastName: lastName,
+                            name: name,
+                            bio: bio,
+                            persona: persona,
+                            editLabel: editLabel,
+                            shareLabel: shareLabel,
+                            onEditTap: () async {
+                              await context.push(AppRoutes.socialProfileEdit);
+                              Future.delayed(const Duration(seconds: 2), () {
+                                profileProvider.loadProfile(forceRefresh: true);
+                              });
+                            },
+                            onShareTap: () {
+                              final shareText =
+                                  'Check out $name${bio != null ? '\n$bio' : ''}';
+                              Share.share(shareText);
+                            },
+                            isInfluencer: userProfile?.influencer != null,
+                            profileProvider: profileProvider,
+                          ),
+                          // if (userProfile?.influencer == null) ...[
+                            SizedBox(height: 12.h),
+                            _BecomeInfluencerButton(
+                              onTap: () async {
+                                await context.push(
+                                  AppRoutes.socialBecomeCreator,
+                                );
+                                profileProvider.loadProfile(forceRefresh: true);
+                              },
+                              followersCount: followersCount,
                             ),
-                          );
-                        },
-                      )
-                    ],
+                            SizedBox(height: 8.h),
+                            const _AlneedaStudioButton(),
+                          // ],
+                          SizedBox(height: 22.h),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                  SliverOverlapAbsorber(
+                    handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                      context,
+                    ),
+                    sliver: SliverPersistentHeader(
+                      pinned: true,
+                      delegate: _ProfileStickyHeaderDelegate(
+                        stats: stats,
+                        tabController: _tabController,
+                      ),
+                    ),
+                  ),
+                ];
+              },
+              body: TabBarView(
+                controller: _tabController,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_videos'),
+                    slivers: _ProfileGalleryGrid(
+                      posts: videoPosts,
+                      isLoading: _isLoadingPosts && _posts.isEmpty,
+                      error: _postsError,
+                      onRetry: _loadPosts,
+                      onPostTap: (post, index) => _navigateToSinglePost(
+                        context,
+                        post,
+                        index,
+                        videoPosts,
+                      ),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_images'),
+                    slivers: _ProfileGalleryGrid(
+                      posts: imagePosts,
+                      isLoading: _isLoadingPosts && _posts.isEmpty,
+                      error: _postsError,
+                      onRetry: _loadPosts,
+                      onPostTap: (post, index) => _navigateToSinglePost(
+                        context,
+                        post,
+                        index,
+                        imagePosts,
+                      ),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_audio'),
+                    slivers: _ProfileGalleryGrid(
+                      posts: audioPosts,
+                      isLoading: _isLoadingPosts && _posts.isEmpty,
+                      error: _postsError,
+                      onRetry: _loadPosts,
+                      onPostTap: (post, index) => _navigateToSinglePost(
+                        context,
+                        post,
+                        index,
+                        audioPosts,
+                      ),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_live'),
+                    slivers: _RoomGrid(
+                      rooms: _rooms,
+                      isLoading: _isLoadingRooms && _rooms.isEmpty,
+                      error: _roomsError,
+                      // onRetry: _loadRooms,
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_private'),
+                    slivers: _ProfileGalleryGrid(
+                      posts: privatePosts,
+                      isLoading: _isLoadingPosts && _posts.isEmpty,
+                      error: _postsError,
+                      onRetry: _loadPosts,
+                      onPostTap: (post, index) => _navigateToSinglePost(
+                        context,
+                        post,
+                        index,
+                        privatePosts,
+                      ),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_saved'),
+                    slivers: _ProfileGalleryGrid(
+                      posts: _savedReels,
+                      isLoading: _isLoadingSavedReels && _savedReels.isEmpty,
+                      error: _savedReelsError,
+                      onRetry: _loadSavedReels,
+                      onPostTap: (post, index) => _navigateToSinglePost(
+                        context,
+                        post,
+                        index,
+                        _savedReels,
+                      ),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_drafts'),
+                    slivers: _DraftGalleryGrid(
+                      drafts: _drafts,
+                      isLoading: _isLoadingDrafts && _drafts.isEmpty,
+                      error: _draftsError,
+                      onRetry: _loadDrafts,
+                      onDraftTap: (draft) =>
+                          _showDraftOptionsBottomSheet(context, draft),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_reposts'),
+                    slivers: _ProfileGalleryGrid(
+                      posts: privatePosts,
+                      isLoading: _isLoadingPosts && _posts.isEmpty,
+                      error: _postsError,
+                      onRetry: _loadPosts,
+                      onPostTap: (post, index) => _navigateToSinglePost(
+                        context,
+                        post,
+                        index,
+                        privatePosts,
+                      ),
+                    ).buildSlivers(context),
+                  ),
+                ],
               ),
             ),
           ),
@@ -2696,235 +2202,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   }
 }
 
-// class _BecomeInfluencerButton extends StatelessWidget {
-//   const _BecomeInfluencerButton({required this.onTap});
-//
-//   final VoidCallback onTap;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final localizations = AppLocalizations.of(context)!;
-//     final label =
-//         localizations.translate('socialProfileBecomeInfluencer') ??
-//         'Become an influencer';
-//
-//     // Figma: 9,441/10,000 progress, progress bar with dots
-//     const int currentFollowers = 9441;
-//     const int targetFollowers = 10000;
-//     final double progress = currentFollowers / targetFollowers;
-//
-//     return GestureDetector(
-//       onTap: onTap,
-//       child: Container(
-//         width: double.infinity,
-//         padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 6.h),
-//         decoration: BoxDecoration(
-//           gradient: const LinearGradient(
-//             colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
-//           ),
-//           borderRadius: BorderRadius.circular(10.r),
-//         ),
-//         child: Column(
-//           mainAxisSize: MainAxisSize.min,
-//           children: [
-//             Text(
-//               label,
-//               style: AppTypography.bodyMedium.copyWith(
-//                 fontSize: 14.sp,
-//                 color: Colors.white,
-//                 fontWeight: FontWeight.w500,
-//                 letterSpacing: 0.2,
-//               ),
-//             ),
-//             SizedBox(height: 5.h),
-//             Text(
-//               '9,441/10,000',
-//               style: AppTypography.bodyMedium.copyWith(
-//                 fontSize: 12.sp,
-//                 color: Colors.white,
-//                 fontWeight: FontWeight.w600,
-//               ),
-//             ),
-//             SizedBox(height: 5.h),
-//             _ProgressDotsBar(progress: progress),
-//             SizedBox(height: 5.h),
-//             Text(
-//               'Gain more followers to unlock creator tools. You need ${targetFollowers - currentFollowers} more followers.',
-//               textAlign: TextAlign.center,
-//               style: AppTypography.bodySmall.copyWith(
-//                 fontSize: 8.sp,
-//                 color: Colors.white,
-//                 fontWeight: FontWeight.w600,
-//                 letterSpacing: 0.2,
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
-//
-// class _ProgressDotsBar extends StatelessWidget {
-//   const _ProgressDotsBar({required this.progress});
-//
-//   final double progress;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     const int totalDots = 24;
-//     final int filledDots = (progress * totalDots).round().clamp(0, totalDots);
-//
-//     return Row(
-//       mainAxisAlignment: MainAxisAlignment.center,
-//       children: List.generate(totalDots, (index) {
-//         final isFilled = index < filledDots;
-//         return Container(
-//           width: 7.w,
-//           height: 14.h,
-//           margin: EdgeInsets.symmetric(horizontal: 1.w),
-//           decoration: BoxDecoration(
-//             color: isFilled
-//                 ? Colors.white.withOpacity(0.7)
-//                 : Colors.white.withOpacity(0.1),
-//           ),
-//         );
-//       }),
-//     );
-//   }
-// }
-
-// class _BecomeInfluencerButton extends StatelessWidget {
-//   const _BecomeInfluencerButton({required this.onTap,required this.followersCount});
-//
-//   final VoidCallback onTap;
-//   final int followersCount;
-//
-//   static const int targetFollowers = 10000;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     // const int currentFollowers = 9999;
-//     // const int targetFollowers = 10000;
-//     //
-//     // final double progress = currentFollowers / targetFollowers;
-//
-//     /// 🔥 SAFE CALCULATIONS
-//     final int currentFollowers = followersCount;
-//     final int remaining =
-//     (targetFollowers - currentFollowers).clamp(0, targetFollowers);
-//
-//     final double progress =
-//     (currentFollowers / targetFollowers).clamp(0.0, 1.0);
-//
-//
-//     return Column(
-//       children: [
-//         /// 🔥 SMALL CENTER BUTTON
-//         // GestureDetector(
-//         //   onTap: onTap,
-//         //   child: Container(
-//         //     padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-//         //     decoration: BoxDecoration(
-//         //       gradient: const LinearGradient(
-//         //         colors: [
-//         //           Color(0xFF4FACFE), // blue
-//         //           Color(0xFFB721FF), // purple
-//         //         ],
-//         //       ),
-//         //       borderRadius: BorderRadius.circular( 12.r),
-//         //     ),
-//         //     child: Text(
-//         //       "Become an influencer",
-//         //       style: TextStyle(
-//         //         color: Colors.white,
-//         //         fontSize: 13.sp,
-//         //         fontWeight: FontWeight.w600,
-//         //       ),
-//         //     ),
-//         //   ),
-//         // ),
-//         //
-//         // SizedBox(height: 12.h),
-//
-//         /// 🔥 PROGRESS WITH NUMBERS
-//         Row(
-//           children: [
-//             Text(
-//               "9,999",
-//               style: TextStyle(
-//                 color: Colors.white,
-//                 fontSize: 12.sp,
-//                 fontWeight: FontWeight.w600,
-//               ),
-//             ),
-//
-//             SizedBox(width: 8.w),
-//
-//             /// 🔥 GRADIENT LINE
-//             Expanded(
-//               child: Stack(
-//                 children: [
-//                   /// Background line
-//                   Container(
-//                     height: 6.h,
-//                     decoration: BoxDecoration(
-//                       color: Colors.white.withOpacity(0.15),
-//                       borderRadius: BorderRadius.circular(10.r),
-//                     ),
-//                   ),
-//
-//                   /// Progress line
-//                   FractionallySizedBox(
-//                     widthFactor: progress,
-//                     child: Container(
-//                       height: 6.h,
-//                       decoration: BoxDecoration(
-//                         gradient: const LinearGradient(
-//                           colors: [
-//                             Color(0xFF4FACFE),
-//                             Color(0xFFB721FF),
-//                           ],
-//                         ),
-//                         borderRadius: BorderRadius.circular(10.r),
-//                       ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ),
-//
-//             SizedBox(width: 8.w),
-//
-//             Text(
-//               "10,000",
-//               style: TextStyle(
-//                 color: Colors.white,
-//                 fontSize: 12.sp,
-//                 fontWeight: FontWeight.w600,
-//               ),
-//             ),
-//           ],
-//         ),
-//
-//         SizedBox(height: 6.h),
-//
-//         /// 🔥 HELPER TEXT
-//         Text(
-//           "Gain more followers to unlock creator tools. You need ${targetFollowers - currentFollowers} more followers.",
-//           textAlign: TextAlign.center,maxLines: 1,
-//           style: TextStyle(
-//             color: Colors.white.withOpacity(0.7),
-//             fontSize: 9.sp,
-//             fontWeight: FontWeight.w500,
-//             letterSpacing: 0.6
-//           ),
-//         ),
-//       ],
-//     );
-//   }
-// }
-
 class _BecomeInfluencerButton extends StatelessWidget {
   const _BecomeInfluencerButton({
     required this.onTap,
@@ -2940,11 +2217,15 @@ class _BecomeInfluencerButton extends StatelessWidget {
   Widget build(BuildContext context) {
     /// 🔥 SAFE CALCULATIONS
     final int currentFollowers = followersCount;
-    final int remaining =
-    (targetFollowers - currentFollowers).clamp(0, targetFollowers);
+    final int remaining = (targetFollowers - currentFollowers).clamp(
+      0,
+      targetFollowers,
+    );
 
-    final double progress =
-    (currentFollowers / targetFollowers).clamp(0.0, 1.0);
+    final double progress = (currentFollowers / targetFollowers).clamp(
+      0.0,
+      1.0,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -2984,10 +2265,7 @@ class _BecomeInfluencerButton extends StatelessWidget {
                       height: 6.h,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [
-                            Color(0xFF4FACFE),
-                            Color(0xFFB721FF),
-                          ],
+                          colors: [Color(0xFF4FACFE), Color(0xFFB721FF)],
                         ),
                         borderRadius: BorderRadius.circular(10.r),
                       ),
@@ -3036,10 +2314,11 @@ class _BecomeInfluencerButton extends StatelessWidget {
   String _formatNumber(int value) {
     return value.toString().replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
-          (match) => ",",
+      (match) => ",",
     );
   }
 }
+
 class _AlneedaStudioButton extends StatelessWidget {
   const _AlneedaStudioButton();
 
@@ -3057,7 +2336,7 @@ class _AlneedaStudioButton extends StatelessWidget {
                 icon: Icons.star_rounded,
                 gradientColors: const [
                   Color(0xFF4FACFE),
-                  Color(0xFF4FACFE)
+                  Color(0xFF4FACFE),
                   // Color(0xFFFF467E),
                   // Color(0xFFFF467E),
                   // Color(0xFFFF9557)
@@ -3079,9 +2358,8 @@ class _AlneedaStudioButton extends StatelessWidget {
                   // Color(0xFFFF9557),
                   Color(0xFFB721FF), // purple
                   Color(0xFFB721FF), // purple
-
-
                 ],
+
                 /// Allneeda marketing hub
                 // onTap: () => context.push(AppRoutes.allneedaMarketingHub),
                 // TODO: Wire navigation when Allneeda Marketing Hub screen is available
@@ -3199,7 +2477,7 @@ class _SmallGradientPillButton extends StatelessWidget {
 }
 
 class _ProfileQuickActions extends StatelessWidget {
-   _ProfileQuickActions({
+  _ProfileQuickActions({
     required this.isInfluencer,
     required this.profileName,
     this.name,
@@ -3257,7 +2535,6 @@ class _ProfileQuickActions extends StatelessWidget {
         ),
         SizedBox(width: 12.w),
 
-
         // Order from left: wallet (4th from right), share (3rd from right), QR (2nd from right), settings (1st from right)
         // if (isInfluencer) ...[
         //   _RoundIconButton(
@@ -3273,9 +2550,7 @@ class _ProfileQuickActions extends StatelessWidget {
           //   'Check out ${profileName.isNotEmpty ? profileName : 'my profile'} on Mr Amani!',
           // ),
           onTap: () {
-            context.push(
-              AppRoutes.socialConnectPage,
-            );
+            context.push(AppRoutes.socialConnectPage);
           },
         ),
         SizedBox(width: 12.w),
@@ -3317,22 +2592,22 @@ class _RoundIconButton extends StatelessWidget {
           child: icon != null
               ? Icon(icon, color: Colors.white, size: 24.w)
               : svgPath != null
-                  ? SvgPicture.asset(
-                      svgPath!,
-                      width: 24.w,
-                      height: 24.w,
-                      fit: BoxFit.contain,
-                      colorFilter: const ColorFilter.mode(
-                        Colors.white,
-                        BlendMode.srcIn,
-                      ),
-                    )
-                  : Image.asset(
-                      imagePath!,
-                      width: 24.w,
-                      height: 24.w,
-                      fit: BoxFit.contain,
-                    ),
+              ? SvgPicture.asset(
+                  svgPath!,
+                  width: 24.w,
+                  height: 24.w,
+                  fit: BoxFit.contain,
+                  colorFilter: const ColorFilter.mode(
+                    Colors.white,
+                    BlendMode.srcIn,
+                  ),
+                )
+              : Image.asset(
+                  imagePath!,
+                  width: 24.w,
+                  height: 24.w,
+                  fit: BoxFit.contain,
+                ),
         ),
       ),
     );
@@ -3649,6 +2924,11 @@ class _ProfileOverviewSection extends StatelessWidget {
                   lastName: lastName,
                   size: 60.w,
                   imageUrl: profileImagePath,
+                  heroTag:
+                      profileImagePath != null &&
+                          profileImagePath!.startsWith('http')
+                      ? profileImagePath
+                      : null,
                 ),
               ),
 
@@ -3659,7 +2939,6 @@ class _ProfileOverviewSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     /// 🔥 NAME + BUTTON (MAIN FIX)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -3740,22 +3019,22 @@ class _ProfileOverviewSection extends StatelessWidget {
                       children: [
                         isInfluencer
                             ? ShaderMask(
-                          shaderCallback: (bounds) =>
-                              const LinearGradient(
-                                colors: [
-                                  AppColors.dashboardPink,
-                                  AppColors.dashboardOrange,
-                                ],
-                              ).createShader(bounds),
-                          child: Text(
-                            'Total Earn: \$29.200',
-                            style: AppTypography.bodySmall.copyWith(
-                              fontSize: 11.sp,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        )
+                                shaderCallback: (bounds) =>
+                                    const LinearGradient(
+                                      colors: [
+                                        AppColors.dashboardPink,
+                                        AppColors.dashboardOrange,
+                                      ],
+                                    ).createShader(bounds),
+                                child: Text(
+                                  'Total Earn: \$29.200',
+                                  style: AppTypography.bodySmall.copyWith(
+                                    fontSize: 11.sp,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              )
                             : const SizedBox.shrink(),
                       ],
                     ),
@@ -4017,6 +3296,52 @@ class _StatTile extends StatelessWidget {
   }
 }
 
+class _ProfileStickyHeaderDelegate extends SliverPersistentHeaderDelegate {
+  _ProfileStickyHeaderDelegate({
+    required this.stats,
+    required this.tabController,
+  });
+
+  final List<_ProfileStatData> stats;
+  final TabController tabController;
+
+  static final double _headerHeight = 148.h;
+
+  @override
+  double get minExtent => _headerHeight;
+
+  @override
+  double get maxExtent => _headerHeight;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return ColoredBox(
+      color: const Color(0xff111111),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(8.w, 0, 8.w, 8.h),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            _ProfileStatsRow(stats: stats),
+            SizedBox(height: 12.h),
+            _ProfileTabBar(controller: tabController),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _ProfileStickyHeaderDelegate oldDelegate) {
+    return oldDelegate.stats != stats ||
+        oldDelegate.tabController.index != tabController.index;
+  }
+}
+
 class _ProfileTabBar extends StatelessWidget {
   const _ProfileTabBar({required this.controller});
 
@@ -4032,10 +3357,7 @@ class _ProfileTabBar extends StatelessWidget {
       tabAlignment: TabAlignment.start,
       indicator: BoxDecoration(
         border: Border(
-          bottom: BorderSide(
-            color: AppColors.dashboardPink,
-            width: 3.w,
-          ),
+          bottom: BorderSide(color: AppColors.dashboardPink, width: 3.w),
         ),
       ),
       indicatorSize: TabBarIndicatorSize.label,
@@ -4053,26 +3375,25 @@ class _ProfileTabBar extends StatelessWidget {
         fontWeight: FontWeight.w500,
       ),
       tabs: [
-            // _TabLabel(
-            //   text:
-            //       localizations.translate('socialProfileTabPosts') ??
-            //       'Your Post',
-            // ),
-            const _TabLabel(text: 'Videos'),
-            const _TabLabel(text: 'Images'),
-            const _TabLabel(text: 'Audio'),
-            const _TabLabel(text: 'LIVE'),
-            const _TabLabel(text: 'Private'),
-            _TabLabel(
-              text: localizations.translate('socialProfileTabSaved') ?? 'Saved',
-            ),
-            _TabLabel(
-              text:
-                  localizations.translate('socialProfileTabDrafts') ?? 'Draft',
-            ),
-            const _TabLabel(text: 'Re-posts'),
-          ],
-        );
+        // _TabLabel(
+        //   text:
+        //       localizations.translate('socialProfileTabPosts') ??
+        //       'Your Post',
+        // ),
+        const _TabLabel(text: 'Videos'),
+        const _TabLabel(text: 'Images'),
+        const _TabLabel(text: 'Audio'),
+        const _TabLabel(text: 'LIVE'),
+        const _TabLabel(text: 'Private'),
+        _TabLabel(
+          text: localizations.translate('socialProfileTabSaved') ?? 'Saved',
+        ),
+        _TabLabel(
+          text: localizations.translate('socialProfileTabDrafts') ?? 'Draft',
+        ),
+        const _TabLabel(text: 'Re-posts'),
+      ],
+    );
   }
 }
 
@@ -4117,7 +3438,6 @@ class _ProfileGalleryGrid extends StatelessWidget {
     this.onPostTap,
     this.showFullCaption = false,
     this.scrollController, // 👈 ADD
-
   });
 
   final List<ReelModel> posts;
@@ -4127,6 +3447,129 @@ class _ProfileGalleryGrid extends StatelessWidget {
   final void Function(ReelModel post, int index)? onPostTap;
   final bool showFullCaption;
   final ScrollController? scrollController;
+
+  SliverGridDelegate get _gridDelegate =>
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 2.h,
+        crossAxisSpacing: 2.w,
+        childAspectRatio: 0.68,
+      );
+
+  Widget _buildGalleryItem(BuildContext context, int index) {
+    final post = posts[index];
+    String? imageUrl = post.coverImage.isNotEmpty
+        ? post.coverImage
+        : (post.image.isNotEmpty ? post.image.first : null);
+
+    final isAudioPost = AudioPostUtils.isReelAudioPost(
+      songImage: post.songImage,
+      postType: post.postType,
+      songs: post.songs,
+      videoUrls: post.videoUrl,
+      imageUrls: post.image,
+    );
+
+    bool isVideoUrl = false;
+    String? videoUrlForThumbnail;
+
+    if (!isAudioPost && post.videoUrl.isNotEmpty) {
+      final hasImage = post.image.isNotEmpty && post.image.first.isNotEmpty;
+      final hasCover =
+          post.coverImage.isNotEmpty && !_isVideoUrl(post.coverImage);
+
+      if (hasCover) {
+        imageUrl = post.coverImage;
+      } else if (hasImage) {
+        imageUrl = post.image.first;
+      } else {
+        isVideoUrl = true;
+        videoUrlForThumbnail = post.videoUrl.first;
+        imageUrl = null;
+      }
+    }
+
+    return _GalleryTile(
+      imageUrl: imageUrl,
+      videoUrl: videoUrlForThumbnail,
+      isVideoThumbnail: isVideoUrl,
+      isAudioPost: isAudioPost,
+      post: post,
+      onTap: onPostTap != null ? () => onPostTap!(post, index) : null,
+      showFullCaption: showFullCaption,
+    );
+  }
+
+  List<Widget> buildSlivers(BuildContext context) {
+    if (isLoading) {
+      return [
+        SliverGrid(
+          delegate: SliverChildBuilderDelegate(
+            (_, __) => const _ShimmerGridTile(),
+            childCount: 9,
+          ),
+          gridDelegate: _gridDelegate,
+        ),
+      ];
+    }
+
+    if (error != null) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  error!,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: Colors.white.withOpacity(0.6),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                if (onRetry != null) ...[
+                  SizedBox(height: 12.h),
+                  ElevatedButton(
+                    onPressed: onRetry,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.dashboardPink,
+                    ),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ];
+    }
+
+    if (posts.isEmpty) {
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.only(top: 40.h),
+            child: Text(
+              'No posts yet',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white.withOpacity(0.6)),
+            ),
+          ),
+        ),
+      ];
+    }
+
+    return [
+      SliverGrid(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) => _buildGalleryItem(context, index),
+          childCount: posts.length,
+        ),
+        gridDelegate: _gridDelegate,
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -4200,20 +3643,17 @@ class _ProfileGalleryGrid extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: Padding(
           padding: EdgeInsets.only(top: 40.h),
-          child: Text(
-            "No posts yet",
-            style: TextStyle(color: Colors.white),
-          ),
+          child: Text("No posts yet", style: TextStyle(color: Colors.white)),
         ),
       );
     }
 
     return GridView.builder(
       padding: EdgeInsets.zero,
+
       // shrinkWrap: false,                      // ✅ ADD
       // physics: NeverScrollableScrollPhysics(), // ✅ ADD
       // physics: AlwaysScrollableScrollPhysics(),
-
       primary: false,
       // physics: const AlwaysScrollableScrollPhysics(
       //   parent: BouncingScrollPhysics(),
@@ -4237,11 +3677,14 @@ class _ProfileGalleryGrid extends StatelessWidget {
             ? post.coverImage
             : (post.image.isNotEmpty ? post.image.first : null);
 
-        // Audio post: songImage is hex color - show audio icon, not thumbnail
-        final isAudioPost =
-            post.songImage != null &&
-            post.songImage!.startsWith('#') &&
-            post.songImage!.length >= 7;
+        // Audio post: colored background + voice URL (same rules as feed)
+        final isAudioPost = AudioPostUtils.isReelAudioPost(
+          songImage: post.songImage,
+          postType: post.postType,
+          songs: post.songs,
+          videoUrls: post.videoUrl,
+          imageUrls: post.image,
+        );
 
         // Prefer API image/cover overlays for video posts.
         // Fall back to generated thumbnail only when we don't have a usable image.
@@ -4267,16 +3710,12 @@ class _ProfileGalleryGrid extends StatelessWidget {
 
         /// ✅ VIDEO POSTS ONLY
         if (!isAudioPost && post.videoUrl.isNotEmpty) {
-
           /// If API already gives image/cover image
           /// then use image directly instead of thumbnail
-          final hasImage =
-              post.image.isNotEmpty &&
-                  post.image.first.isNotEmpty;
+          final hasImage = post.image.isNotEmpty && post.image.first.isNotEmpty;
 
           final hasCover =
-              post.coverImage.isNotEmpty &&
-                  !_isVideoUrl(post.coverImage);
+              post.coverImage.isNotEmpty && !_isVideoUrl(post.coverImage);
 
           /// ✅ USE IMAGE/COVER FIRST
           if (hasCover) {
@@ -4284,7 +3723,6 @@ class _ProfileGalleryGrid extends StatelessWidget {
           } else if (hasImage) {
             imageUrl = post.image.first;
           }
-
           /// ✅ ONLY GENERATE VIDEO THUMBNAIL
           /// when NO valid image exists
           else {
@@ -4326,15 +3764,6 @@ class _GalleryTile extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showFullCaption;
 
-  Color? _parseHexColor(String? hex) {
-    if (hex == null || !hex.startsWith('#') || hex.length < 7) return null;
-    try {
-      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
-    } catch (_) {
-      return null;
-    }
-  }
-
   String _buildFullCaption(ReelModel post) {
     final parts = <String>[];
     if (post.title.isNotEmpty) parts.add(post.title);
@@ -4352,6 +3781,42 @@ class _GalleryTile extends StatelessWidget {
     }
     if (post.description.trim().isNotEmpty) return post.description.trim();
     return '';
+  }
+
+  Widget _buildAudioGalleryTile({required ReelModel post}) {
+    final coverUrl = AudioPostUtils.resolveAudioCoverImageUrl(
+      coverImage: post.coverImage,
+      imageUrls: post.image,
+    );
+    final bgColor = AudioPostUtils.parseBackgroundColor(post.songImage);
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (coverUrl != null)
+          Image.network(
+            coverUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => ColoredBox(color: bgColor),
+            loadingBuilder: (context, child, progress) {
+              if (progress == null) return child;
+              return ColoredBox(color: bgColor);
+            },
+          )
+        else
+          ColoredBox(color: bgColor),
+        Center(
+          child: Container(
+            padding: EdgeInsets.all(12.r),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.25),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.mic_rounded, size: 32.sp, color: Colors.white),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -4375,23 +3840,7 @@ class _GalleryTile extends StatelessWidget {
             children: [
               // Main content (audio icon, video thumbnail, or image)
               if (isAudioPost)
-                Container(
-                  color: _parseHexColor(post.songImage) ?? Colors.grey.shade800,
-                  child: Center(
-                    child: Container(
-                      padding: EdgeInsets.all(12.r),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.25),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.mic_rounded,
-                        size: 32.sp,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                )
+                _buildAudioGalleryTile(post: post)
               else if (isVideoThumbnail && videoUrl != null)
                 VideoThumbnailWidget(
                   videoUrl: videoUrl!,
@@ -4447,7 +3896,6 @@ class _GalleryTile extends StatelessWidget {
                     if (loadingProgress == null) return child;
                     return const ShimmerPlaceholder(); // shimmer instead of loader
                   },
-
                 )
               else
                 Container(
@@ -4513,8 +3961,10 @@ class _GalleryTile extends StatelessWidget {
                   right: 8.w,
                   bottom: 8.h,
                   child: Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 6.h,
+                    ),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
@@ -4538,6 +3988,7 @@ class _GalleryTile extends StatelessWidget {
                     ),
                   ),
                 ),
+
               /// 📌 PIN ICON
               if (post.pinVideo == true)
                 Positioned(
@@ -4549,11 +4000,7 @@ class _GalleryTile extends StatelessWidget {
                       color: Colors.black.withOpacity(0.6),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.push_pin,
-                      size: 14,
-                      color: Colors.white,
-                    ),
+                    child: Icon(Icons.push_pin, size: 14, color: Colors.white),
                   ),
                 ),
             ],
@@ -4562,6 +4009,7 @@ class _GalleryTile extends StatelessWidget {
       ),
     );
   }
+
   // void _showPostOptions(BuildContext context, ReelModel post) {
   //   final isPinned = post.pinVideo == true;
   //
@@ -4603,7 +4051,7 @@ class _GalleryTile extends StatelessWidget {
     final provider = context.read<SocialReelProvider>();
 
     final currentPost = provider.reels.firstWhere(
-          (p) => p.realPostId == post.realPostId,
+      (p) => p.realPostId == post.realPostId,
       orElse: () => post,
     );
 
@@ -4620,7 +4068,6 @@ class _GalleryTile extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-
               ListTile(
                 leading: const Icon(Icons.push_pin, color: Colors.white),
                 title: Text(
@@ -4633,32 +4080,34 @@ class _GalleryTile extends StatelessWidget {
                 //   /// 🔥 DIRECT API CALL
                 //   await provider.togglePinReel(post.realPostId ?? 0);
                 // },
-                  onTap: () async {
-                    Navigator.pop(context);
+                onTap: () async {
+                  Navigator.pop(context);
 
-                    if (post.realPostId == null) {
-                      AppSnackbar.showError("Invalid post ID");
-                      return;
-                    }
-
-                    debugPrint("👉 PIN CLICK: ${post.realPostId}");
-
-                    final success = await provider.togglePinReel(post.realPostId!);
-
-                    /// 🔥 AFTER SUCCESS → REFRESH POSTS
-                    if (success) {
-                      debugPrint("🔄 Calling refreshPostsIncremental after pin");
-
-                      Future.microtask(() {
-                        if (context.mounted) {
-                          final state = context.findAncestorStateOfType<_SocialProfilePageState>();
-                          state?._refreshPostsIncremental();
-                        }
-                      });
-                    }
+                  if (post.realPostId == null) {
+                    AppSnackbar.showError("Invalid post ID");
+                    return;
                   }
-              ),
 
+                  debugPrint("👉 PIN CLICK: ${post.realPostId}");
+
+                  final success = await provider.togglePinReel(
+                    post.realPostId!,
+                  );
+
+                  /// 🔥 AFTER SUCCESS → REFRESH POSTS
+                  if (success) {
+                    debugPrint("🔄 Calling refreshPostsIncremental after pin");
+
+                    Future.microtask(() {
+                      if (context.mounted) {
+                        final state = context
+                            .findAncestorStateOfType<_SocialProfilePageState>();
+                        state?._refreshPostsIncremental();
+                      }
+                    });
+                  }
+                },
+              ),
             ],
           ),
         );
@@ -4680,6 +4129,85 @@ class _RoomGrid extends StatelessWidget {
   final String? error;
   final VoidCallback? onRetry;
 
+  SliverGridDelegate get _gridDelegate =>
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 2.h,
+        crossAxisSpacing: 2.w,
+        childAspectRatio: 0.68,
+      );
+
+  List<Widget> buildSlivers(BuildContext context) {
+    if (isLoading) {
+      return [
+        SliverGrid(
+          delegate: SliverChildBuilderDelegate(
+            (_, __) => const _ShimmerGridTile(),
+            childCount: 9,
+          ),
+          gridDelegate: _gridDelegate,
+        ),
+      ];
+    }
+
+    if (error != null) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  error!,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: Colors.white.withOpacity(0.6),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                if (onRetry != null) ...[
+                  SizedBox(height: 12.h),
+                  ElevatedButton(
+                    onPressed: onRetry,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.dashboardPink,
+                    ),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ];
+    }
+
+    if (rooms.isEmpty) {
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.only(top: 40.h),
+            child: Text(
+              'No Live yet',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white.withOpacity(0.6)),
+            ),
+          ),
+        ),
+      ];
+    }
+
+    return [
+      SliverGrid(
+        delegate: SliverChildBuilderDelegate(
+          (_, index) => _RoomCard(room: rooms[index]),
+          childCount: rooms.length,
+        ),
+        gridDelegate: _gridDelegate,
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     // if (isLoading) {
@@ -4698,12 +4226,7 @@ class _RoomGrid extends StatelessWidget {
         // ),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: 2.h,
-          crossAxisSpacing: 2.w,
-          childAspectRatio: 0.68,
-        ),
+        gridDelegate: _gridDelegate,
         itemCount: 9, // show 9 shimmer tiles
         itemBuilder: (_, __) => const _ShimmerGridTile(),
       );
@@ -4740,15 +4263,10 @@ class _RoomGrid extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: Padding(
           padding: EdgeInsets.only(top: 40.h),
-          child: Text(
-            "No Live yet",
-            style: TextStyle(color: Colors.white),
-          ),
+          child: Text("No Live yet", style: TextStyle(color: Colors.white)),
         ),
       );
-
     }
-
 
     return GridView.builder(
       padding: EdgeInsets.zero,
@@ -4813,12 +4331,11 @@ class _RoomCard extends StatelessWidget {
                     //     ),
                     //   );
                     // },
-              loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null) return child;
-                return const ShimmerPlaceholder(); // shimmer instead of loader
-              },
-
-            )
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return const ShimmerPlaceholder(); // shimmer instead of loader
+                    },
+                  )
                 : Container(
                     color: Colors.grey.withOpacity(0.3),
                     child: Icon(
@@ -4908,6 +4425,124 @@ class _DraftGalleryGrid extends StatelessWidget {
   final VoidCallback? onRetry;
   final void Function(ReelDraftModel)? onDraftTap;
 
+  SliverGridDelegate get _gridDelegate =>
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 2.h,
+        crossAxisSpacing: 2.w,
+        childAspectRatio: 0.68,
+      );
+
+  Widget _buildDraftItem(BuildContext context, int index) {
+    final draft = drafts[index];
+    String? imageUrl = draft.coverImage.isNotEmpty
+        ? draft.coverImage
+        : (draft.image.isNotEmpty ? draft.image.first : null);
+
+    bool isVideoUrl = false;
+    String? videoUrlForThumbnail;
+
+    if (imageUrl != null && _isVideoUrl(imageUrl)) {
+      if (draft.videoUrl.isNotEmpty) {
+        isVideoUrl = true;
+        videoUrlForThumbnail = draft.videoUrl.first;
+        imageUrl = null;
+      }
+    }
+
+    final postFromDraft = ReelModel(
+      id: draft.id ?? '',
+      title: draft.title,
+      description: draft.description,
+      image: draft.image,
+      emoji: draft.emoji,
+      videoUrl: draft.videoUrl,
+      coverImage: draft.coverImage,
+      status: draft.status,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+
+    return _GalleryTile(
+      imageUrl: imageUrl,
+      videoUrl: videoUrlForThumbnail,
+      isVideoThumbnail: isVideoUrl,
+      post: postFromDraft,
+      onTap: onDraftTap != null ? () => onDraftTap!(draft) : null,
+    );
+  }
+
+  List<Widget> buildSlivers(BuildContext context) {
+    if (isLoading) {
+      return [
+        SliverGrid(
+          delegate: SliverChildBuilderDelegate(
+            (_, __) => const _ShimmerGridTile(),
+            childCount: 9,
+          ),
+          gridDelegate: _gridDelegate,
+        ),
+      ];
+    }
+
+    if (error != null) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  error!,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: Colors.white.withOpacity(0.6),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                if (onRetry != null) ...[
+                  SizedBox(height: 12.h),
+                  ElevatedButton(
+                    onPressed: onRetry,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.dashboardPink,
+                    ),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ];
+    }
+
+    if (drafts.isEmpty) {
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.only(top: 40.h),
+            child: Text(
+              'No drafts yet',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white.withOpacity(0.6)),
+            ),
+          ),
+        ),
+      ];
+    }
+
+    return [
+      SliverGrid(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) => _buildDraftItem(context, index),
+          childCount: drafts.length,
+        ),
+        gridDelegate: _gridDelegate,
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     // if (isLoading) {
@@ -4925,12 +4560,7 @@ class _DraftGalleryGrid extends StatelessWidget {
         // ),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: 2.h,
-          crossAxisSpacing: 2.w,
-          childAspectRatio: 0.68,
-        ),
+        gridDelegate: _gridDelegate,
         itemCount: 9, // show 9 shimmer tiles
         itemBuilder: (_, __) => const _ShimmerGridTile(),
       );
@@ -4974,13 +4604,9 @@ class _DraftGalleryGrid extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: Padding(
           padding: EdgeInsets.only(top: 40.h),
-          child: Text(
-            "No drafts yet",
-            style: TextStyle(color: Colors.white),
-          ),
+          child: Text("No drafts yet", style: TextStyle(color: Colors.white)),
         ),
       );
-
     }
 
     return GridView.builder(
@@ -5177,8 +4803,7 @@ class FullImageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name =
-    "${firstName ?? ''} ${lastName ?? ''}".trim();
+    final name = "${firstName ?? ''} ${lastName ?? ''}".trim();
 
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.95),
@@ -5221,7 +4846,7 @@ class FullImageView extends StatelessWidget {
                   IconButton(
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close, color: Colors.white),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -5242,9 +4867,7 @@ class _ShimmerGridTile extends StatelessWidget {
       child: Shimmer.fromColors(
         baseColor: Colors.grey.shade800,
         highlightColor: Colors.grey.shade600,
-        child: Container(
-          color: Colors.grey.shade800,
-        ),
+        child: Container(color: Colors.grey.shade800),
       ),
     );
   }
@@ -5255,7 +4878,12 @@ class ShimmerPlaceholder extends StatelessWidget {
   final double? height;
   final BorderRadius? borderRadius;
 
-  const ShimmerPlaceholder({super.key, this.width, this.height, this.borderRadius});
+  const ShimmerPlaceholder({
+    super.key,
+    this.width,
+    this.height,
+    this.borderRadius,
+  });
 
   @override
   Widget build(BuildContext context) {

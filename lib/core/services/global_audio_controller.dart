@@ -58,14 +58,11 @@ class GlobalAudioController {
       for (final player in playersCopy) {
         try {
           await player.stop();
-          await player.dispose(); // 🔥 MOST IMPORTANT
+          await player.seek(Duration.zero);
         } catch (_) {}
       }
-
-      // 🔥 CLEAR ALL
-      _players.clear();
     } catch (e) {
-      debugPrint("Global stopAll error: $e");
+      debugPrint('Global stopAll error: $e');
     }
   }
 }

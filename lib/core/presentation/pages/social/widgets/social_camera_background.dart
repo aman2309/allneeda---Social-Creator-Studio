@@ -44,17 +44,19 @@ class SocialCameraBackground extends StatelessWidget {
       return _buildFallbackBackground();
     }
 
-    // Photo or Video mode with initialized camera controller
-    if ((isPhotoMode || isVideoMode) &&
-        _activeController != null &&
-        _activeController!.value.isInitialized) {
+    final controller = _activeController;
+    final canPreview = controller != null &&
+        (isPhotoMode || isVideoMode) &&
+        _isControllerReadyForPreview(controller);
+
+    if (canPreview) {
       return ClipRect(
         child: FittedBox(
           fit: BoxFit.cover,
           child: SizedBox(
-            width: _activeController!.value.previewSize?.height ?? 1080,
-            height: _activeController!.value.previewSize?.width ?? 1920,
-            child: CameraPreview(_activeController!),
+            width: controller.value.previewSize?.height ?? 1080,
+            height: controller.value.previewSize?.width ?? 1920,
+            child: CameraPreview(controller),
           ),
         ),
       );
@@ -71,6 +73,14 @@ class SocialCameraBackground extends StatelessWidget {
     }
 
     return _buildFallbackBackground();
+  }
+
+  bool _isControllerReadyForPreview(CameraController controller) {
+    try {
+      return controller.value.isInitialized;
+    } catch (_) {
+      return false;
+    }
   }
 
   Widget _buildFallbackBackground() {

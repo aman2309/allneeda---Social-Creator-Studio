@@ -32,7 +32,8 @@ class CreateUser {
       countryCode: params.countryCode,
       dob: params.dob,
       isAgreeTermsConditions: params.isAgreeTermsConditions,
-      email: params.email, // ✅ NEW
+      email: params.email,
+      password: params.password,
       roleId: params.roleId,
       status: params.status,
       userImage: params.userImage,
@@ -87,7 +88,8 @@ class CreateUserParams extends Equatable {
     required this.countryCode,
     required this.dob,
     required this.isAgreeTermsConditions,
-    this.email, // ✅ NEW (optional)
+    required this.password,
+    this.email,
     this.roleId = 2,
     this.status = true,
     this.userImage,
@@ -100,7 +102,8 @@ class CreateUserParams extends Equatable {
   final String countryCode;
   final String dob;
   final bool isAgreeTermsConditions;
-  final String? email; // ✅ NEW
+  final String password;
+  final String? email;
   final int roleId;
   final bool status;
   final String? userImage;
@@ -114,7 +117,8 @@ class CreateUserParams extends Equatable {
     countryCode,
     dob,
     isAgreeTermsConditions,
-    email, // ✅ include
+    password,
+    email,
     roleId,
     status,
     userImage,

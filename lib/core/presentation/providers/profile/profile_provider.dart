@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:ip_country_lookup/ip_country_lookup.dart';
+import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/delete_user.dart';
 
 import '../../../../core/di/injection_container.dart';
@@ -12,6 +13,7 @@ import '../../../../features/user_profile/domain/entities/user_profile.dart';
 import '../../../../features/user_profile/domain/usecases/get_user_profile_by_auth.dart';
 import '../../../../features/user_profile/domain/usecases/get_user_qr_code_image.dart';
 import '../../../../features/user_profile/domain/usecases/update_user_profile.dart';
+import '../../../utils/profile_content_cache.dart';
 import '../../../utils/profile_storage.dart';
 
 /// Provider for managing selected profile state
@@ -58,6 +60,10 @@ class ProfileProvider extends ChangeNotifier {
   List<ProfilePageItem> _profilePages = [];
   int? _selectedProfilePageId;
   bool _isLoadingProfilePages = false;
+
+  /// Bumped on logout and new login so profile UI can drop stale content.
+  int _profileSessionGeneration = 0;
+  int get profileSessionGeneration => _profileSessionGeneration;
 
   /// Pending DOB for verification flow (Change DOB -> capture image -> update API).
   /// Set when user selects new DOB and taps Next; cleared after successful update.
@@ -131,12 +137,9 @@ class ProfileProvider extends ChangeNotifier {
       GetAllSocialProfilePagesParams(userId: userId),
     );
 
-    result.fold(
-      (_) {},
-      (data) {
-        _profilePages = data.items;
-      },
-    );
+    result.fold((_) {}, (data) {
+      _profilePages = data.items;
+    });
 
     _isLoadingProfilePages = false;
     _applyResolvedDisplay();
@@ -165,8 +168,7 @@ class ProfileProvider extends ChangeNotifier {
       final lastName = _userProfile!.lastName.trim();
       _profileName = '$firstName $lastName'.trim();
       _profileImagePath =
-          _userProfile!.userImage != null &&
-              _userProfile!.userImage!.isNotEmpty
+          _userProfile!.userImage != null && _userProfile!.userImage!.isNotEmpty
           ? _userProfile!.userImage!
           : '';
     }
@@ -240,24 +242,50 @@ class ProfileProvider extends ChangeNotifier {
   /// Load profile from storage and API
   /// [forceRefresh] - if true, bypasses cache and forces API call
   Future<void> loadProfile({bool forceRefresh = false}) async {
-    // Only fetch from API if cache is invalid or forcing refresh
     if (forceRefresh || !_isProfileCacheValid) {
       await fetchUserProfileFromAPI(forceRefresh: forceRefresh);
     }
 
-    // If API fails, fallback to storage
-    if (_userProfile == null) {
+    // Only use persisted selection when not forcing a fresh session fetch.
+    if (_userProfile == null && !forceRefresh) {
       try {
         final selectedName = await ProfileStorage.getSelectedProfileName();
         final selectedImagePath =
             await ProfileStorage.getSelectedProfileImagePath();
 
-        _profileName = selectedName;
-        _profileImagePath = selectedImagePath;
+        if (selectedName.isNotEmpty) {
+          _profileName = selectedName;
+        }
+        if (selectedImagePath.isNotEmpty) {
+          _profileImagePath = selectedImagePath;
+        }
+        notifyListeners();
       } catch (e) {
         // If loading fails, keep current values
       }
     }
+  }
+
+  /// Clears stale profile UI immediately after a new user signs in.
+  void beginNewUserSession() {
+    _profileSessionGeneration++;
+    ProfileContentCache.clear();
+    _profileName = '';
+    _profileImagePath = '';
+    _userProfile = null;
+    _lastProfileFetchTime = null;
+    _hasAttemptedCountryUpdate = false;
+    _qrCodeImageBase64 = null;
+    _errorMessage = null;
+    _profilePages = [];
+    _selectedProfilePageId = null;
+    _isLoading = true;
+    notifyListeners();
+  }
+
+  /// Loads profile for the current signed-in user (always from API).
+  Future<void> loadProfileForNewSession() async {
+    await loadProfile(forceRefresh: true);
   }
 
   /// Update user profile using API
@@ -365,6 +393,10 @@ class ProfileProvider extends ChangeNotifier {
     _hasAttemptedCountryUpdate = true;
 
     try {
+      final hasLocation = await PermissionHelper.instance
+          .isLocationPermissionAllowed();
+      if (!hasLocation) return;
+
       final countryData = await IpCountryLookup().getIpLocationData();
       final countryName = countryData.country_name;
       if (countryName == null || countryName.isEmpty) return;
@@ -401,6 +433,7 @@ class ProfileProvider extends ChangeNotifier {
         _isLoadingQrCode = false;
         notifyListeners();
       },
+
       // (qrBase64) {
       //   _qrCodeImageBase64 = qrBase64;
       //   _isLoadingQrCode = false;
@@ -430,20 +463,18 @@ class ProfileProvider extends ChangeNotifier {
       //     _isLoadingQrCode = false;
       //     notifyListeners();
       //   }
+      (qrBytes) {
+        _qrCodeImageBase64 = null;
 
-            (qrBytes) {
-          _qrCodeImageBase64 = null;
+        _qrImageBytes = qrBytes; // ✅ अब error नहीं आएगा
 
-          _qrImageBytes = qrBytes; // ✅ अब error नहीं आएगा
+        debugPrint("✅ QR BYTES RECEIVED: ${qrBytes.length}");
 
-          debugPrint("✅ QR BYTES RECEIVED: ${qrBytes.length}");
-
-          _isLoadingQrCode = false;
-          notifyListeners();
-        }
+        _isLoadingQrCode = false;
+        notifyListeners();
+      },
     );
   }
-
 
   /// Set selected profile
   Future<void> setSelectedProfile({
@@ -500,6 +531,8 @@ class ProfileProvider extends ChangeNotifier {
 
   /// Clear all profile data. Call on logout so next user gets fresh data.
   void clearCacheOnLogout() {
+    _profileSessionGeneration++;
+    ProfileContentCache.clear();
     _profileName = '';
     _profileImagePath = '';
     _userProfile = null;
@@ -509,6 +542,7 @@ class ProfileProvider extends ChangeNotifier {
     _errorMessage = null;
     _profilePages = [];
     _selectedProfilePageId = null;
+    _isLoading = false;
     notifyListeners();
     unawaited(ProfileStorage.clearSelectedProfile());
   }

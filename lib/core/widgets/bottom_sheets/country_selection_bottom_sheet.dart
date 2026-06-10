@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ip_country_lookup/ip_country_lookup.dart';
+import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 
 import '../../themes/app_colors.dart';
 import '../../themes/app_typography.dart';
@@ -21,7 +22,7 @@ class Country {
 
 /// Sort mode for country list
 enum CountrySortMode {
-  alpha,  // A-Z by country name
+  alpha, // A-Z by country name
   number, // 1-9 by dial code
 }
 
@@ -131,8 +132,10 @@ class CountrySelectionBottomSheet extends StatefulWidget {
       list.sort((a, b) => a.name.compareTo(b.name));
     } else {
       list.sort((a, b) {
-        final numA = int.tryParse(a.code.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-        final numB = int.tryParse(b.code.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+        final numA =
+            int.tryParse(a.code.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+        final numB =
+            int.tryParse(b.code.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
         return numA.compareTo(numB);
       });
     }
@@ -162,6 +165,10 @@ class CountrySelectionBottomSheet extends StatefulWidget {
   /// Returns null if lookup fails or country not in our list.
   static Future<String?> getDefaultCountryCodeFromIp() async {
     try {
+      final hasLocation = await PermissionHelper.instance
+          .isLocationPermissionAllowed();
+      if (!hasLocation) return null;
+
       final countryData = await IpCountryLookup().getIpLocationData();
       final isoCode = countryData.country_code?.toUpperCase();
       if (isoCode != null && _isoToPhoneCode.containsKey(isoCode)) {
@@ -263,7 +270,9 @@ class _SortToggle extends StatelessWidget {
     final selectedBg = useLightTheme
         ? AppColors.brandRed.withOpacity(0.15)
         : AppColors.dashboardPink.withOpacity(0.2);
-    final selectedColor = useLightTheme ? AppColors.brandRed : AppColors.dashboardPink;
+    final selectedColor = useLightTheme
+        ? AppColors.brandRed
+        : AppColors.dashboardPink;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 18.w),
@@ -280,7 +289,9 @@ class _SortToggle extends StatelessWidget {
                   border: Border.all(
                     color: sortMode == CountrySortMode.alpha
                         ? selectedColor
-                        : (useLightTheme ? Colors.grey.shade300 : Colors.white24),
+                        : (useLightTheme
+                              ? Colors.grey.shade300
+                              : Colors.white24),
                     width: 1,
                   ),
                 ),
@@ -289,14 +300,12 @@ class _SortToggle extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyMedium.copyWith(
                     fontSize: 14.sp,
-                    fontWeight:
-                        sortMode == CountrySortMode.alpha
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                    color:
-                        sortMode == CountrySortMode.alpha
-                            ? selectedColor
-                            : textColor,
+                    fontWeight: sortMode == CountrySortMode.alpha
+                        ? FontWeight.w600
+                        : FontWeight.w500,
+                    color: sortMode == CountrySortMode.alpha
+                        ? selectedColor
+                        : textColor,
                   ),
                 ),
               ),
@@ -314,7 +323,9 @@ class _SortToggle extends StatelessWidget {
                   border: Border.all(
                     color: sortMode == CountrySortMode.number
                         ? selectedColor
-                        : (useLightTheme ? Colors.grey.shade300 : Colors.white24),
+                        : (useLightTheme
+                              ? Colors.grey.shade300
+                              : Colors.white24),
                     width: 1,
                   ),
                 ),
@@ -323,14 +334,12 @@ class _SortToggle extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyMedium.copyWith(
                     fontSize: 14.sp,
-                    fontWeight:
-                        sortMode == CountrySortMode.number
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                    color:
-                        sortMode == CountrySortMode.number
-                            ? selectedColor
-                            : textColor,
+                    fontWeight: sortMode == CountrySortMode.number
+                        ? FontWeight.w600
+                        : FontWeight.w500,
+                    color: sortMode == CountrySortMode.number
+                        ? selectedColor
+                        : textColor,
                   ),
                 ),
               ),
@@ -343,10 +352,7 @@ class _SortToggle extends StatelessWidget {
 }
 
 class _HeaderSection extends StatelessWidget {
-  const _HeaderSection({
-    required this.onClose,
-    required this.useLightTheme,
-  });
+  const _HeaderSection({required this.onClose, required this.useLightTheme});
 
   final VoidCallback onClose;
   final bool useLightTheme;

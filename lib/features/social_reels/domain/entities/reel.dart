@@ -1,3 +1,5 @@
+import 'reel_business_tag.dart';
+
 /// Reel entity
 class Reel {
   const Reel({
@@ -17,6 +19,7 @@ class Reel {
     this.songImage,
     this.caption,
     this.hashtag,
+    this.businessTags = const [],
     this.createdBy,
     this.qrCode,
     this.updatedBy,
@@ -110,6 +113,7 @@ class Reel {
   final String? songImage;
   final String? caption;
   final String? hashtag;
+  final List<ReelBusinessTag> businessTags;
   final int? createdBy;
   final String? qrCode; // ✅ ADD
   final int? updatedBy;

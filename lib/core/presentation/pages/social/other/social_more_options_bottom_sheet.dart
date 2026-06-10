@@ -20,7 +20,6 @@ import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../services/permission_helper.dart';
@@ -29,9 +28,11 @@ class SocialMoreOptionsBottomSheet extends StatefulWidget {
   const SocialMoreOptionsBottomSheet({
     super.key,
     this.realPostId,
-    this.qrCode, // ✅ ADD THIS
+    this.qrCode,
     this.onSpeedChanged,
     this.currentSpeed = 1.0,
+    /// When set, overrides reel lookup for showing Speed (hide for images).
+    this.isVideoPost,
   });
 
   final int? realPostId;
@@ -39,6 +40,7 @@ class SocialMoreOptionsBottomSheet extends StatefulWidget {
 
   final ValueChanged<double>? onSpeedChanged;
   final double currentSpeed;
+  final bool? isVideoPost;
 
   @override
   State<SocialMoreOptionsBottomSheet> createState() =>
@@ -47,16 +49,32 @@ class SocialMoreOptionsBottomSheet extends StatefulWidget {
 
 class _SocialMoreOptionsBottomSheetState
     extends State<SocialMoreOptionsBottomSheet> {
-
   late String _selectedSpeed;
-  bool _isCaptionsEnabled = false;
-
+  bool _captionsEnabled = true;
+  bool _captionsHydratedFromProvider = false;
 
   @override
   void initState() {
     super.initState();
-    // Initialize selected speed based on current speed parameter
-    _selectedSpeed = '${widget.currentSpeed}x';
+    _selectedSpeed = _formatSpeedLabel(widget.currentSpeed);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_captionsHydratedFromProvider) {
+      _captionsHydratedFromProvider = true;
+      _captionsEnabled = Provider.of<SocialReelProvider>(context, listen: false)
+          .isReelCaptionsTranslationEnabled;
+    }
+  }
+
+  String _formatSpeedLabel(double speed) {
+    if (speed == 0.5) return '0.5x';
+    if (speed == 1.0) return '1.0x';
+    if (speed == 1.5) return '1.5x';
+    if (speed == 2.0) return '2.0x';
+    return '${speed}x';
   }
 
   /// Check if the current user owns this reel
@@ -96,8 +114,27 @@ class _SocialMoreOptionsBottomSheetState
     }
   }
 
-  /// Check if the current reel has video content
-  bool get _hasVideo {
+  bool _reelIsVideo(Reel reel) {
+    final postType = reel.postType?.trim().toLowerCase();
+    if (postType == 'image') return false;
+    if (postType == 'video') return reel.videoUrl.isNotEmpty;
+    return reel.videoUrl.isNotEmpty && reel.image.isEmpty;
+  }
+
+  Reel? _findReel(SocialReelProvider reelProvider) {
+    final inList = reelProvider.reels
+        .where((r) => r.realPostId == widget.realPostId)
+        .toList();
+    if (inList.isNotEmpty) return inList.first;
+    if (reelProvider.singleReel?.realPostId == widget.realPostId) {
+      return reelProvider.singleReel;
+    }
+    return null;
+  }
+
+  /// True only for video posts — never for image posts.
+  bool get _showSpeedControl {
+    if (widget.isVideoPost != null) return widget.isVideoPost!;
     if (widget.realPostId == null) return false;
 
     try {
@@ -105,17 +142,9 @@ class _SocialMoreOptionsBottomSheetState
         context,
         listen: false,
       );
-
-      Reel? reel;
-      final inList = reelProvider.reels
-          .where((r) => r.realPostId == widget.realPostId)
-          .toList();
-      if (inList.isNotEmpty) {
-        reel = inList.first;
-      } else if (reelProvider.singleReel?.realPostId == widget.realPostId) {
-        reel = reelProvider.singleReel;
-      }
-      return reel?.videoUrl.isNotEmpty ?? false;
+      final reel = _findReel(reelProvider);
+      if (reel == null) return false;
+      return _reelIsVideo(reel);
     } catch (e) {
       debugPrint('Error checking if reel has video: $e');
       return false;
@@ -149,9 +178,9 @@ class _SocialMoreOptionsBottomSheetState
   }
 
   Future<void> _saveForOffline(
-      BuildContext context,
-      SocialReelProvider reelProvider,
-      ) async {
+    BuildContext context,
+    SocialReelProvider reelProvider,
+  ) async {
     try {
       Reel? reel;
       try {
@@ -186,8 +215,8 @@ class _SocialMoreOptionsBottomSheetState
       final mediaUrl = isVideo
           ? reel.videoUrl.first
           : (reel.image.isNotEmpty
-          ? reel.image.first
-          : (reel.coverImage.isNotEmpty ? reel.coverImage : null));
+                ? reel.image.first
+                : (reel.coverImage.isNotEmpty ? reel.coverImage : null));
 
       if (mediaUrl == null || mediaUrl.isEmpty) {
         if (context.mounted) {
@@ -230,17 +259,6 @@ class _SocialMoreOptionsBottomSheetState
     }
   }
 
-  Future<String?> _showReportBottomSheet(BuildContext context) async {
-    final descriptionController = TextEditingController();
-    return showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (bottomSheetContext) =>
-          _ReportPostBottomSheet(descriptionController: descriptionController),
-    );
-  }
-
   Future<String?> _showWhyPostBottomSheet(BuildContext context) async {
     final descriptionController = TextEditingController();
     return showModalBottomSheet<String>(
@@ -255,14 +273,14 @@ class _SocialMoreOptionsBottomSheetState
   /// Runs Stripe payment flow for reel promotion. Returns paymentIntentId on
   /// success (to pass as payment_method_id to createPostToPromote), null on cancel/failure.
   Future<String?> _runPromotePaymentFlow(
-      BuildContext context, {
-        required double amount,
-        required int reelId,
-        required int promotionDays,
-      }) async {
+    BuildContext context, {
+    required double amount,
+    required int reelId,
+    required int promotionDays,
+  }) async {
     try {
       final profileProvider =
-      Provider.of<ProfileProvider>(context, listen: false);
+          Provider.of<ProfileProvider>(context, listen: false);
       final userEmail =
           profileProvider.userProfile?.email ?? 'customer@example.com';
 
@@ -281,7 +299,7 @@ class _SocialMoreOptionsBottomSheetState
       );
 
       return createResult.fold(
-            (failure) async {
+        (failure) async {
           if (context.mounted) {
             AppSnackbar.showError(
               failure.message ?? 'Failed to create payment intent',
@@ -289,12 +307,12 @@ class _SocialMoreOptionsBottomSheetState
           }
           return null;
         },
-            (paymentIntentResponse) async {
+        (paymentIntentResponse) async {
           try {
             await Stripe.instance.initPaymentSheet(
               paymentSheetParameters: SetupPaymentSheetParameters(
                 paymentIntentClientSecret:
-                paymentIntentResponse.data.clientSecret,
+                    paymentIntentResponse.data.clientSecret,
                 merchantDisplayName: 'Mr. Amani',
                 style: ThemeMode.system,
               ),
@@ -322,8 +340,8 @@ class _SocialMoreOptionsBottomSheetState
   }
 
   Future<({int days, int amount})?> _showPromoteBottomSheet(
-      BuildContext context,
-      ) async {
+    BuildContext context,
+  ) async {
     final daysController = TextEditingController(text: '3');
     final amountController = TextEditingController(text: '3');
     return showModalBottomSheet<({int days, int amount})>(
@@ -365,8 +383,8 @@ class _SocialMoreOptionsBottomSheetState
       final String? mediaUrl = isVideo
           ? reel.videoUrl.first
           : (reel.image.isNotEmpty
-          ? reel.image.first
-          : (reel.coverImage.isNotEmpty ? reel.coverImage : null));
+                ? reel.image.first
+                : (reel.coverImage.isNotEmpty ? reel.coverImage : null));
 
       if (mediaUrl == null || mediaUrl.isEmpty) {
         if (context.mounted) {
@@ -375,9 +393,9 @@ class _SocialMoreOptionsBottomSheetState
         return;
       }
 
-      // Check storage permission (no request - use PermissionHelper)
       if (context.mounted) {
-        final hasStorage = await PermissionHelper.instance.checkStorageForFeature(
+        final hasStorage =
+            await PermissionHelper.instance.requestStorageForDownload(
           context,
           featureName: 'downloading',
         );
@@ -483,11 +501,11 @@ class _SocialMoreOptionsBottomSheetState
       // Generate file name
       final extension = isVideo
           ? (mediaUrl.contains('.mp4')
-          ? '.mp4'
-          : (mediaUrl.contains('.mov') ? '.mov' : '.mp4'))
+                ? '.mp4'
+                : (mediaUrl.contains('.mov') ? '.mov' : '.mp4'))
           : (mediaUrl.contains('.jpg') || mediaUrl.contains('.jpeg')
-          ? '.jpg'
-          : (mediaUrl.contains('.png') ? '.png' : '.jpg'));
+                ? '.jpg'
+                : (mediaUrl.contains('.png') ? '.png' : '.jpg'));
       final fileName =
           'reel_${realPostId}_${DateTime.now().millisecondsSinceEpoch}$extension';
       final filePath = '${downloadDir.path}/$fileName';
@@ -683,26 +701,6 @@ class _SocialMoreOptionsBottomSheetState
       ),
     );
   }
-  Future<bool> checkAndRequestPermission() async {
-    if (Platform.isAndroid) {
-      // Android 13+
-      var status = await Permission.photos.status;
-
-      if (status.isGranted) return true;
-
-      status = await Permission.photos.request();
-
-      if (status.isGranted) return true;
-
-      if (status.isPermanentlyDenied) {
-        openAppSettings();
-      }
-    }
-
-    return false;
-  }
-
-
   // @override
   // Widget build(BuildContext context) {
   //   return Container(
@@ -1289,6 +1287,90 @@ class _SocialMoreOptionsBottomSheetState
   //     ),
   //   );
   // }
+  Future<void> _handleDeleteTap() async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A1A),
+        title: Text(
+          'Delete Post',
+          style: AppTypography.bodyLarge.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        content: Text(
+          'Are you sure you want to delete this post? This action cannot be undone.',
+          style: AppTypography.bodyMedium.copyWith(
+            color: Colors.white70,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(
+              'Cancel',
+              style: AppTypography.bodyMedium.copyWith(
+                color: Colors.white70,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(
+              'Delete',
+              style: AppTypography.bodyMedium.copyWith(
+                color: Colors.red,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldDelete != true || widget.realPostId == null) return;
+
+    SocialReelProvider? reelProvider;
+    try {
+      reelProvider = Provider.of<SocialReelProvider>(
+        context,
+        listen: false,
+      );
+    } catch (e) {
+      debugPrint('Error getting provider: $e');
+    }
+
+    if (!mounted) return;
+    Navigator.of(context).pop();
+
+    if (reelProvider == null) return;
+
+    try {
+      final reel = reelProvider.reels.firstWhere(
+        (r) => r.realPostId == widget.realPostId,
+      );
+
+      reelProvider.removeReelLocally(reel.id);
+
+      final success = await reelProvider.deleteReel(
+        reelId: reel.id,
+        isVideo: reel.videoUrl.isNotEmpty,
+      );
+
+      if (!success) {
+        debugPrint(
+          'Delete API failed, but reel was already removed optimistically',
+        );
+      }
+    } catch (e) {
+      debugPrint('Error deleting reel: $e');
+      if (mounted) {
+        AppSnackbar.showError(ToastMessages.genericError);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -1299,824 +1381,305 @@ class _SocialMoreOptionsBottomSheetState
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Drag handle
-          Container(
-            margin: EdgeInsets.only(top: 6.5.h),
-            width: 40.w,
-            height: 4.h,
-            decoration: BoxDecoration(
-              color: const Color(0xFF9B9B9B),
-              borderRadius: BorderRadius.circular(4.r),
-            ),
-          ),
-
-          // Top section container
-          Container(
-            margin: EdgeInsets.only(top: 15.h, left: 10.w, right: 10.w),
-            decoration: BoxDecoration(
-              color: const Color(0xFF353536),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-            ),
-            padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 0.h),
-            child: Column(
-              children: [
-                // _OptionItem(
-                //   icon: Icons.download_outlined,
-                //   label: 'Download',
-                //   onTap: () async {
-                //     // Get provider reference BEFORE popping
-                //     SocialReelProvider? reelProvider;
-                //     if (widget.realPostId != null) {
-                //       try {
-                //         reelProvider = Provider.of<SocialReelProvider>(
-                //           context,
-                //           listen: false,
-                //         );
-                //       } catch (e) {
-                //         debugPrint('Error getting provider: $e');
-                //       }
-                //     }
-                //
-                //     Navigator.of(context).pop();
-                //
-                //     // Download media if realPostId is provided
-                //     if (widget.realPostId != null && reelProvider != null) {
-                //       try {
-                //         // await _downloadMedia(
-                //         //   context: context,
-                //         //   reelProvider: reelProvider,
-                //         //   realPostId: widget.realPostId!,
-                //         // );
-                //         bool hasPermission = await checkAndRequestPermission();
-                //
-                //         if (!hasPermission) {
-                //           AppSnackbar.showError("Storage permission required");
-                //           return;
-                //         }
-                //
-                //         await _downloadMedia(
-                //           context: context,
-                //           reelProvider: reelProvider,
-                //           realPostId: widget.realPostId!,
-                //         );
-                //
-                //       } catch (e) {
-                //         debugPrint('Error downloading media: $e');
-                //         if (context.mounted) {
-                //           AppSnackbar.showError(
-                //             'Failed to download media: ${e.toString()}',
-                //           );
-                //         }
-                //       }
-                //     } else {
-                //       if (context.mounted) {
-                //         AppSnackbar.showError(ToastMessages.downloadError);
-                //       }
-                //     }
-                //   },
-                // ),
-                SizedBox(height: 20.h),
-
-                // _OptionItem(
-                //   icon: Icons.download_outlined,
-                //   label: 'Download',
-                //   onTap: () async {
-                //     SocialReelProvider? reelProvider;
-                //
-                //     if (widget.realPostId != null) {
-                //       try {
-                //         reelProvider = Provider.of<SocialReelProvider>(
-                //           context,
-                //           listen: false,
-                //         );
-                //       } catch (e) {
-                //         debugPrint('Error getting provider: $e');
-                //       }
-                //     }
-                //
-                //     Navigator.of(context).pop();
-                //
-                //     if (widget.realPostId != null && reelProvider != null) {
-                //       try {
-                //         // ✅ ANDROID 13+ SAFE PERMISSION (NO HELPER IMPACT)
-                //         final status = await Permission.photos.request();
-                //
-                //         if (!(status.isGranted ||
-                //             status.isLimited ||
-                //             status.isProvisional ||
-                //             status.isRestricted)) {
-                //
-                //           if (status.isPermanentlyDenied) {
-                //             openAppSettings();
-                //           } else {
-                //             AppSnackbar.showError("Storage permission required");
-                //           }
-                //           return;
-                //         }
-                //         print("Name For download >>>>>>>>>>>${widget}");
-                //
-                //         // // ✅ DOWNLOAD
-                //         await _downloadMedia(
-                //           context: context,
-                //           reelProvider: reelProvider,
-                //           realPostId: widget.realPostId!,
-                //
-                //         );
-                //
-                //       } catch (e) {
-                //         debugPrint('Error downloading media: $e');
-                //         if (context.mounted) {
-                //           AppSnackbar.showError(
-                //             'Failed to download media: ${e.toString()}',
-                //           );
-                //         }
-                //       }
-                //     } else {
-                //       if (context.mounted) {
-                //         AppSnackbar.showError(ToastMessages.downloadError);
-                //       }
-                //     }
-                //   },
-                // ),
-                _OptionItem(
-                  icon: Icons.download_outlined,
-                  label: 'Download',
-                  onTap: () async {
-                    SocialReelProvider? reelProvider;
-
-                    if (widget.realPostId != null) {
-                      try {
-                        reelProvider = Provider.of<SocialReelProvider>(
-                          context,
-                          listen: false,
-                        );
-                      } catch (e) {
-                        debugPrint('Error getting provider: $e');
-                      }
-                    }
-
-                    Navigator.of(context).pop();
-
-                    if (widget.realPostId != null && reelProvider != null) {
-                      try {
-                        // ✅ STEP 1: Request permission
-                        PermissionStatus status = await Permission.photos.request();
-
-                        // ✅ STEP 2: If denied → retry once (better UX)
-                        if (status.isDenied) {
-                          status = await Permission.photos.request();
-                        }
-
-                        // ✅ STEP 3: If still not granted → open settings
-                        if (!(status.isGranted ||
-                            status.isLimited ||
-                            status.isProvisional ||
-                            status.isRestricted)) {
-
-                          await openAppSettings();
-                          return;
-                        }
-
-                        // ✅ STEP 4: Continue download
-                        print("Downloading Post ID >>> ${widget.realPostId}");
-
-                        await _downloadMedia(
-                          context: context,
-                          reelProvider: reelProvider,
-                          realPostId: widget.realPostId!,
-                        );
-
-                      } catch (e) {
-                        debugPrint('Error downloading media: $e');
-
-                        if (context.mounted) {
-                          AppSnackbar.showError(
-                            'Failed to download media',
-                          );
-                        }
-                      }
-                    } else {
-                      if (context.mounted) {
-                        AppSnackbar.showError(ToastMessages.downloadError);
-                      }
-                    }
-                  },
-                ),
-
-                SizedBox(height: 13.h),
-                // _OptionItem(
-                //   icon: Icons.refresh,
-                //   label: 'Remix',
-                //   onTap: () {
-                //     Navigator.of(context).pop();
-                //     context.push(AppRoutes.socialRemix);
-                //   },
-                // ),
-
-                SizedBox(height: 13.h),
-                // _OptionItem(
-                //   icon: Icons.heart_broken,
-                //   label: 'Not interested',
-                //   onTap: () async {
-                //     // Get provider reference BEFORE popping
-                //     SocialReelProvider? reelProvider;
-                //     if (widget.realPostId != null) {
-                //       try {
-                //         reelProvider = Provider.of<SocialReelProvider>(
-                //           context,
-                //           listen: false,
-                //         );
-                //       } catch (e) {
-                //         debugPrint('Error getting provider: $e');
-                //       }
-                //     }
-                //
-                //     Navigator.of(context).pop();
-                //
-                //     // Call API if realPostId is provided
-                //     if (widget.realPostId != null && reelProvider != null) {
-                //       try {
-                //         await reelProvider.markNotInterestedPost(
-                //           realPostId: widget.realPostId!,
-                //         );
-                //       } catch (e) {
-                //         // Error handling is done in the provider
-                //         debugPrint('Error marking post as not interested: $e');
-                //       }
-                //     }
-                //   },
-                // ),
-
-                ///OLD NOT INTERESTED
-                // _OptionItem(
-                //   icon: (widget.realPostId != null &&
-                //       Provider.of<SocialReelProvider>(context)
-                //           .isNotInterested(widget.realPostId!))
-                //       ? Icons.favorite
-                //       : Icons.heart_broken,
-                //
-                //   label: (widget.realPostId != null &&
-                //       Provider.of<SocialReelProvider>(context)
-                //           .isNotInterested(widget.realPostId!))
-                //       ? 'Interested'
-                //       : 'Not interested',
-                //
-                //   onTap: () async {
-                //     SocialReelProvider? reelProvider;
-                //
-                //     if (widget.realPostId != null) {
-                //       try {
-                //         reelProvider = Provider.of<SocialReelProvider>(
-                //           context,
-                //           listen: false,
-                //         );
-                //       } catch (e) {
-                //         debugPrint('Error getting provider: $e');
-                //       }
-                //     }
-                //
-                //     Navigator.of(context).pop();
-                //
-                //     if (widget.realPostId != null && reelProvider != null) {
-                //       try {
-                //         // 🔥 LOCAL TOGGLE (instant UI change)
-                //         reelProvider.toggleNotInterestedLocal(widget.realPostId!);
-                //
-                //         // 🔥 API CALL (existing)
-                //         await reelProvider.markNotInterestedPost(
-                //           realPostId: widget.realPostId!,
-                //         );
-                //       } catch (e) {
-                //         debugPrint('Error marking post as not interested: $e');
-                //       }
-                //     }
-                //   },
-                // ),
-
-                // ✅ Hide on own post
-                if (!_isCurrentUserOwner) ...[
-                  _OptionItem(
-                    icon: (widget.realPostId != null &&
-                        Provider.of<SocialReelProvider>(context)
-                            .isNotInterested(widget.realPostId!))
-                        ? Icons.favorite
-                        : Icons.heart_broken,
-
-                    label: (widget.realPostId != null &&
-                        Provider.of<SocialReelProvider>(context)
-                            .isNotInterested(widget.realPostId!))
-                        ? 'Interested'
-                        : 'Not interested',
-
-                    onTap: () async {
-                      SocialReelProvider? reelProvider;
-
-                      if (widget.realPostId != null) {
-                        try {
-                          reelProvider = Provider.of<SocialReelProvider>(
-                            context,
-                            listen: false,
-                          );
-                        } catch (e) {
-                          debugPrint('Error getting provider: $e');
-                        }
-                      }
-
-                      Navigator.of(context).pop();
-
-                      if (widget.realPostId != null && reelProvider != null) {
-                        try {
-                          // 🔥 LOCAL TOGGLE (instant UI change)
-                          reelProvider.toggleNotInterestedLocal(widget.realPostId!);
-
-                          // 🔥 API CALL
-                          await reelProvider.markNotInterestedPost(
-                            realPostId: widget.realPostId!,
-                          );
-                        } catch (e) {
-                          debugPrint('Error marking post as not interested: $e');
-                        }
-                      }
-                    },
-                  ),
-
-                  SizedBox(height: 13.h),
-                ],
-
-                // SizedBox(height: 13.h),
-                // Show delete option only if current user owns the post
-                if (_isCurrentUserOwner) ...[
-                  _OptionItem(
-                    icon: Icons.delete_outline,
-                    label: 'Delete',
-                    onTap: () async {
-                      // Show confirmation dialog
-                      final shouldDelete = await showDialog<bool>(
-                        context: context,
-                        builder: (dialogContext) => AlertDialog(
-                          backgroundColor: const Color(0xFF1A1A1A),
-                          title: Text(
-                            'Delete Post',
-                            style: AppTypography.bodyLarge.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          content: Text(
-                            'Are you sure you want to delete this post? This action cannot be undone.',
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: Colors.white70,
-                            ),
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () =>
-                                  Navigator.of(dialogContext).pop(false),
-                              child: Text(
-                                'Cancel',
-                                style: AppTypography.bodyMedium.copyWith(
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () =>
-                                  Navigator.of(dialogContext).pop(true),
-                              child: Text(
-                                'Delete',
-                                style: AppTypography.bodyMedium.copyWith(
-                                  color: Colors.red,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-
-                      if (shouldDelete == true && widget.realPostId != null) {
-                        // Get provider reference
-                        SocialReelProvider? reelProvider;
-                        try {
-                          reelProvider = Provider.of<SocialReelProvider>(
-                            context,
-                            listen: false,
-                          );
-                        } catch (e) {
-                          debugPrint('Error getting provider: $e');
-                        }
-
-                        Navigator.of(context).pop(); // Close bottom sheet
-
-                        // Call delete API with optimistic update
-                        if (reelProvider != null) {
-                          try {
-                            // Find the reel to get its ID for deletion
-                            final reel = reelProvider.reels.firstWhere(
-                                  (r) => r.realPostId == widget.realPostId,
-                            );
-
-                            // Optimistic update: remove from local list immediately
-                            reelProvider.removeReelLocally(reel.id);
-                            debugPrint(
-                              'Optimistically removed reel ${reel.id} from local list',
-                            );
-
-                            // Call API in background
-                            final success = await reelProvider.deleteReel(
-                              reelId: reel.id,
-                              isVideo: reel.videoUrl.isNotEmpty,
-                            );
-
-                            if (!success) {
-                              debugPrint(
-                                'Delete API failed, but reel was already removed optimistically',
-                              );
-                              // Note: Since we removed it optimistically, we can't easily rollback
-                              // The UI will show the updated state, and user can refresh if needed
-                            }
-                          } catch (e) {
-                            debugPrint('Error deleting reel: $e');
-                            if (context.mounted) {
-                              AppSnackbar.showError(ToastMessages.genericError);
-                            }
-                            // Note: Since we removed it optimistically, we can't easily rollback
-                            // The UI will show the updated state, and user can refresh if needed
-                          }
-                        }
-                      }
-                    },
-                  ),
-                  SizedBox(height: 13.h),
-                ],
-                // Show report option only for other users' posts (not own post)
-                if (!_isCurrentUserOwner) ...[
-                  _OptionItem(
-                    icon: Icons.flag_outlined,
-                    label: 'Report',
-                    onTap: () async {
-                      // Get provider reference BEFORE popping
-                      SocialReelProvider? reelProvider;
-                      if (widget.realPostId != null) {
-                        try {
-                          reelProvider = Provider.of<SocialReelProvider>(
-                            context,
-                            listen: false,
-                          );
-                        } catch (e) {
-                          debugPrint('Error getting provider: $e');
-                        }
-                      }
-
-                      Navigator.of(context).pop();
-
-                      // Show report bottom sheet if realPostId is provided
-                      if (widget.realPostId != null && reelProvider != null) {
-                        final description = await _showReportBottomSheet(
-                          context,
-                        );
-                        if (description != null && description.isNotEmpty) {
-                          try {
-                            await reelProvider.createReelReport(
-                              realPostId: widget.realPostId!,
-                              description: description,
-                            );
-                          } catch (e) {
-                            // Error handling is done in the provider
-                            debugPrint('Error creating reel report: $e');
-                          }
-                        }
-                      }
-                    },
-                  ),
-                  SizedBox(height: 13.h),
-                ],
-              ],
-            ),
-          ),
-
-          // // Divider
-          // Container(
-          //   margin: EdgeInsets.symmetric(vertical: 15.h),
-          //   height: 1.h,
-          //   color: const Color(0xFF353536),
-          // ),
-          //
-          // // Bottom section container
-          Container(
-            margin: EdgeInsets.only(
-              // top: 15.h,
-              left: 10.w,
-              right: 10.w,
-              bottom: 10.h,
-            ),
-            decoration: BoxDecoration(
-              color: const Color(0xFF353536),
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(20.r),
-                // top: Radius.circular(20.r),
-              ),
-            ),
-            padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 5.h),
-            child: Column(
-              children: [
-                // Speed option with selector - show for video and/or music posts
-                if (_hasVideo || _hasMusic) ...[
-                  _SpeedOption(
-                    selectedSpeed: _selectedSpeed,
-                    onSpeedChanged: (speed) {
-                      setState(() {
-                        _selectedSpeed = speed;
-                        // Convert speed string to double and notify parent
-                        final speedValue = double.parse(
-                          speed.replaceAll('x', ''),
-                        );
-                        widget.onSpeedChanged?.call(speedValue);
-                      });
-                    },
-                  ),
-                  SizedBox(height: 13.h),
-                ],
-                _OptionItem(
-                  icon: Icons.aspect_ratio_outlined,
-                  label: 'Clear display',
-                  onTap: () {
-                    final reelProvider = Provider.of<SocialReelProvider>(
-                      context,
-                      listen: false,
-                    );
-                    Navigator.of(context).pop();
-                    reelProvider.setClearDisplayMode(true);
-                  },
-                ),
-                SizedBox(height: 13.h),
-                _OptionItem(
-                  icon: Icons.cloud_off_outlined,
-                  label: 'Offline watching',
-                  onTap: () async {
-                    SocialReelProvider? reelProvider;
-                    if (widget.realPostId != null) {
-                      try {
-                        reelProvider = Provider.of<SocialReelProvider>(
-                          context,
-                          listen: false,
-                        );
-                      } catch (e) {
-                        debugPrint('Error getting provider: $e');
-                      }
-                    }
-
-                    Navigator.of(context).pop();
-
-                    if (widget.realPostId == null || reelProvider == null) {
-                      if (context.mounted) {
-                        AppSnackbar.showError(ToastMessages.genericError);
-                      }
-                      return;
-                    }
-
-                    await _saveForOffline(context, reelProvider);
-                  },
-                ),
-                SizedBox(height: 13.h),
-                // _OptionItem(
-                //   icon: Icons.closed_caption_outlined,
-                //   label: 'Captions and translation',
-                //   onTap: () {
-                //     Navigator.of(context).pop();
-                //     // Handle captions
-                //   },
-                // ),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.closed_caption_outlined,
-                      size: 18.w,
-                      color: Colors.white,
-                    ),
-
-                    SizedBox(width: 10.w),
-
-                    Text(
-                      'Captions and translation',
-                      style: AppTypography.bodyMedium.copyWith(
-                        fontSize: 16.sp,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 0.2,
-                      ),
-                    ),
-
-                    const Spacer(),
-
-                    GestureDetector(
-                      onTap: () async {
-                        setState(() {
-                          _isCaptionsEnabled = !_isCaptionsEnabled;
-                        });
-                        // ✅ Auto close after 2 seconds
-                        await Future.delayed(const Duration(seconds: 1));
-
-                        if (mounted) {
-                          Navigator.of(context).pop();
-                        }
-
-                        debugPrint(
-                          'Captions Enabled: $_isCaptionsEnabled',
-                        );
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        width: 46.w,
-                        height: 26.h,
-                        padding: EdgeInsets.symmetric(horizontal: 3.w),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20.r),
-                          color: _isCaptionsEnabled
-                              ? Colors.pink
-                              : const Color(0xFF111111),
-                        ),
-                        child: AnimatedAlign(
-                          duration: const Duration(milliseconds: 200),
-                          alignment: _isCaptionsEnabled
-                              ? Alignment.centerRight
-                              : Alignment.centerLeft,
-                          child: Container(
-                            width: 20.w,
-                            height: 20.w,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _isCaptionsEnabled
-                                  ? Colors.white
-                                  : Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                // if (_isCurrentUserOwner)...[
-                SizedBox(height: 13.h),
-                _OptionItem(
-                  icon: Icons.qr_code,
-                  label: 'View QR Code',
-                  onTap: () async {
-                    _showPostQr(context,widget.qrCode);
-                  },
-                ),
-                // ],
-
-                SizedBox(height: 13.h),
-                _OptionItem(
-                  icon: Icons.picture_in_picture_outlined,
-                  label: 'Picture-in-Picture',
-                  onTap: () async {
-                    // Get provider reference BEFORE popping
-                    SocialReelProvider? reelProvider;
-                    if (widget.realPostId != null) {
-                      try {
-                        reelProvider = Provider.of<SocialReelProvider>(
-                          context,
-                          listen: false,
-                        );
-                      } catch (e) {
-                        debugPrint('Error getting provider: $e');
-                      }
-                    }
-
-                    Navigator.of(context).pop();
-
-                    if (!context.mounted) return;
-
-                    if (widget.realPostId == null || reelProvider == null) {
-                      AppSnackbar.showError(
-                        'Unable to start Picture-in-Picture for this post',
-                      );
-                      return;
-                    }
-
-                    final success = reelProvider.startPictureInPicture(
-                      realPostId: widget.realPostId!,
-                    );
-
-                    if (!success) {
-                      AppSnackbar.showError(
-                        'Unable to start Picture-in-Picture. Please try again.',
-                      );
-                    } else {
-                      AppSnackbar.showSuccess(
-                        'Picture-in-Picture started',
-                      );
-                    }
-                  },
-                ),
-                SizedBox(height: 13.h),
-                _OptionItem(
-                  icon: Icons.help_outline,
-                  label: 'Why this post',
-                  onTap: () async {
-                    // Get provider reference BEFORE popping
-                    SocialReelProvider? reelProvider;
-                    if (widget.realPostId != null) {
-                      try {
-                        reelProvider = Provider.of<SocialReelProvider>(
-                          context,
-                          listen: false,
-                        );
-                      } catch (e) {
-                        debugPrint('Error getting provider: $e');
-                      }
-                    }
-
-                    Navigator.of(context).pop();
-
-                    // Show why post bottom sheet if realPostId is provided
-                    if (widget.realPostId != null && reelProvider != null) {
-                      final description = await _showWhyPostBottomSheet(
-                        context,
-                      );
-                      if (description != null && description.isNotEmpty) {
-                        try {
-                          await reelProvider.createReelWhyPost(
-                            realPostId: widget.realPostId!,
-                            description: description,
-                          );
-                        } catch (e) {
-                          // Error handling is done in the provider
-                          debugPrint('Error creating reel why post: $e');
-                        }
-                      }
-                    }
-                  },
-                ),
-                SizedBox(height: 13.h),
-                _OptionItem(
-                  icon: Icons.trending_up,
-                  label: 'Promote',
-                  onTap: () async {
-                    SocialReelProvider? reelProvider;
-                    if (widget.realPostId != null) {
-                      try {
-                        reelProvider = Provider.of<SocialReelProvider>(
-                          context,
-                          listen: false,
-                        );
-                      } catch (e) {
-                        debugPrint('Error getting provider: $e');
-                      }
-                    }
-
-                    // Show promote sheet first (don't pop - context must stay valid for payment + API)
-                    if (widget.realPostId != null && reelProvider != null) {
-                      final result = await _showPromoteBottomSheet(context);
-                      if (result != null && context.mounted) {
-                        try {
-                          final paymentId = await _runPromotePaymentFlow(
-                            context,
-                            amount: result.amount.toDouble(),
-                            reelId: widget.realPostId!,
-                            promotionDays: result.days,
-                          );
-                          if (paymentId != null && context.mounted) {
-                            await reelProvider.createPostToPromote(
-                              reelId: widget.realPostId!,
-                              promotionDays: result.days,
-                              promotionAmount: result.amount,
-                              referenceNumber:
-                              'REF${DateTime.now().millisecondsSinceEpoch}',
-                              paymentMethodId: paymentId,
-                            );
-                          }
-                        } catch (e) {
-                          debugPrint('Error promoting reel: $e');
-                          if (context.mounted) {
-                            AppSnackbar.showError(
-                              'Failed to promote reel: ${e.toString()}',
-                            );
-                          }
-                        }
-                      }
-                      // Close more options only after payment + promote flow completes
-                      if (context.mounted) {
-                        Navigator.of(context).pop();
-                      }
-                    } else {
-                      Navigator.of(context).pop();
-                      AppSnackbar.showError(
-                        'Unable to promote - reel not found',
-                      );
-                    }
-                  },
-                ),
-                SizedBox(height: 10.h),
-              ],
-            ),
-          ),
+          _buildDragHandle(),
+          _buildFigmaLayout(),
         ],
       ),
     );
   }
+
+  Widget _buildDragHandle() {
+    return Container(
+      margin: EdgeInsets.only(top: 6.5.h),
+      width: 40.w,
+      height: 4.h,
+      decoration: BoxDecoration(
+        color: const Color(0xFF9B9B9B),
+        borderRadius: BorderRadius.circular(4.r),
+      ),
+    );
+  }
+
+  /// Figma menu layout (Download → Report, divider, Speed → Remix).
+  Widget _buildFigmaLayout() {
+    final isNotInterested = widget.realPostId != null &&
+        Provider.of<SocialReelProvider>(context)
+            .isNotInterested(widget.realPostId!);
+
+    return Container(
+      margin: EdgeInsets.only(top: 15.h, left: 10.w, right: 10.w, bottom: 10.h),
+      decoration: BoxDecoration(
+        color: const Color(0xFF353536),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(20.r),
+          bottom: Radius.circular(20.r),
+        ),
+      ),
+      padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 15.h),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _OptionItem(
+            icon: Icons.download_outlined,
+            label: 'Download',
+            onTap: () async {
+              SocialReelProvider? reelProvider;
+              if (widget.realPostId != null) {
+                try {
+                  reelProvider = Provider.of<SocialReelProvider>(
+                    context,
+                    listen: false,
+                  );
+                } catch (e) {
+                  debugPrint('Error getting provider: $e');
+                }
+              }
+
+              Navigator.of(context).pop();
+
+              if (widget.realPostId != null && reelProvider != null) {
+                try {
+                  await _downloadMedia(
+                    context: context,
+                    reelProvider: reelProvider,
+                    realPostId: widget.realPostId!,
+                  );
+                } catch (e) {
+                  debugPrint('Error downloading media: $e');
+                  if (context.mounted) {
+                    AppSnackbar.showError('Failed to download media');
+                  }
+                }
+              } else if (context.mounted) {
+                AppSnackbar.showError(ToastMessages.downloadError);
+              }
+            },
+          ),
+          if (!_isCurrentUserOwner) ...[
+            SizedBox(height: 13.h),
+            _OptionItem(
+              icon: isNotInterested ? Icons.favorite : Icons.heart_broken,
+              label: isNotInterested ? 'Interested' : 'Not interested',
+              onTap: () async {
+                SocialReelProvider? reelProvider;
+                if (widget.realPostId != null) {
+                  try {
+                    reelProvider = Provider.of<SocialReelProvider>(
+                      context,
+                      listen: false,
+                    );
+                  } catch (e) {
+                    debugPrint('Error getting provider: $e');
+                  }
+                }
+
+                Navigator.of(context).pop();
+
+                if (widget.realPostId != null && reelProvider != null) {
+                  try {
+                    reelProvider.toggleNotInterestedLocal(widget.realPostId!);
+                    await reelProvider.markNotInterestedPost(
+                      realPostId: widget.realPostId!,
+                    );
+                  } catch (e) {
+                    debugPrint('Error marking post as not interested: $e');
+                  }
+                }
+              },
+            ),
+          ],
+          SizedBox(height: 13.h),
+          if (_isCurrentUserOwner) ...[
+            _OptionItem(
+              icon: Icons.delete_outline,
+              label: 'Delete',
+              onTap: _handleDeleteTap,
+            ),
+          ] else
+            _OptionItem(
+              icon: Icons.flag_outlined,
+              label: 'Report',
+              onTap: () {
+                if (widget.realPostId == null) return;
+
+                Navigator.of(context).pop();
+                context.push(
+                  AppRoutes.reportIssue,
+                  extra: {'realPostId': widget.realPostId},
+                );
+              },
+            ),
+          Container(
+            margin: EdgeInsets.symmetric(vertical: 15.h),
+            height: 1.h,
+            color: const Color(0xFF111111),
+          ),
+          if (_showSpeedControl) ...[
+            _SpeedOption(
+              selectedSpeed: _selectedSpeed,
+              onSpeedChanged: (speed) {
+                setState(() {
+                  _selectedSpeed = speed;
+                  final speedValue = double.parse(speed.replaceAll('x', ''));
+                  widget.onSpeedChanged?.call(speedValue);
+                });
+              },
+            ),
+            SizedBox(height: 13.h),
+          ],
+          _OptionItem(
+            icon: Icons.cloud_off_outlined,
+            label: 'Offline watching',
+            onTap: () async {
+              SocialReelProvider? reelProvider;
+              if (widget.realPostId != null) {
+                try {
+                  reelProvider = Provider.of<SocialReelProvider>(
+                    context,
+                    listen: false,
+                  );
+                } catch (e) {
+                  debugPrint('Error getting provider: $e');
+                }
+              }
+
+              Navigator.of(context).pop();
+
+              if (widget.realPostId == null || reelProvider == null) {
+                if (context.mounted) {
+                  AppSnackbar.showError(ToastMessages.genericError);
+                }
+                return;
+              }
+
+              await _saveForOffline(context, reelProvider);
+            },
+          ),
+          SizedBox(height: 13.h),
+          _OptionItemWithTrailing(
+            icon: Icons.text_fields_outlined,
+            label: 'Captions and translation',
+            trailing: Switch.adaptive(
+              value: _captionsEnabled,
+              onChanged: (value) {
+                setState(() => _captionsEnabled = value);
+                Provider.of<SocialReelProvider>(context, listen: false)
+                    .setReelCaptionsTranslationEnabled(value);
+              },
+              activeTrackColor: Colors.white.withValues(alpha: 0.35),
+              inactiveThumbColor: Colors.white,
+              inactiveTrackColor: const Color(0xFF111111),
+            ),
+          ),
+          SizedBox(height: 13.h),
+          _OptionItem(
+            icon: Icons.help_outline,
+            label: 'Why this post',
+            onTap: () async {
+              SocialReelProvider? reelProvider;
+              if (widget.realPostId != null) {
+                try {
+                  reelProvider = Provider.of<SocialReelProvider>(
+                    context,
+                    listen: false,
+                  );
+                } catch (e) {
+                  debugPrint('Error getting provider: $e');
+                }
+              }
+
+              Navigator.of(context).pop();
+
+              if (widget.realPostId != null && reelProvider != null) {
+                final description = await _showWhyPostBottomSheet(context);
+                if (description != null && description.isNotEmpty) {
+                  try {
+                    await reelProvider.createReelWhyPost(
+                      realPostId: widget.realPostId!,
+                      description: description,
+                    );
+                  } catch (e) {
+                    debugPrint('Error creating reel why post: $e');
+                  }
+                }
+              }
+            },
+          ),
+          SizedBox(height: 13.h),
+          _OptionItem(
+            icon: Icons.trending_up,
+            label: 'Promote',
+            onTap: () async {
+              SocialReelProvider? reelProvider;
+              if (widget.realPostId != null) {
+                try {
+                  reelProvider = Provider.of<SocialReelProvider>(
+                    context,
+                    listen: false,
+                  );
+                } catch (e) {
+                  debugPrint('Error getting provider: $e');
+                }
+              }
+
+              if (widget.realPostId != null && reelProvider != null) {
+                final result = await _showPromoteBottomSheet(context);
+                if (result != null && context.mounted) {
+                  try {
+                    final paymentId = await _runPromotePaymentFlow(
+                      context,
+                      amount: result.amount.toDouble(),
+                      reelId: widget.realPostId!,
+                      promotionDays: result.days,
+                    );
+                    if (paymentId != null && context.mounted) {
+                      await reelProvider.createPostToPromote(
+                        reelId: widget.realPostId!,
+                        promotionDays: result.days,
+                        promotionAmount: result.amount,
+                        referenceNumber:
+                            'REF${DateTime.now().millisecondsSinceEpoch}',
+                        paymentMethodId: paymentId,
+                      );
+                    }
+                  } catch (e) {
+                    debugPrint('Error promoting reel: $e');
+                    if (context.mounted) {
+                      AppSnackbar.showError(
+                        'Failed to promote reel: ${e.toString()}',
+                      );
+                    }
+                  }
+                }
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                }
+              } else {
+                Navigator.of(context).pop();
+                AppSnackbar.showError('Unable to promote - reel not found');
+              }
+            },
+          ),
+          SizedBox(height: 13.h),
+          // _OptionItem(
+          //   icon: Icons.shuffle,
+          //   label: 'Remix',
+          //   onTap: () {
+          //     Navigator.of(context).pop();
+          //     context.push(AppRoutes.socialRemix);
+          //   },
+          // ),
+          // SizedBox(height: 5.h),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Legacy layout (_buildOldLayout) removed — use _buildFigmaLayout instead.
+  // Had: Clear display, View QR Code, Picture-in-Picture, split containers.
+  // ---------------------------------------------------------------------------
+
   // void _showPostQr(BuildContext context, PostModel post) {
   //   Get.bottomSheet(
   //     Container(
@@ -2316,6 +1879,40 @@ class _OptionItem extends StatelessWidget {
   }
 }
 
+class _OptionItemWithTrailing extends StatelessWidget {
+  const _OptionItemWithTrailing({
+    required this.icon,
+    required this.label,
+    required this.trailing,
+  });
+
+  final IconData icon;
+  final String label;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 18.w, color: Colors.white),
+        SizedBox(width: 10.w),
+        Expanded(
+          child: Text(
+            label,
+            style: AppTypography.bodyMedium.copyWith(
+              fontSize: 16.sp,
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ),
+        trailing,
+      ],
+    );
+  }
+}
+
 class _SpeedOption extends StatelessWidget {
   const _SpeedOption({
     required this.selectedSpeed,
@@ -2386,143 +1983,6 @@ class _SpeedOption extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ReportPostBottomSheet extends StatelessWidget {
-  const _ReportPostBottomSheet({required this.descriptionController});
-
-  final TextEditingController descriptionController;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF111111),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Drag handle
-              Container(
-                margin: EdgeInsets.only(top: 6.5.h),
-                width: 40.w,
-                height: 4.h,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF9B9B9B),
-                  borderRadius: BorderRadius.circular(4.r),
-                ),
-              ),
-
-              // Content container
-              Container(
-                margin: EdgeInsets.only(top: 15.h, left: 10.w, right: 10.w),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF353536),
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(20.r),
-                  ),
-                ),
-                padding: EdgeInsets.all(20.w),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Title
-                    Text(
-                      'Report Post',
-                      style: AppTypography.bodyMedium.copyWith(
-                        fontSize: 18.sp,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(height: 20.h),
-
-                    // Text field
-                    TextField(
-                      controller: descriptionController,
-                      maxLines: 4,
-                      style: AppTypography.bodyMedium.copyWith(
-                        fontSize: 14.sp,
-                        color: Colors.white,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Please describe the issue...',
-                        hintStyle: AppTypography.bodyMedium.copyWith(
-                          fontSize: 14.sp,
-                          color: Colors.white.withOpacity(0.5),
-                        ),
-                        filled: true,
-                        fillColor: const Color(0xFF2A2A2A),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10.r),
-                          borderSide: BorderSide.none,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10.r),
-                          borderSide: BorderSide.none,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10.r),
-                          borderSide: BorderSide(
-                            color: Colors.white.withOpacity(0.3),
-                            width: 1,
-                          ),
-                        ),
-                        contentPadding: EdgeInsets.all(12.w),
-                      ),
-                    ),
-                    SizedBox(height: 20.h),
-
-                    // Buttons row
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: Text(
-                            'Cancel',
-                            style: AppTypography.bodyMedium.copyWith(
-                              fontSize: 14.sp,
-                              color: Colors.white.withOpacity(0.7),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 16.w),
-                        TextButton(
-                          onPressed: () {
-                            final description = descriptionController.text
-                                .trim();
-                            Navigator.of(context).pop(description);
-                          },
-                          child: Text(
-                            'Submit',
-                            style: AppTypography.bodyMedium.copyWith(
-                              fontSize: 14.sp,
-                              color: Colors.red,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 10.h),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

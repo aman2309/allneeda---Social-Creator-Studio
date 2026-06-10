@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -34,20 +36,44 @@ class SocialCameraManager extends ChangeNotifier {
     return granted;
   }
 
+  /// Picks a camera matching [preferredLensDirection], then falls back to back,
+  /// front, or the first available device.
+  CameraDescription _cameraForPreferredLens(CameraLensDirection preferred) {
+    final list = _availableCameras!;
+    CameraDescription? firstLens(CameraLensDirection d) {
+      for (final c in list) {
+        if (c.lensDirection == d) return c;
+      }
+      return null;
+    }
+
+    return firstLens(preferred) ??
+        firstLens(CameraLensDirection.back) ??
+        firstLens(CameraLensDirection.front) ??
+        list.first;
+  }
+
   /// Initialize camera (for both photo and video modes)
   /// Set [force] to true to reinitialize even if already initialized
-  Future<bool> initializeCamera({bool force = false}) async {
+  ///
+  /// [preferredLensDirection] defaults to back for existing callers (e.g. scanning).
+  Future<bool> initializeCamera({
+    bool force = false,
+    CameraLensDirection preferredLensDirection = CameraLensDirection.back,
+  }) async {
     if (_isCameraInitialized && !force) return true;
 
-    // If force reinitializing, dispose existing controller first
+    // If force reinitializing, drop UI reference before native dispose.
     if (force && _cameraController != null) {
+      final old = _cameraController;
+      _cameraController = null;
+      _isCameraInitialized = false;
+      notifyListeners();
       try {
-        await _cameraController!.dispose();
+        await old?.dispose();
       } catch (e) {
         debugPrint('Error disposing camera during force reinit: $e');
       }
-      _cameraController = null;
-      _isCameraInitialized = false;
     }
 
     try {
@@ -57,11 +83,7 @@ class SocialCameraManager extends ChangeNotifier {
         return false;
       }
 
-      // Use back camera by default
-      final camera = _availableCameras!.firstWhere(
-        (cam) => cam.lensDirection == CameraLensDirection.back,
-        orElse: () => _availableCameras!.first,
-      );
+      final camera = _cameraForPreferredLens(preferredLensDirection);
 
       _cameraController = CameraController(
         camera,
@@ -97,7 +119,18 @@ class SocialCameraManager extends ChangeNotifier {
       orElse: () => _availableCameras!.first,
     );
 
-    await _cameraController!.dispose();
+    final oldController = _cameraController;
+    _cameraController = null;
+    _isCameraInitialized = false;
+    notifyListeners();
+
+    if (oldController != null) {
+      try {
+        await oldController.dispose();
+      } catch (e) {
+        debugPrint('Error disposing camera during switch: $e');
+      }
+    }
 
     _cameraController = CameraController(
       newCamera,
@@ -137,12 +170,18 @@ class SocialCameraManager extends ChangeNotifier {
 
   /// Dispose camera controller
   Future<void> disposeCamera() async {
-    if (_cameraController != null) {
-      await _cameraController!.dispose();
-      _cameraController = null;
-      _isCameraInitialized = false;
-      _isFlashOn = false;
-      notifyListeners();
+    final controller = _cameraController;
+    if (controller == null) return;
+
+    _cameraController = null;
+    _isCameraInitialized = false;
+    _isFlashOn = false;
+    notifyListeners();
+
+    try {
+      await controller.dispose();
+    } catch (e) {
+      debugPrint('Error disposing camera: $e');
     }
   }
 
@@ -152,9 +191,16 @@ class SocialCameraManager extends ChangeNotifier {
   /// Dispose all camera resources
   @override
   void dispose() {
-    _cameraController?.dispose();
+    final controller = _cameraController;
     _cameraController = null;
     _isCameraInitialized = false;
+    if (controller != null) {
+      unawaited(
+        controller.dispose().catchError(
+          (Object e) => debugPrint('Error disposing camera in manager: $e'),
+        ),
+      );
+    }
     super.dispose();
   }
 }

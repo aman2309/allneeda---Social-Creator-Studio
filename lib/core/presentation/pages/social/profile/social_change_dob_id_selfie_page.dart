@@ -11,11 +11,11 @@ import '../../../../themes/app_colors.dart';
 import '../../../../themes/app_typography.dart';
 import '../../../../../core/navigation/app_routes.dart';
 import '../../../../../core/utils/app_snackbar.dart';
+import '../../../../../features/id_verification/presentation/providers/id_verification_provider.dart';
 import '../../../providers/profile/change_dob_id_flow_provider.dart';
 import '../../../providers/profile/profile_provider.dart';
 
-/// Step 3/3: Take selfie - Figma 1835-55660.
-/// Captures selfie and navigates to success. No upload or profile update.
+/// Step 3/3: Take selfie - uploads all images and submits ID verification.
 class SocialChangeDobIdSelfiePage extends StatefulWidget {
   const SocialChangeDobIdSelfiePage({super.key});
 
@@ -108,8 +108,25 @@ class _SocialChangeDobIdSelfiePageState extends State<SocialChangeDobIdSelfiePag
         return;
       }
 
-      // Just capture and navigate to success - no upload or profile update
+      final idProvider =
+          Provider.of<IdVerificationProvider>(context, listen: false);
+      idProvider.setFrontImage(idFrontPath);
+      idProvider.setBackImage(idBackPath);
+      idProvider.setName(idFlowProvider.selectedIdType?.label ?? '');
+      idProvider.setSelfie(photo.path);
+
+      final submitted = await idProvider.submitVerification();
+      if (!mounted) return;
+
+      if (!submitted) {
+        AppSnackbar.showError(
+          idProvider.errorMessage ?? 'Failed to submit ID verification',
+        );
+        return;
+      }
+
       idFlowProvider.reset();
+      idProvider.reset();
       Provider.of<ProfileProvider>(context, listen: false)
           .setPendingDobForVerification(null);
 

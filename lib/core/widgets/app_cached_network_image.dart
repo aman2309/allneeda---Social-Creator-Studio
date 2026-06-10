@@ -9,6 +9,7 @@ class AppCachedNetworkImage extends StatelessWidget {
     this.fit,
     this.width,
     this.height,
+    this.alignment = Alignment.center,
     this.borderRadius,
   });
 
@@ -16,6 +17,7 @@ class AppCachedNetworkImage extends StatelessWidget {
   final BoxFit? fit;
   final double? width;
   final double? height;
+  final Alignment alignment;
   final BorderRadius? borderRadius;
 
   @override
@@ -25,6 +27,7 @@ class AppCachedNetworkImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit ?? BoxFit.cover,
+      alignment: alignment,
       placeholder: (context, url) =>
           Container(width: width, height: height, color: Colors.grey.shade800),
       errorWidget: (context, url, error) => Container(

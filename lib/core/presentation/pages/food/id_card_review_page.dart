@@ -183,20 +183,21 @@ class _IdCardReviewPageState extends State<IdCardReviewPage> {
                             height: 55.h,
                             child: ElevatedButton(
                               onPressed: () {
-                                // Store the image in provider
-                                final provider = context.read<IdVerificationProvider>();
-                                if (_imagePath != null) {
-                                  if (_side == 'front') {
-                                    provider.setFrontImage(_imagePath!);
-                                    // After front review, go to back camera
-                                    context.push(
-                                      '${AppRoutes.idCardPhoto}?side=back',
-                                    );
-                                  } else {
-                                    provider.setBackImage(_imagePath!);
-                                    // After back review, go to selfie
-                                    context.push(AppRoutes.idCardSelfie);
+                                final provider =
+                                    context.read<IdVerificationProvider>();
+                                if (_imagePath == null) return;
+
+                                if (_side == 'front') {
+                                  provider.setFrontImage(_imagePath!);
+                                  context.push(
+                                    '${AppRoutes.idCardPhoto}?side=back',
+                                  );
+                                } else {
+                                  provider.setBackImage(_imagePath!);
+                                  if (provider.name == null) {
+                                    provider.setName('');
                                   }
+                                  context.push(AppRoutes.idCardSelfie);
                                 }
                               },
                               style: ElevatedButton.styleFrom(

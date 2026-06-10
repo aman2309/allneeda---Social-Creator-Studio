@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart' hide State;
@@ -7,10 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
+import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/error/failures.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/constants/toast_messages.dart';
+import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
 import 'package:mr_amani_customer_app/core/utils/upload_notification_service.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/entities/uploaded_file.dart';
@@ -24,18 +27,49 @@ import 'package:mr_amani_customer_app/features/social_reels/domain/repositories/
 import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/create_reel.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/create_story.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/update_reel.dart';
+import 'package:mr_amani_customer_app/features/social_reels/domain/utils/create_reel_text_helper.dart';
+import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 
 class CreatePostService {
+  static Map<String, dynamic>? _tiktokOptionsForShareTo(List<String>? shareTo) {
+    if (shareTo == null || !shareTo.any((e) => e.toLowerCase() == 'tiktok')) {
+      return null;
+    }
+    return ApiEndpoints.defaultTiktokOptions();
+  }
+
+  static String? _songImageForAudioPost(String? audioBg) {
+    if (audioBg == null || audioBg.trim().isEmpty) return null;
+    return AudioPostUtils.normalizeHexColor(audioBg) ?? audioBg.trim();
+  }
+
+  static String? _postTypeForReel({
+    required bool isAudioPost,
+    required List<String> videoUrls,
+    required List<String> imageUrls,
+  }) {
+    if (isAudioPost) return 'Audio';
+    if (videoUrls.isNotEmpty) {
+      return imageUrls.isNotEmpty ? 'Mixed' : 'Video';
+    }
+    if (imageUrls.isNotEmpty) return 'Image';
+    return null;
+  }
+
   /// Builds GeoJSON Point for location. Uses coordinates when available.
   /// Includes address for display when backend supports it.
-  static Map<String, dynamic>? _buildLocationGeoJson(
+  static Future<Map<String, dynamic>?> _buildLocationGeoJson(
     String? location,
     double? locationLat,
     double? locationLng,
-  ) {
+  ) async {
     if (location == null || location.isEmpty) return null;
-    final lng = locationLng ?? 0.0;
-    final lat = locationLat ?? 0.0;
+    if (locationLat == null || locationLng == null) return null;
+    if (!await PermissionHelper.instance.isLocationPermissionAllowed()) {
+      return null;
+    }
+    final lng = locationLng;
+    final lat = locationLat;
     return {
       'type': 'Point',
       'coordinates': [lng, lat],
@@ -565,6 +599,7 @@ class CreatePostService {
     String? effectImage,
     String? effectName,
     List<String>? taggedUserIds,
+    List<Object>? businessTags,
     // required ValueNotifier<bool> isPostingNotifier,
     bool? voteEnabled,
     List<String>? voteOptions,
@@ -594,42 +629,58 @@ class CreatePostService {
     bool saveToDevice = false,
     bool saveWithWatermark = false,
     String audienceControl = 'public',
-
   }) async {
     final isEmotionPost = contentType == ContentType.emotions;
     final isTextPost = contentType == ContentType.text;
+    final isAudioPost = audioPath != null && audioPath.isNotEmpty;
 
-    // Frontend validation: require at least one image or video (except emotion-only or text-only posts)
-    if (images.isEmpty && videos.isEmpty && !isEmotionPost && !isTextPost) {
+    // Frontend validation: require at least one image or video (except emotion-only, text-only, or audio-only posts)
+    if (images.isEmpty &&
+        videos.isEmpty &&
+        !isEmotionPost &&
+        !isTextPost &&
+        !isAudioPost) {
       AppSnackbar.showError('Please select at least one image or a video.');
       return;
     }
 
     final trimmedCaption = caption.trim();
-
-    if (context.mounted) {
-      // UploadNotificationService.show(message: 'Uploading post...');
-      UploadNotificationService.show(
-        message: 'Uploading post...',
-        onCancel: () {
-          UploadNotificationService.cancel();
-        },
-      );
+    final trimmedTitle = title?.trim() ?? '';
+    final trimmedHashtags = hashtags.trim();
+    final description = CreateReelTextHelper.buildDescription(
+      title: trimmedTitle,
+      caption: trimmedCaption,
+      hashtags: trimmedHashtags,
+      voteQuestion: voteEnabled == true ? trimmedTitle : null,
+      emotionTag: emotionTag,
+      textPostContent: textPostContent,
+    );
+    final validationError = CreateReelTextHelper.validateForCreate(
+      description: description,
+      explicitTitle: trimmedTitle,
+      caption: trimmedCaption,
+    );
+    if (validationError != null) {
+      AppSnackbar.showError(validationError);
+      return;
     }
 
-    try {
-      // Combine caption and hashtags into description
-      final description = [
-        trimmedCaption,
-        hashtags,
-      ].where((element) => element.isNotEmpty).join('\n');
+    UploadNotificationService.show(
+      message: 'Uploading post...',
+      onCancel: () {
+        UploadNotificationService.cancel();
+      },
+    );
 
+    try {
       // Copy original images
       final List<SelectedImage> processedImages = List.from(images);
 
       // For emotion-only posts with no media, use placeholder
       if (isEmotionPost && processedImages.isEmpty && videos.isEmpty) {
-        final placeholderPath = await _createEmotionPlaceholderImage(emotionTag);
+        final placeholderPath = await _createEmotionPlaceholderImage(
+          emotionTag,
+        );
         if (placeholderPath != null) {
           processedImages.add(
             SelectedImage(
@@ -638,7 +689,9 @@ class CreatePostService {
             ),
           );
         } else {
-          AppSnackbar.showError('Could not create mood card. Please try again.');
+          AppSnackbar.showError(
+            'Could not create mood card. Please try again.',
+          );
           return;
         }
       }
@@ -649,20 +702,27 @@ class CreatePostService {
       final uploadFileUseCase = sl<UploadFile>();
       bool hasError = false;
 
+      // Audio posts upload the recording only — not the local FFmpeg preview video.
+      final videosForUpload = isAudioPost
+          ? <SelectedVideo>[]
+          : List<SelectedVideo>.from(videos);
+
       // Count total uploads for progress
-      int totalUploads = processedImages.length + videos.length;
-      if (audioPath != null && audioPath.isNotEmpty) totalUploads++;
+      int totalUploads = processedImages.length + videosForUpload.length;
+      if (isAudioPost) totalUploads++;
       if (effectImage != null &&
           effectImage.isNotEmpty &&
-          !effectImage.startsWith('http')) totalUploads++;
+          !effectImage.startsWith('http')) {
+        totalUploads++;
+      }
       totalUploads = totalUploads > 0 ? totalUploads : 1;
 
       int completedUploads = 0;
       void updateProgress(int filePercent) {
         final overall =
-        ((completedUploads + filePercent / 100) / totalUploads * 100)
-            .round()
-            .clamp(0, 99);
+            ((completedUploads + filePercent / 100) / totalUploads * 100)
+                .round()
+                .clamp(0, 99);
         UploadNotificationService.updateProgress(overall);
       }
 
@@ -675,20 +735,24 @@ class CreatePostService {
         if (UploadNotificationService.isCancelled) {
           UploadNotificationService.dismiss();
           return;
-        }
-        else {
+        } else {
           final audioFile = File(audioPath);
           if (await audioFile.exists()) {
             final Either<Failure, UploadedFile> audioUploadResult =
-            await uploadFileUseCase(audioPath, onProgress: (p) => updateProgress(p));
+                await uploadFileUseCase(
+                  audioPath,
+                  onProgress: (p) => updateProgress(p),
+                );
 
             audioUploadResult.fold(
-                  (failure) {
-                AppSnackbar.showError(failure.message ??
-                    'Failed to upload audio. Please try again.');
+              (failure) {
+                AppSnackbar.showError(
+                  failure.message ??
+                      'Failed to upload audio. Please try again.',
+                );
                 hasError = true;
               },
-                  (uploadedFile) {
+              (uploadedFile) {
                 audioUrl = uploadedFile.url;
                 completedUploads++;
               },
@@ -740,7 +804,6 @@ class CreatePostService {
       //   if (hasError) break;
       // }
       for (final image in processedImages) {
-
         /// ✅ PAUSE
         while (UploadNotificationService.isPaused) {
           await Future.delayed(const Duration(milliseconds: 200));
@@ -759,25 +822,24 @@ class CreatePostService {
         }
 
         final Either<Failure, UploadedFile> uploadResult =
-        await uploadFileUseCase(
-          image.path,
-          onProgress: (p) {
-            final overall =
-            ((completedUploads + p / 100) / totalUploads * 100)
-                .round()
-                .clamp(0, 99);
+            await uploadFileUseCase(
+              image.path,
+              onProgress: (p) {
+                final overall =
+                    ((completedUploads + p / 100) / totalUploads * 100)
+                        .round()
+                        .clamp(0, 99);
 
-            UploadNotificationService.updateProgress(overall);
-          },
-        );
+                UploadNotificationService.updateProgress(overall);
+              },
+            );
 
         uploadResult.fold(
-              (failure) {
-            AppSnackbar.showError(
-                failure.message ?? 'Failed to upload image');
+          (failure) {
+            AppSnackbar.showError(failure.message ?? 'Failed to upload image');
             hasError = true;
           },
-              (uploadedFile) {
+          (uploadedFile) {
             imageUrls.add(uploadedFile.url);
             completedUploads++;
           },
@@ -816,8 +878,7 @@ class CreatePostService {
       //   );
       //   if (hasError) break;
       // }
-      for (final video in videos) {
-
+      for (final video in videosForUpload) {
         while (UploadNotificationService.isPaused) {
           await Future.delayed(const Duration(milliseconds: 200));
         }
@@ -836,8 +897,7 @@ class CreatePostService {
         final result = await uploadFileUseCase(
           video.path,
           onProgress: (p) {
-            final overall =
-            ((completedUploads + p / 100) / totalUploads * 100)
+            final overall = ((completedUploads + p / 100) / totalUploads * 100)
                 .round()
                 .clamp(0, 99);
 
@@ -846,11 +906,11 @@ class CreatePostService {
         );
 
         result.fold(
-              (f) {
+          (f) {
             AppSnackbar.showError(f.message ?? 'Video upload failed');
             hasError = true;
           },
-              (u) {
+          (u) {
             videoUrls.add(u.url);
             completedUploads++;
           },
@@ -881,18 +941,21 @@ class CreatePostService {
               onProgress: (p) => updateProgress(p),
             );
           } else {
-            final result = await uploadFileUseCase(effectImage, onProgress: (p) => updateProgress(p));
+            final result = await uploadFileUseCase(
+              effectImage,
+              onProgress: (p) => updateProgress(p),
+            );
             uploadResult = result.fold((f) => Left(f), (u) => Right(u.url));
           }
 
           uploadResult.fold(
-                (failure) {
+            (failure) {
               final message =
                   failure.message ?? 'Failed to upload effect image.';
               AppSnackbar.showError(message);
               hasError = true;
             },
-                (url) {
+            (url) {
               effectImageUrl = url;
               completedUploads++;
             },
@@ -906,55 +969,54 @@ class CreatePostService {
           ? imageUrls.first
           : (videoUrls.isNotEmpty ? videoUrls.first : '');
       // final bool isEffectApplied = effectImageUrl != null && effectImageUrl.isNotEmpty;
-          // Determine if effect is applied
-          final bool isEffectApplied =
-              effectImageUrl != null && effectImageUrl!.isNotEmpty;
+      // Determine if effect is applied
+      final bool isEffectApplied =
+          effectImageUrl != null && effectImageUrl!.isNotEmpty;
 
       final createReelUseCase = sl<CreateReel>();
       final String? safeEmotionTag = emotionTag;
       final bool hasEmotionTag =
-          contentType == ContentType.emotions && safeEmotionTag != null && safeEmotionTag.isNotEmpty;
-      final String emojiForPost =
-      hasEmotionTag ? (emotionTagToEmoji[safeEmotionTag] ?? '😊') : '😊';
+          contentType == ContentType.emotions &&
+          safeEmotionTag != null &&
+          safeEmotionTag.isNotEmpty;
+      final String emojiForPost = hasEmotionTag
+          ? (emotionTagToEmoji[safeEmotionTag] ?? '😊')
+          : '😊';
 
-      String postTitle = title ??
-          (trimmedCaption.isNotEmpty
-              ? trimmedCaption
-              : (hasEmotionTag
-              ? 'Feeling ${safeEmotionTag[0].toUpperCase()}${safeEmotionTag.substring(1)}'
-              : ''));
-      if (postTitle.isEmpty && textPostContent != null && contentType == ContentType.text) {
-        try {
-          final decoded = (jsonDecode(textPostContent) as List<dynamic>);
-          if (decoded.isNotEmpty &&
-              decoded.first is Map &&
-              (decoded.first as Map)['text'] != null) {
-            postTitle =
-                ((decoded.first as Map)['text'] as String?)?.trim() ?? 'Text post';
-          }
-        } catch (_) {}
-        if (postTitle.isEmpty) postTitle = 'Text post';
-      }
+      final postTitle = CreateReelTextHelper.resolveApiTitle(
+        explicitTitle: trimmedTitle,
+        emotionTag: emotionTag,
+        textPostContent: textPostContent,
+        contentType: contentType,
+      );
 
       final songsParam = audioUrl ?? selectedMusic;
-      final songImageParam = audioBg ?? songImage;
+      final audioBgHex = isAudioPost ? _songImageForAudioPost(audioBg) : null;
+      final songImageParam = isAudioPost ? audioBgHex : (audioBg ?? songImage);
 
       final params = CreateReelParams(
         title: postTitle,
-        description: description.isNotEmpty ? description : '',
+        description: description,
         image: imageUrls,
         emoji: emojiForPost,
         videoUrl: videoUrls,
         coverImage: coverImage,
         status: true,
         reelType: 'Post',
+        postType: _postTypeForReel(
+          isAudioPost: isAudioPost,
+          videoUrls: videoUrls,
+          imageUrls: imageUrls,
+        ),
         songs: songsParam,
         trackId: trackId,
         songImage: songImageParam,
         caption: trimmedCaption.isNotEmpty ? trimmedCaption : null,
         hashtag: hashtags.isNotEmpty ? hashtags : null,
         shareTo: shareTo,
+        tiktokOptions: _tiktokOptionsForShareTo(shareTo),
         tagged: taggedUserIds,
+        businessTag: businessTags,
         effectImage: effectImageUrl,
         effectName: effectName,
         isEffectApplied: isEffectApplied,
@@ -964,8 +1026,12 @@ class CreatePostService {
         contentType: contentType,
         challengeEffectName: challengeEffectName,
         emotionTag: emotionTag,
-        moodBackground: moodBackground,
-        location: _buildLocationGeoJson(location, locationLat, locationLng),
+        moodBackground: audioBgHex ?? moodBackground,
+        location: await _buildLocationGeoJson(
+          location,
+          locationLat,
+          locationLng,
+        ),
         link: link ?? '',
         isVisibility: isVisibility,
         textPostContent: textPostContent,
@@ -982,35 +1048,25 @@ class CreatePostService {
         audienceControl: audienceControl,
       );
 
-
-      final Either<Failure, Unit> createResult = await createReelUseCase(params);
+      final Either<Failure, Unit> createResult = await createReelUseCase(
+        params,
+      );
 
       createResult.fold(
-            (failure) {
+        (failure) {
           String message;
           if (failure is ValidationFailure) {
-            final validationFailure = failure;
-            if (validationFailure.hasFieldError('title')) {
-              message = 'Please add a title to your post';
-            } else if (validationFailure.hasFieldError('description')) {
-              message = 'Please add a description to your post';
-            } else {
-              message = validationFailure.getAllMessages();
-              if (message.isEmpty || message == 'Validation error occurred') {
-                message = 'Please check your post details and try again';
-              }
-            }
+            message = CreateReelTextHelper.messageForValidationFailure(failure);
           } else {
-            message = failure.message ?? 'Failed to create post. Please try again.';
+            message =
+                failure.message ?? 'Failed to create post. Please try again.';
           }
           AppSnackbar.showError(message);
         },
-            (_) {
-              UploadNotificationService.updateProgress(100);
-              if (context.mounted) {
-            UploadNotificationService.dismissSuccess(
-              message: ToastMessages.postPublished,
-            );
+        (_) {
+          UploadNotificationService.updateProgress(100);
+          if (context.mounted) {
+            UploadNotificationService.dismiss();
           }
           if (context.mounted) {
             // final timestamp = DateTime.now().millisecondsSinceEpoch;
@@ -1030,6 +1086,7 @@ class CreatePostService {
       }
     }
   }
+
   /// Submits a story with the provided media and content
   static Future<void> submitStory({
     required BuildContext context,
@@ -1060,14 +1117,14 @@ class CreatePostService {
     String? link,
     bool isVisibility = true,
     bool allowDownload = false,
-
   }) async {
     // if (isPostingNotifier.value) return;
 
     final isEmotionStory = contentType == ContentType.emotions;
+    final isAudioStory = audioPath != null && audioPath.isNotEmpty;
 
-    // Frontend validation: require at least one image or video (except emotion-only stories)
-    if (images.isEmpty && videos.isEmpty && !isEmotionStory) {
+    // Frontend validation: require media unless emotion-only or audio-only story
+    if (images.isEmpty && videos.isEmpty && !isEmotionStory && !isAudioStory) {
       AppSnackbar.showError('Please select at least one image or a video.');
       return;
     }
@@ -1086,13 +1143,17 @@ class CreatePostService {
         hashtags,
       ].where((element) => element.isNotEmpty).join('\n');
 
-      // Use original images (no overlay processing)
+      // Use original images (no overlay processing). Audio stories skip FFmpeg preview video.
       final List<SelectedImage> processedImages = List.from(images);
+      final List<SelectedVideo> videosForUpload = isAudioStory
+          ? <SelectedVideo>[]
+          : List<SelectedVideo>.from(videos);
 
       // For emotion-only stories with no media, use a placeholder mood card image
       if (isEmotionStory && processedImages.isEmpty && videos.isEmpty) {
-        final placeholderPath =
-            await _createEmotionPlaceholderImage(emotionTag);
+        final placeholderPath = await _createEmotionPlaceholderImage(
+          emotionTag,
+        );
         if (placeholderPath != null) {
           processedImages.add(
             SelectedImage(
@@ -1135,10 +1196,25 @@ class CreatePostService {
         }
       }
 
-      // 2. Upload all images
+      // 2. Upload images (audio stories: optional single text-overlay only — no video thumbs)
       final List<String> imageUrls = [];
+      if (isAudioStory) {
+        processedImages.removeWhere(
+          (img) =>
+              img.path.contains('audio_video_') ||
+              img.path.contains('audio_thumb_'),
+        );
+        if (processedImages.length > 1) {
+          processedImages.removeRange(1, processedImages.length);
+        }
+      }
 
       for (final image in processedImages) {
+        if (image.path.startsWith('http')) {
+          imageUrls.add(image.path);
+          continue;
+        }
+
         final Either<Failure, UploadedFile> uploadResult =
             await uploadFileUseCase(image.path);
 
@@ -1159,11 +1235,16 @@ class CreatePostService {
 
       if (hasError) return;
 
-      // 3. Upload all videos (FIXED)
-      final List<String> videoUrls = []; // List to store uploaded video URLs
+      // 3. Upload all videos (skipped for audio-only stories)
+      final List<String> videoUrls = [];
 
-      if (videos.isNotEmpty) {
-        for (final video in videos) {
+      if (videosForUpload.isNotEmpty) {
+        for (final video in videosForUpload) {
+          if (video.path.startsWith('http')) {
+            videoUrls.add(video.path);
+            continue;
+          }
+
           final Either<Failure, UploadedFile> uploadResult =
               await uploadFileUseCase(video.path);
 
@@ -1241,7 +1322,9 @@ class CreatePostService {
           : (videoUrls.isNotEmpty ? videoUrls.first : '');
 
       // Determine post type based on media combinations
-      final String postType = videoUrls.isNotEmpty
+      final String postType = isAudioStory
+          ? 'Audio'
+          : videoUrls.isNotEmpty
           ? (imageUrls.isNotEmpty ? 'Mixed' : 'Video')
           : 'Image';
 
@@ -1251,23 +1334,28 @@ class CreatePostService {
       final String? safeEmotionTagStory = emotionTag;
       final bool hasEmotionTagStory =
           contentType == ContentType.emotions &&
-              safeEmotionTagStory != null &&
-              safeEmotionTagStory.isNotEmpty;
-      final String emojiForStory =
-          hasEmotionTagStory
-              ? (emotionTagToEmoji[safeEmotionTagStory] ?? '☀️✨')
-              : '☀️✨';
+          safeEmotionTagStory != null &&
+          safeEmotionTagStory.isNotEmpty;
+      final String emojiForStory = hasEmotionTagStory
+          ? (emotionTagToEmoji[safeEmotionTagStory] ?? '☀️✨')
+          : '☀️✨';
 
-      final String storyTitle = title ??
+      final String storyTitle =
+          title ??
           (trimmedCaption.isNotEmpty
               ? trimmedCaption
               : (hasEmotionTagStory
-                  ? 'Feeling ${safeEmotionTagStory[0].toUpperCase()}${safeEmotionTagStory.substring(1)}'
-                  : ''));
+                    ? 'Feeling ${safeEmotionTagStory[0].toUpperCase()}${safeEmotionTagStory.substring(1)}'
+                    : ''));
 
       // For audio posts: use Songs=audioUrl, SongImage=bgColorHex
       final storySongsParam = audioUrl ?? selectedMusic;
-      final storySongImageParam = audioBg ?? songImage;
+      final storyAudioBgHex = isAudioStory
+          ? _songImageForAudioPost(audioBg)
+          : null;
+      final storySongImageParam = isAudioStory
+          ? storyAudioBgHex
+          : (audioBg ?? songImage);
 
       final params = CreateStoryParams(
         title: storyTitle,
@@ -1292,14 +1380,17 @@ class CreatePostService {
         contentType: contentType,
         challengeEffectName: challengeEffectName,
         emotionTag: emotionTag,
-        moodBackground: moodBackground,
-        location: _buildLocationGeoJson(location, locationLat, locationLng),
+        moodBackground: storyAudioBgHex ?? moodBackground,
+        location: await _buildLocationGeoJson(
+          location,
+          locationLat,
+          locationLng,
+        ),
         link: link ?? '',
         isVisibility: isVisibility,
-        allowDownload: allowDownload
+        allowDownload: allowDownload,
       );
       UploadNotificationService.updateProgress(100);
-
 
       final Either<Failure, Unit> createResult = await createStoryUseCase(
         params,
@@ -1352,7 +1443,6 @@ class CreatePostService {
       if (UploadNotificationService.isCancelled) {
         isPostingNotifier.value = false;
         UploadNotificationService.dismiss();
-
       }
     }
   }
@@ -1504,7 +1594,9 @@ class CreatePostService {
 
       final createReelDraftUseCase = sl<CreateReelDraft>();
 
-      final draftTitle = title.isNotEmpty ? title : (caption.isNotEmpty ? caption : '');
+      final draftTitle = title.isNotEmpty
+          ? title
+          : (caption.isNotEmpty ? caption : '');
       final params = CreateReelDraftParams(
         title: draftTitle,
         description: description.isNotEmpty ? description : '',
@@ -1524,7 +1616,6 @@ class CreatePostService {
         isEffectApplied: isEffectApplied,
       );
       UploadNotificationService.updateProgress(100);
-
 
       final Either<Failure, Unit> createResult = await createReelDraftUseCase(
         params,
@@ -1699,7 +1790,9 @@ class CreatePostService {
 
       final updateReelDraftUseCase = sl<UpdateReelDraft>();
 
-      final draftTitleUpdate = title.isNotEmpty ? title : (caption.isNotEmpty ? caption : '');
+      final draftTitleUpdate = title.isNotEmpty
+          ? title
+          : (caption.isNotEmpty ? caption : '');
       final params = CreateReelDraftParams(
         title: draftTitleUpdate,
         description: description.isNotEmpty ? description : '',
@@ -1915,11 +2008,12 @@ class CreatePostService {
     }
   }
 }
+
 class SubmitHelper {
   /// Create a placeholder mood card image for emotion-only posts
   static Future<String?> _createEmotionPlaceholderImage(
-      String? emotionTag,
-      ) async {
+    String? emotionTag,
+  ) async {
     try {
       const int width = 1080;
       const int height = 1080;
@@ -1961,10 +2055,10 @@ class SubmitHelper {
 
   /// Helper method to upload an asset image by loading it as bytes and writing to temp file
   static Future<Either<Failure, String>> _uploadAssetImage(
-      String assetPath,
-      UploadFile uploadFileUseCase, {
-        void Function(int percent)? onProgress,
-      }) async {
+    String assetPath,
+    UploadFile uploadFileUseCase, {
+    void Function(int percent)? onProgress,
+  }) async {
     try {
       // Load asset bytes
       final ByteData assetData = await rootBundle.load(assetPath);
@@ -1993,8 +2087,8 @@ class SubmitHelper {
       }
 
       return uploadResult.fold(
-            (failure) => Left(failure),
-            (uploadedFile) => Right(uploadedFile.url),
+        (failure) => Left(failure),
+        (uploadedFile) => Right(uploadedFile.url),
       );
     } catch (e) {
       return Left(
@@ -2003,14 +2097,18 @@ class SubmitHelper {
     }
   }
 
-  static Map<String, dynamic>? _buildLocationGeoJson(
-      String? location,
-      double? locationLat,
-      double? locationLng,
-      ) {
+  static Future<Map<String, dynamic>?> _buildLocationGeoJson(
+    String? location,
+    double? locationLat,
+    double? locationLng,
+  ) async {
     if (location == null || location.isEmpty) return null;
-    final lng = locationLng ?? 0.0;
-    final lat = locationLat ?? 0.0;
+    if (locationLat == null || locationLng == null) return null;
+    if (!await PermissionHelper.instance.isLocationPermissionAllowed()) {
+      return null;
+    }
+    final lng = locationLng;
+    final lat = locationLat;
     return {
       'type': 'Point',
       'coordinates': [lng, lat],
@@ -2019,7 +2117,7 @@ class SubmitHelper {
   }
 
   /// Upload post in background (progress notification independent of page)
-/// 15 April comment
+  /// 15 April comment
   // static Future<void> submitPostInBackground({
   //   required BuildContext context,
   //   required List<SelectedImage> images,
@@ -2421,12 +2519,14 @@ class SubmitHelper {
 
   /// Upload post in background (progress notification independent of page)
   static Future<void> submitPostInBackground({
-    required BuildContext context,
+    BuildContext? context,
     required List<SelectedImage> images,
     List<SelectedVideo> videos = const [],
     required String caption,
     required String hashtags,
     List<String>? shareTo,
+    SocialReelProvider? reelProvider,
+    String? pendingReelId,
 
     String? selectedMusic,
     String? trackId,
@@ -2434,6 +2534,7 @@ class SubmitHelper {
     String? effectImage,
     String? effectName,
     List<String>? taggedUserIds,
+    List<Object>? businessTags,
     // required ValueNotifier<bool> isPostingNotifier,
     bool? voteEnabled,
     List<String>? voteOptions,
@@ -2466,48 +2567,65 @@ class SubmitHelper {
   }) async {
     final isEmotionPost = contentType == ContentType.emotions;
     final isTextPost = contentType == ContentType.text;
+    final isAudioPost = audioPath != null && audioPath.isNotEmpty;
+    var uploadSucceeded = false;
 
-    // Frontend validation: require at least one image or video (except emotion-only or text-only posts)
-    if (images.isEmpty && videos.isEmpty && !isEmotionPost && !isTextPost) {
+    // Frontend validation: require at least one image or video (except emotion-only, text-only, or audio-only posts)
+    if (images.isEmpty &&
+        videos.isEmpty &&
+        !isEmotionPost &&
+        !isTextPost &&
+        !isAudioPost) {
       AppSnackbar.showError('Please select at least one image or a video.');
+      if (pendingReelId != null) {
+        reelProvider?.onPostUploadFailed(pendingReelId);
+      }
       return;
     }
 
     final trimmedCaption = caption.trim();
-
-    if (context.mounted) {
-      // UploadNotificationService.show(message: 'Uploading post...');
-      UploadNotificationService.show(
-        message: 'Uploading post...',
-        onCancel: () async {
-          // UploadNotificationService.cancel();
-          UploadController.cancel();
-
-          /// 🔥 DELETE API CALL
-          try {
-            UploadController.cancel();
-            // await ApiClient.instance.delete(tempPostId ?? "");
-          } catch (e) {
-            debugPrint("Delete failed: $e");
-          }
-        },
-
-      );
+    final trimmedTitle = title?.trim() ?? '';
+    final trimmedHashtags = hashtags.trim();
+    final description = CreateReelTextHelper.buildDescription(
+      title: trimmedTitle,
+      caption: trimmedCaption,
+      hashtags: trimmedHashtags,
+      voteQuestion: voteEnabled == true ? trimmedTitle : null,
+      emotionTag: emotionTag,
+      textPostContent: textPostContent,
+    );
+    final validationError = CreateReelTextHelper.validateForCreate(
+      description: description,
+      explicitTitle: trimmedTitle,
+      caption: trimmedCaption,
+    );
+    if (validationError != null) {
+      AppSnackbar.showError(validationError);
+      if (pendingReelId != null) {
+        reelProvider?.onPostUploadFailed(pendingReelId);
+      }
+      return;
     }
 
-    try {
-      // Combine caption and hashtags into description
-      final description = [
-        trimmedCaption,
-        hashtags,
-      ].where((element) => element.isNotEmpty).join('\n');
+    UploadNotificationService.show(
+      message: 'Uploading post...',
+      onCancel: () async {
+        UploadController.cancel();
+        if (pendingReelId != null) {
+          reelProvider?.onPostUploadFailed(pendingReelId);
+        }
+      },
+    );
 
+    try {
       // Copy original images
       final List<SelectedImage> processedImages = List.from(images);
 
       // For emotion-only posts with no media, use placeholder
       if (isEmotionPost && processedImages.isEmpty && videos.isEmpty) {
-        final placeholderPath = await _createEmotionPlaceholderImage(emotionTag);
+        final placeholderPath = await _createEmotionPlaceholderImage(
+          emotionTag,
+        );
         if (placeholderPath != null) {
           processedImages.add(
             SelectedImage(
@@ -2516,7 +2634,9 @@ class SubmitHelper {
             ),
           );
         } else {
-          AppSnackbar.showError('Could not create mood card. Please try again.');
+          AppSnackbar.showError(
+            'Could not create mood card. Please try again.',
+          );
           return;
         }
       }
@@ -2527,20 +2647,27 @@ class SubmitHelper {
       final uploadFileUseCase = sl<UploadFile>();
       bool hasError = false;
 
+      // Audio posts upload the recording only — not the local FFmpeg preview video.
+      final videosForUpload = isAudioPost
+          ? <SelectedVideo>[]
+          : List<SelectedVideo>.from(videos);
+
       // Count total uploads for progress
-      int totalUploads = processedImages.length + videos.length;
-      if (audioPath != null && audioPath.isNotEmpty) totalUploads++;
+      int totalUploads = processedImages.length + videosForUpload.length;
+      if (isAudioPost) totalUploads++;
       if (effectImage != null &&
           effectImage.isNotEmpty &&
-          !effectImage.startsWith('http')) totalUploads++;
+          !effectImage.startsWith('http')) {
+        totalUploads++;
+      }
       totalUploads = totalUploads > 0 ? totalUploads : 1;
 
       int completedUploads = 0;
       void updateProgress(int filePercent) {
         final overall =
-        ((completedUploads + filePercent / 100) / totalUploads * 100)
-            .round()
-            .clamp(0, 99);
+            ((completedUploads + filePercent / 100) / totalUploads * 100)
+                .round()
+                .clamp(0, 99);
         UploadNotificationService.updateProgress(overall);
       }
 
@@ -2555,15 +2682,20 @@ class SubmitHelper {
           final audioFile = File(audioPath);
           if (await audioFile.exists()) {
             final Either<Failure, UploadedFile> audioUploadResult =
-            await uploadFileUseCase(audioPath, onProgress: (p) => updateProgress(p));
+                await uploadFileUseCase(
+                  audioPath,
+                  onProgress: (p) => updateProgress(p),
+                );
 
             audioUploadResult.fold(
-                  (failure) {
-                AppSnackbar.showError(failure.message ??
-                    'Failed to upload audio. Please try again.');
+              (failure) {
+                AppSnackbar.showError(
+                  failure.message ??
+                      'Failed to upload audio. Please try again.',
+                );
                 hasError = true;
               },
-                  (uploadedFile) {
+              (uploadedFile) {
                 audioUrl = uploadedFile.url;
                 completedUploads++;
               },
@@ -2578,6 +2710,14 @@ class SubmitHelper {
       final List<String> imageUrls = [];
       print('Starting image upload - ${processedImages.length} images');
       for (final image in processedImages) {
+        final imageFile = File(image.path);
+        if (!await imageFile.exists()) {
+          AppSnackbar.showError(
+            'Photo file is missing. Please capture again and retry.',
+          );
+          hasError = true;
+          break;
+        }
         // Pause functionality
         while (UploadNotificationService.isPaused) {
           await Future.delayed(const Duration(milliseconds: 200));
@@ -2595,8 +2735,9 @@ class SubmitHelper {
 
         // if (UploadNotificationService.isCancelled) return;
 
-        final Either<Failure, UploadedFile> uploadResult =
-        await uploadFileUseCase(image.path,
+        final Either<Failure, UploadedFile>
+        uploadResult = await uploadFileUseCase(
+          image.path,
           //     onProgress: (p) {
           //   final overall =
           //   ((completedUploads + p / 100) / totalUploads * 100).round().clamp(0, 99);
@@ -2606,13 +2747,13 @@ class SubmitHelper {
         );
 
         uploadResult.fold(
-              (failure) {
+          (failure) {
             final message =
                 failure.message ?? 'Failed to upload image. Please try again.';
             AppSnackbar.showError(message);
             hasError = true;
           },
-              (uploadedFile) {
+          (uploadedFile) {
             imageUrls.add(uploadedFile.url);
             completedUploads++;
           },
@@ -2624,7 +2765,16 @@ class SubmitHelper {
 
       // --------------------- 3. VIDEO UPLOAD ---------------------
       final List<String> videoUrls = [];
-      for (final video in videos) {
+      for (final video in videosForUpload) {
+        final videoFile = File(video.path);
+        if (!await videoFile.exists()) {
+          AppSnackbar.showError(
+            'Video file is missing. Please record again and retry.',
+          );
+          hasError = true;
+          break;
+        }
+
         while (UploadNotificationService.isPaused) {
           await Future.delayed(const Duration(milliseconds: 200));
         }
@@ -2644,16 +2794,19 @@ class SubmitHelper {
         await UploadNotificationService.checkPauseCancel();
 
         final Either<Failure, UploadedFile> uploadResult =
-        await uploadFileUseCase(video.path, onProgress: (p) => updateProgress(p));
+            await uploadFileUseCase(
+              video.path,
+              onProgress: (p) => updateProgress(p),
+            );
 
         uploadResult.fold(
-              (failure) {
+          (failure) {
             final message =
                 failure.message ?? 'Failed to upload video. Please try again.';
             AppSnackbar.showError(message);
             hasError = true;
           },
-              (uploadedFile) {
+          (uploadedFile) {
             videoUrls.add(uploadedFile.url);
             completedUploads++;
           },
@@ -2662,18 +2815,20 @@ class SubmitHelper {
       }
       if (hasError) return;
 
-      // --------------------- 4. EFFECT IMAGE UPLOAD ---------------------
-      String? effectImageUrl = effectImage;
-      if (effectImage != null && effectImage.isNotEmpty) {
-        if (!effectImage.startsWith('http')) {
-          while (UploadNotificationService.isPaused) {
-            await Future.delayed(const Duration(milliseconds: 200));
-          }
-          // if (UploadNotificationService.isCancelled) return;
-          if (UploadNotificationService.isCancelled) {
-            UploadNotificationService.dismiss();
-            return;
-          }
+      // --------------------- 4. EFFECT IMAGE UPLOAD (optional — must not block post) ---------------------
+      String? effectImageUrl =
+          effectImage != null && effectImage.startsWith('http')
+          ? effectImage
+          : null;
+      if (effectImage != null &&
+          effectImage.isNotEmpty &&
+          !effectImage.startsWith('http')) {
+        if (UploadNotificationService.isCancelled) {
+          UploadNotificationService.dismiss();
+          return;
+        }
+
+        try {
           Either<Failure, String> uploadResult;
           if (effectImage.startsWith('assets/')) {
             uploadResult = await _uploadAssetImage(
@@ -2682,23 +2837,27 @@ class SubmitHelper {
               onProgress: (p) => updateProgress(p),
             );
           } else {
-            final result = await uploadFileUseCase(effectImage, onProgress: (p) => updateProgress(p));
+            final result = await uploadFileUseCase(
+              effectImage,
+              onProgress: (p) => updateProgress(p),
+            );
             uploadResult = result.fold((f) => Left(f), (u) => Right(u.url));
           }
 
           uploadResult.fold(
-                (failure) {
-              final message =
-                  failure.message ?? 'Failed to upload effect image.';
-              AppSnackbar.showError(message);
-              hasError = true;
+            (failure) {
+              debugPrint(
+                'Effect thumbnail upload failed (continuing post): '
+                '${failure.message}',
+              );
             },
-                (url) {
+            (url) {
               effectImageUrl = url;
               completedUploads++;
             },
           );
-          if (hasError) return;
+        } catch (e) {
+          debugPrint('Effect thumbnail upload error (continuing post): $e');
         }
       }
 
@@ -2706,56 +2865,56 @@ class SubmitHelper {
       final String coverImage = imageUrls.isNotEmpty
           ? imageUrls.first
           : (videoUrls.isNotEmpty ? videoUrls.first : '');
-      // final bool isEffectApplied = effectImageUrl != null && effectImageUrl.isNotEmpty;
-      // Determine if effect is applied
       final bool isEffectApplied =
-          effectImageUrl != null && effectImageUrl!.isNotEmpty;
+          (effectName != null && effectName.trim().isNotEmpty) ||
+          (effectImageUrl != null && effectImageUrl!.isNotEmpty);
 
       final createReelUseCase = sl<CreateReel>();
       final String? safeEmotionTag = emotionTag;
       final bool hasEmotionTag =
-          contentType == ContentType.emotions && safeEmotionTag != null && safeEmotionTag.isNotEmpty;
-      final String emojiForPost =
-      hasEmotionTag ? (emotionTagToEmoji[safeEmotionTag] ?? '😊') : '😊';
+          contentType == ContentType.emotions &&
+          safeEmotionTag != null &&
+          safeEmotionTag.isNotEmpty;
+      final String emojiForPost = hasEmotionTag
+          ? (emotionTagToEmoji[safeEmotionTag] ?? '😊')
+          : '😊';
 
-      String postTitle = title ??
-          (trimmedCaption.isNotEmpty
-              ? trimmedCaption
-              : (hasEmotionTag
-              ? 'Feeling ${safeEmotionTag[0].toUpperCase()}${safeEmotionTag.substring(1)}'
-              : ''));
-      if (postTitle.isEmpty && textPostContent != null && contentType == ContentType.text) {
-        try {
-          final decoded = (jsonDecode(textPostContent) as List<dynamic>);
-          if (decoded.isNotEmpty &&
-              decoded.first is Map &&
-              (decoded.first as Map)['text'] != null) {
-            postTitle =
-                ((decoded.first as Map)['text'] as String?)?.trim() ?? 'Text post';
-          }
-        } catch (_) {}
-        if (postTitle.isEmpty) postTitle = 'Text post';
-      }
+      final postTitle = CreateReelTextHelper.resolveApiTitle(
+        explicitTitle: trimmedTitle,
+        emotionTag: emotionTag,
+        textPostContent: textPostContent,
+        contentType: contentType,
+      );
 
       final songsParam = audioUrl ?? selectedMusic;
-      final songImageParam = audioBg ?? songImage;
+      final audioBgHex = isAudioPost
+          ? CreatePostService._songImageForAudioPost(audioBg)
+          : null;
+      final songImageParam = isAudioPost ? audioBgHex : (audioBg ?? songImage);
 
       final params = CreateReelParams(
         title: postTitle,
-        description: description.isNotEmpty ? description : '',
+        description: description,
         image: imageUrls,
         emoji: emojiForPost,
         videoUrl: videoUrls,
         coverImage: coverImage,
         status: true,
         reelType: 'Post',
+        postType: CreatePostService._postTypeForReel(
+          isAudioPost: isAudioPost,
+          videoUrls: videoUrls,
+          imageUrls: imageUrls,
+        ),
         songs: songsParam,
         trackId: trackId,
         songImage: songImageParam,
         caption: trimmedCaption.isNotEmpty ? trimmedCaption : null,
         hashtag: hashtags.isNotEmpty ? hashtags : null,
         shareTo: shareTo,
+        tiktokOptions: CreatePostService._tiktokOptionsForShareTo(shareTo),
         tagged: taggedUserIds,
+        businessTag: businessTags,
         effectImage: effectImageUrl,
         effectName: effectName,
         isEffectApplied: isEffectApplied,
@@ -2765,8 +2924,12 @@ class SubmitHelper {
         contentType: contentType,
         challengeEffectName: challengeEffectName,
         emotionTag: emotionTag,
-        moodBackground: moodBackground,
-        location: _buildLocationGeoJson(location, locationLat, locationLng),
+        moodBackground: audioBgHex ?? moodBackground,
+        location: await _buildLocationGeoJson(
+          location,
+          locationLat,
+          locationLng,
+        ),
         link: link ?? '',
         isVisibility: isVisibility,
         textPostContent: textPostContent,
@@ -2783,64 +2946,55 @@ class SubmitHelper {
         audienceControl: audienceControl,
       );
       UploadNotificationService.updateProgress(100);
+
       /// 🔥 ADD THIS BEFORE createReelUseCase
       if (UploadController.isCancelled) {
         print("🚫 CANCELLED BEFORE CREATE POST API");
         return;
       }
 
-      final Either<Failure, Unit> createResult = await createReelUseCase(params);
+      final Either<Failure, Unit> createResult = await createReelUseCase(
+        params,
+      );
 
-      createResult.fold(
-            (failure) {
+      await createResult.fold(
+        (failure) async {
           String message;
           if (failure is ValidationFailure) {
-            final validationFailure = failure;
-            if (validationFailure.hasFieldError('title')) {
-              message = 'Please add a title to your post';
-            } else if (validationFailure.hasFieldError('description')) {
-              message = 'Please add a description to your post';
-            } else {
-              message = validationFailure.getAllMessages();
-              if (message.isEmpty || message == 'Validation error occurred') {
-                message = 'Please check your post details and try again';
-              }
-            }
+            message = CreateReelTextHelper.messageForValidationFailure(failure);
           } else {
-            message = failure.message ?? 'Failed to create post. Please try again.';
+            message =
+                failure.message ?? 'Failed to create post. Please try again.';
           }
           AppSnackbar.showError(message);
         },
-            (_) {
-          if (context.mounted) {
-            UploadNotificationService.dismissSuccess(
-              message: ToastMessages.postPublished,
-            );
+        (_) async {
+          uploadSucceeded = true;
+          UploadNotificationService.dismiss();
+          if (pendingReelId != null) {
+            reelProvider?.removeOptimisticReel(pendingReelId);
           }
-          if (context.mounted) {
-            final timestamp = DateTime.now().millisecondsSinceEpoch;
-            context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
-          }
+          unawaited(
+            reelProvider?.syncFeedAfterPostCreated(
+              pendingReelId: pendingReelId,
+            ),
+          );
         },
       );
     } finally {
-      // if (context.mounted) {
-      //   // UploadNotificationService.dismiss();
-      //
-      // }
-      /// 🔥 ADD THIS
       if (UploadController.isCancelled) {
-        print("🚫 CANCELLED DURING VIDEO UPLOAD");
-        return;
+        debugPrint('🚫 CANCELLED DURING UPLOAD');
       }
 
       await UploadNotificationService.checkPauseCancel();
 
-
       if (UploadNotificationService.isCancelled) {
         UploadNotificationService.dismiss();
       }
-    }
 
+      if (!uploadSucceeded && pendingReelId != null) {
+        reelProvider?.onPostUploadFailed(pendingReelId);
+      }
+    }
   }
 }

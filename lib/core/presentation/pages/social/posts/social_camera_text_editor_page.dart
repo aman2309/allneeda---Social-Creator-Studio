@@ -725,6 +725,7 @@ class SocialCameraTextEditorPage extends StatefulWidget {
     this.cameraController,
     this.item,
     this.backgroundMediaPath,
+    this.backgroundColor,
   });
 
   /// Live camera controller used as background. Falls back to black if null.
@@ -736,6 +737,9 @@ class SocialCameraTextEditorPage extends StatefulWidget {
   /// Optional selected media path shown behind the editor when camera preview
   /// is unavailable (e.g. create-post flow).
   final String? backgroundMediaPath;
+
+  /// Solid background for audio posts when no image/video thumbnail is available.
+  final Color? backgroundColor;
 
   @override
   State<SocialCameraTextEditorPage> createState() =>
@@ -930,6 +934,10 @@ class _SocialCameraTextEditorPageState
     final font = _fontStyles[_selectedFontIndex];
     final displayText = font.isUppercase ? text.toUpperCase() : text;
     final canvasSize = SocialTextOverlayItem.overlayCanvasSize(context);
+    final maxTextWidth = SocialTextOverlayItem.overlayMaxTextWidth(
+      canvasSize,
+      horizontalInset: 56.w * 2,
+    );
     final computedPosition = SocialTextOverlayItem.computeCenteredPosition(
       canvasSize: canvasSize,
       text: displayText,
@@ -937,6 +945,7 @@ class _SocialCameraTextEditorPageState
       hasBackground: _hasTextBackground,
       alignment: _textAlign,
       textDirection: Directionality.of(context),
+      maxTextWidth: maxTextWidth,
     );
     final existing = widget.item;
     final position = existing == null
@@ -1054,6 +1063,11 @@ class _SocialCameraTextEditorPageState
   }
 
   Widget _buildCameraBackground() {
+    final solidBg = widget.backgroundColor;
+    if (solidBg != null) {
+      return ColoredBox(color: solidBg);
+    }
+
     final ctrl = widget.cameraController;
     if (ctrl != null && ctrl.value.isInitialized) {
       return ClipRect(
@@ -1137,9 +1151,18 @@ class _SocialCameraTextEditorPageState
   }
 
   Widget _buildTextField() {
+    final canvasSize = SocialTextOverlayItem.overlayCanvasSize(context);
+    final maxTextWidth = SocialTextOverlayItem.overlayMaxTextWidth(
+      canvasSize,
+      horizontalInset: 56.w * 2,
+    );
+
     return IntrinsicHeight(
       child: Container(
-        constraints: BoxConstraints(minWidth: 60.w),
+        constraints: BoxConstraints(
+          minWidth: 60.w,
+          maxWidth: maxTextWidth,
+        ),
         padding: _hasTextBackground
             ? EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h)
             : EdgeInsets.zero,

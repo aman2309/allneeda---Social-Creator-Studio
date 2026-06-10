@@ -12,7 +12,9 @@ import '../models/create_reel_request_model.dart';
 import '../models/create_re_share_reel_request_model.dart';
 import '../models/create_reel_why_post_request_model.dart';
 import '../models/create_story_request_model.dart';
+import '../models/reel_reports_response_model.dart';
 import '../models/reel_response_model.dart';
+import '../models/report_reel_request_model.dart';
 import '../models/search_home_data_response_model.dart';
 import '../models/single_reel_response_model.dart';
 import '../models/story_model.dart';
@@ -324,9 +326,7 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
           }
         }
 
-        throw const ServerException(
-          'Invalid pin/unpin response format',
-        );
+        throw const ServerException('Invalid pin/unpin response format');
       } else {
         throw ServerException(
           'Failed to update pin status',
@@ -352,9 +352,7 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
         );
       }
     } catch (e) {
-      debugPrint(
-        'SocialReelRemoteDataSource.updatePinStatus: Exception: $e',
-      );
+      debugPrint('SocialReelRemoteDataSource.updatePinStatus: Exception: $e');
 
       if (e is ServerException || e is NetworkException) {
         rethrow;
@@ -363,6 +361,89 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
       throw ServerException(e.toString());
     }
   }
+
+  @override
+  Future<int?> recordReelView(int realPostId) async {
+    try {
+      final response = await _dioClient.put(
+        ApiEndpoints.recordReelView(realPostId),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          final success = data['success'];
+          if (success == false) {
+            throw const ServerException('Failed to record reel view');
+          }
+          return _extractViewCount(data);
+        }
+        return null;
+      }
+
+      throw ServerException(
+        'Failed to record reel view',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  int? _extractViewCount(Map<String, dynamic> json) {
+    int? parse(dynamic value) {
+      if (value is int) return value;
+      if (value is num) return value.toInt();
+      if (value is String) return int.tryParse(value);
+      return null;
+    }
+
+    int? parseFrom(Map<String, dynamic> source) {
+      final counts = <int>[];
+      for (final key in [
+        'TotalView',
+        'totalView',
+        'TotalViews',
+        'totalViews',
+        'total_view',
+        'viewCount',
+        'ViewCount',
+        'view_count',
+        'views',
+      ]) {
+        final count = parse(source[key]);
+        if (count != null) counts.add(count);
+      }
+      if (counts.isEmpty) return null;
+      return counts.reduce((a, b) => a > b ? a : b);
+    }
+
+    final direct = parseFrom(json);
+    if (direct != null) return direct;
+
+    final data = json['data'];
+    if (data is Map<String, dynamic>) {
+      return parseFrom(data);
+    }
+    return null;
+  }
+
   @override
   Future<ReelResponseModel> getReelsByAuth({
     int page = 1,
@@ -524,9 +605,15 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
   }
 
   @override
-  Future<ReelResponseModel> getSavedReelsByAuth() async {
+  Future<ReelResponseModel> getSavedReelsByAuth({
+    int page = 1,
+    int limit = 10,
+  }) async {
     try {
-      final response = await _dioClient.get(ApiEndpoints.getSavedReelsByAuth);
+      final response = await _dioClient.get(
+        ApiEndpoints.getSavedReelsByAuth,
+        queryParameters: <String, dynamic>{'page': page, 'limit': limit},
+      );
 
       if (response.statusCode == 200) {
         final data = response.data;
@@ -614,12 +701,11 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
   //   }
   // }
 
-
   @override
   Future<SearchHomeDataResponseModel> searchHomeData(
-      String search, {
-        String filter = "all", // ✅ default safe
-      }) async {
+    String search, {
+    String filter = "all", // ✅ default safe
+  }) async {
     try {
       final response = await _dioClient.get(
         ApiEndpoints.searchHomeData,
@@ -668,11 +754,17 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
       throw ServerException(e.toString());
     }
   }
+
   @override
   Future<SingleReelResponseModel> getReelById(int realPostId) async {
+    return getReelByIdentifier('$realPostId');
+  }
+
+  @override
+  Future<SingleReelResponseModel> getReelByIdentifier(String reelId) async {
     try {
       final response = await _dioClient.get(
-        ApiEndpoints.getReelById(realPostId),
+        ApiEndpoints.getReelByIdentifier(reelId),
       );
 
       if (response.statusCode == 200) {
@@ -943,6 +1035,7 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
       );
     }
   }
+
   @override
   Future<int?> likeReel({
     required int realPostId,
@@ -1138,22 +1231,28 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
     required int realPostId,
     required int shareBy,
     required bool status,
+    int? shareTo,
   }) async {
     try {
       debugPrint(
         'SocialReelRemoteDataSource.shareReel: Making API call to ${ApiEndpoints.createReelShare}',
       );
       debugPrint(
-        'SocialReelRemoteDataSource.shareReel: Request data: Real_Post_id: $realPostId, share_by: $shareBy, Status: $status',
+        'SocialReelRemoteDataSource.shareReel: Request data: Real_Post_id: $realPostId, Share_by: $shareBy, Share_to: $shareTo, Status: $status',
       );
+
+      final requestData = <String, dynamic>{
+        'Real_Post_id': realPostId,
+        'Share_by': shareBy,
+        'Status': status,
+      };
+      if (shareTo != null) {
+        requestData['Share_to'] = shareTo;
+      }
 
       final response = await _dioClient.post(
         ApiEndpoints.createReelShare,
-        data: {
-          'Real_Post_id': realPostId,
-          'share_by': shareBy,
-          'Status': status,
-        },
+        data: requestData,
       );
 
       debugPrint(
@@ -1238,82 +1337,39 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
   }
 
   @override
-  Future<void> createReelReport(CreateReelReportRequestModel request) async {
+  Future<ReelReportsResponseModel> getReelReportsByAuth({
+    int page = 1,
+    int limit = 10,
+  }) async {
     try {
-      debugPrint(
-        'SocialReelRemoteDataSource.createReelReport: Making API call to ${ApiEndpoints.createReelReport}',
-      );
-      debugPrint(
-        'SocialReelRemoteDataSource.createReelReport: Request data: ${request.toJson()}',
+      final response = await _dioClient.get(
+        ApiEndpoints.getReelReportsByAuth,
+        queryParameters: <String, dynamic>{'page': page, 'limit': limit},
       );
 
-      final response = await _dioClient.post(
-        ApiEndpoints.createReelReport,
-        data: request.toJson(),
-      );
-
-      debugPrint(
-        'SocialReelRemoteDataSource.createReelReport: Response status: ${response.statusCode}',
-      );
-      debugPrint(
-        'SocialReelRemoteDataSource.createReelReport: Response data: ${response.data}',
-      );
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      if (response.statusCode == 200) {
         final data = response.data;
-
-        // Expecting standard backend format: { success, message, data, ... }
-        if (data is Map<String, dynamic>) {
-          final success = data['success'];
-          if (success is bool && success) {
-            debugPrint(
-              'SocialReelRemoteDataSource.createReelReport: Success response received',
-            );
-            return;
-          }
+        if (data is Map<String, dynamic> && data['success'] == true) {
+          return ReelReportsResponseModel.fromJson(data);
         }
-
-        debugPrint(
-          'SocialReelRemoteDataSource.createReelReport: Invalid response format: $data',
-        );
         throw const ServerException(
-          'Invalid create reel report response format',
+          'Invalid getReelReportsByAuth response format',
         );
       } else {
-        debugPrint(
-          'SocialReelRemoteDataSource.createReelReport: Non-success status code: ${response.statusCode}',
-        );
         throw ServerException(
-          'Failed to create reel report',
+          'Failed to fetch reel reports',
           statusCode: response.statusCode,
         );
       }
     } on DioException catch (e) {
-      debugPrint(
-        'SocialReelRemoteDataSource.createReelReport: DioException caught: ${e.type}',
-      );
-      debugPrint(
-        'SocialReelRemoteDataSource.createReelReport: DioException message: ${e.message}',
-      );
-      debugPrint(
-        'SocialReelRemoteDataSource.createReelReport: DioException response: ${e.response?.data}',
-      );
-      debugPrint(
-        'SocialReelRemoteDataSource.createReelReport: DioException statusCode: ${e.response?.statusCode}',
-      );
-
-      if (e.type == DioExceptionType.connectionTimeout ||
+      if (e.response?.statusCode == 404) {
+        throw const NotFoundException('Reel reports not found');
+      } else if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.sendTimeout ||
           e.type == DioExceptionType.receiveTimeout ||
           e.type == DioExceptionType.connectionError) {
-        debugPrint(
-          'SocialReelRemoteDataSource.createReelReport: Throwing NetworkException',
-        );
         throw NetworkException(e.message ?? 'Network error occurred');
       } else {
-        debugPrint(
-          'SocialReelRemoteDataSource.createReelReport: Throwing ServerException',
-        );
         throw ServerException(
           e.response?.data?['message'] as String? ??
               e.message ??
@@ -1321,18 +1377,76 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
           statusCode: e.response?.statusCode,
         );
       }
-    } catch (e, stackTrace) {
-      debugPrint(
-        'SocialReelRemoteDataSource.createReelReport: Generic exception caught: $e',
+    } catch (e) {
+      if (e is ServerException ||
+          e is NotFoundException ||
+          e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> reportReel(
+    int realPostId,
+    ReportReelRequestModel request,
+  ) async {
+    try {
+      final response = await _dioClient.put(
+        ApiEndpoints.reportReel(realPostId),
+        data: request.toJson(),
       );
-      debugPrint(
-        'SocialReelRemoteDataSource.createReelReport: StackTrace: $stackTrace',
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          final success = data['success'];
+          if (success is bool && success) {
+            return;
+          }
+        }
+        return;
+      }
+
+      throw ServerException(
+        'Failed to report reel',
+        statusCode: response.statusCode,
       );
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
       if (e is ServerException || e is NetworkException) {
         rethrow;
       }
       throw ServerException(e.toString());
     }
+  }
+
+  @override
+  Future<void> createReelReport(CreateReelReportRequestModel request) async {
+    await reportReel(
+      request.realPostId,
+      ReportReelRequestModel(
+        reason: 'Other',
+        reportType: request.typeOfIssue.isNotEmpty
+            ? request.typeOfIssue
+            : 'General',
+        issueDescription: request.description,
+        screenshot: request.image,
+      ),
+    );
   }
 
   @override
@@ -1447,10 +1561,7 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
         'SocialReelRemoteDataSource.createPostToPromote: Request data: ${request.toJson()}',
       );
 
-      final response = await _dioClient.post(
-        endpoint,
-        data: request.toJson(),
-      );
+      final response = await _dioClient.post(endpoint, data: request.toJson());
 
       debugPrint(
         'SocialReelRemoteDataSource.createPostToPromote: Response status: ${response.statusCode}',

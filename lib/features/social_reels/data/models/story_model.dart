@@ -1,3 +1,6 @@
+import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
+import 'package:mr_amani_customer_app/core/utils/location_address_formatter.dart';
+
 /// Story creator model for the created_by field
 class StoryCreatorModel {
   const StoryCreatorModel({
@@ -62,6 +65,7 @@ class StoryModel {
     this.hashtag,
     this.location,
     this.locationAddress,
+    this.allowUserToDownload = true,
   });
 
   final String id;
@@ -91,6 +95,19 @@ class StoryModel {
 
   /// Display name/address for location
   final String? locationAddress;
+  final bool allowUserToDownload;
+
+  static bool _parseAllowUserToDownload(Map<String, dynamic> json) {
+    final raw = json['allowUserToDownload'];
+    if (raw is bool) return raw;
+    if (raw is num) return raw != 0;
+    if (raw is String) {
+      final normalized = raw.trim().toLowerCase();
+      if (normalized == 'false' || normalized == '0') return false;
+      if (normalized == 'true' || normalized == '1') return true;
+    }
+    return true;
+  }
 
   /// Latitude from location coordinates
   double? get locationLat {
@@ -120,15 +137,21 @@ class StoryModel {
 
   /// Parse location address from API - checks location object and top-level fields.
   static String? _parseLocationAddress(Map<String, dynamic> json) {
+    String? raw;
     final loc = json['location'];
     if (loc is Map<String, dynamic>) {
-      final addr = loc['address'] ?? loc['location_address'] ?? loc['location_name'];
-      if (addr is String && addr.isNotEmpty) return addr;
+      final addr =
+          loc['address'] ?? loc['location_address'] ?? loc['location_name'];
+      if (addr is String && addr.isNotEmpty) raw = addr;
     }
-    return (json['location_address'] ??
-            json['locationAddress'] ??
-            json['location_name'] ??
-            json['address']) as String?;
+    raw ??=
+        (json['location_address'] ??
+                json['locationAddress'] ??
+                json['location_name'] ??
+                json['address'])
+            as String?;
+    if (raw == null || raw.trim().isEmpty) return null;
+    return LocationAddressFormatter.formatForDisplay(raw);
   }
 
   /// Parse hashtag from API - supports "hashtag": "tag tag" string or ["tag","tag"] list.
@@ -147,24 +170,29 @@ class StoryModel {
 
   factory StoryModel.fromJson(Map<String, dynamic> json) {
     StoryCreatorModel? creator;
-    if (json['created_by'] != null && json['created_by'] is Map<String, dynamic>) {
-      creator = StoryCreatorModel.fromJson(json['created_by'] as Map<String, dynamic>);
+    if (json['created_by'] != null &&
+        json['created_by'] is Map<String, dynamic>) {
+      creator = StoryCreatorModel.fromJson(
+        json['created_by'] as Map<String, dynamic>,
+      );
     }
 
     return StoryModel(
       id: json['_id'] as String? ?? '',
       title: json['title'] as String? ?? '',
       description: json['Discription'] as String? ?? '',
-      images:
-          (json['image'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-          [],
+      images: AudioPostUtils.filterNonEmptyMediaUrls(
+        (json['image'] as List<dynamic>?)?.map((e) => e.toString()).toList() ??
+            [],
+      ),
       emoji: json['emozi'] as String? ?? '',
-      videoUrls:
-          (json['VideoUrl'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          [],
-      coverImage: json['Coverimage'] as String? ?? '',
+      videoUrls: AudioPostUtils.filterNonEmptyMediaUrls(
+        (json['VideoUrl'] as List<dynamic>?)
+                ?.map((e) => e.toString())
+                .toList() ??
+            [],
+      ),
+      coverImage: (json['Coverimage'] as String? ?? '').trim(),
       status: json['Status'] as bool? ?? false,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
@@ -172,9 +200,10 @@ class StoryModel {
       updatedAt: json['updated_at'] != null
           ? DateTime.parse(json['updated_at'] as String)
           : DateTime.now(),
-      songs: json['Songs'] as String?,
-      trackId: json['trackId'] as String?,
-      songImage: (json['SongImage'] ?? json['songImage']) as String?,
+      songs: (json['Songs'] ?? json['songs'] ?? json['song']) as String?,
+      trackId: (json['trackId'] ?? json['TrackId'] ?? json['track_id'])
+          as String?,
+      songImage: AudioPostUtils.resolveSongImageFromJson(json),
       reelType: json['ReelType'] as String?,
       postType: json['PostType'] as String?,
       audience: json['audience'] as String?,
@@ -185,6 +214,7 @@ class StoryModel {
       hashtag: _parseHashtag(json['hashtag'] ?? json['Hashtag']),
       location: json['location'] as Map<String, dynamic>?,
       locationAddress: _parseLocationAddress(json),
+      allowUserToDownload: _parseAllowUserToDownload(json),
     );
   }
 
@@ -221,6 +251,7 @@ class StoryModel {
       if (likeCount != null) 'likeCount': likeCount,
       if (realPostId != null) 'Real_Post_id': realPostId,
       if (hashtag != null) 'hashtag': hashtag,
+      'allowUserToDownload': allowUserToDownload,
     };
   }
 
@@ -234,6 +265,61 @@ class StoryModel {
 
   /// Check if this story has a video
   bool get hasVideo => videoUrls.isNotEmpty;
+
+  /// Recorded audio / voice story.
+  bool get isAudioStory => AudioPostUtils.isAudioPost(
+    songImage: songImage,
+    postType: postType,
+    songs: songs,
+    videoUrls: videoUrls,
+    imageUrls: images,
+  );
+
+  /// URL to play voice audio for this story.
+  String? get audioPlaybackUrl {
+    final fromSongs = AudioPostUtils.resolveAudioPlaybackUrl(songs);
+    if (fromSongs != null) return fromSongs;
+    final type = postType?.trim().toLowerCase();
+    if (type == 'audio' && videoUrls.isNotEmpty) return videoUrls.first;
+    if (isAudioStory && videoUrls.isNotEmpty) return videoUrls.first;
+    return null;
+  }
+
+  /// Whether this story has something to show in the viewer.
+  bool get hasViewableMedia =>
+      hasVideo ||
+      displayImage.isNotEmpty ||
+      (isAudioStory && audioPlaybackUrl != null);
+
+  /// Drops empty segments and orphan image-only fragments from bad audio uploads.
+  static List<StoryModel> filterForViewer(List<StoryModel> stories) {
+    if (stories.isEmpty) return stories;
+
+    final withMedia = stories.where((s) => s.hasViewableMedia).toList();
+    final list = withMedia.isNotEmpty ? withMedia : stories;
+
+    final audioWithPlayback = list
+        .where((s) => s.isAudioStory && s.audioPlaybackUrl != null)
+        .toList();
+    if (audioWithPlayback.length != 1 || list.length <= 1) {
+      return list;
+    }
+
+    final canonical = audioWithPlayback.first;
+    final orphans = list
+        .where(
+          (s) =>
+              s.id != canonical.id &&
+              !s.isAudioStory &&
+              !s.hasVideo &&
+              (s.songs == null || s.songs!.trim().isEmpty),
+        )
+        .toList();
+    if (orphans.length == list.length - 1) {
+      return [canonical];
+    }
+    return list;
+  }
 
   /// Get the first video URL if available
   String? get videoUrl => videoUrls.isNotEmpty ? videoUrls.first : null;
@@ -258,7 +344,8 @@ class StoryResponseModel {
 
   factory StoryResponseModel.fromJson(Map<String, dynamic> json) {
     final dataList = json['data'] as List<dynamic>?;
-    final stories = dataList
+    final stories =
+        dataList
             ?.map((e) => StoryModel.fromJson(e as Map<String, dynamic>))
             .toList() ??
         [];

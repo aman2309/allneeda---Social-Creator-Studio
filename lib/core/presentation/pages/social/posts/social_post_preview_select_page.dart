@@ -226,30 +226,25 @@ class _SocialPostPreviewSelectPageState
   }
 
   Future<void> _navigateToCreate() async {
-    // Apply any text overlays added in this preview screen before navigating.
-    // await _applyOverlaysToImagesIfNeeded();
-
-    await _applyOverlaysToImagesIfNeeded();
-    await Future.delayed(const Duration(milliseconds: 100)); // ensure write complete
-
+    // Keep overlays editable on create-post; burn happens when posting.
     final items = _allMedia;
     final fallbackVideoOverlays = <SocialTextOverlayItem>[];
     for (final entry in _overlayPerIndex.entries) {
       final idx = entry.key;
       if (idx < 0 || idx >= items.length) continue;
       if (!items[idx].isVideo) continue;
-      // Burned videos use a temp path containing `video_overlay_`; if FFmpeg failed,
-      // keep Flutter overlays so create-post preview still matches the editor.
-      if (!items[idx].path.contains('video_overlay_')) {
-        fallbackVideoOverlays.add(entry.value);
-      }
+      fallbackVideoOverlays.add(entry.value);
     }
 
     final extra = <String, dynamic>{'images': _images, 'videos': _videos};
     if (widget.createPostExtras != null) {
       extra.addAll(widget.createPostExtras!);
     }
-    if (fallbackVideoOverlays.isNotEmpty) {
+    if (_overlayPerIndex.isNotEmpty) {
+      extra['textOverlaysPerIndex'] =
+          Map<int, SocialTextOverlayItem>.from(_overlayPerIndex);
+      extra['textOverlays'] = _overlayPerIndex.values.toList();
+    } else if (fallbackVideoOverlays.isNotEmpty) {
       extra['textOverlays'] = fallbackVideoOverlays;
     }
     context.push(AppRoutes.socialCreatePost, extra: extra);

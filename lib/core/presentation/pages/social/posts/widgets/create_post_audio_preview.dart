@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 
 /// Audio preview for create post screen when recording comes from audio flow.
@@ -25,15 +26,6 @@ class _CreatePostAudioPreviewState extends State<CreatePostAudioPreview> {
   bool _isPlaying = false;
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
-
-  Color? _parseHexColor(String? hex) {
-    if (hex == null || !hex.startsWith('#') || hex.length < 7) return null;
-    try {
-      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
-    } catch (_) {
-      return null;
-    }
-  }
 
   @override
   void initState() {
@@ -82,7 +74,7 @@ class _CreatePostAudioPreviewState extends State<CreatePostAudioPreview> {
   @override
   Widget build(BuildContext context) {
     final bgColor =
-        _parseHexColor(widget.audioBgHex) ?? const Color(0xFFFF8383);
+        AudioPostUtils.parseBackgroundColor(widget.audioBgHex);
 
     return Container(
       width: double.infinity,

@@ -2,12 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
+import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/core/widgets/error/error_widget.dart';
+import 'package:mr_amani_customer_app/core/widgets/loaders/loading_indicator.dart';
+import 'package:mr_amani_customer_app/features/privacy_policy/domain/entities/faq.dart';
+import 'package:mr_amani_customer_app/features/privacy_policy/presentation/providers/help_provider.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../navigation/app_routes.dart';
 import '../../../../themes/app_colors.dart';
 
 /// Help and feedback screen for social profile - matches Figma design exactly.
-/// Flow: FAQs section + Send feedback, Chat with us, Contact us buttons.
+/// Flow: FAQs section (from API) + Send feedback, Chat with us, Contact us buttons.
 class SocialHelpFeedbackPage extends StatefulWidget {
   const SocialHelpFeedbackPage({super.key});
 
@@ -17,25 +24,7 @@ class SocialHelpFeedbackPage extends StatefulWidget {
 
 class _SocialHelpFeedbackPageState extends State<SocialHelpFeedbackPage> {
   final List<int> _expandedFaqIndices = [];
-
-  static const List<Map<String, String>> _faqs = [
-    {
-      'q': 'Q: Lorem ipsum dolor sit amet, consectetur adipiscing?',
-      'a': 'A: Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-    },
-    {
-      'q': 'Q: Lorem ipsum dolor sit amet, consectetur adipiscing?',
-      'a': 'A: Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-    },
-    {
-      'q': 'Q: Lorem ipsum dolor sit amet, consectetur adipiscing?',
-      'a': 'A: Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-    },
-    {
-      'q': 'Q: Lorem ipsum dolor sit amet, consectetur adipiscing?',
-      'a': 'A: Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-    },
-  ];
+  bool _hasLoaded = false;
 
   void _toggleFaq(int index) {
     setState(() {
@@ -49,65 +38,125 @@ class _SocialHelpFeedbackPageState extends State<SocialHelpFeedbackPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF111111),
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            _Header(title: 'Help and feedback'),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 18.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 16.h),
-                    Text(
-                      'FAQs',
-                      style: GoogleFonts.inter(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                        height: 1.475,
+    final l10n = AppLocalizations.of(context)!;
+
+    return ChangeNotifierProvider(
+      create: (_) => di.sl<HelpProvider>(),
+      child: Scaffold(
+        backgroundColor: const Color(0xFF111111),
+        body: SafeArea(
+          bottom: false,
+          child: Consumer<HelpProvider>(
+            builder: (context, provider, _) {
+              if (!_hasLoaded) {
+                _hasLoaded = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  provider.loadFaqs();
+                });
+              }
+
+              final title =
+                  l10n.translate('helpAndFeedbackTitle') ?? 'Help and feedback';
+              final faqsLabel =
+                  l10n.translate('helpAndFeedbackFaqs') ?? 'FAQs';
+              final sendFeedbackLabel =
+                  l10n.translate('helpAndFeedbackSendFeedback') ??
+                      'Send feedback';
+              final chatLabel = l10n.translate('helpAndFeedbackChatWithUs') ??
+                  'Chat with us';
+              final contactLabel =
+                  l10n.translate('helpAndFeedbackContactUs') ?? 'Contact us';
+
+              final activeFaqs =
+                  provider.faqs.where((faq) => faq.status).toList();
+
+              return Column(
+                children: [
+                  _Header(title: title),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.symmetric(horizontal: 18.w),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(height: 16.h),
+                          Text(
+                            faqsLabel,
+                            style: GoogleFonts.inter(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                              height: 1.475,
+                            ),
+                          ),
+                          SizedBox(height: 8.h),
+                          if (provider.isLoadingFaqs)
+                            Padding(
+                              padding: EdgeInsets.symmetric(vertical: 32.h),
+                              child: const Center(child: LoadingIndicator()),
+                            )
+                          else if (provider.faqError != null)
+                            AppErrorWidget(
+                              failure: provider.faqError!,
+                              onRetry: () => provider.loadFaqs(),
+                            )
+                          else if (activeFaqs.isEmpty)
+                            Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16.h),
+                              child: Text(
+                                l10n.translate('noFaqsAvailable') ??
+                                    'No FAQs available',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 13.sp,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                            )
+                          else
+                            ...List.generate(activeFaqs.length, (i) {
+                              final faq = activeFaqs[i];
+                              return Padding(
+                                padding: EdgeInsets.only(bottom: 10.h),
+                                child: _FaqItem(
+                                  question: _formatQuestion(faq),
+                                  answer: faq.description,
+                                  isExpanded: _expandedFaqIndices.contains(i),
+                                  onTap: () => _toggleFaq(i),
+                                ),
+                              );
+                            }),
+                          SizedBox(height: 24.h),
+                          _GradientButton(
+                            label: sendFeedbackLabel,
+                            onTap: () => context.push(AppRoutes.socialFeedback),
+                          ),
+                          SizedBox(height: 29.h),
+                          _GradientButton(
+                            label: chatLabel,
+                            onTap: () => context.push(AppRoutes.chatSupport),
+                          ),
+                          SizedBox(height: 29.h),
+                          _GradientButton(
+                            label: contactLabel,
+                            onTap: () => context.push(AppRoutes.socialContactUs),
+                          ),
+                          SizedBox(height: 24.h),
+                        ],
                       ),
                     ),
-                    SizedBox(height: 8.h),
-                    ...List.generate(_faqs.length, (i) {
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: 10.h),
-                        child: _FaqItem(
-                          question: _faqs[i]['q']!,
-                          answer: _faqs[i]['a']!,
-                          isExpanded: _expandedFaqIndices.contains(i),
-                          onTap: () => _toggleFaq(i),
-                        ),
-                      );
-                    }),
-                    SizedBox(height: 24.h),
-                    _GradientButton(
-                      label: 'Send feedback',
-                      onTap: () => context.push(AppRoutes.socialFeedback),
-                    ),
-                    SizedBox(height: 29.h),
-                    _GradientButton(
-                      label: 'Chat with us',
-                      onTap: () => context.push(AppRoutes.chatSupport),
-                    ),
-                    SizedBox(height: 29.h),
-                    _GradientButton(
-                      label: 'Contact us',
-                      onTap: () => context.push(AppRoutes.socialContactUs),
-                    ),
-                    SizedBox(height: 24.h),
-                  ],
-                ),
-              ),
-            ),
-          ],
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
+  }
+
+  String _formatQuestion(Faq faq) {
+    final prefix = faq.emoji.isNotEmpty ? '${faq.emoji} ' : '';
+    return '${prefix}Q: ${faq.title}';
   }
 }
 
@@ -206,7 +255,7 @@ class _FaqItem extends StatelessWidget {
                 ),
               ],
             ),
-            if (isExpanded) ...[
+            if (isExpanded && answer.isNotEmpty) ...[
               SizedBox(height: 8.h),
               Text(
                 answer,

@@ -1,14 +1,16 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/services/deep_link_service.dart';
+import 'package:mr_amani_customer_app/core/utils/app_session.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/social_login/social_auth_api_service.dart';
 import 'package:mr_amani_customer_app/social_login/social_auth_service.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../core/navigation/app_router.dart';
 import '../core/navigation/app_routes.dart';
 
 class AuthController extends GetxController {
@@ -19,7 +21,7 @@ class AuthController extends GetxController {
 
   /// COMMON LOGIN FUNCTION
 
-  Future<void> _login(Map<String, dynamic>? user,BuildContext context) async {
+  Future<void> _login(Map<String, dynamic>? user, BuildContext context) async {
     print("🟡 STEP 1: _login called");
 
     if (user == null) {
@@ -50,7 +52,10 @@ class AuthController extends GetxController {
     try {
       isLoading.value = true;
       print("⏳ API CALL START");
-      final phone = "9${DateTime.now().millisecondsSinceEpoch}".substring(0, 10);
+      final phone = "9${DateTime.now().millisecondsSinceEpoch}".substring(
+        0,
+        10,
+      );
 
       // final body = {
       //   "firstName": user["firstName"],
@@ -115,6 +120,7 @@ class AuthController extends GetxController {
         await TokenStorage.saveRefreshToken(refreshToken);
         print("🔐 REFRESH TOKEN SAVED");
       }
+
       /// 👉 VERIFY TOKENS
       final savedAccessToken = await TokenStorage.getAccessToken();
       final savedRefreshToken = await TokenStorage.getRefreshToken();
@@ -145,28 +151,11 @@ class AuthController extends GetxController {
       print("📦 STORED userId => $savedUserId");
       print("📦 STORED mongoId => $savedMongoId");
 
-      /// ================= PERMISSIONS =================
-      print("📍 Requesting location permission...");
-      final locationStatus = await Permission.locationWhenInUse.request();
-
-      if (!locationStatus.isGranted) {
-        print("❌ Location denied");
-        return;
-      }
-
       print("📷 Camera permission...");
       await Permission.camera.request();
 
       print("🎤 Mic permission...");
       await Permission.microphone.request();
-
-      /// ================= LOCATION =================
-      try {
-        final position = await Geolocator.getCurrentPosition();
-        print("📍 Location => ${position.latitude}, ${position.longitude}");
-      } catch (e) {
-        print("❌ Location error => $e");
-      }
 
       /// ================= BIOMETRIC =================
       print("🔐 Biometric auth...");
@@ -187,11 +176,13 @@ class AuthController extends GetxController {
       //   Get.context?.go(AppRoutes.socialNavigation);
       // }
 
+      AppSession.onLoginSuccess(context);
+
       final pendingPostId = await DeepLinkService.consumePendingPostId();
 
       if (pendingPostId != null) {
         print('🚀 Navigating to shared reel: $pendingPostId');
-        context.go('${AppRoutes.socialNavigation}?tab=0&pendingPostId=$pendingPostId');
+        AppRouter.openSharedPost(pendingPostId);
       } else {
         print('🚀 Navigating to social navigation...');
         context.go(AppRoutes.socialNavigation);
@@ -216,6 +207,7 @@ class AuthController extends GetxController {
       print("🟢 LOADING END");
     }
   }
+
   /// BUTTON CALLS
 
   // Future<void> googleLogin() async => _login(await auth.google());
@@ -232,12 +224,29 @@ class AuthController extends GetxController {
         return;
       }
 
-      await _login(user,context);
+      await _login(user, context);
 
       print("🎉 GOOGLE LOGIN FLOW COMPLETE");
+    } on GoogleSignInConfigException catch (e) {
+      print("❌ GOOGLE CONFIG ERROR => $e");
+      if (!Get.isSnackbarOpen && context.mounted) {
+        Get.snackbar(
+          'Google Sign-In',
+          e.message,
+          duration: const Duration(seconds: 6),
+        );
+      }
+    } on GoogleSignInException catch (e) {
+      print("❌ GOOGLE LOGIN ERROR => $e");
+      if (!Get.isSnackbarOpen && context.mounted) {
+        Get.snackbar('Error', e.description ?? 'Google sign-in failed');
+      }
     } catch (e, stack) {
       print("❌ GOOGLE LOGIN ERROR => $e");
       print("❌ STACK => $stack");
+      if (!Get.isSnackbarOpen && context.mounted) {
+        Get.snackbar('Error', 'Google login failed');
+      }
     }
   }
 
@@ -269,7 +278,6 @@ class AuthController extends GetxController {
       await _login(user, context);
 
       print("🎉 FACEBOOK LOGIN FLOW COMPLETE");
-
     } catch (e, stack) {
       print("❌ FACEBOOK LOGIN ERROR => $e");
       print("❌ STACK => $stack");
@@ -293,14 +301,14 @@ class AuthController extends GetxController {
         return;
       }
 
-      await _login(user,context);
+      await _login(user, context);
 
       print("🎉 LOGIN SUCCESS");
-
     } catch (e, stack) {
       print("❌ CONTROLLER ERROR => $e");
       print("❌ STACK => $stack");
     }
   }
+
   // Future<void> appleLogin() async => _login(await auth.apple());
 }

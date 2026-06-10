@@ -121,7 +121,7 @@ class SocialSoundDetailPage extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(10.r),
                                 child: Image.asset(
                                   thumbnailPath ??
-                                      'assets/images/social/social_sound_thumbnail.png',
+                                      'assets/images/social/social_sound_thumbnail.webp',
                                   fit: BoxFit.cover,
                                   errorBuilder: (context, error, stackTrace) {
                                     return Container(
@@ -271,7 +271,7 @@ class SocialSoundDetailPage extends StatelessWidget {
                       itemCount: 6,
                       itemBuilder: (context, index) {
                         final imagePaths = [
-                          'assets/images/social/social_sound_post_1.png',
+                          'assets/images/social/social_sound_post_1.webp',
                           'assets/images/social/social_sound_post_2.png',
                           'assets/images/social/social_sound_post_3.png',
                           'assets/images/social/social_sound_post_4.png',

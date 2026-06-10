@@ -5,12 +5,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
+import '../../../../../features/referral/presentation/providers/referral_provider.dart';
+import '../../../../widgets/error/error_widget.dart';
 import 'social_invite_send_to_bottom_sheet.dart';
 
-class SocialInviteReferPage extends StatelessWidget {
-  // const SocialInviteReferPage({super.key});
-
+class SocialInviteReferPage extends StatefulWidget {
   const SocialInviteReferPage({
     super.key,
     this.shareText = '',
@@ -23,68 +24,87 @@ class SocialInviteReferPage extends StatelessWidget {
   final int? realPostId;
   final String? thumbnailUrl;
   final String? title;
-  // static void _showSendToBottomSheet(BuildContext context) {
-  //   showModalBottomSheet(
-  //     context: context,
-  //     isScrollControlled: true,
-  //     backgroundColor: Colors.transparent,
-  //     builder: (sheetContext) => const SocialInviteSendToBottomSheet(),
-  //   );
-  // }
 
-  static void _showSendToBottomSheet(
-      BuildContext context, {
-        required String shareText,
-        int? realPostId,
-        String? thumbnailUrl,
-        String? title,
-      }) {
+  @override
+  State<SocialInviteReferPage> createState() => _SocialInviteReferPageState();
+}
+
+class _SocialInviteReferPageState extends State<SocialInviteReferPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ReferralProvider>().loadScreen();
+    });
+  }
+
+  void _showSendToBottomSheet(BuildContext context, ReferralProvider provider) {
+    final shareText = widget.shareText.isNotEmpty
+        ? widget.shareText
+        : provider.shareInfo?.shareMessage ?? '';
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => SocialInviteSendToBottomSheet(
         shareText: shareText,
-        realPostId: realPostId,
-        thumbnailUrl: thumbnailUrl,
-        title: title,
+        realPostId: widget.realPostId,
+        thumbnailUrl: widget.thumbnailUrl,
+        title: widget.title,
       ),
     );
   }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Column(
-        children: [
-          // Header at top
-          _Header(),
-          SizedBox(height: 20.h),
-          // Centered card
-          Center(
-            child: _InviteCard(
-              onInvite: () {
-                // _showSendToBottomSheet(context);
-                _showSendToBottomSheet(
-                  context,
-                  // shareText: shareText,
-                  shareText: shareText.isNotEmpty
-                      ? shareText
-                      : 'Check out this profile on Mr Amani!',
-                  realPostId: realPostId,
-                  thumbnailUrl: thumbnailUrl,
-                  title: title,
-                );
-              },
-            ),
+    return Consumer<ReferralProvider>(
+      builder: (context, provider, _) {
+        final screen = provider.screenData?.screen;
+        final card = screen?.card;
+
+        return Scaffold(
+          backgroundColor: Colors.black,
+          body: Column(
+            children: [
+              _Header(title: screen?.title ?? 'Share & Earn'),
+              SizedBox(height: 20.h),
+              if (provider.isLoadingScreen)
+                const Expanded(
+                  child: Center(
+                    child: CircularProgressIndicator(color: Colors.white),
+                  ),
+                )
+              else if (provider.error != null && provider.screenData == null)
+                Expanded(
+                  child: AppErrorWidget(
+                    failure: provider.error!,
+                    onRetry: () => provider.loadScreen(forceRefresh: true),
+                  ),
+                )
+              else
+                Center(
+                  child: _InviteCard(
+                    title: card?.title ?? 'Invite Friends & Get Referral Points',
+                    description: card?.description ??
+                        'Invite your friends and earn referral points',
+                    buttonText: card?.buttonText ?? 'Invite Friends',
+                    onInvite: () => _showSendToBottomSheet(context, provider),
+                  ),
+                ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
 
 class _Header extends StatelessWidget {
+  const _Header({required this.title});
+
+  final String title;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -110,8 +130,7 @@ class _Header extends StatelessWidget {
           ),
           SizedBox(width: 10.w),
           Text(
-            // 'Refer A Friend',
-            'Share & Earn',
+            title,
             style: GoogleFonts.roboto(
               fontSize: 18.sp,
               fontWeight: FontWeight.w500,
@@ -126,8 +145,16 @@ class _Header extends StatelessWidget {
 }
 
 class _InviteCard extends StatelessWidget {
-  const _InviteCard({required this.onInvite});
+  const _InviteCard({
+    required this.title,
+    required this.description,
+    required this.buttonText,
+    required this.onInvite,
+  });
 
+  final String title;
+  final String description;
+  final String buttonText;
   final VoidCallback onInvite;
 
   @override
@@ -175,12 +202,11 @@ class _InviteCard extends StatelessWidget {
                 child: SvgPicture.asset(
                   'assets/images/illustrations/invite_reward.svg',
                   fit: BoxFit.contain,
-                  // Error handling in case asset fails to load
                 ),
               ),
               SizedBox(height: 8.h),
               Text(
-                'Invite Friends & Get Referral Points',
+                title,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.fjallaOne(
                   fontSize: 19.sp,
@@ -193,7 +219,7 @@ class _InviteCard extends StatelessWidget {
               SizedBox(
                 width: 228.w,
                 child: Text(
-                  'Invite your friends and earn with Appname and get upto \$20',
+                  description,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
                     fontSize: 13.sp,
@@ -209,7 +235,8 @@ class _InviteCard extends StatelessWidget {
                 child: Container(
                   width: 150.w,
                   height: 35.h,
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [Color(0xFFFF467E), Color(0xFFFF9557)],
@@ -224,7 +251,7 @@ class _InviteCard extends StatelessWidget {
                   ),
                   child: Center(
                     child: Text(
-                      'Invite Friends',
+                      buttonText,
                       style: GoogleFonts.inter(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w500,

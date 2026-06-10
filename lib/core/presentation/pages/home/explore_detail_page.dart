@@ -10,9 +10,12 @@ import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_comments_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/heart_animation_widget.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
+import 'package:mr_amani_customer_app/features/social_reels/presentation/utils/reel_allow_comments_lookup.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/share_reel_bottom_sheet.dart';
 import 'package:provider/provider.dart';
@@ -55,7 +58,8 @@ class ExploreDetailDialog extends StatefulWidget {
       builder: (dialogContext) => Center(
         child: ExploreDetailDialog(
           productImage: productImage,
-          videoPath: videoPath ?? 'assets/videos/dominos_pizza_making.mp4',
+          // videoPath: videoPath ?? 'assets/videos/dominos_pizza_making.mp4',
+          videoPath: videoPath ?? '',
           restaurantName: restaurantName,
           productName: productName,
           priceMin: priceMin,
@@ -173,9 +177,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                 : widget.videoPath != null && !_isInitialized
                 ? Container(
                     color: Colors.grey[900],
-                    child: Center(
-                      child: ThemedLoader(useLightColor: true),
-                    ),
+                    child: Center(child: ThemedLoader(useLightColor: true)),
                   )
                 : widget.productImage != null
                 ? Image.asset(
@@ -196,9 +198,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                   )
                 : Container(
                     color: Colors.grey[900],
-                    child: Center(
-                      child: ThemedLoader(useLightColor: true),
-                    ),
+                    child: Center(child: ThemedLoader(useLightColor: true)),
                   ),
           ),
           Positioned.fill(
@@ -699,10 +699,10 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                 : null,
           )
         : (widget.reel.image.isNotEmpty
-            ? widget.reel.image.first
-            : (widget.reel.videoUrl.isNotEmpty
-                ? widget.reel.videoUrl.first
-                : 'Check out this reel'));
+              ? widget.reel.image.first
+              : (widget.reel.videoUrl.isNotEmpty
+                    ? widget.reel.videoUrl.first
+                    : 'Check out this reel'));
     final title = widget.reel.title.trim();
     final subject = title.isNotEmpty ? title : 'Reel';
     final coverImage = widget.reel.coverImage.isNotEmpty
@@ -824,7 +824,8 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
 
     final profileProvider = context.read<ProfileProvider>();
     final currentUserId = profileProvider.userProfile?.userId.toString();
-    final isOwnPost = currentUserId != null &&
+    final isOwnPost =
+        currentUserId != null &&
         widget.reel.createdBy != null &&
         widget.reel.createdBy.toString() == currentUserId;
 
@@ -851,9 +852,7 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                 : isVideo && !_isInitialized
                 ? Container(
                     color: Colors.grey[900],
-                    child: Center(
-                      child: ThemedLoader(useLightColor: true),
-                    ),
+                    child: Center(child: ThemedLoader(useLightColor: true)),
                   )
                 : mediaUrl != null
                 ? Image.network(
@@ -874,9 +873,7 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                   )
                 : Container(
                     color: Colors.grey[900],
-                    child: Center(
-                      child: ThemedLoader(useLightColor: true),
-                    ),
+                    child: Center(child: ThemedLoader(useLightColor: true)),
                   ),
           ),
           Positioned.fill(
@@ -1044,90 +1041,101 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                                 onTap: _isFollowLoading
                                     ? null
                                     : () async {
-                                            final creatorId = widget.reel
-                                                .createdBy
-                                                ?.toString();
-                                            if (creatorId != null &&
-                                                creatorId.isNotEmpty) {
-                                              setState(() =>
-                                                  _isFollowLoading = true);
-                                              final friendRequestProvider =
-                                                  context.read<
-                                                      FriendRequestProvider>();
-                                              final success = await friendRequestProvider
+                                        final creatorId = widget.reel.createdBy
+                                            ?.toString();
+                                        if (creatorId != null &&
+                                            creatorId.isNotEmpty) {
+                                          setState(
+                                            () => _isFollowLoading = true,
+                                          );
+                                          final friendRequestProvider = context
+                                              .read<FriendRequestProvider>();
+                                          final success =
+                                              await friendRequestProvider
                                                   .sendRequest(creatorId);
-                                              if (mounted) {
-                                                setState(() {
-                                                  _isFollowLoading = false;
-                                                  if (success) {
-                                                    _isFollowed = true;
-                                                  }
-                                                });
-                                                if (success &&
-                                                    widget.reel.realPostId !=
-                                                        null) {
-                                                  context
-                                                      .read<SocialReelProvider>()
-                                                      .updateReelFollowStatus(
-                                                        widget.reel.realPostId!,
-                                                        true,
-                                                      );
-                                                }
-                                                if (success) {
-                                                  ScaffoldMessenger.of(context)
-                                                      .showSnackBar(
-                                                    const SnackBar(
-                                                      content: Text(
-                                                        'Friend request sent successfully',
-                                                      ),
-                                                      backgroundColor:
-                                                          Colors.green,
-                                                    ),
-                                                  );
-                                                }
+                                          if (mounted) {
+                                            final alreadySent =
+                                                friendRequestProvider
+                                                    .isFriendRequestAlreadySent;
+                                            setState(() {
+                                              _isFollowLoading = false;
+                                              if (success || alreadySent) {
+                                                _isFollowed = true;
                                               }
+                                            });
+                                            if ((success || alreadySent) &&
+                                                widget.reel.realPostId !=
+                                                    null) {
+                                              context
+                                                  .read<SocialReelProvider>()
+                                                  .updateReelFollowStatus(
+                                                    widget.reel.realPostId!,
+                                                    true,
+                                                  );
                                             }
-                                          },
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(10.r),
-                                      child: BackdropFilter(
-                                        filter: ui.ImageFilter.blur(
-                                          sigmaX: 10,
-                                          sigmaY: 10,
+                                            if (success) {
+                                              AppSnackbar.showSuccess(
+                                                'Friend request sent successfully',
+                                                context: context,
+                                              );
+                                            } else if (alreadySent) {
+                                              AppSnackbar.showInfo(
+                                                friendRequestProvider
+                                                    .sendRequestFailureMessage,
+                                                context: context,
+                                              );
+                                            } else {
+                                              AppSnackbar.showError(
+                                                friendRequestProvider
+                                                    .sendRequestFailureMessage,
+                                                context: context,
+                                              );
+                                            }
+                                          }
+                                        }
+                                      },
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(10.r),
+                                  child: BackdropFilter(
+                                    filter: ui.ImageFilter.blur(
+                                      sigmaX: 10,
+                                      sigmaY: 10,
+                                    ),
+                                    child: Container(
+                                      height: 42.h,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
                                         ),
-                                        child: Container(
-                                          height: 42.h,
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(10.r),
-                                            color:
-                                                Colors.black.withOpacity(0.26),
-                                          ),
-                                          child: _isFollowLoading
-                                              ? SizedBox(
-                                                  width: 20.w,
-                                                  height: 20.w,
-                                                  child: const ThemedLoader(useLightColor: true, strokeWidth: 2),
-                                                )
-                                              : Center(
-                                                  child: Text(
-                                                    _isFollowed
-                                                        ? 'Following'
-                                                        : 'Follow',
-                                                    style: AppTypography
-                                                        .bodyMedium
-                                                        .copyWith(
+                                        color: Colors.black.withOpacity(0.26),
+                                      ),
+                                      child: _isFollowLoading
+                                          ? SizedBox(
+                                              width: 20.w,
+                                              height: 20.w,
+                                              child: const ThemedLoader(
+                                                useLightColor: true,
+                                                strokeWidth: 2,
+                                              ),
+                                            )
+                                          : Center(
+                                              child: Text(
+                                                _isFollowed
+                                                    ? 'Following'
+                                                    : 'Follow',
+                                                style: AppTypography.bodyMedium
+                                                    .copyWith(
                                                       fontSize: 12.sp,
                                                       color: Colors.white,
                                                       fontWeight:
                                                           FontWeight.w400,
                                                     ),
-                                                  ),
-                                                ),
-                                        ),
-                                      ),
+                                              ),
+                                            ),
                                     ),
                                   ),
+                                ),
+                              ),
                           ],
                         ),
                         SizedBox(height: 2.h),
@@ -1175,7 +1183,10 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                   isSaved: _localIsSaved ?? _isSavedByMe(widget.reel),
                   onTap: _handleSave,
                 ),
-                if (widget.reel.allowComments ?? true) ...[
+                if (widget.reel is Reel &&
+                    ReelAllowCommentsLookup.instance.commentsEnabled(
+                      widget.reel as Reel,
+                    )) ...[
                   SizedBox(height: 14.h),
                   _ActionButton(
                     icon: 'assets/icons/social/explore_detail_comment_icon.svg',
@@ -1362,7 +1373,11 @@ class _SaveActionButton extends StatelessWidget {
               child: Center(
                 child: isSaved
                     ? Icon(Icons.bookmark, size: 32.w, color: Colors.white)
-                    : Icon(Icons.bookmark_border, size: 32.w, color: Colors.white),
+                    : Icon(
+                        Icons.bookmark_border,
+                        size: 32.w,
+                        color: Colors.white,
+                      ),
               ),
             ),
           ),

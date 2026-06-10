@@ -35,12 +35,15 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/servi
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_editor.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_item.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/core/constants/deepar_effects.dart';
 import 'package:mr_amani_customer_app/core/services/deepar_service.dart';
+import 'package:mr_amani_customer_app/core/utils/ar_session_support.dart';
 import 'package:mr_amani_customer_app/core/services/live_streaming_service.dart';
 import 'package:ant_media_flutter/ant_media_flutter.dart';
 import 'package:mr_amani_customer_app/core/services/ant_media_service.dart';
 import 'package:mr_amani_customer_app/core/services/restream_oauth_service.dart';
 import 'package:mr_amani_customer_app/core/services/restream_service.dart';
+import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/network/api_client.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
@@ -73,6 +76,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_settings_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import 'package:mr_amani_customer_app/core/download/live_recording_download_service.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/live_end_dialogs.dart';
 
 /// Social media content creation page
 class SocialCreatePage extends StatefulWidget {
@@ -215,12 +220,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   bool _isApplyingFilterFromScroll = false;
   Timer? _filterPageDebounce;
 
-  /// NEW VARIABLE
-  bool _isSwitchingFilter = false;
-
-  bool _isArTransitioning = false;
-
-
   // Live Streaming service listener
   final LiveStreamingService _liveStreamingService =
       LiveStreamingService.instance;
@@ -249,11 +248,17 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   /// True when user manually stopped - skip error snackbar on ConnectionClosed
   bool _userStoppedAntMedia = false;
 
+  /// Prevents overlapping end-live / download flows from power or close taps.
+  bool _isEndingLive = false;
+
   // Visual selection for Live sub-tabs: 0 = video, 1 = audio.
   int _liveVisualSelectedIndex = 0;
 
   /// True when switching between camera and AR mode (dispose/reinit).
   bool _isCameraSwitching = false;
+  Timer? _cameraSwitchingSafetyTimer;
+  bool _filterSwitchInProgress = false;
+  int _deepARSession = 0;
 
   /// Deferred AR view: when true, build SocialArCameraView. Kept false briefly after
   /// entering AR to allow native camera to fully release before ARView is created.
@@ -295,6 +300,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(GlobalFeedPlayback.suspendHomeFeed());
+
     // Initialize managers and provider
     _cameraManager = SocialCameraManager();
     _recordingManager = SocialRecordingManager(_cameraManager);
@@ -375,7 +382,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       final cohostAntMediaRoomId = extra['antMediaRoomId'] as String?;
       final cohostAntMediaStreamId = extra['antMediaStreamId'] as String?;
       if (cohost) {
-        print('Cohost mode: isAudioOnly=$isAudioOnly, isAntMedia=$isAntMediaCohost');
+        print(
+          'Cohost mode: isAudioOnly=$isAudioOnly, isAntMedia=$isAntMediaCohost',
+        );
         _provider.setMainTabIndex(2); // Live tab
         _provider.setSelectedModeIndex(5); // Live mode
         if (isAudioOnly) {
@@ -396,7 +405,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           WidgetsBinding.instance.addPostFrameCallback((_) {
             _joinAntMediaConferenceAsCohost(
               roomId: cohostAntMediaRoomId,
-              streamId: cohostAntMediaStreamId ?? 'cohost_${DateTime.now().millisecondsSinceEpoch}',
+              streamId:
+                  cohostAntMediaStreamId ??
+                  'cohost_${DateTime.now().millisecondsSinceEpoch}',
               isAudioOnly: isAudioOnly,
             );
           });
@@ -416,104 +427,222 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     print('=== NAVIGATION EXTRAS PROCESSED ===');
   }
 
-  Future<void> _initializeCamera() async {
+  Future<void> _initializeCamera({
+    CameraLensDirection preferredLensDirection = CameraLensDirection.back,
+    bool force = false,
+  }) async {
     if (!mounted) return;
     final hasPermission = await _cameraManager.checkCameraPermission(context);
     if (hasPermission) {
-      // Initialize camera for Photo mode (default mode)
-      await _cameraManager.initializeCamera();
+      await _cameraManager.initializeCamera(
+        force: force,
+        preferredLensDirection: preferredLensDirection,
+      );
     }
   }
 
+  Future<void> _disposeDeepARCamera() async {
+    if (!_isDeepARInitialized && !_deepARService.isInitialized) return;
+    await _deepARService.dispose();
+    if (mounted) {
+      setState(() => _isDeepARInitialized = false);
+    } else {
+      _isDeepARInitialized = false;
+    }
+  }
 
-  Future<void> _fullyResetCameraPipeline() async {
+  Future<void> _releaseNormalCameraForExclusivePreview() async {
+    if (!_cameraManager.isCameraInitialized &&
+        _cameraManager.cameraController == null) {
+      return;
+    }
+    await _cameraManager.disposeCamera();
+    await Future.delayed(const Duration(milliseconds: 500));
+  }
 
-    if (_isArTransitioning) return;
+  /// Re-initialize camera when exiting AR/DeepAR mode.
+  Future<void> _maybeReinitCameraAfterArMode({bool force = false}) async {
+    _arViewReady = false;
+    if (_provider.useDeepARCamera || _provider.isArModeActive) return;
 
-    _isArTransitioning = true;
+    final hasUsableController =
+        _cameraManager.cameraController != null &&
+        (_cameraManager.cameraController?.value.isInitialized ?? false);
+    final shouldReinitialize =
+        force || !_cameraManager.isCameraInitialized || !hasUsableController;
 
+    if (!shouldReinitialize) return;
+
+    if (mounted) setState(() => _isCameraSwitching = true);
     try {
-
-      debugPrint('FULL CAMERA PIPELINE RESET START');
-
-      // STOP AR VIEW
-      _arViewReady = false;
-
-      if (mounted) {
-        setState(() {});
-      }
-
-      // WAIT UI REMOVE
-      await Future.delayed(
-        const Duration(milliseconds: 500),
+      // After filter/AR flows the old native camera surface can be stale, so
+      // recreate the controller instead of trusting the previous instance.
+      await _initializeCamera(
+        preferredLensDirection: CameraLensDirection.front,
+        force: force,
       );
+    } finally {
+      if (mounted) setState(() => _isCameraSwitching = false);
+    }
+  }
 
-      // CLEAR STATES
-      _provider.setArModeActive(false);
-      _provider.setUseDeepARCamera(false);
-      _provider.setSelectedArObject(null);
-      _provider.setSelectedEffect(null);
-
-      // DISPOSE DEEPAR
-      try {
-
-        await _deepARService.dispose();
-
-      } catch (e) {
-
-        debugPrint('DeepAR dispose error: $e');
+  Future<void> _runWithCameraSwitchingOverlay(
+    Future<void> Function() action,
+  ) async {
+    _cameraSwitchingSafetyTimer?.cancel();
+    if (mounted) setState(() => _isCameraSwitching = true);
+    _cameraSwitchingSafetyTimer = Timer(const Duration(seconds: 12), () {
+      if (mounted && _isCameraSwitching) {
+        debugPrint(
+          'Camera switching overlay timed out — clearing stuck loader',
+        );
+        setState(() => _isCameraSwitching = false);
       }
+    });
+    try {
+      await action();
+    } finally {
+      _cameraSwitchingSafetyTimer?.cancel();
+      if (mounted) setState(() => _isCameraSwitching = false);
+    }
+  }
 
+  /// Swaps DeepAR mask without tearing down the camera (filter carousel swipe).
+  Future<void> _switchDeepAREffect(EffectItem effect) async {
+    if (_provider.selectedEffect?.id == effect.id &&
+        _deepARService.currentEffect == effect.id) {
+      return;
+    }
+    _provider.setSelectedEffect(effect);
+    if (!_deepARService.isInitialized || _deepARService.isDisposing) {
+      await _activateDeepAREffect(effect);
+      return;
+    }
+    await _deepARService.loadEffect(effect.id);
+  }
+
+  Future<void> _activateDeepAREffect(EffectItem effect) async {
+    if (!mounted) return;
+
+    if (_provider.useDeepARCamera &&
+        _deepARService.isInitialized &&
+        !_deepARService.isDisposing) {
+      await _switchDeepAREffect(effect);
+      return;
+    }
+
+    await _runWithCameraSwitchingOverlay(() async {
+      _arViewReady = false;
       _isDeepARInitialized = false;
 
-      // DISPOSE CAMERA
-      try {
-
-        await _cameraManager.disposeCamera();
-
-      } catch (e) {
-
-        debugPrint('Camera dispose error: $e');
+      if (_provider.isArModeActive) {
+        _provider.setArModeActive(false);
+        await Future.delayed(const Duration(milliseconds: 350));
       }
 
-      // IMPORTANT
-      // PLATFORM TEXTURE RELEASE
-      await Future.delayed(
-        const Duration(milliseconds: 1800),
-      );
+      await _disposeDeepARCamera();
+      await _releaseNormalCameraForExclusivePreview();
 
-      // REINIT CAMERA
-      await _cameraManager.initializeCamera();
+      if (!mounted) return;
 
-      // CAMERA STABILIZE
-      await Future.delayed(
-        const Duration(milliseconds: 700),
-      );
+      _deepARSession++;
+      _provider.setSelectedEffect(effect);
+      _provider.setUseDeepARCamera(true);
+    });
+  }
 
-      debugPrint('FULL CAMERA PIPELINE RESET DONE');
-
-    } catch (e) {
-
-      debugPrint('PIPELINE RESET ERROR: $e');
-
-    } finally {
-
-      _isArTransitioning = false;
-
-      if (mounted) {
-        setState(() {});
-      }
+  void _onDeepARCameraReady() {
+    _isDeepARInitialized = true;
+    _cameraSwitchingSafetyTimer?.cancel();
+    if (mounted && _isCameraSwitching) {
+      setState(() => _isCameraSwitching = false);
     }
   }
-  /// Re-initialize camera when exiting AR mode (camera was released for AR view).
-  Future<void> _maybeReinitCameraAfterArMode() async {
+
+  Future<void> _showDeepARCaptureError(String message) async {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: Colors.red),
+    );
+  }
+
+  void _scheduleArViewReady() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (mounted && _provider.isArModeActive) {
+          setState(() => _arViewReady = true);
+        }
+      });
+    });
+  }
+
+  /// Switches UI to AR object mode before releasing the Flutter camera (avoids disposed preview crash).
+  Future<void> _beginArObjectMode({ArObjectItem? arObject}) async {
+    if (!mounted) return;
+    if (!ArSessionSupport.canTryArObjectMode) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'AR objects need Google ARCore on this device. Use face filters instead.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      await _exitArObjectMode(restoreCamera: true);
+      return;
+    }
+
     _arViewReady = false;
-    if (!_cameraManager.isCameraInitialized &&
-        !_provider.useDeepARCamera &&
-        !_provider.isArModeActive) {
-      if (mounted) setState(() => _isCameraSwitching = true);
-      await _initializeCamera();
-      if (mounted) setState(() => _isCameraSwitching = false);
+    _provider.setArModeActive(true);
+    _provider.setPostMode(SocialPostMode.ar);
+    _provider.setSelectedEffect(null);
+    _provider.setUseDeepARCamera(false);
+    _provider.setSelectedModeIndex(3);
+    if (arObject != null) {
+      _provider.setSelectedArObject(arObject);
+    }
+    setState(() => _isCameraSwitching = true);
+
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted) return;
+
+    await _disposeDeepARCamera();
+    await _releaseNormalCameraForExclusivePreview();
+    if (!mounted) return;
+
+    setState(() => _isCameraSwitching = false);
+    _scheduleArViewReady();
+  }
+
+  Future<void> _onArObjectModeFailed() async {
+    ArSessionSupport.markUnavailable();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'AR camera is not available on this device. Install ARCore or use face filters.',
+        ),
+        backgroundColor: Colors.red,
+      ),
+    );
+    await _exitArObjectMode(restoreCamera: true);
+  }
+
+  Future<void> _exitArObjectMode({required bool restoreCamera}) async {
+    _arViewReady = false;
+    _provider.setArModeActive(false);
+    _provider.setSelectedArObject(null);
+    _provider.setUseDeepARCamera(false);
+    if (mounted) setState(() {});
+    if (restoreCamera) {
+      await _maybeReinitCameraAfterArMode(force: true);
+    }
+  }
+
+  Future<void> _releaseDeepARBeforeLeavingCapture() async {
+    if (_deepARService.isInitialized || _isDeepARInitialized) {
+      await _disposeDeepARCamera();
+      await Future<void>.delayed(const Duration(milliseconds: 400));
     }
   }
 
@@ -528,10 +657,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
     // Ensure camera + mic permission (no request - use PermissionHelper)
     if (!mounted) return;
-    final hasPermission = await PermissionHelper.instance.checkCameraAndMicForFeature(
-      context,
-      featureName: 'live streaming',
-    );
+    final hasPermission = await PermissionHelper.instance
+        .checkCameraAndMicForFeature(context, featureName: 'live streaming');
     if (!hasPermission) return;
 
     if (useVideo) {
@@ -610,53 +737,38 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     if (effect.id == 'none') {
       _provider.setSelectedEffect(null);
       _provider.setUseDeepARCamera(false);
-      await _deepARService.dispose();
       _provider.setArModeActive(false);
+      await _disposeDeepARCamera();
+      await _maybeReinitCameraAfterArMode(force: true);
       return;
     }
 
     // if (effect.id == 'emotions' || effect.id == 'vote' || effect.id == 'ar') {
-    if (effect.id == 'emotions' || effect.id == 'ar') {
+    if (effect.id == 'emotions') {
       // For these special ids, just set provider selection and navigate if needed
       _provider.setSelectedEffect(effect);
       _provider.setUseDeepARCamera(false);
       _provider.setArModeActive(false);
+      await _disposeDeepARCamera();
       // Ensure capture UI remains visible / reset any captured state so user can continue
       _provider.setCaptured(false);
       _provider.setRecording(false);
       _provider.setRecordingDuration(Duration.zero);
       if (effect.id == 'emotions') {
         _provider.setPostMode(SocialPostMode.emotions);
+        await _maybeReinitCameraAfterArMode(force: true);
         if (mounted) context.push(AppRoutes.socialEmotions);
       } else if (effect.id == 'vote') {
         _provider.setPostMode(SocialPostMode.vote);
-      } else if (effect.id == 'ar') {
-        _provider.setArModeActive(true);
-        _provider.setPostMode(SocialPostMode.ar);
-        _provider.setSelectedEffect(null);
-        _provider.setUseDeepARCamera(false);
-        _provider.setSelectedModeIndex(3); // ensure photo for AR
       }
+      // } else if (effect.id == 'ar') {
+      //   await _beginArObjectMode();
+      // }
       return;
     }
 
     // Default: DeepAR effect
-    _provider.setSelectedEffect(effect);
-    _provider.setUseDeepARCamera(true);
-    _provider.setArModeActive(false);
-
-    if (!_isDeepARInitialized) {
-      final initialized = await _deepARService.initialize();
-      if (initialized) {
-        setState(() {
-          _isDeepARInitialized = true;
-        });
-      }
-    }
-
-    if (_isDeepARInitialized) {
-      await _deepARService.loadEffect(effect.id);
-    }
+    await _activateDeepAREffect(effect);
   }
 
   Future<void> _loadAllFilters() async {
@@ -683,7 +795,11 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         // });
         setState(() {
           _allFilters = uniqueFilters
-              .where((f) => f.id != 'vote') // ❌ remove vote filter
+              .where(
+                (f) =>
+                    f.id != 'vote' && // vote quick-filter hidden
+                    f.id != 'ar', // AR / star quick-filter hidden (re-enable later)
+              )
               .toList();
           _isLoadingFilters = false;
         });
@@ -738,22 +854,34 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     FilterItem filter, {
     bool fromScroll = false,
   }) async {
-    if (_isSwitchingFilter) {
-      return;
-    }
     debugPrint(
       'handleFilterTap start: id=${filter.id}, fromScroll=$fromScroll',
     );
-    // Prevent applying the same filter twice
     final currentFilterId = _provider.isArModeActive
         ? _provider.selectedArObject?.id
         : _provider.selectedEffect?.id;
 
-    if (currentFilterId == filter.id && fromScroll) {
-      // Already on this filter, skip application to prevent state churn
+    if (currentFilterId == filter.id) {
       debugPrint('handleFilterTap skipped (same filter): ${filter.id}');
       return;
     }
+
+    if (_filterSwitchInProgress) {
+      debugPrint('handleFilterTap skipped (switch in progress)');
+      return;
+    }
+    _filterSwitchInProgress = true;
+    try {
+      await _handleFilterTapImpl(filter, fromScroll: fromScroll);
+    } finally {
+      _filterSwitchInProgress = false;
+    }
+  }
+
+  Future<void> _handleFilterTapImpl(
+    FilterItem filter, {
+    bool fromScroll = false,
+  }) async {
 
     if (filter.type == FilterType.arObject) {
       // Handle AR object selection - show loader, release camera, then show AR inline
@@ -772,17 +900,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         return;
       }
 
-      if (!mounted) return;
-      setState(() => _isCameraSwitching = true);
-
-      // Release camera before AR view - both need camera; holding both causes conflict
-      if (_cameraManager.isCameraInitialized) {
-        await _cameraManager.disposeCamera();
-        await Future.delayed(const Duration(milliseconds: 500));
-      }
-
-      if (!mounted) return;
-
       final arObject = ArObjectItem(
         id: filter.id,
         name: filter.name,
@@ -791,26 +908,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         objectUrl: objectUrl,
       );
 
-      _provider.setSelectedArObject(arObject);
-      _provider.setSelectedEffect(null);
-      _provider.setUseDeepARCamera(false);
-      _provider.setArModeActive(true);
-      _provider.setPostMode(SocialPostMode.ar);
-      _provider.setSelectedModeIndex(3); // Photo mode for AR
-
-      // Defer AR view build so native camera is fully released (avoids crash)
-      _arViewReady = false;
-      if (mounted) setState(() => _isCameraSwitching = false);
-
-      if (mounted) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          Future.delayed(const Duration(milliseconds: 600), () {
-            if (mounted && _provider.isArModeActive) {
-              setState(() => _arViewReady = true);
-            }
-          });
-        });
-      }
+      await _beginArObjectMode(arObject: arObject);
     } else {
       // Handle effect selection
       final effect = EffectItem(
@@ -820,118 +918,20 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         backgroundColor: filter.backgroundColor,
       );
 
-      // if (filter.id == 'none') {
-      //   _provider.setSelectedEffect(null);
-      //   _provider.setUseDeepARCamera(false);
-      //   await _deepARService.dispose();
-      //   _provider.setArModeActive(false);
-      //   await _maybeReinitCameraAfterArMode();
-      // }
-      // if (filter.id == 'none') {
-      //
-      //   // PREVENT MULTIPLE SWITCH
-      //   if (_isSwitchingFilter) return;
-      //
-      //   _isSwitchingFilter = true;
-      //
-      //   try {
-      //
-      //     debugPrint('SWITCHING TO NORMAL CAMERA');
-      //
-      //     // RESET UI FIRST
-      //     _provider.setSelectedEffect(null);
-      //     _provider.setUseDeepARCamera(false);
-      //     _provider.setArModeActive(false);
-      //
-      //     // HIDE AR VIEW
-      //     _arViewReady = false;
-      //
-      //     if (mounted) {
-      //       setState(() {});
-      //     }
-      //
-      //     // IMPORTANT
-      //     // WAIT BEFORE DISPOSE
-      //     await Future.delayed(
-      //       const Duration(milliseconds: 500),
-      //     );
-      //
-      //     // DISPOSE DEEPAR
-      //     try {
-      //
-      //       await _deepARService.dispose();
-      //
-      //     } catch (e) {
-      //
-      //       debugPrint('DEEPAR DISPOSE ERROR: $e');
-      //     }
-      //
-      //     _isDeepARInitialized = false;
-      //
-      //     // RELEASE CAMERA COMPLETELY
-      //     try {
-      //
-      //       await _cameraManager.disposeCamera();
-      //
-      //     } catch (e) {
-      //
-      //       debugPrint('CAMERA DISPOSE ERROR: $e');
-      //     }
-      //
-      //     // VERY IMPORTANT
-      //     // CAMERA TEXTURE COOL DOWN
-      //     await Future.delayed(
-      //       const Duration(milliseconds: 1200),
-      //     );
-      //
-      //     // REINIT CAMERA
-      //     if (!_cameraManager.isCameraInitialized) {
-      //
-      //       await _cameraManager.initializeCamera();
-      //     }
-      //
-      //     // WAIT FOR PREVIEW
-      //     await Future.delayed(
-      //       const Duration(milliseconds: 400),
-      //     );
-      //
-      //     if (mounted) {
-      //       setState(() {});
-      //     }
-      //
-      //     debugPrint('NORMAL CAMERA RESTORED');
-      //
-      //   } catch (e) {
-      //
-      //     debugPrint('NONE FILTER ERROR: $e');
-      //
-      //   } finally {
-      //
-      //     _isSwitchingFilter = false;
-      //   }
-      // }
       if (filter.id == 'none') {
-
-        if (_isSwitchingFilter) return;
-
-        _isSwitchingFilter = true;
-
-        try {
-
-          await _fullyResetCameraPipeline();
-
-        } catch (e) {
-
-          debugPrint('NONE FILTER ERROR: $e');
-
-        } finally {
-
-          _isSwitchingFilter = false;
-        }
-      }
-      else if (filter.id == 'emotions') {
+        _provider.setSelectedEffect(null);
+        _provider.setUseDeepARCamera(false);
+        _provider.setArModeActive(false);
+        await _disposeDeepARCamera();
+        await _maybeReinitCameraAfterArMode(force: true);
+      } else if (filter.id == 'emotions') {
         // Emotion flow: always navigate to emotions page (text/face input), never capture from camera
+        _provider.setSelectedEffect(effect);
+        _provider.setUseDeepARCamera(false);
+        _provider.setArModeActive(false);
         _provider.setPostMode(SocialPostMode.emotions);
+        await _disposeDeepARCamera();
+        await _maybeReinitCameraAfterArMode(force: true);
         if (mounted) context.push(AppRoutes.socialEmotions);
       } else if (filter.id == 'vote') {
         // if (fromScroll) {
@@ -947,123 +947,24 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         //   await _maybeReinitCameraAfterArMode();
         // }
         return; // ignore vote completely
-
-      } else if (filter.id == 'ar') {
-        if (fromScroll) {
-          _provider.setSelectedEffect(effect);
-          _provider.setUseDeepARCamera(false);
-          _provider.setArModeActive(false);
-          // await _maybeReinitCameraAfterArMode();
+      // AR quick-filter (3rd star button) — re-enable when adding back to carousel.
+      // } else if (filter.id == 'ar') {
+      //   if (fromScroll) {
+      //     _provider.setSelectedEffect(effect);
+      //     _provider.setUseDeepARCamera(false);
+      //     _provider.setArModeActive(false);
+      //     await _disposeDeepARCamera();
+      //     await _maybeReinitCameraAfterArMode(force: true);
+      //   } else {
+      //     await _beginArObjectMode();
+      //   }
+      } else if (DeepAREffects.isSdkEffect(filter.id)) {
+        if (_provider.useDeepARCamera &&
+            _deepARService.isInitialized &&
+            !_deepARService.isDisposing) {
+          await _switchDeepAREffect(effect);
         } else {
-          // Try AR - switch to AR mode. Show loader, dispose camera, defer AR view build.
-          if (!mounted) return;
-          setState(() => _isCameraSwitching = true);
-          if (_cameraManager.isCameraInitialized) {
-            await _cameraManager.disposeCamera();
-            await Future.delayed(const Duration(milliseconds: 500));
-          }
-          if (!mounted) return;
-          _arViewReady = false;
-          _provider.setArModeActive(true);
-          _provider.setPostMode(SocialPostMode.ar);
-          _provider.setSelectedEffect(null);
-          _provider.setUseDeepARCamera(false);
-          _provider.setSelectedModeIndex(3); // Photo mode
-          if (mounted) setState(() => _isCameraSwitching = false);
-          if (mounted) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              Future.delayed(const Duration(milliseconds: 600), () {
-                if (mounted && _provider.isArModeActive) {
-                  setState(() => _arViewReady = true);
-                }
-              });
-            });
-          }
-        }
-      }
-      // else {
-      //   // DeepAR effect
-      //   _provider.setSelectedEffect(effect);
-      //   _provider.setUseDeepARCamera(true);
-      //   _provider.setArModeActive(false);
-      //   // await _maybeReinitCameraAfterArMode();
-      //
-      //   if (!_isDeepARInitialized) {
-      //     final initialized = await _deepARService.initialize();
-      //     if (initialized) {
-      //       setState(() {
-      //         _isDeepARInitialized = true;
-      //       });
-      //     }
-      //   }
-      //
-      //   if (_isDeepARInitialized) {
-      //     await _deepARService.loadEffect(effect.id);
-      //   }
-      // }
-      else {
-
-        // PREVENT MULTIPLE SWITCH
-        if (_isSwitchingFilter || _isArTransitioning) {
-          return;
-        }
-
-        _isSwitchingFilter = true;
-
-        try {
-
-          debugPrint('SWITCHING TO DEEPAR');
-
-          // IF AR ACTIVE
-          // RESET EVERYTHING FIRST
-          if (_provider.isArModeActive) {
-
-            await _fullyResetCameraPipeline();
-          }
-
-          // EXTRA SAFETY
-          await Future.delayed(
-            const Duration(milliseconds: 800),
-          );
-
-          _provider.setSelectedEffect(effect);
-          _provider.setUseDeepARCamera(true);
-          _provider.setArModeActive(false);
-
-          if (!_isDeepARInitialized) {
-
-            final initialized =
-            await _deepARService.initialize();
-
-            if (initialized) {
-
-              _isDeepARInitialized = true;
-
-              if (mounted) {
-                setState(() {});
-              }
-            }
-          }
-
-          // WAIT ENGINE READY
-          await Future.delayed(
-            const Duration(milliseconds: 500),
-          );
-
-          if (_isDeepARInitialized) {
-
-            await _deepARService.loadEffect(effect.id);
-          }
-
-          debugPrint('DEEPAR READY');
-
-        } catch (e) {
-
-          debugPrint('DEEPAR SWITCH ERROR: $e');
-
-        } finally {
-
-          _isSwitchingFilter = false;
+          await _activateDeepAREffect(effect);
         }
       }
     }
@@ -1109,9 +1010,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     _liveStreamingManager.dispose();
     _provider.dispose();
 
-    // Clean up DeepAR if it was used
-    if (_isDeepARInitialized) {
-      _deepARService.dispose();
+    if (_deepARService.isInitialized) {
+      unawaited(_deepARService.dispose());
     }
     // Note: Don't dispose _liveStreamingService here as it's a singleton
     // that should persist across page navigations. Just stop streaming if active.
@@ -1119,6 +1019,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       _liveStreamingService.stopStreaming();
     }
     _filterPageDebounce?.cancel();
+    _cameraSwitchingSafetyTimer?.cancel();
     _filterPageController.dispose();
     super.dispose();
   }
@@ -1209,17 +1110,14 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         return;
       }
     } else if (_provider.useDeepARCamera && _provider.selectedEffect != null) {
-      // If DeepAR effect is selected, capture from DeepAR
       file = await _deepARService.takeSnapshot();
-      // Flip DeepAR image if front camera
-      if (file != null && _cameraManager.cameraController != null) {
-        final isFrontCamera =
-            _cameraManager.cameraController!.description.lensDirection ==
-            CameraLensDirection.front;
-        if (isFrontCamera) {
-          file = await _flipImageHorizontally(file);
-        }
+      if (file == null) {
+        await _showDeepARCaptureError(
+          'Could not capture photo with AR filter. Wait for the camera to load and try again.',
+        );
+        return;
       }
+      // DeepAR output is already correctly oriented; do not mirror-flip.
     } else {
       // Otherwise, capture from normal camera (already flips if front camera)
       file = await _recordingManager.capturePhoto(
@@ -1229,9 +1127,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     }
 
     if (file != null && mounted) {
-      // Render text overlays onto the image
-      file = await _renderTextOverlaysOnImage(file);
-
       final isVoteMode =
           _provider.postMode == SocialPostMode.vote ||
           _provider.selectedEffect?.id == 'vote';
@@ -1256,6 +1151,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       //   },
       // );
 
+      await _releaseDeepARBeforeLeavingCapture();
+      if (!mounted) return;
+
       context.push(
         AppRoutes.socialCreatePost,
         extra: <String, dynamic>{
@@ -1266,8 +1164,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             ),
           ],
           'videos': <SelectedVideo>[],
-          // Text is already burned into the captured image; avoid duplicate preview layers.
-          'textOverlays': const <SocialTextOverlayItem>[],
+          'textOverlays': List<SocialTextOverlayItem>.from(
+            _provider.overlayTexts,
+          ),
           'effect': effect,
           'postMode': isVoteMode ? SocialPostMode.vote : _provider.postMode,
           'voteState': _provider.voteState,
@@ -1324,25 +1223,29 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       // Render each text overlay
       for (final overlay in _provider.overlayTexts) {
         try {
-          final sourceCanvas =
-              overlay.originalCanvasSize ?? fallbackCanvas;
+          final sourceCanvas = overlay.originalCanvasSize ?? fallbackCanvas;
           final scaleX = imageWidth / sourceCanvas.width;
           final scaleY = imageHeight / sourceCanvas.height;
           final x = overlay.position.dx * scaleX;
           final y = overlay.position.dy * scaleY;
           final fontSize = overlay.fontSize * scaleX;
-          final displayText =
-              overlay.isUppercase ? overlay.text.toUpperCase() : overlay.text;
+          final displayText = overlay.isUppercase
+              ? overlay.text.toUpperCase()
+              : overlay.text;
 
           final textStyle = overlay.googleTextStyle(fontSize);
 
           // Create text painter
+          final maxTextWidth = SocialTextOverlayItem.overlayMaxTextWidth(
+            Size(imageWidth.toDouble(), imageHeight.toDouble()),
+          );
+
           final textPainter = TextPainter(
             text: TextSpan(text: displayText, style: textStyle),
             textAlign: overlay.alignment,
             textDirection: TextDirection.ltr,
           );
-          textPainter.layout();
+          textPainter.layout(maxWidth: maxTextWidth);
 
           // Draw background if needed
           if (overlay.hasBackground) {
@@ -1466,16 +1369,28 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
       final args = <String>[
         '-y',
-        '-i', videoPath,
-        '-loop', '1', '-i', pngPath,
-        '-filter_complex', '[0:v][1:v]overlay=0:0:shortest=1',
-        '-map', '0:a?',
-        '-c:v', 'libx264',
-        '-preset', 'ultrafast',
-        '-crf', '23',
-        '-pix_fmt', 'yuv420p',
-        '-c:a', 'aac',
-        '-b:a', '128k',
+        '-i',
+        videoPath,
+        '-loop',
+        '1',
+        '-i',
+        pngPath,
+        '-filter_complex',
+        '[0:v][1:v]overlay=0:0:shortest=1',
+        '-map',
+        '0:a?',
+        '-c:v',
+        'libx264',
+        '-preset',
+        'ultrafast',
+        '-crf',
+        '23',
+        '-pix_fmt',
+        'yuv420p',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '128k',
         outputPath,
       ];
 
@@ -1486,7 +1401,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       final logs = await session.getOutput();
 
       // Clean up temp overlay PNG
-      try { await File(pngPath).delete(); } catch (_) {}
+      try {
+        await File(pngPath).delete();
+      } catch (_) {}
 
       debugPrint('FFmpeg return code: $returnCode');
 
@@ -1494,7 +1411,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         final outputFile = File(outputPath);
         if (await outputFile.exists()) {
           final outputSize = await outputFile.length();
-          debugPrint('✅ SUCCESS: Output file created (${(outputSize / 1024 / 1024).toStringAsFixed(2)} MB)');
+          debugPrint(
+            '✅ SUCCESS: Output file created (${(outputSize / 1024 / 1024).toStringAsFixed(2)} MB)',
+          );
 
           try {
             await inputFile.delete();
@@ -1503,7 +1422,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             debugPrint('Warning: Could not delete original file: $e');
           }
 
-          debugPrint('🎬 ========== VIDEO OVERLAY RENDERING SUCCESS ==========\n');
+          debugPrint(
+            '🎬 ========== VIDEO OVERLAY RENDERING SUCCESS ==========\n',
+          );
           return outputPath;
         } else {
           debugPrint('❌ FAILED: Output file not created');
@@ -1519,7 +1440,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       debugPrint('Stack trace:\n$stackTrace');
     }
 
-    debugPrint('🎬 ========== VIDEO OVERLAY RENDERING FAILED - RETURNING ORIGINAL ==========\n');
+    debugPrint(
+      '🎬 ========== VIDEO OVERLAY RENDERING FAILED - RETURNING ORIGINAL ==========\n',
+    );
     return videoPath;
   }
 
@@ -1539,32 +1462,43 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       final videoSize = Size(videoWidth.toDouble(), videoHeight.toDouble());
 
       for (final overlay in overlays) {
-        final text = overlay.isUppercase ? overlay.text.toUpperCase() : overlay.text;
+        final text = overlay.isUppercase
+            ? overlay.text.toUpperCase()
+            : overlay.text;
         if (text.isEmpty) continue;
 
-        final sourceCanvas =
-            overlay.originalCanvasSize ?? screenSize;
-        var mapped = SocialTextOverlayItem.mapScreenPositionToCoverVideo(
-          screenPosition: overlay.position,
-          screenSize: sourceCanvas,
-          videoSize: videoSize,
-        );
-        final scaledFontSize =
-            SocialTextOverlayItem.mapScreenFontSizeToCoverVideo(
-          fontSize: overlay.fontSize,
-          screenSize: sourceCanvas,
-          videoSize: videoSize,
-        ).clamp(10.0, 400.0);
+        final sourceCanvas = overlay.originalCanvasSize ?? screenSize;
+        var mapped = overlay.hasNormalizedPlacement
+            ? overlay.resolveVideoPixelPosition(videoSize)
+            : SocialTextOverlayItem.mapScreenPositionToCoverVideo(
+                screenPosition: overlay.position,
+                screenSize: sourceCanvas,
+                videoSize: videoSize,
+              );
+        final scaledFontSize = overlay.hasNormalizedPlacement
+            ? SocialTextOverlayItem.mapFontSizeToVideoPixels(
+                fontSize: overlay.fontSize,
+                sourceCanvasSize: sourceCanvas,
+                videoPixelSize: videoSize,
+              )
+            : SocialTextOverlayItem.mapScreenFontSizeToCoverVideo(
+                fontSize: overlay.fontSize,
+                screenSize: sourceCanvas,
+                videoSize: videoSize,
+              );
+        final clampedFontSize = scaledFontSize.clamp(10.0, 400.0);
 
         final textPainter = TextPainter(
           text: TextSpan(
             text: text,
-            style: overlay.googleTextStyle(scaledFontSize),
+            style: overlay.googleTextStyle(clampedFontSize),
           ),
           textAlign: overlay.alignment,
           textDirection: TextDirection.ltr,
         );
-        textPainter.layout();
+        textPainter.layout(
+          maxWidth: SocialTextOverlayItem.overlayMaxTextWidth(videoSize),
+        );
 
         if (overlay.hasBackground) {
           canvas.drawRRect(
@@ -1578,7 +1512,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               const Radius.circular(12),
             ),
             Paint()
-              ..color = overlay.backgroundColor ?? Colors.black.withOpacity(0.5),
+              ..color =
+                  overlay.backgroundColor ?? Colors.black.withOpacity(0.5),
           );
         }
 
@@ -1592,7 +1527,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
       if (byteData == null) return null;
 
-      final pngPath = '$outputDir/overlay_${DateTime.now().millisecondsSinceEpoch}.png';
+      final pngPath =
+          '$outputDir/overlay_${DateTime.now().millisecondsSinceEpoch}.png';
       await File(pngPath).writeAsBytes(byteData.buffer.asUint8List());
       return pngPath;
     } catch (e) {
@@ -1655,6 +1591,11 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     // If DeepAR effect is selected, use DeepAR for recording
     if (_provider.useDeepARCamera && _provider.selectedEffect != null) {
       success = await _deepARService.startRecording();
+      if (!success && mounted) {
+        await _showDeepARCaptureError(
+          'Could not start AR video recording. Wait for the camera to load and try again.',
+        );
+      }
     } else {
       // Otherwise, use normal camera recording
       success = await _recordingManager.startVideoRecording();
@@ -1696,15 +1637,14 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
     try {
       // If DeepAR effect is selected, use DeepAR for recording
-      if (_provider.useDeepARCamera && _provider.selectedEffect != null) {
+      final usedDeepARVideo =
+          _provider.useDeepARCamera && _provider.selectedEffect != null;
+      if (usedDeepARVideo) {
         videoPath = await _deepARService.stopRecording();
-
-        // Check camera direction from camera manager (if available)
-        // DeepAR uses the same camera as the camera manager
-        if (videoPath != null && _cameraManager.cameraController != null) {
-          isFrontCamera =
-              _cameraManager.cameraController!.description.lensDirection ==
-              CameraLensDirection.front;
+        if (videoPath == null && mounted) {
+          await _showDeepARCaptureError(
+            'Could not save AR video. Please try recording again.',
+          );
         }
       } else {
         // Otherwise, use normal camera recording
@@ -1718,8 +1658,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         }
       }
 
-      // Rotate video horizontally if front camera
-      if (videoPath != null && isFrontCamera) {
+      // Mirror-flip only for normal camera front-facing video, not DeepAR.
+      if (videoPath != null && isFrontCamera && !usedDeepARVideo) {
         debugPrint('Front camera video detected, rotating horizontally...');
         videoPath = await _rotateVideoHorizontally(videoPath);
       }
@@ -1753,6 +1693,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         //     'selectedSong': _provider.selectedSong,
         //   },
         // );
+        await _releaseDeepARBeforeLeavingCapture();
+        if (!mounted) return;
+
         context.push(
           AppRoutes.socialCreatePost,
           extra: <String, dynamic>{
@@ -1763,8 +1706,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                 path: videoPath,
               ),
             ],
-            'textOverlays':
-                List<SocialTextOverlayItem>.from(_provider.overlayTexts),
+            'textOverlays': List<SocialTextOverlayItem>.from(
+              _provider.overlayTexts,
+            ),
             'effect': _provider.selectedEffect,
             'postMode': isVoteMode ? SocialPostMode.vote : _provider.postMode,
             'voteState': _provider.voteState,
@@ -1786,7 +1730,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       }
     }
   }
-
 
   void _startRecording() {
     _provider.setRecording(true);
@@ -1824,7 +1767,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         );
         await _cameraManager.disposeCamera();
         // Add a small delay to ensure camera is fully released
-        await Future.delayed(const Duration(milliseconds: 800));
+        await Future.delayed(const Duration(milliseconds: 300));
       }
 
       // If DeepAR is selected for preview/effects, ensure it's initialized and effect loaded
@@ -1951,10 +1894,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         );
         await _cameraManager.disposeCamera();
         // await Future.delayed(const Duration(milliseconds: 300));
-        // await Future.delayed(const Duration(milliseconds: 500));
-        await Future.delayed(
-          const Duration(milliseconds: 1800),
-        );
+        await Future.delayed(const Duration(milliseconds: 500));
       }
 
       // Check camera permission (no request - use PermissionHelper)
@@ -2010,7 +1950,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             setState(() => _antMediaLocalStream = stream);
           }
         },
-          onStateChange: (state) {
+        onStateChange: (state) {
           debugPrint('AntMedia conference: onStateChange $state');
           if (!mounted) return;
           switch (state) {
@@ -2169,7 +2109,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     try {
       if (_cameraManager.isCameraInitialized) {
         await _cameraManager.disposeCamera();
-        await Future.delayed(const Duration(milliseconds: 800));
+        await Future.delayed(const Duration(milliseconds: 300));
       }
 
       await _antMediaService.joinConference(
@@ -2268,8 +2208,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       debugPrint(
         'InviteFriendToLive: inviting userId=$userMongoId to liveId=$liveMongoId',
       );
-      final antMediaRoomId = _currentAntMediaRoomId ??
-          _liveStreamingService.antMediaRoomId;
+      final antMediaRoomId =
+          _currentAntMediaRoomId ?? _liveStreamingService.antMediaRoomId;
       await dio.post(
         ApiEndpoints.addUserToSocialMediaLive(liveMongoId),
         data: {
@@ -2288,6 +2228,116 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           const SnackBar(content: Text('Failed to invite friend to live.')),
         );
       }
+    }
+  }
+
+  /// True while the host is in an active live session (recording or publishing).
+  bool _isActiveLiveSession() {
+    return _provider.isRecording ||
+        _liveStreamingService.isStreaming ||
+        _antMediaService.isPublishing;
+  }
+
+  /// Close (X) and power both use this: confirm first, then end live and offer download.
+  Future<void> _handleLiveVideoCloseOrEnd() async {
+    if (_isActiveLiveSession()) {
+      await _confirmEndLiveAndDownload();
+    } else {
+      await _exitLiveVideoMode();
+    }
+  }
+
+  /// Confirm end live, stop stream, then offer download of the saved recording.
+  Future<void> _confirmEndLiveAndDownload() async {
+    if (_isEndingLive || !_isActiveLiveSession()) return;
+    _isEndingLive = true;
+    try {
+      final confirmed = await LiveEndDialogs.showEndLiveConfirmation(context);
+      if (!confirmed || !mounted) return;
+
+      // Stop host timer/UI immediately after "End now".
+      _userStoppedAntMedia = true;
+      _stopRecording();
+
+      await _liveStreamingService.stopLocalRecordingForDownload();
+
+      await LiveEndDialogs.runAfterEndNowConfirmed(
+        context,
+        prepareDownload: () async {
+          final source = await _liveStreamingService.finalizeHostLiveEnd(
+            antMediaStreamId: _liveStreamingService.antMediaStreamId,
+          );
+          unawaited(_tearDownLiveMediaAfterHostEnd());
+          return source;
+        },
+        onDownload: (source) async {
+          var remoteUrl = source.remoteUrl;
+          final mongoId = source.liveMongoId;
+          if ((remoteUrl == null || remoteUrl.isEmpty) &&
+              mongoId != null &&
+              mongoId.isNotEmpty) {
+            remoteUrl = await _liveStreamingService.fetchLiveDownloadUrl(
+              mongoId,
+              pollUntilReady: true,
+            );
+          }
+          await LiveRecordingDownloadService.download(
+            context: context,
+            remoteUrl: remoteUrl,
+            localPath: source.localPath,
+          );
+        },
+      );
+
+      _liveStreamingService.clearRecordingCache();
+      if (mounted) await _exitLiveVideoMode();
+    } finally {
+      _isEndingLive = false;
+    }
+  }
+
+  Future<void> _exitLiveVideoMode() async {
+    _antMediaAutoStartScheduled = false;
+    _antMediaConnectionFailed = false;
+    _provider.setLiveWithVideo(false);
+    _provider.setSelectedModeIndex(3);
+    _provider.clearSelectedFriends();
+    _liveStreamingService.clearRecordingCache();
+  }
+
+  /// Agora/Ant Media teardown after DELETE + download API (non-blocking for dialog).
+  Future<void> _tearDownLiveMediaAfterHostEnd() async {
+    try {
+      if (_restreamService.isConnected && _restreamService.isConfigured()) {
+        await _liveStreamingService.stopRtmpPush(
+          rtmpUrl: _restreamService.rtmpUrl!,
+          streamKey: _restreamService.streamKey!,
+        );
+        _restreamService.setConnected(false);
+      }
+
+      if (_provider.useAntMedia) {
+        _userStoppedAntMedia = true;
+        _antMediaAutoStartScheduled = true;
+        await _antMediaService.stopPublishing();
+        _liveStreamingService.setAntMediaStreaming(false);
+        if (mounted) {
+          setState(() {
+            _antMediaLocalStream = null;
+            _antMediaRemoteStreams.clear();
+            _currentAntMediaRoomId = null;
+          });
+        }
+      } else {
+        await _liveStreamingService.tearDownLiveRtcMedia();
+      }
+
+      if (!_cameraManager.isCameraInitialized &&
+          _cameraManager.hasCameraPermission) {
+        await _cameraManager.initializeCamera();
+      }
+    } catch (e) {
+      debugPrint('SocialCreatePage: tearDownLiveMediaAfterHostEnd failed - $e');
     }
   }
 
@@ -2412,10 +2462,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
       // Check camera + mic (no request - use PermissionHelper). SDK needs both; we toggleCam(false) for audio-only.
       if (!mounted) return;
-      final hasPermission = await PermissionHelper.instance.checkCameraAndMicForFeature(
-        context,
-        featureName: 'audio live',
-      );
+      final hasPermission = await PermissionHelper.instance
+          .checkCameraAndMicForFeature(context, featureName: 'audio live');
       if (!hasPermission) return;
 
       // Create live entry via API with isAudioOnly
@@ -3059,84 +3107,122 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           // Hide text overlays in video mode (index 4)
           if (_provider.selectedModeIndex != 4) ...[
             for (final item in _provider.overlayTexts)
-              Positioned(
-                top: item.position.dy,
-                left: item.position.dx,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    if (!_provider.isDraggingOverlay) {
-                      _openTextEditor(item: item);
-                    }
-                  },
-                  onPanStart: (details) {
-                    _provider.setDraggingOverlay(true);
-                    _provider.setNearDelete(false);
-                  },
-                  onPanUpdate: (details) {
-                    final canvasSize =
-                        SocialTextOverlayItem.overlayCanvasSize(context);
-                    final overlayTexts = _provider.overlayTexts;
-                    final index = overlayTexts.indexWhere(
-                      (t) => t.id == item.id,
-                    );
-                    if (index == -1) {
-                      return;
-                    }
-                    final current = overlayTexts[index];
-                    final newDx = (current.position.dx + details.delta.dx)
-                        .clamp(0.0, canvasSize.width - 100);
-                    final newDy = (current.position.dy + details.delta.dy)
-                        .clamp(0.0, canvasSize.height - 100);
-                    final safeTopLeft = Offset(newDx, newDy);
-                    _provider.updateOverlayText(
-                      current
-                          .copyWith(position: safeTopLeft)
-                          .withNormalizedPlacement(
-                            context: context,
-                            contentSize: _cameraContentSize(context),
-                            topLeftInSafeArea: safeTopLeft,
-                          ),
-                    );
+              Builder(
+                builder: (context) {
+                  final mq = MediaQuery.of(context);
+                  final displayTopLeft =
+                      SocialTextOverlayItem.coverDisplayTopLeftInSafeArea(
+                        overlay: item,
+                        viewportSize: mq.size,
+                        contentPixelSize: _cameraContentSize(context),
+                        safeAreaPadding: mq.padding,
+                      );
+                  return Positioned(
+                    top: displayTopLeft.dy,
+                    left: displayTopLeft.dx,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        if (!_provider.isDraggingOverlay) {
+                          _openTextEditor(item: item);
+                        }
+                      },
+                      onPanStart: (details) {
+                        _provider.setDraggingOverlay(true);
+                        _provider.setNearDelete(false);
+                      },
+                      onPanUpdate: (details) {
+                        final canvasSize =
+                            SocialTextOverlayItem.overlayCanvasSize(context);
+                        final overlayTexts = _provider.overlayTexts;
+                        final index = overlayTexts.indexWhere(
+                          (t) => t.id == item.id,
+                        );
+                        if (index == -1) {
+                          return;
+                        }
+                        final current = overlayTexts[index];
+                        final newDx = (current.position.dx + details.delta.dx)
+                            .clamp(0.0, canvasSize.width - 100);
+                        final newDy = (current.position.dy + details.delta.dy)
+                            .clamp(0.0, canvasSize.height - 100);
+                        final safeTopLeft = Offset(newDx, newDy);
+                        _provider.updateOverlayText(
+                          current
+                              .copyWith(position: safeTopLeft)
+                              .withNormalizedPlacement(
+                                context: context,
+                                contentSize: _cameraContentSize(context),
+                                topLeftInSafeArea: safeTopLeft,
+                              ),
+                        );
 
-                    _provider.setNearDelete(newDy > canvasSize.height * 0.8);
-                  },
-                  onPanEnd: (details) {
-                    final size = MediaQuery.of(context).size;
-                    // Trash behavior: drop in bottom 20% to delete
-                    final overlayTexts = _provider.overlayTexts;
-                    final index = overlayTexts.indexWhere(
-                      (t) => t.id == item.id,
-                    );
-                    if (index != -1 &&
-                        overlayTexts[index].position.dy > size.height * 0.8) {
-                      _provider.removeOverlayText(item.id);
-                    }
-                    _provider.setDraggingOverlay(false);
-                    _provider.setNearDelete(false);
-                  },
-                  onPanCancel: () {
-                    _provider.setDraggingOverlay(false);
-                    _provider.setNearDelete(false);
-                  },
-                  // Match the actual text overlay widget for proper hit testing
-                  child: Container(
-                    padding: item.hasBackground
-                        ? EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h)
-                        : EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                    decoration: item.hasBackground
-                        ? BoxDecoration(
-                            color: Colors.black.withOpacity(0.5),
-                            borderRadius: BorderRadius.circular(12.r),
-                          )
-                        : null,
-                    child: Text(
-                      item.isUppercase ? item.text.toUpperCase() : item.text,
-                      textAlign: item.alignment,
-                      style: item.googleTextStyle(item.fontSize.sp),
+                        _provider.setNearDelete(
+                          newDy > canvasSize.height * 0.8,
+                        );
+                      },
+                      onPanEnd: (details) {
+                        final size = MediaQuery.of(context).size;
+                        // Trash behavior: drop in bottom 20% to delete
+                        final overlayTexts = _provider.overlayTexts;
+                        final index = overlayTexts.indexWhere(
+                          (t) => t.id == item.id,
+                        );
+                        if (index != -1 &&
+                            overlayTexts[index].position.dy >
+                                size.height * 0.8) {
+                          _provider.removeOverlayText(item.id);
+                        }
+                        _provider.setDraggingOverlay(false);
+                        _provider.setNearDelete(false);
+                      },
+                      onPanCancel: () {
+                        _provider.setDraggingOverlay(false);
+                        _provider.setNearDelete(false);
+                      },
+                      // Match editor/preview wrap width for consistent line breaks while recording.
+                      child: Builder(
+                        builder: (context) {
+                          final canvasSize =
+                              SocialTextOverlayItem.overlayCanvasSize(context);
+                          final maxTextWidth =
+                              SocialTextOverlayItem.overlayMaxTextWidth(
+                                canvasSize,
+                                horizontalInset: 56.w * 2,
+                              );
+                          final displayText = item.isUppercase
+                              ? item.text.toUpperCase()
+                              : item.text;
+                          return Container(
+                            constraints: BoxConstraints(maxWidth: maxTextWidth),
+                            padding: item.hasBackground
+                                ? EdgeInsets.symmetric(
+                                    horizontal: 10.w,
+                                    vertical: 6.h,
+                                  )
+                                : EdgeInsets.symmetric(
+                                    horizontal: 8.w,
+                                    vertical: 4.h,
+                                  ),
+                            decoration: item.hasBackground
+                                ? BoxDecoration(
+                                    color: Colors.black.withOpacity(0.5),
+                                    borderRadius: BorderRadius.circular(12.r),
+                                  )
+                                : null,
+                            child: Text(
+                              displayText,
+                              textAlign: item.alignment,
+                              softWrap: true,
+                              overflow: TextOverflow.visible,
+                              style: item.googleTextStyle(item.fontSize.sp),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
           ],
           // Right toolbar icons
@@ -3421,7 +3507,10 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                         child: SizedBox(
                           height: 80.h,
                           width: 80.w,
-                          child: const ThemedLoader(useLightColor: true, strokeWidth: 2),
+                          child: const ThemedLoader(
+                            useLightColor: true,
+                            strokeWidth: 2,
+                          ),
                         ),
                       )
                     : _buildCaptureButtonWithFilters(context),
@@ -3534,9 +3623,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                   child: AntMediaPreview(mediaStream: _antMediaLocalStream),
                 ),
                 for (final remoteStream in _antMediaRemoteStreams)
-                  Expanded(
-                    child: AntMediaPreview(mediaStream: remoteStream),
-                  ),
+                  Expanded(child: AntMediaPreview(mediaStream: remoteStream)),
               ],
             );
             debugPrint(
@@ -3612,9 +3699,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         // Fallback - show loading indicator instead of black screen
         cameraPreview = Container(
           color: Colors.black,
-          child: const Center(
-            child: ThemedLoader(useLightColor: true),
-          ),
+          child: const Center(child: ThemedLoader(useLightColor: true)),
         );
         debugPrint(
           'SocialCreatePage: No camera preview available, showing loading indicator',
@@ -3645,6 +3730,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           cameraPreview: cameraPreview,
           comments: const [], // TODO: Connect to real-time comment data
           audienceCount: _liveStreamingService.audienceCount,
+          selectedSongTitle: _provider.selectedSong?.title,
+          onRemoveSong: () => _provider.setSelectedSong(null),
           onRemoveFriend: (index) {
             _provider.removeFriend(index);
           },
@@ -3654,21 +3741,20 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               _provider.setSelectedSong(song);
             }
           },
-          onClose: () async {
-            // Ensure live stream is properly stopped when closing the live page
-            if (_provider.isRecording) {
-              if (_provider.useAntMedia) {
-                await _stopAntMediaLiveStreaming();
-              } else {
-                await _stopLiveStreaming();
-              }
+          onEndLive: _handleLiveVideoCloseOrEnd,
+          onEffectsTap: () async {
+            final EffectItem? selected = await EffectsBottomSheet.show(context);
+            if (selected != null) {
+              await _applySelectedEffect(selected);
             }
-            _antMediaAutoStartScheduled = false;
-            _antMediaConnectionFailed = false;
-            _provider.setLiveWithVideo(false);
-            _provider.setSelectedModeIndex(3); // Reset to Photo
-            _provider.clearSelectedFriends();
           },
+          onShareTap: () {
+            Share.share('Join my live on Allneeda!');
+          },
+          onMoreTap: () {
+            LiveSettingsBottomSheet.show(context, provider: _provider);
+          },
+          onClose: _handleLiveVideoCloseOrEnd,
           onBringFriendsTap: () async {
             final selectedFriends = await BringFriendsBottomSheet.show(context);
             if (selectedFriends != null && selectedFriends.isNotEmpty) {
@@ -3680,13 +3766,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             }
           },
           onRecordTap: () async {
-            // Handle record action for live video
             if (_provider.isRecording) {
-              if (_provider.useAntMedia) {
-                await _stopAntMediaLiveStreaming();
-              } else {
-                await _stopLiveStreaming();
-              }
+              await _confirmEndLiveAndDownload();
             } else {
               if (_provider.useAntMedia) {
                 await _startAntMediaLiveStreaming();
@@ -4324,6 +4405,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                               key: _arCameraViewKey,
                               selectedObjectUrl:
                                   _provider.selectedArObject?.objectUrl,
+                              onInitFailed: _onArObjectModeFailed,
                             ),
                           )
                         : const Positioned.fill(
@@ -4334,14 +4416,20 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                     // DeepAR camera with AR effects
                     Positioned.fill(
                       child: DeepARCameraWidget(
+                        key: ValueKey('deepar_session_$_deepARSession'),
                         initialEffect: _provider.selectedEffect!.id,
                         onInitialized: () {
                           debugPrint('DeepAR camera initialized');
+                          _onDeepARCameraReady();
                         },
                         onError: (error) {
                           debugPrint('DeepAR error: $error');
                           // Fall back to normal camera on error
                           _provider.setUseDeepARCamera(false);
+                          unawaited(() async {
+                            await _disposeDeepARCamera();
+                            await _maybeReinitCameraAfterArMode(force: true);
+                          }());
                         },
                       ),
                     )
@@ -4487,9 +4575,7 @@ class _VideoProcessingLoadingDialog extends StatelessWidget {
               return SizedBox(
                 width: 250.w,
                 height: 250.w,
-                child: Center(
-                  child: ThemedLoader(useLightColor: true),
-                ),
+                child: Center(child: ThemedLoader(useLightColor: true)),
               );
             },
           ),

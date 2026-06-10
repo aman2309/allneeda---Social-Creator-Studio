@@ -8,7 +8,11 @@ import '../../features/auth/data/datasources/auth_remote_data_source_impl.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/check_user_login.dart';
+import '../../features/auth/domain/usecases/login_with_email.dart';
 import '../../features/auth/domain/usecases/create_user.dart';
+import '../../features/auth/domain/usecases/forgot_password_change_password.dart';
+import '../../features/auth/domain/usecases/forgot_password_mobile_verify.dart';
+import '../../features/auth/domain/usecases/forgot_password_otp_verify.dart';
 import '../../features/auth/domain/usecases/resend_otp.dart';
 import '../../features/auth/domain/usecases/send_otp.dart';
 import '../../features/auth/domain/usecases/update_location.dart';
@@ -187,6 +191,20 @@ import '../../features/social_reel_comments/domain/usecases/get_all_reel_comment
 import '../../features/social_reel_comments/domain/usecases/like_reel_comment.dart';
 import '../../features/social_reel_comments/domain/usecases/dislike_reel_comment.dart';
 import '../../features/social_reel_comments/presentation/providers/social_reel_comment_provider.dart';
+import '../../features/business_tag/data/datasources/business_tag_remote_data_source.dart';
+import '../../features/business_tag/data/datasources/business_tag_remote_data_source_impl.dart';
+import '../../features/business_tag/data/repositories/business_tag_repository_impl.dart';
+import '../../features/business_tag/domain/repositories/business_tag_repository.dart';
+import '../../features/business_tag/domain/usecases/get_all_business_tags.dart';
+import '../../features/referral/data/datasources/referral_remote_data_source.dart';
+import '../../features/referral/data/datasources/referral_remote_data_source_impl.dart';
+import '../../features/referral/data/repositories/referral_repository_impl.dart';
+import '../../features/referral/domain/repositories/referral_repository.dart';
+import '../../features/referral/domain/usecases/apply_referral_code.dart';
+import '../../features/referral/domain/usecases/get_referral_code.dart';
+import '../../features/referral/domain/usecases/get_referral_screen.dart';
+import '../../features/referral/domain/usecases/send_referral_invite.dart';
+import '../../features/referral/presentation/providers/referral_provider.dart';
 import '../../features/social_reels/data/datasources/social_reel_remote_data_source.dart';
 import '../../features/social_reels/data/datasources/social_reel_remote_data_source_impl.dart';
 import '../../features/social_reels/data/repositories/social_reel_repository_impl.dart';
@@ -200,6 +218,7 @@ import '../../features/social_reels/domain/usecases/get_ar_objects_by_category.d
 import '../../features/social_reels/domain/usecases/get_all_ar_objects.dart';
 import '../../features/social_reels/domain/usecases/get_reel_by_id.dart';
 import '../../features/social_reels/domain/usecases/get_reels_by_auth.dart';
+import '../../features/social_reels/domain/usecases/record_reel_view.dart';
 import '../../features/social_reels/domain/usecases/update_reel.dart';
 import '../../features/social_reels/presentation/providers/social_reel_provider.dart';
 import '../../features/social_reels/presentation/providers/story_provider.dart';
@@ -352,11 +371,15 @@ Future<void> init() async {
 
   // Auth feature - Use cases
   sl.registerLazySingleton(() => CheckUserLogin(sl()));
+  sl.registerLazySingleton(() => LoginWithEmail(sl()));
   sl.registerLazySingleton(() => SendOTP(sl()));
   sl.registerLazySingleton(() => ResendOTP(sl()));
   sl.registerLazySingleton(() => VerifyOTP(sl()));
   sl.registerLazySingleton(() => CreateUser(sl()));
   sl.registerLazySingleton(() => UpdateLocation(sl()));
+  sl.registerLazySingleton(() => ForgotPasswordMobileVerify(sl()));
+  sl.registerLazySingleton(() => ForgotPasswordOtpVerify(sl()));
+  sl.registerLazySingleton(() => ForgotPasswordChangePassword(sl()));
 
   // Privacy Policy feature - Data sources
   sl.registerLazySingleton<PrivacyPolicyRemoteDataSource>(
@@ -424,6 +447,45 @@ Future<void> init() async {
   // Report Issue feature - Use cases
   sl.registerLazySingleton(() => ReportIssue(sl()));
 
+  // Business Tag feature - Data sources
+  sl.registerLazySingleton<BusinessTagRemoteDataSource>(
+    () => BusinessTagRemoteDataSourceImpl(sl<DioClient>()),
+  );
+
+  // Business Tag feature - Repositories
+  sl.registerLazySingleton<BusinessTagRepository>(
+    () => BusinessTagRepositoryImpl(remoteDataSource: sl()),
+  );
+
+  // Business Tag feature - Use cases
+  sl.registerLazySingleton(() => GetAllBusinessTags(sl()));
+
+  // Referral feature - Data sources
+  sl.registerLazySingleton<ReferralRemoteDataSource>(
+    () => ReferralRemoteDataSourceImpl(sl<DioClient>()),
+  );
+
+  // Referral feature - Repositories
+  sl.registerLazySingleton<ReferralRepository>(
+    () => ReferralRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
+  );
+
+  // Referral feature - Use cases
+  sl.registerLazySingleton(() => GetReferralScreen(sl()));
+  sl.registerLazySingleton(() => GetReferralCode(sl()));
+  sl.registerLazySingleton(() => ApplyReferralCode(sl()));
+  sl.registerLazySingleton(() => SendReferralInvite(sl()));
+
+  // Referral feature - Providers
+  sl.registerFactory(
+    () => ReferralProvider(
+      sl<GetReferralScreen>(),
+      sl<GetReferralCode>(),
+      sl<ApplyReferralCode>(),
+      sl<SendReferralInvite>(),
+    ),
+  );
+
   // Social Reels feature - Data sources
   sl.registerLazySingleton<SocialReelRemoteDataSource>(
     () => SocialReelRemoteDataSourceImpl(sl<DioClient>()),
@@ -440,6 +502,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => GetAllReels(sl()));
   sl.registerLazySingleton(() => GetReelsByAuth(sl()));
   sl.registerLazySingleton(() => GetReelById(sl()));
+  sl.registerLazySingleton(() => RecordReelView(sl()));
   sl.registerLazySingleton(() => UpdateReel(sl()));
   sl.registerLazySingleton(() => DeleteReel(sl()));
   sl.registerLazySingleton(() => UpdatePinStatus(sl()));
@@ -455,6 +518,7 @@ Future<void> init() async {
       sl<SocialReelRepository>(),
       sl<CreateReel>(),
       sl<GetReelById>(),
+      sl<RecordReelView>(),
       sl<UpdatePinStatus>(), // 👈 ADD THIS
     ),
   );

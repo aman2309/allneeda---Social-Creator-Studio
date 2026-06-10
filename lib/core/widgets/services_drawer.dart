@@ -97,16 +97,18 @@ class _ServicesDrawerSurfaceState extends State<_ServicesDrawerSurface> {
     context.go('${AppRoutes.mainNavigation}?index=$index');
   }
 
-  Future<void> _handleLogout() async {
-    try {
-      context.read<SocialReelProvider>().clearCacheOnLogout();
-      context.read<StoryProvider>().clearCacheOnLogout();
-      context.read<ProfileProvider>().clearCacheOnLogout();
-    } catch (_) {}
-    await LogoutService.clearAllOnLogout();
-    if (!mounted) return;
-    widget.closeDrawer();
-    context.go(AppRoutes.login);
+  void _handleLogout() {
+    LogoutService.logoutAndNavigate(
+      context,
+      clearProviderCaches: () {
+        try {
+          context.read<SocialReelProvider>().clearCacheOnLogout();
+          context.read<StoryProvider>().clearCacheOnLogout();
+          context.read<ProfileProvider>().clearCacheOnLogout();
+        } catch (_) {}
+      },
+      beforeNavigate: widget.closeDrawer,
+    );
   }
 
   @override

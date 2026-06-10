@@ -8,7 +8,6 @@ import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/auth/signup_dob_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/utils/phone_formatter.dart';
 import 'package:mr_amani_customer_app/core/utils/onboarding_interest_storage.dart';
 import 'package:mr_amani_customer_app/core/utils/validators.dart';
@@ -35,13 +34,15 @@ class _RegisterPageState extends State<RegisterPage> {
   final _dateOfBirthController = TextEditingController();
 
   final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   String? _emailError;
+  String? _passwordError;
+  bool _isPasswordObscured = true;
 
   bool _agreeToTerms = false;
   String _selectedCountryCode = '+1';
   DateTime? _selectedDate;
   bool _isLoading = false;
-
 
   String? _firstNameError;
   String? _lastNameError;
@@ -55,6 +56,7 @@ class _RegisterPageState extends State<RegisterPage> {
     _phoneController.dispose();
     _dateOfBirthController.dispose();
     _emailController.dispose();
+    _passwordController.dispose();
 
     super.dispose();
   }
@@ -72,7 +74,7 @@ class _RegisterPageState extends State<RegisterPage> {
         _dobError = null; // 🔥 clear error
 
         _dateOfBirthController.text =
-        '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}';
+            '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}';
       });
     }
   }
@@ -213,16 +215,14 @@ class _RegisterPageState extends State<RegisterPage> {
       _phoneError = null;
       _dobError = null;
       _termsError = null;
-      _emailError = null; // ✅ ADD THIS
-
-
+      _emailError = null;
+      _passwordError = null;
     });
 
     final firstName = _firstNameController.text.trim();
     final lastName = _lastNameController.text.trim();
     final email = _emailController.text.trim();
-
-
+    final password = _passwordController.text;
 
     final phoneRaw = _phoneController.text.trim();
 
@@ -253,6 +253,13 @@ class _RegisterPageState extends State<RegisterPage> {
         hasError = true;
       }
     }
+
+    final passwordError = Validators.validatePassword(password);
+    if (passwordError != null) {
+      _passwordError = passwordError;
+      hasError = true;
+    }
+
     final phoneError = Validators.validatePhone(phoneNumber);
     if (phoneError != null) {
       _phoneError = phoneError;
@@ -267,8 +274,7 @@ class _RegisterPageState extends State<RegisterPage> {
       int age = now.year - _selectedDate!.year;
 
       if (now.month < _selectedDate!.month ||
-          (now.month == _selectedDate!.month &&
-              now.day < _selectedDate!.day)) {
+          (now.month == _selectedDate!.month && now.day < _selectedDate!.day)) {
         age--;
       }
 
@@ -309,7 +315,8 @@ class _RegisterPageState extends State<RegisterPage> {
           countryCode: _selectedCountryCode,
           dob: dobFormatted,
           isAgreeTermsConditions: _agreeToTerms,
-          email: email.isEmpty ? null : email, // ✅ FIXED
+          email: email.isEmpty ? null : email,
+          password: password,
           roleId: 2,
           status: true,
           userImage: null,
@@ -318,15 +325,25 @@ class _RegisterPageState extends State<RegisterPage> {
       );
 
       result.fold(
-            (failure) {
+        (failure) {
           if (mounted) {
             setState(() {
               _isLoading = false;
             });
           }
         },
-            (response) {
-          _handleSignUpSuccess(formattedPhoneNumber);
+        (response) {
+          _handleSignUpSuccess(
+            formattedPhoneNumber,
+            registrationOtp: response.data?.otp,
+          ).catchError((error) {
+            debugPrint('Error in sign up success flow: $error');
+            if (mounted) {
+              setState(() {
+                _isLoading = false;
+              });
+            }
+          });
         },
       );
     } catch (e) {
@@ -338,7 +355,10 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
-  Future<void> _handleSignUpSuccess(String formattedPhoneNumber) async {
+  Future<void> _handleSignUpSuccess(
+    String formattedPhoneNumber, {
+    String? registrationOtp,
+  }) async {
     debugPrint('_handleSignUpSuccess called with phone: $formattedPhoneNumber');
     if (!mounted) {
       debugPrint('_handleSignUpSuccess: Widget not mounted, returning');
@@ -349,53 +369,58 @@ class _RegisterPageState extends State<RegisterPage> {
     final phoneNumberWithCode = '$_selectedCountryCode $formattedPhoneNumber';
     debugPrint('Phone number with code: $phoneNumberWithCode');
 
-    // Call ResendOTP to get OTP after signup
-    String? otp;
-    try {
-      final resendOTP = di.sl<ResendOTP>();
-      // final resendResult = await resendOTP(
-      //   ResendOtpParams(phoneNo: formattedPhoneNumber, role: 'User'),
-      // );
-      final resendResult = await resendOTP(
-        // ResendOtpParams(phoneNo: formattedPhoneNumber, role: 'User'),
+    String? otp = registrationOtp?.trim();
+
+    // New create-user responses already include and send the OTP. Fall back to
+    // resend only for older responses that do not return an OTP.
+    if (otp == null || otp.isEmpty) {
+      try {
+        final resendOTP = di.sl<ResendOTP>();
+        // final resendResult = await resendOTP(
+        //   ResendOtpParams(phoneNo: formattedPhoneNumber, role: 'User'),
+        // );
+        final resendResult = await resendOTP(
           ResendOtpParams(
             phoneNo: formattedPhoneNumber,
             countryCode: _selectedCountryCode,
             role: 'User',
-          )
-      ).timeout(const Duration(seconds: 15)); // ✅ add timeout
+          ),
+        ).timeout(const Duration(seconds: 15)); // add timeout
 
+        resendResult.fold(
+          (failure) {
+            // Error is already handled by error interceptor and shown via snackbar
+            // Continue to OTP page even if resend fails
+          },
+          (otpResponse) {
+            // Get OTP from response if available
+            otp = otpResponse.otp;
+          },
+        );
 
-      resendResult.fold(
-            (failure) {
-          // Error is already handled by error interceptor and shown via snackbar
-          // Continue to OTP page even if resend fails
-        },
-            (otpResponse) {
-          // Get OTP from response if available
-          otp = otpResponse.otp;
-        },
-      );
-
-      // Send OTP via Twilio SMS if OTP is available (outside of fold to properly await)
-      if (otp != null && otp!.isNotEmpty) {
-        try {
-          final twilioPhoneNumber = PhoneFormatter.formatForTwilio(
-            _selectedCountryCode,
-            formattedPhoneNumber,
-          );
-          final smsBody = 'Your OTP code is: $otp';
-          final authRemoteDataSource = di.sl<AuthRemoteDataSource>();
-          await authRemoteDataSource.sendTwilioSMS(twilioPhoneNumber, smsBody);
-          debugPrint('Twilio SMS sent successfully to $twilioPhoneNumber');
-        } catch (e) {
-          // Log error but don't block the flow
-          debugPrint('Failed to send Twilio SMS: $e');
+        // Send OTP via Twilio SMS if OTP is available (outside of fold to properly await)
+        if (otp != null && otp!.isNotEmpty) {
+          try {
+            final twilioPhoneNumber = PhoneFormatter.formatForTwilio(
+              _selectedCountryCode,
+              formattedPhoneNumber,
+            );
+            final smsBody = 'Your OTP code is: $otp';
+            final authRemoteDataSource = di.sl<AuthRemoteDataSource>();
+            await authRemoteDataSource.sendTwilioSMS(
+              twilioPhoneNumber,
+              smsBody,
+            );
+            debugPrint('Twilio SMS sent successfully to $twilioPhoneNumber');
+          } catch (e) {
+            // Log error but don't block the flow
+            debugPrint('Failed to send Twilio SMS: $e');
+          }
         }
+      } catch (e) {
+        // Continue to OTP page even if resend fails
+        debugPrint('Error in resend OTP: $e');
       }
-    } catch (e) {
-      // Continue to OTP page even if resend fails
-      debugPrint('Error in resend OTP: $e');
     }
 
     if (!mounted) return;
@@ -412,15 +437,8 @@ class _RegisterPageState extends State<RegisterPage> {
       final otpParam = otp != null && otp!.isNotEmpty
           ? '&otp=${Uri.encodeComponent(otp!)}'
           : '';
-
-      // final navigationPath =
-      //     '${AppRoutes.otpVerification}?phoneNumber=${Uri.encodeComponent(phoneNumberWithCode)}$otpParam';
-
       final navigationPath =
-          '${AppRoutes.otpVerification}'
-          '?phoneNumber=${Uri.encodeComponent(formattedPhoneNumber)}'
-          '&countryCode=${Uri.encodeComponent(_selectedCountryCode)}'
-          '$otpParam';
+          '${AppRoutes.otpVerification}?phoneNumber=${Uri.encodeComponent(phoneNumberWithCode)}$otpParam';
 
       debugPrint('Navigating to OTP page: $navigationPath');
 
@@ -502,12 +520,14 @@ class _RegisterPageState extends State<RegisterPage> {
                     prefixIcon: Icons.person_outline,
                     errorText: _firstNameError,
                     onChanged: (value) {
-                      final error = Validators.validateName(value.trim(), 'First name');
+                      final error = Validators.validateName(
+                        value.trim(),
+                        'First name',
+                      );
                       setState(() {
                         _firstNameError = error;
                       });
                     },
-
                   ),
                   SizedBox(height: 22.h),
                   // Last Name field
@@ -518,12 +538,14 @@ class _RegisterPageState extends State<RegisterPage> {
                     prefixIcon: Icons.person_outline,
                     errorText: _lastNameError,
                     onChanged: (value) {
-                      final error = Validators.validateName(value.trim(), 'Last name');
+                      final error = Validators.validateName(
+                        value.trim(),
+                        'Last name',
+                      );
                       setState(() {
                         _lastNameError = error;
                       });
                     },
-
                   ),
                   SizedBox(height: 22.h),
 
@@ -541,8 +563,35 @@ class _RegisterPageState extends State<RegisterPage> {
 
                       final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
                       setState(() {
-                        _emailError =
-                        emailRegex.hasMatch(value) ? null : "Invalid email";
+                        _emailError = emailRegex.hasMatch(value)
+                            ? null
+                            : "Invalid email";
+                      });
+                    },
+                  ),
+                  SizedBox(height: 22.h),
+                  AppTextField(
+                    label: localizations.loginPassword,
+                    hintText: 'Enter your password',
+                    controller: _passwordController,
+                    prefixIcon: Icons.lock_outline,
+                    obscureText: _isPasswordObscured,
+                    errorText: _passwordError,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _isPasswordObscured
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        size: 20.w,
+                        color: const Color(0xFF8C8C8C),
+                      ),
+                      onPressed: () => setState(
+                        () => _isPasswordObscured = !_isPasswordObscured,
+                      ),
+                    ),
+                    onChanged: (value) {
+                      setState(() {
+                        _passwordError = Validators.validatePassword(value);
                       });
                     },
                   ),
@@ -573,7 +622,6 @@ class _RegisterPageState extends State<RegisterPage> {
                         _phoneError = error;
                       });
                     },
-
                   ),
                   SizedBox(height: 22.h),
                   // Date of Birth field
@@ -632,7 +680,10 @@ class _RegisterPageState extends State<RegisterPage> {
                           padding: EdgeInsets.only(top: 6.h, left: 4.w),
                           child: Text(
                             _dobError!,
-                            style: TextStyle(color: Colors.red, fontSize: 11.sp),
+                            style: TextStyle(
+                              color: Colors.red,
+                              fontSize: 11.sp,
+                            ),
                           ),
                         ),
                     ],
@@ -647,7 +698,6 @@ class _RegisterPageState extends State<RegisterPage> {
                           setState(() {
                             _agreeToTerms = !_agreeToTerms;
                             _termsError = null; // 🔥 clear error
-
                           });
                         },
                         child: Container(
@@ -665,10 +715,10 @@ class _RegisterPageState extends State<RegisterPage> {
                           ),
                           child: _agreeToTerms
                               ? Icon(
-                            Icons.check,
-                            size: 10.w,
-                            color: Colors.white,
-                          )
+                                  Icons.check,
+                                  size: 10.w,
+                                  color: Colors.white,
+                                )
                               : null,
                         ),
                       ),
@@ -757,7 +807,6 @@ class _RegisterPageState extends State<RegisterPage> {
                   //   ),
                   // ),
 
-
                   // Sign Up button
                   SizedBox(
                     width: 330.w,
@@ -782,7 +831,8 @@ class _RegisterPageState extends State<RegisterPage> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.brandRed,
                             foregroundColor: Colors.white,
-                            disabledBackgroundColor: AppColors.brandRed.withOpacity(0.2),
+                            disabledBackgroundColor: AppColors.brandRed
+                                .withValues(alpha: 0.2),
                             disabledForegroundColor: Colors.white,
                             elevation: 0,
                             shadowColor: Colors.transparent,
@@ -795,23 +845,23 @@ class _RegisterPageState extends State<RegisterPage> {
                             duration: const Duration(milliseconds: 220),
                             child: _isLoading
                                 ? SizedBox(
-                              key: const ValueKey('loader'),
-                              width: 20.w,
-                              height: 20.w,
-                              child: ThemedLoader(
-                                useLightColor: true,
-                                strokeWidth: 2,
-                              ),
-                            )
+                                    key: const ValueKey('loader'),
+                                    width: 20.w,
+                                    height: 20.w,
+                                    child: ThemedLoader(
+                                      useLightColor: true,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
                                 : Text(
-                              localizations.registerSignUp,
-                              key: const ValueKey('text'),
-                              style: GoogleFonts.poppins(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
+                                    localizations.registerSignUp,
+                                    key: const ValueKey('text'),
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
+                                    ),
+                                  ),
                           ),
                         ),
                       ),

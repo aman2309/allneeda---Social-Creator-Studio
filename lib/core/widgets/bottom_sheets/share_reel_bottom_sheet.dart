@@ -659,12 +659,14 @@ class ShareReelBottomSheet extends StatefulWidget {
     this.realPostId,
     this.thumbnailUrl,
     this.title,
+    this.onShareTracked,
   });
 
   final String shareText;
   final int? realPostId;
   final String? thumbnailUrl;
   final String? title;
+  final VoidCallback? onShareTracked;
 
   static Future<void> show(
       BuildContext context, {
@@ -672,6 +674,7 @@ class ShareReelBottomSheet extends StatefulWidget {
         int? realPostId,
         String? thumbnailUrl,
         String? title,
+        VoidCallback? onShareTracked,
       }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -682,6 +685,7 @@ class ShareReelBottomSheet extends StatefulWidget {
         realPostId: realPostId,
         thumbnailUrl: thumbnailUrl,
         title: title,
+        onShareTracked: onShareTracked,
       ),
     );
   }
@@ -701,6 +705,33 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
   bool _isReposted = false;
   bool _showRepostLoader = false;
 
+  /// True when the logged-in user created this post.
+  bool get _isCurrentUserOwner {
+    if (widget.realPostId == null) return false;
+
+    try {
+      final reelProvider = context.read<SocialReelProvider>();
+      final profileProvider = context.read<ProfileProvider>();
+      final currentUserId = profileProvider.userProfile?.userId.toString();
+      if (currentUserId == null) return false;
+
+      Reel? reel;
+      final inList = reelProvider.reels
+          .where((r) => r.realPostId == widget.realPostId)
+          .toList();
+      if (inList.isNotEmpty) {
+        reel = inList.first;
+      } else if (reelProvider.singleReel?.realPostId == widget.realPostId) {
+        reel = reelProvider.singleReel;
+      }
+      if (reel == null) return false;
+
+      final reelCreatorId = reel.createdBy?.toString();
+      return reelCreatorId != null && currentUserId == reelCreatorId;
+    } catch (e) {
+      return false;
+    }
+  }
 
   @override
   void initState() {
@@ -754,10 +785,18 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     super.dispose();
   }
 
-  Future<void> _trackShare() async {
-    if (widget.realPostId == null) return;
+  Future<bool> _trackShare({int? shareTo}) async {
+    if (widget.realPostId == null) return false;
     final provider = context.read<SocialReelProvider>();
-    await provider.shareReel(realPostId: widget.realPostId!, status: true);
+    final success = await provider.shareReel(
+      realPostId: widget.realPostId!,
+      status: true,
+      shareTo: shareTo,
+    );
+    if (success) {
+      widget.onShareTracked?.call();
+    }
+    return success;
   }
 
   Future<void> _copyLink() async {
@@ -793,20 +832,17 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
   // }
 
 
-  void _onFriendTap(Friend friend) async {
-    await _trackShare();
-
+  void _onFriendTap(Friend friend) {
     if (!mounted) return;
 
-    /// ❌ Close current share sheet
     Navigator.pop(context);
 
-    /// ✅ Open SendToFriendsSheet with pre-selected friend
     SendToFriendsSheet.show(
       context,
       friends: _friends,
       shareText: widget.shareText,
-      preSelected: [friend], // 👈 IMPORTANT
+      realPostId: widget.realPostId,
+      preSelected: [friend],
     );
   }
   // void _onFriendTap(Friend friend) {
@@ -1601,10 +1637,10 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
 
                         print("🔥 CONTINUE CLICKED");
 
-                        Navigator.pop(context);
+                        final router = GoRouter.of(this.context);
+                        final storyAllowDownload = allowStoryDownload;
 
-                        /// ✅ CLOSE SHARE SHEET
-                        Navigator.pop(this.context);
+                        Navigator.pop(context);
 
                         final ValueNotifier<bool>
                         isPostingNotifier =
@@ -1696,7 +1732,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
 
                             AppSnackbar.showError(
                               'Failed to prepare story video',
-                              context: this.context,
                             );
 
                             return;
@@ -1743,10 +1778,13 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
 
                           AppSnackbar.showError(
                             'No media found',
-                            context: this.context,
                           );
 
                           return;
+                        }
+
+                        if (mounted) {
+                          Navigator.pop(this.context);
                         }
 
                         /// ✅ INSTANT NAVIGATION
@@ -1754,7 +1792,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                             DateTime.now()
                                 .millisecondsSinceEpoch;
 
-                        this.context.go(
+                        router.go(
                           '${AppRoutes.socialNavigation}?refresh=true&t=$timestamp',
                         );
 
@@ -1764,6 +1802,13 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
 
                         /// ✅ BACKGROUND UPLOAD
                         Future(() async {
+                          final uploadContext =
+                              navigatorKey.currentContext;
+                          if (uploadContext == null ||
+                              !uploadContext.mounted) {
+                            return;
+                          }
+
                           try {
 
                             print(
@@ -1772,8 +1817,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
 
                             await CreatePostService
                                 .submitStory(
-                              context:
-                              this.context,
+                              context: uploadContext,
 
                               images: images,
 
@@ -1854,7 +1898,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                               null,
 
                               allowDownload:
-                              allowStoryDownload,
+                              storyAllowDownload,
                             );
 
                             print(
@@ -1866,13 +1910,12 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                             print(
                               "❌ STORY UPLOAD ERROR => $e",
                             );
+
+                            AppSnackbar.showError(
+                              'Failed to add to story',
+                            );
                           }
                         });
-
-                        AppSnackbar.showSuccess(
-                          'Added to story',
-                          context: this.context,
-                        );
                       },
                       child: Container(
                         width: double.infinity,
@@ -1916,10 +1959,13 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     );
   }
   void _onReport() {
-    if (mounted) {
-      Navigator.of(context).pop();
-      AppSnackbar.showInfo('Report submitted', context: context);
-    }
+    if (widget.realPostId == null) return;
+
+    Navigator.of(context).pop();
+    context.push(
+      AppRoutes.reportIssue,
+      extra: {'realPostId': widget.realPostId},
+    );
   }
   // void _saveToFile() {
   //   if (mounted) {
@@ -1927,6 +1973,18 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
   //     AppSnackbar.showInfo('Saved', context: context);
   //   }
   // }
+
+  Future<void> _onNotInterested() async {
+    if (widget.realPostId == null) return;
+    final provider = context.read<SocialReelProvider>();
+    Navigator.of(context).pop();
+    provider.toggleNotInterestedLocal(widget.realPostId!);
+    await provider.markNotInterestedPost(realPostId: widget.realPostId!);
+  }
+
+  Future<void> _onSaveVideo() async {
+    await _saveToFile();
+  }
 
   Future<void> _saveToFile() async {
     try {
@@ -1936,17 +1994,12 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
       }
 
       final reelProvider = context.read<SocialReelProvider>();
+      final downloadContext = Navigator.of(context).context;
 
       Navigator.of(context).pop();
 
-      // await _downloadMedia(
-      //   context: context,
-      //   reelProvider: reelProvider,
-      //   realPostId: widget.realPostId!,
-      // );
-      //
       await MediaDownloadService.download(
-        context: context,
+        context: downloadContext,
         reelProvider: reelProvider,
         realPostId: widget.realPostId!,
       );
@@ -2377,6 +2430,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                   context,
                   friends: _friends,
                   shareText: widget.shareText,
+                  realPostId: widget.realPostId,
                 );
 
 
@@ -2779,12 +2833,14 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
         child: ListView(
           scrollDirection: Axis.horizontal,
           children: [
-
-            _actionItem(Icons.flag, "Report", _onReport),
-
-            _actionItem(Icons.heart_broken, "Not\ninterested", () {}),
-
-            _actionItem(Icons.download, "Save Video", _saveToFile),
+            _actionItem(Icons.flag, "Report", () => _onReport()),
+            if (!_isCurrentUserOwner)
+              _actionItem(
+                Icons.heart_broken,
+                "Not\ninterested",
+                _onNotInterested,
+              ),
+            _actionItem(Icons.download, "Save Video", _onSaveVideo),
 
             _actionItem(Icons.add_circle_outline, "Add to\nStory", _onAddToStory),
 
@@ -3444,22 +3500,24 @@ class _InviteCard extends StatelessWidget {
 class SendToFriendsSheet extends StatefulWidget {
   final List<Friend> friends;
   final String shareText;
+  final int? realPostId;
   final List<Friend>? preSelected;
 
   const SendToFriendsSheet({
     super.key,
     required this.friends,
     required this.shareText,
+    this.realPostId,
     this.preSelected,
-
   });
 
-  static void show(BuildContext context,
-      {required List<Friend> friends,
-        required String shareText,
-        List<Friend>? preSelected,
-
-      }) {
+  static void show(
+    BuildContext context, {
+    required List<Friend> friends,
+    required String shareText,
+    int? realPostId,
+    List<Friend>? preSelected,
+  }) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -3467,8 +3525,8 @@ class SendToFriendsSheet extends StatefulWidget {
       builder: (_) => SendToFriendsSheet(
         friends: friends,
         shareText: shareText,
+        realPostId: realPostId,
         preSelected: preSelected,
-
       ),
     );
   }
@@ -3483,6 +3541,7 @@ class _SendToFriendsSheetState extends State<SendToFriendsSheet> {
 
   List<Friend> _filtered = [];
   List<Friend> _selected = [];
+  bool _isSending = false;
 
   final FocusNode _messageFocus = FocusNode();
 
@@ -3505,6 +3564,7 @@ class _SendToFriendsSheetState extends State<SendToFriendsSheet> {
   }
 
   void _toggleSelect(Friend f) {
+    if (_isSending) return;
     setState(() {
       if (_selected.contains(f)) {
         _selected.remove(f);
@@ -3514,10 +3574,40 @@ class _SendToFriendsSheetState extends State<SendToFriendsSheet> {
     });
   }
 
-  void _send() {
-    if (_selected.isEmpty) return;
+  Future<void> _send() async {
+    if (_selected.isEmpty || _isSending) return;
+
+    setState(() => _isSending = true);
 
     final msg = _messageController.text;
+    final realPostId = widget.realPostId;
+    var allSucceeded = true;
+
+    if (realPostId != null) {
+      final provider = context.read<SocialReelProvider>();
+      for (final friend in _selected) {
+        if (friend.userId <= 0) continue;
+        final success = await provider.shareReel(
+          realPostId: realPostId,
+          status: true,
+          shareTo: friend.userId,
+        );
+        if (!success) {
+          allSucceeded = false;
+        }
+      }
+    }
+
+    if (!mounted) return;
+
+    if (!allSucceeded) {
+      setState(() => _isSending = false);
+      AppSnackbar.showError(
+        'Failed to send. Please try again.',
+        context: context,
+      );
+      return;
+    }
 
     Navigator.pop(context);
 
@@ -3531,29 +3621,34 @@ class _SendToFriendsSheetState extends State<SendToFriendsSheet> {
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).viewInsets.bottom;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottom),
-      child: Container(
-        height: MediaQuery.of(context).size.height * 0.85,
-        child: Column(
-          children: [
+    return PopScope(
+      canPop: !_isSending,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: bottom),
+        child: Container(
+          height: MediaQuery.of(context).size.height * 0.85,
+          child: Column(
+            children: [
 
-            /// HEADER
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  const Spacer(),
-                  const Text("Send to",
-                      style: TextStyle(color: Colors.white, fontSize: 16)),
-                  const Spacer(),
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: const Icon(Icons.close, color: Colors.white),
-                  )
-                ],
+              /// HEADER
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    const Spacer(),
+                    const Text("Send to",
+                        style: TextStyle(color: Colors.white, fontSize: 16)),
+                    const Spacer(),
+                    GestureDetector(
+                      onTap: _isSending ? null : () => Navigator.pop(context),
+                      child: Icon(
+                        Icons.close,
+                        color: _isSending ? Colors.white38 : Colors.white,
+                      ),
+                    )
+                  ],
+                ),
               ),
-            ),
 
             /// SEARCH
             // Padding(
@@ -3799,27 +3894,41 @@ class _SendToFriendsSheetState extends State<SendToFriendsSheet> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _send,
+                      onPressed:
+                          _isSending || _selected.isEmpty ? null : _send,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.brandRed,
+                        disabledBackgroundColor:
+                            AppColors.brandRed.withValues(alpha: 0.7),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(30),
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      child: const Text(
-                        "Send",
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
+                      child: _isSending
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              "Send",
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                                color: Colors.white,
+                              ),
+                            ),
                     ),
                   ),
                 ],
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

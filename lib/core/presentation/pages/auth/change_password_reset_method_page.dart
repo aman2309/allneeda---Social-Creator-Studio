@@ -1,17 +1,21 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
+import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/core/utils/otp_service.dart';
+import 'package:mr_amani_customer_app/core/utils/validators.dart';
 import 'package:mr_amani_customer_app/core/widgets/inputs/app_text_field.dart';
-import 'package:mr_amani_customer_app/core/widgets/services_app_bar.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
-import 'package:mr_amani_customer_app/features/auth/domain/usecases/send_otp.dart';
+import 'package:mr_amani_customer_app/features/auth/domain/usecases/forgot_password_mobile_verify.dart';
 
-/// Change Password flow - choose verification method page
+/// Forgot password - enter registered email to receive OTP
 class ChangePasswordResetMethodPage extends StatefulWidget {
   const ChangePasswordResetMethodPage({super.key});
 
@@ -22,89 +26,59 @@ class ChangePasswordResetMethodPage extends StatefulWidget {
 
 class _ChangePasswordResetMethodPageState
     extends State<ChangePasswordResetMethodPage> {
-  late final TextEditingController _contactController;
+  final _emailController = TextEditingController();
   bool _isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _contactController = TextEditingController(text: '+91 9900227827');
-  }
+  String? _emailError;
 
   @override
   void dispose() {
-    _contactController.dispose();
+    _emailController.dispose();
     super.dispose();
   }
 
-  String _extractPhoneDigits(String formatted) {
-    final digits = formatted.replaceAll(RegExp(r'[^\d]'), '');
-    return digits.length > 10 ? digits.substring(digits.length - 10) : digits;
-  }
-
   Future<void> _handleGetOtp() async {
-    final contact = _contactController.text.trim();
-    if (contact.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Please enter your registered contact number.',
-            style: AppTypography.bodySmall.copyWith(
-              fontSize: 12.sp,
-              color: Colors.white,
-            ),
-          ),
-          backgroundColor: AppColors.brandRed,
-        ),
-      );
+    final email = _emailController.text.trim();
+    final emailError = Validators.validateRequiredEmail(email);
+    if (emailError != null) {
+      setState(() => _emailError = emailError);
       return;
     }
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _emailError = null;
+      _isLoading = true;
+    });
 
     try {
-      final phoneDigits = _extractPhoneDigits(contact);
-      final sendOTP = sl<SendOTP>();
-      final result = await sendOTP(SendOtpParams(phoneNumber: phoneDigits));
+      final forgotPasswordMobileVerify = sl<ForgotPasswordMobileVerify>();
+      final result = await forgotPasswordMobileVerify(
+        ForgotPasswordMobileVerifyParams(email: email),
+      );
 
       if (!mounted) return;
 
       result.fold(
         (failure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                failure.message ?? 'Failed to send OTP',
-                style: AppTypography.bodySmall.copyWith(
-                  fontSize: 12.sp,
-                  color: Colors.white,
-                ),
-              ),
-              backgroundColor: AppColors.brandRed,
-            ),
+          AppSnackbar.showError(
+            failure.message ?? 'Failed to send OTP. Please try again.',
+            context: context,
           );
         },
-        (_) {
+        (response) async {
+          if (response.otp != null && response.otp!.isNotEmpty && kDebugMode) {
+            await OtpService.saveDebugOtp(response.otp!);
+          }
+
+          final encodedEmail = Uri.encodeComponent(email);
+          final otpParam = response.otp != null && response.otp!.isNotEmpty
+              ? '&otp=${Uri.encodeComponent(response.otp!)}'
+              : '';
+          if (!mounted) return;
           context.push(
-            '${AppRoutes.changePasswordOtp}?phoneNumber=${Uri.encodeComponent(contact)}',
+            '${AppRoutes.changePasswordOtp}?email=$encodedEmail$otpParam',
           );
         },
       );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Failed to send OTP. Please try again.',
-              style: AppTypography.bodySmall.copyWith(
-                fontSize: 12.sp,
-                color: Colors.white,
-              ),
-            ),
-            backgroundColor: AppColors.brandRed,
-          ),
-        );
-      }
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -114,141 +88,140 @@ class _ChangePasswordResetMethodPageState
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Column(
-          children: [
-            const ServicesAppBar(useSliver: false, locationName: 'New York'),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 44.w,
-                      height: 44.w,
-                      child: IconButton(
-                        icon: Icon(
-                          Icons.arrow_back_ios_new,
-                          size: 18.w,
-                          color: Colors.grey,
-                        ),
-                        onPressed: () => context.pop(),
-                      ),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 39.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(height: 8.h),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    icon: Icon(
+                      Icons.arrow_back_ios_new,
+                      size: 18.w,
+                      color: Colors.black,
                     ),
-                    SizedBox(height: 24.h),
-                    Center(
-                      child: Text(
-                        'Forgot Password?',
-                        style: AppTypography.h3.copyWith(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.lightBlack,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 28.h),
-                    Align(
-                      alignment: Alignment.center,
-                      child: Container(
-                        width: 354.w,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 20.w,
-                          vertical: 24.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEDEDED),
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            RichText(
-                              text: TextSpan(
-                                style: AppTypography.bodyMedium.copyWith(
-                                  fontSize: 13.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.lightBlack,
-                                ),
-                                children: [
-                                  TextSpan(
-                                    text: '* ',
-                                    style: TextStyle(
-                                      color: const Color(0xFFE80202),
-                                      fontSize: 15.sp,
-                                    ),
-                                  ),
-                                  const TextSpan(
-                                    text:
-                                        'Enter registered contact number for Recover Password ',
-                                  ),
-                                  TextSpan(
-                                    text: 'OTP',
-                                    style: AppTypography.bodyMedium.copyWith(
-                                      fontSize: 13.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.lightBlack,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: 16.h),
-                            AppTextField(
-                              controller: _contactController,
-                              keyboardType: TextInputType.phone,
-                              hintText: '+91 9900227827',
-                              borderColor: const Color(0xFFDEDEDE),
-                              height: 46.h,
-                              fillColor: Colors.white,
-                            ),
-                            SizedBox(height: 50.h),
-                            SizedBox(
-                              width: double.infinity,
-                              height: 54.h,
-                              child: ElevatedButton(
-                                onPressed: _isLoading ? null : () => _handleGetOtp(),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.brandRed,
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18.r),
-                                  ),
-                                  elevation: 0,
-                                ),
-                                child: _isLoading
-                                    ? SizedBox(
-                                        width: 24.w,
-                                        height: 24.h,
-                                        child: const ThemedLoader(
-                                          useLightColor: true,
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : Text(
-                                        'Get OTP',
-                                        style: AppTypography.button.copyWith(
-                                          fontSize: 14.sp,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                    onPressed: () => context.pop(),
+                  ),
                 ),
-              ),
+                SizedBox(height: 9.h),
+                SizedBox(
+                  width: 143.w,
+                  height: 140.928.h,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(100.r),
+                    child: Image.asset(
+                      'assets/images/logo_ellipse.png',
+                      width: 143.w,
+                      height: 140.928.h,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 21.h),
+                Text(
+                  localizations.loginForgotPassword,
+                  style: GoogleFonts.poppins(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.lightBlack,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  'Enter your registered email to receive a verification code',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w400,
+                    color: const Color(0xFF717171),
+                  ),
+                ),
+                SizedBox(height: 32.h),
+                AppTextField(
+                  hintText: localizations.loginEmailAddress,
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  prefixIcon: Icons.email_outlined,
+                  height: 46.137.h,
+                  fillColor: Colors.white,
+                  borderColor: const Color(0xFFE3E3E3),
+                  borderRadius: BorderRadius.circular(9.104.r),
+                  errorText: _emailError,
+                  onChanged: (value) {
+                    setState(() {
+                      _emailError = Validators.validateRequiredEmail(
+                        value.trim(),
+                      );
+                    });
+                  },
+                ),
+                SizedBox(height: 24.h),
+                IgnorePointer(
+                  ignoring: _isLoading,
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 180),
+                    opacity: _isLoading ? 0.85 : 1,
+                    child: SizedBox(
+                      width: 333.w,
+                      height: 50.h,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          if (_isLoading) return;
+                          FocusScope.of(context).unfocus();
+                          await _handleGetOtp();
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.brandRed,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: AppColors.brandRed,
+                          disabledForegroundColor: Colors.white,
+                          elevation: 0,
+                          shadowColor: Colors.transparent,
+                          splashFactory: NoSplash.splashFactory,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                        ),
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          child: _isLoading
+                              ? SizedBox(
+                                  key: const ValueKey('loader'),
+                                  width: 20.w,
+                                  height: 20.h,
+                                  child: ThemedLoader(
+                                    useLightColor: true,
+                                    strokeWidth: 2.w,
+                                  ),
+                                )
+                              : Text(
+                                  'Get OTP',
+                                  key: const ValueKey('text'),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 24.h),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
-

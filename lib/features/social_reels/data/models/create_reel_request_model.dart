@@ -29,14 +29,17 @@ class CreateReelRequestModel {
     required this.coverImage,
     required this.status,
     this.reelType,
+    this.postType,
     this.songs,
     this.trackId,
     this.songImage,
     this.caption,
     this.hashtag,
     this.shareTo,
+    this.tiktokOptions,
     this.shoppingDealsItemId,
     this.tagged,
+    this.businessTag,
     this.effectImage,
     this.effectName,
     this.isEffectApplied = false,
@@ -75,14 +78,18 @@ class CreateReelRequestModel {
   final String coverImage;
   final bool status;
   final String? reelType;
+  final String? postType;
   final String? songs;
   final String? trackId;
   final String? songImage;
   final String? caption;
   final String? hashtag;
   final List<String>? shareTo;
+  final Map<String, dynamic>? tiktokOptions;
   final String? shoppingDealsItemId;
   final List<String>? tagged;
+  /// Static master tags as strings; registered businesses as numeric ids.
+  final List<Object>? businessTag;
   final String? effectImage;
   final String? effectName;
   final bool isEffectApplied;
@@ -120,9 +127,8 @@ class CreateReelRequestModel {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> json = <String, dynamic>{
-      'title': title,
-      // Backend field is spelled "Discription"
-      'Discription': description,
+      // Backend field is spelled "Discription" (required, non-empty)
+      'Discription': description.trim(),
       // Backend expects arrays for image and VideoUrl
       'image': image,
       'emozi': emoji,
@@ -131,7 +137,14 @@ class CreateReelRequestModel {
       'Status': status,
       // Always include tagged array (MongoDB IDs)
       'tagged': tagged ?? <String>[],
+      'businessTag': businessTag ?? <Object>[],
     };
+
+    // Title is optional — omit when empty (backend rejects empty strings)
+    final trimmedTitle = title.trim();
+    if (trimmedTitle.isNotEmpty) {
+      json['title'] = trimmedTitle;
+    }
 
     // Only include shoppingDealsItem_id if it has a valid value
     if (shoppingDealsItemId != null && shoppingDealsItemId!.isNotEmpty) {
@@ -142,19 +155,26 @@ class CreateReelRequestModel {
       json['ReelType'] = reelType;
     }
 
-    // Only include Songs if it has a value
+    if (postType != null && postType!.trim().isNotEmpty) {
+      json['PostType'] = postType;
+    }
+
+    // Include both legacy and new casing variants for compatibility.
     if (songs != null && songs!.isNotEmpty) {
       json['Songs'] = songs;
+      json['songs'] = songs;
     }
 
-    // Only include trackId if it has a value
+    // Include common track id aliases used by different backend revisions.
     if (trackId != null && trackId!.isNotEmpty) {
       json['trackId'] = trackId;
+      json['TrackId'] = trackId;
     }
 
-    // Only include SongImage if it has a value
+    // Some endpoints expect SongImage, others expect songImage.
     if (songImage != null && songImage!.isNotEmpty) {
       json['SongImage'] = songImage;
+      json['songImage'] = songImage;
     }
 
     // Only include capiton if it has a value - note: API spells it "capiton"
@@ -170,6 +190,11 @@ class CreateReelRequestModel {
     if (shareTo != null && shareTo!.isNotEmpty) {
       json['shareTo'] = shareTo;
     }
+
+    if (tiktokOptions != null && tiktokOptions!.isNotEmpty) {
+      json['tiktokOptions'] = tiktokOptions;
+    }
+
     // Effect fields - only pass if effect is applied
     if (isEffectApplied) {
       if (effectImage != null && effectImage!.isNotEmpty) {
@@ -228,17 +253,27 @@ class CreateReelRequestModel {
       json['policies'] = policies;
     }
     json['allowComments'] = allowComments;
+    json['allow_comments'] = allowComments;
     json['allowReuseOfContent'] = allowReuseOfContent;
+    json['allow_reuse_of_content'] = allowReuseOfContent;
     json['contentDisclosureAds'] = contentDisclosureAds;
+    json['content_disclosure_ads'] = contentDisclosureAds;
     if (alternativeText != null && alternativeText!.isNotEmpty) {
       json['alternativeText'] = alternativeText;
+      json['alternative_text'] = alternativeText;
     }
     json['aiGeneratedContent'] = aiGeneratedContent;
+    json['ai_generated_content'] = aiGeneratedContent;
     json['identifySimilarProducts'] = identifySimilarProducts;
+    json['identify_similar_products'] = identifySimilarProducts;
     json['allowVisualSearch'] = allowVisualSearch;
+    json['allow_visual_search'] = allowVisualSearch;
     json['saveToDevice'] = saveToDevice;
+    json['save_to_device'] = saveToDevice;
     json['saveWithWatermark'] = saveWithWatermark;
+    json['save_with_watermark'] = saveWithWatermark;
     json['audienceControl'] = audienceControl;
+    json['audience_control'] = audienceControl;
     json['allowDownload'] = allowDownload;
     return json;
   }

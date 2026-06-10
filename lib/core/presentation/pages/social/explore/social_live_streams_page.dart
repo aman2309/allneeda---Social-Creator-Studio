@@ -121,10 +121,22 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
     final reelProvider = context.read<SocialReelProvider>();
     final success = await friendProvider.sendRequest(hostId);
     if (context.mounted) {
-      if (success) {
+      final alreadySent = friendProvider.isFriendRequestAlreadySent;
+      if (success || alreadySent) {
         reelProvider.updateCreatorFollowed(hostId, true);
         await friendProvider.refreshFriends();
         setState(() {}); // Refresh so isFollowed updates
+        if (alreadySent) {
+          AppSnackbar.showInfo(
+            friendProvider.sendRequestFailureMessage,
+            context: context,
+          );
+        }
+      } else {
+        AppSnackbar.showError(
+          friendProvider.sendRequestFailureMessage,
+          context: context,
+        );
       }
     }
   }
@@ -261,9 +273,10 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
                             ? (liveStream.antmediaRoomId ?? '').trim()
                             : null;
                         final antMediaStreamId = isAntMedia
-                            ? (antMediaRoomId != null && antMediaRoomId.isNotEmpty
-                                ? antMediaRoomId
-                                : (liveStream.antmediaStreamId ?? '').trim())
+                            ? (antMediaRoomId != null &&
+                                      antMediaRoomId.isNotEmpty
+                                  ? antMediaRoomId
+                                  : (liveStream.antmediaStreamId ?? '').trim())
                             : null;
 
                         return LiveViewerWidget(
@@ -304,6 +317,7 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
     );
   }
 }
+
 class LiveShimmer extends StatelessWidget {
   const LiveShimmer({super.key});
 
@@ -316,9 +330,7 @@ class LiveShimmer extends StatelessWidget {
         return Shimmer.fromColors(
           baseColor: const Color(0xFF2A2A2A),
           highlightColor: const Color(0xFF3A3A3A),
-          child: Container(
-            color: Colors.grey,
-          ),
+          child: Container(color: Colors.grey),
         );
       },
     );

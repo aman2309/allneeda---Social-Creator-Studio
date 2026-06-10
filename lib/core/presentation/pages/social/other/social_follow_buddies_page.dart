@@ -123,45 +123,54 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer3<FriendRequestProvider, OtherUsersProvider,
-        PeopleYouMayKnowProvider>(
-      builder: (context, friendRequestProvider, otherUsersProvider,
-          peopleYouMayKnowProvider, _) {
-        // Show loading indicator only on initial load
-        final isLoading =
-            friendRequestProvider.isLoading || otherUsersProvider.isLoading;
-        final hasData =
-            friendRequestProvider.pendingFriendRequests.isNotEmpty ||
-            otherUsersProvider.otherUsers.isNotEmpty;
-
-        if (isLoading && !hasData) {
-          return const FollowBuddiesShimmer();
-
-          // return const Center(
-          //   child: ThemedLoader(useLightColor: true),
-          // );
-        }
-
-        // Show error state if both have errors
-        final hasError =
-            friendRequestProvider.error != null &&
-            otherUsersProvider.error != null &&
-            !hasData;
-        if (hasError) {
-          return _buildErrorState();
-        }
-
-        return RefreshIndicator(
-          onRefresh: _loadAllData,
-          color: Colors.white,
-          backgroundColor: const Color(0xFF2A2623),
-          child: _buildContent(
+    return Consumer3<
+      FriendRequestProvider,
+      OtherUsersProvider,
+      PeopleYouMayKnowProvider
+    >(
+      builder:
+          (
+            context,
             friendRequestProvider,
             otherUsersProvider,
             peopleYouMayKnowProvider,
-          ),
-        );
-      },
+            _,
+          ) {
+            // Show loading indicator only on initial load
+            final isLoading =
+                friendRequestProvider.isLoading || otherUsersProvider.isLoading;
+            final hasData =
+                friendRequestProvider.pendingFriendRequests.isNotEmpty ||
+                otherUsersProvider.otherUsers.isNotEmpty;
+
+            if (isLoading && !hasData) {
+              return const FollowBuddiesShimmer();
+
+              // return const Center(
+              //   child: ThemedLoader(useLightColor: true),
+              // );
+            }
+
+            // Show error state if both have errors
+            final hasError =
+                friendRequestProvider.error != null &&
+                otherUsersProvider.error != null &&
+                !hasData;
+            if (hasError) {
+              return _buildErrorState();
+            }
+
+            return RefreshIndicator(
+              onRefresh: _loadAllData,
+              color: Colors.white,
+              backgroundColor: const Color(0xFF2A2623),
+              child: _buildContent(
+                friendRequestProvider,
+                otherUsersProvider,
+                peopleYouMayKnowProvider,
+              ),
+            );
+          },
     );
   }
 
@@ -212,8 +221,8 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
     final filteredFriendRequests = _searchQuery.isEmpty
         ? friendRequests
         : friendRequests.where((r) {
-            final name =
-                '${r.sender.firstName} ${r.sender.lastName}'.toLowerCase();
+            final name = '${r.sender.firstName} ${r.sender.lastName}'
+                .toLowerCase();
             return name.contains(_searchQuery);
           }).toList();
     final filteredOtherUsers = _searchQuery.isEmpty
@@ -291,7 +300,9 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(30.r), // 🔥 yaha control karo radius
+                borderRadius: BorderRadius.circular(
+                  30.r,
+                ), // 🔥 yaha control karo radius
               ),
               child: TextField(
                 controller: _searchController,
@@ -314,15 +325,15 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
 
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
-                    icon: Icon(
-                      Icons.clear,
-                      color: Colors.white.withOpacity(0.6),
-                      size: 20.w,
-                    ),
-                    onPressed: () {
-                      _searchController.clear();
-                    },
-                  )
+                          icon: Icon(
+                            Icons.clear,
+                            color: Colors.white.withOpacity(0.6),
+                            size: 20.w,
+                          ),
+                          onPressed: () {
+                            _searchController.clear();
+                          },
+                        )
                       : null,
 
                   // 🔥 REMOVE ALL BORDERS
@@ -387,9 +398,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
             ],
           ] else if (filteredFriendRequests.isEmpty &&
               filteredOtherUsers.isEmpty) ...[
-            _buildEmptyState(
-              isSearch: _searchQuery.isNotEmpty,
-            ),
+            _buildEmptyState(isSearch: _searchQuery.isNotEmpty),
           ],
         ],
       ),
@@ -583,10 +592,10 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
   // }
 
   Widget _buildOtherUsersList(
-      OtherUsersProvider provider,
-      List otherUsers,
-      PeopleYouMayKnowProvider _,
-      ) {
+    OtherUsersProvider provider,
+    List otherUsers,
+    PeopleYouMayKnowProvider _,
+  ) {
     return ListView.builder(
       shrinkWrap: true,
       physics: const ClampingScrollPhysics(),
@@ -629,7 +638,6 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
       //   ),
       // );
       return const FollowBuddiesShimmer();
-
     }
     final friends = provider.friendsOfUser;
     return SizedBox(
@@ -644,7 +652,8 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
           return _FriendsOfUserHorizontalItem(
             name: userName,
             userImage: user.userImage,
-            onFollow: () => _handleFollowFriendOfUser(provider, user.id, userName),
+            onFollow: () =>
+                _handleFollowFriendOfUser(provider, user.id, userName),
             onProfileTap: () => _navigateToUserProfile(
               context,
               userId: user.userId.toString(),
@@ -665,13 +674,21 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
     final friendRequestProvider = context.read<FriendRequestProvider>();
     final success = await friendRequestProvider.sendRequest(userId);
     if (!mounted) return;
+    final alreadySent = friendRequestProvider.isFriendRequestAlreadySent;
 
-    if (success) {
+    if (success || alreadySent) {
       peopleYouMayKnowProvider.removeUser(userId);
-      AppSnackbar.showSuccess('Friend request sent', context: context);
+      if (success) {
+        AppSnackbar.showSuccess('Friend request sent', context: context);
+      } else {
+        AppSnackbar.showInfo(
+          friendRequestProvider.sendRequestFailureMessage,
+          context: context,
+        );
+      }
     } else {
       AppSnackbar.showError(
-        friendRequestProvider.error?.message ?? 'Failed to send friend request',
+        friendRequestProvider.sendRequestFailureMessage,
         context: context,
       );
     }
@@ -683,7 +700,9 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
       child: SizedBox(
         width: double.infinity,
         child: TextButton(
-          onPressed: provider.isLoadingMore ? null : provider.loadMoreOtherUsers,
+          onPressed: provider.isLoadingMore
+              ? null
+              : provider.loadMoreOtherUsers,
           style: TextButton.styleFrom(
             padding: EdgeInsets.symmetric(vertical: 12.h),
             backgroundColor: const Color(0xFF2A2623),
@@ -729,7 +748,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
         userName: followedUserName,
       );
       if (mounted) {
-        AppSnackbar.showSuccess('Now following', context: context);
+        // AppSnackbar.showSuccess('Now following', context: context);
       }
     } else {
       AppSnackbar.showError(
@@ -760,14 +779,21 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
     final friendRequestProvider = context.read<FriendRequestProvider>();
     final success = await friendRequestProvider.sendRequest(userId);
     if (!mounted) return;
+    final alreadySent = friendRequestProvider.isFriendRequestAlreadySent;
 
-    if (success) {
+    if (success || alreadySent) {
       // Remove user from suggestions list after successful friend request
       provider.removeUser(userId);
+      if (alreadySent) {
+        AppSnackbar.showInfo(
+          friendRequestProvider.sendRequestFailureMessage,
+          context: context,
+        );
+      }
       // AppSnackbar.showSuccess('Friend request sent', context: context);
     } else {
       AppSnackbar.showError(
-        friendRequestProvider.error?.message ?? 'Failed to send friend request',
+        friendRequestProvider.sendRequestFailureMessage,
         context: context,
       );
     }
@@ -781,11 +807,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
   }) {
     context.push(
       AppRoutes.socialUserProfile,
-      extra: {
-        'userId': userId,
-        'userName': userName,
-        'userAvatar': userAvatar,
-      },
+      extra: {'userId': userId, 'userName': userName, 'userAvatar': userAvatar},
     );
   }
 }

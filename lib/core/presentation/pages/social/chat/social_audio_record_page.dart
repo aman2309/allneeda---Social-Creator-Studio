@@ -14,6 +14,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
+import 'package:mr_amani_customer_app/core/services/voice_filter_service.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart';
 import 'package:path_provider/path_provider.dart';
@@ -1064,6 +1065,12 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
   final AudioPlayer _audioPlayer = AudioPlayer();
   bool _isRecording = false;
   String? _recordedFilePath;
+  String? _originalRecordedPath;
+  String? _filteredTempPath;
+  VoiceFilterType _selectedVoiceFilter = VoiceFilterType.original;
+  bool _isApplyingVoiceFilter = false;
+  late final PageController _filterPageController;
+  Timer? _filterApplyDebounce;
   Duration _recordingDuration = Duration.zero;
   Color _backgroundColor = const Color(0xFFFF8383);
   bool _showColorPalette = false;
@@ -1087,19 +1094,68 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
   static const String _colorPaletteIconPath =
       'assets/icons/social/social_create_color_palette.svg';
 
+  static const Color _kNextButtonRed = Color(0xFFD32F2F);
+  static const Color _kNextButtonContrast = Color(0xFFE0E0E0);
+
+  /// Red/coral backgrounds need a non-red Next button for visibility.
+  bool get _needsContrastingNextButton {
+    final r = _backgroundColor.red;
+    final g = _backgroundColor.green;
+    final b = _backgroundColor.blue;
+    return r > 180 && r > g + 40 && r > b + 40;
+  }
+
+  Color get _nextButtonBackgroundColor =>
+      _needsContrastingNextButton ? _kNextButtonContrast : _kNextButtonRed;
+
+  Color get _nextButtonTextColor =>
+      _needsContrastingNextButton ? Colors.black87 : Colors.white;
+
+  VoiceFilterOption get _activeVoiceFilter =>
+      VoiceFilterService.optionFor(_selectedVoiceFilter);
+
   @override
   void initState() {
     super.initState();
+    _filterPageController = PageController(
+      viewportFraction: 0.22,
+      initialPage: VoiceFilterService.indexOf(_selectedVoiceFilter),
+    );
     _listenToPlayback();
   }
 
   @override
   void dispose() {
+    _filterApplyDebounce?.cancel();
+    _filterPageController.dispose();
     _amplitudeSubscription?.cancel();
     _titleController.dispose();
     _audioRecorder.dispose();
     _audioPlayer.dispose();
+    _deleteFilteredTempFile();
     super.dispose();
+  }
+
+  void _onFilterPageChanged(int index) {
+    final filter = VoiceFilterService.options[index].type;
+    if (filter == _selectedVoiceFilter) return;
+
+    setState(() => _selectedVoiceFilter = filter);
+
+    _filterApplyDebounce?.cancel();
+    _filterApplyDebounce = Timer(const Duration(milliseconds: 280), () {
+      if (mounted) _selectVoiceFilter(filter);
+    });
+  }
+
+  Future<void> _deleteFilteredTempFile() async {
+    final path = _filteredTempPath;
+    if (path == null || path == _originalRecordedPath) return;
+    try {
+      final file = File(path);
+      if (await file.exists()) await file.delete();
+    } catch (_) {}
+    _filteredTempPath = null;
   }
 
   Future<void> _toggleRecording() async {
@@ -1181,12 +1237,19 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
     try {
       _amplitudeSubscription?.cancel();
       _amplitudeSubscription = null;
+      final filterUsedForRecording = _selectedVoiceFilter;
       final path = await _audioRecorder.stop();
       if (mounted) {
+        final savedPath = path ?? _recordedFilePath;
         setState(() {
           _isRecording = false;
-          _recordedFilePath = path ?? _recordedFilePath;
+          _recordedFilePath = savedPath;
+          _originalRecordedPath = savedPath;
         });
+        await _deleteFilteredTempFile();
+        if (filterUsedForRecording != VoiceFilterType.original) {
+          await _selectVoiceFilter(filterUsedForRecording);
+        }
       }
     } catch (e) {
       debugPrint('Error stopping recording: $e');
@@ -1203,14 +1266,70 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
   }
 
   void _clearRecording() {
+    _deleteFilteredTempFile();
     setState(() {
       _recordedFilePath = null;
+      _originalRecordedPath = null;
+      _selectedVoiceFilter = VoiceFilterType.original;
       _recordingDuration = Duration.zero;
       _playPosition = Duration.zero;
       _playDuration = Duration.zero;
       _amplitudeLevels = List.filled(14, 0.15);
     });
     _audioPlayer.stop();
+    if (_filterPageController.hasClients) {
+      _filterPageController.animateToPage(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  Future<void> _selectVoiceFilter(VoiceFilterType filter) async {
+    if (_isApplyingVoiceFilter || _isProcessing) return;
+
+    if (_originalRecordedPath == null) {
+      setState(() => _selectedVoiceFilter = filter);
+      return;
+    }
+
+    setState(() {
+      _isApplyingVoiceFilter = true;
+      _selectedVoiceFilter = filter;
+    });
+
+    await _audioPlayer.stop();
+
+    final resultPath = await VoiceFilterService.applyFilter(
+      sourcePath: _originalRecordedPath!,
+      filter: filter,
+    );
+
+    if (!mounted) return;
+
+    if (resultPath == null && filter != VoiceFilterType.original) {
+      setState(() {
+        _isApplyingVoiceFilter = false;
+        _selectedVoiceFilter = VoiceFilterType.original;
+        _recordedFilePath = _originalRecordedPath;
+      });
+      AppSnackbar.showError('Could not apply voice filter. Try again.');
+      return;
+    }
+
+    await _deleteFilteredTempFile();
+    if (resultPath != null && resultPath != _originalRecordedPath) {
+      _filteredTempPath = resultPath;
+    }
+
+    setState(() {
+      _recordedFilePath = resultPath ?? _originalRecordedPath;
+      _isApplyingVoiceFilter = false;
+      _isPlaying = false;
+      _playPosition = Duration.zero;
+      _playDuration = Duration.zero;
+    });
   }
 
   Future<void> _togglePlayback() async {
@@ -1506,56 +1625,49 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
                       ),
                     ),
                   Positioned(
-                    bottom: 100.h,
+                    bottom: 72.h,
                     left: 0,
                     right: 0,
-                    child: Center(
-                      child: GestureDetector(
-                        onTap: _toggleRecording,
-                        child: Container(
-                          width: 90.w,
-                          height: 90.w,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFFF467E), Color(0xFFFF9557)],
-                            ),
-                            border: Border.all(color: Colors.white, width: 4),
-                          ),
-                          child: Center(
-                            child: _isRecording
-                                ? Container(
-                              width: 28.w,
-                              height: 28.w,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
+                    height: 130.h,
+                    child: _isRecording
+                        ? Center(child: _buildMainMicButton())
+                        : Stack(
+                            alignment: Alignment.center,
+                            clipBehavior: Clip.none,
+                            children: [
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 8.h,
+                                height: 72.h,
+                                child: PageView.builder(
+                                  controller: _filterPageController,
+                                  onPageChanged: _onFilterPageChanged,
+                                  itemCount: VoiceFilterService.options.length,
+                                  itemBuilder: (context, index) {
+                                    final option =
+                                        VoiceFilterService.options[index];
+                                    final isCenter = _selectedVoiceFilter ==
+                                        option.type;
+                                    return Center(
+                                      child: AnimatedScale(
+                                        scale: isCenter ? 1.0 : 0.82,
+                                        duration:
+                                            const Duration(milliseconds: 200),
+                                        child: _buildFilterThumb(
+                                          option: option,
+                                          isCenter: isCenter,
+                                          isLoading: _isApplyingVoiceFilter &&
+                                              isCenter,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
-                            )
-                                : Icon(Icons.mic, color: Colors.white, size: 32.w),
+                              _buildMainMicButton(),
+                            ],
                           ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  if(!_isRecording)
-                  Positioned(
-                    bottom: 90.h,
-                    left: 250,
-                    right: 0,
-                    child: SizedBox(
-                      height: 100.h,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.symmetric(horizontal: 20.w),
-                        children: [
-                          // _filterItem(isSelected: true),
-                          _filterItem(image: "https://picsum.photos/200"),
-                          _filterItem(image: "https://picsum.photos/201"),
-                          _filterItem(image: "https://picsum.photos/202"),
-                        ],
-                      ),
-                    ),
                   ),
                   Positioned(
                     left: 20.w,
@@ -1660,7 +1772,8 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
                         const ThemedLoader(useLightColor: true),
                         SizedBox(height: 16.h),
                         Text(
-                          localizations.translate('processing') ?? 'Processing...',
+                          localizations.translate('processing') ??
+                              'Processing...',
                           style: GoogleFonts.poppins(
                             fontSize: 14.sp,
                             color: Colors.white,
@@ -1698,13 +1811,13 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
                         child: Container(
                           height: 40.h,
                           decoration: BoxDecoration(
-                            color: Colors.red,
+                            color: _nextButtonBackgroundColor,
                             borderRadius: BorderRadius.circular(30),
                           ),
                           child: Center(
                             child: Text(
                               "Next",
-                              style: TextStyle(color: Colors.white),
+                              style: TextStyle(color: _nextButtonTextColor),
                             ),
                           ),
                         ),
@@ -1718,30 +1831,88 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
       ),
     );
   }
-  Widget _filterItem({String? image, bool isSelected = false}) {
+  Widget _buildFilterThumb({
+    required VoiceFilterOption option,
+    required bool isCenter,
+    required bool isLoading,
+  }) {
     return Container(
-      margin: EdgeInsets.only(right: 10.w),
-      width: 60.w,
-      height: 60.w,
+      width: 56.w,
+      height: 56.w,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: isSelected
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: option.gradientColors,
+        ),
+        border: isCenter
             ? Border.all(color: Colors.white, width: 3)
+            : Border.all(color: Colors.white38, width: 1),
+        boxShadow: isCenter
+            ? [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.18),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ]
             : null,
-        image: image != null
-            ? DecorationImage(
-          image: NetworkImage(image),
-          fit: BoxFit.cover,
-        )
-            : null,
-        gradient: image == null
-            ? const LinearGradient(
-          colors: [Color(0xFFFF467E), Color(0xFFFF9557)],
-        )
-            : null,
+      ),
+      child: isLoading
+          ? Center(
+              child: SizedBox(
+                width: 22.w,
+                height: 22.w,
+                child: const CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              ),
+            )
+          : Icon(option.icon, color: Colors.white, size: 26.w),
+    );
+  }
+
+  Widget _buildMainMicButton() {
+    final option = _activeVoiceFilter;
+    return GestureDetector(
+      onTap: _toggleRecording,
+      child: Container(
+        width: 90.w,
+        height: 90.w,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: option.gradientColors,
+          ),
+          border: Border.all(color: Colors.white, width: 4),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Center(
+          child: _isRecording
+              ? Container(
+                  width: 28.w,
+                  height: 28.w,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                )
+              : Icon(option.icon, color: Colors.white, size: 34.w),
+        ),
       ),
     );
   }
+
   String _formatDuration(Duration d) {
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');

@@ -18,6 +18,11 @@ class NotificationModel extends Notification {
     required super.notificationId,
     super.friendRequestId,
     super.socialMediaLiveId,
+    super.realPostId,
+    super.reelMongoId,
+    super.senderUserId,
+    super.liveHostUserId,
+    super.liveHostMongoUserId,
   });
 
   /// Create model from JSON
@@ -43,7 +48,7 @@ class NotificationModel extends Notification {
       routes: json['routes']?.toString() ?? '',
       isRead: json['isRead'] as bool? ?? false,
       status: json['Status'] as bool? ?? true,
-      createdBy: json['created_by'] as int?,
+      createdBy: _parseCreatedBy(json),
       updatedBy: json['updated_by'] as int?,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
@@ -53,7 +58,12 @@ class NotificationModel extends Notification {
           : DateTime.now(),
       notificationId: json['Notification_id'] as int? ?? 0,
       friendRequestId: json['friendRequest_id']?.toString(),
-      socialMediaLiveId: json['SocialMedia_Live_id']?.toString(),
+      socialMediaLiveId: _parseSocialMediaLiveMongoId(json),
+      realPostId: _parseRealPostId(json),
+      reelMongoId: _parseReelMongoId(json),
+      senderUserId: _parseSenderUserId(json) ?? _parseLiveHostUserId(json),
+      liveHostUserId: _parseLiveHostUserId(json),
+      liveHostMongoUserId: _parseLiveHostMongoUserId(json),
     );
   }
 
@@ -75,7 +85,110 @@ class NotificationModel extends Notification {
       'Notification_id': notificationId,
       if (friendRequestId != null) 'friendRequest_id': friendRequestId,
       if (socialMediaLiveId != null) 'SocialMedia_Live_id': socialMediaLiveId,
+      if (realPostId != null) 'Real_Post_id': realPostId,
     };
+  }
+
+  static int? _parseRealPostId(Map<String, dynamic> json) {
+    final value = json['Real_Post_id'] ??
+        json['realPostId'] ??
+        json['post_id'] ??
+        json['real_post_id'];
+    if (value is int && value > 0) return value;
+    if (value is String) {
+      final parsed = int.tryParse(value);
+      if (parsed != null && parsed > 0) return parsed;
+    }
+
+    final reelId = json['Reel_id'];
+    if (reelId is int && reelId > 0) return reelId;
+    if (reelId is String) {
+      final parsed = int.tryParse(reelId);
+      if (parsed != null && parsed > 0) return parsed;
+    }
+    if (reelId is Map<String, dynamic>) {
+      final nested = reelId['Real_Post_id'] ??
+          reelId['realPostId'] ??
+          reelId['real_post_id'];
+      if (nested is int && nested > 0) return nested;
+      if (nested is String) {
+        final parsed = int.tryParse(nested);
+        if (parsed != null && parsed > 0) return parsed;
+      }
+    }
+    return null;
+  }
+
+  static String? _parseReelMongoId(Map<String, dynamic> json) {
+    final reelId = json['Reel_id'];
+    if (reelId is String &&
+        reelId.isNotEmpty &&
+        !RegExp(r'^\d+$').hasMatch(reelId)) {
+      return reelId;
+    }
+    if (reelId is Map<String, dynamic>) {
+      final id = reelId['_id'] ?? reelId['id'];
+      if (id is String && id.isNotEmpty) return id;
+    }
+    return null;
+  }
+
+  static int? _parseSenderUserId(Map<String, dynamic> json) {
+    final sender = json['sender_id'] ?? json['sender'] ?? json['from_user'];
+    if (sender is Map<String, dynamic>) {
+      final uid = sender['user_id'] ?? sender['userId'] ?? sender['id'];
+      if (uid is int && uid > 0) return uid;
+      if (uid is String) return int.tryParse(uid);
+    }
+
+    final actorId = json['actor_id'] ?? json['from_user_id'] ?? json['liker_id'];
+    if (actorId is int && actorId > 0) return actorId;
+    if (actorId is String) return int.tryParse(actorId);
+
+    return _parseCreatedBy(json);
+  }
+
+  static String? _parseSocialMediaLiveMongoId(Map<String, dynamic> json) {
+    final value = json['SocialMedia_Live_id'];
+    if (value is String && value.isNotEmpty) return value;
+    if (value is Map<String, dynamic>) {
+      final id = value['_id'] ?? value['id'];
+      if (id is String && id.isNotEmpty) return id;
+    }
+    return null;
+  }
+
+  static int? _parseLiveHostUserId(Map<String, dynamic> json) {
+    final value = json['SocialMedia_Live_id'];
+    if (value is! Map<String, dynamic>) return null;
+    final createdBy = value['created_by'];
+    if (createdBy is! Map<String, dynamic>) return null;
+    final uid = createdBy['user_id'] ?? createdBy['userId'];
+    if (uid is int && uid > 0) return uid;
+    if (uid is String) return int.tryParse(uid);
+    return null;
+  }
+
+  static String? _parseLiveHostMongoUserId(Map<String, dynamic> json) {
+    final value = json['SocialMedia_Live_id'];
+    if (value is! Map<String, dynamic>) return null;
+    final createdBy = value['created_by'];
+    if (createdBy is! Map<String, dynamic>) return null;
+    final id = createdBy['_id'] ?? createdBy['id'];
+    if (id is String && id.isNotEmpty) return id;
+    return null;
+  }
+
+  static int? _parseCreatedBy(Map<String, dynamic> json) {
+    final value = json['created_by'];
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value);
+    if (value is Map<String, dynamic>) {
+      final uid = value['user_id'];
+      if (uid is int) return uid;
+      if (uid is String) return int.tryParse(uid);
+    }
+    return null;
   }
 }
 

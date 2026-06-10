@@ -1,12 +1,16 @@
-import 'dart:io';
+import 'dart:async';
+import 'dart:typed_data';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:video_thumbnail/video_thumbnail.dart';
+
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 
 /// Explore page with Instagram-style masonry grid layout (no text on posts)
@@ -91,9 +95,100 @@ import 'package:mr_amani_customer_app/features/social_reels/presentation/provide
 //   }
 // }
 
-import 'package:shimmer/shimmer.dart';
+final Map<String, Future<Uint8List?>> _exploreVideoThumbnailFutures = {};
 
-import 'package:video_thumbnail/video_thumbnail.dart';
+Future<Uint8List?> _loadExploreVideoThumbnail(String videoUrl) {
+  final normalizedUrl = _normalizeMediaUrl(videoUrl);
+  if (normalizedUrl.isEmpty) return Future<Uint8List?>.value();
+
+  return _exploreVideoThumbnailFutures.putIfAbsent(
+    normalizedUrl,
+    () =>
+        VideoThumbnail.thumbnailData(
+          video: normalizedUrl,
+          imageFormat: ImageFormat.JPEG,
+          maxWidth: 400,
+          quality: 78,
+        ).catchError((Object error) {
+          debugPrint('Explore video thumbnail error: $error');
+          return null;
+        }),
+  );
+}
+
+List<String> _mediaUrls(dynamic raw) {
+  if (raw == null) return const [];
+  if (raw is List) {
+    return raw
+        .map(_mediaUrlString)
+        .where((e) => e != null)
+        .cast<String>()
+        .map(_normalizeMediaUrl)
+        .where((e) => e.isNotEmpty)
+        .toList();
+  }
+
+  final value = _mediaUrlString(raw)?.trim() ?? '';
+  if (value.isEmpty || value == '[]') return const [];
+  return [_normalizeMediaUrl(value)];
+}
+
+String? _mediaUrlString(dynamic raw) {
+  if (raw == null) return null;
+  if (raw is Map<String, dynamic>) {
+    const urlKeys = [
+      'url',
+      'path',
+      'mediaUrl',
+      'media_url',
+      'secure_url',
+      'Location',
+      'location',
+    ];
+    for (final key in urlKeys) {
+      final value = _mediaUrlString(raw[key]);
+      if (value != null && value.trim().isNotEmpty) return value.trim();
+    }
+    return null;
+  }
+  final value = raw.toString().trim();
+  return value.isEmpty ? null : value;
+}
+
+String _normalizeMediaUrl(String? url) {
+  final trimmed = url?.trim() ?? '';
+  if (trimmed.isEmpty) return '';
+  if (trimmed.startsWith('//')) return 'https:$trimmed';
+  if (trimmed.startsWith('http://') ||
+      trimmed.startsWith('https://') ||
+      trimmed.startsWith('file://') ||
+      trimmed.startsWith('/')) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('www.')) return 'https://$trimmed';
+
+  // Match dashboard media handling for backend paths missing their scheme.
+  return 'https://amani-dev.$trimmed';
+}
+
+bool _isVideoMediaUrl(String url) {
+  final lower = url.toLowerCase();
+  return lower.contains('.mp4') ||
+      lower.contains('.mov') ||
+      lower.contains('.m4v') ||
+      lower.contains('.webm') ||
+      lower.contains('.m3u8') ||
+      lower.contains('/video');
+}
+
+bool _hasVideoMedia(dynamic reel) => _mediaUrls(reel.videoUrl).isNotEmpty;
+
+String? _firstUsableImageUrl(List<String> urls) {
+  for (final url in urls) {
+    if (!_isVideoMediaUrl(url)) return url;
+  }
+  return null;
+}
 
 class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key, required this.localizations});
@@ -128,6 +223,13 @@ class _ExplorePageState extends State<ExplorePage> {
     _scrollController.addListener(_onScroll);
   }
 
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
   void _onScroll() {
     final provider = context.read<SocialReelProvider>();
 
@@ -138,7 +240,7 @@ class _ExplorePageState extends State<ExplorePage> {
     //   _loadMore();
     // }
     if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 200 &&
+            _scrollController.position.maxScrollExtent - 200 &&
         !_isLoadingMore &&
         !provider.isLoadingExplore &&
         provider.explorePagination != null &&
@@ -201,11 +303,11 @@ class _ExplorePageState extends State<ExplorePage> {
       page: 1,
       limit: 20,
 
-
       search: provider.searchKeyword, // ✅ KEEP SEARCH
       isRefresh: true,
     );
   }
+
   // @override
   // Widget build(BuildContext context) {
   //   return Container(
@@ -263,154 +365,155 @@ class _ExplorePageState extends State<ExplorePage> {
   // }
   @override
   Widget build(BuildContext context) {
-    return  Container(
+    return Container(
       color: Colors.black,
-      child:
-      Column(
-          children: [
-            /// ✅ SEARCH BAR (same as image) comment for now please
+      child: Column(
+        children: [
+          /// ✅ SEARCH BAR (same as image) comment for now please
 
-            // Padding(
-            //   padding: EdgeInsets.fromLTRB(16.w, 70.h, 16.w, 12.h),
-            //   child: Container(
-            //     height: 44.h, // ✅ exact height
-            //     width: double.infinity,
-            //     decoration: BoxDecoration(
-            //       color: Colors.white.withOpacity(0.08),
-            //       borderRadius: BorderRadius.circular(22.r), // ✅ exact radius
-            //     ),
-            //     child: Row(
-            //       children: [
-            //         SizedBox(width: 12.w),
-            //
-            //         /// ✅ PNG SEARCH ICON
-            //         Image.asset(
-            //           'assets/icons/social/search.png',
-            //           width: 18.w,
-            //           height: 18.w,
-            //           fit: BoxFit.contain,
-            //         ),
-            //
-            //         SizedBox(width: 10.w),
-            //
-            //         /// ✅ TEXT FIELD
-            //         Expanded(
-            //           child: TextField(
-            //             controller: _searchController,
-            //             style: TextStyle(
-            //               color: Colors.white,
-            //               fontSize: 14.sp,
-            //             ),
-            //             onSubmitted: (value) {
-            //               _page = 1;
-            //
-            //               context.read<SocialReelProvider>().loadExploreReels(
-            //                 page: 1,
-            //                 limit: 20,
-            //                 search: value,
-            //                 isRefresh: true,
-            //               );
-            //             },
-            //             decoration: InputDecoration(
-            //               hintText: 'Search with Meta AI',
-            //               hintStyle: TextStyle(
-            //                 color: Colors.white54,
-            //                 fontSize: 14.sp,
-            //               ),
-            //               border: InputBorder.none,
-            //               isDense: true,
-            //               contentPadding: EdgeInsets.zero,
-            //             ),
-            //           ),
-            //         ),
-            //
-            //         SizedBox(width: 12.w),
-            //       ],
-            //     ),
-            //   ),
-            // ),
-            /// ✅ GRID
-            Expanded(
-              child: Consumer<SocialReelProvider>(
-                builder: (context, provider, child) {
-                  final reels = provider.exploreReels;
+          // Padding(
+          //   padding: EdgeInsets.fromLTRB(16.w, 70.h, 16.w, 12.h),
+          //   child: Container(
+          //     height: 44.h, // ✅ exact height
+          //     width: double.infinity,
+          //     decoration: BoxDecoration(
+          //       color: Colors.white.withOpacity(0.08),
+          //       borderRadius: BorderRadius.circular(22.r), // ✅ exact radius
+          //     ),
+          //     child: Row(
+          //       children: [
+          //         SizedBox(width: 12.w),
+          //
+          //         /// ✅ PNG SEARCH ICON
+          //         Image.asset(
+          //           'assets/icons/social/search.png',
+          //           width: 18.w,
+          //           height: 18.w,
+          //           fit: BoxFit.contain,
+          //         ),
+          //
+          //         SizedBox(width: 10.w),
+          //
+          //         /// ✅ TEXT FIELD
+          //         Expanded(
+          //           child: TextField(
+          //             controller: _searchController,
+          //             style: TextStyle(
+          //               color: Colors.white,
+          //               fontSize: 14.sp,
+          //             ),
+          //             onSubmitted: (value) {
+          //               _page = 1;
+          //
+          //               context.read<SocialReelProvider>().loadExploreReels(
+          //                 page: 1,
+          //                 limit: 20,
+          //                 search: value,
+          //                 isRefresh: true,
+          //               );
+          //             },
+          //             decoration: InputDecoration(
+          //               hintText: 'Search with Meta AI',
+          //               hintStyle: TextStyle(
+          //                 color: Colors.white54,
+          //                 fontSize: 14.sp,
+          //               ),
+          //               border: InputBorder.none,
+          //               isDense: true,
+          //               contentPadding: EdgeInsets.zero,
+          //             ),
+          //           ),
+          //         ),
+          //
+          //         SizedBox(width: 12.w),
+          //       ],
+          //     ),
+          //   ),
+          // ),
+          /// ✅ GRID
+          Expanded(
+            child: Consumer<SocialReelProvider>(
+              builder: (context, provider, child) {
+                final reels = provider.exploreReels;
 
-                  // ✅ FIRST LOAD SHIMMER
-                  if (provider.isLoadingExplore && reels.isEmpty) {
-                    return const ExploreShimmer();
-                  }
+                // ✅ FIRST LOAD SHIMMER
+                if (provider.isLoadingExplore && reels.isEmpty) {
+                  return const ExploreShimmer();
+                }
 
-                  if (provider.error != null) {
-                    return Center(
-                      child: Text(
-                        'Error loading',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    );
-                  }
-
-                  return RefreshIndicator(
-                    onRefresh: _refresh,
-                    child: GridView.builder(
-                      shrinkWrap: true,
-                      controller: _scrollController,
-                      padding: EdgeInsets.only(bottom: 40.h,top: 70),
-                      itemCount: reels.length + (provider.isLoadingExplore ? 6 : 0),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        crossAxisSpacing: 2,
-                        mainAxisSpacing: 2,
-                        childAspectRatio: 0.9,
-                      ),
-                      itemBuilder: (context, index) {
-                        // ✅ BOTTOM SHIMMER
-                        if (index >= reels.length) {
-                          return const ShimmerBox();
-                        }
-
-                        final reel = reels[index];
-
-                        // return ExploreReelCard(
-                        //   reel: reel,
-                        //   hasVideo: reel.videoUrl.toString().isNotEmpty,
-                        // );
-                        return ExploreReelCard(
-                          reel: reel,
-                          hasVideo: reel.videoUrl.toString().isNotEmpty,
-                          onTap: () => _navigateToSinglePost(
-                            context,
-                            reel,
-                            index,
-                            reels,
-                          ),
-                        );
-                      },
+                if (provider.error != null) {
+                  return Center(
+                    child: Text(
+                      'Error loading',
+                      style: TextStyle(color: Colors.white),
                     ),
                   );
-                },
-              ),)
-          ]
-      )
+                }
+
+                return RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    controller: _scrollController,
+                    padding: EdgeInsets.only(bottom: 40.h, top: 70),
+                    itemCount:
+                        reels.length + (provider.isLoadingExplore ? 6 : 0),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 2,
+                          mainAxisSpacing: 2,
+                          childAspectRatio: 0.9,
+                        ),
+                    itemBuilder: (context, index) {
+                      // ✅ BOTTOM SHIMMER
+                      if (index >= reels.length) {
+                        return const ShimmerBox();
+                      }
+
+                      final reel = reels[index];
+
+                      // return ExploreReelCard(
+                      //   reel: reel,
+                      //   hasVideo: reel.videoUrl.toString().isNotEmpty,
+                      // );
+                      return ExploreReelCard(
+                        reel: reel,
+                        hasVideo: _hasVideoMedia(reel),
+                        onTap: () =>
+                            _navigateToSinglePost(context, reel, index, reels),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
-  void _navigateToSinglePost(
-      BuildContext context,
-      dynamic post,
-      int index,
-      List<dynamic> posts,
-      ) {
+
+  Future<void> _navigateToSinglePost(
+    BuildContext context,
+    dynamic post,
+    int index,
+    List<dynamic> posts,
+  ) async {
     if (post.realPostId == null) return;
 
     if (posts.length > 1) {
-      context.push(
+      final result = await context.push<Object?>(
         AppRoutes.socialPostsScroll,
-        extra: {
-          'posts': posts,
-          'initialIndex': index,
-        },
+        extra: {'posts': posts, 'initialIndex': index},
       );
+      if (!context.mounted) return;
+      context.read<SocialReelProvider>().applyReelEngagementUpdates(result);
     } else {
-      context.push(
+      unawaited(
+        context.read<SocialReelProvider>().recordReelView(post.realPostId),
+      );
+      await context.push(
         '${AppRoutes.socialSinglePost}?postId=${post.realPostId}',
       );
     }
@@ -454,6 +557,7 @@ class ExploreShimmer extends StatelessWidget {
     );
   }
 }
+
 // class ShimmerBox extends StatelessWidget {
 //   const ShimmerBox({super.key});
 //
@@ -487,6 +591,7 @@ class ShimmerBox extends StatelessWidget {
     );
   }
 }
+
 /// Instagram-style masonry grid: alternating rows of 2 large + 3 small items
 // class _ExploreMasonryGrid extends StatelessWidget {
 //   const _ExploreMasonryGrid({required this.reels});
@@ -663,714 +768,75 @@ class ShimmerBox extends StatelessWidget {
 //   }
 // }
 
-class _ExploreMasonryGrid extends StatelessWidget {
-  const _ExploreMasonryGrid({required this.reels});
-
-  final List<dynamic> reels;
-
-  @override
-  Widget build(BuildContext context) {
-    const gap = 2.0;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-
-        // ✅ Always 3 items per row
-        final itemWidth = (width - (2 * gap)) / 3;
-
-        return GridView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.only(bottom: 24.h),
-          itemCount: reels.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3, // ✅ ALWAYS 3
-            crossAxisSpacing: gap,
-            mainAxisSpacing: gap,
-            childAspectRatio: 0.9, // adjust if needed
-          ),
-          itemBuilder: (context, index) {
-            return ExploreReelCard(
-              reel: reels[index],
-              hasVideo: _hasVideo(reels[index]),
-              onTap: () {
-
-              },
-            );
-          },
-        );
-      },
-    );
-  }
-
-  bool _hasVideo(dynamic reel) {
-    return reel.videoUrl != null && reel.videoUrl.toString().isNotEmpty;
-  }
-}
 /// Explore card - media only, no text. Play icon top-right for videos.
-// class ExploreReelCard extends StatelessWidget {
-//   const ExploreReelCard({
-//     super.key,
-//     required this.reel,
-//     required this.hasVideo,
-//     required this.onTap, // ✅ ADD
-//
-//   });
-//
-//   final dynamic reel;
-//   final bool hasVideo;
-//
-//   final VoidCallback onTap; // ✅ ADD
-//
-//   Color? _parseHexColor(String? hex) {
-//     if (hex == null || !hex.startsWith('#') || hex.length < 7) return null;
-//     try {
-//       return Color(int.parse(hex.replaceFirst('#', '0xFF')));
-//     } catch (_) {
-//       return null;
-//     }
-//   }
-//
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final isAudioPost = reel.songImage != null &&
-//         reel.songImage!.startsWith('#') &&
-//         reel.songImage!.length >= 7;
-//
-//     String? displayImageUrl;
-//     if (!isAudioPost) {
-//       if (reel.coverImage != null && reel.coverImage.isNotEmpty) {
-//         displayImageUrl = reel.coverImage;
-//       } else if (reel.image != null && reel.image.isNotEmpty) {
-//         displayImageUrl = reel.image.first;
-//       }
-//     }
-//
-//     return GestureDetector(
-//       onTap: onTap,
-//       // onTap: () {
-//       //   print("tappped explore reel ");
-//       //   ExploreReelDetailDialog.show(context, reel: reel);
-//       // },
-//       child: Container(
-//         decoration: BoxDecoration(
-//           borderRadius: BorderRadius.circular(4.r),
-//           color: const Color(0xFF2A2A2A),
-//         ),
-//         child: ClipRRect(
-//           borderRadius: BorderRadius.circular(4.r),
-//           child: Stack(
-//             fit: StackFit.expand,
-//             children: [
-//               Positioned.fill(
-//                 child: isAudioPost
-//                     ? Container(
-//                         color: _parseHexColor(reel.songImage) ??
-//                             Colors.grey.shade800,
-//                         child: Center(
-//                           child: Icon(
-//                             Icons.mic_rounded,
-//                             size: 36.sp,
-//                             color: Colors.white,
-//                           ),
-//                         ),
-//                       )
-//                     : displayImageUrl != null
-//                         ? Image.network(
-//                             displayImageUrl,
-//                             fit: BoxFit.cover,
-//                             errorBuilder: (context, error, stackTrace) {
-//                               return Container(
-//                                 color: Colors.grey[800],
-//                                 child: Icon(
-//                                   Icons.image_not_supported,
-//                                   size: 32.w,
-//                                   color: Colors.grey[600],
-//                                 ),
-//                               );
-//                             },
-//                           )
-//                         : Container(
-//                             color: Colors.grey[800],
-//                             child: Icon(
-//                               Icons.image_not_supported,
-//                               size: 32.w,
-//                               color: Colors.grey[600],
-//                             ),
-//                           ),
-//               ),
-//               if (hasVideo)
-//                 Positioned(
-//                   top: 6.h,
-//                   right: 6.w,
-//                   child: Container(
-//                     width: 24.w,
-//                     height: 24.w,
-//                     decoration: BoxDecoration(
-//                       color: Colors.black.withOpacity(0.6),
-//                       shape: BoxShape.circle,
-//                     ),
-//                     child: Icon(
-//                       Icons.play_arrow,
-//                       size: 16.w,
-//                       color: Colors.white,
-//                     ),
-//                   ),
-//                 ),
-//               /// ✅ VIEW COUNT (BOTTOM LEFT - INSTAGRAM STYLE)
-//               Positioned(
-//                 left: 10.w,
-//                 bottom: 6.h,
-//                 child: Row(
-//                   children: [
-//                     Icon(
-//                       Icons.remove_red_eye_rounded,
-//                       size: 14.sp,
-//                       color: Colors.white,
-//                     ),
-//                     SizedBox(width: 8.w),
-//                     Text(
-//                       _formatCount(reel.viewCount ?? 0),
-//                       style: TextStyle(
-//                         color: Colors.white,
-//                         fontSize: 11.sp,
-//                         fontWeight: FontWeight.w600,
-//                         shadows: [
-//                           Shadow(
-//                             blurRadius: 4,
-//                             color: Colors.black.withOpacity(0.8),
-//                             offset: Offset(0, 1),
-//                           ),
-//                         ],
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-//   String _formatCount(int count) {
-//     if (count >= 1000000) {
-//       return '${(count / 1000000).toStringAsFixed(1)}M';
-//     } else if (count >= 1000) {
-//       return '${(count / 1000).toStringAsFixed(1)}K';
-//     }
-//     return count.toString();
-//   }
-// }
-
-// import 'dart:io';
-//
-// import 'package:cached_network_image/cached_network_image.dart';
-// import 'package:flutter/material.dart';
-// import 'package:flutter_screenutil/flutter_screenutil.dart';
-// import 'package:video_thumbnail/video_thumbnail.dart';
-
-// class ExploreReelCard extends StatelessWidget {
-//   final dynamic reel;
-//   final bool hasVideo;
-//   final VoidCallback? onTap;
-//
-//   const ExploreReelCard({
-//     super.key,
-//     required this.reel,
-//     required this.hasVideo,
-//     this.onTap,
-//   });
-//
-//   bool _isValidUrl(String? url) {
-//     if (url == null || url.isEmpty) return false;
-//
-//     return url.startsWith("http");
-//   }
-//
-//   bool _isVideo(String url) {
-//     final lower = url.toLowerCase();
-//
-//     return lower.endsWith('.mp4') ||
-//         lower.endsWith('.mov') ||
-//         lower.endsWith('.mkv') ||
-//         lower.endsWith('.webm') ||
-//         lower.contains(".mp4");
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     String imageUrl = '';
-//     String videoUrl = '';
-//     String coverImage = '';
-//     int views = 0;
-//
-//     /// SAFE IMAGE
-//     try {
-//       final rawImage = reel.image;
-//
-//       if (rawImage is List && rawImage.isNotEmpty) {
-//         imageUrl = rawImage.first.toString();
-//       } else if (rawImage != null &&
-//           rawImage.toString().isNotEmpty) {
-//         imageUrl = rawImage.toString();
-//       }
-//     } catch (e) {
-//       debugPrint("IMAGE ERROR => $e");
-//     }
-//
-//     /// SAFE VIDEO
-//     try {
-//       final rawVideo = reel.videoUrl;
-//
-//       if (rawVideo is List && rawVideo.isNotEmpty) {
-//         videoUrl = rawVideo.first.toString();
-//       } else if (rawVideo != null &&
-//           rawVideo.toString().isNotEmpty) {
-//         videoUrl = rawVideo.toString();
-//       }
-//     } catch (e) {
-//       debugPrint("VIDEO ERROR => $e");
-//     }
-//
-//     /// SAFE COVER IMAGE
-//     try {
-//       coverImage =
-//           (reel.coverImage ?? '').toString();
-//     } catch (_) {}
-//
-//     /// SAFE WATCH TIME
-//     try {
-//       views = reel.watchTime ?? 0;
-//     } catch (_) {
-//       views = 0;
-//     }
-//
-//     /// FINAL DISPLAY IMAGE
-//     String finalImage = '';
-//
-//     /// PRIORITY 1 => COVER IMAGE
-//     if (_isValidUrl(coverImage) &&
-//         !_isVideo(coverImage)) {
-//       finalImage = coverImage;
-//     }
-//
-//     /// PRIORITY 2 => IMAGE
-//     else if (_isValidUrl(imageUrl) &&
-//         !_isVideo(imageUrl)) {
-//       finalImage = imageUrl;
-//     }
-//
-//     final bool isVideoPost =
-//     _isValidUrl(videoUrl);
-//
-//     debugPrint("====== EXPLORE ITEM ======");
-//     debugPrint("IMAGE => $imageUrl");
-//     debugPrint("VIDEO => $videoUrl");
-//     debugPrint("COVER => $coverImage");
-//     debugPrint("FINAL => $finalImage");
-//
-//     return GestureDetector(
-//       onTap: onTap,
-//       child: ClipRRect(
-//         borderRadius: BorderRadius.circular(4.r),
-//         child: Container(
-//           color: Colors.grey.shade900,
-//           child: Stack(
-//             fit: StackFit.expand,
-//             children: [
-//
-//               /// IMAGE
-//               if (finalImage.isNotEmpty)
-//                 CachedNetworkImage(
-//                   imageUrl: finalImage,
-//                   fit: BoxFit.cover,
-//
-//                   memCacheWidth: 600,
-//                   memCacheHeight: 600,
-//
-//                   fadeInDuration:
-//                   const Duration(milliseconds: 150),
-//
-//                   placeholder: (context, url) {
-//                     return Container(
-//                       color: Colors.grey.shade900,
-//                       child: Center(
-//                         child: SizedBox(
-//                           width: 18.w,
-//                           height: 18.w,
-//                           child:
-//                           const CircularProgressIndicator(
-//                             strokeWidth: 2,
-//                             color: Colors.white54,
-//                           ),
-//                         ),
-//                       ),
-//                     );
-//                   },
-//
-//                   errorWidget:
-//                       (context, url, error) {
-//                     debugPrint(
-//                       "IMAGE LOAD FAILED => $url",
-//                     );
-//
-//                     return _fallbackWidget(
-//                       isVideo: isVideoPost,
-//                     );
-//                   },
-//                 )
-//
-//               /// VIDEO THUMBNAIL
-//               else if (isVideoPost)
-//                 FutureBuilder<String?>(
-//                   future: VideoThumbnail.thumbnailFile(
-//                     video: videoUrl,
-//                     imageFormat: ImageFormat.JPEG,
-//                     quality: 75,
-//                     maxWidth: 400,
-//                   ),
-//                   builder: (context, snapshot) {
-//
-//                     /// GENERATED THUMBNAIL
-//                     if (snapshot.connectionState ==
-//                         ConnectionState.done &&
-//                         snapshot.hasData &&
-//                         snapshot.data != null) {
-//                       return Image.file(
-//                         File(snapshot.data!),
-//                         fit: BoxFit.cover,
-//                       );
-//                     }
-//
-//                     /// LOADING
-//                     if (snapshot.connectionState ==
-//                         ConnectionState.waiting) {
-//                       return Container(
-//                         color: Colors.grey.shade900,
-//                         child: Center(
-//                           child:
-//                           CircularProgressIndicator(
-//                             strokeWidth: 2,
-//                             color: Colors.white54,
-//                           ),
-//                         ),
-//                       );
-//                     }
-//
-//                     /// VIDEO FALLBACK
-//                     return _fallbackWidget(
-//                       isVideo: true,
-//                     );
-//                   },
-//                 )
-//
-//               /// EMPTY MEDIA
-//               else
-//                 _fallbackWidget(
-//                   isVideo: false,
-//                 ),
-//
-//               /// PLAY ICON
-//               if (isVideoPost)
-//                 Positioned(
-//                   top: 6.h,
-//                   right: 6.w,
-//                   child: Container(
-//                     width: 24.w,
-//                     height: 24.w,
-//                     decoration: BoxDecoration(
-//                       color:
-//                       Colors.black.withOpacity(0.65),
-//                       shape: BoxShape.circle,
-//                     ),
-//                     child: Icon(
-//                       Icons.play_arrow,
-//                       color: Colors.white,
-//                       size: 16.sp,
-//                     ),
-//                   ),
-//                 ),
-//
-//               /// VIEW COUNT
-//               Positioned(
-//                 left: 6.w,
-//                 bottom: 6.h,
-//                 child: Row(
-//                   children: [
-//                     Icon(
-//                       Icons.remove_red_eye,
-//                       color: Colors.white,
-//                       size: 12.sp,
-//                     ),
-//                     SizedBox(width: 4.w),
-//                     Text(
-//                       views.toString(),
-//                       style: TextStyle(
-//                         color: Colors.white,
-//                         fontSize: 10.sp,
-//                         fontWeight: FontWeight.w500,
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-//
-//   Widget _fallbackWidget({
-//     required bool isVideo,
-//   }) {
-//     return Container(
-//       color: Colors.grey.shade900,
-//       child: Center(
-//         child: Icon(
-//           isVideo
-//               ? Icons.video_library_rounded
-//               : Icons.image_not_supported,
-//           color: Colors.white38,
-//           size: 34.sp,
-//         ),
-//       ),
-//     );
-//   }
-// }
-class ExploreReelCard extends StatefulWidget {
-  final dynamic reel;
-  final bool hasVideo;
-  final VoidCallback? onTap;
-
+class ExploreReelCard extends StatelessWidget {
   const ExploreReelCard({
     super.key,
     required this.reel,
     required this.hasVideo,
-    this.onTap,
+    required this.onTap, // ✅ ADD
   });
 
-  @override
-  State<ExploreReelCard> createState() =>
-      _ExploreReelCardState();
-}
+  final dynamic reel;
+  final bool hasVideo;
 
-class _ExploreReelCardState
-    extends State<ExploreReelCard>
-    with AutomaticKeepAliveClientMixin {
-
-  static final Map<String, String> _thumbCache = {};
-
-  String imageUrl = '';
-  String videoUrl = '';
-  String coverImage = '';
-  int views = 0;
-
-  String? thumbnailPath;
-  bool isLoadingThumb = false;
-
-  @override
-  bool get wantKeepAlive => true;
-
-  bool _isValidUrl(String? url) {
-    if (url == null || url.isEmpty) return false;
-
-    return url.startsWith("http");
-  }
-
-  bool _isVideo(String url) {
-    final lower = url.toLowerCase();
-
-    return lower.endsWith('.mp4') ||
-        lower.endsWith('.mov') ||
-        lower.endsWith('.mkv') ||
-        lower.endsWith('.webm') ||
-        lower.contains(".mp4");
-  }
-
-  @override
-  void initState() {
-    super.initState();
-
-    _setupMedia();
-  }
-
-  Future<void> _setupMedia() async {
-
-    /// IMAGE
-    try {
-      final rawImage = widget.reel.image;
-
-      if (rawImage is List &&
-          rawImage.isNotEmpty) {
-        imageUrl = rawImage.first.toString();
-      } else if (rawImage != null &&
-          rawImage.toString().isNotEmpty) {
-        imageUrl = rawImage.toString();
-      }
-    } catch (_) {}
-
-    /// VIDEO
-    try {
-      final rawVideo = widget.reel.videoUrl;
-
-      if (rawVideo is List &&
-          rawVideo.isNotEmpty) {
-        videoUrl = rawVideo.first.toString();
-      } else if (rawVideo != null &&
-          rawVideo.toString().isNotEmpty) {
-        videoUrl = rawVideo.toString();
-      }
-    } catch (_) {}
-
-    /// COVER
-    try {
-      coverImage =
-          (widget.reel.coverImage ?? '')
-              .toString();
-    } catch (_) {}
-
-    /// VIEWS
-    try {
-      views = widget.reel.watchTime ?? 0;
-    } catch (_) {
-      views = 0;
-    }
-
-    /// THUMBNAIL CACHE
-    if (videoUrl.isNotEmpty) {
-
-      /// already cached
-      if (_thumbCache.containsKey(videoUrl)) {
-        thumbnailPath = _thumbCache[videoUrl];
-
-        if (mounted) setState(() {});
-        return;
-      }
-
-      isLoadingThumb = true;
-
-      try {
-        final thumb =
-        await VideoThumbnail.thumbnailFile(
-          video: videoUrl,
-          imageFormat: ImageFormat.JPEG,
-          quality: 75,
-          maxWidth: 400,
-        );
-
-        if (thumb != null) {
-          _thumbCache[videoUrl] = thumb;
-          thumbnailPath = thumb;
-        }
-      } catch (e) {
-        debugPrint(
-          "THUMB ERROR => $e",
-        );
-      }
-
-      isLoadingThumb = false;
-
-      if (mounted) setState(() {});
-    }
-  }
+  final VoidCallback onTap; // ✅ ADD
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
+    final videoUrls = _mediaUrls(reel.videoUrl);
+    final imageUrls = _mediaUrls(reel.image);
+    final coverUrls = _mediaUrls(reel.coverImage);
+    final isAudioPost = AudioPostUtils.isAudioPost(
+      songImage: reel.songImage as String?,
+      postType: reel.postType as String?,
+      songs: reel.songs as String?,
+      videoUrls: videoUrls,
+      imageUrls: imageUrls,
+    );
 
-    String finalImage = '';
-
-    /// PRIORITY 1
-    if (_isValidUrl(coverImage) &&
-        !_isVideo(coverImage)) {
-      finalImage = coverImage;
-    }
-
-    /// PRIORITY 2
-    else if (_isValidUrl(imageUrl) &&
-        !_isVideo(imageUrl)) {
-      finalImage = imageUrl;
-    }
-
-    final bool isVideoPost =
-    _isValidUrl(videoUrl);
+    final videoUrl = videoUrls.isNotEmpty ? videoUrls.first : null;
+    final displayImageUrl = isAudioPost
+        ? (coverUrls.isNotEmpty
+              ? coverUrls.first
+              : (imageUrls.isNotEmpty ? imageUrls.first : null))
+        : (_firstUsableImageUrl(coverUrls) ?? _firstUsableImageUrl(imageUrls));
+    final showVideoBadge = hasVideo || videoUrl != null;
 
     return GestureDetector(
-      onTap: widget.onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(4.r),
-        child: Container(
-          color: Colors.grey.shade900,
+      onTap: onTap,
+      // onTap: () {
+      //   print("tappped explore reel ");
+      //   ExploreReelDetailDialog.show(context, reel: reel);
+      // },
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(4.r),
+          color: const Color(0xFF2A2A2A),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(4.r),
           child: Stack(
             fit: StackFit.expand,
             children: [
-
-              /// IMAGE
-              if (finalImage.isNotEmpty)
-                CachedNetworkImage(
-                  imageUrl: finalImage,
-                  fit: BoxFit.cover,
-
-                  memCacheWidth: 600,
-                  memCacheHeight: 600,
-
-                  fadeInDuration:
-                  const Duration(
-                    milliseconds: 100,
-                  ),
-
-                  placeholder:
-                      (context, url) =>
-                      Container(
-                        color:
-                        Colors.grey.shade900,
-                      ),
-
-                  errorWidget:
-                      (_, __, ___) =>
-                      _fallbackWidget(
-                        isVideo:
-                        isVideoPost,
-                      ),
-                )
-
-              /// VIDEO THUMB
-              else if (thumbnailPath != null)
-                Image.file(
-                  File(thumbnailPath!),
-                  fit: BoxFit.cover,
-                  gaplessPlayback: true,
-                )
-
-              /// THUMB LOADING
-              else if (isLoadingThumb)
-                  Container(
-                    color: Colors.grey.shade900,
-                    child: Center(
-                      child:
-                      SizedBox(
-                        width: 18.w,
-                        height: 18.w,
-                        child:
-                        CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white54,
+              Positioned.fill(
+                child: isAudioPost
+                    ? _ExploreAudioTile(
+                        imageUrl: displayImageUrl,
+                        backgroundColor: AudioPostUtils.parseBackgroundColor(
+                          reel.songImage as String?,
                         ),
-                      ),
-                    ),
-                  )
-
-                /// FALLBACK
-                else
-                  _fallbackWidget(
-                    isVideo: isVideoPost,
-                  ),
-
-              /// PLAY ICON
-              if (isVideoPost)
+                      )
+                    : displayImageUrl != null
+                    ? _ExploreNetworkImage(
+                        imageUrl: displayImageUrl,
+                        fallbackVideoUrl: videoUrl,
+                      )
+                    : videoUrl != null
+                    ? _ExploreVideoThumbnail(videoUrl: videoUrl)
+                    : const _ExploreMediaPlaceholder(),
+              ),
+              if (showVideoBadge)
                 Positioned(
                   top: 6.h,
                   right: 6.w,
@@ -1378,37 +844,42 @@ class _ExploreReelCardState
                     width: 24.w,
                     height: 24.w,
                     decoration: BoxDecoration(
-                      color: Colors.black
-                          .withOpacity(0.65),
+                      color: Colors.black.withOpacity(0.6),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.play_arrow,
+                      size: 16.w,
                       color: Colors.white,
-                      size: 16.sp,
                     ),
                   ),
                 ),
 
-              /// VIEWS
+              /// ✅ VIEW COUNT (BOTTOM LEFT - INSTAGRAM STYLE)
               Positioned(
-                left: 6.w,
+                left: 10.w,
                 bottom: 6.h,
                 child: Row(
                   children: [
                     Icon(
-                      Icons.remove_red_eye,
+                      Icons.remove_red_eye_rounded,
+                      size: 14.sp,
                       color: Colors.white,
-                      size: 12.sp,
                     ),
-                    SizedBox(width: 4.w),
+                    SizedBox(width: 8.w),
                     Text(
-                      views.toString(),
+                      _formatCount(reel.viewCount ?? 0),
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 10.sp,
-                        fontWeight:
-                        FontWeight.w500,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w600,
+                        shadows: [
+                          Shadow(
+                            blurRadius: 4,
+                            color: Colors.black.withOpacity(0.8),
+                            offset: Offset(0, 1),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -1421,20 +892,128 @@ class _ExploreReelCardState
     );
   }
 
-  Widget _fallbackWidget({
-    required bool isVideo,
-  }) {
-    return Container(
-      color: Colors.grey.shade900,
-      child: Center(
-        child: Icon(
-          isVideo
-              ? Icons.video_library_rounded
-              : Icons.image_not_supported,
-          color: Colors.white38,
-          size: 34.sp,
+  String _formatCount(int count) {
+    if (count >= 1000000) {
+      return '${(count / 1000000).toStringAsFixed(1)}M';
+    } else if (count >= 1000) {
+      return '${(count / 1000).toStringAsFixed(1)}K';
+    }
+    return count.toString();
+  }
+}
+
+class _ExploreNetworkImage extends StatelessWidget {
+  const _ExploreNetworkImage({required this.imageUrl, this.fallbackVideoUrl});
+
+  final String imageUrl;
+  final String? fallbackVideoUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.network(
+      imageUrl,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        return const _ExploreMediaPlaceholder(showIcon: false);
+      },
+      errorBuilder: (context, error, stackTrace) {
+        final videoUrl = fallbackVideoUrl;
+        if (videoUrl != null && videoUrl.isNotEmpty) {
+          return _ExploreVideoThumbnail(videoUrl: videoUrl);
+        }
+        return const _ExploreMediaPlaceholder();
+      },
+    );
+  }
+}
+
+class _ExploreVideoThumbnail extends StatelessWidget {
+  const _ExploreVideoThumbnail({required this.videoUrl});
+
+  final String videoUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Uint8List?>(
+      future: _loadExploreVideoThumbnail(videoUrl),
+      builder: (context, snapshot) {
+        final thumbnail = snapshot.data;
+        if (thumbnail == null) {
+          if (snapshot.connectionState == ConnectionState.done) {
+            return const _ExploreMediaPlaceholder(
+              icon: Icons.video_library_outlined,
+            );
+          }
+          return const ShimmerBox();
+        }
+
+        return Image.memory(
+          thumbnail,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          gaplessPlayback: true,
+        );
+      },
+    );
+  }
+}
+
+class _ExploreAudioTile extends StatelessWidget {
+  const _ExploreAudioTile({required this.backgroundColor, this.imageUrl});
+
+  final Color backgroundColor;
+  final String? imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = imageUrl;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (image != null && image.isNotEmpty)
+          Image.network(
+            image,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            loadingBuilder: (context, child, progress) {
+              if (progress == null) return child;
+              return ColoredBox(color: backgroundColor);
+            },
+            errorBuilder: (context, error, stackTrace) {
+              return ColoredBox(color: backgroundColor);
+            },
+          )
+        else
+          ColoredBox(color: backgroundColor),
+        Center(
+          child: Icon(Icons.mic_rounded, size: 36.sp, color: Colors.white),
         ),
-      ),
+      ],
+    );
+  }
+}
+
+class _ExploreMediaPlaceholder extends StatelessWidget {
+  const _ExploreMediaPlaceholder({
+    this.icon = Icons.image_not_supported,
+    this.showIcon = true,
+  });
+
+  final IconData icon;
+  final bool showIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.grey[800],
+      alignment: Alignment.center,
+      child: showIcon
+          ? Icon(icon, size: 32.w, color: Colors.grey[600])
+          : const SizedBox.shrink(),
     );
   }
 }

@@ -6,23 +6,16 @@ import '../constants/app_constants.dart';
 class ProfileStorage {
   ProfileStorage._();
 
-  // Default profile
-  static const String _defaultProfileName = 'Jenny Wilson';
-  static const String _defaultProfileImagePath =
-      'assets/images/profile/profile_abhishek_raj.png';
-
-  /// Get selected profile name (returns default if none selected)
+  /// Get selected profile name (empty when none selected).
   static Future<String> getSelectedProfileName() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(AppConstants.selectedProfileNameKey) ??
-        _defaultProfileName;
+    return prefs.getString(AppConstants.selectedProfileNameKey) ?? '';
   }
 
-  /// Get selected profile image path (returns default if none selected)
+  /// Get selected profile image path (empty when none selected).
   static Future<String> getSelectedProfileImagePath() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(AppConstants.selectedProfileImagePathKey) ??
-        _defaultProfileImagePath;
+    return prefs.getString(AppConstants.selectedProfileImagePathKey) ?? '';
   }
 
   /// Check if a profile has been explicitly selected (not default)

@@ -1,9 +1,11 @@
 import 'package:dio/dio.dart';
 
+import '../core/constants/app_constants.dart';
+
 class AuthApiService {
   final Dio dio = Dio(
     BaseOptions(
-      baseUrl: "https://flyweistechnologies.com/api/api/v2/user/",
+      baseUrl: '${AppConstants.apiV2BaseUrl}/v2/user/',
       headers: {"Content-Type": "application/json"},
     ),
   );

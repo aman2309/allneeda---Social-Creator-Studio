@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
@@ -10,6 +12,10 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/rooms/socia
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_bottom_navigation_bar.dart';
 import 'package:mr_amani_customer_app/core/presentation/widgets/social_intro_overlay.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
+import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
+import 'package:mr_amani_customer_app/core/utils/profile_content_cache.dart';
+import 'package:provider/provider.dart';
+import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 
 /// Main navigation for social media experience with bottom navigation bar.
 class SocialMainNavigationPage extends StatefulWidget {
@@ -18,14 +24,19 @@ class SocialMainNavigationPage extends StatefulWidget {
     this.initialIndex = 0,
     this.shouldRefresh = false,
     this.dashboardInitialTabIndex,
-    this.pendingPostId,
+    this.openPostId,
+    this.resumePlaybackToken,
   });
 
   final int initialIndex;
   final bool shouldRefresh;
   final int? dashboardInitialTabIndex;
-  /// Post ID from deep link to open after this page is built (back will land on dashboard me tab).
-  final int? pendingPostId;
+
+  /// One-time post to open from deep link (not stored in URL).
+  final int? openPostId;
+
+  /// Changes when navigating back from create-post (`?t=` query) to resume feed playback.
+  final String? resumePlaybackToken;
 
   @override
   State<SocialMainNavigationPage> createState() =>
@@ -49,6 +60,14 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
 
   List<Widget> _pages = [];
   bool _showIntro = false;
+  int? _openedPostId;
+
+  bool get _canResumeDashboardPlayback {
+    final route = ModalRoute.of(context);
+    return (route?.isCurrent ?? true) &&
+        _currentIndex == 0 &&
+        _displayedPageIndex == 0;
+  }
 
   @override
   void initState() {
@@ -73,11 +92,14 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
     }
 
     // Handle refresh in initState if shouldRefresh is true (e.g. after posting a reel)
-    if (widget.shouldRefresh && _displayedPageIndex == 0) {
+    if (widget.shouldRefresh) {
+      ProfileContentCache.clear();
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _dashboardPageKey.currentState != null) {
+        if (!mounted) return;
+        if (_dashboardPageKey.currentState != null) {
           (_dashboardPageKey.currentState as dynamic).refreshData();
         }
+        (_profilePageKey.currentState as dynamic)?.refreshData();
       });
     }
 
@@ -102,20 +124,19 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
     // Initialize the initial visible page
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initializePage(_displayedPageIndex);
-      // Pause dashboard videos if not starting on dashboard tab
       if (_displayedPageIndex != 0) {
-        _pauseDashboardVideos();
-      }
-      // Push single post from deep link (back will land on dashboard me tab)
-      // Small delay ensures navigator is ready and dashboard has built
-      if (widget.pendingPostId != null) {
-        final postId = widget.pendingPostId!;
-        Future.delayed(const Duration(milliseconds: 300), () {
-          if (mounted) {
-            context.push('${AppRoutes.socialSinglePost}?postId=$postId');
+        unawaited(_pauseDashboardVideos());
+      } else {
+        _resumeDashboardVideos();
+        // Returning from create-post can dispose the previous dashboard after this
+        // frame and call suspendHomeFeed again — retry once feed cards are built.
+        Future.delayed(const Duration(milliseconds: 400), () {
+          if (mounted && _displayedPageIndex == 0) {
+            _resumeDashboardVideos();
           }
         });
       }
+      _openSharedPostIfNeeded();
     });
     // Index 3 is now Services (opens MainNavigation), so no Rooms dialog.
   }
@@ -169,6 +190,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
     // Handle refresh parameter change - switch to dashboard and trigger full reel refresh
     // (e.g. after posting a reel so the new post appears at the top)
     if (widget.shouldRefresh) {
+      ProfileContentCache.clear();
       // Switch to dashboard tab (index 0) if not already there
       if (_currentIndex != 0 || _displayedPageIndex != 0) {
         setState(() {
@@ -178,16 +200,42 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       }
       // Trigger full refresh on dashboard so reels are reloaded from page 1
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _dashboardPageKey.currentState != null) {
-          (_dashboardPageKey.currentState as dynamic).refreshData();
-        }
+        if (!mounted) return;
+        (_dashboardPageKey.currentState as dynamic)?.refreshData();
+        (_profilePageKey.currentState as dynamic)?.refreshData();
+        _resumeDashboardVideos();
       });
       // Also try after a short delay to ensure providers are available
       Future.delayed(const Duration(milliseconds: 300), () {
-        if (mounted && _dashboardPageKey.currentState != null) {
-          (_dashboardPageKey.currentState as dynamic).refreshData();
+        if (!mounted) return;
+        (_dashboardPageKey.currentState as dynamic)?.refreshData();
+        (_profilePageKey.currentState as dynamic)?.refreshData();
+        _resumeDashboardVideos();
+      });
+    }
+
+    // Returning from create-post via context.go(?t=...) — resume home feed playback.
+    if (widget.resumePlaybackToken != null &&
+        widget.resumePlaybackToken != oldWidget.resumePlaybackToken) {
+      if (_currentIndex != 0 || _displayedPageIndex != 0) {
+        setState(() {
+          _currentIndex = 0;
+          _displayedPageIndex = 0;
+        });
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _resumeDashboardVideos();
+      });
+      Future.delayed(const Duration(milliseconds: 400), () {
+        if (mounted && _displayedPageIndex == 0) {
+          _resumeDashboardVideos();
         }
       });
+    }
+
+    if (widget.openPostId != null &&
+        widget.openPostId != oldWidget.openPostId) {
+      _openSharedPostIfNeeded();
     }
 
     if (oldWidget.initialIndex != widget.initialIndex) {
@@ -223,6 +271,18 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
         _currentIndex = 0;
       });
     }
+  }
+
+  void _openSharedPostIfNeeded() {
+    final postId = widget.openPostId;
+    if (postId == null || !mounted) return;
+    if (_openedPostId == postId) return;
+    _openedPostId = postId;
+
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
+      context.push('${AppRoutes.socialSinglePost}?postId=$postId');
+    });
   }
 
   /// Initialize a page when it becomes visible for the first time
@@ -294,10 +354,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
                 await SocialIntroOverlay.markShown(); // 🔥 ensure saved
                 setState(() => _showIntro = false);
               },
-              child: IndexedStack(
-                index: _displayedPageIndex,
-                children: _pages,
-              ),
+              child: IndexedStack(index: _displayedPageIndex, children: _pages),
             )
           : IndexedStack(index: _displayedPageIndex, children: _pages),
       bottomNavigationBar: SocialBottomNavigationBar(
@@ -306,6 +363,15 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
         localizations: localizations,
       ),
     );
+  }
+
+  void _syncSocialTabLocation(int index) {
+    final targetLocation = '${AppRoutes.socialNavigation}?index=$index';
+    final currentLocation = GoRouterState.of(context).uri.toString();
+
+    if (currentLocation != targetLocation) {
+      context.go(targetLocation);
+    }
   }
 
   void _handleNavTap(int index) {
@@ -382,6 +448,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       _currentIndex = index;
       _displayedPageIndex = newPageIndex;
     });
+    _syncSocialTabLocation(index);
 
     // When tapping Home, ensure dashboard shows For Me tab
     if (index == 0 && _dashboardPageKey.currentState != null) {
@@ -397,14 +464,9 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       _resumeDashboardVideos();
     }
 
-    // Initialize the page if it hasn't been initialized yet
+    // Lazy-load on first visit; refresh whenever the tab is selected again.
     _initializePage(newPageIndex);
-
-    // Refresh data when navigating to a page
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _refreshPageData(newPageIndex);
-    });
+    _refreshPageData(newPageIndex);
 
     // Rooms is no longer a bottom-nav destination (Services took its place).
   }
@@ -432,17 +494,20 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
   // }
 
   Future<void> _pauseDashboardVideos() async {
-    if (_dashboardPageKey.currentState != null) {
-      final state = _dashboardPageKey.currentState as dynamic;
+    await GlobalFeedPlayback.suspendHomeFeed();
 
-      // 🔥 STOP VIDEOS
-      state.stopAllMedia();
+    try {
+      (_dashboardPageKey.currentState as dynamic)?.pauseVideos();
+    } catch (e) {
+      debugPrint('Dashboard pauseVideos error: $e');
+    }
 
-      // 🔥 FORCE INDEX INVALID (no card active)
-      state._currentVideoIndexNotifier.value = -1;
-
-      // 🔥 STOP AUDIO (MAIN FIX)
-      await GlobalAudioController.stopAll();
+    try {
+      if (mounted) {
+        context.read<SocialReelProvider>().stopPictureInPicture();
+      }
+    } catch (e) {
+      debugPrint('PiP stop error: $e');
     }
   }
 
@@ -455,6 +520,9 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
   // }
   /// Resume videos on DashboardPage
   void _resumeDashboardVideos() {
+    if (!_canResumeDashboardPlayback) return;
+
+    GlobalFeedPlayback.resumeHomeFeed();
     if (_dashboardPageKey.currentState != null) {
       (_dashboardPageKey.currentState as dynamic).resumeVideos();
     }

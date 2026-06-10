@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import '../../../../core/error/failures.dart';
-import '../entities/notification.dart';
+import '../entities/notifications_list_result.dart';
 import '../repositories/notification_repository.dart';
 
 /// Parameters for getting notifications
@@ -20,7 +20,7 @@ class GetNotifications {
 
   final NotificationRepository _repository;
 
-  Future<Either<Failure, List<Notification>>> call(
+  Future<Either<Failure, NotificationsListResult>> call(
     GetNotificationsParams params,
   ) async {
     return await _repository.getNotificationsByAuth(

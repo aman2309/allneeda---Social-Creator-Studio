@@ -64,6 +64,22 @@ class SocialTextOverlayItem {
   /// contentWidth / contentHeight used when [normalizedX]/[normalizedY] were set.
   final double? referenceMediaAspect;
 
+  /// Max line width for overlay text — shared by editor, capture, preview, and burn-in.
+  ///
+  /// Pass [horizontalInset] (e.g. `56.w * 2` from the camera text editor) so line
+  /// breaks while recording match the writing screen.
+  static double overlayMaxTextWidth(
+    Size canvasSize, {
+    double fraction = 0.85,
+    double horizontalInset = 0,
+  }) {
+    if (canvasSize.width <= 0) return 0;
+    if (horizontalInset > 0) {
+      return (canvasSize.width - horizontalInset).clamp(0.0, canvasSize.width);
+    }
+    return canvasSize.width * fraction;
+  }
+
   /// Resolves [TextAlign.start] / [TextAlign.end] using [textDirection].
   static TextAlign resolveAlignmentForDirection(
     TextAlign alignment,
@@ -94,6 +110,7 @@ class SocialTextOverlayItem {
     double bottomInsetFraction = 0.30,
     TextAlign alignment = TextAlign.center,
     TextDirection textDirection = TextDirection.ltr,
+    double? maxTextWidth,
   }) {
     final resolved =
         resolveAlignmentForDirection(alignment, textDirection);
@@ -103,7 +120,8 @@ class SocialTextOverlayItem {
       textAlign: resolved == TextAlign.justify ? TextAlign.left : resolved,
       textDirection: textDirection,
     );
-    textPainter.layout(maxWidth: canvasSize.width * 0.85);
+    final lineWidth = maxTextWidth ?? overlayMaxTextWidth(canvasSize);
+    textPainter.layout(maxWidth: lineWidth);
 
     final padH = hasBackground ? 20.0 : 16.0;
     final padV = hasBackground ? 12.0 : 8.0;
@@ -111,7 +129,7 @@ class SocialTextOverlayItem {
     final boxHeight = textPainter.height + padV;
 
     final horizontalMargin =
-        (canvasSize.width * (1 - 0.85) / 2).clamp(8.0, canvasSize.width);
+        ((canvasSize.width - lineWidth) / 2).clamp(8.0, canvasSize.width);
 
     late double dx;
     switch (resolved) {
@@ -140,6 +158,64 @@ class SocialTextOverlayItem {
         .clamp(0.0, canvasSize.height);
 
     return Offset(dx, dy);
+  }
+
+  /// Top-left offset for [TextPainter.paint] on a canvas, honoring [alignment].
+  static Offset paintOffsetForAlignedText({
+    required Size canvasSize,
+    required TextPainter textPainter,
+    required TextAlign alignment,
+    TextDirection textDirection = TextDirection.ltr,
+    double horizontalMargin = 48.0,
+    bool verticallyCenter = true,
+    double verticalTop = 0,
+  }) {
+    final resolved =
+        resolveAlignmentForDirection(alignment, textDirection);
+    final w = textPainter.width;
+    final h = textPainter.height;
+
+    late double dx;
+    switch (resolved) {
+      case TextAlign.left:
+        dx = horizontalMargin;
+        break;
+      case TextAlign.right:
+        dx = canvasSize.width - w - horizontalMargin;
+        break;
+      default:
+        dx = (canvasSize.width - w) / 2;
+    }
+    final maxDx = (canvasSize.width - w).clamp(0.0, canvasSize.width);
+    dx = dx.clamp(0.0, maxDx);
+
+    final dy = verticallyCenter
+        ? (canvasSize.height - h) / 2
+        : verticalTop;
+    final maxDy = (canvasSize.height - h).clamp(0.0, canvasSize.height);
+    return Offset(dx, dy.clamp(0.0, maxDy));
+  }
+
+  /// Display top-left inside [mediaRect] → position in [sourceCanvasSize].
+  static Offset sourcePositionFromDisplayTopLeft({
+    required Offset displayTopLeft,
+    required Rect mediaRect,
+    required Size sourceCanvasSize,
+  }) {
+    if (mediaRect.width <= 0 ||
+        mediaRect.height <= 0 ||
+        sourceCanvasSize.width <= 0 ||
+        sourceCanvasSize.height <= 0) {
+      return displayTopLeft;
+    }
+    final localX =
+        (displayTopLeft.dx - mediaRect.left).clamp(0.0, mediaRect.width);
+    final localY =
+        (displayTopLeft.dy - mediaRect.top).clamp(0.0, mediaRect.height);
+    return Offset(
+      localX * sourceCanvasSize.width / mediaRect.width,
+      localY * sourceCanvasSize.height / mediaRect.height,
+    );
   }
 
   /// Maps a position from [originalCanvasSize] (or [originalCanvasSize] on the item)
@@ -272,6 +348,41 @@ class SocialTextOverlayItem {
         ? videoSize.height / screenSize.height
         : videoSize.width / screenSize.width;
     return fontSize * scale;
+  }
+
+  /// Maps video pixels into screen space when media uses [BoxFit.cover].
+  static Offset mapVideoPixelToCoverDisplay({
+    required Offset videoPixelPosition,
+    required Size videoPixelSize,
+    required Size viewportSize,
+  }) {
+    if (viewportSize.width <= 0 ||
+        viewportSize.height <= 0 ||
+        videoPixelSize.width <= 0 ||
+        videoPixelSize.height <= 0) {
+      return videoPixelPosition;
+    }
+
+    final screenAspect = viewportSize.width / viewportSize.height;
+    final videoAspect = videoPixelSize.width / videoPixelSize.height;
+
+    if (videoAspect > screenAspect) {
+      final scale = videoPixelSize.height / viewportSize.height;
+      final visibleScreenWidth = videoPixelSize.width / scale;
+      final offsetX = (viewportSize.width - visibleScreenWidth) / 2;
+      return Offset(
+        videoPixelPosition.dx / scale + offsetX,
+        videoPixelPosition.dy / scale,
+      );
+    }
+
+    final scale = videoPixelSize.width / viewportSize.width;
+    final visibleScreenHeight = videoPixelSize.height / scale;
+    final offsetY = (viewportSize.height - visibleScreenHeight) / 2;
+    return Offset(
+      videoPixelPosition.dx / scale,
+      videoPixelPosition.dy / scale + offsetY,
+    );
   }
 
   /// Maps recorded-video pixels into a [BoxFit.contain] display rect.
@@ -455,6 +566,48 @@ class SocialTextOverlayItem {
 
   bool get hasNormalizedPlacement =>
       normalizedX != null && normalizedY != null;
+
+  /// Top-left of the overlay box in SafeArea-local coordinates when media uses
+  /// [BoxFit.cover] in a [viewportSize] region (e.g. camera or create-post preview).
+  static Offset coverDisplayTopLeftInSafeArea({
+    required SocialTextOverlayItem overlay,
+    required Size viewportSize,
+    required Size contentPixelSize,
+    EdgeInsets safeAreaPadding = EdgeInsets.zero,
+  }) {
+    if (contentPixelSize.width <= 0 || contentPixelSize.height <= 0) {
+      return overlay.position;
+    }
+
+    final Offset videoPos;
+    if (overlay.hasNormalizedPlacement) {
+      videoPos = overlay.resolveVideoPixelPosition(contentPixelSize);
+    } else {
+      final source = overlay.originalCanvasSize ?? viewportSize;
+      final fullTopLeft = Offset(
+        overlay.position.dx + safeAreaPadding.left,
+        overlay.position.dy + safeAreaPadding.top,
+      );
+      videoPos = mapScreenPositionToCoverVideo(
+        screenPosition: fullTopLeft,
+        screenSize: Size(
+          source.width + safeAreaPadding.horizontal,
+          source.height + safeAreaPadding.vertical,
+        ),
+        videoSize: contentPixelSize,
+      );
+    }
+
+    final mapped = mapVideoPixelToCoverDisplay(
+      videoPixelPosition: videoPos,
+      videoPixelSize: contentPixelSize,
+      viewportSize: viewportSize,
+    );
+    return Offset(
+      mapped.dx - safeAreaPadding.left,
+      mapped.dy - safeAreaPadding.top,
+    );
+  }
 
   Offset resolveVideoPixelPosition(Size videoPixelSize) {
     if (hasNormalizedPlacement) {

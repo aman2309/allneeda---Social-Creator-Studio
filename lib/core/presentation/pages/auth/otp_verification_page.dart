@@ -9,15 +9,15 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_router.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/services/deep_link_service.dart';
 import 'package:mr_amani_customer_app/core/presentation/widgets/auth/otp_input_widget.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/utils/onboarding_interest_storage.dart';
 import 'package:mr_amani_customer_app/core/utils/otp_service.dart';
 import 'package:mr_amani_customer_app/core/utils/phone_formatter.dart';
+import 'package:mr_amani_customer_app/core/utils/app_session.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:mr_amani_customer_app/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/entities/verify_otp_response.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/resend_otp.dart';
@@ -27,15 +27,13 @@ import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-// final GlobalKey<_OtpInputWidgetState> _otpKey = GlobalKey();
-final GlobalKey _otpKey = GlobalKey();
+final GlobalKey<OtpInputWidgetState> _otpKey = GlobalKey<OtpInputWidgetState>();
+
 /// OTP verification page
 class OtpVerificationPage extends StatefulWidget {
-  const OtpVerificationPage({super.key, this.phoneNumber,this.countryCode, this.otp});
+  const OtpVerificationPage({super.key, this.phoneNumber, this.otp});
 
   final String? phoneNumber;
-  final String? countryCode;
-
   final String? otp;
 
   @override
@@ -51,11 +49,6 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
   bool _isResending = false;
   final LocalAuthentication _localAuth = LocalAuthentication();
   String? _debugOtp;
-
-  String get _countryCode {
-    return widget.countryCode ?? '+1';
-  }
-
 
   // @override
   // void initState() {
@@ -79,21 +72,25 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
     if (widget.otp != null && widget.otp!.isNotEmpty) {
       _debugOtp = widget.otp;
-
-      // ✅ AUTO FILL (NO VERIFY)
-      Future.delayed(const Duration(milliseconds: 300), () {
-        if (mounted) {
-          setState(() {
-            _otp = widget.otp!;
-            (_otpKey.currentState as dynamic)?.setOtp(widget.otp!);
-          });
-        }
-
-      });
+      _autofillOtp(widget.otp!);
     } else {
       _loadDebugOtp();
     }
   }
+
+  void _autofillOtp(String otp) {
+    final digits = otp.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) return;
+
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
+      setState(() {
+        _otp = digits;
+        _otpKey.currentState?.setOtp(digits);
+      });
+    });
+  }
+
   Future<void> _loadDebugOtp() async {
     if (kDebugMode && _debugOtp == null) {
       final otp = await OtpService.getDebugOtp();
@@ -143,16 +140,14 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
     });
 
     try {
-      final phoneNo = _extractPhoneNumber(widget.phoneNumber ?? '');
+      final formattedPhone = widget.phoneNumber ?? '';
+      final phoneNo = _extractPhoneNumber(formattedPhone);
+      final countryCode = _extractCountryCode(formattedPhone);
       final resendOTP = sl<ResendOTP>();
-      // final resendResult = await resendOTP(
-      //   ResendOtpParams(phoneNo: phoneNo, role: 'User'),
-      // );
-
       final resendResult = await resendOTP(
         ResendOtpParams(
           phoneNo: phoneNo,
-          countryCode: _countryCode,
+          countryCode: countryCode,
           role: 'User',
         ),
       );
@@ -178,18 +173,22 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
             if (response.otp != null && response.otp!.isNotEmpty) {
               try {
                 // Extract country code and phone number from formatted phone
-                // final formattedPhone = widget.phoneNumber ?? '';
-                // final countryCode = _extractCountryCode(formattedPhone);
-                // final phoneNo = _extractPhoneNumber(formattedPhone);
-                final phoneNo = _extractPhoneNumber(widget.phoneNumber ?? '');
-                final countryCode = _countryCode;
-
-                final twilioPhoneNumber =
-                    PhoneFormatter.formatForTwilio(countryCode, phoneNo);
+                final formattedPhone = widget.phoneNumber ?? '';
+                final countryCode = _extractCountryCode(formattedPhone);
+                final phoneNo = _extractPhoneNumber(formattedPhone);
+                final twilioPhoneNumber = PhoneFormatter.formatForTwilio(
+                  countryCode,
+                  phoneNo,
+                );
                 final smsBody = 'Your OTP code is: ${response.otp}';
                 final authRemoteDataSource = sl<AuthRemoteDataSource>();
-                await authRemoteDataSource.sendTwilioSMS(twilioPhoneNumber, smsBody);
-                debugPrint('Twilio SMS sent successfully to $twilioPhoneNumber');
+                await authRemoteDataSource.sendTwilioSMS(
+                  twilioPhoneNumber,
+                  smsBody,
+                );
+                debugPrint(
+                  'Twilio SMS sent successfully to $twilioPhoneNumber',
+                );
               } catch (e) {
                 // Log error but don't block the flow
                 debugPrint('Failed to send Twilio SMS: $e');
@@ -197,12 +196,22 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
             }
 
             _startTimer();
-            setState(() {
-              if (response.otp != null && kDebugMode) {
-                _debugOtp = response.otp;
+
+            final newOtp = response.otp?.trim();
+            if (mounted) {
+              setState(() {
+                _otp = '';
+                _otpKey.currentState?.clearOtp();
+                if (newOtp != null && kDebugMode) {
+                  _debugOtp = newOtp;
+                }
+                _isResending = false;
+              });
+
+              if (newOtp != null && newOtp.isNotEmpty) {
+                _autofillOtp(newOtp);
               }
-              _isResending = false;
-            });
+            }
           }
         },
       );
@@ -228,9 +237,9 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
     setState(() {
       _otp = otp;
     });
-    // if (otp.length == 4) {
-    //   _verifyOtp(otp);
-    // }
+    if (otp.length == 4) {
+      FocusScope.of(context).unfocus();
+    }
   }
 
   // Future<void> _verifyOtp(String otp) async {
@@ -398,23 +407,18 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
       try {
         // Step 1: Verify OTP with API
-        final phoneNo = _extractPhoneNumber(widget.phoneNumber ?? '');
+        final formattedPhone = widget.phoneNumber ?? '';
+        final phoneNo = _extractPhoneNumber(formattedPhone);
+        final countryCode = _extractCountryCode(formattedPhone);
         final verifyOTP = sl<VerifyOTP>();
-        // final verifyResult = await verifyOTP(
-        //   VerifyOtpParams(phoneNo: phoneNo, otp: otp),
-        // );
         final verifyResult = await verifyOTP(
-          VerifyOtpParams(
-            phoneNo: phoneNo,
-            countryCode: _countryCode,
-            otp: otp,
-          ),
+          VerifyOtpParams(phoneNo: phoneNo, countryCode: countryCode, otp: otp),
         );
 
         // Handle verification result
         VerifyOtpResponse? verifyResponse;
         verifyResult.fold(
-              (failure) {
+          (failure) {
             // Error is already handled by error interceptor and shown via snackbar
             debugPrint('❌ OTP verification failed: ${failure.message}');
             if (mounted) {
@@ -423,7 +427,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
               });
             }
           },
-              (response) {
+          (response) {
             verifyResponse = response;
           },
         );
@@ -452,7 +456,6 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
         // final savedId = await TokenStorage.getUserId();
         // print("SAVED USER ID IN STORAGE: $savedId");
 
-
         // Save tokens
         if (verifyResponse!.token != null) {
           await TokenStorage.saveAccessToken(verifyResponse!.token!);
@@ -463,6 +466,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
           await TokenStorage.saveRefreshToken(verifyResponse!.refreshToken!);
           debugPrint('✅ Refresh token saved');
         }
+
         /// ---------------- SAVE IDS ----------------
 
         debugPrint("🔍 RAW userId (numeric): ${verifyResponse!.userId}");
@@ -489,7 +493,6 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
         debugPrint("📦 userId TYPE: ${savedUserId.runtimeType}");
         debugPrint("📦 mongoId TYPE: ${savedMongoId.runtimeType}");
 
-
         // debugPrint('📍 Checking location permission...');
         // if (!mounted) return;
         // final locationGranted = await PermissionHelper.instance.checkLocationForFeature(
@@ -507,29 +510,6 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
         //   return;
         // }
         // debugPrint('✅ Location permission granted');
-
-        debugPrint('📍 Requesting location permission...');
-
-        PermissionStatus status = await Permission.locationWhenInUse.request();
-
-        if (status.isGranted || status.isLimited) {
-          debugPrint('✅ Location permission granted');
-        } else if (status.isDenied) {
-          debugPrint('❌ Location permission denied');
-
-          if (mounted) {
-            setState(() => _isVerifying = false);
-          }
-          return;
-        } else if (status.isPermanentlyDenied) {
-          debugPrint('⚠️ Location permanently denied');
-
-          if (mounted) {
-            await openAppSettings();
-            setState(() => _isVerifying = false);
-          }
-          return;
-        }
 
         // // Step 2.2: Request camera permission (for post creation, AR, etc.)
         // debugPrint('📷 Requesting camera permission...');
@@ -554,7 +534,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
           await openAppSettings();
         }
 
-// 🎤 Microphone Permission
+        // 🎤 Microphone Permission
         debugPrint('🎤 Requesting microphone permission...');
         PermissionStatus micStatus = await Permission.microphone.request();
 
@@ -566,34 +546,39 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
           debugPrint('⚠️ Microphone permanently denied');
           await openAppSettings();
         }
-        // Step 2.1: Get current location and update it
-        debugPrint('📍 Getting current location...');
+        // Step 2.1: Update location only if permission is already allowed.
+        debugPrint('📍 Checking location access for optional update...');
         try {
-          final position = await Geolocator.getCurrentPosition(
-            desiredAccuracy: LocationAccuracy.high,
-          );
-          debugPrint(
-            '📍 Location obtained: ${position.latitude}, ${position.longitude}',
-          );
+          final position = await PermissionHelper.instance
+              .getCurrentPositionIfAllowed();
+          if (position == null) {
+            debugPrint(
+              '📍 Location update skipped because access is not allowed',
+            );
+          } else {
+            debugPrint(
+              '📍 Location obtained: ${position.latitude}, ${position.longitude}',
+            );
 
-          // Update location via API
-          final updateLocation = sl<UpdateLocation>();
-          final updateResult = await updateLocation(
-            UpdateLocationParams(
-              coordinates: [position.longitude, position.latitude],
-            ),
-          );
+            // Update location via API
+            final updateLocation = sl<UpdateLocation>();
+            final updateResult = await updateLocation(
+              UpdateLocationParams(
+                coordinates: [position.longitude, position.latitude],
+              ),
+            );
 
-          updateResult.fold(
-                (failure) {
-              // Error is already handled by error interceptor and shown via snackbar
-              debugPrint('❌ Location update failed: ${failure.message}');
-              // Continue with flow even if location update fails
-            },
-                (response) {
-              debugPrint('✅ Location updated successfully');
-            },
-          );
+            updateResult.fold(
+              (failure) {
+                // Error is already handled by error interceptor and shown via snackbar
+                debugPrint('❌ Location update failed: ${failure.message}');
+                // Continue with flow even if location update fails
+              },
+              (response) {
+                debugPrint('✅ Location updated successfully');
+              },
+            );
+          }
         } catch (e) {
           debugPrint('❌ Error getting/updating location: $e');
           // Continue with flow even if location update fails
@@ -624,10 +609,13 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
         // Step 5: Navigate to dashboard (or shared reel if opened from deep link)
         if (mounted) {
+          AppSession.onLoginSuccess(context);
+
           final pendingPostId = await DeepLinkService.consumePendingPostId();
+          if (!mounted) return;
           if (pendingPostId != null) {
             debugPrint('🚀 Navigating to shared reel: $pendingPostId');
-            context.go('${AppRoutes.socialNavigation}?tab=0&pendingPostId=$pendingPostId');
+            AppRouter.openSharedPost(pendingPostId);
           } else {
             debugPrint('🚀 Navigating to social navigation...');
             context.go(AppRoutes.socialNavigation);
@@ -763,8 +751,13 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
     return Scaffold(
       backgroundColor: Colors.white,
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom + 16.h,
+          ),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 39.w),
             child: Column(
@@ -880,8 +873,10 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
                 // OTP input boxes
                 OtpInputWidget(
-                    key: _otpKey,
-                    onChanged: _onOtpChanged, length: 4),
+                  key: _otpKey,
+                  onChanged: _onOtpChanged,
+                  length: 4,
+                ),
                 SizedBox(height: 30.h),
                 // Timer and Resend - always visible for better UX
                 RichText(
@@ -910,7 +905,9 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                 SizedBox(height: 8.h),
                 // Resend code - always visible: disabled during timer, enabled when expired
                 TextButton(
-                  onPressed: (_isTimerActive || _isResending) ? null : _resendCode,
+                  onPressed: (_isTimerActive || _isResending)
+                      ? null
+                      : _resendCode,
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.symmetric(
                       horizontal: 20.w,
@@ -990,17 +987,20 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                         onPressed: (_otp.length != 4)
                             ? null
                             : () async {
-                          if (_isVerifying) return;
+                                if (_isVerifying) return;
 
-                          FocusScope.of(context).unfocus();
+                                FocusScope.of(context).unfocus();
 
-                          await _verifyOtp(_otp);
-                        },
+                                await _verifyOtp(_otp);
+                              },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.brandRed,
                           foregroundColor: Colors.white,
-                          disabledBackgroundColor: AppColors.brandRed.withOpacity(0.3),
-                          disabledForegroundColor: Colors.white.withOpacity(0.5),
+                          disabledBackgroundColor: AppColors.brandRed
+                              .withOpacity(0.3),
+                          disabledForegroundColor: Colors.white.withOpacity(
+                            0.5,
+                          ),
                           elevation: 0,
                           shadowColor: Colors.transparent,
                           splashFactory: NoSplash.splashFactory,
@@ -1012,23 +1012,23 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                           duration: const Duration(milliseconds: 220),
                           child: _isVerifying
                               ? SizedBox(
-                            key: const ValueKey('loader'),
-                            width: 20.w,
-                            height: 20.h,
-                            child: ThemedLoader(
-                              useLightColor: true,
-                              strokeWidth: 2.w,
-                            ),
-                          )
+                                  key: const ValueKey('loader'),
+                                  width: 20.w,
+                                  height: 20.h,
+                                  child: ThemedLoader(
+                                    useLightColor: true,
+                                    strokeWidth: 2.w,
+                                  ),
+                                )
                               : Text(
-                            localizations.otpVerifyAndContinue,
-                            key: const ValueKey('text'),
-                            style: GoogleFonts.poppins(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
+                                  localizations.otpVerifyAndContinue,
+                                  key: const ValueKey('text'),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
                         ),
                       ),
                     ),
@@ -1042,5 +1042,4 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
       ),
     );
   }
-
 }

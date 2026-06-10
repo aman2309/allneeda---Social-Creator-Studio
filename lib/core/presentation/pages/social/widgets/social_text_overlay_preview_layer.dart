@@ -12,6 +12,7 @@ class SocialTextOverlayPreviewLayer extends StatelessWidget {
     this.fallbackSourceSize,
     this.videoPixelSize,
     this.mirrorHorizontal = false,
+    this.mediaFit = BoxFit.contain,
   });
 
   final List<SocialTextOverlayItem> overlays;
@@ -21,18 +22,25 @@ class SocialTextOverlayPreviewLayer extends StatelessWidget {
   final Size? videoPixelSize;
   final bool mirrorHorizontal;
 
+  /// How media is drawn inside [containerSize]. Use [BoxFit.cover] for camera /
+  /// create-post video preview so overlays align with the visible frame.
+  final BoxFit mediaFit;
+
   @override
   Widget build(BuildContext context) {
     if (overlays.isEmpty) {
       return const SizedBox.shrink();
     }
 
-    final mediaRect = mediaAspectRatio != null && mediaAspectRatio! > 0
-        ? SocialTextOverlayItem.mediaDisplayRectForContain(
-            containerSize: containerSize,
-            mediaAspectRatio: mediaAspectRatio!,
-          )
-        : Offset.zero & containerSize;
+    final useCover = mediaFit == BoxFit.cover;
+    final mediaRect = useCover
+        ? (Offset.zero & containerSize)
+        : (mediaAspectRatio != null && mediaAspectRatio! > 0
+            ? SocialTextOverlayItem.mediaDisplayRectForContain(
+                containerSize: containerSize,
+                mediaAspectRatio: mediaAspectRatio!,
+              )
+            : Offset.zero & containerSize);
 
     final sourceFallback = fallbackSourceSize ?? containerSize;
 
@@ -53,7 +61,11 @@ class SocialTextOverlayPreviewLayer extends StatelessWidget {
             textAlign: overlay.alignment,
             textDirection: TextDirection.ltr,
           );
-          textPainter.layout(maxWidth: mediaRect.width * 0.9);
+          textPainter.layout(
+            maxWidth: SocialTextOverlayItem.overlayMaxTextWidth(
+              Size(mediaRect.width, mediaRect.height),
+            ),
+          );
 
           late Offset displayTopLeft;
 
@@ -69,12 +81,17 @@ class SocialTextOverlayPreviewLayer extends StatelessWidget {
               );
             }
 
-            displayTopLeft =
-                SocialTextOverlayItem.mapVideoPixelToContainDisplay(
-              videoPixelPosition: videoPos,
-              videoPixelSize: videoPixelSize!,
-              displayRect: mediaRect,
-            );
+            displayTopLeft = useCover
+                ? SocialTextOverlayItem.mapVideoPixelToCoverDisplay(
+                    videoPixelPosition: videoPos,
+                    videoPixelSize: videoPixelSize!,
+                    viewportSize: containerSize,
+                  )
+                : SocialTextOverlayItem.mapVideoPixelToContainDisplay(
+                    videoPixelPosition: videoPos,
+                    videoPixelSize: videoPixelSize!,
+                    displayRect: mediaRect,
+                  );
           } else {
             final scaled = overlay.positionInTargetSize(
               Size(mediaRect.width, mediaRect.height),
@@ -96,12 +113,20 @@ class SocialTextOverlayPreviewLayer extends StatelessWidget {
           final top = displayTopLeft.dy
               .clamp(mediaRect.top, mediaRect.bottom - boxHeight);
 
-          final textWidget = Text(
-            displayText,
-            textAlign: overlay.alignment,
-            softWrap: true,
-            overflow: TextOverflow.visible,
-            style: textStyle,
+          final maxLineWidth = SocialTextOverlayItem.overlayMaxTextWidth(
+            Size(mediaRect.width, mediaRect.height),
+          );
+          // Intrinsic width (maxWidth only) — must match camera capture overlay so
+          // centered text does not shift inside an oversized fixed-width box.
+          final textWidget = ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxLineWidth),
+            child: Text(
+              displayText,
+              textAlign: overlay.alignment,
+              softWrap: true,
+              overflow: TextOverflow.visible,
+              style: textStyle,
+            ),
           );
 
           return Positioned(

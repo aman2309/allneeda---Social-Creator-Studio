@@ -1,7 +1,10 @@
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:audio_session/audio_session.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -9,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
+import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_comments_bottom_sheet.dart';
@@ -20,11 +24,16 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom
     show Song;
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
+import 'package:mr_amani_customer_app/features/social_reels/presentation/utils/reel_allow_comments_lookup.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/widgets/social_vote_overlay.dart';
+import 'package:mr_amani_customer_app/core/utils/video_duration_helper.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
+import 'package:mr_amani_customer_app/core/widgets/feed_adaptive_image.dart';
+import 'package:mr_amani_customer_app/core/widgets/feed_style_video_controls_overlay.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_gift_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/share_reel_bottom_sheet.dart';
 import 'package:provider/provider.dart';
@@ -44,11 +53,16 @@ class SocialSinglePostPage extends StatefulWidget {
     super.key,
     required this.postId,
     this.initialReel,
+    this.openCommentsOnLoad = false,
   });
 
   final int postId;
+
   /// When provided (e.g. from profile scroll), use directly without loading.
   final Reel? initialReel;
+
+  /// When true, opens the comments bottom sheet after the post loads.
+  final bool openCommentsOnLoad;
 
   @override
   State<SocialSinglePostPage> createState() => _SocialSinglePostPageState();
@@ -66,7 +80,12 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
   int? _currentComments;
   int? _currentSaves;
   Reel? _post;
-  double _videoProgress = 0.0;
+  final ValueNotifier<double> _videoProgressNotifier = ValueNotifier(0);
+  bool _commentsSheetOpen = false;
+  bool _pageActive = true;
+  Duration? _resolvedVideoDuration;
+  final Map<int, Duration?> _resolvedCarouselDurations = {};
+  Timer? _progressUpdateTimer;
 
   // Video players for carousel (key = media index)
   final Map<int, VideoPlayerController> _videoControllers = {};
@@ -93,9 +112,46 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
       _post?.postType == 'Video' || (_post?.videoUrl.isNotEmpty ?? false);
 
   bool get _isAudioPost =>
-      _post?.songImage != null &&
-      _post!.songImage!.startsWith('#') &&
-      _post!.songImage!.length >= 7;
+      _post != null &&
+      AudioPostUtils.isAudioPost(
+        songImage: _post!.songImage,
+        postType: _post!.postType,
+        songs: _post!.songs,
+        videoUrls: _post!.videoUrl,
+      );
+
+  VideoPlayerController? get _activeVideoController {
+    if (_hasMultipleMedia) {
+      final items = _mediaItems;
+      if (_currentMediaIndex >= items.length ||
+          !items[_currentMediaIndex].isVideo) {
+        return null;
+      }
+      return _videoControllers[_currentMediaIndex];
+    }
+    return _videoController;
+  }
+
+  bool get _activeVideoInitialized {
+    if (_hasMultipleMedia) {
+      return _videoInitialized[_currentMediaIndex] ?? false;
+    }
+    return _isVideoInitialized;
+  }
+
+  bool get _showVideoPlayerControls {
+    if (_post == null) return false;
+    if (_isVideo && !_hasMultipleMedia) {
+      return _isAudioPost || (_post!.videoUrl.isNotEmpty);
+    }
+    if (_hasMultipleMedia) {
+      final items = _mediaItems;
+      if (_currentMediaIndex < items.length) {
+        return items[_currentMediaIndex].isVideo;
+      }
+    }
+    return false;
+  }
 
   // Helper to get media items
   List<_MediaItem> get _mediaItems {
@@ -181,19 +237,26 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
       contentType: _post!.contentType,
       myVote: _post!.myVote,
       voteSummary: _post!.voteSummary,
-      allowComments: _post!.allowComments ?? true,
+      allowComments: ReelAllowCommentsLookup.instance.commentsEnabled(_post!),
     );
   }
 
   @override
   void initState() {
     super.initState();
-    _loadPost();
+    _loadPost().then((_) => _maybeOpenCommentsOnLoad());
+  }
+
+  void _maybeOpenCommentsOnLoad() {
+    if (!widget.openCommentsOnLoad || !mounted || _post == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _handleComment();
+    });
   }
 
   Future<void> _loadPost() async {
     if (widget.initialReel != null) {
-      if (mounted) {
+      if (mounted && _pageActive) {
         setState(() {
           _post = widget.initialReel;
         });
@@ -201,9 +264,11 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
           _currentLikes = _post!.totalLike ?? 0;
           _currentComments = _post!.totalComment ?? 0;
           _currentSaves = _post!.totalSaves ?? 0;
+          _isLiked = _post!.likedByMe ?? (_post!.realPostLikeId != null);
           final profileProvider = context.read<ProfileProvider>();
           final currentUserId = profileProvider.userProfile?.userId;
-          _isSaved = currentUserId != null &&
+          _isSaved =
+              currentUserId != null &&
               (_post!.savedUser?.contains(currentUserId) ?? false);
           _initializeVideos();
           _initializeMusic();
@@ -215,16 +280,18 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
     final reelProvider = context.read<SocialReelProvider>();
     await reelProvider.loadReelById(widget.postId);
 
-    if (mounted) {
+    if (mounted && _pageActive) {
       setState(() {
         _post = reelProvider.singleReel;
         if (_post != null) {
           _currentLikes = _post!.totalLike ?? 0;
           _currentComments = _post!.totalComment ?? 0;
           _currentSaves = _post!.totalSaves ?? 0;
+          _isLiked = _post!.likedByMe ?? (_post!.realPostLikeId != null);
           final profileProvider = context.read<ProfileProvider>();
           final currentUserId = profileProvider.userProfile?.userId;
-          _isSaved = currentUserId != null &&
+          _isSaved =
+              currentUserId != null &&
               (_post!.savedUser?.contains(currentUserId) ?? false);
           _initializeVideos();
           _initializeMusic();
@@ -290,24 +357,24 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
                 videoPlayerOptions: VideoPlayerOptions(mixWithOthers: hasMusic),
               )
               ..initialize().then((_) {
-                if (mounted) {
-                  setState(() {
-                    _isVideoInitialized = true;
-                  });
-                  _videoController!.setLooping(true);
+                if (!mounted || !_pageActive) return;
+                setState(() {
+                  _isVideoInitialized = true;
+                });
+                _videoController!.setLooping(true);
 
-                  if (hasMusic || !_isSoundEnabled) {
-                    _videoController!.setVolume(0.0);
-                  } else {
-                    _videoController!.setVolume(1.0);
-                  }
-
-                  if (_isSoundEnabled) {
-                    _videoController!.play();
-                  }
-
-                  _videoController!.addListener(_onVideoProgress);
+                if (hasMusic || !_isSoundEnabled) {
+                  _videoController!.setVolume(0.0);
+                } else {
+                  _videoController!.setVolume(1.0);
                 }
+
+                if (_isSoundEnabled) {
+                  _videoController!.play();
+                }
+
+                _videoController!.addListener(_onVideoProgress);
+                _startProgressTimer();
               });
       } catch (e) {
         debugPrint('Error initializing video: $e');
@@ -326,7 +393,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
             controller.setLooping(true);
             controller.setVolume(0.0); // Always mute for carousel
 
-            if (mounted) {
+            if (mounted && _pageActive) {
               _videoControllers[i] = controller;
               _videoInitialized[i] = true;
 
@@ -336,6 +403,9 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
               }
 
               controller.addListener(() => _onCarouselVideoProgress(i));
+              if (i == _currentMediaIndex) {
+                _startProgressTimer();
+              }
             }
           } catch (e) {
             debugPrint('Error initializing video at index $i: $e');
@@ -343,6 +413,169 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
         }
       }
     }
+  }
+
+  void _startProgressTimer() {
+    if (!_pageActive) return;
+    _progressUpdateTimer?.cancel();
+    _progressUpdateTimer = Timer.periodic(
+      const Duration(milliseconds: 200),
+      (_) => _updateVideoProgress(),
+    );
+  }
+
+  void _stopProgressTimer() {
+    _progressUpdateTimer?.cancel();
+    _progressUpdateTimer = null;
+  }
+
+  void _updateVideoProgress() {
+    if (!_pageActive || _commentsSheetOpen) return;
+
+    final controller = _activeVideoController;
+    if (controller == null || !controller.value.isInitialized) return;
+
+    final carouselIndex = _hasMultipleMedia ? _currentMediaIndex : null;
+    final resolved = carouselIndex != null
+        ? _resolvedCarouselDurations[carouselIndex]
+        : _resolvedVideoDuration;
+
+    final duration = effectiveVideoDuration(controller, resolved);
+    if (duration.inMilliseconds <= 0) return;
+
+    if (controller.value.duration.inMilliseconds > 0) {
+      if (carouselIndex != null) {
+        _resolvedCarouselDurations[carouselIndex] = controller.value.duration;
+      } else {
+        _resolvedVideoDuration = controller.value.duration;
+      }
+    }
+
+    final position = effectiveVideoPosition(controller: controller);
+    final progress = (position.inMilliseconds / duration.inMilliseconds).clamp(
+      0.0,
+      1.0,
+    );
+
+    if ((progress - _videoProgressNotifier.value).abs() >= 0.001) {
+      _videoProgressNotifier.value = progress;
+    }
+
+    if (_isAudioPost && mounted && _pageActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_pageActive || _commentsSheetOpen) return;
+        setState(() {
+          for (int i = 0; i < 14; i++) {
+            _audioWaveformLevels[i] =
+                (0.3 +
+                        0.5 *
+                            (0.5 +
+                                0.5 *
+                                    math.sin(
+                                      2 *
+                                              math.pi *
+                                              position.inMilliseconds /
+                                              600 +
+                                          i * 0.5,
+                                    )))
+                    .clamp(0.1, 1.0);
+          }
+        });
+      });
+    }
+  }
+
+  void _pauseAllPlayback() {
+    _videoController?.pause();
+    for (final controller in _videoControllers.values) {
+      controller.pause();
+    }
+    unawaited(_audioPlayer.pause());
+  }
+
+  /// Stops timers, listeners, and media before leaving this page.
+  void _tearDownPlayback() {
+    if (!_pageActive) return;
+    _pageActive = false;
+    _commentsSheetOpen = true;
+    _stopProgressTimer();
+    _videoController?.removeListener(_onVideoProgress);
+    _pauseAllPlayback();
+    unawaited(_audioPlayer.stop());
+  }
+
+  void _exitPage() {
+    if (!mounted) return;
+    _pauseAllPlayback();
+    if (context.canPop()) {
+      context.pop();
+      return;
+    }
+    context.go(AppRoutes.socialNavigation);
+  }
+
+  void _resumePlaybackIfNeeded() {
+    if (!_pageActive || !_isSoundEnabled) return;
+    final controller = _activeVideoController;
+    if (controller != null && _activeVideoInitialized) {
+      controller.play();
+    }
+    if (_isMusicInitialized &&
+        _post?.trackId != null &&
+        _post!.trackId!.isNotEmpty) {
+      unawaited(_audioPlayer.play());
+    }
+  }
+
+  bool get _shouldResumeAfterOverlay {
+    if (!_pageActive || !_isSoundEnabled) return false;
+    final controller = _activeVideoController;
+    final videoWasPlaying =
+        controller != null &&
+        _activeVideoInitialized &&
+        controller.value.isPlaying;
+    return videoWasPlaying || _audioPlayer.playing;
+  }
+
+  Future<void> _resumePlaybackAfterOverlay(bool shouldResume) async {
+    if (!shouldResume || !mounted) return;
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+
+    _commentsSheetOpen = false;
+    _resumePlaybackIfNeeded();
+
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    if (!mounted) return;
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    _resumePlaybackIfNeeded();
+  }
+
+  Future<void> _showMoreOptionsSheet() async {
+    final shouldResume = _shouldResumeAfterOverlay;
+    final reelProvider = Provider.of<SocialReelProvider>(
+      context,
+      listen: false,
+    );
+
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (bottomSheetContext) =>
+          ChangeNotifierProvider<SocialReelProvider>.value(
+            value: reelProvider,
+            child: SocialMoreOptionsBottomSheet(
+              realPostId: _feedData?.reelId,
+              isVideoPost: _feedData?.isVideo ?? false,
+            ),
+          ),
+    );
+
+    await _resumePlaybackAfterOverlay(shouldResume);
+  }
+
+  void _handleBack() {
+    _exitPage();
   }
 
   void _toggleSound() {
@@ -377,50 +610,11 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
     }
   }
 
-  void _onVideoProgress() {
-    if (_videoController?.value.isInitialized ?? false) {
-      final duration = _videoController!.value.duration;
-      final position = _videoController!.value.position;
-      if (duration.inMilliseconds > 0) {
-        final progress = position.inMilliseconds / duration.inMilliseconds;
-        if (mounted && progress != _videoProgress) {
-          setState(() {
-            _videoProgress = progress;
-            if (_isAudioPost) {
-              for (int i = 0; i < 14; i++) {
-                _audioWaveformLevels[i] = (0.3 +
-                        0.5 *
-                            (0.5 +
-                                0.5 *
-                                    math.sin(2 *
-                                            math.pi *
-                                            position.inMilliseconds /
-                                            600 +
-                                        i * 0.5)))
-                    .clamp(0.1, 1.0);
-              }
-            }
-          });
-        }
-      }
-    }
-  }
+  void _onVideoProgress() => _updateVideoProgress();
 
   void _onCarouselVideoProgress(int index) {
-    final controller = _videoControllers[index];
-    if (controller != null &&
-        controller.value.isInitialized &&
-        _currentMediaIndex == index) {
-      final duration = controller.value.duration;
-      final position = controller.value.position;
-      if (duration.inMilliseconds > 0) {
-        final progress = position.inMilliseconds / duration.inMilliseconds;
-        if (mounted && progress != _videoProgress) {
-          setState(() {
-            _videoProgress = progress;
-          });
-        }
-      }
+    if (_currentMediaIndex == index) {
+      _updateVideoProgress();
     }
   }
 
@@ -435,6 +629,8 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
     if (oldController != null && (_videoInitialized[oldIndex] ?? false)) {
       oldController.pause();
     }
+
+    _videoProgressNotifier.value = 0;
 
     // Play video at new index if conditions are met
     final newController = _videoControllers[index];
@@ -478,6 +674,9 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
     // If already liked, unlike it
     if (_isLiked) {
       reelProvider.unlikeReel(realPostId: widget.postId).then((success) {
+        if (success) {
+          reelProvider.updateReelLikeStatus(widget.postId, false, likeId: null);
+        }
         if (success && mounted) {
           setState(() {
             _isLiked = false;
@@ -493,6 +692,13 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
       reelProvider.likeReel(realPostId: widget.postId, status: true).then((
         realPostLikeId,
       ) {
+        if (realPostLikeId != null) {
+          reelProvider.updateReelLikeStatus(
+            widget.postId,
+            true,
+            likeId: realPostLikeId,
+          );
+        }
         if (realPostLikeId != null && mounted) {
           setState(() {
             _isLiked = true;
@@ -506,6 +712,11 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
   }
 
   Future<void> _handleComment() async {
+    final shouldResume = _shouldResumeAfterOverlay;
+    _commentsSheetOpen = true;
+    _stopProgressTimer();
+    _pauseAllPlayback();
+
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -513,16 +724,32 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
       builder: (context) => SocialCommentsBottomSheet(
         realPostId: widget.postId,
         onCommentAdded: () {
-          setState(() {
-            _currentComments = (_currentComments ?? 0) + 1;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            setState(() {
+              _currentComments = (_currentComments ?? 0) + 1;
+            });
+            context.read<SocialReelProvider>().incrementReelCommentCount(
+              widget.postId,
+            );
           });
         },
       ),
     );
+
+    _commentsSheetOpen = false;
+    if (!mounted) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _startProgressTimer();
+      unawaited(_resumePlaybackAfterOverlay(shouldResume));
+    });
   }
 
   Future<void> _handleShare() async {
     if (_post == null) return;
+    final shouldResume = _shouldResumeAfterOverlay;
 
     final shareText = AppConstants.buildReelShareText(
       widget.postId,
@@ -536,10 +763,11 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
     await ShareReelBottomSheet.show(
       context,
       shareText: shareText,
-      realPostId: widget.postId,
+      realPostId: _post!.realPostId ?? widget.postId,
       thumbnailUrl: coverImage,
       title: title,
     );
+    await _resumePlaybackAfterOverlay(shouldResume);
   }
 
   Future<void> _handleSave() async {
@@ -562,7 +790,29 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
     }
   }
 
+  bool get _isTextPost {
+    final type = _post?.contentType?.toLowerCase();
+    return type == 'text' ||
+        (_post?.textPostContent?.isNotEmpty ?? false);
+  }
+
+  bool get _isImagePost {
+    if (_isAudioPost || _isTextPost || _isVideo) return false;
+    final type = _post?.postType?.trim().toLowerCase();
+    if (type == 'image') {
+      return _post!.image.isNotEmpty;
+    }
+    return _post!.image.isNotEmpty && _post!.videoUrl.isEmpty;
+  }
+
   Widget _buildImageWidget(String imagePath) {
+    if (_isImagePost || _isTextPost) {
+      return FeedAdaptiveImage(
+        imagePath: imagePath,
+        isTextPost: _isTextPost,
+      );
+    }
+
     if (imagePath.isEmpty) {
       return Container(
         color: Colors.grey[900],
@@ -576,30 +826,25 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
       );
     }
 
-    final isNetworkImage =
-        imagePath.startsWith('http://') || imagePath.startsWith('https://');
-
-    if (isNetworkImage) {
-      // return AppCachedNetworkImage(imageUrl: imagePath, fit: BoxFit.contain);
-      return AppCachedNetworkImage(imageUrl: imagePath, fit: BoxFit.fill);
-    } else {
-      return Image.asset(
+    return ColoredBox(
+      color: Colors.black,
+      child: Image.network(
         imagePath,
-        fit: BoxFit.contain,
-        errorBuilder: (context, error, stackTrace) {
-          return Container(
-            color: Colors.grey[900],
-            child: Center(
-              child: Icon(
-                Icons.image_not_supported,
-                color: Colors.grey[600],
-                size: 48.w,
-              ),
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (_, __, ___) => Container(
+          color: Colors.grey[900],
+          child: Center(
+            child: Icon(
+              Icons.image_not_supported,
+              color: Colors.grey[600],
+              size: 48.w,
             ),
-          );
-        },
-      );
-    }
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildVideoWidget() {
@@ -619,54 +864,37 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
         final videoHeight = _videoController!.value.size.height;
 
         if (videoWidth > 0 && videoHeight > 0) {
-          return GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () {
-              if (_videoController!.value.isPlaying) {
-                _videoController!.pause();
-              } else {
-                _videoController!.play();
-              }
-            },
-            child: FittedBox(
-              fit: BoxFit.contain,
-              alignment: Alignment.center,
-              child: SizedBox(
-                width: videoWidth,
-                height: videoHeight,
-                child: VideoPlayer(_videoController!),
-              ),
+          return FittedBox(
+            fit: BoxFit.contain,
+            alignment: Alignment.center,
+            child: SizedBox(
+              width: videoWidth,
+              height: videoHeight,
+              child: VideoPlayer(_videoController!),
             ),
           );
         }
 
-        return GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () {
-            if (_videoController!.value.isPlaying) {
-              _videoController!.pause();
-            } else {
-              _videoController!.play();
-            }
-          },
-          child: SizedBox.expand(child: VideoPlayer(_videoController!)),
-        );
+        return SizedBox.expand(child: VideoPlayer(_videoController!));
       },
     );
   }
 
   Widget _buildAudioPostWidget() {
-    final bgColor = _parseHexColor(_post?.songImage) ?? Colors.grey.shade800;
+    final bgColor = AudioPostUtils.parseBackgroundColor(_post?.songImage);
+    final coverUrl = _post != null
+        ? AudioPostUtils.resolveAudioCoverImageUrl(
+            coverImage: _post!.coverImage,
+            imageUrls: _post!.image,
+          )
+        : null;
 
     return Stack(
       children: [
         if (_isVideoInitialized && _videoController != null)
           Positioned.fill(
             child: IgnorePointer(
-              child: Opacity(
-                opacity: 0,
-                child: _buildVideoWidget(),
-              ),
+              child: Opacity(opacity: 0, child: _buildVideoWidget()),
             ),
           ),
         Positioned.fill(
@@ -684,31 +912,34 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
                 }
               }
             },
-            child: Container(
-              color: bgColor,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(24.r),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.25),
-                      shape: BoxShape.circle,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (coverUrl != null)
+                  Positioned.fill(child: _buildAudioTextOverlayLayer(coverUrl))
+                else
+                  ColoredBox(color: bgColor),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(24.r),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.25),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.mic_rounded,
+                        size: 64.sp,
+                        color: Colors.white,
+                      ),
                     ),
-                    child: Icon(
-                      Icons.mic_rounded,
-                      size: 64.sp,
-                      color: Colors.white,
-                    ),
-                  ),
-                  SizedBox(height: 24.h),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32.w),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(
-                        14,
-                        (index) {
+                    SizedBox(height: 24.h),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 32.w),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(14, (index) {
                           final level = index < _audioWaveformLevels.length
                               ? _audioWaveformLevels[index]
                               : 0.2;
@@ -727,12 +958,12 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
                               ),
                             ),
                           );
-                        },
+                        }),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
@@ -749,6 +980,29 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
     }
   }
 
+  Widget _buildAudioTextOverlayLayer(String url) {
+    if (url.startsWith('http')) {
+      return Image.network(
+        url,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      );
+    }
+    final file = File(url);
+    if (file.existsSync()) {
+      return Image.file(
+        file,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
   Widget _buildCarouselVideoWidget(int mediaIndex, String videoUrl) {
     final controller = _videoControllers[mediaIndex];
     final isInitialized = _videoInitialized[mediaIndex] ?? false;
@@ -756,9 +1010,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
     if (!isInitialized || controller == null) {
       return Container(
         color: Colors.black,
-        child: const Center(
-          child: ThemedLoader(useLightColor: true),
-        ),
+        child: const Center(child: ThemedLoader(useLightColor: true)),
       );
     }
 
@@ -768,38 +1020,18 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
         final videoHeight = controller.value.size.height;
 
         if (videoWidth > 0 && videoHeight > 0) {
-          return GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () {
-              if (controller.value.isPlaying) {
-                controller.pause();
-              } else {
-                controller.play();
-              }
-            },
-            child: FittedBox(
-              fit: BoxFit.contain,
-              alignment: Alignment.center,
-              child: SizedBox(
-                width: videoWidth,
-                height: videoHeight,
-                child: VideoPlayer(controller),
-              ),
+          return FittedBox(
+            fit: BoxFit.contain,
+            alignment: Alignment.center,
+            child: SizedBox(
+              width: videoWidth,
+              height: videoHeight,
+              child: VideoPlayer(controller),
             ),
           );
         }
 
-        return GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () {
-            if (controller.value.isPlaying) {
-              controller.pause();
-            } else {
-              controller.play();
-            }
-          },
-          child: SizedBox.expand(child: VideoPlayer(controller)),
-        );
+        return SizedBox.expand(child: VideoPlayer(controller));
       },
     );
   }
@@ -854,29 +1086,6 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
             ),
           ),
         ),
-        // Progress bar for video
-        if (currentMedia?.isVideo == true)
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final progressWidth = constraints.maxWidth * _videoProgress;
-                return Container(
-                  height: 3.h,
-                  width: double.infinity,
-                  color: Colors.white.withValues(alpha: 0.3),
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    height: 3.h,
-                    width: progressWidth,
-                    color: Colors.white,
-                  ),
-                );
-              },
-            ),
-          ),
       ],
     );
   }
@@ -924,17 +1133,23 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
 
   @override
   void deactivate() {
-    // Stop audio/video when navigating away (e.g. push user profile, comments)
-    _audioPlayer.stop();
-    _videoController?.pause();
-    for (final c in _videoControllers.values) {
-      c.pause();
-    }
+    // Pause only — full teardown runs on pop/dispose (modals also call deactivate).
+    _pauseAllPlayback();
     super.deactivate();
   }
 
   @override
+  void activate() {
+    super.activate();
+    if (_pageActive && mounted && !_commentsSheetOpen) {
+      _resumePlaybackIfNeeded();
+    }
+  }
+
+  @override
   void dispose() {
+    _tearDownPlayback();
+    _videoProgressNotifier.dispose();
     _videoController?.removeListener(_onVideoProgress);
     _videoController?.dispose();
 
@@ -973,7 +1188,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
                 top: MediaQuery.of(context).padding.top + 8.h,
                 left: 16.w,
                 child: GestureDetector(
-                  onTap: () => context.pop(),
+                  onTap: _handleBack,
                   child: Container(
                     width: 36.w,
                     height: 36.w,
@@ -1002,26 +1217,32 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
         body: Stack(
           children: [
             Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.error_outline, color: Colors.white, size: 48.sp),
-              SizedBox(height: 16.h),
-              Text(
-                reelProvider.singleReelError?.message ?? 'Failed to load post',
-                style: AppTypography.bodyMedium.copyWith(color: Colors.white),
-                textAlign: TextAlign.center,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error_outline, color: Colors.white, size: 48.sp),
+                  SizedBox(height: 16.h),
+                  Text(
+                    reelProvider.singleReelError?.message ??
+                        'Failed to load post',
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: Colors.white,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 16.h),
+                  ElevatedButton(
+                    onPressed: _loadPost,
+                    child: const Text('Retry'),
+                  ),
+                ],
               ),
-              SizedBox(height: 16.h),
-              ElevatedButton(onPressed: _loadPost, child: const Text('Retry')),
-            ],
-          ),
-        ),
+            ),
             Positioned(
               top: MediaQuery.of(context).padding.top + 10.h,
               left: 16.w,
               child: GestureDetector(
-                onTap: () => context.pop(),
+                onTap: _handleBack,
                 child: Container(
                   width: 36.w,
                   height: 36.w,
@@ -1056,7 +1277,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
               top: MediaQuery.of(context).padding.top + 8.h,
               left: 16.w,
               child: GestureDetector(
-                onTap: () => context.pop(),
+                onTap: _handleBack,
                 child: Container(
                   width: 36.w,
                   height: 36.w,
@@ -1085,43 +1306,708 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
     );
     final songLabel = _post?.songs ?? '';
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-              // Main content
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: _buildContentWidget(),
+    final activeController = _activeVideoController;
+
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) {
+          _tearDownPlayback();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          children: [
+            // Main content
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: _buildContentWidget(),
+            ),
+
+            if (_pageActive &&
+                _showVideoPlayerControls &&
+                activeController != null &&
+                _activeVideoInitialized)
+              Positioned.fill(
+                child: FeedStyleVideoControlsOverlay(
+                  controller: activeController,
+                  isInitialized: _activeVideoInitialized,
+                  progressNotifier: _videoProgressNotifier,
+                  bottomOffset: 68.h,
+                  enabled: _pageActive,
+                ),
               ),
 
-              // Vote Overlay (if post is a vote post) - same position as dashboard
-              if (_post != null &&
-                  (_post!.voteEnabled == true || _post!.contentType == 'Vote'))
-                Positioned(
-                  left: 40.w,
-                  bottom: 260.h,
-                  child: SocialVoteOverlay(
-                    realPostId: _post!.realPostId ?? 0,
-                    question: _post!.title,
-                    options: _post!.voteOptions ?? [],
-                    voteCount: _post!.totalVote ?? _post!.voteCount ?? 0,
-                    votedByMe: _post!.votedByMe ?? false,
-                    voteExpiry: _post!.voteExpiry,
-                    myVote: _post!.myVote,
-                    voteSummary: _post!.voteSummary,
+            // Vote Overlay (if post is a vote post) - same position as dashboard
+            if (_post != null &&
+                (_post!.voteEnabled == true || _post!.contentType == 'Vote'))
+              Positioned(
+                left: 40.w,
+                bottom: 260.h,
+                child: SocialVoteOverlay(
+                  realPostId: _post!.realPostId ?? 0,
+                  question: _post!.title,
+                  options: _post!.voteOptions ?? [],
+                  voteCount: _post!.totalVote ?? _post!.voteCount ?? 0,
+                  votedByMe: _post!.votedByMe ?? false,
+                  voteExpiry: _post!.voteExpiry,
+                  myVote: _post!.myVote,
+                  voteSummary: _post!.voteSummary,
+                ),
+              ),
+
+            // Backdrop to close dropdowns/pickers when tapping outside
+            if (_isGiftDropdownOpen || _isEmojiPickerOpen)
+              Positioned.fill(
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _isGiftDropdownOpen = false;
+                      _isEmojiPickerOpen = false;
+                    });
+                  },
+                  behavior: HitTestBehavior.translucent,
+                  child: Container(color: Colors.transparent),
+                ),
+              ),
+
+            // Gift Options Dropdown
+            if (_isGiftDropdownOpen)
+              Positioned(
+                right: 82.w,
+                bottom: 190.h,
+                child: Material(
+                  color: Colors.transparent,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Rose Gift Option
+                      GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _isGiftDropdownOpen = false;
+                          });
+                          final reelProvider = Provider.of<SocialReelProvider>(
+                            context,
+                            listen: false,
+                          );
+                          reelProvider
+                              .giveReelRoseCountLike(realPostId: widget.postId)
+                              .then((success) {
+                                if (success && mounted) {
+                                  debugPrint('Rose gift sent successfully');
+                                }
+                              });
+                        },
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 38.w,
+                              height: 41.h,
+                              padding: EdgeInsets.symmetric(horizontal: 0.w),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.23),
+                                borderRadius: BorderRadius.circular(14.r),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '🌹',
+                                  style: TextStyle(
+                                    fontSize: 24.sp,
+                                    color: Colors.white,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: 2.h),
+                            Text(
+                              numberFormat.format(_feedData!.roseCount ?? 0),
+                              style: AppTypography.bodySmall.copyWith(
+                                fontSize: 10.sp,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 5.h),
+                      // Diamond Gift Option
+                      GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _isGiftDropdownOpen = false;
+                          });
+                          final reelProvider = Provider.of<SocialReelProvider>(
+                            context,
+                            listen: false,
+                          );
+                          reelProvider
+                              .giveReelDiamondCountLike(
+                                realPostId: widget.postId,
+                              )
+                              .then((success) {
+                                if (success && mounted) {
+                                  debugPrint('Diamond gift sent successfully');
+                                }
+                              });
+                        },
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 38.w,
+                              height: 41.h,
+                              padding: EdgeInsets.symmetric(horizontal: 0.w),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.23),
+                                borderRadius: BorderRadius.circular(14.r),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '💎',
+                                  style: TextStyle(
+                                    fontSize: 24.sp,
+                                    color: Colors.white,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: 2.h),
+                            Text(
+                              numberFormat.format(_feedData!.diamondCount ?? 0),
+                              style: AppTypography.bodySmall.copyWith(
+                                fontSize: 10.sp,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+              ),
 
-              // Back button overlay (dashboard-style, no AppBar)
+            // Action rail (right side buttons) - same position as dashboard reel
+            Positioned(
+              right: 10.w,
+              bottom: 100.h,
+              child: _ActionRail(
+                data: _feedData!,
+                numberFormat: numberFormat,
+                isLiked: _isLiked,
+                isSaved: _isSaved,
+                currentLikes: _currentLikes,
+                currentComments: _currentComments,
+                currentSaves: _currentSaves,
+                onSaveTap: _handleSave,
+                onGiftTap: () {
+                  setState(() {
+                    _isGiftDropdownOpen = false;
+                    _isEmojiPickerOpen = false;
+                  });
+                  final reelId = _post?.realPostId ?? widget.postId;
+                  final profileProvider = context.read<ProfileProvider>();
+                  final balance = profileProvider.userProfile?.virtualCoin ?? 0;
+                  LiveGiftBottomSheet.show(
+                    context,
+                    reelId: reelId,
+                    userBalance: balance,
+                    onGiftSent: (gift) {
+                      if (!context.mounted) return;
+                      LiveGiftBottomSheet.showGiftSentOverlay(context, gift);
+                      final reelProvider = Provider.of<SocialReelProvider>(
+                        context,
+                        listen: false,
+                      );
+                      reelProvider.incrementReelGiftCount(reelId);
+                    },
+                  );
+                },
+                onLikeTap: _handleLike,
+                onShareTap: _handleShare,
+                onRemixTap: () async {
+                  if (_post != null) {
+                    // Do not allow reshare on own posts
+                    final profileProvider = context.read<ProfileProvider>();
+                    final currentUserId = profileProvider.userProfile?.userId
+                        .toString();
+                    final postCreatorId = _post!.createdBy?.toString();
+                    if (currentUserId != null &&
+                        postCreatorId != null &&
+                        currentUserId == postCreatorId) {
+                      return;
+                    }
+
+                    final reelProvider = Provider.of<SocialReelProvider>(
+                      context,
+                      listen: false,
+                    );
+                    await reelProvider.createReShareReel(
+                      sharePostId: _post!.id,
+                      title: _post!.title,
+                      description: _post!.description,
+                      image:
+                          const [], // Reshare: no extra thumbnail, only video and text
+                      emoji: _post!.emoji,
+                      videoUrl: _post!.videoUrl.isNotEmpty
+                          ? _post!.videoUrl
+                          : [],
+                      coverImage: '', // Reshare: no cover/thumbnail
+                      status: _post!.status,
+                      reelType: _post!.reelType,
+                      shoppingDealsItemId: null,
+                      trackId: _post!.trackId,
+                      tagged: null,
+                      songs: _post!.songs,
+                      hashtag: _post!.hashtag,
+                      caption: _post!.caption,
+                    );
+                  }
+                },
+                onCommentTap: _handleComment,
+                onMoreTap: _showMoreOptionsSheet,
+                onMusicTap:
+                    ((_feedData!.trackId != null &&
+                            _feedData!.trackId!.isNotEmpty) ||
+                        songLabel.trim().isNotEmpty)
+                    ? () {
+                        final song = Song(
+                          title: songLabel.isNotEmpty
+                              ? songLabel
+                              : (_feedData!.songLabelKey),
+                          albumArtPath: _feedData!.songImage ?? '',
+                          albumArtOverlayPath: '',
+                          albumArtUrl: _feedData!.songImage,
+                          trackId: _feedData!.trackId,
+                          streamUrl: _feedData!.trackId != null
+                              ? AudiusService.instance.getStreamUrl(
+                                  _feedData!.trackId!,
+                                )
+                              : null,
+                        );
+                        context.push(
+                          AppRoutes.socialCreate,
+                          extra: {'selectedSong': song},
+                        );
+                      }
+                    : null,
+              ),
+            ),
+
+            // Bottom bar with creator chip + caption (dashboard-style layout)
+            Positioned(
+              left: 0,
+              right: 10,
+              bottom: 90,
+              child: Container(
+                padding: EdgeInsets.fromLTRB(10.w, 12.h, 85.w, 16.h),
+
+                // decoration: BoxDecoration(
+                //   color: Colors.black.withOpacity(0.75),
+                // ),
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Builder(
+                    builder: (context) {
+                      final reelProvider = context.watch<SocialReelProvider>();
+                      final friendProvider = context
+                          .watch<FriendRequestProvider>();
+                      final creatorId = _feedData!.creatorId;
+                      final initialFollowed =
+                          _post?.isFollowedByMe == true ||
+                          (creatorId != null &&
+                              creatorId.isNotEmpty &&
+                              (reelProvider.isCreatorFollowed(creatorId) ||
+                                  friendProvider.friends.any(
+                                    (f) =>
+                                        f.userId.toString() == creatorId ||
+                                        f.userMongoId == creatorId,
+                                  )));
+                      final titleText = _post?.title ?? '';
+                      final hasCaption =
+                          caption.trim().isNotEmpty ||
+                          titleText.trim().isNotEmpty;
+                      final maxWidth = 1.sw - 16.w - 85.w - 24.w;
+                      final titleOverflows =
+                          titleText.trim().isNotEmpty &&
+                          _doesTextOverflow(
+                            context,
+                            titleText,
+                            AppTypography.bodyMedium.copyWith(
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                              height: 1.4,
+                            ),
+                            maxWidth,
+                            2,
+                          );
+                      final captionOverflows =
+                          caption.trim().isNotEmpty &&
+                          _doesTextOverflow(
+                            context,
+                            caption,
+                            AppTypography.bodyMedium.copyWith(
+                              fontSize: 13.sp,
+                              color: Colors.white,
+                              height: 1.4,
+                            ),
+                            maxWidth,
+                            2,
+                          );
+                      final hasOverflow = titleOverflows || captionOverflows;
+
+                      return hasCaption
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _CreatorChip(
+                                  avatarAsset: _feedData!.creatorAvatar,
+                                  creatorName: creatorName,
+                                  creatorSubtitle: creatorSubtitle,
+                                  followLabel:
+                                      localizations.translate(
+                                        'dashboardFollow',
+                                      ) ??
+                                      'Follow',
+                                  creatorId: creatorId,
+                                  createdAt: _feedData!.createdAt,
+                                  initialFollowed: initialFollowed,
+                                  onTap: () {
+                                    final cId =
+                                        _post?.createdBy?.toString() ?? '';
+                                    final profileProvider = context
+                                        .read<ProfileProvider>();
+                                    final isOwnProfile =
+                                        cId.isNotEmpty &&
+                                        profileProvider.userProfile?.userId
+                                                .toString() ==
+                                            cId;
+                                    context.push(
+                                      AppRoutes.socialUserProfile,
+                                      extra: {
+                                        'userId': cId,
+                                        'creatorId': cId,
+                                        'userName': creatorName,
+                                        'userAvatar': _feedData!.creatorAvatar,
+                                        'userBio': creatorSubtitle,
+                                        'isFollowed': initialFollowed,
+                                        'isOwnProfile': isOwnProfile,
+                                      },
+                                    );
+                                  },
+                                ),
+                                SizedBox(height: 8.h),
+                                // GestureDetector(
+                                //   onTap: hasOverflow
+                                //       ? () {
+                                //           setState(() {
+                                //             _isCaptionExpanded =
+                                //                 !_isCaptionExpanded;
+                                //           });
+                                //         }
+                                //       : null,
+                                //   child: Column(
+                                //     mainAxisSize: MainAxisSize.min,
+                                //     crossAxisAlignment:
+                                //         CrossAxisAlignment.start,
+                                //     children: [
+                                //       if (titleText.trim().isNotEmpty)
+                                //         Padding(
+                                //           padding: const EdgeInsets.only(left: 8.0),
+                                //           child: Text(
+                                //             titleText,
+                                //             style: AppTypography.bodyMedium
+                                //                 .copyWith(
+                                //               fontSize: 13.sp,
+                                //               color: Colors.white,
+                                //               fontWeight: FontWeight.w600,
+                                //               height: 1.4,
+                                //             ),
+                                //             maxLines:
+                                //                 _isCaptionExpanded ? null : 2,
+                                //             overflow: _isCaptionExpanded
+                                //                 ? null
+                                //                 : TextOverflow.ellipsis,
+                                //           ),
+                                //         ),
+                                //       if (titleText.trim().isNotEmpty &&
+                                //           caption.trim().isNotEmpty)
+                                //         SizedBox(height: 4.h),
+                                //       if (caption.trim().isNotEmpty)
+                                //         Text(
+                                //           caption,
+                                //           style: AppTypography.bodyMedium
+                                //               .copyWith(
+                                //             fontSize: 13.sp,
+                                //             color: Colors.white,
+                                //             height: 1.4,
+                                //           ),
+                                //           maxLines:
+                                //               _isCaptionExpanded ? null : 2,
+                                //           overflow: _isCaptionExpanded
+                                //               ? null
+                                //               : TextOverflow.ellipsis,
+                                //         ),
+                                //       if (hasOverflow && !_isCaptionExpanded)
+                                //         Padding(
+                                //           padding: EdgeInsets.only(top: 4.h),
+                                //           child: Text(
+                                //             localizations.translate(
+                                //                   'dashboardShowMore',
+                                //                 ) ??
+                                //                 'show more',
+                                //             style: AppTypography.bodySmall
+                                //                 .copyWith(
+                                //               fontSize: 12.sp,
+                                //               color: Colors.white
+                                //                   .withOpacity(0.9),
+                                //               fontWeight: FontWeight.w500,
+                                //             ),
+                                //           ),
+                                //         ),
+                                //     ],
+                                //   ),
+                                // ),
+                                GestureDetector(
+                                  onTap: () {
+                                    final fullText =
+                                        "${titleText.trim()} ${caption.trim()}"
+                                            .trim();
+
+                                    if (fullText.length > 25) {
+                                      setState(() {
+                                        _isCaptionExpanded =
+                                            !_isCaptionExpanded;
+                                      });
+                                    }
+                                  },
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      // Builder(
+                                      //   builder: (context) {
+                                      //     const int maxChars = 25;
+                                      //
+                                      //     final fullText =
+                                      //     "${titleText.trim()} ${caption.trim()}".trim();
+                                      //
+                                      //     final isLong = fullText.length > maxChars;
+                                      //
+                                      //     final displayText = _isCaptionExpanded || !isLong
+                                      //         ? fullText
+                                      //         : fullText.substring(0, maxChars);
+                                      //
+                                      //     return RichText(
+                                      //       text: TextSpan(
+                                      //         style: AppTypography.bodyMedium.copyWith(
+                                      //           fontSize: 13.sp,
+                                      //           color: Colors.white,
+                                      //           height: 1.4,
+                                      //         ),
+                                      //         children: [
+                                      //           /// 🔥 TITLE STYLE (bold)
+                                      //           if (titleText.trim().isNotEmpty)
+                                      //             TextSpan(
+                                      //               text: _isCaptionExpanded || !isLong
+                                      //                   ? "${titleText.trim()} "
+                                      //                   : (displayText.startsWith(titleText.trim())
+                                      //                   ? "${titleText.trim()} "
+                                      //                   : ""),
+                                      //               style: AppTypography.bodyMedium.copyWith(
+                                      //                 fontSize: 13.sp,
+                                      //                 color: Colors.white,
+                                      //                 fontWeight: FontWeight.w600,
+                                      //               ),
+                                      //             ),
+                                      //
+                                      //           /// 🔥 CAPTION TEXT
+                                      //           TextSpan(
+                                      //             text: _isCaptionExpanded || !isLong
+                                      //                 ? caption.trim()
+                                      //                 : displayText.replaceFirst(titleText.trim(), ''),
+                                      //           ),
+                                      //
+                                      //           /// 🔥 SEE MORE / LESS
+                                      //           if (isLong && !_isCaptionExpanded)
+                                      //             const TextSpan(text: '... '),
+                                      //
+                                      //           if (isLong)
+                                      //             TextSpan(
+                                      //               text: _isCaptionExpanded
+                                      //                   ? ' see less'
+                                      //                   : ' see more',
+                                      //               style: TextStyle(
+                                      //                 fontSize: 12.sp,
+                                      //                 color: Colors.white.withOpacity(0.9),
+                                      //                 fontWeight: FontWeight.w500,
+                                      //               ),
+                                      //             ),
+                                      //         ],
+                                      //       ),
+                                      //     );
+                                      //   },
+                                      // ),
+                                      Builder(
+                                        builder: (context) {
+                                          const int maxChars = 25;
+
+                                          final hasTitle = titleText
+                                              .trim()
+                                              .isNotEmpty;
+                                          final hasCaption = caption
+                                              .trim()
+                                              .isNotEmpty;
+
+                                          final fullText =
+                                              "${titleText.trim()} ${caption.trim()}"
+                                                  .trim();
+
+                                          final isLong =
+                                              fullText.length > maxChars;
+
+                                          /// 👉 COLLAPSED → ONLY TITLE
+                                          final collapsedText = hasTitle
+                                              ? (titleText.length > maxChars
+                                                    ? titleText.substring(
+                                                        0,
+                                                        maxChars,
+                                                      )
+                                                    : titleText)
+                                              : "";
+
+                                          return GestureDetector(
+                                            onTap: isLong
+                                                ? () {
+                                                    setState(() {
+                                                      _isCaptionExpanded =
+                                                          !_isCaptionExpanded;
+                                                    });
+                                                  }
+                                                : null,
+                                            child: RichText(
+                                              text: TextSpan(
+                                                style: AppTypography.bodyMedium
+                                                    .copyWith(
+                                                      fontSize: 13.sp,
+                                                      color: Colors.white,
+                                                      height: 1.4,
+                                                    ),
+                                                children: [
+                                                  /// 🔥 TITLE (ALWAYS)
+                                                  if (hasTitle)
+                                                    TextSpan(
+                                                      text:
+                                                          _isCaptionExpanded ||
+                                                              !isLong
+                                                          ? "${titleText.trim()}${hasCaption ? '\n' : ''}"
+                                                          : collapsedText,
+                                                      style: AppTypography
+                                                          .bodyMedium
+                                                          .copyWith(
+                                                            fontSize: 13.sp,
+                                                            color: Colors.white,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
+                                                    ),
+
+                                                  /// 🔥 CAPTION (ONLY WHEN EXPANDED)
+                                                  if (_isCaptionExpanded &&
+                                                      hasCaption)
+                                                    TextSpan(
+                                                      text: caption.trim(),
+                                                    ),
+
+                                                  /// 🔥 SEE MORE / LESS
+                                                  if (isLong &&
+                                                      !_isCaptionExpanded)
+                                                    const TextSpan(
+                                                      text: '... ',
+                                                    ),
+
+                                                  if (isLong)
+                                                    TextSpan(
+                                                      text: _isCaptionExpanded
+                                                          ? ' see less'
+                                                          : ' see more',
+                                                      style: TextStyle(
+                                                        fontSize: 12.sp,
+                                                        color: Colors.white
+                                                            .withOpacity(0.9),
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            )
+                          : _CreatorChip(
+                              avatarAsset: _feedData!.creatorAvatar,
+                              creatorName: creatorName,
+                              creatorSubtitle: creatorSubtitle,
+                              followLabel:
+                                  localizations.translate('dashboardFollow') ??
+                                  'Follow',
+                              creatorId: creatorId,
+                              createdAt: _feedData!.createdAt,
+                              initialFollowed: initialFollowed,
+                              onTap: () {
+                                final cId = _post?.createdBy?.toString() ?? '';
+                                final profileProvider = context
+                                    .read<ProfileProvider>();
+                                final isOwnProfile =
+                                    cId.isNotEmpty &&
+                                    profileProvider.userProfile?.userId
+                                            .toString() ==
+                                        cId;
+                                context.push(
+                                  AppRoutes.socialUserProfile,
+                                  extra: {
+                                    'userId': cId,
+                                    'creatorId': cId,
+                                    'userName': creatorName,
+                                    'userAvatar': _feedData!.creatorAvatar,
+                                    'userBio': creatorSubtitle,
+                                    'isFollowed': initialFollowed,
+                                    'isOwnProfile': isOwnProfile,
+                                  },
+                                );
+                              },
+                            );
+                    },
+                  ),
+                ),
+              ),
+            ),
+
+            // Mute/Unmute button - same position as dashboard reel
+            if (_shouldShowMuteButton())
               Positioned(
-                top: MediaQuery.of(context).padding.top + 15.h,
-                left: 10.w,
+                left: 16.w,
+                bottom: 120.h,
                 child: GestureDetector(
-                  onTap: () => context.pop(),
+                  onTap: _toggleSound,
+                  behavior: HitTestBehavior.opaque,
                   child: Container(
                     width: 36.w,
                     height: 36.w,
@@ -1130,753 +2016,113 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      Icons.arrow_back,
+                      _isSoundEnabled ? Icons.volume_up : Icons.volume_off,
                       color: Colors.white,
-                      size: 20.sp,
+                      size: 18.w,
                     ),
                   ),
                 ),
               ),
-              // Backdrop to close dropdowns/pickers when tapping outside
-              if (_isGiftDropdownOpen || _isEmojiPickerOpen)
-                Positioned.fill(
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _isGiftDropdownOpen = false;
-                        _isEmojiPickerOpen = false;
-                      });
-                    },
-                    behavior: HitTestBehavior.translucent,
-                    child: Container(color: Colors.transparent),
-                  ),
-                ),
 
-              // Gift Options Dropdown
-              if (_isGiftDropdownOpen)
-                Positioned(
-                  right: 82.w,
-                  bottom: 190.h,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Rose Gift Option
-                        GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _isGiftDropdownOpen = false;
-                            });
-                            final reelProvider =
-                                Provider.of<SocialReelProvider>(
-                                  context,
-                                  listen: false,
-                                );
-                            reelProvider
-                                .giveReelRoseCountLike(
-                                  realPostId: widget.postId,
-                                )
-                                .then((success) {
-                                  if (success && mounted) {
-                                    debugPrint('Rose gift sent successfully');
-                                  }
-                                });
-                          },
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 38.w,
-                                height: 41.h,
-                                padding: EdgeInsets.symmetric(horizontal: 0.w),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.23),
-                                  borderRadius: BorderRadius.circular(14.r),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    '🌹',
-                                    style: TextStyle(
-                                      fontSize: 24.sp,
-                                      color: Colors.white,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: 2.h),
-                              Text(
-                                numberFormat.format(_feedData!.roseCount ?? 0),
-                                style: AppTypography.bodySmall.copyWith(
-                                  fontSize: 10.sp,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(height: 5.h),
-                        // Diamond Gift Option
-                        GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _isGiftDropdownOpen = false;
-                            });
-                            final reelProvider =
-                                Provider.of<SocialReelProvider>(
-                                  context,
-                                  listen: false,
-                                );
-                            reelProvider
-                                .giveReelDiamondCountLike(
-                                  realPostId: widget.postId,
-                                )
-                                .then((success) {
-                                  if (success && mounted) {
-                                    debugPrint(
-                                      'Diamond gift sent successfully',
-                                    );
-                                  }
-                                });
-                          },
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 38.w,
-                                height: 41.h,
-                                padding: EdgeInsets.symmetric(horizontal: 0.w),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.23),
-                                  borderRadius: BorderRadius.circular(14.r),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    '💎',
-                                    style: TextStyle(
-                                      fontSize: 24.sp,
-                                      color: Colors.white,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: 2.h),
-                              Text(
-                                numberFormat.format(
-                                  _feedData!.diamondCount ?? 0,
-                                ),
-                                style: AppTypography.bodySmall.copyWith(
-                                  fontSize: 10.sp,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-              // Action rail (right side buttons) - same position as dashboard reel
-              Positioned(
-                right: 10.w,
-                bottom: 100.h,
-                child: _ActionRail(
-                  data: _feedData!,
-                  numberFormat: numberFormat,
-                  isLiked: _isLiked,
-                  isSaved: _isSaved,
-                  currentLikes: _currentLikes,
-                  currentComments: _currentComments,
-                  currentSaves: _currentSaves,
-                  onSaveTap: _handleSave,
-                  onGiftTap: () {
-                    setState(() {
-                      _isGiftDropdownOpen = false;
-                      _isEmojiPickerOpen = false;
-                    });
-                    final reelId = _post?.realPostId ?? widget.postId;
-                    final profileProvider = context.read<ProfileProvider>();
-                    final balance = profileProvider.userProfile?.virtualCoin ?? 0;
-                    LiveGiftBottomSheet.show(
-                      context,
-                      reelId: reelId,
-                      userBalance: balance,
-                      onGiftSent: (gift) {
-                        if (!context.mounted) return;
-                        LiveGiftBottomSheet.showGiftSentOverlay(context, gift);
-                        final reelProvider = Provider.of<SocialReelProvider>(
-                          context,
-                          listen: false,
-                        );
-                        reelProvider.incrementReelGiftCount(reelId);
-                      },
-                    );
-                  },
-                  onLikeTap: _handleLike,
-                  onShareTap: _handleShare,
-                  onRemixTap: () async {
-                    if (_post != null) {
-                      // Do not allow reshare on own posts
-                      final profileProvider = context.read<ProfileProvider>();
-                      final currentUserId = profileProvider.userProfile?.userId
-                          .toString();
-                      final postCreatorId = _post!.createdBy?.toString();
-                      if (currentUserId != null &&
-                          postCreatorId != null &&
-                          currentUserId == postCreatorId) {
-                        return;
-                      }
-
-                      final reelProvider = Provider.of<SocialReelProvider>(
-                        context,
-                        listen: false,
-                      );
-                      await reelProvider.createReShareReel(
-                        sharePostId: _post!.id,
-                        title: _post!.title,
-                        description: _post!.description,
-                        image: const [], // Reshare: no extra thumbnail, only video and text
-                        emoji: _post!.emoji,
-                        videoUrl: _post!.videoUrl.isNotEmpty
-                            ? _post!.videoUrl
-                            : [],
-                        coverImage: '', // Reshare: no cover/thumbnail
-                        status: _post!.status,
-                        reelType: _post!.reelType,
-                        shoppingDealsItemId: null,
-                        trackId: _post!.trackId,
-                        tagged: null,
-                        songs: _post!.songs,
-                        hashtag: _post!.hashtag,
-                        caption: _post!.caption,
-                      );
-                    }
-                  },
-                  onCommentTap: _handleComment,
-                  onMusicTap:
-                      (_feedData!.trackId != null &&
-                              _feedData!.trackId!.isNotEmpty)
-                          ? () {
-                              final song = Song(
-                                title: songLabel.isNotEmpty
-                                    ? songLabel
-                                    : (_feedData!.songLabelKey),
-                                albumArtPath: _feedData!.songImage ?? '',
-                                albumArtOverlayPath: '',
-                                albumArtUrl: _feedData!.songImage,
-                                trackId: _feedData!.trackId,
-                                streamUrl: _feedData!.trackId != null
-                                    ? AudiusService.instance
-                                        .getStreamUrl(_feedData!.trackId!)
-                                    : null,
-                              );
-                              context.push(
-                                AppRoutes.socialCreate,
-                                extra: {'selectedSong': song},
-                              );
-                            }
-                          : null,
-                ),
-              ),
-
-              // Bottom bar with creator chip + caption (dashboard-style layout)
-              Positioned(
-                left: 0,
-                right: 10,
-                bottom: 90,
+            // ✅ Bottom Comment Input (Instagram style - opens bottomsheet)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SafeArea(
+                top: false,
                 child: Container(
-                  padding: EdgeInsets.fromLTRB(10.w, 12.h, 85.w, 16.h),
-                  // decoration: BoxDecoration(
-                  //   color: Colors.black.withOpacity(0.75),
-                  // ),
-
-                  child: Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Builder(
-                      builder: (context) {
-                        final reelProvider =
-                            context.watch<SocialReelProvider>();
-                        final friendProvider =
-                            context.watch<FriendRequestProvider>();
-                        final creatorId = _feedData!.creatorId;
-                        final initialFollowed = _post?.isFollowedByMe == true ||
-                            (creatorId != null &&
-                                creatorId.isNotEmpty &&
-                                (reelProvider.isCreatorFollowed(creatorId) ||
-                                    friendProvider.friends.any((f) =>
-                                        f.userId.toString() == creatorId ||
-                                        f.userMongoId == creatorId)));
-                        final titleText = _post?.title ?? '';
-                        final hasCaption = caption.trim().isNotEmpty ||
-                            titleText.trim().isNotEmpty;
-                        final maxWidth = 1.sw - 16.w - 85.w - 24.w;
-                        final titleOverflows = titleText.trim().isNotEmpty &&
-                            _doesTextOverflow(
-                              context,
-                              titleText,
-                              AppTypography.bodyMedium.copyWith(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                                height: 1.4,
-                              ),
-                              maxWidth,
-                              2,
-                            );
-                        final captionOverflows = caption.trim().isNotEmpty &&
-                            _doesTextOverflow(
-                              context,
-                              caption,
-                              AppTypography.bodyMedium.copyWith(
-                                fontSize: 13.sp,
-                                color: Colors.white,
-                                height: 1.4,
-                              ),
-                              maxWidth,
-                              2,
-                            );
-                        final hasOverflow = titleOverflows || captionOverflows;
-
-                        return hasCaption
-                            ? Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _CreatorChip(
-                                    avatarAsset: _feedData!.creatorAvatar,
-                                    creatorName: creatorName,
-                                    creatorSubtitle: creatorSubtitle,
-                                    followLabel: localizations.translate(
-                                          'dashboardFollow',
-                                        ) ??
-                                        'Follow',
-                                    creatorId: creatorId,
-                                    createdAt: _feedData!.createdAt,
-                                    initialFollowed: initialFollowed,
-                                    onTap: () {
-                                      final cId =
-                                          _post?.createdBy?.toString() ?? '';
-                                      final profileProvider =
-                                          context.read<ProfileProvider>();
-                                      final isOwnProfile = cId.isNotEmpty &&
-                                          profileProvider.userProfile?.userId
-                                                  .toString() ==
-                                              cId;
-                                      context.push(
-                                        AppRoutes.socialUserProfile,
-                                        extra: {
-                                          'userId': cId,
-                                          'creatorId': cId,
-                                          'userName': creatorName,
-                                          'userAvatar': _feedData!.creatorAvatar,
-                                          'userBio': creatorSubtitle,
-                                          'isFollowed': initialFollowed,
-                                          'isOwnProfile': isOwnProfile,
-                                        },
-                                      );
-                                    },
-                                  ),
-                                  SizedBox(height: 8.h),
-                                  // GestureDetector(
-                                  //   onTap: hasOverflow
-                                  //       ? () {
-                                  //           setState(() {
-                                  //             _isCaptionExpanded =
-                                  //                 !_isCaptionExpanded;
-                                  //           });
-                                  //         }
-                                  //       : null,
-                                  //   child: Column(
-                                  //     mainAxisSize: MainAxisSize.min,
-                                  //     crossAxisAlignment:
-                                  //         CrossAxisAlignment.start,
-                                  //     children: [
-                                  //       if (titleText.trim().isNotEmpty)
-                                  //         Padding(
-                                  //           padding: const EdgeInsets.only(left: 8.0),
-                                  //           child: Text(
-                                  //             titleText,
-                                  //             style: AppTypography.bodyMedium
-                                  //                 .copyWith(
-                                  //               fontSize: 13.sp,
-                                  //               color: Colors.white,
-                                  //               fontWeight: FontWeight.w600,
-                                  //               height: 1.4,
-                                  //             ),
-                                  //             maxLines:
-                                  //                 _isCaptionExpanded ? null : 2,
-                                  //             overflow: _isCaptionExpanded
-                                  //                 ? null
-                                  //                 : TextOverflow.ellipsis,
-                                  //           ),
-                                  //         ),
-                                  //       if (titleText.trim().isNotEmpty &&
-                                  //           caption.trim().isNotEmpty)
-                                  //         SizedBox(height: 4.h),
-                                  //       if (caption.trim().isNotEmpty)
-                                  //         Text(
-                                  //           caption,
-                                  //           style: AppTypography.bodyMedium
-                                  //               .copyWith(
-                                  //             fontSize: 13.sp,
-                                  //             color: Colors.white,
-                                  //             height: 1.4,
-                                  //           ),
-                                  //           maxLines:
-                                  //               _isCaptionExpanded ? null : 2,
-                                  //           overflow: _isCaptionExpanded
-                                  //               ? null
-                                  //               : TextOverflow.ellipsis,
-                                  //         ),
-                                  //       if (hasOverflow && !_isCaptionExpanded)
-                                  //         Padding(
-                                  //           padding: EdgeInsets.only(top: 4.h),
-                                  //           child: Text(
-                                  //             localizations.translate(
-                                  //                   'dashboardShowMore',
-                                  //                 ) ??
-                                  //                 'show more',
-                                  //             style: AppTypography.bodySmall
-                                  //                 .copyWith(
-                                  //               fontSize: 12.sp,
-                                  //               color: Colors.white
-                                  //                   .withOpacity(0.9),
-                                  //               fontWeight: FontWeight.w500,
-                                  //             ),
-                                  //           ),
-                                  //         ),
-                                  //     ],
-                                  //   ),
-                                  // ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      final fullText = "${titleText.trim()} ${caption.trim()}".trim();
-
-                                      if (fullText.length > 25) {
-                                        setState(() {
-                                          _isCaptionExpanded = !_isCaptionExpanded;
-                                        });
-                                      }
-                                    },
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        // Builder(
-                                        //   builder: (context) {
-                                        //     const int maxChars = 25;
-                                        //
-                                        //     final fullText =
-                                        //     "${titleText.trim()} ${caption.trim()}".trim();
-                                        //
-                                        //     final isLong = fullText.length > maxChars;
-                                        //
-                                        //     final displayText = _isCaptionExpanded || !isLong
-                                        //         ? fullText
-                                        //         : fullText.substring(0, maxChars);
-                                        //
-                                        //     return RichText(
-                                        //       text: TextSpan(
-                                        //         style: AppTypography.bodyMedium.copyWith(
-                                        //           fontSize: 13.sp,
-                                        //           color: Colors.white,
-                                        //           height: 1.4,
-                                        //         ),
-                                        //         children: [
-                                        //           /// 🔥 TITLE STYLE (bold)
-                                        //           if (titleText.trim().isNotEmpty)
-                                        //             TextSpan(
-                                        //               text: _isCaptionExpanded || !isLong
-                                        //                   ? "${titleText.trim()} "
-                                        //                   : (displayText.startsWith(titleText.trim())
-                                        //                   ? "${titleText.trim()} "
-                                        //                   : ""),
-                                        //               style: AppTypography.bodyMedium.copyWith(
-                                        //                 fontSize: 13.sp,
-                                        //                 color: Colors.white,
-                                        //                 fontWeight: FontWeight.w600,
-                                        //               ),
-                                        //             ),
-                                        //
-                                        //           /// 🔥 CAPTION TEXT
-                                        //           TextSpan(
-                                        //             text: _isCaptionExpanded || !isLong
-                                        //                 ? caption.trim()
-                                        //                 : displayText.replaceFirst(titleText.trim(), ''),
-                                        //           ),
-                                        //
-                                        //           /// 🔥 SEE MORE / LESS
-                                        //           if (isLong && !_isCaptionExpanded)
-                                        //             const TextSpan(text: '... '),
-                                        //
-                                        //           if (isLong)
-                                        //             TextSpan(
-                                        //               text: _isCaptionExpanded
-                                        //                   ? ' see less'
-                                        //                   : ' see more',
-                                        //               style: TextStyle(
-                                        //                 fontSize: 12.sp,
-                                        //                 color: Colors.white.withOpacity(0.9),
-                                        //                 fontWeight: FontWeight.w500,
-                                        //               ),
-                                        //             ),
-                                        //         ],
-                                        //       ),
-                                        //     );
-                                        //   },
-                                        // ),
-                                        Builder(
-                                          builder: (context) {
-                                            const int maxChars = 25;
-
-                                            final hasTitle = titleText.trim().isNotEmpty;
-                                            final hasCaption = caption.trim().isNotEmpty;
-
-                                            final fullText =
-                                            "${titleText.trim()} ${caption.trim()}".trim();
-
-                                            final isLong = fullText.length > maxChars;
-
-                                            /// 👉 COLLAPSED → ONLY TITLE
-                                            final collapsedText = hasTitle
-                                                ? (titleText.length > maxChars
-                                                ? titleText.substring(0, maxChars)
-                                                : titleText)
-                                                : "";
-
-                                            return GestureDetector(
-                                              onTap: isLong
-                                                  ? () {
-                                                setState(() {
-                                                  _isCaptionExpanded = !_isCaptionExpanded;
-                                                });
-                                              }
-                                                  : null,
-                                              child: RichText(
-                                                text: TextSpan(
-                                                  style: AppTypography.bodyMedium.copyWith(
-                                                    fontSize: 13.sp,
-                                                    color: Colors.white,
-                                                    height: 1.4,
-                                                  ),
-                                                  children: [
-                                                    /// 🔥 TITLE (ALWAYS)
-                                                    if (hasTitle)
-                                                      TextSpan(
-                                                        text: _isCaptionExpanded || !isLong
-                                                            ? "${titleText.trim()}${hasCaption ? '\n' : ''}"
-                                                            : collapsedText,
-                                                        style: AppTypography.bodyMedium.copyWith(
-                                                          fontSize: 13.sp,
-                                                          color: Colors.white,
-                                                          fontWeight: FontWeight.w600,
-                                                        ),
-                                                      ),
-
-                                                    /// 🔥 CAPTION (ONLY WHEN EXPANDED)
-                                                    if (_isCaptionExpanded && hasCaption)
-                                                      TextSpan(
-                                                        text: caption.trim(),
-                                                      ),
-
-                                                    /// 🔥 SEE MORE / LESS
-                                                    if (isLong && !_isCaptionExpanded)
-                                                      const TextSpan(text: '... '),
-
-                                                    if (isLong)
-                                                      TextSpan(
-                                                        text: _isCaptionExpanded ? ' see less' : ' see more',
-                                                        style: TextStyle(
-                                                          fontSize: 12.sp,
-                                                          color: Colors.white.withOpacity(0.9),
-                                                          fontWeight: FontWeight.w500,
-                                                        ),
-                                                      ),
-                                                  ],
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                  )
-                                ],
-                              )
-                            : _CreatorChip(
-                                avatarAsset: _feedData!.creatorAvatar,
-                                creatorName: creatorName,
-                                creatorSubtitle: creatorSubtitle,
-                                followLabel: localizations.translate(
-                                      'dashboardFollow',
-                                    ) ??
-                                    'Follow',
-                                creatorId: creatorId,
-                                createdAt: _feedData!.createdAt,
-                                initialFollowed: initialFollowed,
-                                onTap: () {
-                                  final cId =
-                                      _post?.createdBy?.toString() ?? '';
-                                  final profileProvider =
-                                      context.read<ProfileProvider>();
-                                  final isOwnProfile = cId.isNotEmpty &&
-                                      profileProvider.userProfile?.userId
-                                              .toString() ==
-                                          cId;
-                                  context.push(
-                                    AppRoutes.socialUserProfile,
-                                    extra: {
-                                      'userId': cId,
-                                      'creatorId': cId,
-                                      'userName': creatorName,
-                                      'userAvatar': _feedData!.creatorAvatar,
-                                      'userBio': creatorSubtitle,
-                                      'isFollowed': initialFollowed,
-                                      'isOwnProfile': isOwnProfile,
-                                    },
-                                  );
-                                },
-                              );
-                      },
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 12.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.75),
+                    border: Border(
+                      top: BorderSide(color: Colors.white.withOpacity(0.1)),
                     ),
                   ),
-                ),
-              ),
-
-              // Mute/Unmute button - same position as dashboard reel
-              if (_shouldShowMuteButton())
-                Positioned(
-                  left: 16.w,
-                  bottom: 120.h,
                   child: GestureDetector(
-                    onTap: _toggleSound,
-                    behavior: HitTestBehavior.opaque,
+                    onTap: _handleComment, // ✅ SAME FUNCTION (NO CHANGE)
                     child: Container(
-                      width: 36.w,
-                      height: 36.w,
+                      height: 45.h,
+                      padding: EdgeInsets.symmetric(horizontal: 14.w),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.4),
-                        shape: BoxShape.circle,
+                        color: Colors.white.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(25.r),
                       ),
-                      child: Icon(
-                        _isSoundEnabled ? Icons.volume_up : Icons.volume_off,
-                        color: Colors.white,
-                        size: 18.w,
-                      ),
-                    ),
-                  ),
-                ),
-
-              // Progress bar at bottom - only show for video posts
-              if (_isVideo)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final progressWidth =
-                          constraints.maxWidth * _videoProgress;
-                      return Container(
-                        width: double.infinity,
-                        height: 2.h,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFD9D9D9),
-                        ),
-                        child: Stack(
-                          children: [
-                            // Progress indicator with gradient
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 100),
-                              width: progressWidth,
-                              height: 2.h,
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Color(
-                                      0xFFFF467E,
-                                    ), // AppColors.dashboardPink
-                                    Color(
-                                      0xFFFF9557,
-                                    ), // AppColors.dashboardOrange
-                                  ],
-                                ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.chat_bubble_outline,
+                            color: Colors.white.withOpacity(0.7),
+                            size: 18.sp,
+                          ),
+                          SizedBox(width: 10.w),
+                          Expanded(
+                            child: Text(
+                              "Add a comment...",
+                              style: TextStyle(
+                                color: Colors.white.withOpacity(0.6),
+                                fontSize: 13.sp,
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-
-          // ✅ Bottom Comment Input (Instagram style - opens bottomsheet)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: SafeArea(
-              top: false,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
-                decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.75),
-                  border: Border(
-                    top: BorderSide(
-                      color: Colors.white.withOpacity(0.1),
-                    ),
-                  ),
-                ),
-                child: GestureDetector(
-                  onTap: _handleComment, // ✅ SAME FUNCTION (NO CHANGE)
-                  child: Container(
-                    height: 45.h,
-                    padding: EdgeInsets.symmetric(horizontal: 14.w),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(25.r),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.chat_bubble_outline,
-                          color: Colors.white.withOpacity(0.7),
-                          size: 18.sp,
-                        ),
-                        SizedBox(width: 10.w),
-                        Expanded(
-                          child: Text(
-                            "Add a comment...",
-                            style: TextStyle(
-                              color: Colors.white.withOpacity(0.6),
-                              fontSize: 13.sp,
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
 
-              // Heart animation overlay
-              if (_showHeartAnimation)
-                Center(
-                  child: HeartAnimationWidget(
-                    onComplete: () {
-                      setState(() {
-                        _showHeartAnimation = false;
-                      });
-                    },
-                  ),
+            // Heart animation overlay
+            if (_showHeartAnimation)
+              Center(
+                child: HeartAnimationWidget(
+                  onComplete: () {
+                    setState(() {
+                      _showHeartAnimation = false;
+                    });
+                  },
                 ),
-        ],
+              ),
+
+            // Back button on top so video overlay cannot steal taps
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 15.h,
+              left: 10.w,
+              child: _BackButton(onTap: _handleBack),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BackButton extends StatelessWidget {
+  const _BackButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 36.w,
+        height: 36.w,
+        decoration: BoxDecoration(
+          color: Colors.black.withOpacity(0.4),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          Icons.arrow_back,
+          color: Colors.white,
+          size: 20.sp,
+        ),
       ),
     );
   }
@@ -2181,41 +2427,42 @@ class _CreatorChipState extends State<_CreatorChip> {
                                   .sendRequest(widget.creatorId!);
 
                               if (mounted) {
+                                final alreadySent = friendRequestProvider
+                                    .isFriendRequestAlreadySent;
                                 setState(() {
                                   _isLoading = false;
-                                  if (success) {
+                                  if (success || alreadySent) {
                                     _isFollowed = true;
                                   }
                                 });
 
-                                if (success &&
+                                if ((success || alreadySent) &&
                                     widget.creatorId != null &&
                                     widget.creatorId!.isNotEmpty) {
                                   context
                                       .read<SocialReelProvider>()
                                       .updateCreatorFollowed(
-                                          widget.creatorId!, true);
+                                        widget.creatorId!,
+                                        true,
+                                      );
                                 }
 
                                 if (success) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Friend request sent successfully',
-                                      ),
-                                      backgroundColor: Colors.green,
-                                      duration: const Duration(seconds: 2),
-                                    ),
+                                  AppSnackbar.showSuccess(
+                                    'Friend request sent successfully',
+                                    context: context,
+                                  );
+                                } else if (alreadySent) {
+                                  AppSnackbar.showInfo(
+                                    friendRequestProvider
+                                        .sendRequestFailureMessage,
+                                    context: context,
                                   );
                                 } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Failed to send friend request',
-                                      ),
-                                      backgroundColor: Colors.red,
-                                      duration: const Duration(seconds: 2),
-                                    ),
+                                  AppSnackbar.showError(
+                                    friendRequestProvider
+                                        .sendRequestFailureMessage,
+                                    context: context,
                                   );
                                 }
                               }
@@ -2253,7 +2500,10 @@ class _CreatorChipState extends State<_CreatorChip> {
                           ? SizedBox(
                               width: 16.w,
                               height: 16.w,
-                              child: ThemedLoader(useLightColor: true, strokeWidth: 2),
+                              child: ThemedLoader(
+                                useLightColor: true,
+                                strokeWidth: 2,
+                              ),
                             )
                           : Text(
                               _isFollowed
@@ -2293,6 +2543,7 @@ class _ActionRail extends StatelessWidget {
     this.onShareTap,
     this.onRemixTap,
     this.onCommentTap,
+    this.onMoreTap,
     this.onMusicTap,
     this.isLiked = false,
     this.isSaved = false,
@@ -2309,6 +2560,7 @@ class _ActionRail extends StatelessWidget {
   final VoidCallback? onShareTap;
   final VoidCallback? onRemixTap;
   final VoidCallback? onCommentTap;
+  final VoidCallback? onMoreTap;
   final VoidCallback? onMusicTap;
   final bool isLiked;
   final bool isSaved;
@@ -2423,26 +2675,10 @@ class _ActionRail extends StatelessWidget {
           iconAsset: 'assets/icons/social/more_options.svg',
           value: '',
           isIconOnly: true,
-          onTap: () {
-            final reelProvider = Provider.of<SocialReelProvider>(
-              context,
-              listen: false,
-            );
-            showModalBottomSheet(
-              context: context,
-              backgroundColor: Colors.transparent,
-              isScrollControlled: true,
-              builder: (bottomSheetContext) =>
-                  ChangeNotifierProvider<SocialReelProvider>.value(
-                    value: reelProvider,
-                    child: SocialMoreOptionsBottomSheet(
-                      realPostId: data.reelId,
-                    ),
-                  ),
-            );
-          },
+          onTap: onMoreTap,
         ),
-        if (data.trackId != null && data.trackId!.isNotEmpty) ...[
+        if ((data.trackId != null && data.trackId!.isNotEmpty) ||
+            data.songLabelKey.trim().isNotEmpty) ...[
           SizedBox(height: 4.h),
           GestureDetector(
             onTap: onMusicTap,
@@ -2466,10 +2702,12 @@ class _ActionRail extends StatelessWidget {
                       width: 32.w,
                       height: 32.w,
                       child: ClipOval(
-                        child: (data.songImage != null &&
+                        child:
+                            (data.songImage != null &&
                                 data.songImage!.startsWith('#'))
                             ? Container(
-                                color: _parseHexColor(data.songImage) ??
+                                color:
+                                    _parseHexColor(data.songImage) ??
                                     Colors.grey.shade800,
                                 child: Icon(
                                   Icons.mic_rounded,
@@ -2478,17 +2716,17 @@ class _ActionRail extends StatelessWidget {
                                 ),
                               )
                             : (data.songImage?.isNotEmpty ?? false)
-                                ? AppCachedNetworkImage(
-                                    imageUrl: data.songImage!,
-                                    width: 32.w,
-                                    height: 32.w,
-                                    fit: BoxFit.cover,
-                                  )
-                                : Icon(
-                                    Icons.music_note,
-                                    size: 20.w,
-                                    color: Colors.white,
-                                  ),
+                            ? AppCachedNetworkImage(
+                                imageUrl: data.songImage!,
+                                width: 32.w,
+                                height: 32.w,
+                                fit: BoxFit.cover,
+                              )
+                            : Icon(
+                                Icons.music_note,
+                                size: 20.w,
+                                color: Colors.white,
+                              ),
                       ),
                     ),
                   ),
@@ -2704,9 +2942,7 @@ class ReelShimmer extends StatelessWidget {
     return Shimmer.fromColors(
       baseColor: Colors.grey.shade900,
       highlightColor: Colors.grey.shade800,
-      child: Container(
-        color: Colors.black,
-      ),
+      child: Container(color: Colors.black),
     );
   }
 }
@@ -2737,7 +2973,7 @@ class DashboardFeedShimmer extends StatelessWidget {
               child: Column(
                 children: List.generate(
                   5,
-                      (_) => Padding(
+                  (_) => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: shimmerCircle(40),
                   ),

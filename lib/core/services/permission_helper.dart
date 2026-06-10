@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_manager/photo_manager.dart';
@@ -17,6 +18,43 @@ class PermissionHelper {
   PermissionHelper._();
 
   static final PermissionHelper instance = PermissionHelper._();
+
+  bool _isAccessGranted(PermissionStatus status) {
+    return status.isGranted ||
+        status.isLimited ||
+        status.isProvisional ||
+        status.isRestricted;
+  }
+
+  /// True when photos/storage (or gallery read probe on Android) is available.
+  Future<bool> _hasStorageAccess() async {
+    final photosStatus = await Permission.photos.status;
+    if (_isAccessGranted(photosStatus)) return true;
+
+    if (Platform.isAndroid) {
+      final storageStatus = await Permission.storage.status;
+      if (_isAccessGranted(storageStatus)) return true;
+
+      try {
+        final videosStatus = await Permission.videos.status;
+        if (_isAccessGranted(videosStatus)) return true;
+      } catch (_) {
+        // videos permission not available on this platform build
+      }
+
+      // permission_handler can falsely report denied on Android when access exists
+      try {
+        final paths = await PhotoManager.getAssetPathList(
+          type: RequestType.common,
+          hasAll: false,
+          filterOption: FilterOptionGroup(),
+        );
+        if (paths.isNotEmpty) return true;
+      } catch (_) {}
+    }
+
+    return false;
+  }
 
   /// Check if permission is granted. Does not request.
   Future<bool> isGranted(Permission permission) async {
@@ -45,7 +83,11 @@ class PermissionHelper {
     }
 
     if (!context.mounted) return false;
-    await _showDeniedDialog(context, permission: permission, featureName: featureName);
+    await _showDeniedDialog(
+      context,
+      permission: permission,
+      featureName: featureName,
+    );
     return false;
   }
 
@@ -120,30 +162,12 @@ class PermissionHelper {
     return false;
   }
 
-  // /// Check storage permission (for downloads).
-  // Future<bool> checkStorageForFeature(
-  //   BuildContext context, {
-  //   String? featureName,
-  // }) async {
-  //   return checkForFeature(
-  //     context,
-  //     permission: Permission.storage,
-  //     featureName: featureName,
-  //   );
-  // }
+  /// Check storage/photos for downloads without requesting.
   Future<bool> checkStorageForFeature(
-      BuildContext context, {
-        String? featureName,
-      }) async {
-    // Android 13+ fix
-    final status = await Permission.photos.status;
-
-    if (status.isGranted ||
-        status.isLimited ||
-        status.isProvisional ||
-        status.isRestricted) {
-      return true;
-    }
+    BuildContext context, {
+    String? featureName,
+  }) async {
+    if (await _hasStorageAccess()) return true;
 
     if (!context.mounted) return false;
 
@@ -156,16 +180,86 @@ class PermissionHelper {
     return false;
   }
 
+  /// Request storage/photos for downloads. Shows the system permission dialog first;
+  /// only offers Open Settings when access is still missing (never auto-opens).
+  Future<bool> requestStorageForDownload(
+    BuildContext context, {
+    String? featureName,
+  }) async {
+    if (await _hasStorageAccess()) return true;
+    if (!context.mounted) return false;
+
+    var status = await Permission.photos.request();
+    if (_isAccessGranted(status) || await _hasStorageAccess()) return true;
+
+    if (Platform.isAndroid) {
+      status = await Permission.storage.request();
+      if (_isAccessGranted(status) || await _hasStorageAccess()) return true;
+
+      try {
+        status = await Permission.videos.request();
+        if (_isAccessGranted(status) || await _hasStorageAccess()) return true;
+      } catch (_) {}
+    }
+
+    if (!context.mounted) return false;
+
+    await _showDeniedDialog(
+      context,
+      permissionName: 'Photos & Media',
+      featureName: featureName,
+    );
+    return false;
+  }
+
   /// Check location permission.
   Future<bool> checkLocationForFeature(
     BuildContext context, {
     String? featureName,
   }) async {
-    return checkForFeature(
+    if (await isLocationPermissionAllowed()) return true;
+
+    if (!context.mounted) return false;
+    await _showDeniedDialog(
       context,
       permission: Permission.locationWhenInUse,
       featureName: featureName,
     );
+    return false;
+  }
+
+  /// True only when the app already has location permission.
+  ///
+  /// This never requests permission. Use it before any non-GPS location
+  /// fallback (for example IP-based country defaults) so denied location
+  /// consent disables location behavior across the app.
+  Future<bool> isLocationPermissionAllowed() async {
+    final status = await Permission.locationWhenInUse.status;
+    return status.isGranted || status.isLimited || status.isProvisional;
+  }
+
+  /// True only when permission is granted and device GPS can be used.
+  ///
+  /// This never requests permission. Call it before enabling maps' current
+  /// location layer or reading GPS coordinates.
+  Future<bool> isDeviceLocationAllowed() async {
+    if (!await isLocationPermissionAllowed()) return false;
+
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) return false;
+
+    final permission = await Geolocator.checkPermission();
+    return permission == LocationPermission.whileInUse ||
+        permission == LocationPermission.always;
+  }
+
+  /// Returns the current position only when location is already allowed.
+  /// Never requests permission and returns null when access is unavailable.
+  Future<Position?> getCurrentPositionIfAllowed({
+    LocationAccuracy desiredAccuracy = LocationAccuracy.high,
+  }) async {
+    if (!await isDeviceLocationAllowed()) return null;
+    return Geolocator.getCurrentPosition(desiredAccuracy: desiredAccuracy);
   }
 
   Future<void> _showDeniedDialog(
@@ -188,11 +282,7 @@ class PermissionHelper {
     }
   }
 
-  Widget _buildDeniedSheet(
-    BuildContext ctx,
-    String name,
-    String? featureName,
-  ) {
+  Widget _buildDeniedSheet(BuildContext ctx, String name, String? featureName) {
     return Container(
       padding: EdgeInsets.fromLTRB(
         24.w,

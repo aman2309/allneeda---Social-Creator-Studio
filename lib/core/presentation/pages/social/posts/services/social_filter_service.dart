@@ -40,8 +40,9 @@ class SocialFilterService {
 
       // Add all effects
       final allEffectIds = <String>[];
-      // Add special effects first (vote, emotions, ar, try AR)
-      allEffectIds.addAll(['vote', 'emotions', 'ar']);
+      // Add special effects first (vote, emotions). AR quick-filter hidden for now.
+      allEffectIds.addAll(['vote', 'emotions']);
+      // allEffectIds.add('ar'); // Re-enable for 3rd capture-row AR / Try-AR button
       // Add DeepAR effects
       allEffectIds.addAll(DeepAREffects.getAllEffectIds());
       

@@ -2,6 +2,8 @@ import '../models/ar_categories_response_model.dart';
 import '../models/ar_objects_response_model.dart';
 import '../models/create_reel_promote_request_model.dart';
 import '../models/create_reel_report_request_model.dart';
+import '../models/reel_reports_response_model.dart';
+import '../models/report_reel_request_model.dart';
 import '../models/create_reel_request_model.dart';
 import '../models/create_re_share_reel_request_model.dart';
 import '../models/create_reel_why_post_request_model.dart';
@@ -44,13 +46,21 @@ abstract class SocialReelRemoteDataSource {
     int page = 1,
     int limit = 10,
   });
-  Future<ReelResponseModel> getSavedReelsByAuth();
+  Future<ReelResponseModel> getSavedReelsByAuth({int page = 1, int limit = 10});
+  Future<ReelReportsResponseModel> getReelReportsByAuth({
+    int page = 1,
+    int limit = 10,
+  });
   // Future<SearchHomeDataResponseModel> searchHomeData(String search);
   Future<SearchHomeDataResponseModel> searchHomeData(
-      String search, {
-        String filter = "all", // ✅ optional param (safe)
-      });
+    String search, {
+    String filter = "all", // ✅ optional param (safe)
+  });
   Future<SingleReelResponseModel> getReelById(int realPostId);
+  Future<int?> recordReelView(int realPostId);
+
+  /// Fetches a reel by numeric `Real_Post_id` or Mongo `_id`.
+  Future<SingleReelResponseModel> getReelByIdentifier(String reelId);
   Future<void> updateReel(String id, UpdateReelRequestModel request);
   Future<void> deleteReel(String id);
   Future<void> markNotInterestedPost(int realPostId);
@@ -66,8 +76,10 @@ abstract class SocialReelRemoteDataSource {
     required int realPostId,
     required int shareBy,
     required bool status,
+    int? shareTo,
   });
   Future<void> createReelReport(CreateReelReportRequestModel request);
+  Future<void> reportReel(int realPostId, ReportReelRequestModel request);
   Future<void> createReelWhyPost(CreateReelWhyPostRequestModel request);
   Future<void> createPostToPromote(
     int reelId,
@@ -97,6 +109,7 @@ abstract class SocialReelRemoteDataSource {
   });
 
   Future<Map<String, dynamic>> updatePinStatus(int realPostId);
+
   /// Get all AR objects without filtering by category.
   /// Uses /api/v2/Ar/getAll with pagination.
   Future<ArObjectsResponseModel> getAllArObjects({

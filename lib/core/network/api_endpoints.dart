@@ -4,51 +4,130 @@ class ApiEndpoints {
   ApiEndpoints._();
 
   // Auth endpoints
+  // static const String login = '/auth/login';
+  // static const String register = '/auth/register';
+  // static const String logout = '/auth/logout';
+  // static const String refreshToken = '/auth/refresh';
+  // static const String userLogin = '/api/v2/authentication/userLogin';
+  // static const String verifyOTP = '/api/v2/authentication/verify_otp';
+  // static const String sendOTP = '/api/users/sendOTP';
+  // static const String resendOtp = '/api/v2/authentication/resendOtp';
+
+
   static const String login = '/auth/login';
   static const String register = '/auth/register';
-  static const String logout = '/auth/logout';
+  static const String logout = '/auth/api/v2/auth/logout';
   static const String refreshToken = '/auth/refresh';
-  static const String userLogin = '/api/v2/authentication/userLogin';
-  static const String verifyOTP = '/api/v2/authentication/verify_otp';
+  static const String userLogin = '/auth/api/v2/auth/userLogin';
+  static const String verifyOTP = 'auth/api/v2/auth/verify_otp';
   static const String sendOTP = '/api/users/sendOTP';
-  static const String resendOtp = '/api/v2/authentication/resendOtp';
+  static const String resendOtp = '/auth/api/v2/auth/resendOtp';
 
-  // Deactivate account endpoints
+  // Deactivate account endpoints (user deactivate flow)
+  // static const String deactivateAccountInfo = '/api/v2/user/deactivate/info';
+  // static const String sendOtpForDeactivate =
+  //     '/api/v2/user/deactivate/request-otp';
+  // static const String verifyOTPForDeactivate =
+  //     '/api/v2/user/deactivate/verify-otp';
+  // static const String deactivateVerify = '/api/v2/user/deactivate/confirm';
+
+  static const String deactivateAccountInfo = '/api/v2/user/deactivate/info';
   static const String sendOtpForDeactivate =
-      '/api/v2/authentication/sendOtpForDeactivate';
+      '/auth/api/v2/auth/sendOtpForDeactivate';
   static const String verifyOTPForDeactivate =
-      '/api/v2/authentication/verifyOTPForDeactivate';
+      '/auth/api/v2/auth/verifyOTPForDeactivate';
   static const String deactivateVerify =
-      '/api/v2/authentication/deactivateVerify';
+      '/auth/api/v2/auth/deactivateVerify';
 
   // User endpoints
+  // static const String userProfile = '/user/profile';
+  // static const String updateProfile = '/user/profile';
+  // static const String createUser = '/api/v2/user/create';
+  // static const String getUserProfileByAuth = '/api/v2/user/getbyAuthProfile';
+  // static String getUserProfileById(String userId) =>
+  //     '/api/v2/user/getById/$userId';
+  // static const String updateUserProfile = '/api/v2/user/updateProfile';
+  // static String updateUserProfileLegacy(int userId) =>
+  //     '/api/v2/user/update/$userId';
+  // static String deleteUser(String userId) => '/api/v2/user/delete/$userId';
+  // static const String updateLocation = '/api/v2/user/updateLocation';
+  // static const String getAllUsersOtherThanFriends =
+  //     '/api/v2/user/getAllUsersOtherThanFriends';
+  // static String blockUser(String userId) => '/api/v2/user/blockUser/$userId';
+  // static String unblockUser(String userId) =>
+  //     '/api/v2/user/unblockUser/$userId';
+  // static const String getBlockedUsers = '/api/v2/user/getBlockedUsers';
+  // static const String changePassword = '/api/v2/user/changePassword';
+  // static const String forgotPasswordMobileVerify =
+  //     '/api/v2/ChangePassword/mobileVerify';
+  // static const String forgotPasswordOtpVerify =
+  //     '/api/v2/ChangePassword/otpVerify';
+  // static const String forgotPasswordChangePassword =
+  //     '/api/v2/ChangePassword/changePassword';
+  // static String getPeopleYouMayKnow(String userId) =>
+  //     '/api/v2/user/getPeopleYouMayKnow/$userId';
+  // static const String getAllHobbies = '/api/v2/Hobby/getAll';
+
   static const String userProfile = '/user/profile';
   static const String updateProfile = '/user/profile';
-  static const String createUser = '/api/v2/user/create';
-  static const String getUserProfileByAuth = '/api/v2/user/getbyAuthProfile';
+  static const String createUser = '/auth/api/v2/user/create';
+  static const String getUserProfileByAuth = '/auth/api/v2/user/getbyAuthProfile';
   static String getUserProfileById(String userId) =>
-      '/api/v2/user/getById/$userId';
-  static const String updateUserProfile = '/api/v2/user/updateProfile';
+      '/auth/api/v2/user/getById/$userId';
+  static const String updateUserProfile = '/auth/api/v2/user/updateProfile';
   static String updateUserProfileLegacy(int userId) =>
-      '/api/v2/user/update/$userId';
-  static String deleteUser(String userId) => '/api/v2/user/delete/$userId';
-  static const String updateLocation = '/api/v2/user/updateLocation';
+      '/auth/api/v2/user/update/$userId';
+  static String deleteUser(String userId) => '/auth/api/v2/user/delete/$userId';
+  static const String updateLocation = '/auth/api/v2/user/updateLocation';
   static const String getAllUsersOtherThanFriends =
-      '/api/v2/user/getAllUsersOtherThanFriends';
-  static String blockUser(String userId) => '/api/v2/user/blockUser/$userId';
+      '/auth/api/v2/user/getAllUsersOtherThanFriends';
+  static String blockUser(String userId) => '/auth/api/v2/user/blockUser/$userId';
   static String unblockUser(String userId) =>
-      '/api/v2/user/unblockUser/$userId';
-  static const String getBlockedUsers = '/api/v2/user/getBlockedUsers';
-  static const String changePassword = '/api/v2/user/changePassword';
+      '/auth/api/v2/user/unblockUser/$userId';
+  static const String getBlockedUsers = '/auth/api/v2/user/getBlockedUsers';
+  static const String changePassword = '/auth/api/v2/user/changePassword';
+  static const String forgotPasswordMobileVerify =
+      '/api/v2/user/ChangePassword/mobileVerify';
+  static const String forgotPasswordOtpVerify =
+      '/api/v2/user/ChangePassword/otpVerify';
+  static const String forgotPasswordChangePassword =
+      '/api/v2/user/ChangePassword/changePassword';
   static String getPeopleYouMayKnow(String userId) =>
-      '/api/v2/user/getPeopleYouMayKnow/$userId';
-  static const String getAllHobbies = '/api/v2/Hobby/getAll';
+      '/auth/api/v2/user/getPeopleYouMayKnow/$userId';
+  static const String getAllHobbies = '/user/auth/api/v2/Hobby/getAll';
+
+  // Referral endpoints
+  static const String referralScreen = '/api/v2/Referral/screen';
+  static String referralCode(String code) => '/api/v2/Referral/code/$code';
+  static const String referralApplyCode = '/api/v2/Referral/apply-code';
+  static const String referralSendInvite = '/api/v2/Referral/send-invite';
 
   // Home Services endpoints
   static const String homeServices = '/home-services';
   static String homeServiceById(String id) => '/home-services/$id';
 
   // Food endpoints
+  // static const String foodItems = '/food/items';
+  // static String foodItemById(String id) => '/food/items/$id';
+  // static const String foodOrders = '/food/orders';
+  // static const String getAllRestaurantItemCategories =
+  //     '/api/v2/Restaurant_item_Category/getAll';
+  // static String getRestaurantItemCategoryById(int categoryId) =>
+  //     '/api/v2/Restaurant_Item_CAtegory/getById/$categoryId';
+  // static String getRestaurantItemsByCategory(int categoryId) =>
+  //     '/api/v2/Restaurant_Items/getByRestaurantItemCategory/$categoryId';
+  // static const String searchRestaurantItems = '/api/v2/Restaurant_items/getAll';
+  // static const String getAllRestaurantItems = '/api/v2/Restaurant_items/getAll';
+  // static const String cateringTypes = '/api/v2/Catering_Type/getAll';
+  // static const String cateringEventsByAuth = '/api/v2/Catering_Event/getByAuth';
+  // static const String createCateringEvent = '/api/v2/Catering_Event/create';
+  // static String getCateringEventById(int eventId) =>
+  //     '/api/v2/Catering_Event/getById/$eventId';
+  // static const String getGroceryCategories =
+  //     '/api/v2/Grocery_Categories/getAll';
+  // static String getGroceryItemsByCategory(int categoryId) =>
+  //     '/api/v2/Grocery_Items/getByCategory/$categoryId';
+
   static const String foodItems = '/food/items';
   static String foodItemById(String id) => '/food/items/$id';
   static const String foodOrders = '/food/orders';
@@ -110,13 +189,13 @@ class ApiEndpoints {
   static String itServiceById(String id) => '/it-services/$id';
 
   // Privacy Policy endpoints
-  static const String privacyPolicies = '/api/v2/Privacy_Policy/getAll';
+  static const String privacyPolicies = '/user/api/v2/Privacy_Policy/getAll';
 
   // FAQ endpoints
-  static const String faqs = '/api/v2/FAQ/getAll';
+  static const String faqs = 'user/api/v2/faq/getAll';
 
   // Contact Us endpoints
-  static const String contactUs = '/api/v2/ContactUs/getAll';
+  static const String contactUs = 'user/api/v2/ContactUs/getAll';
 
   // About App endpoints
   static const String aboutApps = '/api/v2/Help_Support_AboutApp/getAll';
@@ -132,66 +211,139 @@ class ApiEndpoints {
       '/api/v2/user/qrcode/$userId/image';
 
   // Social / Reel endpoints
-  static const String createReel = '/api/v2/Reel/create';
-  static const String createReShareReel = '/api/v2/Reel/createReShareReel';
-  static const String getAllReels = '/api/v2/Reel/getAll';
-    static const String getAllExploreReels = '/api/v2/Reel/getAllExploreReels';
-  static const String getReelsByAuth = '/api/v2/Reel/getByAuth';
-  static const String getLocalReelsByAuth = '/api/v2/Reel/getLocalByAuth';
-  static const String getGlobalReelsByAuth = '/api/v2/Reel/getGlobalByAuth';
-    static const String searchHomeData = '/api/v2/Reel/searchHomeData';
-  static const String getSavedReelsByAuth = '/api/v2/Reel/getSavedReelsByAuth';
+  static const String getAllBusinessTags = '/api/v2/BusinessTag/getAll';
+  // static const String createReel = '/api/v2/Reel/create';
+  // static const String createReShareReel = '/api/v2/Reel/createReShareReel';
+  // static const String getAllReels = '/api/v2/Reel/getAll';
+  // static const String getAllExploreReels = '/api/v2/Reel/getAllExploreReels';
+  // static const String getReelsByAuth = '/api/v2/Reel/getByAuth';
+  static const String createReel = '/social/api/v2/Reel/create';
+  static const String createReShareReel = '/social/api/v2/Reel/createReShareReel';
+  static const String getAllReels = '/social/api/v2/Reel/getAll';
+  static const String getAllExploreReels = '/social/api/v2/Reel/getAllExploreReels';
+  static const String getReelsByAuth = '/social/api/v2/Reel/getByAuth';
+
+  // static const String getLocalReelsByAuth = '/api/v2/Reel/getLocalByAuth';
+  // static const String getGlobalReelsByAuth = '/api/v2/Reel/getGlobalByAuth';
+  // static const String searchHomeData = '/api/v2/Reel/searchHomeData';
+  // static const String getSavedReelsByAuth = '/api/v2/Reel/getSavedReelsByAuth';
+  // static String reportReel(int realPostId) => '/api/v2/Reel/report/$realPostId';
+  // static const String getReelReportsByAuth = '/api/v2/Reel_Reports/getByAuth';
+  // static String getReelById(int realPostId) =>
+  //     '/api/v2/Reel/getById/$realPostId';
+  // static String recordReelView(int realPostId) =>
+  //     '/api/v2/Reel/view/$realPostId';
+  //
+  // /// Same endpoint as [getReelById]; accepts numeric `Real_Post_id` or Mongo `_id`.
+  // static String getReelByIdentifier(String reelId) =>
+  //     '/api/v2/Reel/getById/$reelId';
+  // static String updateReel(String id) => '/api/v2/Reel/update/$id';
+  // static String deleteReel(String id) => '/api/v2/Reel/delete/$id';
+  // static String markNotInterestedPost(int realPostId) =>
+  //     '/api/v2/Reel/markNotInterestedPost/$realPostId';
+  // static String saveOrUnsaveUserPost(int realPostId) =>
+  //     '/api/v2/Reel/unSavedAndSavedUserPost/$realPostId';
+  // static const String createReelLike = '/api/v2/Reel_Like/create';
+  // static String deleteReelLike(int realPostId) =>
+  //     '/api/v2/Reel_Like/delete/$realPostId';
+  // static const String createReelShare = '/api/v2/Reel_share/create';
+  // static const String createReelReport = '/api/v2/Reel_Reports/create';
+  // static const String createReelWhyPost = '/api/v2/Reel_WhyPost/create';
+  // static String createPostToPromote(int reelId) =>
+  //     '/api/v2/Reel/createPostToPromote/$reelId';
+  // static const String createReelVote = '/api/v2/Reel_Vote/create';
+  // static String giveReelDiamondCountLike(int realPostId) =>
+  //     '/api/v2/Reel/giveReelDiamondCountLike/$realPostId';
+  // static String giveReelRoseCountLike(int realPostId) =>
+  //     '/api/v2/Reel/giveReelRoseCountLike/$realPostId';
+  // static String giveVirtualCoinToReel(int reelId) =>
+  //     '/api/v2/Reel/giveVirtualCoinToReel/$reelId';
+  static const String getLocalReelsByAuth = '/social/api/v2/Reel/getLocalByAuth';
+  static const String getGlobalReelsByAuth = '/social/api/v2/Reel/getGlobalByAuth';
+  static const String searchHomeData = '/social/api/v2/Reel/searchHomeData';
+  static const String getSavedReelsByAuth = '/social/api/v2/Reel/getSavedReelsByAuth';
+  static String reportReel(int realPostId) => 'social/api/v2/Reel/report/$realPostId';
+  static const String getReelReportsByAuth = 'social/api/v2/Reel_Reports/getByAuth';
+
   static String getReelById(int realPostId) =>
-      '/api/v2/Reel/getById/$realPostId';
-  static String updateReel(String id) => '/api/v2/Reel/update/$id';
-  static String deleteReel(String id) => '/api/v2/Reel/delete/$id';
+      '/social/api/v2/Reel/getById/$realPostId';
+  static String recordReelView(int realPostId) =>
+      '/api/v2/Reel/view/$realPostId';
+  /// Same endpoint as [getReelById]; accepts numeric `Real_Post_id` or Mongo `_id`.
+  static String getReelByIdentifier(String reelId) =>
+      '/api/v2/Reel/getById/$reelId';
+
+  static String updateReel(String id) => '/social/api/v2/Reel/update/$id';
+  static String deleteReel(String id) => '/social/api/v2/Reel/delete/$id';
   static String markNotInterestedPost(int realPostId) =>
-      '/api/v2/Reel/markNotInterestedPost/$realPostId';
+      '/social/api/v2/Reel/markNotInterestedPost/$realPostId';
   static String saveOrUnsaveUserPost(int realPostId) =>
-      '/api/v2/Reel/unSavedAndSavedUserPost/$realPostId';
-  static const String createReelLike = '/api/v2/Reel_Like/create';
+      '/social/api/v2/Reel/unSavedAndSavedUserPost/$realPostId';
+  static const String createReelLike = '/social/api/v2/reelLike/create';
   static String deleteReelLike(int realPostId) =>
-      '/api/v2/Reel_Like/delete/$realPostId';
-  static const String createReelShare = '/api/v2/Reel_share/create';
-  static const String createReelReport = '/api/v2/Reel_Reports/create';
-  static const String createReelWhyPost = '/api/v2/Reel_WhyPost/create';
+      '/social/api/v2/reelLike/delete/$realPostId';
+  static const String createReelShare = '/social/api/v2/reelShare/create';
+  static const String createReelReport = '/social/api/v2/reelReports/create';
+  static const String createReelWhyPost = '/social/api/v2/reelWhyPost/create';
   static String createPostToPromote(int reelId) =>
-      '/api/v2/Reel/createPostToPromote/$reelId';
-  static const String createReelVote = '/api/v2/Reel_Vote/create';
+      '/social/api/v2/Reel/createPostToPromote/$reelId';
+  static const String createReelVote = '/social/api/v2/reelVote/create';
   static String giveReelDiamondCountLike(int realPostId) =>
-      '/api/v2/Reel/giveReelDiamondCountLike/$realPostId';
+      '/social/api/v2/Reel/giveReelDiamondCountLike/$realPostId';
   static String giveReelRoseCountLike(int realPostId) =>
-      '/api/v2/Reel/giveReelRoseCountLike/$realPostId';
+      '/social/api/v2/Reel/giveReelRoseCountLike/$realPostId';
   static String giveVirtualCoinToReel(int reelId) =>
-      '/api/v2/Reel/giveVirtualCoinToReel/$reelId';
+      '/social/api/v2/Reel/giveVirtualCoinToReel/$reelId';
 
   // Gift Cards / Virtual Coins
   static const String getAllGiftCardsVirtualCoin =
-      '/api/v2/GiftCardsVirtualCoin/getAll';
+      'user/api/v2/GiftCardsVirtualCoin/getAll';
   static const String getAllGiftCardsRechargeCoin =
-      '/api/v2/GiftCardsRechargeCoin/getAll';
+      'user/api/v2/GiftCardsRechargeCoin/getAll';
 
   // Social / Story endpoints
-  static const String createStory = '/api/v2/Story/create';
-  static const String getStoriesByAuth = '/api/v2/Story/getByAuth';
-  static const String getAllStories = '/api/v2/Story/getAll';
-  static String deleteStory(String id) => '/api/v2/Story/delete/$id';
+  // static const String createStory = '/api/v2/Story/create';
+  // static const String getStoriesByAuth = '/api/v2/Story/getByAuth';
+  // static const String getAllStories = '/api/v2/Story/getAll';
+  // static String deleteStory(String id) => '/api/v2/Story/delete/$id';
+
+    static const String createStory = '/social/api/v2/Story/create';
+    static const String getStoriesByAuth = '/social/api/v2/Story/getByAuth';
+    static const String getAllStories = '/social/api/v2/Story/getAll';
+    static String deleteStory(String id) => '/social/api/v2/Story/delete/$id';
 
   // Social / Reel Comment endpoints
-  static const String getAllReelComments = '/api/v2/Reel_Comment/getAll';
+  // static const String getAllReelComments = '/api/v2/Reel_Comment/getAll';
+  // static String getReelCommentsByReelId(int reelId) =>
+  //     '/api/v2/Reel_Comment/getByReelId/$reelId';
+  // static String getReelCommentById(String id) =>
+  //     '/api/v2/Reel_Comment/getById/$id';
+  // static String getRepliesByCommentId(int commentId) =>
+  //     '/api/v2/Reel_Comment/getByCommentId/$commentId';
+  // static const String createReelComment = '/api/v2/Reel_Comment/create';
+  // static String likeReelComment(int realPostCommentId) =>
+  //     '/api/v2/Reel_Comment/giveLikeOnComment/$realPostCommentId';
+  // static String dislikeReelComment(int realPostCommentId) =>
+  //     '/api/v2/Reel_Comment/giveDisLikeOnComment/$realPostCommentId';
+
+  static const String getAllReelComments = '/social/api/v2/reelComment/getAll';
   static String getReelCommentsByReelId(int reelId) =>
-      '/api/v2/Reel_Comment/getByReelId/$reelId';
+      '/social/api/v2/reelComment/getByReelId/$reelId';
   static String getReelCommentById(String id) =>
-      '/api/v2/Reel_Comment/getById/$id';
+      '/social/api/v2/reelComment/getById/$id';
   static String getRepliesByCommentId(int commentId) =>
-      '/api/v2/Reel_Comment/getByCommentId/$commentId';
-  static const String createReelComment = '/api/v2/Reel_Comment/create';
+      '/social/api/v2/reelComment/getByCommentId/$commentId';
+  static const String createReelComment = '/api/v2/reelComment/create';
   static String likeReelComment(int realPostCommentId) =>
-      '/api/v2/Reel_Comment/giveLikeOnComment/$realPostCommentId';
+      '/social/api/v2/reelComment/giveLikeOnComment/$realPostCommentId';
   static String dislikeReelComment(int realPostCommentId) =>
-      '/api/v2/Reel_Comment/giveDisLikeOnComment/$realPostCommentId';
+      '/social/api/v2/reelComment/giveDisLikeOnComment/$realPostCommentId';
 
   // Social / Room Categories endpoints
+  // static const String getAllRoomCategories = '/api/v2/Room_Categories/getAll';
+  // static String getAllRoomSubCategories(int roomCategoriesId) =>
+  //     '/api/v2/Room_Categories/getAllRoomSubCategories?Room_Categories_id=$roomCategoriesId';
+
   static const String getAllRoomCategories = '/api/v2/Room_Categories/getAll';
   static String getAllRoomSubCategories(int roomCategoriesId) =>
       '/api/v2/Room_Categories/getAllRoomSubCategories?Room_Categories_id=$roomCategoriesId';
@@ -199,9 +351,9 @@ class ApiEndpoints {
   // Social / Rooms endpoints
   static String getRoomsByCategoryId(int categoryId) =>
       '/api/v2/Rooms/getByRoomCategoryId/$categoryId';
-  static const String getRoomsByAuth = '/api/v2/Rooms/getByAuth';
-  static const String getAllRooms = '/api/v2/Rooms/getAll';
-  static const String createRoom = '/api/v2/Rooms/create';
+  static const String getRoomsByAuth = 'user/api/v2/Rooms/getByAuth';
+  static const String getAllRooms = 'user/api/v2/Rooms/getAll';
+  static const String createRoom = 'user/api/v2/Rooms/create';
 
   // Social / Room Join endpoints
   static const String createRoomJoin = '/api/v2/Room_Join/create';
@@ -210,23 +362,40 @@ class ApiEndpoints {
   static const String createInfluencer = '/api/v2/Influencer/create';
 
   // Social Profile endpoints
-  static const String createProfile = '/api/v2/ProfilePage/create';
-  static const String getAllProfilePages = '/api/v2/ProfilePage/getAll';
+  // static const String createProfile = '/api/v2/ProfilePage/create';
+  // static const String getAllProfilePages = '/api/v2/ProfilePage/getAll';
+  static const String createProfile = '/social/api/v2/ProfilePage/create';
+  static const String getAllProfilePages = '/social/api/v2/ProfilePage/getAll';
+
 
   // Friend Request endpoints
+  // static const String getFriendRequestsByAuth =
+  //     '/api/v2/friendRequest/getByAuth';
+  // static const String sendFriendRequest =
+  //     '/api/v2/friendRequest/sendFriendRequest';
+  // static String acceptFriendRequest(String id) =>
+  //     '/api/v2/friendRequest/accept/$id';
+  // static String rejectFriendRequest(String id) =>
+  //     '/api/v2/friendRequest/reject/$id';
+  // static const String getAllFriends = '/api/v2/user/getAllFriends';
+  // // static String removeFriend(String userId) =>
+  // //     '/api/v2/friendRequest/remove/$userId';
+  // static String removeFriend(String userId) =>
+  //     '/api/v2/friendRequest/delete/$userId';
   static const String getFriendRequestsByAuth =
-      '/api/v2/friendRequest/getByAuth';
+      '/social/api/v2/friendRequest/getByAuth';
   static const String sendFriendRequest =
-      '/api/v2/friendRequest/sendFriendRequest';
+      '/social/api/v2/friendRequest/sendFriendRequest';
   static String acceptFriendRequest(String id) =>
-      '/api/v2/friendRequest/accept/$id';
+      '/social/api/v2/friendRequest/accept/$id';
   static String rejectFriendRequest(String id) =>
-      '/api/v2/friendRequest/reject/$id';
-  static const String getAllFriends = '/api/v2/user/getAllFriends';
+      '/social/api/v2/friendRequest/reject/$id';
+  static const String getAllFriends = '/auth/api/v2/user/getAllFriends';
   // static String removeFriend(String userId) =>
   //     '/api/v2/friendRequest/remove/$userId';
   static String removeFriend(String userId) =>
-      '/api/v2/friendRequest/delete/$userId';
+      'social/api/v2/friendRequest/delete/$userId';
+
 
   // Favorites endpoints
   static const String createFavorite = '/api/v2/MyFavorites/create';
@@ -245,7 +414,7 @@ class ApiEndpoints {
       '/api/v2/Profile_setting/update/$userId';
 
   // Notification endpoints
-  static const String getNotificationsByAuth = '/api/v2/Notification/getByAuth';
+  static const String getNotificationsByAuth = 'user/api/v2/Notification/getByAuth';
   static String deleteNotification(int notificationId) =>
       '/api/v2/Notification/delete/$notificationId';
   static String updateNotification(int notificationId) =>
@@ -260,73 +429,545 @@ class ApiEndpoints {
       '/api/v2/User_Address/delete/$addressId';
 
   // ID Verification endpoints
-  static const String addIdVerification = '/api/users/addIdVerification';
+  static const String addIdVerification = '/api/v2/user/addIdVerification';
 
   // Dashboard Services endpoints
   static const String services = '/api/v2/services/getAll';
 
   // Agora endpoints
-  static const String generateAgoraToken = '/api/v2/Agora/generateAccessToken';
+  // static const String generateAgoraToken = '/api/v2/Agora/generateAccessToken';
+  // static const String generateBroadcastToken =
+  //     '/api/v2/Agora/generateBroadcastToken';
+  // static const String startMediaPush = '/api/v2/Agora/startMediaPush';
+  // static const String stopMediaPush = '/api/v2/Agora/stopMediaPush';
+  //
+  // // Social Media Live endpoints
+  // static const String createSocialMediaLive = '/api/v2/SocialMedia_Live/create';
+  // static const String getAllSocialMediaLives =
+  //     '/api/v2/SocialMedia_Live/getAll';
+  // static String getSocialMediaLiveById(int liveId) =>
+  //     '/api/v2/SocialMedia_Live/getById/$liveId';
+  // static String deleteSocialMediaLive(int liveId) =>
+  //     '/api/v2/SocialMedia_Live/delete/$liveId';
+
+  static const String generateAgoraToken = '/social/api/v2/Agora/generateAccessToken';
   static const String generateBroadcastToken =
-      '/api/v2/Agora/generateBroadcastToken';
-  static const String startMediaPush = '/api/v2/Agora/startMediaPush';
-  static const String stopMediaPush = '/api/v2/Agora/stopMediaPush';
+      '/social/api/v2/Agora/generateBroadcastToken';
+  static const String startMediaPush = '/social/api/v2/Agora/startMediaPush';
+  static const String stopMediaPush = '/social/api/v2/Agora/stopMediaPush';
 
   // Social Media Live endpoints
-  static const String createSocialMediaLive = '/api/v2/SocialMedia_Live/create';
+  static const String createSocialMediaLive = '/social/api/v2/SocialMedia_Live/create';
   static const String getAllSocialMediaLives =
-      '/api/v2/SocialMedia_Live/getAll';
+      '/social/api/v2/SocialMedia_Live/getAll';
   static String getSocialMediaLiveById(int liveId) =>
-      '/api/v2/SocialMedia_Live/getById/$liveId';
+      '/social/api/v2/SocialMedia_Live/getById/$liveId';
   static String deleteSocialMediaLive(int liveId) =>
-      '/api/v2/SocialMedia_Live/delete/$liveId';
+      '/social/api/v2/SocialMedia_Live/delete/$liveId';
+
+
+  // /// liveId: MongoDB ObjectId (24 hex chars) - API expects Mongo _id in path
+  // static String addUserToSocialMediaLive(String liveMongoId) =>
+  //     '/api/v2/SocialMedia_Live/addUser/$liveMongoId';
+  //
+  // /// Remove viewer from live - mongoId is SocialMedia_Live _id, body: { "userId": "mongo_id" }
+  // static String removeUserFromSocialMediaLive(String liveMongoId) =>
+  //     '/api/v2/SocialMedia_Live/removeUser/$liveMongoId';
+  //
+  // /// Accept live invitation - mongoId is SocialMedia_Live _id
+  // static String acceptSocialMediaLiveUser(String mongoId) =>
+  //     '/api/v2/SocialMedia_Live/acceptUser/$mongoId';
+  //
+  // /// Reject live invitation - mongoId is SocialMedia_Live _id
+  // static String rejectSocialMediaLiveUser(String mongoId) =>
+  //     '/api/v2/SocialMedia_Live/rejectUser/$mongoId';
+  //
+  // /// Get live by MongoDB ObjectId (for getById with Mongo _id)
+  // static String getSocialMediaLiveByMongoId(String mongoId) =>
+  //     '/api/v2/SocialMedia_Live/getById/$mongoId';
+  //
+  // /// Download recording after host ends live (MongoDB _id). Call after DELETE.
+  // static String downloadSocialMediaLive(String mongoId) =>
+  //     '/api/v2/SocialMedia_Live/download/$mongoId';
+  //
+  // /// Give virtual coin to live stream (for live audience sending gifts)
+  // static String giveVirtualCoinToSocialMediaLive(int socialMediaLiveId) =>
+  //     '/api/v2/SocialMedia_Live/giveVirtualCoin/$socialMediaLiveId';
+  //
+  // // Twilio SMS endpoints
+  // static const String sendTwilioSMS = '/api/v2/twilio/send-sms';
+  //
+  // // Reel Draft endpoints
+  // static const String createReelDraft = '/api/v2/ReelDraft/create';
+  // static const String getReelDraftsByAuth = '/api/v2/ReelDraft/getByAuth';
+  // static String deleteReelDraft(int reelDraftPostId) =>
+  //     '/api/v2/ReelDraft/delete/$reelDraftPostId';
+  // static String updateReelDraft(int reelDraftPostId) =>
+  //     '/api/v2/ReelDraft/update/$reelDraftPostId';
 
   /// liveId: MongoDB ObjectId (24 hex chars) - API expects Mongo _id in path
   static String addUserToSocialMediaLive(String liveMongoId) =>
-      '/api/v2/SocialMedia_Live/addUser/$liveMongoId';
+      '/social/api/v2/SocialMedia_Live/addUser/$liveMongoId';
 
   /// Remove viewer from live - mongoId is SocialMedia_Live _id, body: { "userId": "mongo_id" }
   static String removeUserFromSocialMediaLive(String liveMongoId) =>
-      '/api/v2/SocialMedia_Live/removeUser/$liveMongoId';
+      '/social/api/v2/SocialMedia_Live/removeUser/$liveMongoId';
 
   /// Accept live invitation - mongoId is SocialMedia_Live _id
   static String acceptSocialMediaLiveUser(String mongoId) =>
-      '/api/v2/SocialMedia_Live/acceptUser/$mongoId';
+      '/social/api/v2/SocialMedia_Live/acceptUser/$mongoId';
 
   /// Reject live invitation - mongoId is SocialMedia_Live _id
   static String rejectSocialMediaLiveUser(String mongoId) =>
-      '/api/v2/SocialMedia_Live/rejectUser/$mongoId';
+      '/social/api/v2/SocialMedia_Live/rejectUser/$mongoId';
 
   /// Get live by MongoDB ObjectId (for getById with Mongo _id)
   static String getSocialMediaLiveByMongoId(String mongoId) =>
-      '/api/v2/SocialMedia_Live/getById/$mongoId';
+      '/social/api/v2/SocialMedia_Live/getById/$mongoId';
+
+  /// Download recording after host ends live (MongoDB _id). Call after DELETE.
+  static String downloadSocialMediaLive(String mongoId) =>
+      '/api/v2/SocialMedia_Live/download/$mongoId';
 
   /// Give virtual coin to live stream (for live audience sending gifts)
   static String giveVirtualCoinToSocialMediaLive(int socialMediaLiveId) =>
-      '/api/v2/SocialMedia_Live/giveVirtualCoin/$socialMediaLiveId';
+      '/social/api/v2/SocialMedia_Live/giveVirtualCoin/$socialMediaLiveId';
 
   // Twilio SMS endpoints
-  static const String sendTwilioSMS = '/api/v2/twilio/send-sms';
+  static const String sendTwilioSMS = 'auth/api/v2/twilio/send-sms';
 
   // Reel Draft endpoints
-  static const String createReelDraft = '/api/v2/ReelDraft/create';
-  static const String getReelDraftsByAuth = '/api/v2/ReelDraft/getByAuth';
+  static const String createReelDraft = '/social/api/v2/ReelDraft/create';
+  static const String getReelDraftsByAuth = '/social/api/v2/ReelDraft/getByAuth';
   static String deleteReelDraft(int reelDraftPostId) =>
-      '/api/v2/ReelDraft/delete/$reelDraftPostId';
+      '/social/api/v2/ReelDraft/delete/$reelDraftPostId';
   static String updateReelDraft(int reelDraftPostId) =>
-      '/api/v2/ReelDraft/update/$reelDraftPostId';
+      '/social/api/v2/ReelDraft/update/$reelDraftPostId';
 
   // Payout endpoints
-  static const String createPayout = '/api/v2/PayoutApi/create';
+  // static const String createPayout = '/api/v2/PayoutApi/create';
+
+  static const String createPayout = 'user/api/v2/PayoutApi/create';
 
   // Slider endpoints (onboarding)
   static const String getAllSliders = '/api/v2/SliderApi/getAll';
 
   // AR endpoints
-  static const String getArCategories = '/api/v2/ArCategorys/getAll';
+  static const String getArCategories = 'social/api/v2/arCategorys/getAll';
   static String getArObjectsByCategory(int categoryId) =>
-      '/api/v2/Ar/getAll?page=1&limit=10&ar_Categorys_id=$categoryId';
-  static const String getAllArObjects = '/api/v2/Ar/getAll';
+      'social/api/v2/ar/getAll?page=1&limit=10&ar_Categorys_id=$categoryId';
+  static const String getAllArObjects = 'social/api/v2/ar/getAll';
+
+  // Cross-posting (X, YouTube, etc.) — full URLs (separate service path)
+  static const String crossPostingSocialBase =
+      'https://flyweistechnologies.com/api/cross-posting/api/social';
+  static const String crossPostingConnections =
+      '$crossPostingSocialBase/connections';
+
+  /// `DELETE .../social/connections/:connectionId` — remove a linked platform.
+  static String crossPostingConnectionById(String connectionId) =>
+      '$crossPostingConnections/$connectionId';
+  static const String crossPostingConnectX =
+      '$crossPostingSocialBase/connect/x';
+  static const String crossPostingConnectYoutube =
+      '$crossPostingSocialBase/connect/youtube';
+  static const String crossPostingConnectTiktok =
+      '$crossPostingSocialBase/connect/tiktok';
+  static const String crossPostingPublish =
+      '$crossPostingSocialBase/publish';
+
+  /// Legacy main-API YouTube OAuth (v2 crossPosting).
+  static const String crossPostingV2GenerateYoutubeAuthUrl =
+      'https://flyweistechnologies.com/api/api/v2/crossPosting/generateYoutubeAuthUrl';
+  static const String crossPostingV2VerifyYoutubeToken =
+      'https://flyweistechnologies.com/api/api/v2/crossPosting/verifyYoutubeToken';
+
+  /// X / Twitter OAuth (v2 crossPosting).
+  static const String crossPostingV2GenerateTwitterAuthUrl =
+      'https://flyweistechnologies.com/api/api/v2/crossPosting/generateTwitterAuthUrl';
+  static const String crossPostingV2VerifyTwitterToken =
+      'https://flyweistechnologies.com/api/api/v2/crossPosting/verifyTwitterToken';
+
+  /// TikTok OAuth + publish (v2 crossPosting, bundle.social on backend).
+  static const String crossPostingV2GenerateTiktokAuthUrl =
+      'https://flyweistechnologies.com/api/api/v2/crossPosting/generateTiktokAuthUrl';
+  static const String crossPostingV2VerifyTiktokToken =
+      'https://flyweistechnologies.com/api/api/v2/crossPosting/verifyTiktokToken';
+  static const String crossPostingV2PostToTiktok =
+      'https://flyweistechnologies.com/api/api/v2/crossPosting/postToTiktok';
+
+  /// Default TikTok options for bundle.social publish / Reel `shareTo`.
+  static Map<String, dynamic> defaultTiktokOptions() => {
+        'type': 'VIDEO',
+        'privacy': 'PUBLIC_TO_EVERYONE',
+        'disableComments': false,
+        'disableDuet': false,
+        'disableStitch': false,
+        'uploadToDraft': false,
+        'autoAddMusic': false,
+      };
+
+  /// Parses `GET generateTiktokAuthUrl` / `generateYoutubeAuthUrl` (`authUrl`, `data.authUrl`).
+  static String? parseTiktokOAuthAuthUrl(dynamic body) =>
+      parseYoutubeOAuthAuthUrl(body);
+
+  /// Parses `GET generateYoutubeAuthUrl` body (`data.authUrl`, `message.authUrl`).
+  static String? parseYoutubeOAuthAuthUrl(dynamic body) {
+    if (body == null || body is! Map) return null;
+    final map = Map<String, dynamic>.from(body);
+    for (final key in ['data', 'message']) {
+      final nested = map[key];
+      if (nested is Map) {
+        final url = nested['authUrl']?.toString();
+        if (url != null && url.isNotEmpty) return url;
+      }
+    }
+    final direct = map['authUrl']?.toString();
+    if (direct != null && direct.isNotEmpty) return direct;
+    return null;
+  }
+
+  /// Parsed fields from `POST verifyYoutubeToken` (supports nested channel objects).
+  static YoutubeVerifyResult? parseYoutubeVerifyResponse(dynamic body) {
+    if (body == null || body is! Map) return null;
+
+    String? externalUserId;
+    String? accountName;
+    String? accessToken;
+    String? refreshToken;
+
+    void absorbChannelMap(Map<dynamic, dynamic> channel) {
+      externalUserId ??=
+          channel['id']?.toString() ??
+          channel['channelId']?.toString() ??
+          channel['youtubeChannelId']?.toString();
+      final snippet = channel['snippet'];
+      if (snippet is Map) {
+        accountName ??= snippet['title']?.toString();
+      }
+      accountName ??=
+          channel['title']?.toString() ??
+          channel['name']?.toString() ??
+          channel['channelTitle']?.toString();
+    }
+
+    void walk(dynamic node, {String? parentKey}) {
+      if (node is Map) {
+        final map = Map<dynamic, dynamic>.from(node);
+        final parent = parentKey?.toLowerCase();
+
+        if (map['channel'] is Map) {
+          absorbChannelMap(Map<dynamic, dynamic>.from(map['channel'] as Map));
+        }
+        if (parent == 'channel' ||
+            parent == 'snippet' ||
+            parent == 'items') {
+          absorbChannelMap(map);
+        }
+
+        for (final entry in map.entries) {
+          final key = entry.key.toString();
+          final lower = key.toLowerCase();
+          final value = entry.value;
+
+          if (value is String && value.isNotEmpty) {
+            switch (lower) {
+              case 'externaluserid':
+              case 'channelid':
+              case 'youtubechannelid':
+                externalUserId ??= value;
+              case 'accountname':
+              case 'channelname':
+              case 'channeltitle':
+                accountName ??= value;
+              case 'accesstoken':
+              case 'access_token':
+                accessToken ??= value;
+              case 'refreshtoken':
+              case 'refresh_token':
+                refreshToken ??= value;
+              case 'id':
+                if (parent == 'channel' ||
+                    (value.startsWith('UC') && value.length >= 20)) {
+                  externalUserId ??= value;
+                }
+              case 'title':
+              case 'name':
+                if (parent == 'channel' || parent == 'snippet') {
+                  accountName ??= value;
+                }
+            }
+          }
+
+          if (value is Map || value is List) {
+            walk(value, parentKey: key);
+          }
+        }
+      } else if (node is List) {
+        for (final item in node) {
+          walk(item);
+        }
+      }
+    }
+
+    walk(body);
+
+    if (externalUserId == null &&
+        accountName == null &&
+        accessToken == null &&
+        refreshToken == null) {
+      return null;
+    }
+
+    return YoutubeVerifyResult(
+      externalUserId: externalUserId,
+      accountName: accountName,
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+    );
+  }
+
+  /// Parsed fields from `POST verifyTwitterToken` (user id, username, tokens).
+  static TwitterVerifyResult? parseTwitterVerifyResponse(dynamic body) {
+    if (body == null || body is! Map) return null;
+
+    String? externalUserId;
+    String? accountName;
+    String? accessToken;
+    String? refreshToken;
+
+    void absorbUserMap(Map<dynamic, dynamic> user) {
+      externalUserId ??= user['id']?.toString();
+      accountName ??=
+          user['username']?.toString() ??
+          user['name']?.toString() ??
+          user['screen_name']?.toString();
+    }
+
+    void walk(dynamic node, {String? parentKey}) {
+      if (node is Map) {
+        final map = Map<dynamic, dynamic>.from(node);
+        final parent = parentKey?.toLowerCase();
+
+        if (parent == 'data' || parent == 'user') {
+          absorbUserMap(map);
+        }
+
+        for (final entry in map.entries) {
+          final key = entry.key.toString();
+          final lower = key.toLowerCase();
+          final value = entry.value;
+
+          if (value is String && value.isNotEmpty) {
+            switch (lower) {
+              case 'externaluserid':
+              case 'twitteruserid':
+                externalUserId ??= value;
+              case 'accountname':
+              case 'username':
+              case 'screen_name':
+                accountName ??= value;
+              case 'accesstoken':
+              case 'access_token':
+                accessToken ??= value;
+              case 'refreshtoken':
+              case 'refresh_token':
+                refreshToken ??= value;
+              case 'id':
+                if (parent == 'data' || parent == 'user') {
+                  externalUserId ??= value;
+                }
+              case 'name':
+                if (parent == 'data' || parent == 'user') {
+                  accountName ??= value;
+                }
+            }
+          }
+
+          if (value is Map || value is List) {
+            walk(value, parentKey: key);
+          }
+        }
+      } else if (node is List) {
+        for (final item in node) {
+          walk(item);
+        }
+      }
+    }
+
+    walk(body);
+
+    if (externalUserId == null &&
+        accountName == null &&
+        accessToken == null &&
+        refreshToken == null) {
+      return null;
+    }
+
+    return TwitterVerifyResult(
+      externalUserId: externalUserId,
+      accountName: accountName,
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+    );
+  }
+
+  /// Parsed fields from `POST verifyTiktokToken`.
+  static TiktokVerifyResult? parseTiktokVerifyResponse(dynamic body) {
+    if (body == null || body is! Map) return null;
+
+    String? openId;
+    String? accessToken;
+    String? refreshToken;
+    String? scope;
+
+    void absorbTokenMap(Map<dynamic, dynamic> map) {
+      openId ??= map['open_id']?.toString() ?? map['openId']?.toString();
+      accessToken ??=
+          map['access_token']?.toString() ?? map['accessToken']?.toString();
+      refreshToken ??=
+          map['refresh_token']?.toString() ?? map['refreshToken']?.toString();
+      scope ??= map['scope']?.toString();
+    }
+
+    final data = body['data'];
+    if (data is Map) {
+      absorbTokenMap(Map<dynamic, dynamic>.from(data));
+    }
+
+    void walk(dynamic node, {String? parentKey}) {
+      if (node is Map) {
+        final map = Map<dynamic, dynamic>.from(node);
+        if (parentKey == 'data') {
+          absorbTokenMap(map);
+        }
+        for (final entry in map.entries) {
+          final key = entry.key.toString();
+          final lower = key.toLowerCase();
+          final value = entry.value;
+          if (value is String && value.isNotEmpty) {
+            switch (lower) {
+              case 'open_id':
+              case 'openid':
+                openId ??= value;
+              case 'access_token':
+              case 'accesstoken':
+                accessToken ??= value;
+              case 'refresh_token':
+              case 'refreshtoken':
+                refreshToken ??= value;
+              case 'scope':
+                scope ??= value;
+            }
+          }
+          if (value is Map || value is List) {
+            walk(value, parentKey: key);
+          }
+        }
+      } else if (node is List) {
+        for (final item in node) {
+          walk(item);
+        }
+      }
+    }
+
+    walk(body);
+
+    if (openId == null && accessToken == null && refreshToken == null) {
+      return null;
+    }
+
+    return TiktokVerifyResult(
+      openId: openId,
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+      scope: scope,
+    );
+  }
+
+  /// Normalizes connection platform ids (`twitter` → `x`).
+  static String normalizeCrossPostingPlatformId(String? platform) {
+    final p = platform?.toLowerCase().trim() ?? '';
+    if (p == 'twitter') return 'x';
+    return p;
+  }
+
+  /// Connection `_id` from `POST .../social/connections`.
+  static String? parseSavedConnectionId(dynamic body) {
+    if (body == null || body is! Map) return null;
+    final map = Map<String, dynamic>.from(body);
+    for (final key in ['data', 'message', 'connection']) {
+      final nested = map[key];
+      if (nested is Map) {
+        final id = nested['_id']?.toString() ?? nested['id']?.toString();
+        if (id != null && id.isNotEmpty) return id;
+      }
+    }
+    final direct = map['_id']?.toString() ?? map['id']?.toString();
+    if (direct != null && direct.isNotEmpty) return direct;
+    return null;
+  }
+
+  static bool isApiSuccessResponse(dynamic body) {
+    if (body is! Map) return false;
+    return body['success'] == true;
+  }
+
+  /// GET connections: `{ data: { connections: [...] } }` or legacy `{ connections: [...] }`.
+  static List<dynamic>? parseCrossPostingConnections(dynamic body) {
+    if (body == null || body is! Map) return null;
+    final map = Map<String, dynamic>.from(body);
+    final nested = map['data'];
+    if (nested is Map) {
+      final list = nested['connections'];
+      if (list is List) return list;
+    }
+    final list = map['connections'];
+    if (list is List) return list;
+    return null;
+  }
+}
+
+class YoutubeVerifyResult {
+  const YoutubeVerifyResult({
+    this.externalUserId,
+    this.accountName,
+    this.accessToken,
+    this.refreshToken,
+  });
+
+  final String? externalUserId;
+  final String? accountName;
+  final String? accessToken;
+  final String? refreshToken;
+}
+
+class TwitterVerifyResult {
+  const TwitterVerifyResult({
+    this.externalUserId,
+    this.accountName,
+    this.accessToken,
+    this.refreshToken,
+  });
+
+  final String? externalUserId;
+  final String? accountName;
+  final String? accessToken;
+  final String? refreshToken;
+}
+
+class TiktokVerifyResult {
+  const TiktokVerifyResult({
+    this.openId,
+    this.accessToken,
+    this.refreshToken,
+    this.scope,
+  });
+
+  final String? openId;
+  final String? accessToken;
+  final String? refreshToken;
+  final String? scope;
 }
 
 /// API endpoint definitions

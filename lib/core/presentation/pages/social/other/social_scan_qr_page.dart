@@ -8,6 +8,8 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../../../services/permission_helper.dart';
 import '../../../../themes/app_colors.dart';
 import '../../../../themes/app_typography.dart';
+import '../../../../utils/qr_scan_navigation.dart';
+import '../../../../utils/qr_scan_payload_parser.dart';
 
 /// Page for scanning QR codes
 class SocialScanQrPage extends StatefulWidget {
@@ -25,6 +27,7 @@ class _SocialScanQrPageState extends State<SocialScanQrPage> {
 
   bool _hasPermission = false;
   bool _isCheckingPermission = true;
+  bool _isHandlingScan = false;
 
   @override
   void initState() {
@@ -62,17 +65,26 @@ class _SocialScanQrPageState extends State<SocialScanQrPage> {
     super.dispose();
   }
 
-  void _handleQrCode(BarcodeCapture capture) {
-    final List<Barcode> barcodes = capture.barcodes;
-    if (barcodes.isNotEmpty) {
-      final barcode = barcodes.first;
-      if (barcode.rawValue != null) {
-        // Handle scanned QR code
-        // You can navigate to a result page or show a dialog
-        _controller.stop();
-        Navigator.of(context).pop(barcode.rawValue);
-      }
-    }
+  Future<void> _handleQrCode(BarcodeCapture capture) async {
+    if (_isHandlingScan) return;
+
+    final barcodes = capture.barcodes;
+    if (barcodes.isEmpty) return;
+
+    final rawValue = barcodes.first.rawValue?.trim();
+    if (rawValue == null || rawValue.isEmpty) return;
+
+    final userId = QrScanPayloadParser.parseUserId(rawValue);
+    if (userId == null) return;
+
+    _isHandlingScan = true;
+    await _controller.stop();
+
+    if (!mounted) return;
+    await QrScanNavigation.openScannedUserProfile(
+      context,
+      rawPayload: rawValue,
+    );
   }
 
   @override

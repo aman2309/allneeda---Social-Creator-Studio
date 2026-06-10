@@ -9,12 +9,13 @@ import '../../../../themes/app_colors.dart';
 import '../../../../themes/app_typography.dart';
 import '../../../../../core/navigation/app_routes.dart';
 import '../../../../../core/presentation/providers/profile/change_dob_id_flow_provider.dart';
+import '../../../../../features/id_verification/presentation/providers/id_verification_provider.dart';
 
 /// Step 2/3: Preview captured ID (front or back) - Figma 1835-55560, 1835-55610.
 /// Shows captured image with Retake and Use this photo buttons.
 enum IdPreviewMode { front, back }
 
-class SocialChangeDobIdPreviewPage extends StatelessWidget {
+class SocialChangeDobIdPreviewPage extends StatefulWidget {
   const SocialChangeDobIdPreviewPage({
     super.key,
     required this.mode,
@@ -25,11 +26,35 @@ class SocialChangeDobIdPreviewPage extends StatelessWidget {
   final String imagePath;
 
   @override
+  State<SocialChangeDobIdPreviewPage> createState() =>
+      _SocialChangeDobIdPreviewPageState();
+}
+
+class _SocialChangeDobIdPreviewPageState
+    extends State<SocialChangeDobIdPreviewPage> {
+  void _onUsePhoto(String effectivePath, bool isFront) {
+    final idFlow = context.read<ChangeDobIdFlowProvider>();
+    final idProvider = context.read<IdVerificationProvider>();
+
+    if (isFront) {
+      idFlow.setIdFrontPath(effectivePath);
+      idProvider.setFrontImage(effectivePath);
+      context.push(AppRoutes.socialChangeDobIdBackCapture);
+      return;
+    }
+
+    idFlow.setIdBackPath(effectivePath);
+    idProvider.setBackImage(effectivePath);
+    idProvider.setName(idFlow.selectedIdType?.label ?? '');
+    context.push(AppRoutes.socialChangeDobIdSelfie);
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Fallback to provider if extra was not passed
-    final effectivePath = imagePath.isNotEmpty
-        ? imagePath
-        : (mode == IdPreviewMode.front
+    final effectivePath = widget.imagePath.isNotEmpty
+        ? widget.imagePath
+        : (widget.mode == IdPreviewMode.front
             ? context.watch<ChangeDobIdFlowProvider>().idFrontPath
             : context.watch<ChangeDobIdFlowProvider>().idBackPath) ?? '';
 
@@ -40,7 +65,7 @@ class SocialChangeDobIdPreviewPage extends StatelessWidget {
       return const Scaffold(backgroundColor: Color(0xFF111111));
     }
 
-    final isFront = mode == IdPreviewMode.front;
+    final isFront = widget.mode == IdPreviewMode.front;
 
     return Scaffold(
       backgroundColor: const Color(0xFF111111),
@@ -135,16 +160,7 @@ class SocialChangeDobIdPreviewPage extends StatelessWidget {
                   SizedBox(width: 10.w),
                   Expanded(
                     child: _UsePhotoButton(
-                      onTap: () {
-                        final provider = context.read<ChangeDobIdFlowProvider>();
-                        if (isFront) {
-                          provider.setIdFrontPath(effectivePath);
-                          context.push(AppRoutes.socialChangeDobIdBackCapture);
-                        } else {
-                          provider.setIdBackPath(effectivePath);
-                          context.push(AppRoutes.socialChangeDobIdSelfie);
-                        }
-                      },
+                      onTap: () => _onUsePhoto(effectivePath, isFront),
                     ),
                   ),
                 ],

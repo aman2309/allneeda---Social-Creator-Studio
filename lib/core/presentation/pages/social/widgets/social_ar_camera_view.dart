@@ -20,10 +20,17 @@ import 'package:vector_math/vector_math_64.dart';
 /// places the selected .glb object (from GET /api/v2/Ar/getAll) at origin
 /// when [selectedObjectUrl] is set.
 class SocialArCameraView extends StatefulWidget {
-  const SocialArCameraView({super.key, required this.selectedObjectUrl});
+  const SocialArCameraView({
+    super.key,
+    required this.selectedObjectUrl,
+    this.onInitFailed,
+  });
 
   /// URL to the .glb 3D model (from API). When null, no object is shown.
   final String? selectedObjectUrl;
+
+  /// Called when the native AR session never becomes ready (e.g. ARCore missing).
+  final VoidCallback? onInitFailed;
 
   @override
   State<SocialArCameraView> createState() => SocialArCameraViewState();
@@ -33,6 +40,7 @@ class SocialArCameraViewState extends State<SocialArCameraView> {
   ARSessionManager? _arSessionManager;
   ARObjectManager? _arObjectManager;
   ARNode? _currentNode;
+  Timer? _initWatchdog;
 
   static const double _minScale = 0.05;
   static const double _maxScale = 2.5;
@@ -98,7 +106,20 @@ class SocialArCameraViewState extends State<SocialArCameraView> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _initWatchdog = Timer(const Duration(seconds: 4), () {
+      if (!mounted || _arSessionManager != null) return;
+      debugPrint(
+        'SocialArCameraView: AR session not ready — notifying parent',
+      );
+      widget.onInitFailed?.call();
+    });
+  }
+
+  @override
   void dispose() {
+    _initWatchdog?.cancel();
     try {
       _arSessionManager?.dispose();
     } catch (e) {
@@ -131,6 +152,7 @@ class SocialArCameraViewState extends State<SocialArCameraView> {
   ) {
     _arSessionManager = arSessionManager;
     _arObjectManager = arObjectManager;
+    _initWatchdog?.cancel();
 
     _arSessionManager!.onInitialize(
       showFeaturePoints: false,

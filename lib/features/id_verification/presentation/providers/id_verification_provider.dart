@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/di/injection_container.dart' as di;
 import '../../../../core/services/id_verification_service.dart';
+import '../../../file_upload/domain/usecases/upload_file.dart';
 
 /// Provider for managing ID verification state
 class IdVerificationProvider extends ChangeNotifier {
@@ -24,13 +28,15 @@ class IdVerificationProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isSuccess => _isSuccess;
 
-  // Check if all required data is collected
-  bool get isComplete =>
-      _selectedIdType != null &&
-      _name != null &&
+  bool get isIdSectionReady =>
       _frontImagePath != null &&
+      _frontImagePath!.isNotEmpty &&
       _backImagePath != null &&
-      _selfiePath != null;
+      _backImagePath!.isNotEmpty;
+
+  // Check if all required data is collected (including selfie)
+  bool get isComplete =>
+      isIdSectionReady && _selfiePath != null && _selfiePath!.isNotEmpty;
 
   /// Set the selected ID type
   void setIdType(String idType) {
@@ -62,7 +68,7 @@ class IdVerificationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Submit ID verification
+  /// Submit ID verification (front, back, and facial [pic] are all required).
   Future<bool> submitVerification() async {
     if (!isComplete) {
       _errorMessage = 'Please complete all verification steps';
@@ -76,11 +82,22 @@ class IdVerificationProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      final frontUrl = await _resolveImageUrl(_frontImagePath!);
+      final backUrl = await _resolveImageUrl(_backImagePath!);
+      final picUrl = await _resolveImageUrl(_selfiePath!);
+
+      if (frontUrl == null || backUrl == null || picUrl == null) {
+        _errorMessage = 'Failed to upload verification images';
+        _isSubmitting = false;
+        notifyListeners();
+        return false;
+      }
+
       final result = await IdVerificationService.instance.submitIdVerification(
-        name: _name!,
-        frontImage: _frontImagePath!,
-        backImage: _backImagePath!,
-        pic: _selfiePath!,
+        name: _name ?? _selectedIdType ?? '',
+        frontImage: frontUrl,
+        backImage: backUrl,
+        pic: picUrl,
       );
 
       if (result['success'] == true) {
@@ -88,18 +105,38 @@ class IdVerificationProvider extends ChangeNotifier {
         _isSubmitting = false;
         notifyListeners();
         return true;
-      } else {
-        _errorMessage = result['message'] ?? 'Verification submission failed';
-        _isSubmitting = false;
-        notifyListeners();
-        return false;
       }
+
+      _errorMessage = result['message'] ?? 'Verification submission failed';
+      _isSubmitting = false;
+      notifyListeners();
+      return false;
     } catch (e) {
       _errorMessage = e.toString();
       _isSubmitting = false;
       notifyListeners();
       return false;
     }
+  }
+
+  Future<String?> _resolveImageUrl(String pathOrUrl) async {
+    if (pathOrUrl.isEmpty) return null;
+
+    if (pathOrUrl.startsWith('http://') || pathOrUrl.startsWith('https://')) {
+      return pathOrUrl;
+    }
+
+    final file = File(pathOrUrl);
+    if (!await file.exists()) return null;
+
+    final uploadFile = di.sl<UploadFile>();
+    final result = await uploadFile(pathOrUrl);
+
+    return result.fold(
+      (_) => null,
+      (uploaded) =>
+          uploaded.location.isNotEmpty ? uploaded.location : uploaded.url,
+    );
   }
 
   /// Reset all verification data

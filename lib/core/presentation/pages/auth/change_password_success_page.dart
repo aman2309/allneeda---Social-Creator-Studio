@@ -26,7 +26,7 @@ class _ChangePasswordSuccessPageState
   @override
   void initState() {
     super.initState();
-    _redirectTimer = Timer(_redirectDelay, _navigateToMain);
+    _redirectTimer = Timer(_redirectDelay, _navigateToLogin);
   }
 
   @override
@@ -35,9 +35,9 @@ class _ChangePasswordSuccessPageState
     super.dispose();
   }
 
-  void _navigateToMain() {
+  void _navigateToLogin() {
     if (!mounted) return;
-    context.go(AppRoutes.mainNavigation);
+    context.go(AppRoutes.login);
   }
 
   @override

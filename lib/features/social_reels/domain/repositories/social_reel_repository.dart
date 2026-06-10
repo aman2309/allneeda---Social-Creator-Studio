@@ -11,7 +11,7 @@ import '../../data/models/story_model.dart';
 
 /// Parameters required to create a social reel/post
 class CreateReelParams {
-   CreateReelParams({
+  CreateReelParams({
     required this.title,
     required this.description,
     required this.image,
@@ -20,14 +20,17 @@ class CreateReelParams {
     required this.coverImage,
     required this.status,
     this.reelType,
+    this.postType,
     this.songs,
     this.trackId,
     this.songImage,
     this.caption,
     this.hashtag,
     this.shareTo,
+    this.tiktokOptions,
     this.shoppingDealsItemId,
     this.tagged,
+    this.businessTag,
     this.effectImage,
     this.effectName,
     this.isEffectApplied = false,
@@ -54,7 +57,7 @@ class CreateReelParams {
     this.saveToDevice = false,
     this.saveWithWatermark = false,
     this.audienceControl = 'public',
-     this.allowDownload = false,
+    this.allowDownload = false,
   });
 
   final String title;
@@ -65,6 +68,9 @@ class CreateReelParams {
   final String coverImage;
   final bool status;
   final String? reelType;
+
+  /// PostType from API, e.g. "Audio", "Video", "Image"
+  final String? postType;
   final String? songs;
   final String? trackId;
   final String? songImage;
@@ -72,8 +78,13 @@ class CreateReelParams {
   final String? hashtag;
   List<String>? shareTo;
 
+  /// TikTok bundle.social options when `shareTo` includes `tiktok`.
+  final Map<String, dynamic>? tiktokOptions;
+
   final String? shoppingDealsItemId;
   final List<String>? tagged;
+  /// Static master tags as strings; registered businesses as numeric ids.
+  final List<Object>? businessTag;
   final String? effectImage;
   final String? effectName;
   final bool isEffectApplied;
@@ -103,10 +114,10 @@ class CreateReelParams {
   final bool allowVisualSearch;
   final bool saveToDevice;
   final bool saveWithWatermark;
+
   /// audienceControl: "public" | "18_plus"
   final String audienceControl;
-   final bool allowDownload;
-
+  final bool allowDownload;
 }
 
 /// Parameters required to get all reels
@@ -127,6 +138,7 @@ class GetAllReelsParams {
   final bool status;
   final String sortBy;
   final String sortOrder;
+
   /// Filter reels by creator userId (for viewing another user's profile)
   final int? createdBy;
 }
@@ -335,16 +347,20 @@ abstract class SocialReelRepository {
     int page = 1,
     int limit = 10,
   });
-  Future<Either<Failure, ReelResponseModel>> getSavedReelsByAuth();
+  Future<Either<Failure, ReelResponseModel>> getSavedReelsByAuth({
+    int page = 1,
+    int limit = 10,
+  });
   // Future<Either<Failure, SearchHomeDataResponseModel>> searchHomeData(
   //   String search,
   // );
 
   Future<Either<Failure, SearchHomeDataResponseModel>> searchHomeData(
-      String search, {
-        String filter = "all", // ✅ default same behavior
-      });
+    String search, {
+    String filter = "all", // ✅ default same behavior
+  });
   Future<Either<Failure, SingleReelResponseModel>> getReelById(int realPostId);
+  Future<Either<Failure, int?>> recordReelView(int realPostId);
   Future<Either<Failure, Unit>> updateReel(UpdateReelParams params);
   Future<Either<Failure, Unit>> deleteReel(String id);
   Future<Either<Failure, Unit>> markNotInterestedPost(int realPostId);
@@ -361,11 +377,23 @@ abstract class SocialReelRepository {
     required int realPostId,
     required int shareBy,
     required bool status,
+    int? shareTo,
   });
   Future<Either<Failure, Unit>> createReelReport({
     required int realPostId,
     required int reportBy,
     required String description,
+  });
+  Future<Either<Failure, Unit>> reportReel({
+    required int realPostId,
+    required String reason,
+    required String reportType,
+    required String issueDescription,
+    String screenshot = '',
+  });
+  Future<Either<Failure, List<Map<String, dynamic>>>> getReelReportsByAuth({
+    int page = 1,
+    int limit = 10,
   });
   Future<Either<Failure, Unit>> createReelWhyPost({
     required int realPostId,

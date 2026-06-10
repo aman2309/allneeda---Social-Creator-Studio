@@ -411,7 +411,7 @@ class _DeactivateButton extends StatelessWidget {
         AppRoutes.socialDeactivateAccountConfirm,
         extra: DeactivateConfirmExtra(
           phoneNumber: phoneNumber,
-          reason: selectedReason?.id ?? '',
+          reason: selectedReason?.text ?? '',
           timeFrame: selectedTimeFrame?.id ?? '',
           howCanWeImprove: feedbackController.text.trim(),
         ),

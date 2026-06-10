@@ -3,17 +3,39 @@ class AppConstants {
   AppConstants._();
 
   // API Configuration
-  static const String baseUrl = String.fromEnvironment(
-    'BASE_URL',
-    // defaultValue: 'https://amani-backend.vercel.app',//old
-    //defaultValue: 'https://amani-backend-zeta.vercel.app/',//new
-    defaultValue: 'https://flyweistechnologies.com/api/', //new aws
-    // defaultValue: 'https://api-dev.allneeda.com/', //
-  );
+  /// When true, uses [https://api-dev.allneeda.com/](https://api-dev.allneeda.com/).
+  /// Pass at build/run time: `--dart-define=IS_PROD=true`
+  static const bool isProd = bool.fromEnvironment('IS_PROD', defaultValue: false);
+
+  // static const String _legacyBaseUrl = 'https://flyweistechnologies.com/api/';
+  static const String _legacyBaseUrl = 'https://api-dev.allneeda.com/';
+  static const String _prodBaseUrl = 'https://api-dev.allneeda.com/';
+
+  static const String baseUrl = isProd
+      ? _prodBaseUrl
+      : String.fromEnvironment(
+          'BASE_URL',
+          defaultValue: _legacyBaseUrl,
+        );
+
+  /// Base for `/api/v2/...` routes.
+  /// Legacy base already includes `/api`, so append one more `/api` -> `/api/api`.
+  /// Prod base does not include `/api`, so append once -> `/api`.
+  static String get apiV2BaseUrl {
+    final normalized = baseUrl.endsWith('/')
+        ? baseUrl.substring(0, baseUrl.length - 1)
+        : baseUrl;
+    return '$normalized/api';
+  }
 
   // Google Maps API Key
   static const String googleMapsApiKey =
-      'AIzaSyAg8y5vBeNfHiLpGTVl_k64oUJQWQfvvgw';
+      'AIzaSyD4DzY9Rd2GPbZb1WulCqRtPdI9lo2fvNM';
+
+  /// Web OAuth client ID (client_type 3) from `android/app/google-services.json`.
+  /// Required for Google Sign-In on Android (Credential Manager / serverClientId).
+  static const String googleWebClientId =
+      '603748810350-va8ub4arrsqp010rfg08jgjp716ii0j2.apps.googleusercontent.com';
 
   // Stripe Publishable Key
   static const String stripePublishableKey =
@@ -45,17 +67,27 @@ class AppConstants {
   static const int defaultPageSize = 20;
   static const int maxPageSize = 100;
 
-  /// Base URL for sharing reels (deep link). Used to build share links like https://flyweistechnologies.com/post/123
-  static const String shareReelBaseUrl = 'https://flyweistechnologies.com/post';
+  /// Base URL for sharing reels (deep link). Used to build share links like https://flyweistechnologies.com/api/post/123
+  static const String shareReelBaseUrl = 'https://flyweistechnologies.com/api/post';
 
-  /// Builds share text for a reel: intro message, optional title, and deep link.
+  /// Profile link encoded in user QR codes, e.g. https://flyweistechnologies.com/profile/410
+  static const String shareUserProfileBaseUrl =
+      'https://flyweistechnologies.com/profile';
+
+  static String buildUserProfileShareLink(int userId) =>
+      '$shareUserProfileBaseUrl/$userId';
+
+  /// Builds share text for a reel: intro message, optional title, and deep links.
+  /// Includes HTTPS (flyweis) and custom scheme so Android 9+ can open the app either way.
   static String buildReelShareText(int postId, {String? title}) {
-    final link = '$shareReelBaseUrl/$postId';
+    final httpsLink = '$shareReelBaseUrl/$postId';
+    final appSchemeLink = 'allneeda://post/$postId';
     final parts = <String>['Hey your friend shared you this post from Allneeda'];
     if (title != null && title.trim().isNotEmpty) {
       parts.add(title.trim());
     }
-    parts.add(link);
+    parts.add(httpsLink);
+    parts.add(appSchemeLink);
     return parts.join('\n\n');
   }
 }

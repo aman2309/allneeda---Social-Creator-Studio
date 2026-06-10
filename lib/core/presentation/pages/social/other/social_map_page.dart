@@ -9,6 +9,7 @@ import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 class SocialMapPage extends StatefulWidget {
@@ -23,6 +24,7 @@ class _SocialMapPageState extends State<SocialMapPage> {
   Position? _currentPosition;
   Set<Marker> _markers = {};
   bool _isLoadingLocation = true;
+  bool _hasLocationAccess = false;
 
   @override
   void initState() {
@@ -33,7 +35,9 @@ class _SocialMapPageState extends State<SocialMapPage> {
 
   Future<void> _initializeMap() async {
     await _getCurrentLocation();
-    await _loadFriends();
+    if (_hasLocationAccess) {
+      await _loadFriends();
+    }
   }
 
   Future<void> _getCurrentLocation() async {
@@ -41,38 +45,38 @@ class _SocialMapPageState extends State<SocialMapPage> {
       debugPrint('Checking location permission...');
       // Check via PermissionHelper (no request - permissions flow only)
       if (!mounted) return;
-      final hasLocation = await PermissionHelper.instance.checkLocationForFeature(
-        context,
-        featureName: 'map',
-      );
+      final hasLocation = await PermissionHelper.instance
+          .checkLocationForFeature(context, featureName: 'map');
+      if (!mounted) return;
       if (!hasLocation) {
-        setState(() => _isLoadingLocation = false);
+        setState(() {
+          _hasLocationAccess = false;
+          _isLoadingLocation = false;
+        });
         return;
       }
 
-      LocationPermission permission = await Geolocator.checkPermission();
-      debugPrint('Current permission: $permission');
-
-      if (permission == LocationPermission.deniedForever) {
-        debugPrint('Location permission denied forever');
-      } else if (permission == LocationPermission.whileInUse ||
-          permission == LocationPermission.always) {
-        debugPrint('Getting current position...');
-        _currentPosition = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high,
-        );
+      debugPrint('Getting current position...');
+      _currentPosition = await PermissionHelper.instance
+          .getCurrentPositionIfAllowed();
+      if (!mounted) return;
+      _hasLocationAccess = _currentPosition != null;
+      if (_currentPosition != null) {
         debugPrint(
           'Current position: ${_currentPosition?.latitude}, ${_currentPosition?.longitude}',
         );
       } else {
-        debugPrint('Location permission not granted');
+        debugPrint('Location access unavailable');
       }
     } catch (e) {
       debugPrint('Error getting location: $e');
+      _hasLocationAccess = false;
     } finally {
-      setState(() {
-        _isLoadingLocation = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoadingLocation = false;
+        });
+      }
     }
   }
 
@@ -84,6 +88,11 @@ class _SocialMapPageState extends State<SocialMapPage> {
   }
 
   void _createFriendMarkers(List<Friend> friends) {
+    if (!_hasLocationAccess) {
+      setState(() => _markers = {});
+      return;
+    }
+
     final markers = <Marker>{};
     debugPrint('Creating markers for ${friends.length} friends');
 
@@ -139,6 +148,100 @@ class _SocialMapPageState extends State<SocialMapPage> {
     );
   }
 
+  Widget _buildLocationDeniedView() {
+    return Scaffold(
+      backgroundColor: const Color(0xFF111111),
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 28.w),
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: GestureDetector(
+                  onTap: () => context.pop(),
+                  child: SizedBox(
+                    width: 41.w,
+                    height: 41.w,
+                    child: SvgPicture.asset(
+                      'assets/icons/map/dismiss_button.svg',
+                      width: 41.w,
+                      height: 41.w,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Icon(
+                Icons.location_off_outlined,
+                color: Colors.white70,
+                size: 64.w,
+              ),
+              SizedBox(height: 20.h),
+              Text(
+                'Location Permission Required',
+                textAlign: TextAlign.center,
+                style: AppTypography.h3.copyWith(
+                  color: Colors.white,
+                  fontSize: 22.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              SizedBox(height: 10.h),
+              Text(
+                'Enable location permission to use the social map.',
+                textAlign: TextAlign.center,
+                style: AppTypography.bodyMedium.copyWith(
+                  color: Colors.white70,
+                  fontSize: 14.sp,
+                  height: 1.5,
+                ),
+              ),
+              SizedBox(height: 28.h),
+              SizedBox(
+                width: double.infinity,
+                height: 52.h,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    await openAppSettings();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFF467E),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                  ),
+                  child: Text(
+                    'Open Settings',
+                    style: AppTypography.button.copyWith(
+                      color: Colors.white,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 12.h),
+              TextButton(
+                onPressed: () => context.pop(),
+                child: Text(
+                  'Not Now',
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: Colors.white70,
+                    fontSize: 15.sp,
+                  ),
+                ),
+              ),
+              const Spacer(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoadingLocation) {
@@ -146,6 +249,10 @@ class _SocialMapPageState extends State<SocialMapPage> {
         backgroundColor: const Color(0xFF111111),
         body: Center(child: ThemedLoader(useLightColor: true)),
       );
+    }
+
+    if (!_hasLocationAccess) {
+      return _buildLocationDeniedView();
     }
 
     final initialCameraPosition = _currentPosition != null
@@ -176,7 +283,7 @@ class _SocialMapPageState extends State<SocialMapPage> {
               child: GoogleMap(
                 initialCameraPosition: initialCameraPosition,
                 markers: _markers,
-                myLocationEnabled: true,
+                myLocationEnabled: _hasLocationAccess,
                 myLocationButtonEnabled: false,
                 zoomControlsEnabled: false,
                 mapType: MapType.normal,

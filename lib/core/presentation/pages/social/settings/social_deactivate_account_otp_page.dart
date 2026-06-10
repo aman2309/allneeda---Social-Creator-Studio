@@ -16,7 +16,7 @@ class SocialDeactivateAccountOtpPage extends StatefulWidget {
   const SocialDeactivateAccountOtpPage({
     super.key,
     required this.phoneNumber,
-    required this.countryCode,
+    this.countryCode = '+1',
     this.debugOtp,
   });
 
@@ -33,11 +33,6 @@ class _SocialDeactivateAccountOtpPageState
     extends State<SocialDeactivateAccountOtpPage> {
   bool _isVerifying = false;
 
-  String _formatPhoneNoForApi() {
-    final digitsOnly = widget.phoneNumber.replaceAll(RegExp(r'[^\d]'), '');
-    return digitsOnly;
-  }
-
   void _onOtpChanged(String otp) {
     if (otp.length == 4) {
       _verifyOtp(otp);
@@ -50,15 +45,9 @@ class _SocialDeactivateAccountOtpPageState
     setState(() => _isVerifying = true);
 
     try {
-      final phoneNo = _formatPhoneNoForApi();
       final authDataSource = sl<AuthRemoteDataSource>();
-      // await authDataSource.verifyOTPForDeactivate(phoneNo, otp);
+      await authDataSource.verifyOTPForDeactivate(otp);
 
-      await authDataSource.verifyOTPForDeactivate(
-        phoneNo,
-        widget.countryCode,
-        otp,
-      );
       if (mounted) {
         AppSnackbar.showSuccess('OTP verified successfully');
         context.push(

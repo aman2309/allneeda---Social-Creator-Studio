@@ -65,6 +65,20 @@ class DeepAREffects {
     return effectMapping.containsKey(effectId);
   }
 
+  /// IDs that map to navigation/special flows, not in-camera DeepAR SDK effects.
+  static const Set<String> nonSdkEffectIds = {
+    'none',
+    'emotions',
+    'vote',
+    'ar',
+  };
+
+  /// True when this filter should use the DeepAR camera (not Try-AR / emotions).
+  static bool isSdkEffect(String effectId) {
+    return effectMapping.containsKey(effectId) &&
+        !nonSdkEffectIds.contains(effectId);
+  }
+
   /// Get effect path by ID
   static String? getEffectPath(String effectId) {
     return effectMapping[effectId];

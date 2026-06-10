@@ -37,13 +37,13 @@ class InboxNotificationCard extends StatelessWidget {
     required this.timeAgo,
     this.actions = const [],
     this.onKebabTap,
+    this.onCardTap,
     this.onAvatarTap,
+    this.isLoading = false,
   });
 
   /// Two-letter initials for the avatar (e.g. "AB").
   final String avatarInitials;
-  /// Optional callback when avatar is tapped (navigate to user profile).
-  final VoidCallback? onAvatarTap;
   /// Main notification text (e.g. "Ashwin Bose follow you").
   final String message;
   /// Elapsed time label (e.g. "2m").
@@ -52,15 +52,17 @@ class InboxNotificationCard extends StatelessWidget {
   final List<InboxNotificationAction> actions;
   /// Optional callback for the kebab (three dots) menu.
   final VoidCallback? onKebabTap;
+  /// When set, the message area is tappable (opens post, comments, etc.).
+  final VoidCallback? onCardTap;
+  /// When set, tapping the avatar circle opens the sender profile.
+  final VoidCallback? onAvatarTap;
+  /// Shows overlay and blocks repeat taps while navigation resolves.
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final cardBody = Padding(
       padding: EdgeInsets.all(16.r),
-      decoration: BoxDecoration(
-        color: AppColors.inboxCardBackground,
-        borderRadius: BorderRadius.circular(12.r),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -68,11 +70,7 @@ class InboxNotificationCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              GestureDetector(
-                onTap: onAvatarTap,
-                behavior: HitTestBehavior.opaque,
-                child: _buildAvatar(),
-              ),
+              _buildAvatar(),
               SizedBox(width: 12.w),
               Expanded(
                 child: Column(
@@ -91,7 +89,7 @@ class InboxNotificationCard extends StatelessWidget {
                           ),
                         ),
                         GestureDetector(
-                          onTap: onKebabTap,
+                          onTap: isLoading ? null : onKebabTap,
                           behavior: HitTestBehavior.opaque,
                           child: Padding(
                             padding: EdgeInsets.all(4.r),
@@ -104,28 +102,37 @@ class InboxNotificationCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    // SizedBox(height: 2.h),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: Text(
-                        timeAgo,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textSecondaryDark,
-                          fontSize: 12.sp,
-                        ),
-                      ),
+                      child: isLoading
+                          ? SizedBox(
+                              width: 18.r,
+                              height: 18.r,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.inboxPrimaryAction,
+                              ),
+                            )
+                          : Text(
+                              timeAgo,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.textSecondaryDark,
+                                fontSize: 12.sp,
+                              ),
+                            ),
                     ),
                     if (actions.isNotEmpty) ...[
-                      // SizedBox(height: 12.h),
                       Wrap(
                         spacing: 8.w,
                         runSpacing: 8.h,
                         children: actions
-                            .map((a) => _InboxActionButton(
-                                  label: a.label,
-                                  style: a.style,
-                                  onPressed: a.onPressed,
-                                ))
+                            .map(
+                              (a) => _InboxActionButton(
+                                label: a.label,
+                                style: a.style,
+                                onPressed: isLoading ? null : a.onPressed,
+                              ),
+                            )
                             .toList(),
                       ),
                     ],
@@ -137,13 +144,48 @@ class InboxNotificationCard extends StatelessWidget {
         ],
       ),
     );
+
+    final decorated = Container(
+      decoration: BoxDecoration(
+        color: AppColors.inboxCardBackground,
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: onCardTap != null
+          ? Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: isLoading ? null : onCardTap,
+                child: cardBody,
+              ),
+            )
+          : cardBody,
+    );
+
+    if (!isLoading) return decorated;
+
+    return Stack(
+      children: [
+        decorated,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildAvatar() {
     final initials = avatarInitials.length >= 2
         ? avatarInitials.substring(0, 2).toUpperCase()
         : avatarInitials.toUpperCase();
-    return Container(
+    final avatar = Container(
       width: 48.r,
       height: 48.r,
       decoration: const BoxDecoration(
@@ -159,6 +201,14 @@ class InboxNotificationCard extends StatelessWidget {
           fontSize: 16.sp,
         ),
       ),
+    );
+
+    if (onAvatarTap == null) return avatar;
+
+    return GestureDetector(
+      onTap: isLoading ? null : onAvatarTap,
+      behavior: HitTestBehavior.opaque,
+      child: avatar,
     );
   }
 }

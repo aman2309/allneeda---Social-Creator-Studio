@@ -2,6 +2,9 @@
 # ML Kit Face Detection requires iOS 15.5+
 platform :ios, '15.5'
 
+# ARCoreNanoPbUpdated (ar_flutter_plugin_2) requires Firebase iOS ~> 11.2; FlutterFire plugins honor this.
+$FirebaseSDKVersion = '11.2.0'
+
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 
@@ -31,6 +34,10 @@ flutter_ios_podfile_setup
 target 'Runner' do
   use_frameworks! :linkage => :static
   use_modular_headers!
+
+  # google_sign_in_ios allows GTMSessionFetcher >= 3.4, which can resolve to 4.x and break
+  # MLKitVision 10 (google_mlkit_*) which requires GTMSessionFetcher/Core < 4.0.
+  pod 'GTMSessionFetcher', '~> 3.5'
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 end

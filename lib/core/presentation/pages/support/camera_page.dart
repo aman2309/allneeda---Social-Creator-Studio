@@ -39,7 +39,7 @@ class _CameraPageState extends State<CameraPage> {
               child: Container(
                 decoration: BoxDecoration(color: Colors.black),
                 child: Image.asset(
-                  'assets/images/support/camera_preview.png',
+                  'assets/images/support/camera_preview.webp',
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(

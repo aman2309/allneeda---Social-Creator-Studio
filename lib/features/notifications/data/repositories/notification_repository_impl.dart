@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/notification.dart';
+import '../../domain/entities/notifications_list_result.dart';
 import '../../domain/repositories/notification_repository.dart';
 import '../datasources/notification_remote_data_source.dart';
 
@@ -12,7 +13,7 @@ class NotificationRepositoryImpl implements NotificationRepository {
   final NotificationRemoteDataSource _remoteDataSource;
 
   @override
-  Future<Either<Failure, List<Notification>>> getNotificationsByAuth({
+  Future<Either<Failure, NotificationsListResult>> getNotificationsByAuth({
     int page = 1,
     int limit = 10,
   }) async {
@@ -21,7 +22,28 @@ class NotificationRepositoryImpl implements NotificationRepository {
         page: page,
         limit: limit,
       );
-      return Right(response.data);
+      final paginationModel = response.pagination;
+      final pagination = paginationModel != null
+          ? NotificationPagination(
+              currentPage: paginationModel.currentPage,
+              totalPages: paginationModel.totalPages,
+              totalItems: paginationModel.totalItems,
+              itemsPerPage: paginationModel.itemsPerPage,
+              hasNextPage: paginationModel.hasNextPage,
+              hasPrevPage: paginationModel.hasPrevPage,
+            )
+          : NotificationPagination(
+              currentPage: page,
+              itemsPerPage: limit,
+              hasNextPage: response.data.length >= limit,
+            );
+
+      return Right(
+        NotificationsListResult(
+          notifications: response.data,
+          pagination: pagination,
+        ),
+      );
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
     } on ServerException catch (e) {

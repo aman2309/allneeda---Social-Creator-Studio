@@ -1644,10 +1644,12 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
   bool _isSubmitting = false;
 
   // Validation error messages
-  String? _identityVerificationError;
-  String? _taxInformationError;
-  String? _bankDetailsError;
-  String? _businessDocumentsError;
+  String? _identityDocumentTypeError;
+  String? _identityUploadError;
+  String? _taxDocumentTypeError;
+  String? _taxUploadError;
+  final Map<String, String> _bankFieldErrors = {};
+  final Set<String> _businessDocumentValidationErrors = {};
 
   // Use cases
   final CreateInfluencer _createInfluencer = sl<CreateInfluencer>();
@@ -1656,42 +1658,19 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
   @override
   void initState() {
     super.initState();
-    // Add listeners to clear validation errors when user types
-    _bankNameController.addListener(() {
-      if (_bankDetailsError != null && _bankNameController.text.isNotEmpty) {
+    _listenBankField('bankName', _bankNameController);
+    _listenBankField('accountNumber', _accountNumberController);
+    _listenBankField('accountType', _accountTypeController);
+    _listenBankField('accountHolder', _accountHolderController);
+    _listenBankField('routingNumber', _routingNumberController);
+  }
+
+  void _listenBankField(String fieldKey, TextEditingController controller) {
+    controller.addListener(() {
+      if (_bankFieldErrors.containsKey(fieldKey) &&
+          controller.text.trim().isNotEmpty) {
         setState(() {
-          _bankDetailsError = null;
-        });
-      }
-    });
-    _accountNumberController.addListener(() {
-      if (_bankDetailsError != null &&
-          _accountNumberController.text.isNotEmpty) {
-        setState(() {
-          _bankDetailsError = null;
-        });
-      }
-    });
-    _accountHolderController.addListener(() {
-      if (_bankDetailsError != null &&
-          _accountHolderController.text.isNotEmpty) {
-        setState(() {
-          _bankDetailsError = null;
-        });
-      }
-    });
-    _accountTypeController.addListener(() {
-      if (_bankDetailsError != null && _accountTypeController.text.isNotEmpty) {
-        setState(() {
-          _bankDetailsError = null;
-        });
-      }
-    });
-    _routingNumberController.addListener(() {
-      if (_bankDetailsError != null &&
-          _routingNumberController.text.isNotEmpty) {
-        setState(() {
-          _bankDetailsError = null;
+          _bankFieldErrors.remove(fieldKey);
         });
       }
     });
@@ -1797,6 +1776,7 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
         TextEditingController controller,
         String hint,
         TextInputType keyboard,
+        String fieldKey,
         })
     >[
       (
@@ -1805,6 +1785,7 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
       localizations.translate('socialBecomeCreatorFieldBankName') ??
           'Bank name',
       keyboard: TextInputType.text,
+      fieldKey: 'bankName',
       ),
       (
       controller: _accountNumberController,
@@ -1814,6 +1795,7 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
       ) ??
           'Account number',
       keyboard: TextInputType.number,
+      fieldKey: 'accountNumber',
       ),
       (
       controller: _accountTypeController,
@@ -1823,6 +1805,7 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
       ) ??
           'Account type (e.g., savings, current...)',
       keyboard: TextInputType.text,
+      fieldKey: 'accountType',
       ),
       (
       controller: _accountHolderController,
@@ -1832,6 +1815,7 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
       ) ??
           'Account holder’s name',
       keyboard: TextInputType.text,
+      fieldKey: 'accountHolder',
       ),
       (
       controller: _routingNumberController,
@@ -1841,6 +1825,7 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
       ) ??
           'Routing number',
       keyboard: TextInputType.number,
+      fieldKey: 'routingNumber',
       ),
     ];
 
@@ -1876,32 +1861,27 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
                           children: [
                             ...List.generate(
                               bankFieldConfigs.length,
-                                  (index) => Padding(
-                                padding: EdgeInsets.only(
-                                  bottom: index == bankFieldConfigs.length - 1
-                                      ? 0
-                                      : 12.h,
-                                ),
-                                child: AppTextField(
-                                  controller:
-                                  bankFieldConfigs[index].controller,
-                                  hintText: bankFieldConfigs[index].hint,
-                                  keyboardType:
-                                  bankFieldConfigs[index].keyboard,
-                                  fillColor: const Color(0xFF2A2A2A),
-                                  borderColor: const Color(0xFF3E3E3E),
-                                  focusedBorderColor: AppColors.dashboardPink,
-                                  textColor: Colors.white,
-                                ),
-                              ),
+                              (index) {
+                                final field = bankFieldConfigs[index];
+                                return Padding(
+                                  padding: EdgeInsets.only(
+                                    bottom: index == bankFieldConfigs.length - 1
+                                        ? 0
+                                        : 12.h,
+                                  ),
+                                  child: AppTextField(
+                                    controller: field.controller,
+                                    hintText: field.hint,
+                                    keyboardType: field.keyboard,
+                                    errorText: _bankFieldErrors[field.fieldKey],
+                                    fillColor: const Color(0xFF2A2A2A),
+                                    borderColor: const Color(0xFF3E3E3E),
+                                    focusedBorderColor: AppColors.dashboardPink,
+                                    textColor: Colors.white,
+                                  ),
+                                );
+                              },
                             ),
-                            if (_bankDetailsError != null)
-                              Padding(
-                                padding: EdgeInsets.only(top: 8.h),
-                                child: _ValidationErrorText(
-                                  error: _bankDetailsError!,
-                                ),
-                              ),
                           ],
                         )
                       else if (currentStepData.contentType ==
@@ -1911,23 +1891,20 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
                             _BusinessDocumentsUpload(
                               localizations: localizations,
                               businessDocuments: _businessDocuments,
+                              validationErrors: _businessDocumentValidationErrors,
                               onDocumentPicked: (name, file) {
                                 setState(() {
+                                  _businessDocuments.removeWhere(
+                                    (doc) => doc.name == name,
+                                  );
                                   _businessDocuments.add((
-                                  name: name,
-                                  file: file,
+                                    name: name,
+                                    file: file,
                                   ));
-                                  _businessDocumentsError = null;
+                                  _businessDocumentValidationErrors.remove(name);
                                 });
                               },
                             ),
-                            if (_businessDocumentsError != null)
-                              Padding(
-                                padding: EdgeInsets.only(top: 8.h),
-                                child: _ValidationErrorText(
-                                  error: _businessDocumentsError!,
-                                ),
-                              ),
                           ],
                         )
                       else ...[
@@ -1938,16 +1915,19 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
                                 : safeStepIndex == 1
                                 ? _selectedTaxDocumentType
                                 : null,
+                            hasError: safeStepIndex == 0
+                                ? _identityDocumentTypeError != null
+                                : safeStepIndex == 1
+                                ? _taxDocumentTypeError != null
+                                : false,
                             onChanged: (value) {
                               setState(() {
                                 if (safeStepIndex == 0) {
                                   _selectedDocumentType = value;
-                                  _identityVerificationError =
-                                  null; // Clear error when type is selected
+                                  _identityDocumentTypeError = null;
                                 } else if (safeStepIndex == 1) {
                                   _selectedTaxDocumentType = value;
-                                  _taxInformationError =
-                                  null; // Clear error when type is selected
+                                  _taxDocumentTypeError = null;
                                 }
                               });
                             },
@@ -1985,6 +1965,30 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
                                   'Business License',
                             ],
                           ),
+                          if (safeStepIndex == 0 &&
+                              _identityDocumentTypeError != null)
+                            Padding(
+                              padding: EdgeInsets.only(top: 6.h, left: 4.w),
+                              child: Text(
+                                _identityDocumentTypeError!,
+                                style: AppTypography.bodySmall.copyWith(
+                                  fontSize: 11.sp,
+                                  color: Colors.red.shade300,
+                                ),
+                              ),
+                            )
+                          else if (safeStepIndex == 1 &&
+                              _taxDocumentTypeError != null)
+                            Padding(
+                              padding: EdgeInsets.only(top: 6.h, left: 4.w),
+                              child: Text(
+                                _taxDocumentTypeError!,
+                                style: AppTypography.bodySmall.copyWith(
+                                  fontSize: 11.sp,
+                                  color: Colors.red.shade300,
+                                ),
+                              ),
+                            ),
                           SizedBox(height: 18.h),
                           _UploadPlaceholder(
                             label: uploadLabel,
@@ -1993,22 +1997,33 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
                                 : safeStepIndex == 1
                                 ? _taxInformationImage
                                 : null,
+                            hasError: safeStepIndex == 0
+                                ? _identityUploadError != null
+                                : safeStepIndex == 1
+                                ? _taxUploadError != null
+                                : false,
                             onTap: () => _pickImage(safeStepIndex),
                           ),
-                          if (safeStepIndex == 0 &&
-                              _identityVerificationError != null)
+                          if (safeStepIndex == 0 && _identityUploadError != null)
                             Padding(
-                              padding: EdgeInsets.only(top: 8.h),
-                              child: _ValidationErrorText(
-                                error: _identityVerificationError!,
+                              padding: EdgeInsets.only(top: 6.h, left: 4.w),
+                              child: Text(
+                                _identityUploadError!,
+                                style: AppTypography.bodySmall.copyWith(
+                                  fontSize: 11.sp,
+                                  color: Colors.red.shade300,
+                                ),
                               ),
                             )
-                          else if (safeStepIndex == 1 &&
-                              _taxInformationError != null)
+                          else if (safeStepIndex == 1 && _taxUploadError != null)
                             Padding(
-                              padding: EdgeInsets.only(top: 8.h),
-                              child: _ValidationErrorText(
-                                error: _taxInformationError!,
+                              padding: EdgeInsets.only(top: 6.h, left: 4.w),
+                              child: Text(
+                                _taxUploadError!,
+                                style: AppTypography.bodySmall.copyWith(
+                                  fontSize: 11.sp,
+                                  color: Colors.red.shade300,
+                                ),
                               ),
                             ),
                         ],
@@ -2036,10 +2051,12 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
                     _currentStep = safeStepIndex + 1;
                     // Clear validation errors when moving to next step
                     // DO NOT clear selected values - they are needed for final submission
-                    _identityVerificationError = null;
-                    _taxInformationError = null;
-                    _bankDetailsError = null;
-                    _businessDocumentsError = null;
+                    _identityDocumentTypeError = null;
+                    _identityUploadError = null;
+                    _taxDocumentTypeError = null;
+                    _taxUploadError = null;
+                    _bankFieldErrors.clear();
+                    _businessDocumentValidationErrors.clear();
                   });
                 },
               ),
@@ -2058,78 +2075,99 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
   bool _validateCurrentStep(int stepIndex) {
     switch (stepIndex) {
       case 0: // Identity Verification
-        if (_selectedDocumentType == null) {
-          setState(() {
-            _identityVerificationError = 'Please select a document type';
-          });
+        final identityDocTypeMissing = _selectedDocumentType == null;
+        final identityUploadMissing = _identityVerificationImage == null;
 
-          return false;
-        }
-        if (_identityVerificationImage == null) {
+        if (identityDocTypeMissing || identityUploadMissing) {
           setState(() {
-            _identityVerificationError =
-            'Please upload an identity verification document';
+            _identityDocumentTypeError = identityDocTypeMissing
+                ? 'Please select a document type'
+                : null;
+            _identityUploadError = identityUploadMissing
+                ? 'Please upload an identity verification document'
+                : null;
           });
-
           return false;
         }
         setState(() {
-          _identityVerificationError = null;
+          _identityDocumentTypeError = null;
+          _identityUploadError = null;
         });
-
         return true;
 
       case 1: // Tax Information
-        if (_selectedTaxDocumentType == null) {
+        final taxDocTypeMissing = _selectedTaxDocumentType == null;
+        final taxUploadMissing = _taxInformationImage == null;
+
+        if (taxDocTypeMissing || taxUploadMissing) {
           setState(() {
-            _taxInformationError = 'Please select a tax document type';
-          });
-          return false;
-        }
-        if (_taxInformationImage == null) {
-          setState(() {
-            _taxInformationError = 'Please upload a tax information document';
+            _taxDocumentTypeError = taxDocTypeMissing
+                ? 'Please select a tax document type'
+                : null;
+            _taxUploadError = taxUploadMissing
+                ? 'Please upload a tax information document'
+                : null;
           });
           return false;
         }
         setState(() {
-          _taxInformationError = null;
+          _taxDocumentTypeError = null;
+          _taxUploadError = null;
         });
         return true;
 
       case 2: // Bank Account Details
-        final errors = <String>[];
+        final fieldErrors = <String, String>{};
         if (_bankNameController.text.trim().isEmpty) {
-          errors.add('Bank name is required');
+          fieldErrors['bankName'] = 'Bank name is required';
         }
         if (_accountNumberController.text.trim().isEmpty) {
-          errors.add('Account number is required');
-        }
-        if (_accountHolderController.text.trim().isEmpty) {
-          errors.add('Account holder name is required');
+          fieldErrors['accountNumber'] = 'Account number is required';
         }
         if (_accountTypeController.text.trim().isEmpty) {
-          errors.add('Account type is required');
+          fieldErrors['accountType'] = 'Account type is required';
+        }
+        if (_accountHolderController.text.trim().isEmpty) {
+          fieldErrors['accountHolder'] = 'Account holder name is required';
         }
         if (_routingNumberController.text.trim().isEmpty) {
-          errors.add('Routing number is required');
+          fieldErrors['routingNumber'] = 'Routing number is required';
         }
 
-        if (errors.isNotEmpty) {
+        if (fieldErrors.isNotEmpty) {
           setState(() {
-            _bankDetailsError = errors.join('\n');
+            _bankFieldErrors
+              ..clear()
+              ..addAll(fieldErrors);
           });
           return false;
         }
         setState(() {
-          _bankDetailsError = null;
+          _bankFieldErrors.clear();
         });
         return true;
 
-      case 3: // Business Documents (optional)
-      // Business documents are optional, so always return true
+      case 3: // Business Documents
+        final requiredBusinessDocs =
+            _becomeInfluencerBusinessDocumentLabels(
+          AppLocalizations.of(context)!,
+        );
+        final missingBusinessDocs = requiredBusinessDocs
+            .where(
+              (name) => !_businessDocuments.any((doc) => doc.name == name),
+            )
+            .toList();
+
+        if (missingBusinessDocs.isNotEmpty) {
+          setState(() {
+            _businessDocumentValidationErrors
+              ..clear()
+              ..addAll(missingBusinessDocs);
+          });
+          return false;
+        }
         setState(() {
-          _businessDocumentsError = null;
+          _businessDocumentValidationErrors.clear();
         });
         return true;
 
@@ -2156,11 +2194,10 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
           setState(() {
             if (stepIndex == 0) {
               _identityVerificationImage = File(image.path);
-              _identityVerificationError =
-              null; // Clear error when image is selected
+              _identityUploadError = null;
             } else if (stepIndex == 1) {
               _taxInformationImage = File(image.path);
-              _taxInformationError = null; // Clear error when image is selected
+              _taxUploadError = null;
             }
           });
         }
@@ -2188,6 +2225,11 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
     if (isValid && !_validateCurrentStep(2)) {
       isValid = false;
       firstFailedStep = 2;
+    }
+
+    if (isValid && !_validateCurrentStep(3)) {
+      isValid = false;
+      firstFailedStep = 3;
     }
 
     if (!isValid && firstFailedStep != -1) {
@@ -2625,12 +2667,14 @@ class _SelectField extends StatefulWidget {
     this.selectedValue,
     this.onChanged,
     this.documentTypes,
+    this.hasError = false,
   });
 
   final String placeholder;
   final String? selectedValue;
   final ValueChanged<String>? onChanged;
   final List<String>? documentTypes;
+  final bool hasError;
 
   @override
   State<_SelectField> createState() => _SelectFieldState();
@@ -2701,6 +2745,9 @@ class _SelectFieldState extends State<_SelectField> {
                 bottomLeft: _isOpen ? Radius.zero : Radius.circular(14.r),
                 bottomRight: _isOpen ? Radius.zero : Radius.circular(14.r),
               ),
+              border: widget.hasError
+                  ? Border.all(color: Colors.red.withOpacity(0.7))
+                  : null,
             ),
             child: Row(
               children: [
@@ -2773,10 +2820,16 @@ class _SelectFieldState extends State<_SelectField> {
 }
 
 class _UploadPlaceholder extends StatelessWidget {
-  const _UploadPlaceholder({required this.label, this.imageFile, this.onTap});
+  const _UploadPlaceholder({
+    required this.label,
+    this.imageFile,
+    this.hasError = false,
+    this.onTap,
+  });
 
   final String label;
   final File? imageFile;
+  final bool hasError;
   final VoidCallback? onTap;
 
   @override
@@ -2789,7 +2842,11 @@ class _UploadPlaceholder extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFF2A2A2A),
           borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: const Color(0xFF3E3E3E)),
+          border: Border.all(
+            color: hasError
+                ? Colors.red.withOpacity(0.7)
+                : const Color(0xFF3E3E3E),
+          ),
         ),
         child: imageFile != null
             ? ClipRRect(
@@ -2903,23 +2960,18 @@ class _BusinessDocumentsUpload extends StatelessWidget {
   const _BusinessDocumentsUpload({
     required this.localizations,
     required this.businessDocuments,
+    required this.validationErrors,
     required this.onDocumentPicked,
   });
 
   final AppLocalizations localizations;
   final List<({String name, File file})> businessDocuments;
+  final Set<String> validationErrors;
   final void Function(String name, File file) onDocumentPicked;
 
   @override
   Widget build(BuildContext context) {
-    final documents = [
-      localizations.translate('socialBecomeCreatorBusinessDocRegistration') ??
-          'Business registration certificate',
-      localizations.translate('socialBecomeCreatorBusinessDocTax') ??
-          'Tax registration certificate',
-      localizations.translate('socialBecomeCreatorBusinessDocAddress') ??
-          'Proof of business address',
-    ];
+    final documents = _becomeInfluencerBusinessDocumentLabels(localizations);
 
     return Column(
       children: List.generate(documents.length, (index) {
@@ -2929,14 +2981,34 @@ class _BusinessDocumentsUpload extends StatelessWidget {
           orElse: () => (name: '', file: File('')),
         );
 
+        final hasError = validationErrors.contains(docName);
+
         return Padding(
           padding: EdgeInsets.only(
             bottom: index == documents.length - 1 ? 0 : 10.h,
           ),
-          child: _BusinessDocumentUploadPlaceholder(
-            label: docName,
-            imageFile: existingDoc.name.isNotEmpty ? existingDoc.file : null,
-            onTap: () => _pickBusinessDocument(context, docName),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _BusinessDocumentUploadPlaceholder(
+                label: docName,
+                imageFile:
+                    existingDoc.name.isNotEmpty ? existingDoc.file : null,
+                hasError: hasError,
+                onTap: () => _pickBusinessDocument(context, docName),
+              ),
+              if (hasError)
+                Padding(
+                  padding: EdgeInsets.only(top: 6.h, left: 4.w),
+                  child: Text(
+                    'Please upload $docName',
+                    style: AppTypography.bodySmall.copyWith(
+                      fontSize: 11.sp,
+                      color: Colors.red.shade300,
+                    ),
+                  ),
+                ),
+            ],
           ),
         );
       }),
@@ -2975,11 +3047,13 @@ class _BusinessDocumentUploadPlaceholder extends StatelessWidget {
   const _BusinessDocumentUploadPlaceholder({
     required this.label,
     this.imageFile,
+    this.hasError = false,
     this.onTap,
   });
 
   final String label;
   final File? imageFile;
+  final bool hasError;
   final VoidCallback? onTap;
 
   @override
@@ -3000,7 +3074,9 @@ class _BusinessDocumentUploadPlaceholder extends StatelessWidget {
               CustomPaint(
                 size: Size(double.infinity, 136.h),
                 painter: _DashedBorderPainter(
-                  color: const Color(0xFF3E3E3E),
+                  color: hasError
+                      ? Colors.red.withOpacity(0.7)
+                      : const Color(0xFF3E3E3E),
                   borderRadius: 10.r,
                 ),
               ),
@@ -3103,33 +3179,20 @@ class _StepData {
   final _StepContentType contentType;
 }
 
-enum _StepContentType { upload, bankForm, businessDocuments }
-
-class _ValidationErrorText extends StatelessWidget {
-  const _ValidationErrorText({required this.error});
-
-  final String error;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-      decoration: BoxDecoration(
-        color: Colors.red.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: Colors.red.withOpacity(0.3)),
-      ),
-      child: Text(
-        error,
-        style: AppTypography.bodySmall.copyWith(
-          fontSize: 12.sp,
-          color: Colors.red.shade300,
-        ),
-      ),
-    );
-  }
+List<String> _becomeInfluencerBusinessDocumentLabels(
+  AppLocalizations localizations,
+) {
+  return [
+    localizations.translate('socialBecomeCreatorBusinessDocRegistration') ??
+        'Business registration certificate',
+    localizations.translate('socialBecomeCreatorBusinessDocTax') ??
+        'Tax registration certificate',
+    localizations.translate('socialBecomeCreatorBusinessDocAddress') ??
+        'Proof of business address',
+  ];
 }
+
+enum _StepContentType { upload, bankForm, businessDocuments }
 
 class _UploadFromBottomSheet extends StatelessWidget {
   const _UploadFromBottomSheet();

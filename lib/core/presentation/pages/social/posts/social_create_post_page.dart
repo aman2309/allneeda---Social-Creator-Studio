@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -13,6 +14,7 @@ import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_camera_manager.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/providers/social_create_provider.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_audio_text_overlay_preview_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_camera_text_editor_page.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:video_player/video_player.dart';
@@ -20,36 +22,56 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
+import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_location_select_page.dart';
+import 'package:mr_amani_customer_app/core/utils/location_address_formatter.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/models/social_create_models.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/create_post_service.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/widgets/create_post_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/widgets/create_post_media_section.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/widgets/create_post_audio_preview.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/widgets/create_post_music_player_bar.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_text_post_style_select_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/widgets/create_post_tag_pill.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_item.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_preview_layer.dart';
+import 'package:mr_amani_customer_app/core/services/cross_posting_publish_service.dart';
+import 'package:mr_amani_customer_app/core/services/cross_posting_tiktok_service.dart';
+import 'package:mr_amani_customer_app/core/services/cross_posting_twitter_service.dart';
+import 'package:mr_amani_customer_app/core/services/cross_posting_youtube_service.dart';
+import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/core/utils/audio_post_cover_generator.dart';
+import 'package:mr_amani_customer_app/core/utils/post_upload_media_store.dart';
+import 'package:mr_amani_customer_app/core/services/deepar_service.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/cross_posting_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/effects_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/post_more_options_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/post_privacy_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_business_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/business_tag/data/local/business_tag_master_data.dart';
+import 'package:mr_amani_customer_app/features/business_tag/domain/entities/business_tag.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_friends_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
 import 'package:mr_amani_customer_app/features/reel_draft/domain/usecases/delete_reel_draft.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/reel_model.dart';
+import 'package:mr_amani_customer_app/features/social_reels/domain/utils/create_reel_text_helper.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/create_reel_request_model.dart'
-as reel;
+    as reel;
+import 'package:mr_amani_customer_app/features/social_reels/domain/entities/optimistic_reel_data.dart';
+import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
+import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:provider/provider.dart';
 
-import '../../../../services/global_audio_controller.dart' show GlobalAudioController;
+import '../../../../services/global_audio_controller.dart'
+    show GlobalAudioController;
 
 /// Page for creating a post after selecting media (images or videos)
 class SocialCreatePostPage extends StatefulWidget {
@@ -72,7 +94,10 @@ class SocialCreatePostPage extends StatefulWidget {
     this.initialLocation,
     this.isTextPost = false,
     this.textPostContent,
+    this.textPostTemplateIndex = 0,
+    this.textPostBgColor,
     this.initialTextOverlays = const <SocialTextOverlayItem>[],
+    this.initialTextOverlaysPerIndex,
   });
 
   final List<SelectedImage> selectedImages;
@@ -111,8 +136,17 @@ class SocialCreatePostPage extends StatefulWidget {
   /// JSON string for text post content (array of text items with styles).
   final String? textPostContent;
 
+  /// Style template index from [SocialTextPostStyleSelectPage] (for cover regen).
+  final int textPostTemplateIndex;
+
+  /// Optional custom background color from compose screen.
+  final int? textPostBgColor;
+
   /// Text overlays passed from capture screen for preview continuity.
   final List<SocialTextOverlayItem> initialTextOverlays;
+
+  /// Per combined media index (videos first, then images).
+  final Map<int, SocialTextOverlayItem>? initialTextOverlaysPerIndex;
 
   @override
   State<SocialCreatePostPage> createState() => _SocialCreatePostPageState();
@@ -123,8 +157,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   final TextEditingController _captionController = TextEditingController();
   final TextEditingController _hashtagController = TextEditingController();
   final TextEditingController _linkController = TextEditingController();
-
-
 
   /// Location from Add Location flow (address for display)
   String? _location;
@@ -144,6 +176,10 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   List<SelectedImage> _images = [];
   List<SelectedVideo> _videos = [];
   List<SocialTextOverlayItem> _textOverlays = [];
+  final Map<int, SocialTextOverlayItem> _overlayPerMediaIndex = {};
+  String? _textPostContent;
+  int _textPostTemplateIndex = 0;
+  int? _textPostBgColor;
   EffectItem? _selectedEffect;
   int _selectedMediaIndex = 0;
   VideoPlayerController? _previewVideoController;
@@ -164,6 +200,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   String? _titleError;
   String? _captionError;
   String? _selectedBusiness;
+  int? _selectedBusinessTagId;
+  String? _selectedBusinessName;
+  bool _selectedBusinessTagIsStatic = false;
 
   bool _isTermsAccepted = false;
 
@@ -185,7 +224,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     "coding",
     "reels",
     "2026"
-    "developer"
+        "developer",
   ];
   Widget _buildTermsCheckbox() {
     return Row(
@@ -224,10 +263,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         Expanded(
           child: RichText(
             text: TextSpan(
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 12.sp,
-              ),
+              style: TextStyle(color: Colors.white70, fontSize: 12.sp),
               children: const [
                 TextSpan(text: "I agree to the "),
                 TextSpan(
@@ -267,11 +303,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
   /// Common callback scheme for app
 
-
   /// X
   static const String _xClientId = 'M3VOVnJCakRKemR1QlhmLUV2LUE6MTpjaQ';
-  static const String _xRedirectUri =
-      'allneeda://x-callback';
+  static const String _xRedirectUri = 'allneeda://x-callback';
 
   /// TikTok
   static const String _tiktokClientKey = 'aw66j558tq3ro1gr';
@@ -279,26 +313,11 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       'https://flyweistechnologies.com/tiktok-callback';
 
   /// Snapchat
-  static const String _snapchatClientId = 'cf218e05-f087-478f-b577-21d46618e6cf';
-  static const String _snapchatRedirectUri =
-      'allneeda://snapchat-callback';
+  static const String _snapchatClientId =
+      'cf218e05-f087-478f-b577-21d46618e6cf';
+  static const String _snapchatRedirectUri = 'allneeda://snapchat-callback';
 
-
-  static const String _connectionsApi =
-      "https://api-dev.allneeda.com/cross-posting/api/social/connections";
-
-  static const String _xConnectApi =
-      "https://api-dev.allneeda.com/cross-posting/api/social/connect/x";
-
-  static const String _youtubeConnectApi =
-      "https://api-dev.allneeda.com/cross-posting/api/social/connect/youtube";
-
-  static const String _publishApi =
-      "https://api-dev.allne eda.com/cross-posting/api/social/publish";
-
-
-  static const String _tiktokConnectApi =
-      "https://api-dev.allneeda.com/cross-posting/api/social/connect/tiktok";
+  static const String _connectionsApi = ApiEndpoints.crossPostingConnections;
 
   // Future<void> loadConnectedPlatforms() async {
   //   try {
@@ -376,8 +395,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
       final dio = Dio();
 
-      final api =
-          "$_connectionsApi/$mongoId";
+      final api = "$_connectionsApi/$mongoId";
 
       print("CONNECTED PLATFORM API => $api");
 
@@ -403,21 +421,11 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       // /// CLEAR OLD SELECTED IDS
       // selectedPlatformIds.clear();
 
-      if (data == null) {
-        print("CONNECTED PLATFORM RESPONSE NULL");
-        return;
-      }
-
-      if (data is! Map<String, dynamic>) {
-        print("CONNECTED PLATFORM RESPONSE INVALID");
-        return;
-      }
-
-      final connections = data["connections"];
+      final connections = ApiEndpoints.parseCrossPostingConnections(data);
 
       print("CONNECTIONS => $connections");
 
-      if (connections == null || connections is! List) {
+      if (connections == null) {
         print("CONNECTIONS LIST NOT FOUND");
         return;
       }
@@ -431,14 +439,13 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         print("--------------------------------");
         print("CONNECTED ITEM => $item");
 
-        final platform =
-        item["platform"]?.toString().toLowerCase().trim();
+        final platform = ApiEndpoints.normalizeCrossPostingPlatformId(
+          item["platform"]?.toString(),
+        );
 
-        final connectionId =
-        item["_id"]?.toString();
+        final connectionId = item["_id"]?.toString();
 
-        final userId =
-        item["userId"]?.toString();
+        final userId = item["userId"]?.toString();
 
         print("FOUND PLATFORM => $platform");
         print("FOUND USER ID => $userId");
@@ -451,8 +458,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
         try {
           final existing = _platforms.firstWhere(
-                (e) =>
-            e.id.toLowerCase().trim() == platform,
+            (e) => e.id.toLowerCase().trim() == platform,
           );
 
           print("MATCHED PLATFORM => ${existing.name}");
@@ -464,26 +470,20 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
           existing.isSelected = true;
 
           /// SAVE META
-          existing.meta = {
-            "userId": userId,
-            "connectionId": connectionId,
-          };
+          existing.meta = {"userId": userId, "connectionId": connectionId};
 
           print(
             "PLATFORM UPDATED => "
-                "isConnected=${existing.isConnected}, "
-                "isSelected=${existing.isSelected}",
+            "isConnected=${existing.isConnected}, "
+            "isSelected=${existing.isSelected}",
           );
 
           /// ADD TO SELECTED IDS
           if (!selectedPlatformIds.contains(existing.id)) {
             selectedPlatformIds.add(existing.id);
 
-            print(
-              "ADDED TO SELECTED IDS => ${existing.id}",
-            );
+            print("ADDED TO SELECTED IDS => ${existing.id}");
           }
-
         } catch (e) {
           print("PLATFORM MATCH ERROR => $e");
         }
@@ -503,7 +503,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       if (mounted) {
         setState(() {});
       }
-
     } catch (e) {
       print("LOAD CONNECTED PLATFORMS ERROR => $e");
     }
@@ -541,7 +540,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       icon: 'assets/images/share/tiktok.png',
       isConnected: false,
       isSelected: false,
-
     ),
     CrossPostPlatform(
       id: 'x',
@@ -550,11 +548,11 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       icon: 'assets/images/share/x.png',
       isConnected: false,
       isSelected: false,
-
     ),
     CrossPostPlatform(
       id: 'youtube',
-      name: 'youtube',
+      name: 'YouTube',
+      subtitle: 'Share your video on YouTube',
       icon: 'assets/images/share/y.png',
       isConnected: false,
       isSelected: false,
@@ -563,9 +561,13 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
   List<String> selectedPlatformIds = [];
 
-  List<String> get selectedNames => _platforms
-      .where((e) => e.isSelected)
-      .map((e) => e.name)
+  List<String> get selectedNames =>
+      _platforms.where((e) => e.isSelected).map((e) => e.name).toList();
+
+  /// Platforms sent as `shareTo` on `POST /api/v2/Reel/create` (connected + checked).
+  List<String> get _shareToForReelCreate => _platforms
+      .where((p) => p.isConnected && p.isSelected)
+      .map((p) => p.id)
       .toList();
 
   Future<void> openCrossPostingSheet() async {
@@ -618,36 +620,27 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         // );
         break;
       case 'x':
-        await connectX(
-          context: context,
-          item: item,
-          refreshUi: refreshUi,
-        );
+        await connectX(context: context, item: item, refreshUi: refreshUi);
         break;
       case 'tiktok':
-        // await connectTikTok(
-        //   context: context,
-        //   item: item,
-        //   refreshUi: refreshUi,
-        // );
         await connectTikTok(
           context: context,
           item: item,
           refreshUi: refreshUi,
         );
         break;
-        // case 'snapchat':
-        //   await connectSnapchat(
-        //     context: context,
-        //     item: item,
-        //     refreshUi: refreshUi,
-        //   );
-          case 'youtube':
-            await connectYouTube(
-              context: context,
-              item: item,
-              refreshUi: refreshUi,
-            );
+      // case 'snapchat':
+      //   await connectSnapchat(
+      //     context: context,
+      //     item: item,
+      //     refreshUi: refreshUi,
+      //   );
+      case 'youtube':
+        await connectYouTube(
+          context: context,
+          item: item,
+          refreshUi: refreshUi,
+        );
         break;
       default:
         throw Exception('${item.name} connect not supported yet');
@@ -730,6 +723,36 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   //     refreshUi();
   //   }
   // }
+  void _applyYoutubeConnectionToItem({
+    required CrossPostPlatform item,
+    String? userId,
+    String? connectionId,
+  }) {
+    if (userId != null || connectionId != null) {
+      item.meta = {
+        if (userId != null) 'userId': userId,
+        if (connectionId != null) 'connectionId': connectionId,
+      };
+    }
+    item.isConnected = true;
+    item.isSelected = true;
+    if (!selectedPlatformIds.contains(item.id)) {
+      selectedPlatformIds.add(item.id);
+    }
+  }
+
+  void _syncYoutubeItemFromPlatforms(CrossPostPlatform item) {
+    try {
+      final synced = _platforms.firstWhere((e) => e.id == 'youtube');
+      item.isConnected = synced.isConnected;
+      item.isSelected = synced.isSelected;
+      item.meta = synced.meta != null ? Map<String, dynamic>.from(synced.meta!) : null;
+      if (synced.isSelected && !selectedPlatformIds.contains(item.id)) {
+        selectedPlatformIds.add(item.id);
+      }
+    } catch (_) {}
+  }
+
   Future<void> connectYouTube({
     required BuildContext context,
     required CrossPostPlatform item,
@@ -740,168 +763,50 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       refreshUi();
 
       final mongoId = await TokenStorage.getMongoUserId();
+      if (mongoId == null || mongoId.isEmpty) {
+        throw Exception('User id not found');
+      }
 
-      print("YOUTUBE USER ID => $mongoId");
-
-      final connectUrl = "$_youtubeConnectApi/$mongoId";
-
-      print("YOUTUBE STEP 1 => Opening Web Auth");
-      print("YOUTUBE URL => $connectUrl");
-
-      final result = await FlutterWebAuth2.authenticate(
-        url: connectUrl,
-        callbackUrlScheme: "allneeda",
+      final youtubeService = CrossPostingYoutubeService();
+      final callbackUri = await youtubeService.authenticate();
+      final meta = await youtubeService.completeFromCallback(
+        callbackUri: callbackUri,
+        mongoUserId: mongoId,
       );
 
-      print("YOUTUBE CALLBACK RESULT => $result");
+      await loadConnectedPlatforms();
+      _syncYoutubeItemFromPlatforms(item);
 
-      final uri = Uri.parse(result);
-
-      print("YOUTUBE CALLBACK URI => $uri");
-      print("YOUTUBE QUERY PARAMS => ${uri.queryParameters}");
-
-      final status = uri.queryParameters["status"];
-      final message = uri.queryParameters["message"];
-
-      if (status == "success") {
-        final userId = uri.queryParameters["userId"];
-        final connectionId = uri.queryParameters["connectionId"];
-
-        print("YOUTUBE SUCCESS userId => $userId");
-        print("YOUTUBE SUCCESS connectionId => $connectionId");
-
-        item.meta = {
-          "userId": userId,
-          "connectionId": connectionId,
-        };
-
-        item.isConnected = true;
-        item.isSelected = true;
-
-        if (!selectedPlatformIds.contains(item.id)) {
-          selectedPlatformIds.add(item.id);
-        }
-
-        print("YOUTUBE SELECTED IDS => $selectedPlatformIds");
-
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("YouTube connected successfully"),
-            ),
-          );
-        }
-      } else {
-        throw Exception(message ?? "YouTube connection failed");
+      if (!item.isConnected) {
+        _applyYoutubeConnectionToItem(
+          item: item,
+          userId: meta.userId,
+          connectionId: meta.connectionId,
+        );
       }
-    } catch (e) {
-      print("YOUTUBE CONNECT ERROR => $e");
+
+      if (!item.isConnected) {
+        throw Exception('YouTube connection was not saved');
+      }
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
+          const SnackBar(content: Text('YouTube connected successfully')),
         );
+      }
+    } catch (e) {
+      print('YOUTUBE CONNECT ERROR => $e');
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     } finally {
       item.isConnecting = false;
       refreshUi();
     }
   }
-  // Future<void> connectYouTube({
-  //   required BuildContext context,
-  //   required CrossPostPlatform item,
-  //   required VoidCallback refreshUi,
-  // }) async {
-  //   try {
-  //     item.isConnecting = true;
-  //     refreshUi();
-  //
-  //     final dio = Dio();
-  //
-  //     const String generateAuthUrlApi =
-  //         "https://flyweistechnologies.com/api/api/v2/crossPosting/generateYoutubeAuthUrl";
-  //
-  //     const String verifyYoutubeTokenApi =
-  //         "https://flyweistechnologies.com/api/api/v2/crossPosting/verifyYoutubeToken";
-  //
-  //     print("YOUTUBE STEP 1 => calling generateYoutubeAuthUrl");
-  //
-  //     final response = await dio.get(generateAuthUrlApi);
-  //
-  //     // String? authUrl;
-  //     //
-  //     // if (response.data is Map<String, dynamic>) {
-  //     //   authUrl = response.data["authUrl"]?.toString();
-  //     // }
-  //     String? authUrl;
-  //
-  //     final data = response.data;
-  //
-  //     if (data is Map<String, dynamic>) {
-  //       final message = data["message"];
-  //
-  //       if (message is Map<String, dynamic>) {
-  //         authUrl = message["authUrl"]?.toString();
-  //       }
-  //     }
-  //
-  //     if (authUrl == null || authUrl.isEmpty) {
-  //       throw Exception("Auth URL not found. Full response: ${response.data}");
-  //     }
-  //
-  //     print("YOUTUBE STEP 2 => opening auth");
-  //
-  //     final result = await FlutterWebAuth2.authenticate(
-  //       url: authUrl,
-  //       callbackUrlScheme: "allneeda",
-  //     );
-  //
-  //     print("YOUTUBE CALLBACK RESULT => $result");
-  //
-  //     final uri = Uri.parse(result);
-  //
-  //     final code = uri.queryParameters["code"];
-  //     final error = uri.queryParameters["error"];
-  //
-  //     if (error != null) {
-  //       throw Exception(error);
-  //     }
-  //
-  //     if (code == null || code.isEmpty) {
-  //       throw Exception("Authorization code not found");
-  //     }
-  //
-  //     print("YOUTUBE CODE => $code");
-  //
-  //     final verifyResponse = await dio.post(
-  //       verifyYoutubeTokenApi,
-  //       data: {
-  //         "code": code,
-  //       },
-  //     );
-  //
-  //     print("YOUTUBE VERIFY RESPONSE => ${verifyResponse.data}");
-  //
-  //     _markConnected(item: item);
-  //
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(content: Text("YouTube connected successfully")),
-  //       );
-  //     }
-  //   } catch (e) {
-  //     print("YOUTUBE ERROR => $e");
-  //
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(content: Text(e.toString())),
-  //       );
-  //     }
-  //   } finally {
-  //     item.isConnecting = false;
-  //     refreshUi();
-  //   }
-  // }
 
   Future<void> connectInstagram({
     required BuildContext context,
@@ -912,18 +817,21 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       item.isConnecting = true;
       refreshUi();
 
-      final authUrl = Uri.parse(
-        'https://api.instagram.com/oauth/authorize',
-        // 'https://www.facebook.com/v18.0/dialog/oauth',
+      final authUrl =
+          Uri.parse(
+                'https://api.instagram.com/oauth/authorize',
 
-      ).replace(
-        queryParameters: {
-          'client_id': _instagramClientId,
-          'redirect_uri': _instagramRedirectUri,
-          'response_type': 'code',
-          'scope': 'user_profile,user_media',
-        },
-      ).toString();
+                // 'https://www.facebook.com/v18.0/dialog/oauth',
+              )
+              .replace(
+                queryParameters: {
+                  'client_id': _instagramClientId,
+                  'redirect_uri': _instagramRedirectUri,
+                  'response_type': 'code',
+                  'scope': 'user_profile,user_media',
+                },
+              )
+              .toString();
 
       print('INSTAGRAM AUTH URL => $authUrl');
 
@@ -965,17 +873,12 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     }
   }
 
-  Future<void> _sendInstagramCodeToBackend({
-    required String code,
-  }) async {
+  Future<void> _sendInstagramCodeToBackend({required String code}) async {
     final dio = Dio();
 
     final response = await dio.post(
       'https://flyweistechnologies.com/api/api/v2/crossPosting/verifyInstagramToken',
-      data: {
-        'code': code,
-        'redirectUri': _instagramRedirectUri,
-      },
+      data: {'code': code, 'redirectUri': _instagramRedirectUri},
       options: Options(
         headers: {
           'Content-Type': 'application/json',
@@ -1040,9 +943,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
     final response = await dio.put(
       _updateProfileUrl,
-      data: {
-        'facebookAccessToken': accessToken,
-      },
+      data: {'facebookAccessToken': accessToken},
       options: Options(
         headers: {
           'Content-Type': 'application/json',
@@ -1063,164 +964,36 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     );
   }
 
-  // Future<void> connectTikTok({
-  //   required BuildContext context,
-  //   required CrossPostPlatform item,
-  //   required VoidCallback refreshUi,
-  // }) async {
-  //   try {
-  //     item.isConnecting = true;
-  //     refreshUi();
-  //
-  //     final dio = Dio();
-  //
-  //     const String generateAuthUrlApi =
-  //         "https://flyweistechnologies.com/api/api/v2/crossPosting/generateTiktokAuthUrl";
-  //
-  //     const String verifyTiktokTokenApi =
-  //         "https://flyweistechnologies.com/api/api/v2/crossPosting/verifyTiktokToken";
-  //
-  //     print("TIKTOK STEP 1 => calling generateTiktokAuthUrl");
-  //
-  //     final response = await dio.get(generateAuthUrlApi);
-  //
-  //     print("TIKTOK AUTH RESPONSE => ${response.data}");
-  //
-  //     final dynamic responseData = response.data;
-  //
-  //     String? authUrl;
-  //
-  //     if (responseData is Map<String, dynamic>) {
-  //       if (responseData["authUrl"] != null) {
-  //         authUrl = responseData["authUrl"]?.toString();
-  //       } else if (responseData["message"] is Map<String, dynamic>) {
-  //         authUrl = responseData["message"]["authUrl"]?.toString();
-  //       }
-  //     }
-  //
-  //     print("TIKTOK PARSED AUTH URL => $authUrl");
-  //
-  //     if (authUrl == null || authUrl.isEmpty) {
-  //       throw Exception("Auth URL not found from backend");
-  //     }
-  //
-  //     print("TIKTOK STEP 2 => opening auth page");
-  //
-  //     final result = await FlutterWebAuth2.authenticate(
-  //       url: authUrl,
-  //       callbackUrlScheme: "allneeda",
-  //     );
-  //
-  //     print("TIKTOK CALLBACK RESULT => $result");
-  //
-  //     final uri = Uri.parse(result);
-  //
-  //     // final code = uri.queryParameters["code"];
-  //     final code = uri.queryParameters["code"] ??
-  //         uri.toString().split("code=").last.split("&").first;
-  //     final status = uri.queryParameters["status"];
-  //     final error = uri.queryParameters["error"];
-  //     final message = uri.queryParameters["message"];
-  //     final accessToken = uri.queryParameters["accessToken"];
-  //
-  //     print("TIKTOK CALLBACK code => $code");
-  //     print("TIKTOK CALLBACK status => $status");
-  //     print("TIKTOK CALLBACK error => $error");
-  //     print("TIKTOK CALLBACK message => $message");
-  //     print("TIKTOK CALLBACK accessToken => $accessToken");
-  //
-  //     if (error != null && error.isNotEmpty) {
-  //       throw Exception(message ?? error);
-  //     }
-  //
-  //     if (status != null && status == "failed") {
-  //       throw Exception(message ?? "TikTok connection failed");
-  //     }
-  //
-  //     /// CASE 1: backend deep link me accessToken bhej raha ho
-  //     if (accessToken != null && accessToken.isNotEmpty) {
-  //       print("TIKTOK STEP 3 => sending accessToken to backend");
-  //
-  //       await _sendTiktokTokenToBackend(
-  //         accessToken: accessToken,
-  //       );
-  //     }
-  //
-  //     /// CASE 2: backend deep link me code bhej raha ho
-  //     else if (code != null && code.isNotEmpty) {
-  //       print("TIKTOK STEP 3 => sending code to backend");
-  //
-  //       final verifyResponse = await dio.post(
-  //         verifyTiktokTokenApi,
-  //         data: {
-  //           "code": code,
-  //         },
-  //       );
-  //
-  //       print("TIKTOK VERIFY RESPONSE => ${verifyResponse.data}");
-  //     }
-  //
-  //     /// CASE 3: backend already handled callback
-  //     else if (status == "success") {
-  //       print("TIKTOK STEP 3 => backend already handled callback/token");
-  //     } else {
-  //       throw Exception("Authorization code or token not found");
-  //     }
-  //
-  //     _markConnected(item: item);
-  //
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(content: Text("TikTok connected successfully")),
-  //       );
-  //     }
-  //   } catch (e) {
-  //     print("TIKTOK ERROR => $e");
-  //
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(content: Text(e.toString())),
-  //       );
-  //     }
-  //   } finally {
-  //     item.isConnecting = false;
-  //     refreshUi();
-  //   }
-  // }
-  //
-  // Future<void> _sendTiktokTokenToBackend({
-  //   required String accessToken,
-  // }) async {
-  //   try {
-  //     final dio = Dio();
-  //
-  //     const String url =
-  //         "https://flyweistechnologies.com/api/api/v2/user/updateProfile";
-  //
-  //     final response = await dio.put(
-  //       url,
-  //       data: {
-  //         "tiktokAccessToken": accessToken,
-  //       },
-  //       options: Options(
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //       ),
-  //     );
-  //
-  //     print("TikTok Token Sent: ${response.data}");
-  //
-  //     if (response.data["success"] == true) {
-  //       print("TikTok connected successfully");
-  //     } else {
-  //       throw Exception(response.data["message"]);
-  //     }
-  //   } catch (e) {
-  //     print("TikTok backend error: $e");
-  //     rethrow;
-  //   }
-  // }
+  void _applyTiktokConnectionToItem({
+    required CrossPostPlatform item,
+    String? userId,
+    String? connectionId,
+  }) {
+    if (userId != null || connectionId != null) {
+      item.meta = {
+        if (userId != null) 'userId': userId,
+        if (connectionId != null) 'connectionId': connectionId,
+      };
+    }
+    item.isConnected = true;
+    item.isSelected = true;
+    if (!selectedPlatformIds.contains(item.id)) {
+      selectedPlatformIds.add(item.id);
+    }
+  }
+
+  void _syncTiktokItemFromPlatforms(CrossPostPlatform item) {
+    try {
+      final synced = _platforms.firstWhere((e) => e.id == 'tiktok');
+      item.isConnected = synced.isConnected;
+      item.isSelected = synced.isSelected;
+      item.meta = synced.meta != null ? Map<String, dynamic>.from(synced.meta!) : null;
+      if (synced.isSelected && !selectedPlatformIds.contains(item.id)) {
+        selectedPlatformIds.add(item.id);
+      }
+    } catch (_) {}
+  }
+
   Future<void> connectTikTok({
     required BuildContext context,
     required CrossPostPlatform item,
@@ -1231,65 +1004,44 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       refreshUi();
 
       final mongoId = await TokenStorage.getMongoUserId();
+      if (mongoId == null || mongoId.isEmpty) {
+        throw Exception('User id not found');
+      }
 
-      print("TIKTOK USER ID => $mongoId");
-
-      final connectUrl = "$_tiktokConnectApi/$mongoId";
-
-      print("TIKTOK STEP 1 => Opening Web Auth");
-      print("TIKTOK URL => $connectUrl");
-
-      final result = await FlutterWebAuth2.authenticate(
-        url: connectUrl,
-        callbackUrlScheme: "allneeda",
+      final tiktokService = CrossPostingTiktokService();
+      final callbackUri = await tiktokService.authenticate();
+      final meta = await tiktokService.completeFromCallback(
+        callbackUri: callbackUri,
+        mongoUserId: mongoId,
       );
 
-      print("TIKTOK CALLBACK RESULT => $result");
+      await loadConnectedPlatforms();
+      _syncTiktokItemFromPlatforms(item);
 
-      final uri = Uri.parse(result);
-
-      print("TIKTOK CALLBACK URI => $uri");
-      print("TIKTOK QUERY PARAMS => ${uri.queryParameters}");
-
-      final status = uri.queryParameters["status"];
-      final message = uri.queryParameters["message"];
-
-      if (status == "success") {
-        final userId = uri.queryParameters["userId"];
-        final connectionId = uri.queryParameters["connectionId"];
-
-        print("TIKTOK SUCCESS userId => $userId");
-        print("TIKTOK SUCCESS connectionId => $connectionId");
-
-        item.meta = {
-          "userId": userId,
-          "connectionId": connectionId,
-        };
-
-        item.isConnected = true;
-        item.isSelected = true;
-
-        if (!selectedPlatformIds.contains(item.id)) {
-          selectedPlatformIds.add(item.id);
-        }
-
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("TikTok connected successfully"),
-            ),
-          );
-        }
-      } else {
-        throw Exception(message ?? "TikTok connection failed");
+      if (!item.isConnected) {
+        _applyTiktokConnectionToItem(
+          item: item,
+          userId: meta.userId,
+          connectionId: meta.connectionId,
+        );
       }
-    } catch (e) {
-      print("TIKTOK CONNECT ERROR => $e");
+
+      if (!item.isConnected) {
+        throw Exception('TikTok connection was not saved');
+      }
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
+          const SnackBar(content: Text('TikTok connected successfully')),
         );
+      }
+    } catch (e) {
+      print('TIKTOK CONNECT ERROR => $e');
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     } finally {
       item.isConnecting = false;
@@ -1297,9 +1049,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     }
   }
 
-  void _markConnected({
-    required CrossPostPlatform item,
-  }) {
+  void _markConnected({required CrossPostPlatform item}) {
     item.isConnected = true;
     item.isSelected = true;
 
@@ -1310,11 +1060,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
   void _showSnack(BuildContext context, String text) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
-
 
   // Future<void> connectX({
   //   required BuildContext context,
@@ -1511,7 +1258,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   //   }
   // }
 
-
   // Future<void> connectX({
   //   required BuildContext context,
   //   required CrossPostPlatform item,
@@ -1658,6 +1404,36 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   //     refreshUi();
   //   }
   // }
+  void _applyXConnectionToItem({
+    required CrossPostPlatform item,
+    String? userId,
+    String? connectionId,
+  }) {
+    if (userId != null || connectionId != null) {
+      item.meta = {
+        if (userId != null) 'userId': userId,
+        if (connectionId != null) 'connectionId': connectionId,
+      };
+    }
+    item.isConnected = true;
+    item.isSelected = true;
+    if (!selectedPlatformIds.contains(item.id)) {
+      selectedPlatformIds.add(item.id);
+    }
+  }
+
+  void _syncXItemFromPlatforms(CrossPostPlatform item) {
+    try {
+      final synced = _platforms.firstWhere((e) => e.id == 'x');
+      item.isConnected = synced.isConnected;
+      item.isSelected = synced.isSelected;
+      item.meta = synced.meta != null ? Map<String, dynamic>.from(synced.meta!) : null;
+      if (synced.isSelected && !selectedPlatformIds.contains(item.id)) {
+        selectedPlatformIds.add(item.id);
+      }
+    } catch (_) {}
+  }
+
   Future<void> connectX({
     required BuildContext context,
     required CrossPostPlatform item,
@@ -1668,106 +1444,50 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       refreshUi();
 
       final mongoId = await TokenStorage.getMongoUserId();
+      if (mongoId == null || mongoId.isEmpty) {
+        throw Exception('User id not found');
+      }
 
-      print("X USER ID => $mongoId");
-
-      final connectUrl = "$_xConnectApi/$mongoId";
-
-      print("X STEP 1 => Opening Web Auth");
-      print("X URL => $connectUrl");
-
-      final result = await FlutterWebAuth2.authenticate(
-        url: connectUrl,
-        callbackUrlScheme: "allneeda",
+      final twitterService = CrossPostingTwitterService();
+      final callbackUri = await twitterService.authenticate();
+      final meta = await twitterService.completeFromCallback(
+        callbackUri: callbackUri,
+        mongoUserId: mongoId,
       );
 
-      print("X CALLBACK RESULT => $result");
+      await loadConnectedPlatforms();
+      _syncXItemFromPlatforms(item);
 
-      final uri = Uri.parse(result);
-
-      print("X CALLBACK URI => $uri");
-      print("X QUERY PARAMS => ${uri.queryParameters}");
-
-      final status = uri.queryParameters["status"];
-      final message = uri.queryParameters["message"];
-
-      if (status == "success") {
-        final userId = uri.queryParameters["userId"];
-        final connectionId = uri.queryParameters["connectionId"];
-
-        print("X SUCCESS userId => $userId");
-        print("X SUCCESS connectionId => $connectionId");
-
-        item.meta = {
-          "userId": userId,
-          "connectionId": connectionId,
-        };
-
-        item.isConnected = true;
-        item.isSelected = true;
-
-        if (!selectedPlatformIds.contains(item.id)) {
-          selectedPlatformIds.add(item.id);
-        }
-
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("X connected successfully"),
-            ),
-          );
-        }
-      } else {
-        throw Exception(message ?? "X connection failed");
+      if (!item.isConnected) {
+        _applyXConnectionToItem(
+          item: item,
+          userId: meta.userId,
+          connectionId: meta.connectionId,
+        );
       }
-    } catch (e) {
-      print("X CONNECT ERROR => $e");
+
+      if (!item.isConnected) {
+        throw Exception('X connection was not saved');
+      }
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
+          const SnackBar(content: Text('X connected successfully')),
         );
+      }
+    } catch (e) {
+      print('X CONNECT ERROR => $e');
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     } finally {
       item.isConnecting = false;
       refreshUi();
     }
   }
-
-  Future<void> _sendTwitterTokenToBackend({
-    required String accessToken,
-  }) async {
-    try {
-      final dio = Dio();
-
-      const String url =
-          "https://flyweistechnologies.com/api/api/v2/user/updateProfile";
-
-      final response = await dio.put(
-        url,
-        data: {
-          "twitterAccessToken": accessToken,
-        },
-        options: Options(
-          headers: {
-            "Content-Type": "application/json",
-          },
-        ),
-      );
-
-      print("Twitter Token Sent: ${response.data}");
-
-      if (response.data["success"] == true) {
-        print("Twitter connected successfully");
-      } else {
-        throw Exception(response.data["message"]);
-      }
-    } catch (e) {
-      print("Twitter backend error: $e");
-      rethrow;
-    }
-  }
-
 
   Future<List<CrossPostPlatform>?> showCrossPostingBottomSheet({
     required BuildContext context,
@@ -1786,10 +1506,10 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
               // if (e.id == 'allneeda') return true;
               // return e.isConnected;
               return e.isConnected;
-
             }).toList();
 
-            final bool allSelected = selectablePlatforms.isNotEmpty &&
+            final bool allSelected =
+                selectablePlatforms.isNotEmpty &&
                 selectablePlatforms.every((e) => e.isSelected);
 
             void toggleSelectAll() {
@@ -1881,7 +1601,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                           child: Column(
                             children: [
                               ...localPlatforms.map(
-                                    (item) => CrossPostTile(
+                                (item) => CrossPostTile(
                                   platform: item,
                                   onTap: () {
                                     // final canToggle =
@@ -1911,12 +1631,13 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                                   //         : null,
                                   onConnect: !item.isConnected
                                       ? () async {
-                                    await _connectPlatform(
-                                      context: context,
-                                      item: item,
-                                      refreshUi: () => setModalState(() {}),
-                                    );
-                                  }
+                                          await _connectPlatform(
+                                            context: context,
+                                            item: item,
+                                            refreshUi: () =>
+                                                setModalState(() {}),
+                                          );
+                                        }
                                       : null,
                                 ),
                               ),
@@ -2034,7 +1755,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                               //     ),
                               //   ),
                               // ),
-
                               SizedBox(height: 20.h),
 
                               /// Done button
@@ -2060,10 +1780,13 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                                         backgroundColor: Colors.transparent,
                                         shadowColor: Colors.transparent,
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(14.r),
+                                          borderRadius: BorderRadius.circular(
+                                            14.r,
+                                          ),
                                         ),
                                         padding: EdgeInsets.symmetric(
-                                          vertical: 14.h, // ✅ SAME AS BEFORE (height fix)
+                                          vertical: 14
+                                              .h, // ✅ SAME AS BEFORE (height fix)
                                         ),
                                       ),
                                       child: Text(
@@ -2142,128 +1865,108 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   //   log('Create Post Payload: $payload');
   // }
 
-  Future<void> createPostApi({
+  /// Selected external platforms with a valid OAuth connection.
+  List<Map<String, String>> _buildCrossPostTargets() {
+    final targets = <Map<String, String>>[];
+    for (final platform in _platforms) {
+      if (!platform.isSelected || !platform.isConnected) continue;
+      final connectionId = platform.meta?['connectionId']?.toString();
+      if (connectionId == null || connectionId.isEmpty) continue;
+      targets.add({
+        'platform': platform.id,
+        'connectionId': connectionId,
+      });
+    }
+    return targets;
+  }
+
+  List<Map<String, String>> _snapshotCrossPostTargets() {
+    return _buildCrossPostTargets()
+        .map((e) => Map<String, String>.from(e))
+        .toList();
+  }
+
+  /// Skips platforms already published via Reel `shareTo` (e.g. tiktok, youtube).
+  List<Map<String, String>> _manualCrossPostTargets(List<String>? shareTo) {
+    final autoShare = shareTo?.map((e) => e.toLowerCase()).toSet() ?? {};
+    return _snapshotCrossPostTargets().where((target) {
+      final platform = (target['platform'] ?? '').toLowerCase();
+      if (platform == 'tiktok' && autoShare.contains('tiktok')) {
+        return false;
+      }
+      if (platform == 'youtube' && autoShare.contains('youtube')) {
+        return false;
+      }
+      return true;
+    }).toList();
+  }
+
+  /// Safe cross-post publish (no [BuildContext] — for use after navigation).
+  Future<void> _publishCrossPostInBackground({
+    required List<Map<String, String>> targets,
+    required String caption,
+    required String title,
     required List<SelectedVideo> videosForUpload,
   }) async {
+    if (targets.isEmpty) return;
 
-    try {
-
-      final mongoId = await TokenStorage.getMongoUserId();
-
-      print("CREATE POST USER ID => $mongoId");
-
-      final youtubePlatform = _platforms.firstWhere(
-            (e) => e.id == "youtube",
-        orElse: () => CrossPostPlatform(
-          id: "",
-          name: "",
-          icon: "",
-        ),
-      );
-
-      /// SAFETY CHECK
-      if (!youtubePlatform.isSelected ||
-          !youtubePlatform.isConnected ||
-          youtubePlatform.meta == null) {
-
-        print("YouTube not selected/connected");
-        return;
-      }
-
-      final String? connectionId =
-      youtubePlatform.meta?["connectionId"];
-
-      if (connectionId == null || connectionId.isEmpty) {
-        print("YouTube connectionId missing");
-        return;
-      }
-
-      final String videoPath =
-      videosForUpload.isNotEmpty
-          ? videosForUpload.first.path
-          : (_videos.isNotEmpty
-          ? _videos.first.path
-          : "");
-
-      if (videoPath.isEmpty) {
-        print("No video found for YouTube upload");
-        return;
-      }
-
-      final youtubePayload = {
-        "userId": mongoId,
-
-        "internalPostId":
-        "post_${DateTime.now().millisecondsSinceEpoch}",
-
-        "content": _captionController.text.trim(),
-
-        "targets": [
-          {
-            "platform": "youtube",
-            "connectionId": connectionId,
-          }
-        ],
-
-        "media": {
-          "videoPath": videoPath,
-
-          "title":
-          _titleController.text.trim().isEmpty
-              ? "Allneeda Video"
-              : _titleController.text.trim(),
-
-          "description":
-          _captionController.text.trim(),
-
-          "privacyStatus": "public",
-        }
-      };
-
-      print("YOUTUBE PUBLISH PAYLOAD => $youtubePayload");
-
-      final dio = Dio();
-
-      final response = await dio.post(
-        _publishApi,
-        data: youtubePayload,
-        options: Options(
-          headers: {
-            "Content-Type": "application/json",
-          },
-        ),
-      );
-
-      print("YOUTUBE PUBLISH RESPONSE => ${response.data}");
-
-    } catch (e) {
-
-      print("CREATE POST ERROR => $e");
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString()),
-          ),
-        );
-      }
+    final mongoId = await TokenStorage.getMongoUserId();
+    if (mongoId == null || mongoId.isEmpty) {
+      debugPrint('Cross-post publish: mongo user id missing');
+      return;
     }
+
+    final videoPath = videosForUpload.isNotEmpty
+        ? videosForUpload.first.path
+        : '';
+
+    await CrossPostingPublishService().publish(
+      mongoUserId: mongoId,
+      targets: targets,
+      caption: caption,
+      title: title,
+      videoLocalOrRemotePath: videoPath.isEmpty ? null : videoPath,
+    );
   }
+
+  List<Object>? _buildBusinessTagPayload() {
+    final name = _selectedBusinessName?.trim() ?? '';
+    final sendAsName = _selectedBusinessTagIsStatic ||
+        (name.isNotEmpty &&
+            BusinessTagMasterData.sendsNameToApi(
+              BusinessTag(id: 0, name: name),
+            ));
+    if (sendAsName) {
+      return name.isNotEmpty ? <Object>[name] : null;
+    }
+    if (_selectedBusinessTagId != null && _selectedBusinessTagId! > 0) {
+      return <Object>[_selectedBusinessTagId!];
+    }
+    return null;
+  }
+
   Future<void> _openBusinessSheet() async {
-    final result = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => const _BusinessBottomSheet(),
+    final result = await TagBusinessBottomSheet.show(
+      context,
+      initialSelectedIds: _selectedBusinessTagId != null
+          ? [_selectedBusinessTagId!]
+          : const [],
     );
 
-    if (result != null) {
+    if (result != null && mounted) {
+      final tag = result.selected.isNotEmpty ? result.selected.first : null;
       setState(() {
-        _selectedBusiness = result;
+        _selectedBusinessTagIsStatic =
+            tag != null && BusinessTagMasterData.sendsNameToApi(tag);
+        _selectedBusinessTagId =
+            tag != null && !_selectedBusinessTagIsStatic && tag.id > 0
+            ? tag.id
+            : null;
+        _selectedBusinessName = tag?.name.trim();
+        _selectedBusiness = result.displayLabel.isNotEmpty
+            ? result.displayLabel
+            : null;
       });
-
-      /// ✅ API ke liye print
-      print("Selected Business => $result");
     }
   }
 
@@ -2280,10 +1983,10 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     );
     if (widget.voteState != null && widget.voteState!.options.isNotEmpty) {
       for (
-      int i = 0;
-      i < widget.voteState!.options.length &&
-          i < _voteOptionControllers.length;
-      i++
+        int i = 0;
+        i < widget.voteState!.options.length &&
+            i < _voteOptionControllers.length;
+        i++
       ) {
         _voteOptionControllers[i].text = widget.voteState!.options[i];
       }
@@ -2293,6 +1996,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         await _initPreviewVideo(_videos[_selectedMediaIndex].path);
       }
       await _ensureOverlayNormalizationForVideos();
+      await _clearLocationIfPermissionDenied();
     });
 
     if (widget.postToEdit != null) {
@@ -2305,14 +2009,16 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     } else {
       _images = List.from(widget.selectedImages);
       _videos = List.from(widget.selectedVideos);
-      _textOverlays = List<SocialTextOverlayItem>.from(widget.initialTextOverlays);
+      _initTextOverlaysFromNavigation();
+      _textPostContent = widget.textPostContent;
+      _textPostTemplateIndex = widget.textPostTemplateIndex;
+      _textPostBgColor = widget.textPostBgColor;
       _selectedEffect = widget.initialEffect;
       if (widget.initialCaption != null)
         _captionController.text = widget.initialCaption!;
       if (widget.initialHashtag != null)
         _hashtagController.text = widget.initialHashtag!;
-      if (widget.initialLocation != null)
-        _location = widget.initialLocation;
+      if (widget.initialLocation != null) _location = widget.initialLocation;
     }
 
     // If an initial song was passed (e.g. from camera flow), pre-fill it so
@@ -2324,7 +2030,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     Future.microtask(() async {
       await GlobalAudioController.stopAll();
     });
-
   }
 
   void _onVoteQuestionChanged(String value) {
@@ -2674,7 +2379,163 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   //   }
   // }
 
-  Future<void> _onTextTap() async {
+  bool get _isAudioPost =>
+      widget.audioPath != null && widget.audioPath!.isNotEmpty;
+
+  Color _parseAudioBgColor() {
+    final hex = widget.audioBg;
+    if (hex == null || !hex.startsWith('#') || hex.length < 7) {
+      return const Color(0xFFFF8383);
+    }
+    try {
+      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
+    } catch (_) {
+      return const Color(0xFFFF8383);
+    }
+  }
+
+  void _initTextOverlaysFromNavigation() {
+    _overlayPerMediaIndex.clear();
+    final perIndex = widget.initialTextOverlaysPerIndex;
+    if (perIndex != null && perIndex.isNotEmpty) {
+      _overlayPerMediaIndex.addAll(perIndex);
+    } else if (widget.initialTextOverlays.isNotEmpty) {
+      final overlays = widget.initialTextOverlays;
+      if (overlays.length == 1) {
+        final index = _videos.isNotEmpty ? 0 : _videos.length;
+        _overlayPerMediaIndex[index] = overlays.first;
+      } else {
+        for (var i = 0; i < overlays.length; i++) {
+          _overlayPerMediaIndex[i] = overlays[i];
+        }
+      }
+    }
+    _syncTextOverlayListFromMap();
+  }
+
+  void _syncTextOverlayListFromMap() {
+    _textOverlays = _overlayPerMediaIndex.values.toList();
+  }
+
+  List<SocialTextOverlayItem> _textOverlaysForMediaIndex(int index) {
+    final overlay = _overlayPerMediaIndex[index];
+    return overlay != null ? [overlay] : const [];
+  }
+
+  SocialTextOverlayItem? _overlayItemForTextEdit({
+    SocialTextOverlayItem? editItem,
+  }) {
+    if (editItem != null) return editItem;
+    final forCurrentMedia = _overlayPerMediaIndex[_selectedMediaIndex];
+    if (forCurrentMedia != null) return forCurrentMedia;
+    if (_textOverlays.isNotEmpty) return _textOverlays.last;
+    final content = _textPostContent ?? widget.textPostContent;
+    if (content == null || content.trim().isEmpty) return null;
+    try {
+      final list = jsonDecode(content) as List;
+      if (list.isEmpty) return null;
+      final first = list.first;
+      if (first is Map<String, dynamic>) {
+        return SocialTextOverlayItem.fromJson(first);
+      }
+      if (first is Map) {
+        return SocialTextOverlayItem.fromJson(
+          Map<String, dynamic>.from(first),
+        );
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  String? get _activeTextPostContent =>
+      _textPostContent ?? widget.textPostContent;
+
+  Future<void> _onTextPostAaTap({SocialTextOverlayItem? editItem}) async {
+    final existing = _overlayItemForTextEdit(editItem: editItem);
+
+    // Use template-only background so baked-in cover text does not show behind the editor.
+    final bgFile = await TextPostCoverGenerator.generateBackgroundOnly(
+      templateIndex: _textPostTemplateIndex,
+      initialBgColor: _textPostBgColor,
+    );
+    final backgroundPath = bgFile?.path ??
+        (_images.isNotEmpty ? _images.first.path : null);
+
+    final result = await Navigator.push<SocialTextOverlayItem>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SocialCameraTextEditorPage(
+          item: existing,
+          backgroundMediaPath: backgroundPath,
+        ),
+      ),
+    );
+
+    if (!mounted || result == null) return;
+
+    final updatedContent = jsonEncode([
+      {...result.toJson(), 'id': result.id},
+    ]);
+
+    final coverFile = await TextPostCoverGenerator.generate(
+      textPostContent: updatedContent,
+      templateIndex: _textPostTemplateIndex,
+      initialBgColor: _textPostBgColor,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      _textPostContent = updatedContent;
+      _textOverlays = [];
+      if (coverFile != null && _images.isNotEmpty) {
+        _images[0] = SelectedImage(
+          id: _images[0].id,
+          path: coverFile.path,
+        );
+      }
+    });
+  }
+
+  Future<void> _onTextTap({SocialTextOverlayItem? editItem}) async {
+    if (widget.isTextPost) {
+      await _onTextPostAaTap(editItem: editItem);
+      return;
+    }
+
+    if (_isAudioPost) {
+      final result = await Navigator.push<SocialTextOverlayItem>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => SocialCameraTextEditorPage(
+            item: _overlayItemForTextEdit(editItem: editItem),
+            backgroundColor: _parseAudioBgColor(),
+          ),
+        ),
+      );
+
+      if (!mounted || result == null) return;
+
+      final positioned = await Navigator.push<SocialTextOverlayItem>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => SocialAudioTextOverlayPreviewPage(
+            audioPath: widget.audioPath!,
+            audioBgHex: widget.audioBg,
+            overlay: result,
+          ),
+        ),
+      );
+
+      if (!mounted || positioned == null) return;
+
+      setState(() {
+        _overlayPerMediaIndex[0] = positioned;
+        _syncTextOverlayListFromMap();
+      });
+      return;
+    }
+
     final total = _videos.length + _images.length;
     if (total == 0) return;
 
@@ -2693,7 +2554,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       context,
       MaterialPageRoute(
         builder: (_) => SocialCameraTextEditorPage(
-          item: _textOverlays.isNotEmpty ? _textOverlays.last : null,
+          item: _overlayItemForTextEdit(editItem: editItem),
           backgroundMediaPath: backgroundMediaPath,
         ),
       ),
@@ -2702,13 +2563,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     if (!mounted || result == null) return;
 
     setState(() {
-      if (_textOverlays.isNotEmpty) {
-        _textOverlays[_textOverlays.length - 1] = result;
-      } else {
-        _textOverlays.add(result);
-      }
+      _overlayPerMediaIndex[_selectedMediaIndex] = result;
+      _syncTextOverlayListFromMap();
     });
-
   }
 
   void _setSkipCompositedOverlayForVideoAt(int videoIndex, bool value) {
@@ -2825,46 +2682,60 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   // }
 
   Widget _buildPreviewTextOverlays({
+    required int mediaIndex,
     required Size containerSize,
     double? mediaAspectRatio,
     Size? videoPixelSize,
     bool mirrorHorizontal = false,
+    BoxFit mediaFit = BoxFit.contain,
   }) {
+    final fallbackSource = SocialTextOverlayItem.overlayCanvasSize(context);
     return SocialTextOverlayPreviewLayer(
-      overlays: _textOverlays,
+      overlays: _textOverlaysForMediaIndex(mediaIndex),
       containerSize: containerSize,
       mediaAspectRatio: mediaAspectRatio,
-      fallbackSourceSize: SocialTextOverlayItem.overlayCanvasSize(context),
+      fallbackSourceSize: fallbackSource,
       videoPixelSize: videoPixelSize,
       mirrorHorizontal: mirrorHorizontal,
+      mediaFit: mediaFit,
     );
   }
 
-  Future<void> _ensureOverlayNormalizationForVideos() async {
-    if (_textOverlays.isEmpty || _videos.isEmpty) return;
-
-    final localVideo = _videos.firstWhere(
-      (v) => !v.path.startsWith('http'),
-      orElse: () => _videos.first,
+  Future<List<SocialTextOverlayItem>> _ensureOverlayNormalizationForVideos({
+    List<SelectedVideo>? videos,
+    List<SocialTextOverlayItem>? textOverlays,
+    Size? screenSize,
+    EdgeInsets? screenPadding,
+  }) async {
+    final workingVideos = videos ?? _videos;
+    final workingOverlays = List<SocialTextOverlayItem>.from(
+      textOverlays ?? _textOverlays,
     );
-    if (localVideo.path.startsWith('http')) return;
+    if (workingOverlays.isEmpty || workingVideos.isEmpty) {
+      return workingOverlays;
+    }
+
+    final localVideo = workingVideos.firstWhere(
+      (v) => !v.path.startsWith('http'),
+      orElse: () => workingVideos.first,
+    );
+    if (localVideo.path.startsWith('http')) return workingOverlays;
 
     final displaySize = await _resolveVideoDisplaySize(localVideo.path);
-    final mq = MediaQuery.of(context);
+    final viewportSize = screenSize ?? MediaQuery.sizeOf(context);
+    final padding = screenPadding ?? MediaQuery.paddingOf(context);
     final updated = <SocialTextOverlayItem>[];
 
-    for (final overlay in _textOverlays) {
-      if (overlay.hasNormalizedPlacement) {
-        updated.add(overlay);
-        continue;
-      }
+    for (final overlay in workingOverlays) {
+      // Always re-normalize against the real file dimensions so preview matches
+      // the recorded clip (camera preview size can differ from encoded video).
       final fullTopLeft = Offset(
         overlay.position.dx,
-        overlay.position.dy + mq.padding.top,
+        overlay.position.dy + padding.top,
       );
       final norm = SocialTextOverlayItem.normalizeTopLeftInCoverViewport(
         topLeftInViewport: fullTopLeft,
-        viewportSize: mq.size,
+        viewportSize: viewportSize,
         contentSize: displaySize,
       );
       updated.add(
@@ -2876,61 +2747,85 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       );
     }
 
-    if (mounted) {
+    if (textOverlays == null && mounted) {
       setState(() => _textOverlays = updated);
     }
+    return updated;
   }
 
-  Future<List<SelectedVideo>> _prepareVideosWithTextOverlays() async {
+  Future<List<SelectedVideo>> _prepareVideosWithTextOverlays({
+    List<SelectedVideo>? videos,
+    List<SocialTextOverlayItem>? textOverlays,
+    Size? viewportSize,
+    Size? screenSize,
+    EdgeInsets? screenPadding,
+  }) async {
+    final workingVideos = List<SelectedVideo>.from(videos ?? _videos);
+    var workingOverlays = await _ensureOverlayNormalizationForVideos(
+      videos: workingVideos,
+      textOverlays: textOverlays,
+      screenSize: screenSize,
+      screenPadding: screenPadding,
+    );
+
     debugPrint('📹 _prepareVideosWithTextOverlays called:');
-    debugPrint('  - Videos count: ${_videos.length}');
-    debugPrint('  - Text overlays count: ${_textOverlays.length}');
+    debugPrint('  - Videos count: ${workingVideos.length}');
+    debugPrint('  - Text overlays count: ${workingOverlays.length}');
 
-    await _ensureOverlayNormalizationForVideos();
-
-    // If text overlays are empty, no processing needed
-    if (_textOverlays.isEmpty) {
+    if (workingOverlays.isEmpty) {
       debugPrint('  ✅ No text overlays to render, returning original videos');
-      return _videos;
+      return workingVideos;
     }
 
-    if (_videos.isEmpty) {
+    if (workingVideos.isEmpty) {
       debugPrint('  ⚠️ No videos to process');
-      return _videos;
+      return workingVideos;
     }
+
+    final canvasSize =
+        viewportSize ?? SocialTextOverlayItem.overlayCanvasSize(context);
 
     debugPrint('  📝 Text overlays:');
-    for (var i = 0; i < _textOverlays.length; i++) {
-      debugPrint('    [$i] "${_textOverlays[i].text}" at (${_textOverlays[i].position.dx}, ${_textOverlays[i].position.dy})');
+    for (var i = 0; i < workingOverlays.length; i++) {
+      debugPrint(
+        '    [$i] "${workingOverlays[i].text}" at (${workingOverlays[i].position.dx}, ${workingOverlays[i].position.dy})',
+      );
     }
 
     final processed = <SelectedVideo>[];
-    for (var i = 0; i < _videos.length; i++) {
-      final video = _videos[i];
+    for (var i = 0; i < workingVideos.length; i++) {
+      final video = workingVideos[i];
       debugPrint('  \n  🎥 Processing video [$i]: ${video.path}');
 
-      // Keep remote videos untouched
       if (video.path.startsWith('http')) {
         debugPrint('    ⚠️ Remote video (HTTP), skipping overlay rendering');
         processed.add(video);
         continue;
       }
 
-      // Already burned in-file (app pipeline) or user marked clip as final
       if (video.shouldSkipAppTextOverlay) {
-        debugPrint('    ✅ Skipping extra overlay compositing (baked path or user opt-out)');
+        debugPrint(
+          '    ✅ Skipping extra overlay compositing (baked path or user opt-out)',
+        );
         processed.add(video);
         continue;
       }
 
-      // Render overlays onto this video
-      debugPrint('    🎬 Rendering ${_textOverlays.length} text overlays onto video...');
-      final bakedPath = await _renderTextOverlaysOnVideo(video.path);
+      debugPrint(
+        '    🎬 Rendering ${workingOverlays.length} text overlays onto video...',
+      );
+      final bakedPath = await _renderTextOverlaysOnVideo(
+        video.path,
+        textOverlays: workingOverlays,
+        viewportSize: canvasSize,
+      );
 
       if (bakedPath != video.path) {
         debugPrint('    ✅ Overlay rendering completed, new path: $bakedPath');
       } else {
-        debugPrint('    ⚠️ Overlay rendering returned original path (might have failed)');
+        debugPrint(
+          '    ⚠️ Overlay rendering returned original path (might have failed)',
+        );
       }
 
       processed.add(
@@ -2984,9 +2879,14 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     return SocialTextOverlayItem.overlayCanvasSize(context);
   }
 
-  Future<String> _renderTextOverlaysOnVideo(String videoPath) async {
+  Future<String> _renderTextOverlaysOnVideo(
+    String videoPath, {
+    List<SocialTextOverlayItem>? textOverlays,
+    Size? viewportSize,
+  }) async {
     try {
-      if (_textOverlays.isEmpty) return videoPath;
+      final overlays = textOverlays ?? _textOverlays;
+      if (overlays.isEmpty) return videoPath;
 
       final inputFile = File(videoPath);
       if (!await inputFile.exists()) {
@@ -2997,22 +2897,26 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       final displaySize = await _resolveVideoDisplaySize(videoPath);
       final videoWidth = displaySize.width.round();
       final videoHeight = displaySize.height.round();
-      final viewportSize = SocialTextOverlayItem.overlayCanvasSize(context);
+      final canvasSize =
+          viewportSize ?? SocialTextOverlayItem.overlayCanvasSize(context);
 
-      debugPrint('🎬 Rendering ${_textOverlays.length} overlays on video (${videoWidth}x$videoHeight)...');
+      debugPrint(
+        '🎬 Rendering ${overlays.length} overlays on video (${videoWidth}x$videoHeight)...',
+      );
 
       // Use writable temp directory — gallery/recorded paths may be read-only
       final tempDir = await getTemporaryDirectory();
 
       // Render overlays to a transparent PNG using Flutter dart:ui
       final pngPath = await _renderOverlaysToPng(
-        _textOverlays,
+        overlays,
         videoWidth,
         videoHeight,
-        viewportSize,
+        canvasSize,
         tempDir.path,
-        mirrorHorizontal:
-            SocialTextOverlayItem.isHorizontallyFlippedVideoPath(videoPath),
+        mirrorHorizontal: SocialTextOverlayItem.isHorizontallyFlippedVideoPath(
+          videoPath,
+        ),
       );
 
       if (pngPath == null) {
@@ -3034,8 +2938,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         '-loop', '1', '-i', pngPath,
         '-filter_complex',
         '[0:v]scale=$videoWidth:$videoHeight:force_original_aspect_ratio=decrease,'
-        'pad=$videoWidth:$videoHeight:(ow-iw)/2:(oh-ih)/2[base];'
-        '[base][1:v]overlay=0:0:shortest=1',
+            'pad=$videoWidth:$videoHeight:(ow-iw)/2:(oh-ih)/2[base];'
+            '[base][1:v]overlay=0:0:shortest=1',
         '-map', '0:a?',
         '-c:v', 'libx264',
         '-preset', 'ultrafast',
@@ -3052,7 +2956,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       final logs = await session.getOutput();
 
       // Clean up temp overlay PNG
-      try { await File(pngPath).delete(); } catch (_) {}
+      try {
+        await File(pngPath).delete();
+      } catch (_) {}
 
       debugPrint('FFmpeg return code: $returnCode');
 
@@ -3093,13 +2999,15 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       final videoSize = Size(videoWidth.toDouble(), videoHeight.toDouble());
 
       for (final overlay in overlays) {
-        final text = overlay.isUppercase ? overlay.text.toUpperCase() : overlay.text;
+        final text = overlay.isUppercase
+            ? overlay.text.toUpperCase()
+            : overlay.text;
         if (text.isEmpty) continue;
 
         final sourceCanvas = overlay.originalCanvasSize ?? viewportSize;
-        final scaledFontSize = (overlay.fontSize.sp *
-                (videoSize.width / sourceCanvas.width))
-            .clamp(10.0, 400.0);
+        final scaledFontSize =
+            (overlay.fontSize.sp * (videoSize.width / sourceCanvas.width))
+                .clamp(10.0, 400.0);
 
         final textPainter = TextPainter(
           text: TextSpan(
@@ -3109,7 +3017,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
           textAlign: overlay.alignment,
           textDirection: TextDirection.ltr,
         );
-        textPainter.layout(maxWidth: videoSize.width * 0.9);
+        textPainter.layout(
+          maxWidth: SocialTextOverlayItem.overlayMaxTextWidth(videoSize),
+        );
 
         var mapped = overlay.resolveVideoPixelPosition(videoSize);
 
@@ -3132,7 +3042,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
               const Radius.circular(12),
             ),
             Paint()
-              ..color = overlay.backgroundColor ?? Colors.black.withOpacity(0.5),
+              ..color =
+                  overlay.backgroundColor ?? Colors.black.withOpacity(0.5),
           );
         }
 
@@ -3146,7 +3057,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
       if (byteData == null) return null;
 
-      final pngPath = '$outputDir/overlay_${DateTime.now().millisecondsSinceEpoch}.png';
+      final pngPath =
+          '$outputDir/overlay_${DateTime.now().millisecondsSinceEpoch}.png';
       await File(pngPath).writeAsBytes(byteData.buffer.asUint8List());
       return pngPath;
     } catch (e) {
@@ -3163,7 +3075,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     //   );
     // }
 
-    if (widget.audioPath != null && widget.audioPath!.isNotEmpty) {
+    if (_isAudioPost) {
       return Stack(
         children: [
           Positioned.fill(
@@ -3172,6 +3084,21 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
               audioBgHex: widget.audioBg,
             ),
           ),
+          if (_textOverlaysForMediaIndex(0).isNotEmpty)
+            Positioned.fill(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return _buildPreviewTextOverlays(
+                    mediaIndex: 0,
+                    containerSize: Size(
+                      constraints.maxWidth,
+                      constraints.maxHeight,
+                    ),
+                    mediaAspectRatio: 9 / 16,
+                  );
+                },
+              ),
+            ),
 
           /// 🔥 SAME RIGHT SIDE ICONS (COPY SAME DESIGN)
           Positioned(
@@ -3179,7 +3106,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
             top: 2.h,
             child: Column(
               children: [
-
                 /// 🎵 MUSIC ICON
                 GestureDetector(
                   onTap: () async {
@@ -3215,8 +3141,11 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                   onTap: () async {
                     final selected = await EffectsBottomSheet.show(context);
                     if (selected != null) {
-                      setState(() => _selectedEffect =
-                      selected.id == 'none' ? null : selected);
+                      setState(
+                        () => _selectedEffect = selected.id == 'none'
+                            ? null
+                            : selected,
+                      );
                     }
                   },
                   child: Container(
@@ -3264,7 +3193,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                     ),
                   ),
                 ),
-
               ],
             ),
           ),
@@ -3292,11 +3220,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                           BlendMode.srcIn,
                         ),
                         errorBuilder: (context, error, stackTrace) =>
-                            Icon(
-                              Icons.close,
-                              color: Colors.white,
-                              size: 24.w,
-                            ),
+                            Icon(Icons.close, color: Colors.white, size: 24.w),
                       ),
                     ),
                   ),
@@ -3304,7 +3228,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
               ],
             ),
           ),
-
         ],
       );
     }
@@ -3328,14 +3251,22 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
       final isCurrentVideo =
           _previewVideoPath == video.path &&
-              _previewVideoController != null &&
-              _previewVideoController!.value.isInitialized;
+          _previewVideoController != null &&
+          _previewVideoController!.value.isInitialized;
 
       if (isCurrentVideo) {
-        mediaWidget = Center(
-          child: AspectRatio(
-            aspectRatio: _previewVideoController!.value.aspectRatio,
-            child: VideoPlayer(_previewVideoController!),
+        final videoSize = _previewVideoController!.value.size;
+        mediaWidget = SizedBox.expand(
+          child: ClipRect(
+            child: FittedBox(
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              child: SizedBox(
+                width: videoSize.width > 0 ? videoSize.width : 1,
+                height: videoSize.height > 0 ? videoSize.height : 1,
+                child: VideoPlayer(_previewVideoController!),
+              ),
+            ),
           ),
         );
       } else {
@@ -3365,7 +3296,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     return Stack(
       children: [
         Positioned.fill(child: mediaWidget),
-        if (_textOverlays.isNotEmpty &&
+        if (_textOverlaysForMediaIndex(index).isNotEmpty &&
             (index >= _videos.length ||
                 !_videos[index].shouldSkipAppTextOverlay))
           Positioned.fill(
@@ -3375,17 +3306,20 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                 final controller = _previewVideoController;
                 final initialized =
                     controller != null && controller.value.isInitialized;
-                final aspectRatio =
-                    isVideo && initialized ? controller.value.aspectRatio : null;
+                final aspectRatio = isVideo && initialized
+                    ? controller.value.aspectRatio
+                    : null;
                 final videoPixels = isVideo && initialized
                     ? controller.value.size
                     : null;
-                final mirror = isVideo &&
+                final mirror =
+                    isVideo &&
                     index < _videos.length &&
                     SocialTextOverlayItem.isHorizontallyFlippedVideoPath(
                       _videos[index].path,
                     );
                 return _buildPreviewTextOverlays(
+                  mediaIndex: index,
                   containerSize: Size(
                     constraints.maxWidth,
                     constraints.maxHeight,
@@ -3393,10 +3327,12 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                   mediaAspectRatio: aspectRatio,
                   videoPixelSize: videoPixels,
                   mirrorHorizontal: mirror,
+                  mediaFit: isVideo ? BoxFit.cover : BoxFit.contain,
                 );
               },
             ),
           ),
+
         /// RIGHT SIDE ICONS (VERTICAL)
         if (!(_selectedEffect?.id == 'vote' ||
             widget.postMode == SocialPostMode.vote))
@@ -3518,13 +3454,11 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
           //     ],
           //   ),
           // ),
-
           Positioned(
             right: 8.w,
             top: 2.h,
             child: Column(
               children: [
-
                 /// 🎵 MUSIC ICON (NEW - TOP)
                 GestureDetector(
                   onTap: () async {
@@ -3555,14 +3489,16 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                   ),
                 ),
 
-
                 /// FLASH ICON
                 GestureDetector(
                   onTap: () async {
                     final selected = await EffectsBottomSheet.show(context);
                     if (selected != null) {
-                      setState(() => _selectedEffect =
-                      selected.id == 'none' ? null : selected);
+                      setState(
+                        () => _selectedEffect = selected.id == 'none'
+                            ? null
+                            : selected,
+                      );
                     }
                   },
                   child: Container(
@@ -3575,7 +3511,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                     ),
                     child: Center(
                       child: SvgPicture.asset(
-                          _flashIconPath,
+                        _flashIconPath,
                         width: 24.w,
                         height: 24.h,
                         colorFilter: const ColorFilter.mode(
@@ -3586,7 +3522,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                     ),
                   ),
                 ),
-
 
                 /// TEXT ICON TEXT ON POST
                 GestureDetector(
@@ -3615,42 +3550,38 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
               ],
             ),
           ),
-          Positioned(
-            left: 8.w,
-            top: 1.h,
-            child: Column(
-              children: [
-                GestureDetector(
-                  onTap: () => context.pop(),
-                  child: Container(
-                    width: 41.w,
-                    height: 41.h,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2A2A2A),
-                      borderRadius: BorderRadius.circular(1000.r),
-                    ),
-                    child: Center(
-                      child: SvgPicture.asset(
-                        'assets/icons/social/add_image_close.svg',
-                        width: 24.w,
-                        height: 24.h,
-                        colorFilter: const ColorFilter.mode(
-                          Colors.white,
-                          BlendMode.srcIn,
-                        ),
-                        errorBuilder: (context, error, stackTrace) =>
-                            Icon(
-                              Icons.close,
-                              color: Colors.white,
-                              size: 24.w,
-                            ),
+        Positioned(
+          left: 8.w,
+          top: 1.h,
+          child: Column(
+            children: [
+              GestureDetector(
+                onTap: () => context.pop(),
+                child: Container(
+                  width: 41.w,
+                  height: 41.h,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2A2A2A),
+                    borderRadius: BorderRadius.circular(1000.r),
+                  ),
+                  child: Center(
+                    child: SvgPicture.asset(
+                      'assets/icons/social/add_image_close.svg',
+                      width: 24.w,
+                      height: 24.h,
+                      colorFilter: const ColorFilter.mode(
+                        Colors.white,
+                        BlendMode.srcIn,
                       ),
+                      errorBuilder: (context, error, stackTrace) =>
+                          Icon(Icons.close, color: Colors.white, size: 24.w),
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
       ],
     );
   }
@@ -3690,11 +3621,36 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
   void _removeMusic() => setState(() => _selectedSong = null);
 
+  void _clearSelectedLocation() {
+    _location = null;
+    _locationLat = null;
+    _locationLng = null;
+  }
+
+  Future<void> _clearLocationIfPermissionDenied() async {
+    if (_location == null) return;
+    final hasLocation = await PermissionHelper.instance
+        .isLocationPermissionAllowed();
+    if (!hasLocation && mounted) {
+      setState(_clearSelectedLocation);
+    }
+  }
+
   void _removeTaggedFriend(Friend friend) {
     setState(() => _taggedFriends.removeWhere((f) => f.id == friend.id));
   }
 
   Future<void> _pickLocation() async {
+    final hasLocation = await PermissionHelper.instance.checkLocationForFeature(
+      context,
+      featureName: 'adding a location to a post',
+    );
+    if (!mounted) return;
+    if (!hasLocation) {
+      setState(_clearSelectedLocation);
+      return;
+    }
+
     final result = await context.push<LocationSelectResult>(
       AppRoutes.socialLocationSelect,
     );
@@ -3738,28 +3694,52 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         //     ),
         //   ),
         // ),
-        // ======= NEW: Action Row (Location, Hashtag, Mention, Link) =======
+        if (_location != null) ...[
+          // Full width when selected so long addresses ellipsize instead of overflowing
+          GestureDetector(
+            onTap: _pickLocation,
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2A2A2A),
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    color: const Color(0xFFB388FF),
+                    size: 18.w,
+                  ),
+                  SizedBox(width: 4.w),
+                  Expanded(
+                    child: Text(
+                      LocationAddressFormatter.formatForDisplay(_location!),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: const Color(0xFFBDBDBD),
+                        fontSize: 11.sp,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: 10.h),
+        ],
         Wrap(
           spacing: 10.w,
           runSpacing: 5.h,
           children: [
-            _buildActionChip(
-              icon: Icons.location_on_outlined,
-              label: _location ?? 'Location',
-              onTap: _pickLocation,
-            ),
-            // _buildActionChip(
-            //   icon: Icons.tag,
-            //   label: _hashtagController.text.isEmpty
-            //       ? 'Hashtag'
-            //       : _hashtagController.text,
-            //   onTap: () {
-            //     _showInputBottomSheet(
-            //       title: "Add Hashtag",
-            //       controller: _hashtagController,
-            //     );
-            //   },
-            // ),
+            if (_location == null)
+              _buildActionChip(
+                icon: Icons.location_on_outlined,
+                label: 'Location',
+                onTap: _pickLocation,
+              ),
             _buildActionChip(
               icon: Icons.alternate_email,
               label: _taggedFriends.isEmpty
@@ -3767,24 +3747,10 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                   : "${_taggedFriends.length} tagged",
               onTap: () => _showTagFriendsBottomSheet(context),
             ),
-            // _buildActionChip(
-            //   icon: Icons.link,
-            //   label: _linkController.text.isEmpty
-            //       ? 'Link'
-            //       : _linkController.text,
-            //   onTap: () {
-            //     _showInputBottomSheet(
-            //       title: "Add Link",
-            //       controller: _linkController,
-            //     );
-            //   },
-            // ),
             _buildActionChip(
               icon: Icons.link,
               label: _links.isEmpty ? 'Link' : '${_links.length} links',
-              onTap: () {
-                _showLinkBottomSheet();
-              },
+              onTap: _showLinkBottomSheet,
             ),
           ],
         ),
@@ -3876,14 +3842,14 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                 maxLength: 50,
                 maxLines: null, // ✅ multiline enable
                 keyboardType: TextInputType.multiline,
-                inputFormatters: [
-                  LengthLimitingTextInputFormatter(50),
-                ],
+                inputFormatters: [LengthLimitingTextInputFormatter(50)],
                 onChanged: (value) {
                   if (value.length > 50) {
                     setState(() => _titleError = "Max 50 characters allowed");
-                  } else {
+                  } else if (_titleError != null) {
                     setState(() => _titleError = null);
+                  } else {
+                    setState(() {});
                   }
                 },
                 style: AppTypography.bodyMedium.copyWith(
@@ -3907,26 +3873,28 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
               ),
             ),
 
-            // ✅ Custom counter (bottom right)
+            // ✅ Counter + validation on same line
             Padding(
-              padding: EdgeInsets.only(top: 4.h, right: 6.w),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  "${_titleController.text.length}/50",
-                  style: TextStyle(color: Colors.white, fontSize: 11.sp),
-                ),
+              padding: EdgeInsets.only(top: 4.h, left: 4.w, right: 6.w),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_titleError != null)
+                    Expanded(
+                      child: Text(
+                        _titleError!,
+                        style: TextStyle(color: Colors.red, fontSize: 11.sp),
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  Text(
+                    "${_titleController.text.length}/50",
+                    style: TextStyle(color: Colors.white, fontSize: 11.sp),
+                  ),
+                ],
               ),
             ),
-
-            if (_titleError != null)
-              Padding(
-                padding: EdgeInsets.only(top: 4.h, left: 4.w),
-                child: Text(
-                  _titleError!,
-                  style: TextStyle(color: Colors.red, fontSize: 11.sp),
-                ),
-              ),
           ],
         ),
 
@@ -4107,7 +4075,22 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                   style: TextStyle(color: Colors.white),
                   onChanged: (value) {
                     _handleHashtagDetection(value);
-                    setState(() {});
+                    final shouldClearTitleError =
+                        _titleError != null &&
+                        _titleError!.contains('caption or description');
+                    if ((_captionError != null && value.trim().isNotEmpty) ||
+                        shouldClearTitleError) {
+                      setState(() {
+                        if (_captionError != null && value.trim().isNotEmpty) {
+                          _captionError = null;
+                        }
+                        if (shouldClearTitleError) {
+                          _titleError = null;
+                        }
+                      });
+                    } else {
+                      setState(() {});
+                    }
                   },
                   decoration: const InputDecoration(
                     hintText: 'enter your caption',
@@ -4135,6 +4118,14 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                 ),
               ),
             ),
+            if (_captionError != null)
+              Padding(
+                padding: EdgeInsets.only(top: 4.h, left: 4.w),
+                child: Text(
+                  _captionError!,
+                  style: TextStyle(color: Colors.red, fontSize: 11.sp),
+                ),
+              ),
           ],
         ),
         if (_links.isNotEmpty)
@@ -4520,10 +4511,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         if (selectedNames.isNotEmpty)
           Container(
             width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: 14.w,
-              vertical: 12.h,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -4532,14 +4520,11 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                 ],
               ),
               borderRadius: BorderRadius.circular(18.r),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.08),
-              ),
+              border: Border.all(color: Colors.white.withOpacity(0.08)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 /// HEADER
                 Row(
                   children: [
@@ -4600,74 +4585,71 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                       .where((e) => e.isSelected)
                       .map(
                         (e) => Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 8.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.06),
-                        borderRadius: BorderRadius.circular(40.r),
-                        border: Border.all(
-                          color: Colors.white.withOpacity(0.08),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.15),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 8.h,
                           ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-
-                          /// SOCIAL ICON
-                          Container(
-                            width: 26.w,
-                            height: 26.w,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white.withOpacity(0.05),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.06),
+                            borderRadius: BorderRadius.circular(40.r),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.08),
                             ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(100.r),
-                              child: Image.asset(
-                                e.icon,
-                                fit: BoxFit.cover,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.15),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
                               ),
-                            ),
+                            ],
                           ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              /// SOCIAL ICON
+                              Container(
+                                width: 26.w,
+                                height: 26.w,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white.withOpacity(0.05),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(100.r),
+                                  child: Image.asset(e.icon, fit: BoxFit.cover),
+                                ),
+                              ),
 
-                          SizedBox(width: 8.w),
+                              SizedBox(width: 8.w),
 
-                          /// SOCIAL NAME
-                          Text(
-                            e.name,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
+                              /// SOCIAL NAME
+                              Text(
+                                e.name,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+
+                              SizedBox(width: 6.w),
+
+                              /// CHECK ICON
+                              Icon(
+                                Icons.check_circle,
+                                color: const Color(0xFF7B61FF),
+                                size: 16.w,
+                              ),
+                            ],
                           ),
-
-                          SizedBox(width: 6.w),
-
-                          /// CHECK ICON
-                          Icon(
-                            Icons.check_circle,
-                            color: const Color(0xFF7B61FF),
-                            size: 16.w,
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
+                        ),
+                      )
                       .toList(),
                 ),
               ],
             ),
           ),
+
         // if (selectedNames.isNotEmpty)
         //   Padding(
         //     padding: EdgeInsets.only(top: 8.h),
@@ -4712,7 +4694,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         //           .toList(),
         //     ),
         //   ),
-
       ],
     );
   }
@@ -4762,6 +4743,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       _removeOverlay();
     }
   }
+
   // void _showHashtagOverlay(List<String> suggestions) {
   //   _removeOverlay();
   //
@@ -4812,7 +4794,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                   BoxShadow(
                     color: Colors.black.withOpacity(0.4),
                     blurRadius: 10,
-                  )
+                  ),
                 ],
               ),
               child: ListView(
@@ -4820,7 +4802,11 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                 children: suggestions.map((tag) {
                   return ListTile(
                     dense: true,
-                    leading: Icon(Icons.tag, color: Color(0xFF4FC3F7), size: 18),
+                    leading: Icon(
+                      Icons.tag,
+                      color: Color(0xFF4FC3F7),
+                      size: 18,
+                    ),
                     title: Text(
                       "#$tag",
                       style: TextStyle(
@@ -4878,8 +4864,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         textBefore.replaceAll(RegExp(r"#\w*$"), "#$tag ") + textAfter;
 
     _captionController.text = newText;
-    _captionController.selection =
-        TextSelection.collapsed(offset: newText.length);
+    _captionController.selection = TextSelection.collapsed(
+      offset: newText.length,
+    );
 
     if (!_hashtags.contains(tag)) {
       _hashtags.add(tag);
@@ -4912,12 +4899,13 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       ),
     );
   }
+
   void _removeHashtag(String tag) {
     _hashtags.remove(tag);
-    _captionController.text =
-        _captionController.text.replaceAll("#$tag", "");
+    _captionController.text = _captionController.text.replaceAll("#$tag", "");
     setState(() {});
   }
+
   Widget _buildActionChip({
     required IconData icon,
     required String label,
@@ -4936,11 +4924,15 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
           children: [
             Icon(icon, color: const Color(0xFFB388FF), size: 18.w),
             SizedBox(width: 4.w),
-            Text(
-              label,overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: const Color(0xFFBDBDBD),
-                fontSize: 11.sp,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: const Color(0xFFBDBDBD),
+                  fontSize: 11.sp,
+                ),
               ),
             ),
           ],
@@ -4962,9 +4954,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
           child: Container(
             decoration: BoxDecoration(
               color: const Color(0xFF1E1E1E),
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(24.r),
-              ),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
             ),
             child: Padding(
               padding: EdgeInsets.only(
@@ -5020,10 +5010,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                       child: TextField(
                         controller: controller,
                         autofocus: true,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13.sp,
-                        ),
+                        style: TextStyle(color: Colors.white, fontSize: 13.sp),
                         cursorColor: const Color(0xFF7B61FF),
                         decoration: const InputDecoration(
                           hintText: "Paste Link...",
@@ -5061,10 +5048,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(14.r),
                             gradient: const LinearGradient(
-                              colors: [
-                                Color(0xFF6C63FF),
-                                Color(0xFF9D4EDD),
-                              ],
+                              colors: [Color(0xFF6C63FF), Color(0xFF9D4EDD)],
                             ),
                           ),
                           child: Center(
@@ -5091,6 +5075,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       },
     );
   }
+
   void _showInputBottomSheet({
     required String title,
     required TextEditingController controller,
@@ -5105,9 +5090,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
           child: Container(
             decoration: BoxDecoration(
               color: const Color(0xFF1E1E1E),
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(24.r),
-              ),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
             ),
             child: Padding(
               padding: EdgeInsets.only(
@@ -5163,10 +5146,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                       child: TextField(
                         controller: controller,
                         autofocus: true,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13.sp,
-                        ),
+                        style: TextStyle(color: Colors.white, fontSize: 13.sp),
                         cursorColor: const Color(0xFF7B61FF),
                         // decoration: const InputDecoration(
                         //   hintText: "Enter here...",
@@ -5205,10 +5185,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(14.r),
                             gradient: const LinearGradient(
-                              colors: [
-                                Color(0xFF6C63FF),
-                                Color(0xFF9D4EDD),
-                              ],
+                              colors: [Color(0xFF6C63FF), Color(0xFF9D4EDD)],
                             ),
                           ),
                           child: Center(
@@ -5254,254 +5231,539 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   //
   // }
 
+  bool _validatePostBeforeSubmit({required bool isVoteMode}) {
+    final postTitle = isVoteMode
+        ? _voteQuestionController.text.trim()
+        : _titleController.text.trim();
+    final caption = _captionController.text.trim();
+    final hashtags = _hashtagController.text.trim();
+
+    final description = CreateReelTextHelper.buildDescription(
+      title: postTitle,
+      caption: caption,
+      hashtags: hashtags,
+      voteQuestion: isVoteMode ? postTitle : null,
+      emotionTag: widget.emotionTag,
+      textPostContent: _activeTextPostContent,
+    );
+
+    final validationError = CreateReelTextHelper.validateForCreate(
+      description: description,
+      explicitTitle: postTitle,
+      caption: caption,
+    );
+
+    setState(() {
+      _captionError = null;
+      _titleError = null;
+
+      if (validationError == null) return;
+
+      if (validationError.contains('Caption')) {
+        _captionError = validationError;
+      } else {
+        _titleError = validationError;
+      }
+    });
+
+    return validationError == null;
+  }
+
+  /// Ensures captured files still exist before showing optimistic "Posting..." UI.
+  Future<bool> _validateLocalMediaBeforePost({
+    List<SelectedImage>? images,
+    List<SelectedVideo>? videos,
+  }) async {
+    if (_isAudioPost) return true;
+
+    final imageList = images ?? _images;
+    final videoList = videos ?? _videos;
+
+    for (final image in imageList) {
+      if (image.path.startsWith('http')) continue;
+      if (!await File(image.path).exists()) {
+        if (mounted) {
+          AppSnackbar.showError(
+            'Photo file is missing. Please go back and capture again.',
+            context: context,
+          );
+        }
+        return false;
+      }
+    }
+
+    for (final video in videoList) {
+      if (video.path.startsWith('http')) continue;
+      if (!await File(video.path).exists()) {
+        if (mounted) {
+          AppSnackbar.showError(
+            'Video file is missing. Please go back and record again.',
+            context: context,
+          );
+        }
+        return false;
+      }
+    }
+
+    if (imageList.isEmpty && videoList.isEmpty && !widget.isTextPost) {
+      if (mounted) {
+        AppSnackbar.showError(
+          'Add a photo or video before posting.',
+          context: context,
+        );
+      }
+      return false;
+    }
+
+    return true;
+  }
+
   Future<void> _onPost() async {
     final isVoteMode =
         _selectedEffect?.id == 'vote' || widget.postMode == SocialPostMode.vote;
 
     final isEmotionMode =
         widget.postMode == SocialPostMode.emotions ||
-            _selectedEffect?.id == 'emotions';
+        _selectedEffect?.id == 'emotions';
+
+    if (!_validatePostBeforeSubmit(isVoteMode: isVoteMode)) {
+      return;
+    }
 
     if (widget.reelDraftPostId != null) {
       _deleteDraftAndCreatePost();
       return;
     }
 
-    // final shareTo = _crossPostPlatforms
-    //     .map((e) => e.apiValue)
-    //     .toList();
-    final shareTo = selectedPlatformIds;
+    final shareTo = _shareToForReelCreate;
+    final capturedViewport = SocialTextOverlayItem.overlayCanvasSize(context);
+    final mediaQuery = MediaQuery.of(context);
 
+    final reelProvider = context.read<SocialReelProvider>();
+    final profileProvider = context.read<ProfileProvider>();
+    final profile = profileProvider.userProfile;
+    final senderName = profile != null
+        ? '${profile.firstName} ${profile.lastName}'.trim()
+        : profileProvider.profileName;
+    final contentType = isVoteMode
+        ? reel.ContentType.vote
+        : isEmotionMode
+        ? reel.ContentType.emotions
+        : widget.isTextPost
+        ? reel.ContentType.text
+        : reel.ContentType.none;
 
-    /// 🔥 DEBUG PRINTS
-    print("======== SHARE TO DEBUG ========");
-    print("Selected Platforms: $_crossPostPlatforms");
-    print("Mapped shareTo: $shareTo");
-    print("Final shareTo sending: ${shareTo.isEmpty ? ["allneeda"] : shareTo}");
-    print("================================");
+    final crossPostTargets = _manualCrossPostTargets(shareTo);
+    final crossPostCaption = _captionController.text.trim();
+    final crossPostTitle = isVoteMode
+        ? _voteQuestionController.text.trim()
+        : _titleController.text.trim();
 
-    // Fire the post submission in background
-    // unawaited(_submitPost());
+    final moreOptions = _moreOptions;
 
-    final videosForUpload = await _prepareVideosWithTextOverlays();
+    final persistedImages = await PostUploadMediaStore.persistImages(_images);
+    final persistedVideos = await PostUploadMediaStore.persistVideos(_videos);
 
+    if (!await _validateLocalMediaBeforePost(
+      images: persistedImages,
+      videos: persistedVideos,
+    )) {
+      return;
+    }
 
-    /// ✅🔥 ADD THIS BLOCK (VIDEO SIZE PRINT)
-    print("========== VIDEO SIZE DEBUG ==========");
-    for (var video in videosForUpload) {
-      try {
-        final file = File(video.path);
+    if (mounted) {
+      setState(() {
+        _images = persistedImages;
+        _videos = persistedVideos;
+      });
+    }
 
-        if (file.existsSync()) {
-          final bytes = file.lengthSync();
-          final kb = bytes / 1024;
-          final mb = kb / 1024;
-
-          print("🎥 Video Path: ${video.path}");
-          print("📦 Size: ${mb.toStringAsFixed(2)} MB");
-          print("--------------------------------------");
-        } else {
-          print("❌ File not found: ${video.path}");
-        }
-      } catch (e) {
-        print("❌ Error reading file size: $e");
+    var optimisticImagePaths = persistedImages.map((e) => e.path).toList();
+    if (_isAudioPost) {
+      final coverFile = await AudioPostCoverGenerator.generate(
+        audioBgHex: widget.audioBg,
+        textOverlays: _textOverlays,
+        fallbackCanvas: capturedViewport,
+      );
+      if (coverFile != null) {
+        optimisticImagePaths = [coverFile.path];
       }
     }
-    print("======================================");
-    await _burnTextOverlaysOnImages();
 
-    // Fire post submission in background
-    unawaited(SubmitHelper.submitPostInBackground(
-      context: context,
-      images: _images,
-      videos: videosForUpload,
-      title: isVoteMode
-          ? _voteQuestionController.text.trim()
-          : _titleController.text.trim(),
-      caption: _captionController.text.trim(),
-      hashtags: _hashtagController.text.trim(),
-      shareTo: shareTo,
-
-      location: _location,
-      locationLat: _locationLat,
-      locationLng: _locationLng,
-      link: _linkController.text.trim().isNotEmpty
-          ? _linkController.text.trim()
-          : null,
-      isVisibility: _visibility == 'Everyone can view this post',
-      selectedMusic: _selectedSong?.title,
-      trackId: _selectedSong?.trackId,
-      songImage: _selectedSong?.albumArtUrl,
-      effectImage: _selectedEffect?.imagePath,
-      effectName: _selectedEffect?.name,
-      taggedUserIds: _taggedFriends.map((f) => f.id).toList(),
-      voteEnabled: isVoteMode,
-      voteOptions: isVoteMode
-          ? _voteOptionControllers.map((c) => c.text).toList()
-          : null,
-      voteExpiry: isVoteMode
-          ? DateTime.now().add(const Duration(hours: 24)).toIso8601String()
-          : null,
-      contentType: isVoteMode
-          ? reel.ContentType.vote
-          : isEmotionMode
-          ? reel.ContentType.emotions
-          : widget.isTextPost
-          ? reel.ContentType.text
-          : reel.ContentType.none,
-      emotionTag: widget.emotionTag,
-      moodBackground: isEmotionMode ? widget.emotionTag : null,
-      emotionVisibility: widget.emotionVisibility,
-      audioPath: widget.audioPath,
-      audioBg: widget.audioBg,
-      textPostContent: widget.textPostContent,
-      policies: _postVisibility == PostVisibility.everyone
-          ? 'Everyone'
-          : _postVisibility == PostVisibility.friends
-          ? 'Friends'
-          : 'Only Me',
-      allowComments: _moreOptions.allowComments,
-      allowReuseOfContent: _moreOptions.allowReuse,
-      contentDisclosureAds: _moreOptions.contentDisclosureAds,
-      alternativeText: _moreOptions.alternativeText,
-      aiGeneratedContent: _moreOptions.aiGeneratedContent,
-      identifySimilarProducts: _moreOptions.identifySimilarProducts,
-      allowVisualSearch: _moreOptions.allowVisualSearch,
-      saveToDevice: _moreOptions.saveToDevice,
-      saveWithWatermark: _moreOptions.saveWithWatermark,
-      audienceControl:
-      _moreOptions.audienceControls ? '18_plus' : 'public',
-      // isPostingNotifier: _isPostingNotifier,
-    ));
-
-    /// =========================
-    /// YOUTUBE CROSS POST
-    /// =========================
-
-    // final youtubePlatform = _platforms.firstWhere(
-    //       (e) => e.id == "youtube",
-    //   orElse: () => CrossPostPlatform(
-    //     id: "",
-    //     name: "",
-    //     icon: "",
-    //   ),
-    // );
-    //
-    // final bool hasYoutubeSelected =
-    //     youtubePlatform.isSelected &&
-    //         youtubePlatform.isConnected &&
-    //         youtubePlatform.meta != null;
-    //
-    // if (hasYoutubeSelected) {
-    //
-    //   await createPostApi(
-    //     videosForUpload: videosForUpload,
-    //   );
-    // }
-
-    // Immediately go back to feed
-    context.go(
-      '${AppRoutes.socialNavigation}?refresh=true&t=${DateTime.now().millisecondsSinceEpoch}',
+    final pendingReelId = reelProvider.prependOptimisticReel(
+      OptimisticReelData(
+        imagePaths: optimisticImagePaths,
+        videoPaths: persistedVideos.map((e) => e.path).toList(),
+        title: isVoteMode
+            ? _voteQuestionController.text.trim()
+            : _titleController.text.trim(),
+        caption: _captionController.text.trim(),
+        hashtags: _hashtagController.text.trim(),
+        businessTagNames:
+            _selectedBusinessName != null && _selectedBusinessName!.isNotEmpty
+            ? [_selectedBusinessName!]
+            : const [],
+        senderName: senderName.isNotEmpty ? senderName : null,
+        senderLogo: profileProvider.profileImagePath.isNotEmpty
+            ? profileProvider.profileImagePath
+            : profile?.userImage,
+        senderBio: profile?.bio,
+        createdBy: profile?.userId,
+        selectedMusic: _selectedSong?.title,
+        trackId: _selectedSong?.trackId,
+        songImage: _selectedSong?.albumArtUrl,
+        audioBg: widget.audioBg,
+        audioPath: widget.audioPath,
+        contentType: contentType,
+        emotionTag: widget.emotionTag,
+        textPostContent: _activeTextPostContent,
+        effectName: _selectedEffect?.name,
+        effectImagePath: _selectedEffect?.imagePath,
+        isEffectApplied:
+            _selectedEffect?.imagePath != null &&
+            _selectedEffect!.imagePath.isNotEmpty,
+        voteEnabled: isVoteMode,
+        voteOptions: isVoteMode
+            ? _voteOptionControllers.map((c) => c.text).toList()
+            : null,
+        locationAddress: _location,
+        locationLat: _locationLat,
+        locationLng: _locationLng,
+        allowComments: moreOptions.allowComments,
+      ),
     );
-    // context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
-    // context.go('${AppRoutes.socialNavigation}?incremental=true&t=$timestamp');
-    // context.go(
-    //   '${AppRoutes.socialNavigation}?incremental=true&t=${DateTime.now().millisecondsSinceEpoch}',
-    // );
-    // context.go(
-    //   '${AppRoutes.socialNavigation}?incremental=true&t=${DateTime.now().millisecondsSinceEpoch}',
-    // );
 
+    if (!mounted) return;
+
+    // Release DeepAR GL/camera before route teardown so upload does not race native dispose.
+    final deepAR = DeepARService.instance;
+    if (deepAR.isInitialized && !deepAR.isDisposing) {
+      try {
+        await deepAR.dispose();
+      } catch (e) {
+        debugPrint('Post: DeepAR dispose before navigation failed: $e');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+    }
+
+    if (!mounted) return;
+
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
+
+    unawaited(
+      _finishPostInBackground(
+        pendingReelId: pendingReelId,
+        reelProvider: reelProvider,
+        shareTo: shareTo,
+        isVoteMode: isVoteMode,
+        isEmotionMode: isEmotionMode,
+        crossPostTargets: crossPostTargets,
+        crossPostCaption: crossPostCaption,
+        crossPostTitle: crossPostTitle,
+        viewportSize: capturedViewport,
+        screenSize: mediaQuery.size,
+        screenPadding: mediaQuery.padding,
+        images: List<SelectedImage>.from(persistedImages),
+        videos: List<SelectedVideo>.from(persistedVideos),
+        textOverlays: List<SocialTextOverlayItem>.from(_textOverlays),
+        moreOptions: moreOptions,
+      ),
+    );
+  }
+
+  /// Effect thumbnail for API — skip bundled asset paths (not uploadable / blocks post).
+  String? _effectImageForUpload() {
+    final path = _selectedEffect?.imagePath;
+    if (path == null || path.isEmpty) return null;
+    if (path.startsWith('assets/')) return null;
+    if (path.startsWith('http')) return path;
+    return null;
+  }
+
+  /// Prepares media (overlay burn + FFmpeg for long videos) then uploads in background.
+  Future<void> _finishPostInBackground({
+    required String pendingReelId,
+    required SocialReelProvider reelProvider,
+    required List<String>? shareTo,
+    required bool isVoteMode,
+    required bool isEmotionMode,
+    required List<Map<String, String>> crossPostTargets,
+    required String crossPostCaption,
+    required String crossPostTitle,
+    required Size viewportSize,
+    required Size screenSize,
+    required EdgeInsets screenPadding,
+    required List<SelectedImage> images,
+    required List<SelectedVideo> videos,
+    required List<SocialTextOverlayItem> textOverlays,
+    required PostMoreOptions moreOptions,
+  }) async {
+    try {
+      await _runFinishPostInBackground(
+        pendingReelId: pendingReelId,
+        reelProvider: reelProvider,
+        shareTo: shareTo,
+        isVoteMode: isVoteMode,
+        isEmotionMode: isEmotionMode,
+        crossPostTargets: crossPostTargets,
+        crossPostCaption: crossPostCaption,
+        crossPostTitle: crossPostTitle,
+        viewportSize: viewportSize,
+        screenSize: screenSize,
+        screenPadding: screenPadding,
+        images: images,
+        videos: videos,
+        textOverlays: textOverlays,
+        moreOptions: moreOptions,
+      ).timeout(
+        const Duration(minutes: 5),
+        onTimeout: () {
+          throw TimeoutException('Post upload timed out');
+        },
+      );
+    } on TimeoutException catch (e) {
+      debugPrint('Background post timed out: $e');
+      reelProvider.onPostUploadFailed(pendingReelId);
+      AppSnackbar.showError(
+        'Upload took too long. Check your connection and try again.',
+      );
+    } catch (e, stackTrace) {
+      debugPrint('Background post failed: $e\n$stackTrace');
+      reelProvider.onPostUploadFailed(pendingReelId);
+      AppSnackbar.showError(
+        'Could not publish your post. Please try again.',
+      );
+    }
+  }
+
+  Future<void> _runFinishPostInBackground({
+    required String pendingReelId,
+    required SocialReelProvider reelProvider,
+    required List<String>? shareTo,
+    required bool isVoteMode,
+    required bool isEmotionMode,
+    required List<Map<String, String>> crossPostTargets,
+    required String crossPostCaption,
+    required String crossPostTitle,
+    required Size viewportSize,
+    required Size screenSize,
+    required EdgeInsets screenPadding,
+    required List<SelectedImage> images,
+    required List<SelectedVideo> videos,
+    required List<SocialTextOverlayItem> textOverlays,
+    required PostMoreOptions moreOptions,
+  }) async {
+    final skipHeavyMediaPrep =
+        textOverlays.isEmpty && videos.isEmpty && images.isNotEmpty;
+
+    List<SelectedImage> imagesForUpload;
+    List<SelectedVideo> videosForUpload;
+
+    if (skipHeavyMediaPrep) {
+      debugPrint('AR/simple photo post: skipping overlay FFmpeg prep');
+      imagesForUpload = images;
+      videosForUpload = videos;
+    } else {
+      imagesForUpload = await _burnTextOverlaysOnImages(
+        images: images,
+        textOverlays: textOverlays,
+        fallbackCanvas: viewportSize,
+        updateState: false,
+      ).timeout(
+        const Duration(seconds: 90),
+        onTimeout: () {
+          throw TimeoutException('Image processing timed out');
+        },
+      );
+      imagesForUpload = await _burnTextOverlaysOnAudioCoverImage(
+        images: imagesForUpload,
+        textOverlays: textOverlays,
+        fallbackCanvas: viewportSize,
+        updateState: false,
+      );
+
+      videosForUpload = await _prepareVideosWithTextOverlays(
+        videos: videos,
+        textOverlays: textOverlays,
+        viewportSize: viewportSize,
+        screenSize: screenSize,
+        screenPadding: screenPadding,
+      ).timeout(
+        const Duration(minutes: 3),
+        onTimeout: () {
+          throw TimeoutException('Video processing timed out');
+        },
+      );
+    }
+
+    await SubmitHelper.submitPostInBackground(
+        reelProvider: reelProvider,
+        pendingReelId: pendingReelId,
+        images: imagesForUpload,
+        videos: videosForUpload,
+        title: isVoteMode
+            ? _voteQuestionController.text.trim()
+            : _titleController.text.trim(),
+        caption: _captionController.text.trim(),
+        hashtags: _hashtagController.text.trim(),
+        shareTo: shareTo,
+        location: _location,
+        locationLat: _locationLat,
+        locationLng: _locationLng,
+        link: _linkController.text.trim().isNotEmpty
+            ? _linkController.text.trim()
+            : null,
+        isVisibility: _visibility == 'Everyone can view this post',
+        selectedMusic: _selectedSong?.title,
+        trackId: _selectedSong?.trackId,
+        songImage: _selectedSong?.albumArtUrl,
+        effectImage: _effectImageForUpload(),
+        effectName: _selectedEffect?.name,
+        taggedUserIds: _taggedFriends.map((f) => f.id).toList(),
+        businessTags: _buildBusinessTagPayload(),
+        voteEnabled: isVoteMode,
+        voteOptions: isVoteMode
+            ? _voteOptionControllers.map((c) => c.text).toList()
+            : null,
+        voteExpiry: isVoteMode
+            ? DateTime.now().add(const Duration(hours: 24)).toIso8601String()
+            : null,
+        contentType: isVoteMode
+            ? reel.ContentType.vote
+            : isEmotionMode
+            ? reel.ContentType.emotions
+            : widget.isTextPost
+            ? reel.ContentType.text
+            : reel.ContentType.none,
+        emotionTag: widget.emotionTag,
+        moodBackground: isEmotionMode ? widget.emotionTag : null,
+        emotionVisibility: widget.emotionVisibility,
+        audioPath: widget.audioPath,
+        audioBg: widget.audioBg,
+        textPostContent: _activeTextPostContent,
+        policies: _postVisibility == PostVisibility.everyone
+            ? 'Everyone'
+            : _postVisibility == PostVisibility.friends
+            ? 'Friends'
+            : 'Only Me',
+        allowComments: moreOptions.allowComments,
+        allowReuseOfContent: moreOptions.allowReuse,
+        contentDisclosureAds: moreOptions.contentDisclosureAds,
+        alternativeText: moreOptions.alternativeText,
+        aiGeneratedContent: moreOptions.aiGeneratedContent,
+        identifySimilarProducts: moreOptions.identifySimilarProducts,
+        allowVisualSearch: moreOptions.allowVisualSearch,
+        saveToDevice: moreOptions.saveToDevice,
+        saveWithWatermark: moreOptions.saveWithWatermark,
+        audienceControl: moreOptions.audienceControls ? '18_plus' : 'public',
+      );
+
+    if (crossPostTargets.isNotEmpty) {
+      try {
+        await _publishCrossPostInBackground(
+          targets: crossPostTargets,
+          caption: crossPostCaption,
+          title: crossPostTitle,
+          videosForUpload: videosForUpload,
+        );
+      } catch (e, stackTrace) {
+        debugPrint(
+          'Cross-post publish failed (reel may still be created): $e\n'
+          '$stackTrace',
+        );
+      }
+    }
   }
 
   void _handleCreatePost() {
     unawaited(_onPost()); // pura existing code untouched
   }
 
-    // void _showPostOptionsBottomSheet() {
-    //   if (!_isTermsAccepted) {
-    //     AppSnackbar.showError(
-    //       "Please accept terms before posting",
-    //       context: context,
-    //     );
-    //     return;
-    //   }
-    //   showModalBottomSheet(
-    //     context: context,
-    //     backgroundColor: const Color(0xFF1E1E1E),
-    //     shape: RoundedRectangleBorder(
-    //       borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-    //     ),
-    //     builder: (_) {
-    //       return Padding(
-    //         padding: EdgeInsets.only(
-    //           left: 16.w,
-    //           right: 16.w,
-    //           bottom: MediaQuery.of(context).padding.bottom + 16.h,
-    //           top: 12.h,
-    //         ),
-    //         child: Column(
-    //           mainAxisSize: MainAxisSize.min,
-    //           children: [
-    //             /// drag handle
-    //             Container(
-    //               width: 40.w,
-    //               height: 4.h,
-    //               margin: EdgeInsets.only(bottom: 16.h),
-    //               decoration: BoxDecoration(
-    //                 color: Colors.white30,
-    //                 borderRadius: BorderRadius.circular(10.r),
-    //               ),
-    //             ),
-    //
-    //             /// CREATE POST
-    //             // _buildOptionTile(
-    //             //   icon: Icons.play_arrow_outlined,
-    //             //   title: "Create Post",
-    //             //   onTap: () {
-    //             //     Navigator.pop(context);
-    //             //     _handleCreatePost(); // 👈 same old flow
-    //             //   },
-    //             // ),
-    //             //
-    //             // SizedBox(height: 12.h),
-    //             //
-    //             // /// CREATE STORY
-    //             // _buildOptionTile(
-    //             //   icon: Icons.history,
-    //             //   title: "Create Story",
-    //             //   onTap: () {
-    //             //     Navigator.pop(context);
-    //             //     _submitStory(); // 👈 tumhara existing method
-    //             //   },
-    //             // ),
-    //             /// CREATE POST
-    //             _buildOptionTile(
-    //               iconPath: post, // ✅ SVG
-    //               title: "Create Post",
-    //               onTap: () {
-    //                 Navigator.pop(context);
-    //                 _handleCreatePost();
-    //               },
-    //             ),
-    //
-    //             SizedBox(height: 12.h),
-    //
-    //             /// CREATE STORY
-    //             _buildOptionTile(
-    //               iconPath: story, // ✅ SVG
-    //               title: "Create Story",
-    //               onTap: () {
-    //                 Navigator.pop(context);
-    //                 _submitStory();
-    //               },
-    //             ),
-    //           ],
-    //         ),
-    //       );
-    //     },
-    //   );
-    // }
+  // void _showPostOptionsBottomSheet() {
+  //   if (!_isTermsAccepted) {
+  //     AppSnackbar.showError(
+  //       "Please accept terms before posting",
+  //       context: context,
+  //     );
+  //     return;
+  //   }
+  //   showModalBottomSheet(
+  //     context: context,
+  //     backgroundColor: const Color(0xFF1E1E1E),
+  //     shape: RoundedRectangleBorder(
+  //       borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+  //     ),
+  //     builder: (_) {
+  //       return Padding(
+  //         padding: EdgeInsets.only(
+  //           left: 16.w,
+  //           right: 16.w,
+  //           bottom: MediaQuery.of(context).padding.bottom + 16.h,
+  //           top: 12.h,
+  //         ),
+  //         child: Column(
+  //           mainAxisSize: MainAxisSize.min,
+  //           children: [
+  //             /// drag handle
+  //             Container(
+  //               width: 40.w,
+  //               height: 4.h,
+  //               margin: EdgeInsets.only(bottom: 16.h),
+  //               decoration: BoxDecoration(
+  //                 color: Colors.white30,
+  //                 borderRadius: BorderRadius.circular(10.r),
+  //               ),
+  //             ),
+  //
+  //             /// CREATE POST
+  //             // _buildOptionTile(
+  //             //   icon: Icons.play_arrow_outlined,
+  //             //   title: "Create Post",
+  //             //   onTap: () {
+  //             //     Navigator.pop(context);
+  //             //     _handleCreatePost(); // 👈 same old flow
+  //             //   },
+  //             // ),
+  //             //
+  //             // SizedBox(height: 12.h),
+  //             //
+  //             // /// CREATE STORY
+  //             // _buildOptionTile(
+  //             //   icon: Icons.history,
+  //             //   title: "Create Story",
+  //             //   onTap: () {
+  //             //     Navigator.pop(context);
+  //             //     _submitStory(); // 👈 tumhara existing method
+  //             //   },
+  //             // ),
+  //             /// CREATE POST
+  //             _buildOptionTile(
+  //               iconPath: post, // ✅ SVG
+  //               title: "Create Post",
+  //               onTap: () {
+  //                 Navigator.pop(context);
+  //                 _handleCreatePost();
+  //               },
+  //             ),
+  //
+  //             SizedBox(height: 12.h),
+  //
+  //             /// CREATE STORY
+  //             _buildOptionTile(
+  //               iconPath: story, // ✅ SVG
+  //               title: "Create Story",
+  //               onTap: () {
+  //                 Navigator.pop(context);
+  //                 _submitStory();
+  //               },
+  //             ),
+  //           ],
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
   bool _allowStoryDownload = false; // ✅ default off
   Future<void> _showPostOptionsBottomSheet() async {
@@ -5518,6 +5780,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       AppSnackbar.showError("Caption max 200 characters", context: context);
       return;
     }
+
     /// ✅ VIDEO CHECK
     if (_videos.isNotEmpty) {
       final file = File(_videos.first.path);
@@ -5537,14 +5800,18 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     /// 🔥 Prevent multiple bottom sheets
     if (ModalRoute.of(context)?.isCurrent != true) return;
 
+    final hasMultipleMedia = _images.length + _videos.length > 1;
+    if (hasMultipleMedia) {
+      _handleCreatePost();
+      return;
+    }
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true, // ✅ better responsiveness
       backgroundColor: const Color(0xFF1E1E1E),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24.r),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (bottomSheetContext) {
         return SafeArea(
@@ -5552,7 +5819,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
             padding: EdgeInsets.only(
               left: 16.w,
               right: 16.w,
-              bottom: MediaQuery.of(bottomSheetContext).viewInsets.bottom + 16.h,
+              bottom:
+                  MediaQuery.of(bottomSheetContext).viewInsets.bottom + 16.h,
               top: 12.h,
             ),
             child: Column(
@@ -5603,153 +5871,49 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       },
     );
   }
-  // Future<bool> validateVideo(File file) async {
-  //   try {
-  //     /// ✅ SIZE CHECK (100MB)
-  //     final sizeInBytes = await file.length();
-  //     final sizeInMB = sizeInBytes / (1024 * 1024);
-  //
-  //     if (sizeInMB > 100) {
-  //       AppSnackbar.showErrorBottom(
-  //         "Video must be less than 100MB",
-  //         context: context,
-  //       );
-  //       return false;
-  //     }
-  //
-  //     /// ✅ DURATION CHECK (60 sec)
-  //     final controller = VideoPlayerController.file(file);
-  //     await controller.initialize();
-  //
-  //     final duration = controller.value.duration;
-  //     controller.dispose();
-  //
-  //     if (duration.inSeconds > 60) {
-  //       AppSnackbar.showErrorBottom(
-  //         "Video must be less than 60 seconds",
-  //         context: context,
-  //       );
-  //       return false;
-  //     }
-  //
-  //     return true;
-  //   } catch (e) {
-  //     AppSnackbar.showError(
-  //       "Failed to validate video",
-  //       context: context,
-  //     );
-  //     return false;
-  //   }
-  // }
+
   Future<bool> validateVideo(File file) async {
-    VideoPlayerController? controller;
-
     try {
-      debugPrint("========== VIDEO VALIDATION START ==========");
-
-      /// ✅ FILE EXISTS CHECK
-      final exists = await file.exists();
-
-      debugPrint("FILE PATH => ${file.path}");
-      debugPrint("FILE EXISTS => $exists");
-
-      if (!exists) {
-        AppSnackbar.showErrorBottom(
-          "Video file not found",
-          context: context,
-        );
-        return false;
-      }
-
-      /// ✅ SIZE CHECK
+      /// ✅ SIZE CHECK (100MB)
       final sizeInBytes = await file.length();
       final sizeInMB = sizeInBytes / (1024 * 1024);
 
-      debugPrint("VIDEO SIZE BYTES => $sizeInBytes");
-      debugPrint("VIDEO SIZE MB => ${sizeInMB.toStringAsFixed(2)}");
-
       if (sizeInMB > 100) {
-        debugPrint("VIDEO SIZE VALIDATION FAILED");
-
         AppSnackbar.showErrorBottom(
           "Video must be less than 100MB",
           context: context,
         );
-
         return false;
       }
 
-      /// ✅ VIDEO INITIALIZE
-      debugPrint("INITIALIZING VIDEO PLAYER...");
-
-      controller = VideoPlayerController.file(file);
-
+      /// ✅ DURATION CHECK (60 sec)
+      final controller = VideoPlayerController.file(file);
       await controller.initialize();
 
-      debugPrint("VIDEO PLAYER INITIALIZED SUCCESS");
-
-      /// ✅ DURATION CHECK
       final duration = controller.value.duration;
-
-      debugPrint(
-        "VIDEO DURATION => "
-            "${duration.inMinutes}:${duration.inSeconds % 60}",
-      );
-
-      if (duration.inSeconds <= 0) {
-        debugPrint("INVALID VIDEO DURATION");
-
-        AppSnackbar.showErrorBottom(
-          "Invalid video file",
-          context: context,
-        );
-
-        return false;
-      }
+      controller.dispose();
 
       if (duration.inSeconds > 60) {
-        debugPrint("VIDEO DURATION VALIDATION FAILED");
-
         AppSnackbar.showErrorBottom(
           "Video must be less than 60 seconds",
           context: context,
         );
-
         return false;
       }
 
-      debugPrint("VIDEO VALIDATION SUCCESS");
-      debugPrint("========== VIDEO VALIDATION END ==========");
-
       return true;
-    } catch (e, stackTrace) {
-      debugPrint("========== VIDEO VALIDATION ERROR ==========");
-      debugPrint("ERROR => $e");
-      debugPrint("STACKTRACE => $stackTrace");
-      debugPrint("FILE PATH => ${file.path}");
-      debugPrint("===========================================");
-
-      AppSnackbar.showErrorBottom(
-        "Failed to validate video",
-        context: context,
-      );
-
+    } catch (e) {
+      AppSnackbar.showError("Failed to validate video", context: context);
       return false;
-    } finally {
-      try {
-        await controller?.dispose();
-        debugPrint("VIDEO PLAYER DISPOSED");
-      } catch (e) {
-        debugPrint("DISPOSE ERROR => $e");
-      }
     }
   }
+
   static const post = 'assets/icons/social/post.svg';
   static const story = 'assets/icons/social/story.svg';
 
   Widget _buildOptionTile({
     String? iconPath, // ✅ SVG support
-    IconData? icon,   // ✅ fallback (optional)
+    IconData? icon, // ✅ fallback (optional)
     required String title,
     required VoidCallback onTap,
   }) {
@@ -5875,8 +6039,11 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                                 ),
                               ),
                               child: _allowStoryDownload
-                                  ? Icon(Icons.check,
-                                  color: Colors.white, size: 16.w)
+                                  ? Icon(
+                                      Icons.check,
+                                      color: Colors.white,
+                                      size: 16.w,
+                                    )
                                   : null,
                             ),
 
@@ -5904,9 +6071,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                         Navigator.pop(context);
 
                         /// 🔥 Pass value to story API
-                        _submitStory(
-                          allowDownload: _allowStoryDownload,
-                        );
+                        _submitStory(allowDownload: _allowStoryDownload);
                       },
                       child: Container(
                         width: double.infinity,
@@ -5914,10 +6079,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14.r),
                           gradient: const LinearGradient(
-                            colors: [
-                              Color(0xFF6C63FF),
-                              Color(0xFF9D4EDD),
-                            ],
+                            colors: [Color(0xFF6C63FF), Color(0xFF9D4EDD)],
                           ),
                         ),
                         child: Center(
@@ -6016,22 +6178,29 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
     final isEmotionMode =
         widget.postMode == SocialPostMode.emotions ||
-            _selectedEffect?.id == 'emotions';
+        _selectedEffect?.id == 'emotions';
 
     // final shareTo = _crossPostPlatforms
     //     .map((e) => e.apiValue)
     //     .toList();
-    final shareTo = selectedPlatformIds;
+    final shareTo = _shareToForReelCreate;
+    final crossPostTargets = _manualCrossPostTargets(shareTo);
+    final crossPostCaption = _captionController.text.trim();
+    final crossPostTitle = isVoteMode
+        ? _voteQuestionController.text.trim()
+        : _titleController.text.trim();
 
-
-    /// 🔥 DEBUG PRINTS
-    print("======== SHARE TO DEBUG ========");
-    print("Selected Platforms: $_crossPostPlatforms");
-    print("Mapped shareTo: $shareTo");
-    print("Final shareTo sending: ${shareTo.isEmpty ? ["allneeda"] : shareTo}");
-    print("================================");
+    print('======== SHARE TO DEBUG ========');
+    for (final p in _platforms) {
+      print(
+        '  ${p.id}: connected=${p.isConnected}, selected=${p.isSelected}',
+      );
+    }
+    print('shareTo for Reel/create => $shareTo');
+    print('================================');
 
     await _burnTextOverlaysOnImages();
+    await _burnTextOverlaysOnAudioCoverImage();
 
     try {
       final videosForUpload = await _prepareVideosWithTextOverlays();
@@ -6059,6 +6228,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         effectImage: _selectedEffect?.imagePath,
         effectName: _selectedEffect?.name,
         taggedUserIds: _taggedFriends.map((f) => f.id).toList(),
+        businessTags: _buildBusinessTagPayload(),
         voteEnabled: isVoteMode,
         voteOptions: isVoteMode
             ? _voteOptionControllers.map((c) => c.text).toList()
@@ -6078,7 +6248,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         emotionVisibility: widget.emotionVisibility,
         audioPath: widget.audioPath,
         audioBg: widget.audioBg,
-        textPostContent: widget.textPostContent,
+        textPostContent: _activeTextPostContent,
         policies: _postVisibility == PostVisibility.everyone
             ? 'Everyone'
             : _postVisibility == PostVisibility.friends
@@ -6093,38 +6263,24 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         allowVisualSearch: _moreOptions.allowVisualSearch,
         saveToDevice: _moreOptions.saveToDevice,
         saveWithWatermark: _moreOptions.saveWithWatermark,
-        audienceControl:
-        _moreOptions.audienceControls ? '18_plus' : 'public',
+        audienceControl: _moreOptions.audienceControls ? '18_plus' : 'public',
         // isPostingNotifier: _isPostingNotifier,
       );
-      /// =========================
-      /// YOUTUBE CROSS POST
-      /// =========================
-      /// HANDLE FROM BACKEND
-      //
-      // final youtubePlatform = _platforms.firstWhere(
-      //       (e) => e.id == "youtube",
-      //   orElse: () => CrossPostPlatform(
-      //     id: "",
-      //     name: "",
-      //     icon: "",
-      //   ),
-      // );
-      //
-      // final bool hasYoutubeSelected =
-      //     youtubePlatform.isSelected &&
-      //         youtubePlatform.isConnected &&
-      //         youtubePlatform.meta != null;
-      //
-      // if (hasYoutubeSelected) {
-      //
-      //   await createPostApi(
-      //     videosForUpload: videosForUpload,
-      //   );
-      // }
 
-    } catch (e) {
-      debugPrint("Post failed: $e");
+      /// =========================
+      /// CROSS-POST PUBLISH (X, YouTube, etc.)
+      /// =========================
+
+      if (crossPostTargets.isNotEmpty) {
+        await _publishCrossPostInBackground(
+          targets: crossPostTargets,
+          caption: crossPostCaption,
+          title: crossPostTitle,
+          videosForUpload: videosForUpload,
+        );
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Post failed: $e\n$stackTrace');
     }
   }
 
@@ -6253,7 +6409,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   Future<void> _submitStory({bool allowDownload = false}) async {
     print("Story Download Allowed: $allowDownload");
 
-    if (_images.isEmpty && _videos.isEmpty) {
+    if (_images.isEmpty && _videos.isEmpty && !_isAudioPost) {
       AppSnackbar.showError(
         'Please select at least one image or video.',
         context: context,
@@ -6328,16 +6484,25 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         final videosForUpload = await _prepareVideosWithTextOverlays();
 
         final isVoteMode =
-            _selectedEffect?.id == 'vote' || widget.postMode == SocialPostMode.vote;
+            _selectedEffect?.id == 'vote' ||
+            widget.postMode == SocialPostMode.vote;
 
         final isEmotionMode =
             widget.postMode == SocialPostMode.emotions ||
-                _selectedEffect?.id == 'emotions';
+            _selectedEffect?.id == 'emotions';
+
+        var imagesForStory = List<SelectedImage>.from(_images);
+        if (_isAudioPost) {
+          imagesForStory = await _burnTextOverlaysOnAudioCoverImage(
+            images: const [],
+            updateState: false,
+          );
+        }
 
         await CreatePostService.submitStory(
           context: context,
-          images: _images,
-          videos: videosForUpload,
+          images: imagesForStory,
+          videos: _isAudioPost ? const [] : videosForUpload,
           title: isVoteMode
               ? _voteQuestionController.text.trim()
               : _titleController.text.trim(),
@@ -6362,9 +6527,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
               ? _voteOptionControllers.map((c) => c.text).toList()
               : null,
           voteExpiry: isVoteMode
-              ? DateTime.now()
-              .add(const Duration(hours: 24))
-              .toIso8601String()
+              ? DateTime.now().add(const Duration(hours: 24)).toIso8601String()
               : null,
           contentType: isVoteMode
               ? reel.ContentType.vote
@@ -6382,11 +6545,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         if (context.mounted) {
           final timestamp = DateTime.now().millisecondsSinceEpoch;
 
-          context.go(
-            '${AppRoutes.socialNavigation}?refresh=true&t=$timestamp',
-          );
+          context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
         }
-
       } catch (e) {
         debugPrint("Story upload error: $e");
       }
@@ -6400,11 +6560,11 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     final result = await deleteReelDraftUseCase(reelDraftPostId);
     if (!mounted) return;
     await result.fold(
-          (failure) async => AppSnackbar.showError(
+      (failure) async => AppSnackbar.showError(
         failure.message ?? 'Failed to delete draft',
         context: context,
       ),
-          (_) async => _submitPost(),
+      (_) async => _submitPost(),
     );
   }
 
@@ -6476,40 +6636,56 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     );
   }
 
-
-  Future<void> _burnTextOverlaysOnImages() async {
-    if (_textOverlays.isEmpty || _images.isEmpty) return;
+  Future<List<SelectedImage>> _burnTextOverlaysOnImages({
+    List<SelectedImage>? images,
+    List<SocialTextOverlayItem>? textOverlays,
+    Size? fallbackCanvas,
+    bool updateState = true,
+  }) async {
+    final sourceImages = List<SelectedImage>.from(images ?? _images);
+    final overlays = textOverlays ?? _textOverlays;
+    if (overlays.isEmpty || sourceImages.isEmpty) return sourceImages;
 
     final List<SelectedImage> updatedImages = [];
+    final overlayCanvas =
+        fallbackCanvas ?? SocialTextOverlayItem.overlayCanvasSize(context);
 
-    for (final image in _images) {
-      final bytes = await File(image.path).readAsBytes();
-
-      final codec = await ui.instantiateImageCodec(bytes);
-      final frame = await codec.getNextFrame();
-
-      final originalImage = frame.image;
+    for (final image in sourceImages) {
+      ui.Image originalImage;
+      try {
+        if (!await File(image.path).exists()) {
+          updatedImages.add(image);
+          continue;
+        }
+        final bytes = await File(image.path).readAsBytes();
+        final codec = await ui.instantiateImageCodec(bytes);
+        final frame = await codec.getNextFrame();
+        originalImage = frame.image;
+      } catch (e) {
+        debugPrint('_burnTextOverlaysOnImages: skip ${image.path}: $e');
+        updatedImages.add(image);
+        continue;
+      }
 
       final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder);
+      final drawCanvas = Canvas(recorder);
 
       final paint = Paint();
 
       /// DRAW ORIGINAL IMAGE
-      canvas.drawImage(originalImage, Offset.zero, paint);
+      drawCanvas.drawImage(originalImage, Offset.zero, paint);
 
       /// DRAW TEXT OVERLAYS
-      final fallbackCanvas = SocialTextOverlayItem.overlayCanvasSize(context);
-
-      for (final overlay in _textOverlays) {
-        final sourceCanvas = overlay.originalCanvasSize ?? fallbackCanvas;
+      for (final overlay in overlays) {
+        final sourceCanvas = overlay.originalCanvasSize ?? overlayCanvas;
         final scaleX = originalImage.width / sourceCanvas.width;
         final scaleY = originalImage.height / sourceCanvas.height;
         final x = overlay.position.dx * scaleX;
         final y = overlay.position.dy * scaleY;
         final fontSize = overlay.fontSize * scaleX;
-        final displayText =
-            overlay.isUppercase ? overlay.text.toUpperCase() : overlay.text;
+        final displayText = overlay.isUppercase
+            ? overlay.text.toUpperCase()
+            : overlay.text;
 
         final textPainter = TextPainter(
           text: TextSpan(
@@ -6533,13 +6709,13 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
           );
           final bgPaint = Paint()
             ..color = overlay.backgroundColor ?? Colors.black.withOpacity(0.5);
-          canvas.drawRRect(
+          drawCanvas.drawRRect(
             RRect.fromRectAndRadius(bgRect, Radius.circular(12 * scaleX)),
             bgPaint,
           );
         }
 
-        textPainter.paint(canvas, Offset(x, y));
+        textPainter.paint(drawCanvas, Offset(x, y));
       }
 
       final picture = recorder.endRecording();
@@ -6549,8 +6725,10 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         originalImage.height,
       );
 
-      final byteData =
-      await finalImage.toByteData(format: ui.ImageByteFormat.png);
+      final byteData = await finalImage.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      if (byteData == null) continue;
 
       final tempDir = await getTemporaryDirectory();
 
@@ -6558,20 +6736,52 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}.png',
       );
 
-      await file.writeAsBytes(byteData!.buffer.asUint8List());
+      await file.writeAsBytes(byteData.buffer.asUint8List());
 
-      updatedImages.add(
-        SelectedImage(
-          id: image.id,
-          path: file.path,
-        ),
-      );
+      updatedImages.add(SelectedImage(id: image.id, path: file.path));
     }
 
-    setState(() {
-      _images = updatedImages;
-    });
+    if (updateState && mounted) {
+      setState(() {
+        _images = updatedImages;
+      });
+    }
+    return updatedImages.isNotEmpty ? updatedImages : sourceImages;
   }
+
+  /// Renders selected background color (and optional text) to a PNG for upload,
+  /// same pattern as text posts — feed/profile use this image for the exact color.
+  Future<List<SelectedImage>> _burnTextOverlaysOnAudioCoverImage({
+    List<SelectedImage>? images,
+    List<SocialTextOverlayItem>? textOverlays,
+    Size? fallbackCanvas,
+    bool updateState = true,
+  }) async {
+    final sourceImages = List<SelectedImage>.from(images ?? _images);
+    if (!_isAudioPost) return sourceImages;
+
+    final coverFile = await AudioPostCoverGenerator.generate(
+      audioBgHex: widget.audioBg,
+      textOverlays: textOverlays ?? _textOverlays,
+      fallbackCanvas:
+          fallbackCanvas ?? SocialTextOverlayItem.overlayCanvasSize(context),
+    );
+    if (coverFile == null) return sourceImages;
+
+    final coverImage = SelectedImage(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      path: coverFile.path,
+    );
+    final result = [coverImage];
+
+    if (updateState && mounted) {
+      setState(() {
+        _images = result;
+      });
+    }
+    return result;
+  }
+
   @override
   Widget build(BuildContext context) {
     final isVoteMode =
@@ -6813,13 +7023,13 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                         children: _taggedFriends
                             .map(
                               (friend) => Padding(
-                            padding: EdgeInsets.only(right: 7.w),
-                            child: CreatePostTagPill(
-                              label: friend.fullName,
-                              onRemove: () => _removeTaggedFriend(friend),
-                            ),
-                          ),
-                        )
+                                padding: EdgeInsets.only(right: 7.w),
+                                child: CreatePostTagPill(
+                                  label: friend.fullName,
+                                  onRemove: () => _removeTaggedFriend(friend),
+                                ),
+                              ),
+                            )
                             .toList(),
                       ),
                     ),
@@ -6845,26 +7055,26 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                             borderRadius: BorderRadius.circular(18.r),
                             child: _images.isNotEmpty
                                 ? (_images.first.path.startsWith('http')
-                                ? Image.network(
-                              _images.first.path,
-                              fit: BoxFit.cover,
-                            )
-                                : Image.file(
-                              File(_images.first.path),
-                              fit: BoxFit.cover,
-                            ))
+                                      ? Image.network(
+                                          _images.first.path,
+                                          fit: BoxFit.cover,
+                                        )
+                                      : Image.file(
+                                          File(_images.first.path),
+                                          fit: BoxFit.cover,
+                                        ))
                                 : (_videos.isNotEmpty
-                                ? Container(
-                              color: Colors.black,
-                              child: const Center(
-                                child: Icon(
-                                  Icons.play_circle_fill,
-                                  color: Colors.white,
-                                  size: 64,
-                                ),
-                              ),
-                            )
-                                : Container(color: Colors.black)),
+                                      ? Container(
+                                          color: Colors.black,
+                                          child: const Center(
+                                            child: Icon(
+                                              Icons.play_circle_fill,
+                                              color: Colors.white,
+                                              size: 64,
+                                            ),
+                                          ),
+                                        )
+                                      : Container(color: Colors.black)),
                           ),
                         ),
                         SizedBox(height: 20.h),
@@ -6946,9 +7156,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                                         hintText: 'Add',
                                         hintStyle: AppTypography.bodyMedium
                                             .copyWith(
-                                          color: const Color(0xFFA4A4A4),
-                                          fontSize: 14.sp,
-                                        ),
+                                              color: const Color(0xFFA4A4A4),
+                                              fontSize: 14.sp,
+                                            ),
                                         border: InputBorder.none,
                                         enabledBorder: InputBorder.none,
                                         focusedBorder: InputBorder.none,
@@ -7146,8 +7356,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                       onPost: _showPostOptionsBottomSheet,
                       isVoteMode: isVoteMode,
                       onSaveDraft:
-                      widget.postToEdit == null &&
-                          widget.reelDraftPostId == null
+                          widget.postToEdit == null &&
+                              widget.reelDraftPostId == null
                           ? _saveDraft
                           : null,
                       onUpdateDraft: widget.reelDraftPostId != null
@@ -7155,169 +7365,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                           : null,
                       onClose: () => context.pop(),
                     ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BusinessBottomSheet extends StatefulWidget {
-  const _BusinessBottomSheet();
-
-  @override
-  State<_BusinessBottomSheet> createState() => _BusinessBottomSheetState();
-}
-
-class _BusinessBottomSheetState extends State<_BusinessBottomSheet> {
-  final TextEditingController _searchController = TextEditingController();
-
-  final List<String> _allBusinesses = [
-    "Dominos",
-    "Pizza Hut",
-    "Papa John’s",
-    "Marco’s Pizza",
-    "Burger King",
-    "McDonald’s",
-    "Wendy’s",
-    "Shake Shack",
-    "Smashburger",
-    "Whataburger",
-    "Johnny Rockets",
-  ];
-
-  List<String> _filtered = [];
-  String? _selected;
-
-  @override
-  void initState() {
-    super.initState();
-    _filtered = _allBusinesses;
-  }
-
-  void _search(String value) {
-    setState(() {
-      _filtered = _allBusinesses
-          .where((e) => e.toLowerCase().contains(value.toLowerCase()))
-          .toList();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Container(
-        height: MediaQuery.of(context).size.height * 0.85,
-        decoration: BoxDecoration(
-          color: const Color(0xFF0A0A0A),
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(24.r),
-          ),
-        ),
-        child: Column(
-          children: [
-            SizedBox(height: 12.h),
-
-            /// HEADER
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        "Tag Business",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Icon(Icons.close, color: Colors.white, size: 24.sp),
-                  ),
-                ],
-              ),
-            ),
-
-            SizedBox(height: 16.h),
-
-            /// SEARCH
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Container(
-                height: 50.h,
-                padding: EdgeInsets.symmetric(horizontal: 14.w),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2A2A2A),
-                  borderRadius: BorderRadius.circular(14.r),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.search, color: Colors.white54, size: 28.sp),
-                    SizedBox(width: 8.w),
-                    Expanded(
-                      child: TextField(
-                        controller: _searchController,
-                        onChanged: _search,
-                        style: TextStyle(color: Colors.white),
-                        decoration: const InputDecoration(
-                          hintText: "Search",
-                          hintStyle: TextStyle(color: Colors.white54),
-                          border: InputBorder.none,
-                          // border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            SizedBox(height: 16.h),
-
-            /// LIST
-            Expanded(
-              child: ListView.builder(
-                itemCount: _filtered.length,
-                itemBuilder: (_, index) {
-                  final item = _filtered[index];
-                  final isSelected = item == _selected;
-
-                  return ListTile(
-                    onTap: () {
-                      setState(() => _selected = item);
-                      Navigator.pop(context, item);
-                    },
-                    leading: CircleAvatar(
-                      radius: 18.r,
-                      backgroundColor: Colors.white10,
-                      child: Text(
-                        item[0],
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                    ),
-                    title: Text(
-                      item,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14.sp,
-                      ),
-                    ),
-                    trailing: isSelected
-                        ? Icon(Icons.check, color: Colors.green, size: 18.sp)
-                        : null,
-                  );
-                },
               ),
             ),
           ],

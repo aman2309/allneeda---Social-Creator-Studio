@@ -2,8 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:deepar_flutter_plus/deepar_flutter_plus.dart';
+import 'package:deepar_flutter_plus/src/utils.dart' show CameraDirection;
 import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/core/constants/deepar_effects.dart';
+import 'package:mr_amani_customer_app/core/constants/deepar_license_config.dart';
+import 'package:mr_amani_customer_app/core/utils/deepar_media_processor.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 /// Service for managing DeepAR SDK lifecycle and operations
@@ -21,6 +24,10 @@ class DeepARService {
 
   DeepArControllerPlus? _controller;
   bool _isInitialized = false;
+  bool _isPreviewReady = false;
+  bool _disposeInProgress = false;
+  Completer<void>? _previewReadyCompleter;
+  Future<void> _operationChain = Future.value();
   String? _currentEffect;
   bool _isRecording = false;
 
@@ -29,7 +36,8 @@ class DeepARService {
       StreamController<bool>.broadcast();
   StreamController<String> _effectChangeController =
       StreamController<String>.broadcast();
-  StreamController<String> _errorController = StreamController<String>.broadcast();
+  StreamController<String> _errorController =
+      StreamController<String>.broadcast();
 
   /// Get the DeepAR controller instance
   DeepArControllerPlus? get controller => _controller;
@@ -37,8 +45,18 @@ class DeepARService {
   /// Check if DeepAR is initialized
   bool get isInitialized => _isInitialized;
 
+  /// True while [dispose] is running — callers should wait before re-init.
+  bool get isDisposing => _disposeInProgress;
+
+  /// True after [DeepArPreviewPlus] has reported view created and SDK is ready.
+  bool get isPreviewReady => _isPreviewReady;
+
   /// Get currently loaded effect ID
   String? get currentEffect => _currentEffect;
+
+  /// Whether the DeepAR preview is using the front camera.
+  bool get isFrontCamera =>
+      _controller?.cameraDirection == CameraDirection.front;
 
   /// Stream for initialization status updates
   Stream<bool> get initializationStream => _initializationController.stream;
@@ -49,292 +67,348 @@ class DeepARService {
   /// Stream for error updates
   Stream<String> get errorStream => _errorController.stream;
 
-  /// Initialize DeepAR with platform-specific API keys
-  /// Returns true if initialization succeeds, false otherwise
-  Future<bool> initialize() async {
-    if (_isInitialized) {
-      debugPrint('DeepAR already initialized');
+  Future<T> _runSerialized<T>(Future<T> Function() action) {
+    final run = _operationChain.then((_) => action());
+    _operationChain = run.then((_) {}, onError: (_) {});
+    return run;
+  }
+
+  /// Called by [DeepARCameraWidget] when the native preview surface is ready.
+  void markPreviewReady() {
+    if (_disposeInProgress) return;
+    _isPreviewReady = true;
+    final completer = _previewReadyCompleter;
+    if (completer != null && !completer.isCompleted) {
+      completer.complete();
+    }
+  }
+
+  void _markPreviewNotReady() {
+    _isPreviewReady = false;
+    _previewReadyCompleter = null;
+  }
+
+  /// Waits until preview is mounted and the controller reports initialized.
+  Future<bool> waitForPreviewReady({
+    Duration timeout = const Duration(seconds: 12),
+  }) async {
+    if (_disposeInProgress) return false;
+
+    if (_isPreviewReady && (_controller?.isInitialized ?? false)) {
       return true;
     }
 
+    _previewReadyCompleter ??= Completer<void>();
     try {
-      debugPrint('Initializing DeepAR...');
-
-      // Check camera permission (no request - use PermissionHelper from caller)
-      final cameraStatus = await Permission.camera.status;
-      if (!cameraStatus.isGranted &&
-          !cameraStatus.isLimited &&
-          !cameraStatus.isProvisional) {
-        final errorMsg = 'Camera permission denied';
-        debugPrint('DeepAR: $errorMsg');
-        _errorController.add(errorMsg);
-        return false;
-      }
-
-      // Create DeepAR controller
-      _controller = DeepArControllerPlus();
-
-      // Initialize with API keys (platform-specific)
-      final result = await _controller!.initialize(
-        androidLicenseKey:
-            "a421e5451660214da1f26716aad69514545fb4ce892f98276c68f8421c06c59d861c871121177350",
-        iosLicenseKey:
-            "d96ded4d94dde3f10fbe5ae153f9dfa00581f9abf463902feed53afeb24af86a7f33cda570c93e35",
-        resolution: Resolution.medium,
-      );
-
-      if (!result.success) {
-        final errorMsg = 'DeepAR initialization failed: ${result.message}';
-        debugPrint('DeepAR: $errorMsg');
-        _errorController.add(errorMsg);
-        return false;
-      }
-
-      _isInitialized = true;
-      _initializationController.add(true);
-      debugPrint('DeepAR initialized successfully');
-      return true;
-    } catch (e) {
-      final errorMsg = 'DeepAR initialization error: $e';
-      debugPrint('DeepAR: $errorMsg');
-      _errorController.add(errorMsg);
+      await _previewReadyCompleter!.future.timeout(timeout);
+    } on TimeoutException {
+      debugPrint('DeepAR: Timed out waiting for preview');
       return false;
     }
+
+    final deadline = DateTime.now().add(timeout);
+    while (!(_controller?.isInitialized ?? false)) {
+      if (_disposeInProgress || DateTime.now().isAfter(deadline)) {
+        debugPrint('DeepAR: Controller not initialized after preview ready');
+        return false;
+      }
+      await Future.delayed(const Duration(milliseconds: 80));
+    }
+    return true;
+  }
+
+  /// Initialize DeepAR with platform-specific API keys
+  Future<bool> initialize() {
+    return _runSerialized(() async {
+      if (_disposeInProgress) {
+        debugPrint('DeepAR: initialize skipped — dispose in progress');
+        return false;
+      }
+
+      if (_isInitialized && _controller != null) {
+        debugPrint('DeepAR already initialized');
+        return true;
+      }
+
+      try {
+        debugPrint('Initializing DeepAR...');
+        _markPreviewNotReady();
+
+        final cameraStatus = await Permission.camera.status;
+        if (!cameraStatus.isGranted &&
+            !cameraStatus.isLimited &&
+            !cameraStatus.isProvisional) {
+          const errorMsg = 'Camera permission denied';
+          debugPrint('DeepAR: $errorMsg');
+          _errorController.add(errorMsg);
+          return false;
+        }
+
+        _controller = DeepArControllerPlus();
+
+        final result = await _controller!.initialize(
+          androidLicenseKey: DeepARLicenseConfig.androidLicenseKey,
+          iosLicenseKey: DeepARLicenseConfig.iosLicenseKey,
+          resolution: Resolution.medium,
+        );
+
+        if (!result.success) {
+          final errorMsg = 'DeepAR initialization failed: ${result.message}';
+          debugPrint('DeepAR: $errorMsg');
+          _errorController.add(errorMsg);
+          _controller = null;
+          return false;
+        }
+
+        _isInitialized = true;
+        if (!_initializationController.isClosed) {
+          _initializationController.add(true);
+        }
+        debugPrint('DeepAR initialized successfully');
+        return true;
+      } catch (e) {
+        final errorMsg = 'DeepAR initialization error: $e';
+        debugPrint('DeepAR: $errorMsg');
+        _errorController.add(errorMsg);
+        _controller = null;
+        _isInitialized = false;
+        return false;
+      }
+    });
   }
 
   /// Load an AR effect by effect ID
-  /// Uses the effect mapping from DeepAREffects
-  Future<void> loadEffect(String effectId) async {
-    if (!_isInitialized || _controller == null) {
-      final errorMsg = 'DeepAR not initialized';
-      debugPrint('DeepAR: $errorMsg');
-      _errorController.add(errorMsg);
-      return;
-    }
+  Future<void> loadEffect(String effectId) {
+    return _runSerialized(() async {
+      if (_disposeInProgress) return;
 
-    try {
-      final effectPath = DeepAREffects.getEffectPath(effectId);
-
-      if (effectPath == null) {
-        final errorMsg = 'Unknown effect: $effectId';
+      if (!_isInitialized || _controller == null) {
+        const errorMsg = 'DeepAR not initialized';
         debugPrint('DeepAR: $errorMsg');
         _errorController.add(errorMsg);
         return;
       }
 
-      if (effectPath.isEmpty) {
-        // Clear effect (none selected) - switch to empty/null effect
-        debugPrint('DeepAR: Clearing effect');
-        // Note: DeepArControllerPlus doesn't have clearEffect, just switch to empty
-        _currentEffect = null;
-        _effectChangeController.add('none');
+      if (_currentEffect == effectId) {
+        debugPrint('DeepAR: Effect $effectId already active');
         return;
       }
 
-      // Load effect from assets
-      debugPrint('DeepAR: Loading effect $effectId from $effectPath');
-      await _controller!.switchEffect(effectPath);
-      _currentEffect = effectId;
-      _effectChangeController.add(effectId);
-      debugPrint('DeepAR: Effect loaded successfully');
-    } catch (e) {
-      final errorMsg = 'Failed to load effect $effectId: $e';
-      debugPrint('DeepAR: $errorMsg');
-      _errorController.add(errorMsg);
-    }
+      try {
+        final effectPath = DeepAREffects.getEffectPath(effectId);
+
+        if (effectPath == null) {
+          final errorMsg = 'Unknown effect: $effectId';
+          debugPrint('DeepAR: $errorMsg');
+          _errorController.add(errorMsg);
+          return;
+        }
+
+        if (effectPath.isEmpty) {
+          debugPrint('DeepAR: Clearing effect');
+          _currentEffect = null;
+          if (!_effectChangeController.isClosed) {
+            _effectChangeController.add('none');
+          }
+          return;
+        }
+
+        debugPrint('DeepAR: Loading effect $effectId from $effectPath');
+        await _controller!.switchEffect(effectPath);
+        _currentEffect = effectId;
+        if (!_effectChangeController.isClosed) {
+          _effectChangeController.add(effectId);
+        }
+        debugPrint('DeepAR: Effect loaded successfully');
+      } catch (e) {
+        final errorMsg = 'Failed to load effect $effectId: $e';
+        debugPrint('DeepAR: $errorMsg');
+        _errorController.add(errorMsg);
+      }
+    });
   }
 
-  /// Switch to a different effect
-  /// Convenience method that calls loadEffect
-  Future<void> switchEffect(String effectId) async {
-    await loadEffect(effectId);
-  }
+  Future<void> switchEffect(String effectId) => loadEffect(effectId);
 
-  /// Clear the currently active effect
-  Future<void> clearEffect() async {
-    await loadEffect('none');
-  }
+  Future<void> clearEffect() => loadEffect('none');
 
-  /// Take a snapshot of the current AR view
-  /// Returns a File containing the captured image, or null on failure
-  Future<File?> takeSnapshot() async {
-    if (!_isInitialized || _controller == null) {
-      final errorMsg = 'DeepAR not initialized';
-      debugPrint('DeepAR: $errorMsg');
-      _errorController.add(errorMsg);
-      return null;
-    }
+  Future<File?> takeSnapshot() {
+    return _runSerialized(() async {
+      if (!_isInitialized || _controller == null) {
+        const errorMsg = 'DeepAR not initialized';
+        debugPrint('DeepAR: $errorMsg');
+        _errorController.add(errorMsg);
+        return null;
+      }
 
-    try {
-      debugPrint('DeepAR: Taking snapshot...');
+      final ready = await waitForPreviewReady();
+      if (!ready) {
+        const errorMsg = 'AR camera is not ready yet';
+        debugPrint('DeepAR: $errorMsg');
+        _errorController.add(errorMsg);
+        return null;
+      }
 
-      // Take screenshot using DeepAR - returns File directly
+      try {
+        debugPrint('DeepAR: Taking snapshot...');
+        await Future.delayed(const Duration(milliseconds: 150));
       final file = await _controller!.takeScreenshot();
-
-      debugPrint('DeepAR: Snapshot saved successfully');
-      return file;
-    } catch (e) {
-      final errorMsg = 'Error taking snapshot: $e';
-      debugPrint('DeepAR: $errorMsg');
-      _errorController.add(errorMsg);
-      return null;
-    }
+      if (!await file.exists()) {
+        debugPrint('DeepAR: Snapshot file missing at ${file.path}');
+        return null;
+      }
+      final normalized =
+          await DeepARMediaProcessor.normalizeSnapshotForUpload(file);
+      debugPrint('DeepAR: Snapshot ready at ${normalized.path}');
+      return normalized;
+      } catch (e) {
+        final errorMsg = 'Error taking snapshot: $e';
+        debugPrint('DeepAR: $errorMsg');
+        _errorController.add(errorMsg);
+        return null;
+      }
+    });
   }
 
-  /// Check if video recording is in progress
   bool get isRecording => _isRecording;
 
-  /// Start video recording with AR effects applied
-  Future<bool> startRecording() async {
-    if (!_isInitialized || _controller == null) {
-      final errorMsg = 'DeepAR not initialized';
-      debugPrint('DeepAR: $errorMsg');
-      _errorController.add(errorMsg);
-      return false;
-    }
-
-    // If our flag says recording is in progress, stop it first
-    if (_isRecording) {
-      debugPrint('DeepAR: Recording already in progress (flag), stopping first...');
-      try {
-        await _controller!.stopVideoRecording();
-        _isRecording = false;
-        debugPrint('DeepAR: Previous recording stopped');
-        // Add a small delay to ensure recording is fully stopped
-        await Future.delayed(const Duration(milliseconds: 300));
-      } catch (e) {
-        debugPrint('DeepAR: Error stopping previous recording: $e');
-        // Reset flag anyway and continue to try starting a new recording
-        _isRecording = false;
-        // Add a small delay before retrying
-        await Future.delayed(const Duration(milliseconds: 300));
+  Future<bool> startRecording() {
+    return _runSerialized(() async {
+      if (!_isInitialized || _controller == null) {
+        const errorMsg = 'DeepAR not initialized';
+        debugPrint('DeepAR: $errorMsg');
+        _errorController.add(errorMsg);
+        return false;
       }
-    }
 
-    try {
-      debugPrint('DeepAR: Starting video recording');
-      await _controller!.startVideoRecording();
-      _isRecording = true;
-      debugPrint('DeepAR: Video recording started');
-      return true;
-    } catch (e) {
-      final errorStr = e.toString().toLowerCase();
-      // Handle case where native SDK has recording in progress but our flag is out of sync
-      if (errorStr.contains('already in progress') ||
-          errorStr.contains('recording in progress')) {
-        debugPrint('DeepAR: Native SDK reports recording already in progress, syncing state');
+      final ready = await waitForPreviewReady();
+      if (!ready) {
+        const errorMsg = 'AR camera is not ready yet';
+        debugPrint('DeepAR: $errorMsg');
+        _errorController.add(errorMsg);
+        return false;
+      }
+
+      if (_isRecording) {
+        try {
+          await _controller!.stopVideoRecording();
+          _isRecording = false;
+          await Future.delayed(const Duration(milliseconds: 300));
+        } catch (e) {
+          _isRecording = false;
+          await Future.delayed(const Duration(milliseconds: 300));
+        }
+      }
+
+      try {
+        debugPrint('DeepAR: Starting video recording');
+        await _controller!.startVideoRecording();
         _isRecording = true;
         return true;
+      } catch (e) {
+        final errorStr = e.toString().toLowerCase();
+        if (errorStr.contains('already in progress') ||
+            errorStr.contains('recording in progress')) {
+          _isRecording = true;
+          return true;
+        }
+        final errorMsg = 'Error starting recording: $e';
+        debugPrint('DeepAR: $errorMsg');
+        _errorController.add(errorMsg);
+        _isRecording = false;
+        return false;
       }
-      final errorMsg = 'Error starting recording: $e';
-      debugPrint('DeepAR: $errorMsg');
-      _errorController.add(errorMsg);
-      _isRecording = false;
-      return false;
-    }
+    });
   }
 
-  /// Stop video recording and return the video file path
-  /// Returns the path to the recorded video file, or null on failure
-  Future<String?> stopRecording() async {
-    if (!_isInitialized || _controller == null) {
-      final errorMsg = 'DeepAR not initialized';
-      debugPrint('DeepAR: $errorMsg');
-      _errorController.add(errorMsg);
-      return null;
-    }
+  Future<String?> stopRecording() {
+    return _runSerialized(() async {
+      if (!_isInitialized || _controller == null) {
+        const errorMsg = 'DeepAR not initialized';
+        debugPrint('DeepAR: $errorMsg');
+        _errorController.add(errorMsg);
+        return null;
+      }
 
-    // Always try to stop recording even if our flag says not recording
-    // This handles state mismatch between our flag and native SDK
-    try {
-      debugPrint('DeepAR: Stopping video recording (isRecording flag: $_isRecording)');
-      final file = await _controller!.stopVideoRecording();
-      _isRecording = false;
-      debugPrint('DeepAR: Video recording stopped, file path: ${file.path}');
-      return file.path;
-    } catch (e) {
-      final errorStr = e.toString().toLowerCase();
-      // If native SDK says no recording in progress, just reset our flag
-      if (errorStr.contains('no recording') ||
-          errorStr.contains('not recording')) {
-        debugPrint('DeepAR: Native SDK reports no recording in progress, syncing state');
+      try {
+        final file = await _controller!.stopVideoRecording();
+        _isRecording = false;
+        if (!await file.exists()) {
+          debugPrint('DeepAR: Recorded video file missing at ${file.path}');
+          return null;
+        }
+        debugPrint('DeepAR: Video recording stopped, file path: ${file.path}');
+        return file.path;
+      } catch (e) {
+        final errorStr = e.toString().toLowerCase();
+        if (errorStr.contains('no recording') ||
+            errorStr.contains('not recording')) {
+          _isRecording = false;
+          return null;
+        }
+        final errorMsg = 'Error stopping recording: $e';
+        debugPrint('DeepAR: $errorMsg');
+        _errorController.add(errorMsg);
         _isRecording = false;
         return null;
       }
-      final errorMsg = 'Error stopping recording: $e';
-      debugPrint('DeepAR: $errorMsg');
-      _errorController.add(errorMsg);
-      _isRecording = false; // Reset flag even on error
-      return null;
-    }
+    });
   }
 
-  /// Switch between front and back camera
-  /// Note: Camera switching functionality may need to be implemented
-  /// through platform channels if not available in current API version
-  Future<void> switchCamera() async {
-    if (!_isInitialized || _controller == null) {
-      final errorMsg = 'DeepAR not initialized';
-      debugPrint('DeepAR: $errorMsg');
-      _errorController.add(errorMsg);
-      return;
-    }
-
-    try {
-      debugPrint('DeepAR: Camera switching not yet implemented in current API');
-      // TODO: Implement camera switching when available in deepar_flutter_plus API
-      _errorController.add('Camera switching not yet supported');
-    } catch (e) {
-      final errorMsg = 'Error switching camera: $e';
-      debugPrint('DeepAR: $errorMsg');
-      _errorController.add(errorMsg);
-    }
+  Future<void> switchCamera() {
+    return _runSerialized(() async {
+      if (!_isInitialized || _controller == null) return;
+      try {
+        await _controller!.flipCamera();
+        debugPrint('DeepAR: Camera flipped to ${_controller!.cameraDirection}');
+      } catch (e) {
+        debugPrint('DeepAR: Error switching camera: $e');
+        _errorController.add('Error switching camera: $e');
+      }
+    });
   }
 
-  /// Dispose of DeepAR resources
-  /// Should be called when AR mode is exited
-  Future<void> dispose() async {
-    try {
-      debugPrint('DeepAR: Disposing resources');
+  Future<void> dispose() {
+    return _runSerialized(() async {
+      if (!_isInitialized && _controller == null) {
+        _markPreviewNotReady();
+        return;
+      }
 
-      // Stop any ongoing recording before disposing
-      if (_isRecording && _controller != null) {
-        try {
-          debugPrint('DeepAR: Stopping ongoing recording before dispose');
-          await _controller!.stopVideoRecording();
-        } catch (e) {
-          debugPrint('DeepAR: Error stopping recording during dispose: $e');
+      _disposeInProgress = true;
+      try {
+        debugPrint('DeepAR: Disposing resources');
+        _markPreviewNotReady();
+
+        if (_isRecording && _controller != null) {
+          try {
+            await _controller!.stopVideoRecording();
+          } catch (e) {
+            debugPrint('DeepAR: Error stopping recording during dispose: $e');
+          }
+          _isRecording = false;
         }
-        _isRecording = false;
+
+        if (_controller != null) {
+          await _controller!.destroy();
+          _controller = null;
+        }
+
+        _isInitialized = false;
+        _currentEffect = null;
+
+        // Let native camera/GL fully release before the next initialize().
+        await Future.delayed(const Duration(milliseconds: 500));
+
+        debugPrint('DeepAR: Resources disposed');
+      } catch (e) {
+        debugPrint('Error disposing DeepAR: $e');
+      } finally {
+        _disposeInProgress = false;
       }
-
-      if (_controller != null) {
-        await _controller!.destroy();
-        _controller = null;
-      }
-
-      _isInitialized = false;
-      _currentEffect = null;
-      _isRecording = false;
-
-      // Close old stream controllers
-      await _initializationController.close();
-      await _effectChangeController.close();
-      await _errorController.close();
-
-      // Recreate stream controllers for next use
-      _initializationController = StreamController<bool>.broadcast();
-      _effectChangeController = StreamController<String>.broadcast();
-      _errorController = StreamController<String>.broadcast();
-
-      debugPrint('DeepAR: Resources disposed');
-    } catch (e) {
-      debugPrint('Error disposing DeepAR: $e');
-    }
+    });
   }
 
-  /// Reset the service to initial state
-  /// Useful for testing or when you want to reinitialize
   Future<void> reset() async {
     await dispose();
     _instance = null;

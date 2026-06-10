@@ -91,11 +91,20 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
     _options = widget.initial;
   }
 
-  void _pop() => Navigator.pop(context, _options);
+  /// Dismiss without a result so [PopScope] always returns the latest [_options].
+  void _dismiss() => Navigator.of(context).pop();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    // Always return the latest toggles when the sheet closes (drag, tap outside, or X).
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && context.mounted) {
+          Navigator.of(context).pop(_options);
+        }
+      },
+      child: Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.85,
       ),
@@ -135,7 +144,7 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
                 Positioned(
                   right: 0,
                   child: GestureDetector(
-                    onTap: _pop,
+                    onTap: _dismiss,
                     child: Container(
                       width: 32.w,
                       height: 32.w,
@@ -264,6 +273,7 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
           ),
         ],
       ),
+    ),
     );
   }
 

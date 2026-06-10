@@ -32,19 +32,21 @@ class _IdCardSelfiePageState extends State<IdCardSelfiePage> {
         preferredCameraDevice: CameraDevice.front,
       );
 
-      if (photo != null) {
-        setState(() {
-          _selfiePath = photo.path;
-        });
+      if (photo == null || !mounted) return;
 
-        // Store selfie in provider
-        final provider = context.read<IdVerificationProvider>();
-        provider.setSelfie(photo.path);
+      setState(() {
+        _selfiePath = photo.path;
+      });
 
-        // Show loading and submit verification
-        if (mounted) {
-          _showLoadingDialog(context);
-        }
+      final provider = context.read<IdVerificationProvider>();
+      provider.setSelfie(photo.path);
+
+      if (provider.name == null) {
+        provider.setName('');
+      }
+
+      if (mounted) {
+        await _showLoadingDialog(context);
       }
     } catch (e) {
       if (mounted) {
@@ -59,7 +61,6 @@ class _IdCardSelfiePageState extends State<IdCardSelfiePage> {
   }
 
   Future<void> _showLoadingDialog(BuildContext context) async {
-    // Show loading dialog
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -67,48 +68,38 @@ class _IdCardSelfiePageState extends State<IdCardSelfiePage> {
       builder: (dialogContext) => const _ProfileLoadingDialog(),
     );
 
-    // Submit verification
     final provider = context.read<IdVerificationProvider>();
-
-    // For now, use empty string for name if not set
-    // In a real implementation, you might want to collect this from user
-    if (provider.name == null) {
-      provider.setName(''); // The API accepts empty string for name
-    }
-
     final success = await provider.submitVerification();
 
-    if (mounted) {
-      Navigator.of(context, rootNavigator: true).pop(); // Close dialog
+    if (!mounted) return;
 
-      if (success) {
-        // Show success message
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('ID verification submitted successfully!'),
-            backgroundColor: Colors.green,
-            duration: Duration(seconds: 2),
-          ),
-        );
+    Navigator.of(context, rootNavigator: true).pop();
 
-        // Wait a bit before navigating
-        await Future.delayed(const Duration(seconds: 1));
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ID verification submitted successfully!'),
+          backgroundColor: Colors.green,
+          duration: Duration(seconds: 2),
+        ),
+      );
 
-        if (mounted) {
-          context.go(AppRoutes.mainNavigation);
-        }
-      } else {
-        // Show error message
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              provider.errorMessage ?? 'Failed to submit ID verification',
-            ),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 3),
-          ),
-        );
+      await Future<void>.delayed(const Duration(seconds: 1));
+
+      if (mounted) {
+        provider.reset();
+        context.go(AppRoutes.mainNavigation);
       }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            provider.errorMessage ?? 'Failed to submit ID verification',
+          ),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
     }
   }
 
@@ -292,7 +283,6 @@ class _ProfileLoadingDialog extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Loading GIF
           Image.asset(
             'assets/gif/loading.gif',
             width: 250.w,

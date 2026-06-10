@@ -17,13 +17,8 @@ class DeepARCameraWidget extends StatefulWidget {
     this.initialEffect,
   });
 
-  /// Callback when DeepAR camera is initialized and ready
   final VoidCallback? onInitialized;
-
-  /// Callback when an error occurs
   final Function(String)? onError;
-
-  /// Initial effect to load (optional)
   final String? initialEffect;
 
   @override
@@ -41,22 +36,44 @@ class _DeepARCameraWidgetState extends State<DeepARCameraWidget> {
     _initializeCamera();
   }
 
-  /// Initialize DeepAR camera and load initial effect if provided
+  @override
+  void didUpdateWidget(DeepARCameraWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final newEffect = widget.initialEffect;
+    final oldEffect = oldWidget.initialEffect;
+    if (newEffect != null &&
+        newEffect.isNotEmpty &&
+        newEffect != oldEffect &&
+        _deepARService.isInitialized &&
+        !_deepARService.isDisposing) {
+      _applyEffect(newEffect);
+    }
+  }
+
+  Future<void> _applyEffect(String effectId) async {
+    try {
+      await _deepARService.loadEffect(effectId);
+    } catch (e) {
+      widget.onError?.call('Failed to load AR effect: $e');
+    }
+  }
+
   Future<void> _initializeCamera() async {
+    if (!mounted || _isInitializing || _deepARService.isDisposing) return;
+
     setState(() {
       _isInitializing = true;
       _errorMessage = null;
     });
 
     try {
-      // Check camera permission first (no request - use PermissionHelper)
-      if (!mounted) return;
       final hasCam = await PermissionHelper.instance.checkForFeature(
         context,
         permission: Permission.camera,
         featureName: 'AR effects',
       );
       if (!hasCam) {
+        if (!mounted) return;
         setState(() {
           _errorMessage = 'Camera permission required';
           _isInitializing = false;
@@ -65,8 +82,24 @@ class _DeepARCameraWidgetState extends State<DeepARCameraWidget> {
         return;
       }
 
-      // Initialize DeepAR service
+      if (_deepARService.isDisposing) {
+        await Future.delayed(const Duration(milliseconds: 550));
+      }
+
+      if (_deepARService.isInitialized) {
+        if (widget.initialEffect != null && widget.initialEffect!.isNotEmpty) {
+          await _applyEffect(widget.initialEffect!);
+        }
+        if (!mounted) return;
+        setState(() => _isInitializing = false);
+        if (_deepARService.isPreviewReady) {
+          _onPreviewViewCreated();
+        }
+        return;
+      }
+
       final success = await _deepARService.initialize();
+      if (!mounted) return;
 
       if (!success) {
         setState(() {
@@ -77,18 +110,14 @@ class _DeepARCameraWidgetState extends State<DeepARCameraWidget> {
         return;
       }
 
-      // Load initial effect if provided
       if (widget.initialEffect != null && widget.initialEffect!.isNotEmpty) {
-        await _deepARService.loadEffect(widget.initialEffect!);
+        await _applyEffect(widget.initialEffect!);
       }
 
-      setState(() {
-        _isInitializing = false;
-      });
-
-      // Notify parent that camera is ready
-      widget.onInitialized?.call();
+      if (!mounted) return;
+      setState(() => _isInitializing = false);
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _errorMessage = 'Error initializing camera: $e';
         _isInitializing = false;
@@ -97,33 +126,32 @@ class _DeepARCameraWidgetState extends State<DeepARCameraWidget> {
     }
   }
 
+  void _onPreviewViewCreated() {
+    if (_deepARService.isDisposing) return;
+    _deepARService.markPreviewReady();
+    widget.onInitialized?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Show loading state
-    if (_isInitializing) {
+    if (_isInitializing || _deepARService.isDisposing) {
       return _buildLoadingView();
     }
 
-    // Show error state
     if (_errorMessage != null) {
       return _buildErrorView(_errorMessage!);
     }
 
-    // Show DeepAR camera if initialized
     if (_deepARService.isInitialized && _deepARService.controller != null) {
       return DeepArPreviewPlus(
         _deepARService.controller!,
-        onViewCreated: () {
-          debugPrint('DeepAR camera preview created');
-        },
+        onViewCreated: _onPreviewViewCreated,
       );
     }
 
-    // Fallback loading view
     return _buildLoadingView();
   }
 
-  /// Build loading view with spinner
   Widget _buildLoadingView() {
     return Container(
       color: Colors.black,
@@ -154,7 +182,6 @@ class _DeepARCameraWidgetState extends State<DeepARCameraWidget> {
     );
   }
 
-  /// Build error view with message
   Widget _buildErrorView(String error) {
     return Container(
       color: Colors.black,
@@ -212,8 +239,6 @@ class _DeepARCameraWidgetState extends State<DeepARCameraWidget> {
 
   @override
   void dispose() {
-    // Note: Don't dispose service here as it's a singleton
-    // The service will be disposed when the AR page is closed
     super.dispose();
   }
 }

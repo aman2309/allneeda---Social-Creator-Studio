@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
+import 'package:mr_amani_customer_app/core/network/dio_client.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/widgets/inbox_notification_card.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
@@ -13,12 +16,13 @@ import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/core/widgets/error/error_widget.dart';
-import 'package:mr_amani_customer_app/core/widgets/loaders/loading_indicator.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/entities/notification.dart'
     as NotificationEntity;
 import 'package:mr_amani_customer_app/features/notifications/presentation/providers/notification_provider.dart';
+import 'package:mr_amani_customer_app/features/social_reels/data/datasources/social_reel_remote_data_source.dart';
+import 'package:mr_amani_customer_app/features/social_reels/data/models/reel_response_model.dart';
 import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -36,11 +40,30 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   late final NotificationProvider _notificationProvider;
   final LiveStreamingService _liveStreamingService =
       LiveStreamingService.instance;
+  final ScrollController _scrollController = ScrollController();
+
+  /// Blocks duplicate taps while a notification is opening.
+  int? _processingNotificationId;
 
   @override
   void initState() {
     super.initState();
     _notificationProvider = di.sl<NotificationProvider>();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels < position.maxScrollExtent - 200) return;
+    _notificationProvider.loadMoreNotifications();
   }
 
   /// Called when this page becomes visible (e.g. from bottom nav).
@@ -110,17 +133,92 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     }
   }
 
+  /// Strips the action suffix so only the sender display name remains.
+  String _extractSenderNameFromNotification(String message) {
+    final trimmed = message.trim();
+    if (trimmed.isEmpty) return '';
+
+    final lower = trimmed.toLowerCase();
+    const suffixPatterns = [
+      ' shared a post with you',
+      ' liked your post',
+      ' liked your video',
+      ' liked your reel',
+      ' added a new post',
+      ' added a new video',
+      ' added a new reel',
+      ' created a new post',
+      ' created a new video',
+      ' created a new reel',
+      ' posted a new post',
+      ' posted a new video',
+      ' posted a new reel',
+      ' commented on your post',
+      ' commented on your video',
+      ' followed you',
+      ' started a live',
+      ' live started',
+      ' invited you to',
+      ' invited you',
+      ' sent you a friend request',
+      ' wants to be your friend',
+      ' accepted your friend request',
+      ' rejected your friend request',
+    ];
+
+    for (final pattern in suffixPatterns) {
+      final index = lower.indexOf(pattern);
+      if (index > 0) {
+        return trimmed.substring(0, index).trim();
+      }
+    }
+
+    final verbMatch = RegExp(
+      r'\s+(shared|liked|added|created|posted|commented|followed|started|invited|sent|accepted|rejected|joined|mentioned)\b',
+      caseSensitive: false,
+    ).firstMatch(trimmed);
+    if (verbMatch != null && verbMatch.start > 0) {
+      return trimmed.substring(0, verbMatch.start).trim();
+    }
+
+    return trimmed;
+  }
+
+  /// First letter of first name + first letter of last name (e.g. "Liaqat Paindah" → "LP").
   String _getAvatarInitials(String message) {
-    final words = message.trim().split(RegExp(r'\s+'));
+    final name = _extractSenderNameFromNotification(message);
+    final words = name.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     if (words.isEmpty) return '??';
+
     if (words.length == 1) {
       final w = words.first;
-      return w.length >= 2 ? w.substring(0, 2).toUpperCase() : w.toUpperCase();
+      if (w.length >= 2) {
+        return '${w[0]}${w[w.length - 1]}'.toUpperCase();
+      }
+      return w.toUpperCase();
     }
-    final first = words.first;
-    final last = words.last;
-    return '${first.isNotEmpty ? first[0] : ''}${last.isNotEmpty ? last[0] : ''}'
-        .toUpperCase();
+
+    final firstName = words.first;
+    final lastName = words.last;
+    return '${firstName[0]}${lastName[0]}'.toUpperCase();
+  }
+
+  bool _isEndedLiveNotification(
+    NotificationEntity.Notification notification,
+  ) {
+    final message = notification.notification.toLowerCase();
+    return message.contains(' was live') ||
+        message.contains('live ended') ||
+        message.contains('ended live');
+  }
+
+  /// Accept/Reject apply only to live session invitations, not status updates.
+  bool _isLiveInvitationNotification(
+    NotificationEntity.Notification notification,
+  ) {
+    final message = notification.notification.toLowerCase();
+    return message.contains('invited you to') ||
+        message.contains('invited you');
   }
 
   List<InboxNotificationAction> _buildActionsForNotification(
@@ -130,6 +228,8 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     final l10n = AppLocalizations.of(context);
 
     if (notification.isLiveNotification &&
+        _isLiveInvitationNotification(notification) &&
+        !_isEndedLiveNotification(notification) &&
         notification.socialMediaLiveId != null &&
         notification.socialMediaLiveId!.isNotEmpty) {
       return [
@@ -162,6 +262,363 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     }
 
     return [];
+  }
+
+  /// Notification tap targets based on message content.
+  _InboxNotificationTapAction _tapActionForNotification(
+    NotificationEntity.Notification notification,
+  ) {
+    final message = notification.notification.toLowerCase();
+
+    if (notification.isLiveNotification ||
+        notification.friendRequestId != null) {
+      return _InboxNotificationTapAction.none;
+    }
+    if (message.contains('liked your post') ||
+        message.contains('liked your video') ||
+        message.contains('liked your reel')) {
+      return _InboxNotificationTapAction.openPost;
+    }
+    if (message.contains('added a new post') ||
+        message.contains('added a new video') ||
+        message.contains('added a new reel') ||
+        message.contains('created a new post') ||
+        message.contains('created a new video') ||
+        message.contains('created a new reel') ||
+        message.contains('posted a new post') ||
+        message.contains('posted a new video') ||
+        message.contains('posted a new reel')) {
+      return _InboxNotificationTapAction.openPost;
+    }
+    if (message.contains('shared a post with you') ||
+        message.contains('shared a video with you') ||
+        message.contains('shared a reel with you')) {
+      return _InboxNotificationTapAction.openPost;
+    }
+    if (message.contains('commented on your post') ||
+        message.contains('commented on your video') ||
+        message.contains('commented on your reel') ||
+        message.contains('commented on your')) {
+      return _InboxNotificationTapAction.openPostComments;
+    }
+    return _InboxNotificationTapAction.openProfile;
+  }
+
+  int? _postIdFromNotification(NotificationEntity.Notification notification) {
+    if (notification.realPostId != null && notification.realPostId! > 0) {
+      return notification.realPostId;
+    }
+
+    final routes = notification.routes.trim();
+    if (routes.isEmpty || routes == '/') return null;
+
+    final uri = routes.startsWith('/')
+        ? Uri.parse('https://app$routes')
+        : (Uri.tryParse(routes) ?? Uri());
+
+    final fromQuery = uri.queryParameters['postId'] ??
+        uri.queryParameters['realPostId'] ??
+        uri.queryParameters['Real_Post_id'];
+    if (fromQuery != null) {
+      final parsed = int.tryParse(fromQuery);
+      if (parsed != null) return parsed;
+    }
+
+    final postPathMatch = RegExp(r'/post/(\d+)').firstMatch(routes);
+    if (postPathMatch != null) {
+      return int.tryParse(postPathMatch.group(1)!);
+    }
+
+    final reelPathMatch = RegExp(
+      r'/Reel/(?:getById|view)/(\d+)',
+      caseSensitive: false,
+    ).firstMatch(routes);
+    if (reelPathMatch != null) {
+      return int.tryParse(reelPathMatch.group(1)!);
+    }
+
+    final reelIdPathMatch = RegExp(
+      r'/getById/(\d+)',
+      caseSensitive: false,
+    ).firstMatch(routes);
+    if (reelIdPathMatch != null) {
+      return int.tryParse(reelIdPathMatch.group(1)!);
+    }
+
+    if (RegExp(r'^\d+$').hasMatch(routes)) {
+      return int.tryParse(routes);
+    }
+
+    return null;
+  }
+
+  String? _reelMongoIdFromNotification(
+    NotificationEntity.Notification notification,
+  ) {
+    final reelMongoId = notification.reelMongoId;
+    if (reelMongoId != null && reelMongoId.isNotEmpty) return reelMongoId;
+
+    final routes = notification.routes.trim();
+    if (routes.isEmpty) return null;
+
+    if (RegExp(r'^[a-f0-9]{24}$', caseSensitive: false).hasMatch(routes)) {
+      return routes;
+    }
+
+    final uri = routes.startsWith('/')
+        ? Uri.parse('https://app$routes')
+        : (Uri.tryParse(routes) ?? Uri());
+    final fromQuery = uri.queryParameters['reelId'] ??
+        uri.queryParameters['Reel_id'] ??
+        uri.queryParameters['_id'];
+    if (fromQuery != null &&
+        RegExp(r'^[a-f0-9]{24}$', caseSensitive: false).hasMatch(fromQuery)) {
+      return fromQuery;
+    }
+
+    final mongoPathMatch = RegExp(
+      r'/Reel/(?:getById|view)/([a-f0-9]{24})',
+      caseSensitive: false,
+    ).firstMatch(routes);
+    if (mongoPathMatch != null) return mongoPathMatch.group(1);
+
+    return null;
+  }
+
+  int? _profileUserIdFromNotification(
+    NotificationEntity.Notification notification,
+  ) {
+    if (notification.isLiveNotification) {
+      final hostId = notification.liveHostUserId ?? notification.senderUserId;
+      if (hostId != null && hostId > 0) return hostId;
+
+      final actorId = notification.createdBy;
+      if (actorId != null && actorId > 0 && actorId != notification.mainUserId) {
+        return actorId;
+      }
+    }
+
+    final senderId = notification.senderUserId;
+    if (senderId != null && senderId > 0) return senderId;
+
+    final actorId = notification.createdBy;
+    if (actorId != null && actorId > 0 && actorId != notification.mainUserId) {
+      return actorId;
+    }
+
+    final numericUserId = int.tryParse(notification.userId);
+    if (numericUserId != null &&
+        numericUserId > 0 &&
+        numericUserId != notification.mainUserId) {
+      return numericUserId;
+    }
+
+    return null;
+  }
+
+  String? _profileUserIdStringFromNotification(
+    NotificationEntity.Notification notification,
+  ) {
+    if (notification.isLiveNotification) {
+      final hostMongo = notification.liveHostMongoUserId?.trim();
+      if (hostMongo != null && hostMongo.isNotEmpty) return hostMongo;
+    }
+
+    final numericId = _profileUserIdFromNotification(notification);
+    if (numericId != null && numericId > 0) return '$numericId';
+
+    final mongoUserId = notification.userId.trim();
+    if (mongoUserId.isNotEmpty &&
+        RegExp(r'^[a-f0-9]{24}$', caseSensitive: false).hasMatch(mongoUserId)) {
+      return mongoUserId;
+    }
+    return null;
+  }
+
+  Future<String?> _resolveLiveHostProfileId(
+    NotificationEntity.Notification notification,
+  ) async {
+    final liveMongoId = notification.socialMediaLiveId;
+    if (liveMongoId == null || liveMongoId.isEmpty) return null;
+
+    try {
+      final response = await di.sl<DioClient>().get(
+        ApiEndpoints.getSocialMediaLiveByMongoId(liveMongoId),
+      );
+      if (response.statusCode != 200) return null;
+
+      final data = response.data;
+      if (data is! Map<String, dynamic> || data['success'] != true) {
+        return null;
+      }
+
+      final liveData = data['data'] as Map<String, dynamic>?;
+      if (liveData == null) return null;
+
+      final createdBy = liveData['created_by'];
+      if (createdBy is! Map<String, dynamic>) return null;
+
+      final mongoId = createdBy['_id'] ?? createdBy['id'];
+      if (mongoId is String && mongoId.isNotEmpty) return mongoId;
+
+      final uid = createdBy['user_id'] ?? createdBy['userId'];
+      if (uid is int && uid > 0) return '$uid';
+      if (uid is String && uid.isNotEmpty) return uid;
+    } catch (_) {}
+
+    return null;
+  }
+
+  Future<void> _handleAvatarTap(
+    BuildContext context,
+    NotificationEntity.Notification notification,
+  ) async {
+    var profileUserId = _profileUserIdStringFromNotification(notification);
+
+    if ((profileUserId == null || profileUserId.isEmpty) &&
+        notification.isLiveNotification) {
+      profileUserId = await _resolveLiveHostProfileId(notification);
+    }
+
+    if (!context.mounted) return;
+
+    if (profileUserId == null || profileUserId.isEmpty) {
+      AppSnackbar.showError('Unable to open profile', context: context);
+      return;
+    }
+
+    context.push(
+      AppRoutes.socialUserProfile,
+      extra: {
+        'userId': profileUserId,
+        'userName':
+            _extractSenderNameFromNotification(notification.notification),
+        'userAvatar': '',
+      },
+    );
+  }
+
+  int? _realPostIdFromReelList(ReelResponseModel response, String mongoId) {
+    for (final reel in response.data) {
+      if (reel.id == mongoId) {
+        final id = reel.realPostId;
+        if (id != null && id > 0) return id;
+      }
+    }
+    return null;
+  }
+
+  Future<int?> _resolvePostIdFromApi(
+    SocialReelRemoteDataSource reelDataSource,
+    String mongoId,
+  ) async {
+    try {
+      final single = await reelDataSource.getReelByIdentifier(mongoId);
+      final id = single.data.realPostId;
+      if (id != null && id > 0) return id;
+    } catch (_) {}
+    return null;
+  }
+
+  Future<int?> _resolvePostIdFromOwnFeed(
+    SocialReelRemoteDataSource reelDataSource,
+    int userId,
+    String mongoId,
+  ) async {
+    try {
+      final ownReels = await reelDataSource.getAllReels(
+        createdBy: userId,
+        limit: 30,
+      );
+      return _realPostIdFromReelList(ownReels, mongoId);
+    } catch (_) {}
+    return null;
+  }
+
+  Future<int?> _resolvePostIdFromNotification(
+    NotificationEntity.Notification notification,
+  ) async {
+    final direct = _postIdFromNotification(notification);
+    if (direct != null) return direct;
+
+    final mongoId = _reelMongoIdFromNotification(notification);
+    if (mongoId == null || mongoId.isEmpty) return null;
+
+    final reelDataSource = di.sl<SocialReelRemoteDataSource>();
+
+    final parallelFutures = <Future<int?>>[
+      _resolvePostIdFromApi(reelDataSource, mongoId),
+      if (notification.mainUserId > 0)
+        _resolvePostIdFromOwnFeed(
+          reelDataSource,
+          notification.mainUserId,
+          mongoId,
+        ),
+    ];
+
+    final parallelResults = await Future.wait(parallelFutures);
+    for (final id in parallelResults) {
+      if (id != null) return id;
+    }
+
+    try {
+      final explore = await reelDataSource.getAllExploreReels(limit: 30);
+      return _realPostIdFromReelList(explore, mongoId);
+    } catch (_) {}
+
+    return null;
+  }
+
+  Future<void> _handleNotificationTap(
+    BuildContext context,
+    NotificationEntity.Notification notification,
+  ) async {
+    if (_processingNotificationId != null) return;
+
+    setState(() {
+      _processingNotificationId = notification.notificationId;
+    });
+
+    try {
+      if (!notification.isRead) {
+        unawaited(
+          _notificationProvider.markAsRead(notification.notificationId),
+        );
+      }
+
+      final action = _tapActionForNotification(notification);
+      switch (action) {
+        case _InboxNotificationTapAction.none:
+          return;
+        case _InboxNotificationTapAction.openProfile:
+          await _handleAvatarTap(context, notification);
+          return;
+        case _InboxNotificationTapAction.openPost:
+        case _InboxNotificationTapAction.openPostComments:
+          final postId = await _resolvePostIdFromNotification(notification);
+          if (!context.mounted) return;
+          if (postId == null) {
+            AppSnackbar.showError(
+              'Unable to open this post',
+              context: context,
+            );
+            return;
+          }
+          if (action == _InboxNotificationTapAction.openPostComments) {
+            context.push(
+              '${AppRoutes.socialSinglePost}?postId=$postId&openComments=true',
+            );
+          } else {
+            context.push('${AppRoutes.socialSinglePost}?postId=$postId');
+          }
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _processingNotificationId = null;
+        });
+      }
+    }
   }
 
   Future<void> _handleAcceptLive(
@@ -253,9 +710,9 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     if (!context.mounted) return;
 
     if (success) {
-      await _notificationProvider.markAsRead(notification.notificationId);
+      _notificationProvider.removeNotificationLocally(notification.notificationId);
       await _notificationProvider.refreshNotifications();
-      AppSnackbar.showSuccess('Now following', context: context);
+      // AppSnackbar.showSuccess('Now following', context: context);
     } else {
       AppSnackbar.showError(
         friendRequestProvider.error?.message ?? 'Failed to follow',
@@ -277,8 +734,9 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     if (!context.mounted) return;
 
     if (success) {
-      await _notificationProvider.markAsRead(notification.notificationId);
+      _notificationProvider.removeNotificationLocally(notification.notificationId);
       await _notificationProvider.refreshNotifications();
+      if (!context.mounted) return;
       AppSnackbar.showSuccess('Removed from requests', context: context);
     } else {
       AppSnackbar.showError(
@@ -387,44 +845,86 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                                     notification.notification.toLowerCase().contains('live started')));
                           }).toList();
 
+                          final showLoadMoreFooter = provider.hasNextPage ||
+                              provider.isLoadingMore;
+
                           return ListView.builder(
+                            controller: _scrollController,
                             padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
-                            itemCount: filteredNotifications.length,
+                            itemCount: filteredNotifications.length +
+                                (showLoadMoreFooter ? 1 : 0),
                             itemBuilder: (context, index) {
+                              if (index >= filteredNotifications.length) {
+                                return Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                                  child: Center(
+                                    child: provider.isLoadingMore
+                                        ? SizedBox(
+                                            width: 24.w,
+                                            height: 24.w,
+                                            child: const CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white54,
+                                            ),
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+                                );
+                              }
+
                               final notification = filteredNotifications[index];
                               final actions =
                               _buildActionsForNotification(context, notification);
 
+                              final tapAction =
+                                  _tapActionForNotification(notification);
+                              final isBusy =
+                                  _processingNotificationId != null;
+                              final isProcessing = _processingNotificationId ==
+                                  notification.notificationId;
+                              final canOpenProfile =
+                                  _profileUserIdStringFromNotification(
+                                        notification,
+                                      ) !=
+                                      null;
+                              final canOpenLiveAvatar =
+                                  notification.isLiveNotification &&
+                                  (notification.socialMediaLiveId?.isNotEmpty ??
+                                      false);
+
                               return Padding(
                                 padding: EdgeInsets.only(bottom: 12.h),
                                 child: InboxNotificationCard(
-                                  avatarInitials:
-                                  _getAvatarInitials(notification.notification),
+                                  avatarInitials: _getAvatarInitials(
+                                    notification.notification,
+                                  ),
                                   message: notification.notification,
-                                  timeAgo: _formatTimeAgo(notification.createdAt),
+                                  timeAgo:
+                                      _formatTimeAgo(notification.createdAt),
                                   actions: actions,
-                                  onKebabTap: () =>
-                                      _showCardOptions(context, notification),
-                                  onAvatarTap: notification.userId.isNotEmpty
-                                      ? () {
-                                    print("tapped Here>>>>${notification.id}");
-                                    print("tapped Here>>>>${notification.userId}");
-                                    print("tapped Main user Id>>>>${notification.mainUserId}");
-                                    print("tapped Main user Id>>>>${notification.notification}");
-                                    print("tapped Main user Id>>>>${notification.createdBy}");
-                                    print("tapped Main user Id>>>>${notification.friendRequestId}");
-                                    print("tapped Main user Id>>>>${notification.friendRequestId}");
-
-                                    context.push(
-                                      AppRoutes.socialUserProfile,
-                                      extra: {
-                                        'userId': "${notification.mainUserId}",
-                                        'userName': '',
-                                        'userAvatar': '',
-                                      },
-                                    );
-                                  }
+                                  isLoading: isProcessing,
+                                  onAvatarTap: !isBusy &&
+                                          (canOpenProfile || canOpenLiveAvatar)
+                                      ? () => _handleAvatarTap(
+                                            context,
+                                            notification,
+                                          )
                                       : null,
+                                  onKebabTap: isBusy
+                                      ? null
+                                      : () => _showCardOptions(
+                                            context,
+                                            notification,
+                                          ),
+                                  onCardTap: tapAction ==
+                                              _InboxNotificationTapAction
+                                                  .none ||
+                                          isBusy
+                                      ? null
+                                      : () => _handleNotificationTap(
+                                            context,
+                                            notification,
+                                          ),
                                 ),
                               );
                             },
@@ -546,6 +1046,13 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   }
 }
 
+
+enum _InboxNotificationTapAction {
+  none,
+  openPost,
+  openPostComments,
+  openProfile,
+}
 
 class InboxShimmer extends StatelessWidget {
   const InboxShimmer({super.key});

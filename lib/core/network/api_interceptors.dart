@@ -137,14 +137,29 @@ class ApiInterceptors {
           failure = UnknownFailure(message: errorMessage);
         }
 
-        // Show snackbar for error message
-        // For validation errors, show all validation messages
-        if (failure is ValidationFailure) {
-          final validationFailure = failure as ValidationFailure;
-          final messages = validationFailure.getAllMessages();
-          AppSnackbar.showError(messages);
-        } else {
-          AppSnackbar.showError(errorMessage);
+        // Show snackbar for error message (skip silent background endpoints)
+        final requestPath = error.requestOptions.path;
+        final isSilentShareTracking =
+            requestPath.contains('Reel_share/create');
+
+        if (!isSilentShareTracking) {
+          final statusCode = error.response?.statusCode;
+          final isHttpSuccess = statusCode != null &&
+              statusCode >= 200 &&
+              statusCode <= 300;
+
+          if (statusCode != null && !isHttpSuccess) {
+            // Any HTTP status outside 200–300 is a server/API error (suppressed when disabled).
+            final message = failure is ValidationFailure
+                ? failure.getAllMessages()
+                : errorMessage;
+            AppSnackbar.showServerError(message);
+          } else if (failure is ValidationFailure) {
+            final validationFailure = failure as ValidationFailure;
+            AppSnackbar.showError(validationFailure.getAllMessages());
+          } else {
+            AppSnackbar.showError(errorMessage);
+          }
         }
 
         return handler.reject(

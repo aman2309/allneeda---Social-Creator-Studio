@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geocoding/geocoding.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../../services/permission_helper.dart';
+import 'package:mr_amani_customer_app/core/utils/location_address_formatter.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 
 /// Result returned when user selects a location on the map.
@@ -34,10 +35,14 @@ class SocialLocationSelectPage extends StatefulWidget {
 
 class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
   GoogleMapController? _mapController;
-  LatLng _selectedPosition = const LatLng(28.6139, 77.2090); // Default: New Delhi
+  LatLng _selectedPosition = const LatLng(
+    28.6139,
+    77.2090,
+  ); // Default: New Delhi
   String _address = 'Loading...';
   bool _isLoadingLocation = true;
   bool _isGeocoding = false;
+  bool _hasLocationAccess = false;
   Timer? _geocodeDebounce;
 
   @override
@@ -57,13 +62,13 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
     try {
       // Check location permission (no request - use PermissionHelper)
       if (!mounted) return;
-      final hasLocation = await PermissionHelper.instance.checkLocationForFeature(
-        context,
-        featureName: 'selecting location',
-      );
+      final hasLocation = await PermissionHelper.instance
+          .checkLocationForFeature(context, featureName: 'selecting location');
+      if (!mounted) return;
       if (!hasLocation) {
         if (mounted) {
           setState(() {
+            _hasLocationAccess = false;
             _isLoadingLocation = false;
             _address = 'Location permission denied';
           });
@@ -71,11 +76,12 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
         return;
       }
 
-      LocationPermission permission = await Geolocator.checkPermission();
-
-      if (permission == LocationPermission.deniedForever) {
+      final position = await PermissionHelper.instance
+          .getCurrentPositionIfAllowed();
+      if (position == null) {
         if (mounted) {
           setState(() {
+            _hasLocationAccess = false;
             _isLoadingLocation = false;
             _address = 'Location permission denied';
           });
@@ -83,32 +89,21 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
         return;
       }
 
-      if (permission == LocationPermission.whileInUse ||
-          permission == LocationPermission.always) {
-        final position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high,
-        );
-        if (mounted) {
-          setState(() {
-            _selectedPosition = LatLng(position.latitude, position.longitude);
-            _isLoadingLocation = false;
-            _address = 'Getting address...';
-          });
-          _reverseGeocode(_selectedPosition);
-        }
-      } else {
-        if (mounted) {
-          setState(() {
-            _isLoadingLocation = false;
-            _address = 'Drag map to select location';
-          });
-        }
+      if (mounted) {
+        setState(() {
+          _hasLocationAccess = true;
+          _selectedPosition = LatLng(position.latitude, position.longitude);
+          _isLoadingLocation = false;
+          _address = 'Getting address...';
+        });
+        _reverseGeocode(_selectedPosition);
       }
     } catch (e) {
       if (mounted) {
         setState(() {
+          _hasLocationAccess = false;
           _isLoadingLocation = false;
-          _address = 'Drag map to select location';
+          _address = 'Location permission denied';
         });
       }
     }
@@ -129,18 +124,8 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
         if (!mounted) return;
         if (placemarks.isNotEmpty) {
           final p = placemarks.first;
-          final parts = <String>[
-            if (p.street != null && p.street!.isNotEmpty) p.street!,
-            if (p.subLocality != null && p.subLocality!.isNotEmpty)
-              p.subLocality!,
-            if (p.locality != null && p.locality!.isNotEmpty) p.locality!,
-            if (p.administrativeArea != null &&
-                p.administrativeArea!.isNotEmpty)
-              p.administrativeArea!,
-            if (p.country != null && p.country!.isNotEmpty) p.country!,
-          ];
           setState(() {
-            _address = parts.join(', ').trim();
+            _address = LocationAddressFormatter.formatPlacemark(p);
             if (_address.isEmpty) {
               _address =
                   '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}';
@@ -170,22 +155,27 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
   }
 
   void _onCameraIdle() {
+    if (!_hasLocationAccess) return;
     _reverseGeocode(_selectedPosition);
   }
 
   void _onConfirm() {
-    Navigator.of(context).pop(LocationSelectResult(
-      address: _address,
-      latitude: _selectedPosition.latitude,
-      longitude: _selectedPosition.longitude,
-    ));
+    Navigator.of(context).pop(
+      LocationSelectResult(
+        address: _address,
+        latitude: _selectedPosition.latitude,
+        longitude: _selectedPosition.longitude,
+      ),
+    );
   }
 
   void _centerOnCurrentLocation() async {
+    if (!_hasLocationAccess) return;
     try {
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
+      final position = await PermissionHelper.instance
+          .getCurrentPositionIfAllowed();
+      if (position == null) return;
+      if (!mounted) return;
       final latLng = LatLng(position.latitude, position.longitude);
       _mapController?.animateCamera(CameraUpdate.newLatLng(latLng));
       setState(() {
@@ -194,6 +184,88 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
       });
       _reverseGeocode(latLng);
     } catch (_) {}
+  }
+
+  Widget _buildLocationDeniedView() {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0F1724),
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 28.w),
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                  color: Colors.white,
+                ),
+              ),
+              const Spacer(),
+              Icon(
+                Icons.location_off_outlined,
+                color: Colors.white70,
+                size: 64.w,
+              ),
+              SizedBox(height: 20.h),
+              Text(
+                'Location Permission Required',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              SizedBox(height: 10.h),
+              Text(
+                'Enable location permission to add a location to your post.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 14.sp,
+                  height: 1.5,
+                ),
+              ),
+              SizedBox(height: 28.h),
+              SizedBox(
+                width: double.infinity,
+                height: 52.h,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    await openAppSettings();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFF467E),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                  ),
+                  child: Text(
+                    'Open Settings',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 12.h),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  'Not Now',
+                  style: TextStyle(color: Colors.white70, fontSize: 15.sp),
+                ),
+              ),
+              const Spacer(),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -217,6 +289,10 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
       );
     }
 
+    if (!_hasLocationAccess) {
+      return _buildLocationDeniedView();
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFF0F1724),
       body: Stack(
@@ -227,7 +303,7 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
               target: _selectedPosition,
               zoom: 15.0,
             ),
-            myLocationEnabled: true,
+            myLocationEnabled: _hasLocationAccess,
             myLocationButtonEnabled: false,
             zoomControlsEnabled: false,
             mapType: MapType.normal,
@@ -340,7 +416,12 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
             right: 0,
             bottom: 0,
             child: Container(
-              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, MediaQuery.of(context).padding.bottom + 20.h),
+              padding: EdgeInsets.fromLTRB(
+                20.w,
+                20.h,
+                20.w,
+                MediaQuery.of(context).padding.bottom + 20.h,
+              ),
               decoration: BoxDecoration(
                 color: const Color(0xFF1A1A1A),
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
@@ -359,7 +440,11 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
                   // Address preview
                   Row(
                     children: [
-                      Icon(Icons.location_on, color: const Color(0xFFFF467E), size: 24.w),
+                      Icon(
+                        Icons.location_on,
+                        color: const Color(0xFFFF467E),
+                        size: 24.w,
+                      ),
                       SizedBox(width: 12.w),
                       Expanded(
                         child: Text(

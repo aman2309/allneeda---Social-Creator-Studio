@@ -25,16 +25,40 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, UserLoginResponse>> checkUserLogin(
       String phoneNo,
       String countryCode,
-
       ) async {
     if (await networkInfo.isConnected) {
       try {
-        // final response = await remoteDataSource.checkUserLogin(phoneNo);
-
         final response = await remoteDataSource.checkUserLogin(
           phoneNo,
           countryCode,
         );
+        return Right(response);
+      } on ValidationException catch (e) {
+        return Left(ValidationFailure(message: e.message, errors: e.errors));
+      } on NotFoundException catch (e) {
+        return Left(ServerFailure(message: e.message, statusCode: 404));
+      } on ServerException catch (e) {
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
+      } on NetworkException catch (e) {
+        return Left(NetworkFailure(message: e.message));
+      } catch (e) {
+        return Left(UnknownFailure(message: e.toString()));
+      }
+    } else {
+      return Left(NetworkFailure(message: 'No internet connection'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, VerifyOtpResponse>> loginWithEmail(
+    String email,
+    String password,
+  ) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final response = await remoteDataSource.loginWithEmail(email, password);
         return Right(response);
       } on ValidationException catch (e) {
         return Left(ValidationFailure(message: e.message, errors: e.errors));
@@ -86,7 +110,6 @@ class AuthRepositoryImpl implements AuthRepository {
       ) async {
     if (await networkInfo.isConnected) {
       try {
-        // final response = await remoteDataSource.resendOTP(phoneNo, role);
         final response = await remoteDataSource.resendOTP(
           phoneNo,
           countryCode,
@@ -121,12 +144,6 @@ class AuthRepositoryImpl implements AuthRepository {
       }) async {
     if (await networkInfo.isConnected) {
       try {
-        // final response = await remoteDataSource.verifyOTP(
-        //   phoneNo,
-        //   otp,
-        //   role: role,
-        //   hobby: hobby,
-        // );
         final response = await remoteDataSource.verifyOTP(
           phoneNo,
           countryCode,
@@ -157,12 +174,12 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, UserRegistrationResponse>> createUser({
     required String firstName,
     required String lastName,
-    String? email, // ✅ ADD THIS
-
+    String? email,
     required String phoneNo,
     required String countryCode,
     required String dob,
     required bool isAgreeTermsConditions,
+    required String password,
     required int roleId,
     required bool status,
     String? userImage,
@@ -175,9 +192,10 @@ class AuthRepositoryImpl implements AuthRepository {
           lastName: lastName,
           email: email,
           phoneNo: phoneNo,
-          countryCode:countryCode,
+          countryCode: countryCode,
           dob: dob,
           isAgreeTermsConditions: isAgreeTermsConditions,
+          password: password,
           roleId: roleId,
           status: status,
           userImage: userImage,
@@ -212,6 +230,81 @@ class AuthRepositoryImpl implements AuthRepository {
         return Right(response);
       } on NotFoundException catch (e) {
         return Left(ServerFailure(message: e.message, statusCode: 404));
+      } on ServerException catch (e) {
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
+      } on NetworkException catch (e) {
+        return Left(NetworkFailure(message: e.message));
+      } catch (e) {
+        return Left(UnknownFailure(message: e.toString()));
+      }
+    } else {
+      return Left(NetworkFailure(message: 'No internet connection'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, OtpResponse>> forgotPasswordMobileVerify({
+    required String email,
+  }) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final response =
+            await remoteDataSource.forgotPasswordMobileVerify(email: email);
+        return Right(response);
+      } on ServerException catch (e) {
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
+      } on NetworkException catch (e) {
+        return Left(NetworkFailure(message: e.message));
+      } catch (e) {
+        return Left(UnknownFailure(message: e.toString()));
+      }
+    } else {
+      return Left(NetworkFailure(message: 'No internet connection'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> forgotPasswordOtpVerify({
+    required String email,
+    required String otp,
+  }) async {
+    if (await networkInfo.isConnected) {
+      try {
+        await remoteDataSource.forgotPasswordOtpVerify(
+          email: email,
+          otp: otp,
+        );
+        return const Right(null);
+      } on ServerException catch (e) {
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
+      } on NetworkException catch (e) {
+        return Left(NetworkFailure(message: e.message));
+      } catch (e) {
+        return Left(UnknownFailure(message: e.toString()));
+      }
+    } else {
+      return Left(NetworkFailure(message: 'No internet connection'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> forgotPasswordChangePassword({
+    required String email,
+    required String newPassword,
+  }) async {
+    if (await networkInfo.isConnected) {
+      try {
+        await remoteDataSource.forgotPasswordChangePassword(
+          email: email,
+          newPassword: newPassword,
+        );
+        return const Right(null);
       } on ServerException catch (e) {
         return Left(
           ServerFailure(message: e.message, statusCode: e.statusCode),
