@@ -69,17 +69,33 @@ class AuthController extends GetxController {
       //   "status": true,
       // };
 
+      // final body = {
+      //   "firstName": user["firstName"],
+      //   "lastName": user["lastName"],
+      //
+      //   /// ✅ EMAIL OPTIONAL
+      //   "email": user["email"] ?? "",
+      //
+      //   /// ✅ TWITTER SUPPORT
+      //   "socialId": user["socialId"],
+      //   "username": user["username"],
+      //   "loginType": user["loginType"],
+      //
+      //   "phoneNo": phone,
+      //   "RegistrationType": "Individual",
+      //   "isAgreeTermsConditions": true,
+      //   "role_id": 2,
+      //   "status": true,
+      // };
       final body = {
-        "firstName": user["firstName"],
-        "lastName": user["lastName"],
-
-        /// ✅ EMAIL OPTIONAL
+        "firstName": user["firstName"] ?? "",
+        "lastName": user["lastName"] ?? "",
         "email": user["email"] ?? "",
 
-        /// ✅ TWITTER SUPPORT
-        "socialId": user["socialId"],
-        "username": user["username"],
-        "loginType": user["loginType"],
+        /// SOCIAL
+        "socialId": user["socialId"] ?? "",
+        "username": user["username"] ?? "",
+        "loginType": user["loginType"] ?? "",
 
         "phoneNo": phone,
         "RegistrationType": "Individual",
@@ -87,6 +103,8 @@ class AuthController extends GetxController {
         "role_id": 2,
         "status": true,
       };
+
+      print("📤 REQUEST BODY => $body");
       print("📤 REQUEST BODY => $body");
 
       final res = await api.socialLogin(body);

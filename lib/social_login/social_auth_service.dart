@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:twitter_login/twitter_login.dart';
 
 import '../core/constants/app_constants.dart';
 
@@ -56,10 +57,20 @@ class SocialAuthService {
 
       final name = user.displayName?.split(' ') ?? [];
 
+      // return {
+      //   'firstName': name.isNotEmpty ? name.first : '',
+      //   'lastName': name.length > 1 ? name.last : '',
+      //   'email': user.email,
+      // };
       return {
         'firstName': name.isNotEmpty ? name.first : '',
-        'lastName': name.length > 1 ? name.last : '',
+        'lastName': name.length > 1 ? name.sublist(1).join(' ') : '',
         'email': user.email,
+
+        /// SOCIAL
+        'socialId': user.id,
+        'username': user.email.split('@').first,
+        'loginType': 'google',
       };
     } on GoogleSignInException catch (e, stack) {
       debugPrint(
@@ -110,18 +121,34 @@ class SocialAuthService {
       print("✅ FACEBOOK LOGIN SUCCESS");
 
       /// 🔥 GET USER DATA
+      // final data = await FacebookAuth.instance.getUserData(
+      //   fields: "name,email",
+      // );
       final data = await FacebookAuth.instance.getUserData(
-        fields: "name,email",
+        fields: "id,name,email",
       );
 
       print("📦 FB USER DATA => $data");
 
       final name = (data["name"] ?? "").split(" ");
 
+      // return {
+      //   "firstName": name.isNotEmpty ? name.first : "",
+      //   "lastName": name.length > 1 ? name.last : "",
+      //   "email": data["email"] ?? "",
+      // };
       return {
         "firstName": name.isNotEmpty ? name.first : "",
-        "lastName": name.length > 1 ? name.last : "",
+        "lastName": name.length > 1 ? name.sublist(1).join(" ") : "",
         "email": data["email"] ?? "",
+
+        /// SOCIAL
+        "socialId": data["id"]?.toString() ?? "",
+        "username": (data["email"] ?? "").isNotEmpty
+            ? data["email"].toString().split("@").first
+            : "fb_${data["id"]}",
+
+        "loginType": "facebook",
       };
 
     } catch (e, stack) {
@@ -131,112 +158,257 @@ class SocialAuthService {
     }
   }
 
+  // / ================= TWITTER =================
+  // Future<Map<String, dynamic>?> twitterLogin() async {
+  //   try {
+  //     print("🚀 TWITTER LOGIN START");
+  //
+  //     final dio = Dio();
+  //
+  //     const generateAuthUrlApi =
+  //         "https://api-dev.allneeda.com/api/api/v2/crossPosting/generateTwitterAuthUrl";
+  //
+  //     const verifyApi =
+  //         "https://api-dev.allneeda.com/api/api/v2/crossPosting/verifyTwitterToken";
+  //
+  //     /// ================= STEP 1: GET AUTH URL =================
+  //     final response = await dio.get(generateAuthUrlApi);
+  //
+  //     print("📦 AUTH RESPONSE => ${response.data}");
+  //
+  //     final data = response.data;
+  //
+  //     String? authUrl;
+  //
+  //     if (data["authUrl"] != null) {
+  //       authUrl = data["authUrl"];
+  //     } else if (data["message"] is Map) {
+  //       authUrl = data["message"]["authUrl"];
+  //     }
+  //
+  //     if (authUrl == null || authUrl.isEmpty) {
+  //       throw Exception("Auth URL missing");
+  //     }
+  //
+  //     print("🌍 OPENING TWITTER");
+  //
+  //     /// ================= STEP 2: OPEN WEB =================
+  //     final result = await FlutterWebAuth2.authenticate(
+  //       url: authUrl,
+  //       callbackUrlScheme: "allneeda",
+  //     );
+  //
+  //     print("🔁 CALLBACK => $result");
+  //
+  //     final uri = Uri.parse(result);
+  //
+  //     final code = uri.queryParameters["code"];
+  //     final accessToken = uri.queryParameters["accessToken"];
+  //
+  //     print("📌 code => $code");
+  //     print("📌 accessToken => $accessToken");
+  //
+  //     if (code == null && accessToken == null) {
+  //       throw Exception("Twitter auth failed");
+  //     }
+  //
+  //     /// ================= STEP 3: VERIFY =================
+  //     final verifyResponse = await dio.post(
+  //       verifyApi,
+  //       data: {
+  //         "code": code,
+  //         "accessToken": accessToken,
+  //       },
+  //     );
+  //
+  //     print("✅ VERIFY RESPONSE => ${verifyResponse.data}");
+  //
+  //     final resData = verifyResponse.data;
+  //
+  //     if (resData["success"] != true) {
+  //       throw Exception(resData["message"]);
+  //     }
+  //
+  //     /// ================= SAFE PARSING =================
+  //     Map<String, dynamic>? user;
+  //
+  //     if (resData["message"] is Map &&
+  //         resData["message"]["data"] != null) {
+  //       user = resData["message"]["data"];
+  //     } else {
+  //       throw Exception("Invalid Twitter response structure");
+  //     }
+  //
+  //     print("✅ Parsed User => $user");
+  //
+  //     /// ================= NAME SPLIT SAFE =================
+  //     final fullName = user!["name"]?.toString() ?? "";
+  //     final nameParts = fullName.split(" ");
+  //
+  //     final firstName = nameParts.isNotEmpty ? nameParts.first : "";
+  //     final lastName = nameParts.length > 1 ? nameParts.last : "";
+  //
+  //     /// ================= RETURN =================
+  //     return {
+  //       "firstName": firstName,
+  //       "lastName": lastName,
+  //       "email": "", // Twitter usually email nahi deta
+  //       /// ✅ MUST ADD
+  //       "socialId": user["id"]?.toString() ?? "",
+  //       "username": user["username"]?.toString(),
+  //       "loginType": "twitter",
+  //       "phoneNo": "",
+  //
+  //     };
+  //
+  //   } catch (e, stack) {
+  //     print("❌ TWITTER LOGIN ERROR => $e");
+  //     print("❌ STACK => $stack");
+  //     rethrow;
+  //   }
+  // }
+
   /// ================= TWITTER =================
+  // Future<Map<String, dynamic>?> twitterLogin() async {
+  //   try {
+  //     print("🚀 TWITTER LOGIN START");
+  //
+  //     final dio = Dio();
+  //
+  //     const generateAuthUrlApi =
+  //         "https://flyweistechnologies.com/api/api/v2/crossPosting/generateTwitterAuthUrl";
+  //
+  //     const verifyApi =
+  //         "https://flyweistechnologies.com/api/api/v2/crossPosting/verifyTwitterToken";
+  //
+  //     /// ================= STEP 1: GET AUTH URL =================
+  //     final response = await dio.get(generateAuthUrlApi);
+  //
+  //     print("📦 AUTH RESPONSE => ${response.data}");
+  //
+  //     final data = response.data;
+  //
+  //     String? authUrl;
+  //
+  //     if (data["authUrl"] != null) {
+  //       authUrl = data["authUrl"];
+  //     } else if (data["message"] is Map) {
+  //       authUrl = data["message"]["authUrl"];
+  //     }
+  //
+  //     if (authUrl == null || authUrl.isEmpty) {
+  //       throw Exception("Auth URL missing");
+  //     }
+  //
+  //     print("🌍 OPENING TWITTER");
+  //
+  //     /// ================= STEP 2: OPEN WEB =================
+  //     final result = await FlutterWebAuth2.authenticate(
+  //       url: authUrl,
+  //       callbackUrlScheme: "allneeda",
+  //     );
+  //
+  //     print("🔁 CALLBACK => $result");
+  //
+  //     final uri = Uri.parse(result);
+  //
+  //     final code = uri.queryParameters["code"];
+  //     final accessToken = uri.queryParameters["accessToken"];
+  //
+  //     print("📌 code => $code");
+  //     print("📌 accessToken => $accessToken");
+  //
+  //     if (code == null && accessToken == null) {
+  //       throw Exception("Twitter auth failed");
+  //     }
+  //
+  //     /// ================= STEP 3: VERIFY =================
+  //     final verifyResponse = await dio.post(
+  //       verifyApi,
+  //       data: {
+  //         "code": code,
+  //         "accessToken": accessToken,
+  //       },
+  //     );
+  //
+  //     print("✅ VERIFY RESPONSE => ${verifyResponse.data}");
+  //
+  //     final resData = verifyResponse.data;
+  //
+  //     if (resData["success"] != true) {
+  //       throw Exception(resData["message"]);
+  //     }
+  //
+  //     /// ================= SAFE PARSING =================
+  //     Map<String, dynamic>? user;
+  //
+  //     if (resData["message"] is Map &&
+  //         resData["message"]["data"] != null) {
+  //       user = resData["message"]["data"];
+  //     } else {
+  //       throw Exception("Invalid Twitter response structure");
+  //     }
+  //
+  //     print("✅ Parsed User => $user");
+  //
+  //     /// ================= NAME SPLIT SAFE =================
+  //     final fullName = user!["name"]?.toString() ?? "";
+  //     final nameParts = fullName.split(" ");
+  //
+  //     final firstName = nameParts.isNotEmpty ? nameParts.first : "";
+  //     final lastName = nameParts.length > 1 ? nameParts.last : "";
+  //
+  //     /// ================= RETURN =================
+  //     return {
+  //       "firstName": firstName,
+  //       "lastName": lastName,
+  //       "email": "", // Twitter usually email nahi deta
+  //       /// ✅ MUST ADD
+  //       "socialId": user["id"]?.toString(),
+  //       "username": user["username"]?.toString(),
+  //       "loginType": "twitter",
+  //       "phoneNo": "",
+  //
+  //     };
+  //
+  //   } catch (e, stack) {
+  //     print("❌ TWITTER LOGIN ERROR => $e");
+  //     print("❌ STACK => $stack");
+  //     rethrow;
+  //   }
+  // }
+
   Future<Map<String, dynamic>?> twitterLogin() async {
     try {
-      print("🚀 TWITTER LOGIN START");
-
-      final dio = Dio();
-
-      const generateAuthUrlApi =
-          "https://flyweistechnologies.com/api/api/v2/crossPosting/generateTwitterAuthUrl";
-
-      const verifyApi =
-          "https://flyweistechnologies.com/api/api/v2/crossPosting/verifyTwitterToken";
-
-      /// ================= STEP 1: GET AUTH URL =================
-      final response = await dio.get(generateAuthUrlApi);
-
-      print("📦 AUTH RESPONSE => ${response.data}");
-
-      final data = response.data;
-
-      String? authUrl;
-
-      if (data["authUrl"] != null) {
-        authUrl = data["authUrl"];
-      } else if (data["message"] is Map) {
-        authUrl = data["message"]["authUrl"];
-      }
-
-      if (authUrl == null || authUrl.isEmpty) {
-        throw Exception("Auth URL missing");
-      }
-
-      print("🌍 OPENING TWITTER");
-
-      /// ================= STEP 2: OPEN WEB =================
-      final result = await FlutterWebAuth2.authenticate(
-        url: authUrl,
-        callbackUrlScheme: "allneeda",
+      final twitterLogin = TwitterLogin(
+        apiKey: "KDAduNkoeqRTJkcuOtv1ECG3U",
+        apiSecretKey: "l0SBS5cw96DEFeaVytYyKbIsXapQGjTM6WEbUVLI1B7rR6fcPc",
+        redirectURI: 'allneeda://callback',
       );
 
-      print("🔁 CALLBACK => $result");
+      final authResult = await twitterLogin.login();
 
-      final uri = Uri.parse(result);
-
-      final code = uri.queryParameters["code"];
-      final accessToken = uri.queryParameters["accessToken"];
-
-      print("📌 code => $code");
-      print("📌 accessToken => $accessToken");
-
-      if (code == null && accessToken == null) {
-        throw Exception("Twitter auth failed");
+      if (authResult.status != TwitterLoginStatus.loggedIn) {
+        return null;
       }
 
-      /// ================= STEP 3: VERIFY =================
-      final verifyResponse = await dio.post(
-        verifyApi,
-        data: {
-          "code": code,
-          "accessToken": accessToken,
-        },
-      );
+      final user = authResult.user;
 
-      print("✅ VERIFY RESPONSE => ${verifyResponse.data}");
-
-      final resData = verifyResponse.data;
-
-      if (resData["success"] != true) {
-        throw Exception(resData["message"]);
+      if (user == null) {
+        throw Exception('Twitter user not found');
       }
 
-      /// ================= SAFE PARSING =================
-      Map<String, dynamic>? user;
+      final parts = (user.name ?? '').split(' ');
 
-      if (resData["message"] is Map &&
-          resData["message"]["data"] != null) {
-        user = resData["message"]["data"];
-      } else {
-        throw Exception("Invalid Twitter response structure");
-      }
-
-      print("✅ Parsed User => $user");
-
-      /// ================= NAME SPLIT SAFE =================
-      final fullName = user!["name"]?.toString() ?? "";
-      final nameParts = fullName.split(" ");
-
-      final firstName = nameParts.isNotEmpty ? nameParts.first : "";
-      final lastName = nameParts.length > 1 ? nameParts.last : "";
-
-      /// ================= RETURN =================
       return {
-        "firstName": firstName,
-        "lastName": lastName,
-        "email": "", // Twitter usually email nahi deta
-        /// ✅ MUST ADD
-        "socialId": user["id"]?.toString(),
-        "username": user["username"]?.toString(),
+        "firstName": parts.isNotEmpty ? parts.first : "",
+        "lastName": parts.length > 1 ? parts.sublist(1).join(' ') : "",
+        "email": user.email ?? "",
+        "socialId": user.id.toString(),
+        "username": user.screenName ?? "",
         "loginType": "twitter",
-        "phoneNo": "",
-
       };
-
-    } catch (e, stack) {
-      print("❌ TWITTER LOGIN ERROR => $e");
-      print("❌ STACK => $stack");
+    } catch (e) {
       rethrow;
     }
   }

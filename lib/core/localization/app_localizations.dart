@@ -69,7 +69,7 @@ class AppLocalizations {
       'loginForgotPassword': 'Forgot Password?',
       'loginContinue': 'Continue',
       'loginDontHaveAccount': 'Don\'t have an account?',
-      'loginSignUp': 'Sign Up',
+      'loginSignUp': 'Sign Up here',
       // Register page
       'registerCreateAccount': 'Create Account',
       'registerWelcomeSubtitle': 'Welcome! Let\'s Get You Started.',

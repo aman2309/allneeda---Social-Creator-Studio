@@ -204,14 +204,14 @@ class ApiEndpoints {
   static const String reportIssue = '/api/ReportAnIssue/create';
 
   // File upload endpoints
-  static const String uploadFile = '/api/v2/upload/loadfile';
+  static const String uploadFile = 'auth/api/v2/upload/loadfile';
 
   // User QR Code endpoints
   static String getUserQrCodeImage(int userId) =>
       '/api/v2/user/qrcode/$userId/image';
 
   // Social / Reel endpoints
-  static const String getAllBusinessTags = '/api/v2/BusinessTag/getAll';
+  static const String getAllBusinessTags = '/social/api/v2/BusinessTag/getAll';
   // static const String createReel = '/api/v2/Reel/create';
   // static const String createReShareReel = '/api/v2/Reel/createReShareReel';
   // static const String getAllReels = '/api/v2/Reel/getAll';

@@ -155,9 +155,10 @@ dependencies:
 
   google_sign_in: ^7.2.0
   flutter_facebook_auth: ^7.1.5
-  twitter_login:
+#  twitter_login:
   flutter_contacts: ^2.0.2
   firebase_database: ^12.3.0
+  twitter_login: ^4.4.2
 
 
 dev_dependencies:

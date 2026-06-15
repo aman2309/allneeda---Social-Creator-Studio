@@ -237,50 +237,70 @@ class _LoginPageState extends State<LoginPage> {
     final localizations = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.black,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 39.w),
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  SizedBox(height: 17.h),
+                  // SizedBox(height: 17.h),
                   // Logo
                   SizedBox(
                     width: 143.w,
-                    height: 140.928.h,
+                    height: 145.928.h,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(100.r),
                       child: Image.asset(
                         'assets/images/logo_ellipse.png',
                         width: 143.w,
-                        height: 140.928.h,
-                        fit: BoxFit.cover,
+                        height: 150.928.h,
+                        // fit: BoxFit.cover,
                       ),
                     ),
                   ),
-                  SizedBox(height: 21.h),
+                  // SizedBox(height: 21.h),
                   // "Login or Sign up" divider
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(width: 72.w, height: 1.h, color: Colors.black),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10.w),
-                        child: Text(
-                          localizations.loginOrSignUp,
-                          style: GoogleFonts.poppins(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.normal,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ),
-                      Container(width: 72.w, height: 1.h, color: Colors.black),
-                    ],
+                  // Row(
+                  //   mainAxisAlignment: MainAxisAlignment.center,
+                  //   children: [
+                  //     Container(width: 72.w, height: 1.h, color: Colors.black),
+                  //     Padding(
+                  //       padding: EdgeInsets.symmetric(horizontal: 10.w),
+                  //       child: Text(
+                  //         localizations.loginOrSignUp,
+                  //         style: GoogleFonts.poppins(
+                  //           fontSize: 15.sp,
+                  //           fontWeight: FontWeight.normal,
+                  //           color: Colors.black,
+                  //         ),
+                  //       ),
+                  //     ),
+                  //     Container(width: 72.w, height: 1.h, color: Colors.black),
+                  //   ],
+                  // ),
+                  Text(
+                    'Welcome back',
+                    style: GoogleFonts.poppins(
+                      fontSize: 28.sp,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+
+                  SizedBox(height: 8.h),
+
+                  Text(
+                    'Login to your account by using phone number or email address that you provided.',
+                    textAlign: TextAlign.center,
+                    // maxLines: 2,
+                    style: GoogleFonts.poppins(
+                      fontSize: 12.5.sp,
+                      color: Colors.white.withOpacity(.6),
+                    ),
                   ),
                   SizedBox(height: 46.h),
                   // Login method selector
@@ -288,6 +308,7 @@ class _LoginPageState extends State<LoginPage> {
                     child: SizedBox(
                       width: 305.w,
                       child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
                             child: _LoginMethodTab(
@@ -296,7 +317,7 @@ class _LoginPageState extends State<LoginPage> {
                               onTap: () => _switchLoginMethod(_LoginMethod.phone),
                             ),
                           ),
-                          SizedBox(width: 10.w),
+                          SizedBox(width: 20.w),
                           Expanded(
                             child: _LoginMethodTab(
                               label: localizations.loginEmail,
@@ -333,7 +354,8 @@ class _LoginPageState extends State<LoginPage> {
                               _phoneError = Validators.validatePhone(phone);
                             });
                           },
-                          height: 46.137.h,
+                          // height: 46.137.h,
+                          height: 48.h,
                           useLightTheme: true,
                           errorText: _phoneError,
                         ),
@@ -427,73 +449,149 @@ class _LoginPageState extends State<LoginPage> {
                   ],
                   SizedBox(height: 15.h),
                   // Continue button
-                  Center(
-                    child: IgnorePointer(
-                      ignoring: _isLoading,
-                      child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 180),
-                        opacity: _isLoading ? 0.85 : 1,
-                        child: SizedBox(
-                          width: 333.w,
-                          height: 50.h,
-                          child: ElevatedButton(
-                            onPressed: () async {
-                              if (_isLoading) return;
+                  // Center(
+                  //   child: IgnorePointer(
+                  //     ignoring: _isLoading,
+                  //     child: AnimatedOpacity(
+                  //       duration: const Duration(milliseconds: 180),
+                  //       opacity: _isLoading ? 0.85 : 1,
+                  //       child: SizedBox(
+                  //         width: 333.w,
+                  //         height: 50.h,
+                  //         child: ElevatedButton(
+                  //           onPressed: () async {
+                  //             if (_isLoading) return;
+                  //
+                  //             FocusScope.of(context).unfocus();
+                  //
+                  //             setState(() {
+                  //               _isLoading = true;
+                  //             });
+                  //
+                  //             try {
+                  //               if (_loginMethod == _LoginMethod.phone) {
+                  //                 await _handlePhoneLogin();
+                  //               } else {
+                  //                 await _handleEmailLogin();
+                  //               }
+                  //             } finally {
+                  //               if (mounted) {
+                  //                 setState(() {
+                  //                   _isLoading = false;
+                  //                 });
+                  //               }
+                  //             }
+                  //           },
+                  //           style: ElevatedButton.styleFrom(
+                  //             backgroundColor: AppColors.brandRed,
+                  //             foregroundColor: Colors.white,
+                  //             disabledBackgroundColor: AppColors.brandRed,
+                  //             disabledForegroundColor: Colors.white,
+                  //             elevation: 0,
+                  //             shadowColor: Colors.transparent,
+                  //             splashFactory: NoSplash.splashFactory,
+                  //             shape: RoundedRectangleBorder(
+                  //               borderRadius: BorderRadius.circular(12.r),
+                  //             ),
+                  //           ),
+                  //           child: AnimatedSwitcher(
+                  //             duration: const Duration(milliseconds: 220),
+                  //             child: _isLoading
+                  //                 ? SizedBox(
+                  //               key: const ValueKey('loader'),
+                  //               width: 20.w,
+                  //               height: 20.h,
+                  //               child: ThemedLoader(
+                  //                 useLightColor: true,
+                  //                 strokeWidth: 2.w,
+                  //               ),
+                  //             )
+                  //                 : Text(
+                  //               localizations.loginContinue,
+                  //               key: const ValueKey('text'),
+                  //               style: GoogleFonts.poppins(
+                  //                 fontSize: 14.sp,
+                  //                 fontWeight: FontWeight.w600,
+                  //                 color: Colors.white,
+                  //               ),
+                  //             ),
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  Container(
+                    width: double.infinity,
+                    height: 52.h,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16.r),
+                      gradient: const LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          Color(0xFF299FF1),
+                          Color(0xFFB33BC2),
+                          Color(0xFFF9246B),
+                        ],
+                        stops: [0.0, 0.5, 1.0],
+                      ),
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16.r),
+                        onTap: _isLoading
+                            ? null
+                            : () async {
+                          FocusScope.of(context).unfocus();
 
-                              FocusScope.of(context).unfocus();
+                          setState(() {
+                            _isLoading = true;
+                          });
 
+                          try {
+                            if (_loginMethod == _LoginMethod.phone) {
+                              await _handlePhoneLogin();
+                            } else {
+                              await _handleEmailLogin();
+                            }
+                          } finally {
+                            if (mounted) {
                               setState(() {
-                                _isLoading = true;
+                                _isLoading = false;
                               });
-
-                              try {
-                                if (_loginMethod == _LoginMethod.phone) {
-                                  await _handlePhoneLogin();
-                                } else {
-                                  await _handleEmailLogin();
-                                }
-                              } finally {
-                                if (mounted) {
-                                  setState(() {
-                                    _isLoading = false;
-                                  });
-                                }
-                              }
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.brandRed,
-                              foregroundColor: Colors.white,
-                              disabledBackgroundColor: AppColors.brandRed,
-                              disabledForegroundColor: Colors.white,
-                              elevation: 0,
-                              shadowColor: Colors.transparent,
-                              splashFactory: NoSplash.splashFactory,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
+                            }
+                          }
+                        },
+                        child: Center(
+                          child: _isLoading
+                              ? SizedBox(
+                            width: 20.w,
+                            height: 20.h,
+                            child: ThemedLoader(
+                              useLightColor: true,
+                              strokeWidth: 2.w,
                             ),
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 220),
-                              child: _isLoading
-                                  ? SizedBox(
-                                key: const ValueKey('loader'),
-                                width: 20.w,
-                                height: 20.h,
-                                child: ThemedLoader(
-                                  useLightColor: true,
-                                  strokeWidth: 2.w,
-                                ),
-                              )
-                                  : Text(
+                          )
+                              : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
                                 localizations.loginContinue,
-                                key: const ValueKey('text'),
                                 style: GoogleFonts.poppins(
-                                  fontSize: 14.sp,
+                                  fontSize: 16.sp,
                                   fontWeight: FontWeight.w600,
                                   color: Colors.white,
                                 ),
                               ),
-                            ),
+                              SizedBox(width: 12.w),
+                              Icon(
+                                Icons.arrow_forward_rounded,
+                                color: Colors.white,
+                                size: 22.sp,
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -501,22 +599,50 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   SizedBox(height: 27.h),
                   // "or" divider
+                  // Row(
+                  //   mainAxisAlignment: MainAxisAlignment.center,
+                  //   children: [
+                  //     Container(width: 134.w, height: 1.h, color: Colors.white),
+                  //     Padding(
+                  //       padding: EdgeInsets.symmetric(horizontal: 10.w),
+                  //       child: Text(
+                  //         'Or login with',
+                  //         style: GoogleFonts.poppins(
+                  //           fontSize: 16.sp,
+                  //           fontWeight: FontWeight.w300,
+                  //           color: const Color(0xFFFFFFFF),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //     Container(width: 134.w, height: 1.h, color: Colors.white),
+                  //   ],
+                  // ),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(width: 72.w, height: 1.h, color: Colors.black),
+                      Expanded(
+                        child: Container(
+                          height: 1,
+                          color: Colors.white.withOpacity(0.15),
+                        ),
+                      ),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10.w),
+                        padding: EdgeInsets.symmetric(horizontal: 24.w),
                         child: Text(
-                          'or',
+                          'Or login with',
                           style: GoogleFonts.poppins(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.normal,
-                            color: const Color(0xFF4B4B4B),
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w300,
+                            color: Colors.white,
+                            height: 1,
                           ),
                         ),
                       ),
-                      Container(width: 72.w, height: 1.h, color: Colors.black),
+                      Expanded(
+                        child: Container(
+                          height: 1,
+                          color: Colors.white.withOpacity(0.15),
+                        ),
+                      ),
                     ],
                   ),
                   SizedBox(height: 54.h),
@@ -578,10 +704,11 @@ class _LoginPageState extends State<LoginPage> {
                         '${localizations.loginDontHaveAccount} ',
                         style: GoogleFonts.poppins(
                           fontSize: 14.667.sp,
-                          fontWeight: FontWeight.normal,
-                          color: const Color(0xFF717171),
+                          fontWeight: FontWeight.w300,
+                          color: const Color(0xFFAFAFAF),
                         ),
                       ),
+                      SizedBox(width: 2,),
                       TextButton(
                         onPressed: () {
                           context.push(AppRoutes.register);
@@ -596,7 +723,7 @@ class _LoginPageState extends State<LoginPage> {
                           style: GoogleFonts.poppins(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF303030),
+                            color: const Color(0xFFFFFFFF),
                           ),
                         ),
                       ),
@@ -614,6 +741,48 @@ class _LoginPageState extends State<LoginPage> {
 }
 
 /// Phone / Email tab selector for the login page
+// class _LoginMethodTab extends StatelessWidget {
+//   const _LoginMethodTab({
+//     required this.label,
+//     required this.isSelected,
+//     required this.onTap,
+//   });
+//
+//   final String label;
+//   final bool isSelected;
+//   final VoidCallback onTap;
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return GestureDetector(
+//       onTap: onTap,
+//       child: AnimatedContainer(
+//         duration: const Duration(milliseconds: 180),
+//         height: 47.464.h,
+//         decoration: BoxDecoration(
+//           color: isSelected ? AppColors.brandRed : Colors.white,
+//           borderRadius: BorderRadius.circular(9.104.r),
+//           border: Border.all(
+//             color: isSelected ? AppColors.brandRed : const Color(0xFFE3E3E3),
+//             width: 1.w,
+//           ),
+//         ),
+//         child: Center(
+//           child: Text(
+//             label,
+//             style: GoogleFonts.poppins(
+//               fontSize: 13.sp,
+//               fontWeight: FontWeight.w600,
+//               color: isSelected ? Colors.white : AppColors.brandRed,
+//               height: 15.821 / 13,
+//             ),
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
+
 class _LoginMethodTab extends StatelessWidget {
   const _LoginMethodTab({
     required this.label,
@@ -625,37 +794,50 @@ class _LoginMethodTab extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
+  bool get isPhone =>
+      label.toLowerCase().contains('phone');
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: 47.464.h,
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.brandRed : Colors.white,
-          borderRadius: BorderRadius.circular(9.104.r),
-          border: Border.all(
-            color: isSelected ? AppColors.brandRed : const Color(0xFFE3E3E3),
-            width: 1.w,
-          ),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: GoogleFonts.poppins(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w600,
-              color: isSelected ? Colors.white : AppColors.brandRed,
-              height: 15.821 / 13,
+      borderRadius: BorderRadius.circular(8.r),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 6.h),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              isPhone
+                  ? Icons.phone_outlined
+                  : Icons.mail_outline_rounded,
+              size: 18.sp,
+              color: isSelected
+                  ? Colors.white
+                  : Colors.white.withOpacity(0.45),
             ),
-          ),
+            SizedBox(width: 8.w),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontSize: 14.sp,
+                  fontWeight:
+                  isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected
+                      ? Colors.white
+                      : Colors.white.withOpacity(0.45),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
-
 /// Social login button widget for the login page
 class _SocialLoginButton extends StatelessWidget {
   final String iconPath;
@@ -668,11 +850,11 @@ class _SocialLoginButton extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
-        width: 72.w,
-        height: 48.h,
+        width: 60.w,
+        height: 60.h,
         decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xFFE3E3E3), width: 1.w),
-          borderRadius: BorderRadius.circular(25.r),
+          border: Border.all(color: const Color(0xFF171717), width: 1.w),
+          borderRadius: BorderRadius.circular(30.r),
         ),
         child: Center(
           child: SvgPicture.asset(

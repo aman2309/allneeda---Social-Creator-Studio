@@ -25,7 +25,7 @@ class AppConstants {
     final normalized = baseUrl.endsWith('/')
         ? baseUrl.substring(0, baseUrl.length - 1)
         : baseUrl;
-    return '$normalized/api';
+    return '$normalized/auth/api';
   }
 
   // Google Maps API Key

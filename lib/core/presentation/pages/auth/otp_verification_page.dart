@@ -750,7 +750,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
     final phoneNumber = widget.phoneNumber ?? '+91 9980677686';
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.black,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -759,36 +759,43 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
           ),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 39.w),
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
             child: Column(
               children: [
-                SizedBox(height: 40.h),
-                // Logo
-                Container(
-                  width: 143.w,
-                  height: 140.928.h,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEEEEEE),
-                    borderRadius: BorderRadius.circular(84.r),
-                  ),
-                  child: Stack(
-                    children: [
-                      // Logo image
-                      Center(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(84.r),
-                          child: Image.asset(
-                            'assets/images/logo_ellipse.png',
-                            width: 143.w,
-                            height: 140.928.h,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return const SizedBox.shrink();
-                            },
-                          ),
-                        ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    width: 48.w,
+                    height: 48.w,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: const Color(0xFF2B2B2B),
                       ),
-                    ],
+                      borderRadius: BorderRadius.circular(14.r),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
+                      onPressed: () => context.pop(),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 20.h),
+
+                Container(
+                  width: 96.w,
+                  height: 96.w,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F0F10),
+                    borderRadius: BorderRadius.circular(24.r),
+                  ),
+                  child: Center(
+                    child: Image.asset(
+                      'assets/images/logo_ellipse.png',
+                    ),
                   ),
                 ),
                 SizedBox(height: 18.h),
@@ -798,7 +805,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                   style: GoogleFonts.poppins(
                     fontSize: 24.sp,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.lightBlack,
+                    color: Colors.white,
                   ),
                 ),
                 SizedBox(height: 53.h),
@@ -809,7 +816,8 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                     style: GoogleFonts.poppins(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.normal,
-                      color: const Color(0xFF202020),
+                      // color: const Color(0xFF202020),
+                      color: Colors.white.withOpacity(.6),
                     ),
                     children: [
                       TextSpan(
@@ -821,7 +829,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                         style: GoogleFonts.poppins(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.lightBlack,
+                          color: Colors.white.withOpacity(.6),
                         ),
                       ),
                     ],
@@ -877,141 +885,117 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                   onChanged: _onOtpChanged,
                   length: 4,
                 ),
+
                 SizedBox(height: 30.h),
-                // Timer and Resend - always visible for better UX
-                RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: GoogleFonts.poppins(
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.normal,
-                      color: const Color(0xFFB7BCCA),
-                    ),
-                    children: [
-                      TextSpan(text: '${localizations.otpExpireIn} '),
-                      TextSpan(
-                        text: _isTimerActive
-                            ? _formatTimer(_remainingSeconds)
-                            : '00:00s',
-                        style: GoogleFonts.poppins(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.lightBlack,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 8.h),
-                // Resend code - always visible: disabled during timer, enabled when expired
-                TextButton(
-                  onPressed: (_isTimerActive || _isResending)
-                      ? null
-                      : _resendCode,
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20.w,
-                      vertical: 12.h,
-                    ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: _isResending
-                      ? SizedBox(
-                          width: 16.w,
-                          height: 16.h,
-                          child: ThemedLoader(strokeWidth: 2.w),
-                        )
-                      : Text(
-                          _isTimerActive
-                              ? '${localizations.otpResendCode} (${_formatTimer(_remainingSeconds)})'
-                              : localizations.otpResendCode,
-                          style: GoogleFonts.poppins(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
-                            color: (_isTimerActive || _isResending)
-                                ? const Color(0xFFB7BCCA)
-                                : AppColors.brandRed,
-                          ),
-                        ),
-                ),
-                SizedBox(height: 52.h),
-                // Verify button
                 // SizedBox(
                 //   width: 330.w,
                 //   height: 50.h,
-                //   child: ElevatedButton(
-                //     onPressed: (_isVerifying || _otp.length != 4)
-                //         ? null
-                //         : () {
-                //             _verifyOtp(_otp);
-                //           },
-                //     style: ElevatedButton.styleFrom(
-                //       backgroundColor: AppColors.brandRed,
-                //       foregroundColor: Colors.white,
-                //       disabledBackgroundColor: AppColors.brandRed.withOpacity(
-                //         0.3,
-                //       ),
-                //       disabledForegroundColor: Colors.white.withOpacity(0.5),
-                //       shape: RoundedRectangleBorder(
-                //         borderRadius: BorderRadius.circular(12.r),
-                //       ),
-                //       elevation: 0,
-                //     ),
-                //     child: _isVerifying
-                //         ? SizedBox(
-                //             width: 20.w,
-                //             height: 20.h,
-                //             child: ThemedLoader(useLightColor: true, strokeWidth: 2.w),
-                //           )
-                //         : Text(
-                //             localizations.otpVerifyAndContinue,
-                //             style: GoogleFonts.poppins(
-                //               fontSize: 14.sp,
-                //               fontWeight: FontWeight.w600,
-                //               color: Colors.white,
-                //             ),
+                //   child: IgnorePointer(
+                //     ignoring: _isVerifying,
+                //     child: AnimatedOpacity(
+                //       duration: const Duration(milliseconds: 180),
+                //       opacity: _isVerifying ? 0.85 : 1,
+                //       child: ElevatedButton(
+                //         onPressed: (_otp.length != 4)
+                //             ? null
+                //             : () async {
+                //                 if (_isVerifying) return;
+                //
+                //                 FocusScope.of(context).unfocus();
+                //
+                //                 await _verifyOtp(_otp);
+                //               },
+                //         style: ElevatedButton.styleFrom(
+                //           backgroundColor: AppColors.brandRed,
+                //           foregroundColor: Colors.white,
+                //           disabledBackgroundColor: AppColors.brandRed
+                //               .withOpacity(0.3),
+                //           disabledForegroundColor: Colors.white.withOpacity(
+                //             0.5,
                 //           ),
+                //           elevation: 0,
+                //           shadowColor: Colors.transparent,
+                //           splashFactory: NoSplash.splashFactory,
+                //           shape: RoundedRectangleBorder(
+                //             borderRadius: BorderRadius.circular(12.r),
+                //           ),
+                //         ),
+                //         child: AnimatedSwitcher(
+                //           duration: const Duration(milliseconds: 220),
+                //           child: _isVerifying
+                //               ? SizedBox(
+                //                   key: const ValueKey('loader'),
+                //                   width: 20.w,
+                //                   height: 20.h,
+                //                   child: ThemedLoader(
+                //                     useLightColor: true,
+                //                     strokeWidth: 2.w,
+                //                   ),
+                //                 )
+                //               : Text(
+                //                   localizations.otpVerifyAndContinue,
+                //                   key: const ValueKey('text'),
+                //                   style: GoogleFonts.poppins(
+                //                     fontSize: 14.sp,
+                //                     fontWeight: FontWeight.w600,
+                //                     color: Colors.white,
+                //                   ),
+                //                 ),
+                //         ),
+                //       ),
+                //     ),
                 //   ),
                 // ),
-                // Verify button
                 SizedBox(
-                  width: 330.w,
-                  height: 50.h,
+                  width: double.infinity,
+                  height: 52.h,
                   child: IgnorePointer(
                     ignoring: _isVerifying,
                     child: AnimatedOpacity(
                       duration: const Duration(milliseconds: 180),
                       opacity: _isVerifying ? 0.85 : 1,
-                      child: ElevatedButton(
-                        onPressed: (_otp.length != 4)
-                            ? null
-                            : () async {
-                                if (_isVerifying) return;
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16.r),
 
-                                FocusScope.of(context).unfocus();
+                          /// Disabled State
+                          gradient: _otp.length != 4
+                              ? const LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Color(0xFF315D88),
+                              Color(0xFF6A3F7A),
+                              Color(0xFF7A234A),
+                            ],
+                          )
 
-                                await _verifyOtp(_otp);
-                              },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.brandRed,
-                          foregroundColor: Colors.white,
-                          disabledBackgroundColor: AppColors.brandRed
-                              .withOpacity(0.3),
-                          disabledForegroundColor: Colors.white.withOpacity(
-                            0.5,
-                          ),
-                          elevation: 0,
-                          shadowColor: Colors.transparent,
-                          splashFactory: NoSplash.splashFactory,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
+                          /// Enabled State
+                              : const LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Color(0xFF299FF1),
+                              Color(0xFFB33BC2),
+                              Color(0xFFF9246B),
+                            ],
                           ),
                         ),
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
-                          child: _isVerifying
-                              ? SizedBox(
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16.r),
+                            onTap: (_otp.length != 4 || _isVerifying)
+                                ? null
+                                : () async {
+                              FocusScope.of(context).unfocus();
+                              await _verifyOtp(_otp);
+                            },
+                            child: Center(
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 220),
+                                child: _isVerifying
+                                    ? SizedBox(
                                   key: const ValueKey('loader'),
                                   width: 20.w,
                                   height: 20.h,
@@ -1020,21 +1004,109 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                                     strokeWidth: 2.w,
                                   ),
                                 )
-                              : Text(
-                                  localizations.otpVerifyAndContinue,
+                                    : Row(
                                   key: const ValueKey('text'),
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      localizations.otpVerifyAndContinue,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    SizedBox(width: 12.w),
+                                    Icon(
+                                      Icons.arrow_forward_rounded,
+                                      color: Colors.white,
+                                      size: 22.sp,
+                                    ),
+                                  ],
                                 ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
+
                 SizedBox(height: 20.h),
+                Column(
+                  children: [
+                    if (_isTimerActive) ...[
+                      RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: '${localizations.otpExpireIn} ',
+                              style: GoogleFonts.poppins(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.white.withOpacity(.6),
+                              ),
+                            ),
+                            TextSpan(
+                              text: _formatTimer(_remainingSeconds),
+                              style: GoogleFonts.poppins(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ] else ...[
+                      InkWell(
+                        onTap: _isResending
+                            ? null
+                            : () async {
+                          await _resendCode();
+                        },
+                        borderRadius: BorderRadius.circular(20.r),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 8.h,
+                          ),
+                          child: _isResending
+                              ? SizedBox(
+                            width: 20.w,
+                            height: 20.w,
+                            child: ThemedLoader(
+                              strokeWidth: 2.w,
+                              useLightColor: true,
+                            ),
+                          )
+                              : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.refresh_rounded,
+                                color: Colors.white,
+                                size: 22.sp,
+                              ),
+                              SizedBox(width: 8.w),
+                              Text(
+                                localizations.otpResendCode,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+
               ],
             ),
           ),

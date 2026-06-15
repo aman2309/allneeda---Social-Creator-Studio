@@ -5,7 +5,7 @@ import '../core/constants/app_constants.dart';
 class AuthApiService {
   final Dio dio = Dio(
     BaseOptions(
-      baseUrl: '${AppConstants.apiV2BaseUrl}/v2/user/',
+      baseUrl: '${AppConstants.apiV2BaseUrl}/v2/auth/',
       headers: {"Content-Type": "application/json"},
     ),
   );

@@ -357,16 +357,21 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                 child: Container(
                   width: 75.w,
                   height: widget.height ?? 46.h,
+
                   decoration: BoxDecoration(
+                    color: const Color(0xFF0F0F10),
                     border: Border.all(
                       color: hasError
                           ? Colors.red
-                          : const Color(0xFFD9D9D9),
-                      width: 0.481.w,
+                          : const Color(0xFF2B2B2B),
+                      width: 1,
                     ),
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(9.r),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(16.r),
+                      bottomLeft: Radius.circular(16.r),
+                    ),
                   ),
+
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4.w),
                     child: Row(
@@ -382,7 +387,8 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                         Icon(
                           Icons.keyboard_arrow_down_outlined,
                           size: 16.w,
-                          color: Colors.grey[700],
+                          // color: Colors.grey[700],
+                          color: Colors.white70,
                         ),
                       ],
                     ),
@@ -452,14 +458,17 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                 child: Container(
                   height: widget.height ?? 46.h,
                   decoration: BoxDecoration(
+                    color: const Color(0xFF0F0F10),
                     border: Border.all(
                       color: hasError
                           ? Colors.red
-                          : const Color(0xFFD9D9D9),
-                      width: 0.5.w,
+                          : const Color(0xFF2B2B2B),
+                      width: 1,
                     ),
-                    borderRadius: BorderRadius.circular(9.r),
-                    color: Colors.white,
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(16.r),
+                      bottomRight: Radius.circular(16.r),
+                    ),
                   ),
                   child: TextField(
                     controller: widget.controller,
@@ -472,7 +481,10 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                     style: GoogleFonts.poppins(
                       fontSize: 13.457.sp,
                       fontWeight: FontWeight.w400,
-                      color: widget.enabled ? Colors.black : Colors.grey[600],
+                      // color: widget.enabled ? Colors.black : Colors.grey[600],
+                      color: widget.enabled
+                          ? Colors.white
+                          : Colors.white54,
                     ),
 
                     decoration: InputDecoration(
@@ -482,7 +494,8 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                       hintStyle: GoogleFonts.poppins(
                         fontSize: 13.457.sp,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFFCCCCCC),
+                        // color: const Color(0xFFCCCCCC),
+                        color: const Color(0xFF7A7A7A),
                       ),
                       // ✅ YE ADD KARNA HAI
                       enabledBorder: InputBorder.none,
@@ -505,6 +518,7 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                               style: GoogleFonts.poppins(
                                 fontSize: 13.457.sp,
                                 fontWeight: FontWeight.w400,
+                                // color: const Color(0xFF666666),
                                 color: const Color(0xFF666666),
                               ),
                             ),
