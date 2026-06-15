@@ -37,7 +37,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_svg: ^2.0.9
   flutter_screenutil: ^5.9.0
-  country_code_picker: ^3.0.0
+#  country_code_picker: ^3.0.0
   google_fonts: ^6.1.0
 
   # State Management
@@ -97,7 +97,7 @@ dependencies:
   camera: ^0.11.0+2
 
   # QR Code
-  qr_flutter: ^4.1.0
+#  qr_flutter: ^4.1.0
   # 7.x uses Vision on iOS (no GoogleMLKit) — avoids MLKitVision conflict with google_mlkit_face_detection
   mobile_scanner: ^7.2.0
 
@@ -148,7 +148,7 @@ dependencies:
   flutter_stripe: ^11.0.0
 
   # AWS S3 Upload
-  aws_s3_upload_lite: ^0.1.7
+#  aws_s3_upload_lite: ^0.1.7
   emoji_picker_flutter: ^4.4.0
   shimmer: ^3.0.0
   flutter_local_notifications: ^17.2.3

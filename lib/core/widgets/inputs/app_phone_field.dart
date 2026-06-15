@@ -565,7 +565,9 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
             widget.label!,
             style: GoogleFonts.poppins(
               fontSize: 12.sp,
-              color: const Color(0xFF424242),
+              color: const Color(0xFFFFFFFF),
+
+              // color: const Color(0xFF424242),
             ),
           ),
           SizedBox(height: 8.h),

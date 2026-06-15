@@ -1,12 +1,18 @@
+import 'dart:io';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/auth/signup_dob_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/presentation/widgets/auth/social_login_button.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/utils/phone_formatter.dart';
 import 'package:mr_amani_customer_app/core/utils/onboarding_interest_storage.dart';
@@ -17,6 +23,7 @@ import 'package:mr_amani_customer_app/features/auth/data/datasources/auth_remote
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/create_user.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/resend_otp.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import 'package:mr_amani_customer_app/social_login/auth_controller.dart';
 
 /// Register page with form fields for account creation
 class RegisterPage extends StatefulWidget {
@@ -35,6 +42,9 @@ class _RegisterPageState extends State<RegisterPage> {
 
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+
+  final controller = Get.put(AuthController());
+
   String? _emailError;
   String? _passwordError;
   bool _isPasswordObscured = true;
@@ -254,11 +264,11 @@ class _RegisterPageState extends State<RegisterPage> {
       }
     }
 
-    final passwordError = Validators.validatePassword(password);
-    if (passwordError != null) {
-      _passwordError = passwordError;
-      hasError = true;
-    }
+    // final passwordError = Validators.validatePassword(password);
+    // if (passwordError != null) {
+    //   _passwordError = passwordError;
+    //   hasError = true;
+    // }
 
     final phoneError = Validators.validatePhone(phoneNumber);
     if (phoneError != null) {
@@ -460,7 +470,7 @@ class _RegisterPageState extends State<RegisterPage> {
     final localizations = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.black,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -469,7 +479,20 @@ class _RegisterPageState extends State<RegisterPage> {
               key: _formKey,
               child: Column(
                 children: [
-                  SizedBox(height: 40.h),
+                  SizedBox(
+                    width: 143.w,
+                    height: 151.928.h,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(100.r),
+                      child: Image.asset(
+                        'assets/images/logo_ellipse.png',
+                        width: 143.w,
+                        height: 150.928.h,
+                        // fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+
                   // Title and subtitle
                   Column(
                     children: [
@@ -478,7 +501,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         style: GoogleFonts.poppins(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.lightBlack,
+                          color: AppColors.textPrimaryDark,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -488,114 +511,75 @@ class _RegisterPageState extends State<RegisterPage> {
                         style: GoogleFonts.poppins(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w400,
-                          color: const Color(0xFF7F7D7D),
+                          // color: const Color(0xFF7F7D7D),
+                          color: Colors.white.withOpacity(.6),
+
                         ),
                         textAlign: TextAlign.center,
                       ),
                     ],
                   ),
-                  SizedBox(height: 20.h),
-                  // Logo (same as login/signin screen)
-                  // REMOVE THIS BLOCK COMPLETELY
 
-                  // SizedBox(
-                  //   width: 143.w,
-                  //   height: 140.928.h,
-                  //   child: ClipRRect(
-                  //     borderRadius: BorderRadius.circular(100.r),
-                  //     child: Image.asset(
-                  //       'assets/images/logo_ellipse.png',
-                  //       width: 143.w,
-                  //       height: 140.928.h,
-                  //       fit: BoxFit.cover,
-                  //     ),
-                  //   ),
-                  // ),
-                  SizedBox(height: 22.h),
+                  SizedBox(height: 15.h),
                   // First Name field
-                  AppTextField(
-                    label: localizations.registerFirstName,
-                    hintText: localizations.registerEnterFirstName,
-                    controller: _firstNameController,
-                    prefixIcon: Icons.person_outline,
-                    errorText: _firstNameError,
-                    onChanged: (value) {
-                      final error = Validators.validateName(
-                        value.trim(),
-                        'First name',
-                      );
-                      setState(() {
-                        _firstNameError = error;
-                      });
-                    },
-                  ),
-                  SizedBox(height: 22.h),
-                  // Last Name field
-                  AppTextField(
-                    label: localizations.registerLastName,
-                    hintText: localizations.registerEnterLastName,
-                    controller: _lastNameController,
-                    prefixIcon: Icons.person_outline,
-                    errorText: _lastNameError,
-                    onChanged: (value) {
-                      final error = Validators.validateName(
-                        value.trim(),
-                        'Last name',
-                      );
-                      setState(() {
-                        _lastNameError = error;
-                      });
-                    },
-                  ),
-                  SizedBox(height: 22.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: ShortTextField(
+                          borderRadius: BorderRadius.circular(16),
+                          borderColor: const Color(0xFF2B2B2B),
+                          fillColor: Colors.black,
+                          textColor: Colors.white,
 
-                  AppTextField(
-                    label: "Email (Optional)",
-                    hintText: "Enter your email",
-                    controller: _emailController,
-                    prefixIcon: Icons.email_outlined,
-                    errorText: _emailError,
-                    onChanged: (value) {
-                      if (value.isEmpty) {
-                        setState(() => _emailError = null);
-                        return;
-                      }
 
-                      final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
-                      setState(() {
-                        _emailError = emailRegex.hasMatch(value)
-                            ? null
-                            : "Invalid email";
-                      });
-                    },
-                  ),
-                  SizedBox(height: 22.h),
-                  AppTextField(
-                    label: localizations.loginPassword,
-                    hintText: 'Enter your password',
-                    controller: _passwordController,
-                    prefixIcon: Icons.lock_outline,
-                    obscureText: _isPasswordObscured,
-                    errorText: _passwordError,
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _isPasswordObscured
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                        size: 20.w,
-                        color: const Color(0xFF8C8C8C),
+                          label: localizations.registerFirstName,
+                          hintText: localizations.registerEnterFirstName,
+                          controller: _firstNameController,
+                          prefixIcon: Icons.person_outline,
+                          errorText: _firstNameError,
+                          onChanged: (value) {
+                            final error = Validators.validateName(
+                              value.trim(),
+                              'First name',
+                            );
+                            setState(() {
+                              _firstNameError = error;
+                            });
+                          },
+                        ),
                       ),
-                      onPressed: () => setState(
-                        () => _isPasswordObscured = !_isPasswordObscured,
+                      SizedBox(width: 8,),
+                      // Last Name field
+                      Expanded(
+                        child: ShortTextField(
+                          textColor: Colors.white,
+
+                          fillColor: Colors.black,
+                          borderRadius: BorderRadius.circular(16),
+                          borderColor: const Color(0xFF2B2B2B),
+
+                          label: localizations.registerLastName,
+                          hintText: localizations.registerEnterLastName,
+                          controller: _lastNameController,
+                          prefixIcon: Icons.person_outline,
+                          errorText: _lastNameError,
+                          onChanged: (value) {
+                            final error = Validators.validateName(
+                              value.trim(),
+                              'Last name',
+                            );
+                            setState(() {
+                              _lastNameError = error;
+                            });
+                          },
+                        ),
                       ),
-                    ),
-                    onChanged: (value) {
-                      setState(() {
-                        _passwordError = Validators.validatePassword(value);
-                      });
-                    },
+
+                    ],
                   ),
-                  SizedBox(height: 22.h),
+                  SizedBox(height: 15.h),
                   // Phone Number field
                   AppPhoneField(
                     label: localizations.registerPhoneNumber,
@@ -623,7 +607,61 @@ class _RegisterPageState extends State<RegisterPage> {
                       });
                     },
                   ),
-                  SizedBox(height: 22.h),
+
+                  SizedBox(height: 15.h),
+
+                  AppTextField(
+                    label: "Email (Optional)",
+                    hintText: "Enter your email",
+                    fillColor: Colors.black,
+                    textColor: Colors.white,
+
+                    borderColor: Color(0xFF2B2B2B),
+
+                    controller: _emailController,
+                    prefixIcon: Icons.email_outlined,
+                    errorText: _emailError,
+                    onChanged: (value) {
+                      if (value.isEmpty) {
+                        setState(() => _emailError = null);
+                        return;
+                      }
+
+                      final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
+                      setState(() {
+                        _emailError = emailRegex.hasMatch(value)
+                            ? null
+                            : "Invalid email";
+                      });
+                    },
+                  ),
+                  // SizedBox(height: 22.h),
+                  // AppTextField(
+                  //   label: localizations.loginPassword,
+                  //   hintText: 'Enter your password',
+                  //   controller: _passwordController,
+                  //   prefixIcon: Icons.lock_outline,
+                  //   obscureText: _isPasswordObscured,
+                  //   errorText: _passwordError,
+                  //   suffixIcon: IconButton(
+                  //     icon: Icon(
+                  //       _isPasswordObscured
+                  //           ? Icons.visibility_off_outlined
+                  //           : Icons.visibility_outlined,
+                  //       size: 20.w,
+                  //       color: const Color(0xFF8C8C8C),
+                  //     ),
+                  //     onPressed: () => setState(
+                  //       () => _isPasswordObscured = !_isPasswordObscured,
+                  //     ),
+                  //   ),
+                  //   onChanged: (value) {
+                  //     setState(() {
+                  //       _passwordError = Validators.validatePassword(value);
+                  //     });
+                  //   },
+                  // ),
+                  SizedBox(height: 15.h),
                   // Date of Birth field
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -633,7 +671,9 @@ class _RegisterPageState extends State<RegisterPage> {
                         style: GoogleFonts.poppins(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w400,
-                          color: const Color(0xFF424242),
+                          color: const Color(0xFFFFFFFF),
+
+                          // color: const Color(0xFF424242),
                         ),
                       ),
                       SizedBox(height: 8.h),
@@ -643,9 +683,10 @@ class _RegisterPageState extends State<RegisterPage> {
                           height: 48.h,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: Colors.black,
+
                             border: Border.all(
-                              color: const Color(0xFFBFBFBF),
+                              color: const Color(0xFF2B2B2B),
                               width: 0.5.w,
                             ),
                             borderRadius: BorderRadius.circular(9.r),
@@ -668,7 +709,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                   fontWeight: FontWeight.w400,
                                   color: _dateOfBirthController.text.isEmpty
                                       ? const Color(0xFFCCCCCC)
-                                      : Colors.black,
+                                      : Colors.white,
                                 ),
                               ),
                             ],
@@ -688,7 +729,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         ),
                     ],
                   ),
-                  SizedBox(height: 40.h),
+                  SizedBox(height: 15.h),
                   // Terms and conditions checkbox
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -705,7 +746,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           height: 14.h,
                           decoration: BoxDecoration(
                             color: _agreeToTerms
-                                ? AppColors.brandRed
+                                ? AppColors.textPrimaryDark
                                 : const Color(0xFFF4F9FB),
                             border: Border.all(
                               color: const Color(0xFF7A7D7E),
@@ -717,7 +758,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               ? Icon(
                                   Icons.check,
                                   size: 10.w,
-                                  color: Colors.white,
+                                  color: Colors.black,
                                 )
                               : null,
                         ),
@@ -729,7 +770,9 @@ class _RegisterPageState extends State<RegisterPage> {
                             style: GoogleFonts.poppins(
                               fontSize: 11.sp,
                               fontWeight: FontWeight.w400,
-                              color: const Color(0xFF505050),
+                              color: const Color(0xFF757575),
+
+                              // color: const Color(0xFF505050),
                             ),
                             children: [
                               TextSpan(
@@ -739,7 +782,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                 text: localizations.registerTermsConditions,
                                 style: GoogleFonts.poppins(
                                   fontSize: 12.sp,
-                                  color: AppColors.brandRed,
+                                  color: AppColors.textPrimaryDark,
                                   fontWeight: FontWeight.w400,
                                 ),
                                 recognizer: TapGestureRecognizer()
@@ -765,109 +808,160 @@ class _RegisterPageState extends State<RegisterPage> {
                         ),
                       ),
                     ),
-                  SizedBox(height: 40.h),
-                  // Sign Up button
-                  // SizedBox(
-                  //   width: 330.w,
-                  //   height: 50.h,
-                  //   child: ElevatedButton(
-                  //     onPressed: !_isLoading
-                  //         ? () {
-                  //       print(
-                  //         'Button pressed - agreeToTerms: $_agreeToTerms, isLoading: $_isLoading',
-                  //       );
-                  //       _handleSignUp();
-                  //     }
-                  //         : null,
-                  //     style: ElevatedButton.styleFrom(
-                  //       backgroundColor: AppColors.brandRed,
-                  //       foregroundColor: Colors.white,
-                  //       disabledBackgroundColor: AppColors.brandRed.withOpacity(
-                  //         0.2,
-                  //       ),
-                  //       shape: RoundedRectangleBorder(
-                  //         borderRadius: BorderRadius.circular(12.r),
-                  //       ),
-                  //       elevation: 0,
-                  //     ),
-                  //     child: _isLoading
-                  //         ? SizedBox(
-                  //       width: 20.w,
-                  //       height: 20.w,
-                  //       child: ThemedLoader(useLightColor: true, strokeWidth: 2),
-                  //     )
-                  //         : Text(
-                  //       localizations.registerSignUp,
-                  //       style: GoogleFonts.poppins(
-                  //         fontSize: 14.sp,
-                  //         fontWeight: FontWeight.w600,
-                  //         color: Colors.white,
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
+                  SizedBox(height: 20.h),
 
                   // Sign Up button
                   SizedBox(
-                    width: 330.w,
-                    height: 50.h,
+                    width: 330.w, // same width
+                    height: 52.h, // figma height
                     child: IgnorePointer(
                       ignoring: _isLoading,
                       child: AnimatedOpacity(
                         duration: const Duration(milliseconds: 180),
                         opacity: _isLoading ? 0.85 : 1,
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            if (_isLoading) return;
-
-                            FocusScope.of(context).unfocus();
-
-                            debugPrint(
-                              'Button pressed - agreeToTerms: $_agreeToTerms, isLoading: $_isLoading',
-                            );
-
-                            await _handleSignUp();
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.brandRed,
-                            foregroundColor: Colors.white,
-                            disabledBackgroundColor: AppColors.brandRed
-                                .withValues(alpha: 0.2),
-                            disabledForegroundColor: Colors.white,
-                            elevation: 0,
-                            shadowColor: Colors.transparent,
-                            splashFactory: NoSplash.splashFactory,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16.r),
+                            gradient: const LinearGradient(
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: [
+                                Color(0xFF299FF1), // Blue
+                                Color(0xFFB33BC2), // Purple
+                                Color(0xFFF9246B), // Pink
+                              ],
                             ),
                           ),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
-                            child: _isLoading
-                                ? SizedBox(
-                                    key: const ValueKey('loader'),
-                                    width: 20.w,
-                                    height: 20.w,
-                                    child: ThemedLoader(
-                                      useLightColor: true,
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Text(
-                                    localizations.registerSignUp,
-                                    key: const ValueKey('text'),
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
-                                    ),
-                                  ),
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              if (_isLoading) return;
+
+                              FocusScope.of(context).unfocus();
+
+                              debugPrint(
+                                'Button pressed - agreeToTerms: $_agreeToTerms, isLoading: $_isLoading',
+                              );
+
+                              await _handleSignUp();
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              foregroundColor: Colors.white,
+                              shadowColor: Colors.transparent,
+                              surfaceTintColor: Colors.transparent,
+                              elevation: 0,
+                              splashFactory: NoSplash.splashFactory,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16.r),
+                              ),
+                            ),
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              child: _isLoading
+                                  ? SizedBox(
+                                key: const ValueKey('loader'),
+                                width: 20.w,
+                                height: 20.w,
+                                child: const ThemedLoader(
+                                  useLightColor: true,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                                  : Text(
+                                localizations.registerSignUp,
+                                key: const ValueKey('text'),
+                                style: GoogleFonts.poppins(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                   SizedBox(height: 20.h),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: 1,
+                          color: Colors.white.withOpacity(0.15),
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 24.w),
+                        child: Text(
+                          'Or login with',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w300,
+                            color: Colors.white,
+                            height: 1,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Container(
+                          height: 1,
+                          color: Colors.white.withOpacity(0.15),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 54.h),
+                  // Social login buttons
+                  SizedBox(
+                    width: 341.w,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+
+                        /// GOOGLE
+                        _SocialLoginButton(
+                          iconPath: 'assets/icons/google_icon.svg',
+                          // onPressed: controller.googleLogin,
+                          onPressed: () {
+                            controller.googleLogin(context);
+                          },
+                        ),
+
+                        /// FACEBOOK
+
+                        _SocialLoginButton(
+                          iconPath: 'assets/icons/facebook_icon.svg',
+                          onPressed: () {
+                            controller.facebookLogin(context);
+                          },
+                        ),
+
+                        /// APPLE (ONLY iOS)
+                        if (Platform.isIOS)
+                          _SocialLoginButton(
+                            iconPath: 'assets/icons/apple_icon.svg',
+                            onPressed: () {
+                            },
+                            // onPressed: controller.appleLogin,
+                          ),
+
+                        /// TWITTER
+                        _SocialLoginButton(
+                          iconPath: 'assets/icons/twitter_icon.svg',
+                          // onPressed: controller.twitterLogin,
+                          onPressed: () {
+                            controller.twitterLogin(context);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  SizedBox(height: 20.h),
+
+
+
                   // Login link
                   RichText(
                     text: TextSpan(
@@ -885,7 +979,8 @@ class _RegisterPageState extends State<RegisterPage> {
                           style: GoogleFonts.poppins(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.lightBlack,
+                            color: const Color(0xFFFFFFFF),
+
                           ),
                           recognizer: TapGestureRecognizer()
                             ..onTap = () {
@@ -905,3 +1000,34 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 }
+
+class _SocialLoginButton extends StatelessWidget {
+  final String iconPath;
+  final VoidCallback onPressed;
+
+  const _SocialLoginButton({required this.iconPath, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        width: 60.w,
+        height: 60.h,
+        decoration: BoxDecoration(
+          border: Border.all(color: const Color(0xFF171717), width: 1.w),
+          borderRadius: BorderRadius.circular(30.r),
+        ),
+        child: Center(
+          child: SvgPicture.asset(
+            iconPath,
+            width: 28.w,
+            height: 28.h,
+            fit: BoxFit.contain,
+          ),
+        ),
+      ),
+    );
+  }
+}
+

@@ -367,12 +367,13 @@ class _LoginPageState extends State<LoginPage> {
                         width: 333.w,
                         child: AppTextField(
                           hintText: localizations.loginEmailAddress,
+                          textColor: Colors.white,
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           prefixIcon: Icons.email_outlined,
                           height: 46.137.h,
-                          fillColor: Colors.white,
-                          borderColor: const Color(0xFFE3E3E3),
+                          fillColor: Colors.black,
+                          borderColor: const Color(0xFF2B2B2B),
                           borderRadius: BorderRadius.circular(9.104.r),
                           errorText: _emailError,
                           onChanged: (value) {
@@ -385,67 +386,67 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ),
-                    SizedBox(height: 16.h),
-                    Center(
-                      child: SizedBox(
-                        width: 333.w,
-                        child: AppTextField(
-                          hintText: localizations.loginPassword,
-                          controller: _passwordController,
-                          obscureText: _isPasswordObscured,
-                          prefixIcon: Icons.lock_outline,
-                          height: 46.137.h,
-                          fillColor: Colors.white,
-                          borderColor: const Color(0xFFE3E3E3),
-                          borderRadius: BorderRadius.circular(9.104.r),
-                          errorText: _passwordError,
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _isPasswordObscured
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                              size: 20.w,
-                              color: const Color(0xFF8C8C8C),
-                            ),
-                            onPressed: () => setState(
-                              () => _isPasswordObscured = !_isPasswordObscured,
-                            ),
-                          ),
-                          onChanged: (value) {
-                            setState(() {
-                              _passwordError = Validators.validatePassword(value);
-                            });
-                          },
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    Center(
-                      child: SizedBox(
-                        width: 333.w,
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: () {
-                              context.push(AppRoutes.changePasswordResetMethod);
-                            },
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            child: Text(
-                              localizations.loginForgotPassword,
-                              style: GoogleFonts.poppins(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.brandRed,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    // SizedBox(height: 16.h),
+                    // Center(
+                    //   child: SizedBox(
+                    //     width: 333.w,
+                    //     child: AppTextField(
+                    //       hintText: localizations.loginPassword,
+                    //       controller: _passwordController,
+                    //       obscureText: _isPasswordObscured,
+                    //       prefixIcon: Icons.lock_outline,
+                    //       height: 46.137.h,
+                    //       fillColor: Colors.white,
+                    //       borderColor: const Color(0xFFE3E3E3),
+                    //       borderRadius: BorderRadius.circular(9.104.r),
+                    //       errorText: _passwordError,
+                    //       suffixIcon: IconButton(
+                    //         icon: Icon(
+                    //           _isPasswordObscured
+                    //               ? Icons.visibility_off_outlined
+                    //               : Icons.visibility_outlined,
+                    //           size: 20.w,
+                    //           color: const Color(0xFF8C8C8C),
+                    //         ),
+                    //         onPressed: () => setState(
+                    //           () => _isPasswordObscured = !_isPasswordObscured,
+                    //         ),
+                    //       ),
+                    //       onChanged: (value) {
+                    //         setState(() {
+                    //           _passwordError = Validators.validatePassword(value);
+                    //         });
+                    //       },
+                    //     ),
+                    //   ),
+                    // ),
+                    // SizedBox(height: 8.h),
+                    // Center(
+                    //   child: SizedBox(
+                    //     width: 333.w,
+                    //     child: Align(
+                    //       alignment: Alignment.centerRight,
+                    //       child: TextButton(
+                    //         onPressed: () {
+                    //           context.push(AppRoutes.changePasswordResetMethod);
+                    //         },
+                    //         style: TextButton.styleFrom(
+                    //           padding: EdgeInsets.zero,
+                    //           minimumSize: Size.zero,
+                    //           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    //         ),
+                    //         child: Text(
+                    //           localizations.loginForgotPassword,
+                    //           style: GoogleFonts.poppins(
+                    //             fontSize: 13.sp,
+                    //             fontWeight: FontWeight.w500,
+                    //             color: AppColors.brandRed,
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                   SizedBox(height: 15.h),
                   // Continue button
