@@ -10,7 +10,7 @@ import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/gift_card_recharge_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/features/food/domain/usecases/create_stripe_payment_intent.dart';
+import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/create_stripe_payment_intent.dart';
 import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 

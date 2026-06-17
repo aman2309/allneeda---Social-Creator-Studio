@@ -1,6 +1,8 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/delete_user.dart';
+import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/confirm_stripe_payment_intent.dart';
+import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/create_stripe_payment_intent.dart';
 import 'package:mr_amani_customer_app/update_pin_status.dart';
 
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
@@ -27,83 +29,11 @@ import '../../features/chat/domain/usecases/get_online_users.dart';
 import '../../features/chat/domain/usecases/send_message.dart';
 import '../../features/chat/domain/usecases/send_typing_indicator.dart';
 import '../../features/chat/presentation/providers/chat_provider.dart';
-import '../../features/favorites/data/datasources/favorite_remote_data_source.dart';
-import '../../features/favorites/data/datasources/favorite_remote_data_source_impl.dart';
-import '../../features/favorites/data/repositories/favorite_repository_impl.dart';
-import '../../features/favorites/domain/repositories/favorite_repository.dart';
-import '../../features/favorites/domain/usecases/create_favorite.dart';
-import '../../features/favorites/domain/usecases/delete_favorite.dart';
-import '../../features/favorites/domain/usecases/get_favorites_by_auth.dart';
-import '../../features/favorites/presentation/providers/favorites_provider.dart';
 import '../../features/file_upload/data/datasources/file_upload_remote_data_source.dart';
 import '../../features/file_upload/data/datasources/file_upload_remote_data_source_impl.dart';
 import '../../features/file_upload/data/repositories/file_upload_repository_impl.dart';
 import '../../features/file_upload/domain/repositories/file_upload_repository.dart';
 import '../../features/file_upload/domain/usecases/upload_file.dart';
-import '../../features/food/data/datasources/cart_remote_data_source.dart';
-import '../../features/food/data/datasources/cart_remote_data_source_impl.dart';
-import '../../features/food/data/datasources/order_remote_data_source.dart';
-import '../../features/food/data/datasources/order_remote_data_source_impl.dart';
-import '../../features/food/data/datasources/stripe_payment_remote_data_source.dart';
-import '../../features/food/data/datasources/catering_event_remote_data_source.dart';
-import '../../features/food/data/datasources/catering_event_remote_data_source_impl.dart';
-import '../../features/food/data/datasources/catering_type_remote_data_source.dart';
-import '../../features/food/data/datasources/catering_type_remote_data_source_impl.dart';
-import '../../features/food/data/datasources/restaurant_item_category_remote_data_source.dart';
-import '../../features/food/data/datasources/restaurant_item_category_remote_data_source_impl.dart';
-import '../../features/food/data/datasources/restaurant_item_remote_data_source.dart';
-import '../../features/food/data/datasources/restaurant_item_remote_data_source_impl.dart';
-import '../../features/food/data/datasources/grocery_category_remote_data_source.dart';
-import '../../features/food/data/datasources/grocery_category_remote_data_source_impl.dart';
-import '../../features/food/data/datasources/grocery_item_remote_data_source.dart';
-import '../../features/food/data/datasources/grocery_item_remote_data_source_impl.dart';
-import '../../features/food/data/repositories/cart_repository_impl.dart';
-import '../../features/food/data/repositories/catering_event_repository_impl.dart';
-import '../../features/food/data/repositories/catering_type_repository_impl.dart';
-import '../../features/food/data/repositories/order_repository_impl.dart';
-import '../../features/food/data/repositories/restaurant_item_category_repository_impl.dart';
-import '../../features/food/data/datasources/stripe_payment_remote_data_source_impl.dart';
-import '../../features/food/data/repositories/stripe_payment_repository_impl.dart';
-import '../../features/food/data/repositories/restaurant_item_repository_impl.dart';
-import '../../features/food/data/repositories/grocery_category_repository_impl.dart';
-import '../../features/food/data/repositories/grocery_item_repository_impl.dart';
-import '../../features/food/domain/repositories/cart_repository.dart';
-import '../../features/food/domain/repositories/catering_event_repository.dart';
-import '../../features/food/domain/repositories/catering_type_repository.dart';
-import '../../features/food/domain/repositories/order_repository.dart';
-import '../../features/food/domain/repositories/restaurant_item_category_repository.dart';
-import '../../features/food/domain/repositories/stripe_payment_repository.dart';
-import '../../features/food/domain/repositories/restaurant_item_repository.dart';
-import '../../features/food/domain/repositories/grocery_category_repository.dart';
-import '../../features/food/domain/repositories/grocery_item_repository.dart';
-import '../../features/food/domain/usecases/add_to_cart.dart';
-import '../../features/food/domain/usecases/create_order.dart';
-import '../../features/food/domain/usecases/delete_cart.dart';
-import '../../features/food/domain/usecases/filter_restaurant_items.dart';
-import '../../features/food/domain/usecases/get_cart_items.dart';
-import '../../features/food/domain/usecases/get_completed_orders.dart';
-import '../../features/food/domain/usecases/get_orders.dart';
-import '../../features/food/domain/usecases/create_catering_event.dart';
-import '../../features/food/domain/usecases/get_catering_types.dart';
-import '../../features/food/domain/usecases/get_restaurant_item_categories.dart';
-import '../../features/food/domain/usecases/get_restaurant_item_category_by_id.dart';
-import '../../features/food/domain/usecases/get_restaurant_items_by_category.dart';
-import '../../features/food/domain/usecases/process_payment.dart';
-import '../../features/food/domain/usecases/search_restaurant_items.dart';
-import '../../features/food/domain/usecases/update_cart.dart';
-import '../../features/food/domain/usecases/create_stripe_payment_intent.dart';
-import '../../features/food/domain/usecases/confirm_stripe_payment_intent.dart';
-import '../../features/food/domain/usecases/get_grocery_categories.dart';
-import '../../features/food/domain/usecases/get_grocery_items_by_category.dart';
-import '../../features/food/presentation/providers/cart_provider.dart';
-import '../../features/food/presentation/providers/catering_event_provider.dart';
-import '../../features/food/presentation/providers/catering_type_provider.dart';
-import '../../features/food/presentation/providers/order_provider.dart';
-import '../../features/food/presentation/providers/track_order_provider.dart';
-import '../../features/food/presentation/providers/restaurant_item_category_provider.dart';
-import '../../features/food/presentation/providers/restaurant_item_provider.dart';
-import '../../features/food/presentation/providers/grocery_category_provider.dart';
-import '../../features/food/presentation/providers/grocery_item_provider.dart';
 import '../../features/influencer/data/datasources/influencer_remote_data_source.dart';
 import '../../features/influencer/data/datasources/influencer_remote_data_source_impl.dart';
 import '../../features/influencer/data/repositories/influencer_repository_impl.dart';
@@ -253,12 +183,6 @@ import '../../features/support/data/repositories/help_feedback_repository_impl.d
 import '../../features/support/domain/repositories/help_feedback_repository.dart';
 import '../../features/support/domain/usecases/submit_feedback.dart';
 import '../../features/support/presentation/providers/feedback_provider.dart';
-import '../../features/services/data/datasources/services_remote_data_source.dart';
-import '../../features/services/data/datasources/services_remote_data_source_impl.dart';
-import '../../features/services/data/repositories/services_repository_impl.dart';
-import '../../features/services/domain/repositories/services_repository.dart';
-import '../../features/services/domain/usecases/get_services.dart';
-import '../../features/services/presentation/providers/services_provider.dart';
 import '../../features/social_media_live/data/datasources/social_media_live_remote_data_source.dart';
 import '../../features/social_media_live/data/datasources/social_media_live_remote_data_source_impl.dart';
 import '../../features/social_media_live/presentation/providers/social_media_live_provider.dart';
@@ -291,21 +215,6 @@ import '../../features/hobby/data/datasources/hobby_remote_data_source.dart';
 import '../../features/hobby/data/datasources/hobby_remote_data_source_impl.dart';
 import '../../features/hobby/presentation/providers/hobby_provider.dart';
 import '../presentation/pages/social/other/providers/people_you_may_know_provider.dart';
-import '../../features/shopping/data/datasources/item_category_remote_data_source.dart';
-import '../../features/shopping/data/datasources/item_category_remote_data_source_impl.dart';
-import '../../features/shopping/data/datasources/shopping_remote_data_source.dart';
-import '../../features/shopping/data/datasources/shopping_remote_data_source_impl.dart';
-import '../../features/shopping/data/repositories/item_category_repository_impl.dart';
-import '../../features/shopping/data/repositories/shopping_repository_impl.dart';
-import '../../features/shopping/domain/repositories/item_category_repository.dart';
-import '../../features/shopping/domain/repositories/shopping_repository.dart';
-import '../../features/shopping/domain/usecases/get_all_item_categories.dart';
-import '../../features/shopping/domain/usecases/get_items_by_category_id.dart';
-import '../../features/shopping/domain/usecases/get_shopping_items.dart';
-import '../../features/shopping/domain/usecases/get_today_deals_items.dart';
-import '../../features/shopping/domain/usecases/get_hot_deals_items.dart';
-import '../../features/shopping/presentation/providers/item_category_provider.dart';
-import '../../features/shopping/presentation/providers/shopping_provider.dart';
 import '../network/api_client.dart';
 import '../network/dio_client.dart';
 import '../network/network_info.dart';
@@ -335,29 +244,7 @@ Future<void> init() async {
   // File Upload feature - Use cases
   sl.registerLazySingleton(() => UploadFile(sl()));
 
-  // Favorites feature - Data sources
-  sl.registerLazySingleton<FavoriteRemoteDataSource>(
-    () => FavoriteRemoteDataSourceImpl(sl<DioClient>()),
-  );
 
-  // Favorites feature - Repositories
-  sl.registerLazySingleton<FavoriteRepository>(
-    () => FavoriteRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
-  );
-
-  // Favorites feature - Use cases
-  sl.registerLazySingleton(() => CreateFavorite(sl()));
-  sl.registerLazySingleton(() => GetFavoritesByAuth(sl()));
-  sl.registerLazySingleton(() => DeleteFavorite(sl()));
-
-  // Favorites feature - Providers
-  sl.registerFactory(
-    () => FavoritesProvider(
-      sl<GetFavoritesByAuth>(),
-      sl<CreateFavorite>(),
-      sl<DeleteFavorite>(),
-    ),
-  );
 
   // Auth feature - Data sources
   sl.registerLazySingleton<AuthRemoteDataSource>(
@@ -725,176 +612,8 @@ Future<void> init() async {
     ),
   );
 
-  // Restaurant Item Category feature - Data sources
-  sl.registerLazySingleton<RestaurantItemCategoryRemoteDataSource>(
-    () => RestaurantItemCategoryRemoteDataSourceImpl(sl<DioClient>()),
-  );
 
-  // Restaurant Item Category feature - Repositories
-  sl.registerLazySingleton<RestaurantItemCategoryRepository>(
-    () => RestaurantItemCategoryRepositoryImpl(
-      remoteDataSource: sl(),
-      networkInfo: sl(),
-    ),
-  );
 
-  // Restaurant Item Category feature - Use cases
-  sl.registerLazySingleton(() => GetRestaurantItemCategories(sl()));
-  sl.registerLazySingleton(() => GetRestaurantItemCategoryById(sl()));
-
-  // Restaurant Item Category feature - Providers
-  sl.registerFactory(
-    () => RestaurantItemCategoryProvider(
-      sl<GetRestaurantItemCategories>(),
-      sl<GetRestaurantItemCategoryById>(),
-    ),
-  );
-
-  // Grocery Category feature - Data sources
-  sl.registerLazySingleton<GroceryCategoryRemoteDataSource>(
-    () => GroceryCategoryRemoteDataSourceImpl(sl<DioClient>()),
-  );
-
-  // Grocery Category feature - Repositories
-  sl.registerLazySingleton<GroceryCategoryRepository>(
-    () => GroceryCategoryRepositoryImpl(
-      remoteDataSource: sl(),
-      networkInfo: sl(),
-    ),
-  );
-
-  // Grocery Category feature - Use cases
-  sl.registerLazySingleton(() => GetGroceryCategories(sl()));
-
-  // Grocery Category feature - Providers
-  sl.registerFactory(() => GroceryCategoryProvider(sl<GetGroceryCategories>()));
-
-  // Grocery Item feature - Data sources
-  sl.registerLazySingleton<GroceryItemRemoteDataSource>(
-    () => GroceryItemRemoteDataSourceImpl(sl<DioClient>()),
-  );
-
-  // Grocery Item feature - Repositories
-  sl.registerLazySingleton<GroceryItemRepository>(
-    () => GroceryItemRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
-  );
-
-  // Grocery Item feature - Use cases
-  sl.registerLazySingleton(() => GetGroceryItemsByCategory(sl()));
-
-  // Grocery Item feature - Providers
-  sl.registerFactory(
-    () => GroceryItemProvider(sl<GetGroceryItemsByCategory>()),
-  );
-
-  // Catering Type feature - Data sources
-  sl.registerLazySingleton<CateringTypeRemoteDataSource>(
-    () => CateringTypeRemoteDataSourceImpl(sl<DioClient>()),
-  );
-
-  // Catering Type feature - Repositories
-  sl.registerLazySingleton<CateringTypeRepository>(
-    () => CateringTypeRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
-  );
-
-  // Catering Type feature - Use cases
-  sl.registerLazySingleton(() => GetCateringTypes(sl()));
-
-  // Catering Type feature - Providers
-  sl.registerFactory(() => CateringTypeProvider(sl<GetCateringTypes>()));
-
-  // Catering Event feature - Data sources
-  sl.registerLazySingleton<CateringEventRemoteDataSource>(
-    () => CateringEventRemoteDataSourceImpl(sl<DioClient>()),
-  );
-
-  // Catering Event feature - Repositories
-  sl.registerLazySingleton<CateringEventRepository>(
-    () =>
-        CateringEventRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
-  );
-
-  // Catering Event feature - Use cases
-  sl.registerLazySingleton(() => CreateCateringEvent(sl()));
-
-  // Catering Event feature - Providers
-  sl.registerFactory(() => CateringEventProvider(sl<CreateCateringEvent>()));
-
-  // Restaurant Item feature - Data sources
-  sl.registerLazySingleton<RestaurantItemRemoteDataSource>(
-    () => RestaurantItemRemoteDataSourceImpl(sl<DioClient>()),
-  );
-
-  // Restaurant Item feature - Repositories
-  sl.registerLazySingleton<RestaurantItemRepository>(
-    () =>
-        RestaurantItemRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
-  );
-
-  // Restaurant Item feature - Use cases
-  sl.registerLazySingleton(() => GetRestaurantItemsByCategory(sl()));
-  sl.registerLazySingleton(() => SearchRestaurantItems(sl()));
-  sl.registerLazySingleton(() => FilterRestaurantItems(sl()));
-
-  // Restaurant Item feature - Providers
-  sl.registerFactory(
-    () => RestaurantItemProvider(
-      sl<GetRestaurantItemsByCategory>(),
-      sl<SearchRestaurantItems>(),
-      sl<FilterRestaurantItems>(),
-    ),
-  );
-
-  // Cart feature - Data sources
-  sl.registerLazySingleton<CartRemoteDataSource>(
-    () => CartRemoteDataSourceImpl(sl<DioClient>()),
-  );
-
-  // Cart feature - Repositories
-  sl.registerLazySingleton<CartRepository>(
-    () => CartRepositoryImpl(sl(), sl()),
-  );
-
-  // Cart feature - Use cases
-  sl.registerLazySingleton(() => AddToCart(sl()));
-  sl.registerLazySingleton(() => GetCartItems(sl()));
-  sl.registerLazySingleton(() => UpdateCart(sl()));
-  sl.registerLazySingleton(() => DeleteCart(sl()));
-
-  // Cart feature - Providers
-  sl.registerFactory(
-    () => CartProvider(sl<GetCartItems>(), sl<UpdateCart>(), sl<DeleteCart>()),
-  );
-
-  // Order feature - Data sources
-  sl.registerLazySingleton<OrderRemoteDataSource>(
-    () => OrderRemoteDataSourceImpl(sl<DioClient>()),
-  );
-
-  // Order feature - Repositories
-  sl.registerLazySingleton<OrderRepository>(() => OrderRepositoryImpl(sl()));
-
-  // Order feature - Use cases
-  sl.registerLazySingleton(() => GetOrders(sl()));
-  sl.registerLazySingleton(() => GetCompletedOrders(sl()));
-  sl.registerLazySingleton(() => CreateOrder(sl()));
-  sl.registerLazySingleton(() => ProcessPayment(sl()));
-
-  // Order feature - Providers
-  sl.registerFactory(
-    () => OrderProvider(sl<GetOrders>(), sl<GetCompletedOrders>()),
-  );
-  sl.registerFactory(() => TrackOrderProvider(sl<OrderRemoteDataSource>()));
-
-  // Stripe Payment feature - Data sources
-  sl.registerLazySingleton<StripePaymentRemoteDataSource>(
-    () => StripePaymentRemoteDataSourceImpl(sl<DioClient>()),
-  );
-
-  // Stripe Payment feature - Repositories
-  sl.registerLazySingleton<StripePaymentRepository>(
-    () => StripePaymentRepositoryImpl(sl()),
-  );
 
   // Stripe Payment feature - Use cases
   sl.registerLazySingleton(() => CreateStripePaymentIntent(sl()));
@@ -1072,64 +791,6 @@ Future<void> init() async {
   // People You May Know - Providers
   sl.registerFactory(
     () => PeopleYouMayKnowProvider(sl<UserProfileRemoteDataSource>()),
-  );
-
-  // Dashboard Services feature - Data sources
-  sl.registerLazySingleton<ServicesRemoteDataSource>(
-    () => ServicesRemoteDataSourceImpl(sl<DioClient>()),
-  );
-
-  // Dashboard Services feature - Repositories
-  sl.registerLazySingleton<ServicesRepository>(
-    () => ServicesRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
-  );
-
-  // Dashboard Services feature - Use cases
-  sl.registerLazySingleton(() => GetServices(sl()));
-
-  // Dashboard Services feature - Providers
-  sl.registerFactory(() => ServicesProvider(sl<GetServices>()));
-
-  // Shopping Item Category feature - Data sources
-  sl.registerLazySingleton<ItemCategoryRemoteDataSource>(
-    () => ItemCategoryRemoteDataSourceImpl(sl<DioClient>()),
-  );
-
-  // Shopping Item Category feature - Repositories
-  sl.registerLazySingleton<ItemCategoryRepository>(
-    () => ItemCategoryRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
-  );
-
-  // Shopping Item Category feature - Use cases
-  sl.registerLazySingleton(() => GetAllItemCategories(sl()));
-
-  // Shopping Item Category feature - Providers
-  sl.registerFactory(() => ItemCategoryProvider(sl<GetAllItemCategories>()));
-
-  // Shopping feature - Data sources
-  sl.registerLazySingleton<ShoppingRemoteDataSource>(
-    () => ShoppingRemoteDataSourceImpl(sl<DioClient>()),
-  );
-
-  // Shopping feature - Repositories
-  sl.registerLazySingleton<ShoppingRepository>(
-    () => ShoppingRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
-  );
-
-  // Shopping feature - Use cases
-  sl.registerLazySingleton(() => GetShoppingItems(sl()));
-  sl.registerLazySingleton(() => GetItemsByCategoryId(sl()));
-  sl.registerLazySingleton(() => GetTodayDealsItems(sl()));
-  sl.registerLazySingleton(() => GetHotDealsItems(sl()));
-
-  // Shopping feature - Providers
-  sl.registerFactory(
-    () => ShoppingProvider(
-      sl<GetShoppingItems>(),
-      sl<GetItemsByCategoryId>(),
-      sl<GetTodayDealsItems>(),
-      sl<GetHotDealsItems>(),
-    ),
   );
 
   // Social Media Live feature - Data sources

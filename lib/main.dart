@@ -29,13 +29,9 @@ import 'core/themes/app_theme.dart';
 import 'core/utils/upload_notification_service.dart';
 import 'features/chat/presentation/providers/chat_provider.dart';
 import 'features/offline_media/presentation/providers/offline_media_provider.dart';
-import 'features/food/presentation/providers/cart_provider.dart';
-import 'features/food/presentation/providers/restaurant_item_category_provider.dart';
-import 'features/food/presentation/providers/restaurant_item_provider.dart';
 import 'features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'features/referral/presentation/providers/referral_provider.dart';
 import 'features/id_verification/presentation/providers/id_verification_provider.dart';
-import 'features/services/presentation/providers/services_provider.dart';
 import 'features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'features/social_reels/presentation/providers/story_provider.dart';
 import 'features/social_rooms/presentation/providers/room_category_provider.dart';
@@ -198,14 +194,6 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(
               create: (_) => di.sl<RoomCategoryProvider>(),
             ),
-            ChangeNotifierProvider(
-              create: (_) => di.sl<RestaurantItemCategoryProvider>(),
-            ),
-            ChangeNotifierProvider(
-              create: (_) => di.sl<RestaurantItemProvider>(),
-            ),
-            ChangeNotifierProvider(create: (_) => di.sl<CartProvider>()),
-            ChangeNotifierProvider(create: (_) => di.sl<ServicesProvider>()),
             ChangeNotifierProvider(
               create: (_) => di.sl<FriendRequestProvider>(),
             ),

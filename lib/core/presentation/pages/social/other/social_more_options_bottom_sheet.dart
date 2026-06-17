@@ -14,7 +14,7 @@ import 'package:mr_amani_customer_app/core/constants/toast_messages.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/utils/watermark_util.dart';
 import 'package:mr_amani_customer_app/core/widgets/download_progress_overlay.dart';
-import 'package:mr_amani_customer_app/features/food/domain/usecases/create_stripe_payment_intent.dart';
+import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/create_stripe_payment_intent.dart';
 import 'package:mr_amani_customer_app/features/offline_media/data/services/offline_media_storage_service.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';

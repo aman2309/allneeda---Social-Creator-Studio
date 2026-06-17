@@ -431,13 +431,29 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
 
     // Index 3 is Services - open Services screen (MainNavigation) instead of Rooms.
     // Keep the currently displayed social page intact (similar to Create behavior).
+    // if (index == 3) {
+    //   _pauseDashboardVideos();
+    //   context.push(AppRoutes.mainNavigation);
+    //   setState(() {
+    //     _currentIndex = 3;
+    //     // Keep showing the previous page (don't change _displayedPageIndex)
+    //   });
+    //   return;
+    // }
     if (index == 3) {
-      _pauseDashboardVideos();
-      context.push(AppRoutes.mainNavigation);
-      setState(() {
-        _currentIndex = 3;
-        // Keep showing the previous page (don't change _displayedPageIndex)
-      });
+      // _pauseDashboardVideos();
+      // context.push(AppRoutes.mainNavigation);
+      // setState(() {
+      //   _currentIndex = 3;
+      //   // Keep showing the previous page (don't change _displayedPageIndex)
+      // });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Coming Soon'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+
       return;
     }
     if (index == 3) {

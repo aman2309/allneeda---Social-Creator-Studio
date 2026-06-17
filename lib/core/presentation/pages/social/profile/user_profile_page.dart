@@ -241,50 +241,6 @@ class _UserProfilePageState extends State<UserProfilePage>
     }
   }
 
-  Future<void> _loadRooms() async {
-    final userIdInt = int.tryParse(widget.userId);
-    if (userIdInt == null) {
-      setState(() {
-        _isLoadingRooms = false;
-        _rooms = [];
-      });
-      return;
-    }
-
-    setState(() {
-      _isLoadingRooms = true;
-      _roomsError = null;
-    });
-
-    final params = GetAllRoomsParams(
-      page: 1,
-      limit: 20,
-      status: true,
-      sortBy: 'created_at',
-      sortOrder: 'desc',
-      createdBy: userIdInt,
-    );
-
-    final result = await _roomRepository.getAllRooms(params);
-
-    if (mounted) {
-      result.fold(
-        (failure) {
-          setState(() {
-            _isLoadingRooms = false;
-            _roomsError = _mapFailureToMessage(failure);
-          });
-        },
-        (response) {
-          setState(() {
-            _isLoadingRooms = false;
-            _rooms = response.data;
-          });
-        },
-      );
-    }
-  }
-
   String? _mapFailureToMessage(Failure failure) {
     if (failure is ServerFailure) {
       return failure.message;

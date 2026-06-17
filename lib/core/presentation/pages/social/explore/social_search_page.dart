@@ -2791,7 +2791,7 @@ class _SearchCategoryBarState extends State<SearchCategoryBar> {
     {"key": "beauty", "label": "Beauty", "icon": Icons.brush},
     {"key": "home", "label": "Home", "icon": Icons.home},
     {"key": "auto", "label": "Auto", "icon": Icons.directions_car},
-    {"key": "food", "label": "Food Trucks", "icon": Icons.fastfood},
+    {"key": "stripe_payment_social", "label": "Food Trucks", "icon": Icons.fastfood},
     {"key": "events", "label": "Events", "icon": Icons.event},
   ];
 

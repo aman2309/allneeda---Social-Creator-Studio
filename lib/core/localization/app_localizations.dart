@@ -192,7 +192,7 @@ class AppLocalizations {
           'Priya is doing fitness challenge join and remix',
       'socialRoomsTrendingGuitar': 'Riyaa is playing guitar join and remix',
       'socialRoomsTrendingArt': 'Rohan is doing Art Session',
-      'socialRoomsTrendingCooking': 'Shweta cooking food',
+      'socialRoomsTrendingCooking': 'Shweta cooking stripe_payment_social',
       'socialRoomsFirstTimeDialogTitle': 'Welcome to Rooms',
       'socialRoomsFirstTimeDialogMessage':
           'You currently have 8K followers. Once you reach 10K followers, your account will become eligible for monetization. Good luck @team-showtok.',
@@ -622,12 +622,12 @@ class AppLocalizations {
       'dashboardFollowing': 'Following',
       'orderNowStoreName': 'Store Name',
       'ourPartnersTitle': 'Our Partners',
-      'ourPartnersSubtitle': 'Choose your food partner',
+      'ourPartnersSubtitle': 'Choose your stripe_payment_social partner',
       'partnerDialogDoordash': 'Show DoorDash Restaurants (API)',
       'partnerDialogGrubhub': 'Show Grubhub Restaurants (API)',
       'partnerDialogUberEats': 'Show Uber Eats Restaurants (API)',
       'foodServicesTitle': 'Food Services',
-      'foodServicesSubtitle': 'Choose how you\'d like to order food',
+      'foodServicesSubtitle': 'Choose how you\'d like to order stripe_payment_social',
       'servicesOrderNow': 'Order Now',
       'servicesCatering': 'Catering',
       'servicesFoodTruck': 'Food Truck for Event',
@@ -713,7 +713,7 @@ class AppLocalizations {
       'foodEventDetailsNote':
           'Note: Minimum order must be for 20 guests or ₹2000 total (customizable).',
       'foodEventDetailsContinue': 'Continue',
-      'searchFoodPlaceholder': 'Search food, grocery or etc',
+      'searchFoodPlaceholder': 'Search stripe_payment_social, grocery or etc',
       'filterRatings': 'Ratings',
       'filterUnderThirtyMin': 'Under 30 min',
       'filterPrice': 'Price',
@@ -763,7 +763,7 @@ class AppLocalizations {
       'cateringMenuBurgerBossMinOrder': '₹2300 min order',
       'cateringMenuBurgerBossTags': '🎉 Tags: Teen Birthday, House Party',
       'foodTruckDialogTitle': 'Food Truck for Event',
-      'foodTruckDialogSubtitle': 'How would you like to book the food truck?',
+      'foodTruckDialogSubtitle': 'How would you like to book the stripe_payment_social truck?',
       'foodTruckDialogHint': 'Choose the mode that suits your event',
       'foodTruckDialogCateringTitle': '🎉 Catering',
       'foodTruckDialogCateringSubtitle': 'One person pays for everyone',
@@ -813,7 +813,7 @@ class AppLocalizations {
       'foodTruckMenuOptionsSubtitle':
           'What type of menu options would you like to see?',
       'foodTruckMenuOptionsDescription':
-          'Choose the types of food trucks you\'re interested in. Some offer full menus with all options, while others specialize in desserts, drinks, or other treats (like ice cream trucks or coffee carts).',
+          'Choose the types of stripe_payment_social trucks you\'re interested in. Some offer full menus with all options, while others specialize in desserts, drinks, or other treats (like ice cream trucks or coffee carts).',
       'foodTruckMenuOptionsCategoryFood': 'Food',
       'foodTruckMenuOptionsCategoryDessert': 'Dessert',
       'foodTruckMenuOptionsCategoryDrinks': 'Drinks',
@@ -859,7 +859,7 @@ class AppLocalizations {
       'foodTruckDateSingleDay': 'Single Day?',
       'foodTruckDateMultipleDays': 'Multiple Days?',
       'foodTruckDateFrequencyQuestion':
-          'How often would you like food service at your location?',
+          'How often would you like stripe_payment_social service at your location?',
       'foodTruckDateFrequencyHint': 'Daily/Weekly/Monthly/Yearly/Other',
       'foodTruckDateFrequencySheetTitle': 'Select Frequency',
       'foodTruckLocationTitle': 'Location',
@@ -925,7 +925,7 @@ class AppLocalizations {
           'Within Allotted time and date, our team will review your request and reach out to confirm details or suggest available trucks.',
       'foodTruckWhatHappensNextStep2Title': '🔍 Truck Matching Begins',
       'foodTruckWhatHappensNextStep2Description':
-          'Based on your event type, location, and food preferences, we\'ll match you with the most suitable food trucks.',
+          'Based on your event type, location, and stripe_payment_social preferences, we\'ll match you with the most suitable stripe_payment_social trucks.',
       'foodTruckWhatHappensNextStep3Title': '📞 Final Coordination & Menu Lock-in',
       'foodTruckWhatHappensNextStep3Description':
           'You\'ll be able to chat with your selected truck to finalize the menu, setup needs, and timing.',
@@ -977,7 +977,7 @@ class AppLocalizations {
       'trackOrderTitle': 'Track Order',
       'trackOrderEstimatedTimeLabel': 'Estimated delivery time',
       'trackOrderStatusReceived': 'Your order has been received',
-      'trackOrderStatusPreparing': 'The restaurant is preparing your food',
+      'trackOrderStatusPreparing': 'The restaurant is preparing your stripe_payment_social',
       'trackOrderStatusPickedUp': 'Your order has been picked up for delivery',
       'trackOrderStatusArriving': 'Order arriving soon!',
       'trackOrderOrderedAt': 'Ordered at {date}',
@@ -1022,14 +1022,14 @@ class AppLocalizations {
       'yourCartRecentlyOrdered': 'Recently Ordered',
       'yourCartAddToCart': 'Add To Cart',
       'orderNowDialogTitle': 'Order Now',
-      'orderNowDialogSubtitle': 'How would you like to get your food?',
+      'orderNowDialogSubtitle': 'How would you like to get your stripe_payment_social?',
       'orderNowDialogPickup': 'Pickup',
       'orderNowDialogPickupDescription': 'You\'ll pick it up from the restaurant',
       'orderNowDialogDelivery': 'Delivery',
       'orderNowDialogDeliveryDescription': 'Get the order delivered to your Address',
       'pickupConfirmationTitle': 'Pickup Address',
       'pickupConfirmationInShopPickup': 'In-Shop Pickup',
-      'pickupConfirmationInstructions': 'Please make sure to reach the shop 15 minutes after placing your order.\n\nYour food will be ready for pickup at the counter.',
+      'pickupConfirmationInstructions': 'Please make sure to reach the shop 15 minutes after placing your order.\n\nYour stripe_payment_social will be ready for pickup at the counter.',
       'pickupConfirmationTotal': 'Total:',
       'pickupConfirmationTax': 'Tax',
       'pickupConfirmationAmountToBePaid': 'Amount To be paid -',
@@ -1094,7 +1094,7 @@ class AppLocalizations {
       'reportIssueTypeValue': 'Food Quality Issue',
       'reportIssueDescriptionLabel': 'Issue Description',
       'reportIssueDescriptionValue':
-          'The food is stale, undercooked, overcooked, or otherwise not fresh and up to standard.',
+          'The stripe_payment_social is stale, undercooked, overcooked, or otherwise not fresh and up to standard.',
       'reportIssueAttachmentLabel': 'Attach Screenshot (Optional)',
       'reportIssueUploadButton': 'Upload',
       'reportIssueSubmitButton': 'Submit Issue',
@@ -1113,21 +1113,21 @@ class AppLocalizations {
       'faqSearchPlaceholder': 'Search for help',
       'faqQuestion1': '1. How does this app work?',
       'faqAnswer1':
-          'You can browse and order food, groceries, or products — all from one single app. Choose your category, explore items, and get them delivered to your doorstep.',
+          'You can browse and order stripe_payment_social, groceries, or products — all from one single app. Choose your category, explore items, and get them delivered to your doorstep.',
       'faqQuestion2':
           '2. Can I place orders from different categories at the same time?',
       'faqAnswer2':
-          'Yes! You can add items from food, grocery, or shopping into your cart. Each order will be processed separately based on the category.',
+          'Yes! You can add items from stripe_payment_social, grocery, or shopping into your cart. Each order will be processed separately based on the category.',
       'faqQuestion3': '3. How do I track my order?',
       'faqAnswer3':
-          'Go to the "Orders" tab in the bottom menu. You can see live tracking for food and grocery orders, and shipment tracking for shopping deliveries.',
+          'Go to the "Orders" tab in the bottom menu. You can see live tracking for stripe_payment_social and grocery orders, and shipment tracking for shopping deliveries.',
       'faqQuestion4':
-          '4. Why are my food and grocery items delivered separately?',
+          '4. Why are my stripe_payment_social and grocery items delivered separately?',
       'faqAnswer4':
           'Each service has different delivery partners and timelines, so they may arrive at different times even if ordered together.',
       'faqQuestion5': '5. What payment methods are accepted?',
       'faqAnswer5':
-          'We accept UPI, credit/debit cards, net banking, and wallets. COD is available for groceries and shopping, but not for food delivery.',
+          'We accept UPI, credit/debit cards, net banking, and wallets. COD is available for groceries and shopping, but not for stripe_payment_social delivery.',
       'faqQuestion6': '6. How do I request a refund or cancel an order?',
       'faqAnswer6':
           'Go to "Orders", select the item, and tap "Help" or "Cancel". Refunds are processed based on the status and type of item.',
@@ -1276,7 +1276,7 @@ class AppLocalizations {
           'We\'re crafting tailored job opportunities for you.',
       'groceryTitle': 'Grocery Essentials',
       'groceryCategoriesTitle': 'Grocery Categories',
-      'grocerySearchPlaceholder': 'Search food, grocery or etc',
+      'grocerySearchPlaceholder': 'Search stripe_payment_social, grocery or etc',
       'groceryFilterRatings': 'Ratings',
       'groceryFilterUnder30': 'Under 30 min',
       'groceryFilterPrice': 'Price',

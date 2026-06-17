@@ -167,34 +167,34 @@ class AppRoutes {
   static const String scheduleMeeting = '/schedule-meeting';
   static const String favorites = '/favorites';
   static const String helpSupport = '/help-support';
-  static const String foodServices = '/food-services';
-  static const String foodRestaurant = '/food-restaurant';
+  static const String foodServices = '/stripe_payment_social-services';
+  static const String foodRestaurant = '/stripe_payment_social-restaurant';
   static const String productDetail = '/product-detail';
-  static const String foodTruckOccasion = '/food-services/occasion';
-  static const String foodTruckWedding = '/food-services/wedding';
-  static const String foodTruckCuisine = '/food-services/cuisine';
-  static const String foodTruckFoods = '/food-services/foods';
-  static const String foodTruckMenuOptions = '/food-services/menu-options';
-  static const String foodTruckGuestCount = '/food-services/guest-count';
+  static const String foodTruckOccasion = '/stripe_payment_social-services/occasion';
+  static const String foodTruckWedding = '/stripe_payment_social-services/wedding';
+  static const String foodTruckCuisine = '/stripe_payment_social-services/cuisine';
+  static const String foodTruckFoods = '/stripe_payment_social-services/foods';
+  static const String foodTruckMenuOptions = '/stripe_payment_social-services/menu-options';
+  static const String foodTruckGuestCount = '/stripe_payment_social-services/guest-count';
   static const String foodTruckVendingGuestCount =
-      '/food-services/vending-guest-count';
-  static const String foodTruckVendingDate = '/food-services/vending-date';
+      '/stripe_payment_social-services/vending-guest-count';
+  static const String foodTruckVendingDate = '/stripe_payment_social-services/vending-date';
   static const String foodTruckVendingLocation =
-      '/food-services/vending-location';
+      '/stripe_payment_social-services/vending-location';
   static const String foodTruckVendingMinimumGuarantee =
-      '/food-services/vending-minimum-guarantee';
-  static const String foodTruckEventDetails = '/food-services/event-details';
+      '/stripe_payment_social-services/vending-minimum-guarantee';
+  static const String foodTruckEventDetails = '/stripe_payment_social-services/event-details';
   static const String foodTruckOccasionTypeSelection =
-      '/food-services/occasion-type-selection';
-  static const String foodTruckDate = '/food-services/date';
-  static const String foodTruckLocation = '/food-services/location';
-  static const String foodTruckBudget = '/food-services/budget';
-  static const String foodTruckContact = '/food-services/contact';
-  static const String foodTruckAddOns = '/food-services/add-ons';
-  static const String foodTruckSummary = '/food-services/summary';
-  static const String foodTruckSuccess = '/food-services/success';
+      '/stripe_payment_social-services/occasion-type-selection';
+  static const String foodTruckDate = '/stripe_payment_social-services/date';
+  static const String foodTruckLocation = '/stripe_payment_social-services/location';
+  static const String foodTruckBudget = '/stripe_payment_social-services/budget';
+  static const String foodTruckContact = '/stripe_payment_social-services/contact';
+  static const String foodTruckAddOns = '/stripe_payment_social-services/add-ons';
+  static const String foodTruckSummary = '/stripe_payment_social-services/summary';
+  static const String foodTruckSuccess = '/stripe_payment_social-services/success';
   static const String foodTruckWhatHappensNext =
-      '/food-services/what-happens-next';
+      '/stripe_payment_social-services/what-happens-next';
   static const String contactSupport = '/help-support/contact';
   static const String servicesContact = '/services/contact';
   static const String chatSupport = '/help-support/chat';
@@ -211,28 +211,28 @@ class AppRoutes {
   static const String ecommercePaymentSuccess = '/ecommerce/payment-success';
   static const String productPaymentSuccess = '/product/payment-success';
   static const String ecommerceTrackOrder = '/ecommerce/track-order';
-  static const String foodTruckBookings = '/food-truck-bookings';
+  static const String foodTruckBookings = '/stripe_payment_social-truck-bookings';
   static const String savedAddresses = '/saved-addresses';
   static const String addAddress = '/saved-addresses/add';
   static const String offersCoupons = '/offers-coupons';
   static const String inviteRefer = '/invite-refer';
   static const String inviteSendTo = '/invite-refer/send-to';
   static const String openCart = '/open-cart';
-  static const String foodStoreDetail = '/food-store-detail';
-  static const String foodEventDetails = '/food/event-details';
+  static const String foodStoreDetail = '/stripe_payment_social-store-detail';
+  static const String foodEventDetails = '/stripe_payment_social/event-details';
   static const String notifications = '/notifications';
   static const String socialNotifications = '/social/notifications';
   static const String groceryEssentials = '/grocery-essentials';
   static const String groceryStoreDetail = '/grocery-store-detail';
   static const String jobsComingSoon = '/jobs-coming-soon';
-  static const String searchFood = '/search-food';
-  static const String foodCuisineMenu = '/food-cuisine-menu';
+  static const String searchFood = '/search-stripe_payment_social';
+  static const String foodCuisineMenu = '/stripe_payment_social-cuisine-menu';
   static const String allCategories = '/all-categories';
   static const String governmentIdSelection =
-      '/food-services/government-id-selection';
-  static const String idCardPhoto = '/food-services/id-card-photo';
-  static const String idCardReview = '/food-services/id-card-review';
-  static const String idCardSelfie = '/food-services/id-card-selfie';
+      '/stripe_payment_social-services/government-id-selection';
+  static const String idCardPhoto = '/stripe_payment_social-services/id-card-photo';
+  static const String idCardReview = '/stripe_payment_social-services/id-card-review';
+  static const String idCardSelfie = '/stripe_payment_social-services/id-card-selfie';
   static const String languageSelection = '/language-selection';
   static const String chooseTheme = '/choose-theme';
   static const String termsConditions = '/terms-conditions';
@@ -262,7 +262,7 @@ class AppRoutes {
   // static const String allneedaMarketingHub = '/allneedaMarketingHub';
 // Feature routes (to be added)
   // static const String homeServices = '/home-services';
-  // static const String food = '/food';
+  // static const String stripe_payment_social = '/stripe_payment_social';
   // static const String shopping = '/shopping';
   // static const String itServices = '/it-services';
 }

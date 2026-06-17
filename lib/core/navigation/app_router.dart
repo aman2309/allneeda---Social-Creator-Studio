@@ -12,75 +12,30 @@
   import 'package:mr_amani_customer_app/core/presentation/pages/auth/otp_verification_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/auth/register_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/auth/signup_dob_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/all_categories_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/food_cuisine_menu_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/food_event_details_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/food_restaurant_view_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/food_services_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/food_store_detail_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/food_truck_bookings_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/food_truck_flow_pages.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/food_truck_success_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/food_truck_what_happens_next_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/government_id_selection_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/grocery_essentials_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/grocery_store_detail_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/id_card_photo_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/id_card_review_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/id_card_selfie_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/product_detail_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/food/search_food_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/home/dashboard_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/home/explore_product_detail_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/home/jobs_coming_soon_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/home/main_navigation_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/home/pro_biz_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/home/restaurant_profile_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/home/services_dashboard_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/home/social_main_navigation_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/legal/privacy_policy_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/legal/terms_conditions_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/messaging/call_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/messaging/message_detail_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/messaging/messages_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notification_settings_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notifications_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/onboarding/interest_selection_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/onboarding/onboarding_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/onboarding/permissions_request_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/onboarding/splash_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/orders/open_cart_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/orders/order_detail_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/orders/order_refund_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/orders/orders_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/orders/track_order_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/orders/your_cart_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/payments/add_card_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/payments/ecommerce_add_card_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/payments/ecommerce_payment_selection_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/payments/ecommerce_payment_success_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/payments/ecommerce_track_order_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/payments/payment_methods_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/payments/product_payment_success_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/profile/add_address_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/profile/favorites_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/profile/profile_detail_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/profile/profile_edit_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/profile/profile_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/profile/saved_addresses_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/profile/service_privacy_policy_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/promotions/offers_coupons_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/promotions/promotion_detail_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/settings/about_app_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/settings/choose_app_theme_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/settings/invite_refer_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/settings/invite_send_to_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/settings/language_selection_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/shopping/mobiles_accessories_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/shopping/schedule_meeting_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/shopping/shop_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/shopping/shopping_deals_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/shopping/shopping_search_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_archive_chat_settings_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_audio_call_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_audio_record_page.dart';
@@ -199,7 +154,6 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/marketing/a
   import 'package:mr_amani_customer_app/core/presentation/pages/support/feedback_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/support/help_support_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/support/report_issue_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/support/services_contact_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/support/social_feedback_page.dart';
   import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart'
       show SelectedImage, SelectedVideo;
@@ -366,318 +320,7 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           name: 'studioCurrency',
           builder: (context, state) => const StudioCurrencyPage(),
         ),
-        GoRoute(
-          path: AppRoutes.servicesDashboard,
-          name: 'servicesDashboard',
-          builder: (context, state) => const ServicesDashboardPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.groceryEssentials,
-          name: 'groceryEssentials',
-          builder: (context, state) => const GroceryEssentialsPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.groceryStoreDetail,
-          name: 'groceryStoreDetail',
-          builder: (context, state) {
-            final storeName = state.uri.queryParameters['storeName'];
-            return GroceryStoreDetailPage(storeName: storeName);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.jobsComingSoon,
-          name: 'jobsComingSoon',
-          builder: (context, state) => const JobsComingSoonPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.searchFood,
-          name: 'searchFood',
-          builder: (context, state) => const SearchFoodPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.foodCuisineMenu,
-          name: 'foodCuisineMenu',
-          builder: (context, state) {
-            final cuisineName = state.extra as String? ?? 'Indian';
-            return FoodCuisineMenuPage(cuisineName: cuisineName);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.allCategories,
-          name: 'allCategories',
-          builder: (context, state) => const AllCategoriesPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.foodRestaurant,
-          name: 'foodRestaurant',
-          builder: (context, state) {
-            final args = state.extra as Map<String, dynamic>? ?? {};
-            return FoodRestaurantViewPage(
-              restaurantName:
-                  args['restaurantName'] as String? ??
-                  'Spice Villa (Indian Cuisine)',
-              rating: args['rating'] as double? ?? 4.6,
-              deliveryLocation: args['deliveryLocation'] as String? ?? 'JP Nagar',
-              description:
-                  args['description'] as String? ??
-                  'Maecenas sed diam eget risus varius blandit sit amet non magna. Integer posuere erat',
-              tags: args['tags'] as String? ?? 'Wedding, Birthday, Housewarming',
-              minOrder: args['minOrder'] as String? ?? '₹2000',
-            );
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodServices,
-          name: 'foodServices',
-          builder: (context, state) {
-            final initialCategory = state.uri.queryParameters['category'];
-            return FoodServicesPage(initialCategory: initialCategory);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.governmentIdSelection,
-          name: 'governmentIdSelection',
-          builder: (context, state) => const GovernmentIdSelectionPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.idCardPhoto,
-          name: 'idCardPhoto',
-          builder: (context, state) {
-            final side = state.uri.queryParameters['side'];
-            return IdCardPhotoPage(side: side);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.idCardReview,
-          name: 'idCardReview',
-          builder: (context, state) {
-            final imagePath = state.uri.queryParameters['imagePath'];
-            final side = state.uri.queryParameters['side'];
-            return IdCardReviewPage(imagePath: imagePath, side: side);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.idCardSelfie,
-          name: 'idCardSelfie',
-          builder: (context, state) => const IdCardSelfiePage(),
-        ),
-        GoRoute(
-          path: AppRoutes.foodStoreDetail,
-          name: 'foodStoreDetail',
-          builder: (context, state) {
-            final args = state.extra as FoodStoreDetailArgs?;
-            return FoodStoreDetailPage(args: args);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodEventDetails,
-          name: 'foodEventDetails',
-          builder: (context, state) => const FoodEventDetailsPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckOccasion,
-          name: 'foodTruckOccasion',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckOccasionPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckWedding,
-          name: 'foodTruckWedding',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckWeddingPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckCuisine,
-          name: 'foodTruckCuisine',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckCuisinePage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckFoods,
-          name: 'foodTruckFoods',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckFoodsPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckGuestCount,
-          name: 'foodTruckGuestCount',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckGuestCountPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckVendingGuestCount,
-          name: 'foodTruckVendingGuestCount',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckVendingGuestCountPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckVendingDate,
-          name: 'foodTruckVendingDate',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckVendingDatePage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckVendingLocation,
-          name: 'foodTruckVendingLocation',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckVendingLocationPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckVendingMinimumGuarantee,
-          name: 'foodTruckVendingMinimumGuarantee',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckVendingMinimumGuaranteePage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckEventDetails,
-          name: 'foodTruckEventDetails',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckEventDetailsPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckOccasionTypeSelection,
-          name: 'foodTruckOccasionTypeSelection',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckOccasionTypeSelectionPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckMenuOptions,
-          name: 'foodTruckMenuOptions',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckMenuOptionsPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckDate,
-          name: 'foodTruckDate',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckDatePage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckLocation,
-          name: 'foodTruckLocation',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckLocationPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckBudget,
-          name: 'foodTruckBudget',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckBudgetPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckContact,
-          name: 'foodTruckContact',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckContactPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckAddOns,
-          name: 'foodTruckAddOns',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckAddOnsPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckSuccess,
-          name: 'foodTruckSuccess',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckSuccessPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckSummary,
-          name: 'foodTruckSummary',
-          builder: (context, state) {
-            final data =
-                state.extra as FoodTruckWizardData? ??
-                const FoodTruckWizardData();
-            return FoodTruckSummaryPage(data: data);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckWhatHappensNext,
-          name: 'foodTruckWhatHappensNext',
-          builder: (context, state) => const FoodTruckWhatHappensNextPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.mainNavigation,
-          name: 'mainNavigation',
-          builder: (context, state) {
-            final initialIndex =
-                int.tryParse(state.uri.queryParameters['index'] ?? '') ?? 0;
-            return MainNavigationPage(initialIndex: initialIndex);
-          },
-        ),
+
         GoRoute(
           path: AppRoutes.socialNavigation,
           name: 'socialNavigation',
@@ -1595,20 +1238,6 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           },
         ),
         GoRoute(
-          path: AppRoutes.restaurantProfile,
-          name: 'restaurantProfile',
-          builder: (context, state) {
-            final args = state.extra as Map<String, dynamic>? ?? {};
-            return RestaurantProfilePage(
-              restaurantName:
-                  args['restaurantName'] as String? ?? 'Wok & Roll Chinese',
-              rating: args['rating'] as double? ?? 4.8,
-              distance: args['distance'] as String? ?? '1.8km',
-              deliveryTime: args['deliveryTime'] as String? ?? '18 min',
-            );
-          },
-        ),
-        GoRoute(
           path: AppRoutes.socialCart,
           name: 'socialCart',
           builder: (context, state) => const SocialCartPage(),
@@ -1643,54 +1272,7 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           builder: (context, state) =>
               const VirtualCoinRechargeSuccessPage(),
         ),
-        GoRoute(
-          path: AppRoutes.proBiz,
-          name: 'proBiz',
-          builder: (context, state) => const ProBizPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.orders,
-          name: 'orders',
-          builder: (context, state) => const OrdersPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.trackOrder,
-          name: 'trackOrder',
-          builder: (context, state) {
-            final orderIdStr = state.uri.queryParameters['orderId'];
-            final orderId = orderIdStr != null ? int.tryParse(orderIdStr) : null;
-            return TrackOrderPage(orderId: orderId);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.orderRefund,
-          name: 'orderRefund',
-          builder: (context, state) => const OrderRefundPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.orderDetail,
-          name: 'orderDetail',
-          builder: (context, state) => const OrderDetailPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.yourCart,
-          name: 'yourCart',
-          builder: (context, state) {
-            final isGrocery = state.uri.queryParameters['isGrocery'] == 'true';
-            final isProduct = state.uri.queryParameters['isProduct'] == 'true';
-            return YourCartPage(isGrocery: isGrocery, isProduct: isProduct);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.openCart,
-          name: 'open-cart',
-          builder: (context, state) => const OpenCartPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.profile,
-          name: 'profile',
-          builder: (context, state) => const ProfilePage(),
-        ),
+
         GoRoute(
           path: AppRoutes.helpSupport,
           name: 'helpSupport',
@@ -1728,11 +1310,6 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           builder: (context, state) => const ContactSupportPage(),
         ),
         GoRoute(
-          path: AppRoutes.servicesContact,
-          name: 'servicesContact',
-          builder: (context, state) => const ServicesContactPage(),
-        ),
-        GoRoute(
           path: AppRoutes.chatSupport,
           name: 'chatSupport',
           builder: (context, state) => const ChatSupportPage(),
@@ -1756,63 +1333,15 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           name: 'paymentMethods',
           builder: (context, state) => const PaymentMethodsPage(),
         ),
-        GoRoute(
-          path: AppRoutes.addCard,
-          name: 'addCard',
-          builder: (context, state) => const AddCardPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.ecommercePaymentSelection,
-          name: 'ecommercePaymentSelection',
-          builder: (context, state) {
-            final totalAmount =
-                state.uri.queryParameters['totalAmount'] ?? '₹ 640';
-            final isGrocery = state.uri.queryParameters['isGrocery'] == 'true';
-            final isProduct = state.uri.queryParameters['isProduct'] == 'true';
-            final orderIdParam = state.uri.queryParameters['orderId'];
-            final orderId = orderIdParam != null
-                ? int.tryParse(orderIdParam)
-                : null;
-            return EcommercePaymentSelectionPage(
-              totalAmount: totalAmount,
-              isGrocery: isGrocery,
-              isProduct: isProduct,
-              orderId: orderId,
-            );
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.ecommerceAddCard,
-          name: 'ecommerceAddCard',
-          builder: (context, state) => const EcommerceAddCardPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.ecommercePaymentSuccess,
-          name: 'ecommercePaymentSuccess',
-          builder: (context, state) {
-            final isProduct = state.uri.queryParameters['isProduct'] == 'true';
-            final isGrocery = state.uri.queryParameters['isGrocery'] == 'true';
-            return EcommercePaymentSuccessPage(
-              isProduct: isProduct,
-              isGrocery: isGrocery,
-            );
-          },
-        ),
+
+
         GoRoute(
           path: AppRoutes.productPaymentSuccess,
           name: 'productPaymentSuccess',
           builder: (context, state) => const ProductPaymentSuccessPage(),
         ),
-        GoRoute(
-          path: AppRoutes.ecommerceTrackOrder,
-          name: 'ecommerceTrackOrder',
-          builder: (context, state) => const EcommerceTrackOrderPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.foodTruckBookings,
-          name: 'foodTruckBookings',
-          builder: (context, state) => const FoodTruckBookingsPage(),
-        ),
+
+
         GoRoute(
           path: AppRoutes.savedAddresses,
           name: 'savedAddresses',
@@ -1847,11 +1376,6 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           builder: (context, state) => const AboutAppPage(),
         ),
         GoRoute(
-          path: AppRoutes.favorites,
-          name: 'favorites',
-          builder: (context, state) => const FavoritesPage(),
-        ),
-        GoRoute(
           path: AppRoutes.socialNotifications,
           name: 'socialNotifications',
           builder: (context, state) => const SocialNotificationPage(),
@@ -1871,44 +1395,6 @@ import 'package:mr_amani_customer_app/social_connect.dart';
             final profile = state.extra as ProfileDetailViewData?;
             return ProfileEditPage(profile: profile);
           },
-        ),
-        GoRoute(
-          path: AppRoutes.promotionDetail,
-          name: 'promotionDetail',
-          builder: (context, state) {
-            final promotion = state.extra as Promotion?;
-            return PromotionDetailPage(promotion: promotion);
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.shoppingDeals,
-          name: 'shoppingDeals',
-          builder: (context, state) => const ShoppingDealsPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.shoppingSearch,
-          name: 'shoppingSearch',
-          builder: (context, state) => const ShoppingSearchPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.mobilesAccessories,
-          name: 'mobilesAccessories',
-          builder: (context, state) => const MobilesAccessoriesPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.shop,
-          name: 'shop',
-          builder: (context, state) => const ShopPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.scheduleMeeting,
-          name: 'scheduleMeeting',
-          builder: (context, state) => const ScheduleMeetingPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.productDetail,
-          name: 'productDetail',
-          builder: (context, state) => const ProductDetailPage(),
         ),
         GoRoute(
           path: AppRoutes.languageSelection,
@@ -2001,42 +1487,6 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           path: AppRoutes.home,
           name: 'home',
           builder: (context, state) => const DashboardPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.messages,
-          name: 'messages',
-          builder: (context, state) => const MessagesPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.messageDetail,
-          name: 'messageDetail',
-          builder: (context, state) {
-            final contactName =
-                state.uri.queryParameters['contactName'] ?? 'Burger House 🍔';
-            final contactAvatar = state.uri.queryParameters['contactAvatar'];
-            final isOnline = state.uri.queryParameters['isOnline'] == 'true';
-            return MessageDetailPage(
-              contactName: contactName,
-              contactAvatar: contactAvatar ?? '',
-              isOnline: isOnline,
-            );
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.call,
-          name: 'call',
-          builder: (context, state) {
-            final contactName =
-                state.uri.queryParameters['contactName'] ?? 'Mahesh Pattar';
-            final phoneNumber =
-                state.uri.queryParameters['phoneNumber'] ?? '+1 1234567890';
-            final contactAvatar = state.uri.queryParameters['contactAvatar'];
-            return CallPage(
-              contactName: contactName,
-              phoneNumber: phoneNumber,
-              contactAvatar: contactAvatar,
-            );
-          },
         ),
         // TODO: Add feature routes
         // ...homeServicesRoutes,

@@ -26,16 +26,16 @@ class PromotionPage extends StatelessWidget {
       endsText: 'Ends Tomorrow',
       offerDetails: '55% off - \$20 Worth of Food/Drinks',
       badgeLabel: 'Popular Gift',
-      imageAsset: 'assets/images/food/food_chicken_over_rice.png',
+      imageAsset: 'assets/images/stripe_payment_social/food_chicken_over_rice.png',
       description:
-          'Enjoy a 20% discount on your next food delivery order. This offer is valid for orders over \$25 and can be used once per customer.',
+          'Enjoy a 20% discount on your next stripe_payment_social delivery order. This offer is valid for orders over \$25 and can be used once per customer.',
       termsAndConditions:
-          'This promotion is valid for a single use per customer. The discount applies only to food orders and excludes delivery fees and taxes. Offer cannot be combined with other promotions. Valid until July 31, 2024.',
+          'This promotion is valid for a single use per customer. The discount applies only to stripe_payment_social orders and excludes delivery fees and taxes. Offer cannot be combined with other promotions. Valid until July 31, 2024.',
     ),
     Promotion(
       id: 'promo-2',
-      title: 'Get 50% off on your first food order',
-      subtitle: 'Get 50% off on your first food order',
+      title: 'Get 50% off on your first stripe_payment_social order',
+      subtitle: 'Get 50% off on your first stripe_payment_social order',
       address: '607 Chesapeake Street Southeast, Washington, 6.8 mi',
       rating: 4.2,
       ratingCount: 4,
@@ -46,9 +46,9 @@ class PromotionPage extends StatelessWidget {
       endsText: 'Ends Tomorrow',
       offerDetails: '50% off - \$18 Worth of Food/Drinks',
       badgeLabel: 'Limited Deal',
-      imageAsset: 'assets/images/food/food_chicken_burger.png',
+      imageAsset: 'assets/images/stripe_payment_social/food_chicken_burger.png',
       description:
-          'Welcome to the tastiest savings! Receive 50% off your first food delivery order when you spend at least \$18. Perfect for trying something new.',
+          'Welcome to the tastiest savings! Receive 50% off your first stripe_payment_social delivery order when you spend at least \$18. Perfect for trying something new.',
       termsAndConditions:
           'Offer valid on first orders only. Discount excludes delivery fees, tips, and taxes. Not valid with other promotions. Offer ends July 31, 2024.',
     ),
@@ -66,7 +66,7 @@ class PromotionPage extends StatelessWidget {
       endsText: 'Ends Tomorrow',
       offerDetails: '60% off - \$25 Worth of Food/Drinks',
       badgeLabel: 'Chef\'s Pick',
-      imageAsset: 'assets/images/food/food_fish_over_rice.png',
+      imageAsset: 'assets/images/stripe_payment_social/food_fish_over_rice.png',
       description:
           'Savor our chef\'s seafood platter and enjoy generous savings on premium ingredients. Ideal for a weekend treat or special gathering.',
       termsAndConditions:
