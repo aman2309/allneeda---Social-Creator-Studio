@@ -53,37 +53,38 @@ class SocialRightToolbar extends StatelessWidget {
           icon: isTorchOn ? Icons.flash_on : Icons.flash_off,
           onTap: onFlashToggle,
         ),
-        SizedBox(height: 16.h),
-        SocialToolbarIconButton(
-          iconPath: _textIconPath,
-          icon: Icons.text_fields,
-          onTap: onTextTap,
-        ),
-        SizedBox(height: 16.h),
-        SocialToolbarIconButton(
-          iconPath: _musicIconPath,
-          icon: Icons.music_note,
-          onTap: onMusicTap,
-          isCircular: true,
-        ),
-        isMicExpanded
-            ? Column(
-                children: [
-                  SizedBox(height: 16.h),
-                  SocialToolbarIconButton(
-                    iconPath: _micIconPath,
-                    icon: Icons.mic,
-                    onTap: () {
-                      context.push(AppRoutes.socialAudioRecord);
-                    },
-                  ),
-                ],
-              )
-            : const SizedBox(),
-        SocialMicSliderControl(
-          isExpanded: isMicExpanded,
-          onToggle: onToggleMic,
-        ),
+        ///COMMENT THIS SECTION FOR NOW
+        // SizedBox(height: 16.h),
+        // SocialToolbarIconButton(
+        //   iconPath: _textIconPath,
+        //   icon: Icons.text_fields,
+        //   onTap: onTextTap,
+        // ),
+        // SizedBox(height: 16.h),
+        // SocialToolbarIconButton(
+        //   iconPath: _musicIconPath,
+        //   icon: Icons.music_note,
+        //   onTap: onMusicTap,
+        //   isCircular: true,
+        // ),
+        // isMicExpanded
+        //     ? Column(
+        //         children: [
+        //           SizedBox(height: 16.h),
+        //           SocialToolbarIconButton(
+        //             iconPath: _micIconPath,
+        //             icon: Icons.mic,
+        //             onTap: () {
+        //               context.push(AppRoutes.socialAudioRecord);
+        //             },
+        //           ),
+        //         ],
+        //       )
+        //     : const SizedBox(),
+        // SocialMicSliderControl(
+        //   isExpanded: isMicExpanded,
+        //   onToggle: onToggleMic,
+        // ),
       ],
     );
   }

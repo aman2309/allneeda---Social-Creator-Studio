@@ -1992,8 +1992,9 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           name: 'otpVerification',
           builder: (context, state) {
             final phoneNumber = state.uri.queryParameters['phoneNumber'];
+            final email = state.uri.queryParameters['email'];
             final otp = state.uri.queryParameters['otp'];
-            return OtpVerificationPage(phoneNumber: phoneNumber, otp: otp);
+            return OtpVerificationPage(phoneNumber: phoneNumber,email: email, otp: otp);
           },
         ),
         GoRoute(

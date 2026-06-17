@@ -31,9 +31,10 @@ final GlobalKey<OtpInputWidgetState> _otpKey = GlobalKey<OtpInputWidgetState>();
 
 /// OTP verification page
 class OtpVerificationPage extends StatefulWidget {
-  const OtpVerificationPage({super.key, this.phoneNumber, this.otp});
+  const OtpVerificationPage({super.key, this.phoneNumber, this.email,this.otp});
 
   final String? phoneNumber;
+  final String? email;
   final String? otp;
 
   @override
@@ -407,33 +408,86 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
       try {
         // Step 1: Verify OTP with API
-        final formattedPhone = widget.phoneNumber ?? '';
-        final phoneNo = _extractPhoneNumber(formattedPhone);
-        final countryCode = _extractCountryCode(formattedPhone);
-        final verifyOTP = sl<VerifyOTP>();
-        final verifyResult = await verifyOTP(
-          VerifyOtpParams(phoneNo: phoneNo, countryCode: countryCode, otp: otp),
-        );
+        // final formattedPhone = widget.phoneNumber ?? '';
+        // final phoneNo = _extractPhoneNumber(formattedPhone);
+        // final countryCode = _extractCountryCode(formattedPhone);
+        // final verifyOTP = sl<VerifyOTP>();
+        // final verifyResult = await verifyOTP(
+        //   VerifyOtpParams(phoneNo: phoneNo, countryCode: countryCode, otp: otp),
+        // );
 
         // Handle verification result
         VerifyOtpResponse? verifyResponse;
-        verifyResult.fold(
-          (failure) {
-            // Error is already handled by error interceptor and shown via snackbar
-            debugPrint('❌ OTP verification failed: ${failure.message}');
-            if (mounted) {
-              setState(() {
-                _isVerifying = false;
-              });
-            }
-          },
-          (response) {
-            verifyResponse = response;
-          },
-        );
 
-        // If verification failed, return early
+        if (widget.email != null && widget.email!.isNotEmpty) {
+          debugPrint('📧 Email OTP Verification');
+          debugPrint('📧 Email: ${widget.email}');
+          debugPrint('📧 OTP: $otp');
+
+          final verifyOTP = sl<VerifyOTP>();
+
+
+          final verifyResult = await verifyOTP(
+            VerifyOtpParams(
+              phoneNo: '',
+              countryCode: '',
+              email: widget.email!,
+              otp: otp,
+            ),
+          );
+
+          verifyResult.fold(
+                (failure) {
+              debugPrint('❌ Email OTP verification failed: ${failure.message}');
+              if (mounted) {
+                setState(() {
+                  _isVerifying = false;
+                });
+              }
+            },
+                (response) {
+              verifyResponse = response;
+            },
+          );
+        } else {
+          debugPrint('📱 Phone OTP Verification');
+
+          final formattedPhone = widget.phoneNumber ?? '';
+          final phoneNo = _extractPhoneNumber(formattedPhone);
+          final countryCode = _extractCountryCode(formattedPhone);
+
+          debugPrint('📱 PhoneNo: $phoneNo');
+          debugPrint('📱 CountryCode: $countryCode');
+          debugPrint('📱 OTP: $otp');
+
+          final verifyOTP = sl<VerifyOTP>();
+
+          final verifyResult = await verifyOTP(
+            VerifyOtpParams(
+              phoneNo: phoneNo,
+              countryCode: countryCode,
+              otp: otp,
+            ),
+          );
+
+          verifyResult.fold(
+                (failure) {
+              debugPrint('❌ Phone OTP verification failed: ${failure.message}');
+              if (mounted) {
+                setState(() {
+                  _isVerifying = false;
+                });
+              }
+            },
+                (response) {
+              verifyResponse = response;
+            },
+          );
+        }
+
+// Verification failed
         if (verifyResponse == null) {
+          debugPrint('❌ verifyResponse is null');
           return;
         }
 

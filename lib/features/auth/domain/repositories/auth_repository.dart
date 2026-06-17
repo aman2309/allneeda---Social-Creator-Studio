@@ -13,6 +13,9 @@ abstract class AuthRepository {
     String phoneNo,
     String countryCode,
   );
+  Future<Either<Failure, UserLoginResponse>> checkUserEmailLogin(
+    String email,
+  );
   Future<Either<Failure, VerifyOtpResponse>> loginWithEmail(
     String email,
     String password,
@@ -27,6 +30,7 @@ abstract class AuthRepository {
       String phoneNo,
       String countryCode,
       String otp, {
+        String? email,
         String role = 'User',
         List<String> hobby = const [],
       });

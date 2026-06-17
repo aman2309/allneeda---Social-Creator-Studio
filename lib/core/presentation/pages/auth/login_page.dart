@@ -160,76 +160,199 @@ class _LoginPageState extends State<LoginPage> {
       }
   }
 
+  // Future<void> _handleEmailLogin() async {
+  //   final email = _emailController.text.trim();
+  //   final password = _passwordController.text;
+  //
+  //   final emailError = Validators.validateRequiredEmail(email);
+  //   final passwordError = Validators.validatePassword(password);
+  //
+  //   if (emailError != null || passwordError != null) {
+  //     setState(() {
+  //       _emailError = emailError;
+  //       _passwordError = passwordError;
+  //     });
+  //     return;
+  //   }
+  //
+  //   setState(() {
+  //     _emailError = null;
+  //     _passwordError = null;
+  //   });
+  //
+  //   try {
+  //     final loginWithEmail = sl<LoginWithEmail>();
+  //     final result = await loginWithEmail(
+  //       LoginWithEmailParams(email: email, password: password),
+  //     );
+  //
+  //     VerifyOtpResponse? loginResponse;
+  //     result.fold(
+  //       (failure) {
+  //         debugPrint('Email login failed: ${failure.message}');
+  //       },
+  //       (response) {
+  //         loginResponse = response;
+  //       },
+  //     );
+  //
+  //     if (loginResponse == null || !mounted) return;
+  //
+  //     if (loginResponse!.message != null && loginResponse!.message!.isNotEmpty) {
+  //       AppSnackbar.showSuccess(loginResponse!.message!);
+  //     }
+  //
+  //     if (loginResponse!.token != null) {
+  //       await TokenStorage.saveAccessToken(loginResponse!.token!);
+  //     }
+  //     if (loginResponse!.refreshToken != null) {
+  //       await TokenStorage.saveRefreshToken(loginResponse!.refreshToken!);
+  //     }
+  //     if (loginResponse!.userId != null) {
+  //       await TokenStorage.saveUserId(loginResponse!.userId!);
+  //     }
+  //     if (loginResponse!.mongoId != null) {
+  //       await TokenStorage.saveMongoUserId(loginResponse!.mongoId!);
+  //     }
+  //
+  //     if (!mounted) return;
+  //     AppSession.onLoginSuccess(context);
+  //
+  //     final pendingPostId = await DeepLinkService.consumePendingPostId();
+  //     if (!mounted) return;
+  //     if (pendingPostId != null) {
+  //       AppRouter.openSharedPost(pendingPostId);
+  //     } else {
+  //       context.go(AppRoutes.socialNavigation);
+  //     }
+  //   } catch (e) {
+  //     debugPrint('Error in email login flow: $e');
+  //   }
+  // }
+
+  // Future<void> _handleEmailLogin() async {
+  //   final email = _emailController.text.trim();
+  //
+  //   final emailError = Validators.validateRequiredEmail(email);
+  //
+  //   if (emailError != null) {
+  //     setState(() {
+  //       _emailError = emailError;
+  //     });
+  //     return;
+  //   }
+  //
+  //   setState(() {
+  //     _emailError = null;
+  //   });
+  //
+  //   try {
+  //     // Same way as phone login
+  //     final checkUserEmailLogin = sl<CheckUserEmailLogin>();
+  //
+  //     final result = await checkUserEmailLogin(
+  //       EmailParams(
+  //         email: email, // backend should support email
+  //       ),
+  //     );
+  //
+  //     result.fold(
+  //           (failure) {
+  //         debugPrint('Email login failed: ${failure.message}');
+  //       },
+  //           (response) async {
+  //         if (mounted && response.message != null) {
+  //           AppSnackbar.showSuccess(response.message!);
+  //         }
+  //
+  //         if (mounted) {
+  //           final otpParam = response.otp != null
+  //               ? '&otp=${Uri.encodeComponent(response.otp!)}'
+  //               : '';
+  //
+  //           final route =
+  //               '${AppRoutes.otpVerification}'
+  //               '?email=${Uri.encodeComponent(email)}$otpParam';
+  //
+  //           debugPrint('Navigating to OTP page with route: $route');
+  //
+  //           context.push(route);
+  //         }
+  //       },
+  //     );
+  //   } catch (e) {
+  //     debugPrint('Error in email login flow: $e');
+  //   }
+  // }
   Future<void> _handleEmailLogin() async {
+    debugPrint('===== EMAIL LOGIN START =====');
+
     final email = _emailController.text.trim();
-    final password = _passwordController.text;
+    debugPrint('Email: $email');
 
     final emailError = Validators.validateRequiredEmail(email);
-    final passwordError = Validators.validatePassword(password);
 
-    if (emailError != null || passwordError != null) {
+    if (emailError != null) {
+      debugPrint('Email Validation Error: $emailError');
+
       setState(() {
         _emailError = emailError;
-        _passwordError = passwordError;
       });
       return;
     }
 
     setState(() {
       _emailError = null;
-      _passwordError = null;
     });
 
     try {
-      final loginWithEmail = sl<LoginWithEmail>();
-      final result = await loginWithEmail(
-        LoginWithEmailParams(email: email, password: password),
+      debugPrint('Getting CheckUserEmailLogin from DI');
+
+      final checkUserEmailLogin = sl<CheckUserEmailLogin>();
+
+      debugPrint('Calling API...');
+
+      final result = await checkUserEmailLogin(
+        EmailParams(email: email),
       );
 
-      VerifyOtpResponse? loginResponse;
+      debugPrint('API Response Received');
+
       result.fold(
-        (failure) {
-          debugPrint('Email login failed: ${failure.message}');
+            (failure) {
+          debugPrint('API FAILURE');
+          debugPrint('Failure Message: ${failure.message}');
         },
-        (response) {
-          loginResponse = response;
+            (response) async {
+          debugPrint('API SUCCESS');
+          debugPrint('Message: ${response.message}');
+          debugPrint('OTP: ${response.otp}');
+
+          if (mounted && response.message != null) {
+            AppSnackbar.showSuccess(response.message!);
+          }
+
+          final otpParam = response.otp != null
+              ? '&otp=${Uri.encodeComponent(response.otp!)}'
+              : '';
+
+          final route =
+              '${AppRoutes.otpVerification}'
+              '?email=${Uri.encodeComponent(email)}$otpParam';
+
+          debugPrint('Route: $route');
+
+          if (mounted) {
+            context.push(route);
+          }
         },
       );
-
-      if (loginResponse == null || !mounted) return;
-
-      if (loginResponse!.message != null && loginResponse!.message!.isNotEmpty) {
-        AppSnackbar.showSuccess(loginResponse!.message!);
-      }
-
-      if (loginResponse!.token != null) {
-        await TokenStorage.saveAccessToken(loginResponse!.token!);
-      }
-      if (loginResponse!.refreshToken != null) {
-        await TokenStorage.saveRefreshToken(loginResponse!.refreshToken!);
-      }
-      if (loginResponse!.userId != null) {
-        await TokenStorage.saveUserId(loginResponse!.userId!);
-      }
-      if (loginResponse!.mongoId != null) {
-        await TokenStorage.saveMongoUserId(loginResponse!.mongoId!);
-      }
-
-      if (!mounted) return;
-      AppSession.onLoginSuccess(context);
-
-      final pendingPostId = await DeepLinkService.consumePendingPostId();
-      if (!mounted) return;
-      if (pendingPostId != null) {
-        AppRouter.openSharedPost(pendingPostId);
-      } else {
-        context.go(AppRoutes.socialNavigation);
-      }
-    } catch (e) {
-      debugPrint('Error in email login flow: $e');
+    } catch (e, stackTrace) {
+      debugPrint('===== EMAIL LOGIN ERROR =====');
+      debugPrint(e.toString());
+      debugPrint(stackTrace.toString());
     }
   }
-
   final controller = Get.put(AuthController());
 
   @override
@@ -555,6 +678,7 @@ class _LoginPageState extends State<LoginPage> {
                             if (_loginMethod == _LoginMethod.phone) {
                               await _handlePhoneLogin();
                             } else {
+                              print("tapped Email");
                               await _handleEmailLogin();
                             }
                           } finally {
@@ -839,6 +963,7 @@ class _LoginMethodTab extends StatelessWidget {
     );
   }
 }
+
 /// Social login button widget for the login page
 class _SocialLoginButton extends StatelessWidget {
   final String iconPath;

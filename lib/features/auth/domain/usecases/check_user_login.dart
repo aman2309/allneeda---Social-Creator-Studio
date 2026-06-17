@@ -26,3 +26,21 @@ class Params extends Equatable {
   List<Object> get props => [phoneNo, countryCode];
 }
 
+class CheckUserEmailLogin {
+  CheckUserEmailLogin(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<Either<Failure, UserLoginResponse>> call(EmailParams params) async {
+    return _repository.checkUserEmailLogin(params.email);
+  }
+}
+class EmailParams extends Equatable {
+  const EmailParams({required this.email, });
+
+  final String email;
+
+  @override
+  List<Object> get props => [email];
+}
+

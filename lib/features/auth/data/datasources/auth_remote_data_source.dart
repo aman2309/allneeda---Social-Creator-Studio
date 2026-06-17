@@ -7,6 +7,7 @@ import '../../domain/entities/user_registration_response.dart';
 /// Remote data source interface for authentication
 abstract class AuthRemoteDataSource {
   Future<UserLoginResponse> checkUserLogin(String phoneNo, String countryCode);
+  Future<UserLoginResponse> checkUserEmailLogin(String email);
   Future<VerifyOtpResponse> loginWithEmail(String email, String password);
   Future<OtpResponse> sendOTP(
       String phoneNumber, {
@@ -19,6 +20,7 @@ abstract class AuthRemoteDataSource {
       String phoneNo,
       String countryCode,
       String otp, {
+        String? email,
         String role = 'User',
         List<String> hobby = const [],
       });

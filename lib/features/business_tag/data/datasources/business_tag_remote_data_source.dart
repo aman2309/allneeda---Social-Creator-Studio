@@ -5,5 +5,6 @@ abstract class BusinessTagRemoteDataSource {
     int page = 1,
     int limit = 20,
     bool status = true,
+    String? search
   });
 }

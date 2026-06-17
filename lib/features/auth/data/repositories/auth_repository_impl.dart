@@ -52,6 +52,45 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Either<Failure, UserLoginResponse>> checkUserEmailLogin(
+      String email,
+      ) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final response = await remoteDataSource.checkUserEmailLogin(email);
+        return Right(response);
+      } on ValidationException catch (e) {
+        return Left(
+          ValidationFailure(
+            message: e.message,
+            errors: e.errors,
+          ),
+        );
+      } on NotFoundException catch (e) {
+        return Left(
+          ServerFailure(
+            message: e.message,
+            statusCode: 404,
+          ),
+        );
+      } on ServerException catch (e) {
+        return Left(
+          ServerFailure(
+            message: e.message,
+            statusCode: e.statusCode,
+          ),
+        );
+      } on NetworkException catch (e) {
+        return Left(NetworkFailure(message: e.message));
+      } catch (e) {
+        return Left(UnknownFailure(message: e.toString()));
+      }
+    } else {
+      return Left(NetworkFailure(message: 'No internet connection'));
+    }
+  }
+
+  @override
   Future<Either<Failure, VerifyOtpResponse>> loginWithEmail(
     String email,
     String password,
@@ -139,6 +178,7 @@ class AuthRepositoryImpl implements AuthRepository {
       String phoneNo,
       String countryCode,
       String otp, {
+        String? email,
         String role = 'User',
         List<String> hobby = const [],
       }) async {
@@ -148,6 +188,7 @@ class AuthRepositoryImpl implements AuthRepository {
           phoneNo,
           countryCode,
           otp,
+          email:email,
           role: role,
           hobby: hobby,
         );

@@ -6,7 +6,6 @@ import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
 import 'package:mr_amani_customer_app/core/widgets/inputs/app_text_field.dart';
-import 'package:mr_amani_customer_app/features/business_tag/data/local/business_tag_master_data.dart';
 import 'package:mr_amani_customer_app/features/business_tag/domain/entities/business_tag.dart';
 import 'package:mr_amani_customer_app/features/business_tag/domain/repositories/business_tag_repository.dart';
 import 'package:mr_amani_customer_app/features/business_tag/domain/usecases/get_all_business_tags.dart';
@@ -17,26 +16,6 @@ class TagBusinessSheetResult {
 
   final List<BusinessTag> selected;
 
-  List<int> get ids => selected
-      .where(
-        (tag) => !BusinessTagMasterData.sendsNameToApi(tag) && tag.id > 0,
-      )
-      .map((tag) => tag.id)
-      .toList();
-
-  /// Payload for create-reel API: static tags as name strings, API tags as ids.
-  List<Object> get apiPayload => selected
-      .map(
-        (tag) => BusinessTagMasterData.sendsNameToApi(tag)
-            ? tag.name.trim()
-            : tag.id,
-      )
-      .where((value) {
-        if (value is int) return value > 0;
-        if (value is String) return value.isNotEmpty;
-        return false;
-      })
-      .toList();
 
   String get displayLabel {
     if (selected.isEmpty) return '';
@@ -83,26 +62,35 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
     _loadBusinessTags();
   }
 
-  Future<void> _loadBusinessTags() async {
+
+  Future<void> _loadBusinessTags({
+    String? search,
+  }) async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     final result = await _getAllBusinessTags(
-      const GetAllBusinessTagsParams(page: 1, limit: 500, status: true),
+      GetAllBusinessTagsParams(
+        page: 1,
+        limit: 50,
+        status: true,
+        search: search,
+      ),
     );
 
     if (!mounted) return;
 
     result.fold(
-      (failure) {
+          (failure) {
         setState(() {
           _isLoading = false;
           _errorMessage = failure.message ?? 'Failed to load businesses';
+          _businesses = [];
         });
       },
-      (response) {
+          (response) {
         setState(() {
           _isLoading = false;
           _businesses = response.data;
@@ -110,29 +98,23 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
       },
     );
   }
-
   void _selectAndClose(BusinessTag tag) {
     if (!mounted) return;
-    if (BusinessTagMasterData.sendsNameToApi(tag)) {
-      if (tag.name.trim().isEmpty) {
-        AppSnackbar.showError(
-          'Unable to tag this business. Please try again.',
-          context: context,
-        );
-        return;
-      }
-    } else if (tag.id <= 0) {
+
+    if (tag.name.trim().isEmpty) {
       AppSnackbar.showError(
         'Unable to tag this business. Please try again.',
         context: context,
       );
       return;
     }
-    Navigator.of(
-      context,
-    ).pop(TagBusinessSheetResult(selected: <BusinessTag>[tag]));
-  }
 
+    Navigator.of(context).pop(
+      TagBusinessSheetResult(
+        selected: <BusinessTag>[tag],
+      ),
+    );
+  }
   Color _parseColor(String? hex) {
     if (hex == null || hex.isEmpty) {
       return const Color(0xFFFF6B6B);
@@ -154,13 +136,14 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final query = _searchController.text.toLowerCase().trim();
-    final visibleTags = _businesses.where((tag) {
-      if (query.isEmpty) return true;
-      return tag.name.toLowerCase().contains(query) ||
-          (tag.title?.toLowerCase().contains(query) ?? false) ||
-          (tag.category?.toLowerCase().contains(query) ?? false);
-    }).toList();
+    // final query = _searchController.text.toLowerCase().trim();
+    // final visibleTags = _businesses.where((tag) {
+    //   if (query.isEmpty) return true;
+    //   return tag.name.toLowerCase().contains(query) ||
+    //       (tag.title?.toLowerCase().contains(query) ?? false) ||
+    //       (tag.category?.toLowerCase().contains(query) ?? false);
+    // }).toList();
+    final visibleTags = _businesses;
 
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final screenHeight = MediaQuery.sizeOf(context).height;
@@ -266,7 +249,11 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
                   borderColor: Colors.transparent,
                   focusedBorderColor: Colors.transparent,
                   textColor: Colors.white,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (value) {
+                    _loadBusinessTags(
+                      search: value.trim(),
+                    );
+                  },
                 ),
                 SizedBox(height: 20.h),
                 if (_isLoading)
@@ -298,8 +285,18 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
                       ],
                     ),
                   )
-                else if (visibleTags.isEmpty && query.isNotEmpty)
-                  _buildNoResultsView()
+                else if (visibleTags.isEmpty)
+                  // _buildNoResultsView()
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24.h),
+                      child: Text(
+                        'No Data Found',
+                        style: GoogleFonts.roboto(
+                          fontSize: 14.sp,
+                          color: Colors.white70,
+                        ),
+                      ),
+                    )
                 else if (visibleTags.isEmpty)
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 24.h),

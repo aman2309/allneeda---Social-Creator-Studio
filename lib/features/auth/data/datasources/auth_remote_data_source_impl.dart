@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
 
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/validation_error.dart';
@@ -94,6 +95,46 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         rethrow;
       }
       throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<UserLoginResponse> checkUserEmailLogin(
+      String email,
+      ) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.userLogin,
+        data: {
+          'email': email,
+        },
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data as Map<String, dynamic>;
+        return UserLoginResponseModel.fromJson(data);
+      } else {
+        throw ServerException(
+          'Failed to check email login',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw const NotFoundException('User not found');
+      } else if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      } else {
+        throw ServerException(
+          e.response?.data?['message'] as String? ??
+              e.message ??
+              'Server error occurred',
+          statusCode: e.response?.statusCode,
+        );
+      }
     }
   }
 
@@ -333,24 +374,123 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
   }
 
+  // @override
+  // Future<VerifyOtpResponse> verifyOTP(
+  //     String phoneNo,
+  //     String countryCode,
+  //     String otp, {
+  //       String? email,
+  //       String role = 'User',
+  //       List<String> hobby = const [],
+  //     }) async {
+  //   try {
+  //     final response = await _dioClient.post(
+  //       ApiEndpoints.verifyOTP,
+  //       data: {
+  //         'phoneNo': phoneNo,
+  //         'countryCode': countryCode,
+  //         'otp': otp,
+  //         'email':email,
+  //         'role': role,
+  //         'hobby': hobby.isEmpty ? ['', ''] : hobby,
+  //       },
+  //     );
+  //
+  //     if (response.statusCode == 200 || response.statusCode == 201) {
+  //       final data = response.data as Map<String, dynamic>;
+  //       return VerifyOtpResponseModel.fromJson(data);
+  //     } else {
+  //       throw ServerException(
+  //         'Failed to verify OTP',
+  //         statusCode: response.statusCode,
+  //       );
+  //     }
+  //   } on DioException catch (e) {
+  //     if (e.response?.statusCode == 404) {
+  //       throw const NotFoundException('OTP verification failed');
+  //     } else if (e.type == DioExceptionType.connectionTimeout ||
+  //         e.type == DioExceptionType.sendTimeout ||
+  //         e.type == DioExceptionType.receiveTimeout ||
+  //         e.type == DioExceptionType.connectionError) {
+  //       throw NetworkException(e.message ?? 'Network error occurred');
+  //     } else {
+  //       // Check for validation errors
+  //       final responseData = e.response?.data;
+  //       if (responseData is Map<String, dynamic>) {
+  //         final errorsList = responseData['errors'];
+  //         if (errorsList is List && errorsList.isNotEmpty) {
+  //           final firstError = errorsList.first;
+  //           if (firstError is Map<String, dynamic> &&
+  //               firstError.containsKey('field') &&
+  //               firstError.containsKey('message')) {
+  //             // This is a validation error
+  //             final validationErrors = <ValidationError>[];
+  //             for (final errorItem in errorsList) {
+  //               if (errorItem is Map<String, dynamic>) {
+  //                 validationErrors.add(
+  //                   ValidationError(
+  //                     field: errorItem['field'] as String? ?? '',
+  //                     message: errorItem['message'] as String? ?? '',
+  //                     value: errorItem['value'],
+  //                   ),
+  //                 );
+  //               }
+  //             }
+  //             throw ValidationException(
+  //               responseData['message'] as String? ?? 'Validation failed',
+  //               errors: validationErrors,
+  //             );
+  //           }
+  //         }
+  //       }
+  //       throw ServerException(
+  //         e.response?.data?['message'] as String? ??
+  //             e.message ??
+  //             'Server error occurred',
+  //         statusCode: e.response?.statusCode,
+  //       );
+  //     }
+  //   } catch (e) {
+  //     if (e is ServerException ||
+  //         e is NotFoundException ||
+  //         e is NetworkException) {
+  //       rethrow;
+  //     }
+  //     throw ServerException(e.toString());
+  //   }
+  // }
+
   @override
   Future<VerifyOtpResponse> verifyOTP(
       String phoneNo,
       String countryCode,
       String otp, {
+        String? email,
         String role = 'User',
         List<String> hobby = const [],
       }) async {
     try {
+      final Map<String, dynamic> requestData = {
+        'otp': otp,
+        'role': role,
+        'hobby': hobby.isEmpty ? ['', ''] : hobby,
+      };
+
+      // Email Login Flow
+      if (email != null && email.isNotEmpty) {
+        requestData['email'] = email;
+      }
+      // Phone Login Flow
+      else {
+        requestData['phoneNo'] = phoneNo;
+        requestData['countryCode'] = countryCode;
+      }
+
+      debugPrint('🔍 Verify OTP Request: $requestData');
+
       final response = await _dioClient.post(
         ApiEndpoints.verifyOTP,
-        data: {
-          'phoneNo': phoneNo,
-          'countryCode': countryCode,
-          'otp': otp,
-          'role': role,
-          'hobby': hobby.isEmpty ? ['', ''] : hobby,
-        },
+        data: requestData,
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -371,35 +511,33 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           e.type == DioExceptionType.connectionError) {
         throw NetworkException(e.message ?? 'Network error occurred');
       } else {
-        // Check for validation errors
         final responseData = e.response?.data;
+
         if (responseData is Map<String, dynamic>) {
           final errorsList = responseData['errors'];
+
           if (errorsList is List && errorsList.isNotEmpty) {
-            final firstError = errorsList.first;
-            if (firstError is Map<String, dynamic> &&
-                firstError.containsKey('field') &&
-                firstError.containsKey('message')) {
-              // This is a validation error
-              final validationErrors = <ValidationError>[];
-              for (final errorItem in errorsList) {
-                if (errorItem is Map<String, dynamic>) {
-                  validationErrors.add(
-                    ValidationError(
-                      field: errorItem['field'] as String? ?? '',
-                      message: errorItem['message'] as String? ?? '',
-                      value: errorItem['value'],
-                    ),
-                  );
-                }
+            final validationErrors = <ValidationError>[];
+
+            for (final errorItem in errorsList) {
+              if (errorItem is Map<String, dynamic>) {
+                validationErrors.add(
+                  ValidationError(
+                    field: errorItem['field'] as String? ?? '',
+                    message: errorItem['message'] as String? ?? '',
+                    value: errorItem['value'],
+                  ),
+                );
               }
-              throw ValidationException(
-                responseData['message'] as String? ?? 'Validation failed',
-                errors: validationErrors,
-              );
             }
+
+            throw ValidationException(
+              responseData['message'] as String? ?? 'Validation failed',
+              errors: validationErrors,
+            );
           }
         }
+
         throw ServerException(
           e.response?.data?['message'] as String? ??
               e.message ??
@@ -413,6 +551,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           e is NetworkException) {
         rethrow;
       }
+
       throw ServerException(e.toString());
     }
   }

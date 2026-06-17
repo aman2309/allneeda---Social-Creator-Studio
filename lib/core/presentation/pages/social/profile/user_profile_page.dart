@@ -146,7 +146,8 @@ class _UserProfilePageState extends State<UserProfilePage>
       });
       return;
     }
-    await Future.wait([_loadProfile(), _loadPosts(), _loadRooms()]);
+    // await Future.wait([_loadProfile(), _loadPosts(), _loadRooms()]);
+    await Future.wait([_loadProfile(), _loadPosts(), ]);
   }
 
   Future<void> _loadProfile() async {

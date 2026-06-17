@@ -371,6 +371,9 @@ Future<void> init() async {
 
   // Auth feature - Use cases
   sl.registerLazySingleton(() => CheckUserLogin(sl()));
+  sl.registerLazySingleton(
+        () => CheckUserEmailLogin(sl()),
+  );
   sl.registerLazySingleton(() => LoginWithEmail(sl()));
   sl.registerLazySingleton(() => SendOTP(sl()));
   sl.registerLazySingleton(() => ResendOTP(sl()));
@@ -443,6 +446,7 @@ Future<void> init() async {
   sl.registerLazySingleton<ReportIssueRepository>(
     () => ReportIssueRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
   );
+
 
   // Report Issue feature - Use cases
   sl.registerLazySingleton(() => ReportIssue(sl()));

@@ -8,11 +8,13 @@ class GetAllBusinessTagsParams {
     this.page = 1,
     this.limit = 20,
     this.status = true,
+    this.search,
   });
 
   final int page;
   final int limit;
   final bool status;
+  final String? search;
 }
 
 abstract class BusinessTagRepository {

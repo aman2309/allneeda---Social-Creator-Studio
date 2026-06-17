@@ -440,6 +440,22 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       });
       return;
     }
+    if (index == 3) {
+      // _pauseDashboardVideos();
+      // context.push(AppRoutes.mainNavigation);
+      // setState(() {
+      //   _currentIndex = 3;
+      //   // Keep showing the previous page (don't change _displayedPageIndex)
+      // });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Coming Soon'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+
+      return;
+    }
 
     final previousPageIndex = _displayedPageIndex;
     // For other indices, update both current index and displayed page

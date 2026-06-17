@@ -54,8 +54,6 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/effects_bottom_
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/post_more_options_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/post_privacy_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_business_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/features/business_tag/data/local/business_tag_master_data.dart';
-import 'package:mr_amani_customer_app/features/business_tag/domain/entities/business_tag.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_friends_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:path_provider/path_provider.dart';
@@ -202,7 +200,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   String? _selectedBusiness;
   int? _selectedBusinessTagId;
   String? _selectedBusinessName;
-  bool _selectedBusinessTagIsStatic = false;
 
   bool _isTermsAccepted = false;
 
@@ -212,8 +209,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   OverlayEntry? _hashtagOverlay;
   final LayerLink _layerLink = LayerLink();
 
-  late final SocialCreateProvider _provider;
-  late final SocialCameraManager _cameraManager;
 
   List<String> _hashtagSuggestions = [
     "trending",
@@ -284,8 +279,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     );
   }
 
-  ///Social cross posting new
-  List<CrossPostPlatform> _crossPostPlatforms = [];
 
   static const String _appCallbackScheme = 'allneeda';
 
@@ -297,86 +290,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   static const String _updateProfileUrl =
       'https://flyweistechnologies.com/api/api/v2/user/updateProfile';
 
-  static const String _instagramCallbackScheme = 'allneeda';
-
-  static const String _baseUrl = "https://flyweistechnologies.com/api";
-
-  /// Common callback scheme for app
-
-  /// X
-  static const String _xClientId = 'M3VOVnJCakRKemR1QlhmLUV2LUE6MTpjaQ';
-  static const String _xRedirectUri = 'allneeda://x-callback';
-
-  /// TikTok
-  static const String _tiktokClientKey = 'aw66j558tq3ro1gr';
-  static const String _tiktokRedirectUri =
-      'https://flyweistechnologies.com/tiktok-callback';
-
-  /// Snapchat
-  static const String _snapchatClientId =
-      'cf218e05-f087-478f-b577-21d46618e6cf';
-  static const String _snapchatRedirectUri = 'allneeda://snapchat-callback';
-
   static const String _connectionsApi = ApiEndpoints.crossPostingConnections;
 
-  // Future<void> loadConnectedPlatforms() async {
-  //   try {
-  //     final mongoId = await TokenStorage.getMongoUserId();
-  //
-  //     print("CONNECTED PLATFORM USER ID => $mongoId");
-  //
-  //     if (mongoId == null || mongoId.isEmpty) {
-  //       print("Mongo user id not found");
-  //       return;
-  //     }
-  //
-  //     final dio = Dio();
-  //
-  //     final response = await dio.get(
-  //       "$_connectionsApi/$mongoId",
-  //     );
-  //
-  //     print("CONNECTED PLATFORMS RESPONSE => ${response.data}");
-  //
-  //     final data = response.data;
-  //
-  //     if (data is! List) return;
-  //
-  //     for (final item in data) {
-  //       final platform = item["platform"]?.toString().toLowerCase();
-  //       final connectionId = item["_id"];
-  //       final userId = item["userId"];
-  //
-  //       print("FOUND CONNECTED => $platform");
-  //
-  //       final existing = _platforms.where(
-  //             (e) => e.id.toLowerCase() == platform,
-  //       );
-  //
-  //       if (existing.isNotEmpty) {
-  //         final p = existing.first;
-  //
-  //         p.isConnected = true;
-  //         p.isSelected = true;
-  //
-  //         p.meta = {
-  //           "userId": userId,
-  //           "connectionId": connectionId,
-  //         };
-  //
-  //         if (!selectedPlatformIds.contains(p.id)) {
-  //           selectedPlatformIds.add(p.id);
-  //         }
-  //       }
-  //     }
-  //
-  //     if (mounted) {
-  //       setState(() {});
-  //     }
-  //   } catch (e) {
-  //     print("LOAD CONNECTED PLATFORMS ERROR => $e");
-  //   }
-  // }
+
 
   Future<void> loadConnectedPlatforms() async {
     try {
@@ -647,82 +563,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     }
   }
 
-  // Future<void> connectYouTube({
-  //   required BuildContext context,
-  //   required CrossPostPlatform item,
-  //   required VoidCallback refreshUi,
-  // }) async {
-  //   try {
-  //     item.isConnecting = true;
-  //     refreshUi();
-  //
-  //     const String connectUrl =
-  //         "https://api-dev.allneeda.com/cross-posting/api/social/connect/youtube";
-  //
-  //     print("YOUTUBE STEP 1 => Opening Web Auth");
-  //     print("YOUTUBE URL => $connectUrl");
-  //
-  //     final result = await FlutterWebAuth2.authenticate(
-  //       url: connectUrl,
-  //       callbackUrlScheme: "allneeda",
-  //     );
-  //
-  //     print("YOUTUBE CALLBACK RESULT => $result");
-  //
-  //     final uri = Uri.parse(result);
-  //
-  //     print("YOUTUBE CALLBACK URI => $uri");
-  //     print("YOUTUBE QUERY PARAMS => ${uri.queryParameters}");
-  //
-  //     final status = uri.queryParameters["status"];
-  //     final message = uri.queryParameters["message"];
-  //
-  //     if (status == "success") {
-  //       final userId = uri.queryParameters["userId"];
-  //       final connectionId = uri.queryParameters["connectionId"];
-  //
-  //       print("YOUTUBE SUCCESS userId => $userId");
-  //       print("YOUTUBE SUCCESS connectionId => $connectionId");
-  //
-  //       /// SAVE FOR PUBLISH API
-  //       item.meta = {
-  //         "userId": userId,
-  //         "connectionId": connectionId,
-  //       };
-  //
-  //       /// CONNECTED + SELECTED
-  //       item.isConnected = true;
-  //       item.isSelected = true;
-  //
-  //       if (!selectedPlatformIds.contains(item.id)) {
-  //         selectedPlatformIds.add(item.id);
-  //       }
-  //
-  //       print("YOUTUBE SELECTED IDS => $selectedPlatformIds");
-  //
-  //       if (context.mounted) {
-  //         ScaffoldMessenger.of(context).showSnackBar(
-  //           const SnackBar(
-  //             content: Text("YouTube connected successfully"),
-  //           ),
-  //         );
-  //       }
-  //     } else {
-  //       throw Exception(message ?? "YouTube connection failed");
-  //     }
-  //   } catch (e) {
-  //     print("YOUTUBE CONNECT ERROR => $e");
-  //
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(content: Text(e.toString())),
-  //       );
-  //     }
-  //   } finally {
-  //     item.isConnecting = false;
-  //     refreshUi();
-  //   }
-  // }
   void _applyYoutubeConnectionToItem({
     required CrossPostPlatform item,
     String? userId,
@@ -1063,347 +903,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  // Future<void> connectX({
-  //   required BuildContext context,
-  //   required CrossPostPlatform item,
-  //   required VoidCallback refreshUi,
-  // }) async {
-  //   try {
-  //     item.isConnecting = true;
-  //     refreshUi();
-  //
-  //     final dio = Dio();
-  //
-  //     const String generateAuthUrlApi =
-  //         "https://flyweistechnologies.com/api/api/v2/crossPosting/generateTwitterAuthUrl";
-  //
-  //     const String verifyTwitterTokenApi =
-  //         "https://flyweistechnologies.com/api/api/v2/crossPosting/verifyTwitterToken";
-  //
-  //     print("X STEP 1 => calling generateTwitterAuthUrl");
-  //
-  //     final response = await dio.get(generateAuthUrlApi);
-  //
-  //     print("X AUTH RESPONSE => ${response.data}");
-  //
-  //     final dynamic responseData = response.data;
-  //
-  //     String? authUrl;
-  //
-  //     if (responseData is Map<String, dynamic>) {
-  //       if (responseData["authUrl"] != null) {
-  //         authUrl = responseData["authUrl"]?.toString();
-  //       } else if (responseData["message"] is Map<String, dynamic>) {
-  //         authUrl = responseData["message"]["authUrl"]?.toString();
-  //       }
-  //     }
-  //
-  //     print("X PARSED AUTH URL => $authUrl");
-  //
-  //     if (authUrl == null || authUrl.isEmpty) {
-  //       throw Exception("Auth URL not found from backend");
-  //     }
-  //
-  //     if (authUrl.contains("client_id=undefined") ||
-  //         authUrl.contains("redirect_uri=undefined")) {
-  //       throw Exception(
-  //         "Backend auth URL is invalid. client_id or redirect_uri is missing.",
-  //       );
-  //     }
-  //
-  //     print("X STEP 2 => opening auth page");
-  //
-  //     final result = await FlutterWebAuth2.authenticate(
-  //       url: authUrl,
-  //       callbackUrlScheme: "allneeda",
-  //     );
-  //
-  //     print("X CALLBACK RESULT => $result");
-  //
-  //     final uri = Uri.parse(result);
-  //
-  //     final code = uri.queryParameters["code"];
-  //     final status = uri.queryParameters["status"];
-  //     final error = uri.queryParameters["error"];
-  //     final message = uri.queryParameters["message"];
-  //     final accessToken = uri.queryParameters["accessToken"];
-  //
-  //     print("X CALLBACK code => $code");
-  //     print("X CALLBACK status => $status");
-  //     print("X CALLBACK error => $error");
-  //     print("X CALLBACK message => $message");
-  //     print("X CALLBACK accessToken => $accessToken");
-  //
-  //     if (error != null && error.isNotEmpty) {
-  //       throw Exception(message ?? error);
-  //     }
-  //
-  //     if (status != null && status == "failed") {
-  //       throw Exception(message ?? "X connection failed");
-  //     }
-  //
-  //     /// CASE 1: backend deep link me accessToken bhej raha ho
-  //     if (accessToken != null && accessToken.isNotEmpty) {
-  //       print("X STEP 3 => sending accessToken to backend");
-  //       await _sendTwitterTokenToBackend(
-  //         accessToken: accessToken,
-  //       );
-  //     }
-  //
-  //     /// CASE 2: backend deep link me code bhej raha ho
-  //     else if (code != null && code.isNotEmpty) {
-  //       print("X STEP 3 => sending code to backend");
-  //
-  //       final verifyResponse = await dio.post(
-  //         verifyTwitterTokenApi,
-  //         data: {
-  //           "code": code,
-  //         },
-  //       );
-  //
-  //       print("X VERIFY RESPONSE => ${verifyResponse.data}");
-  //     }
-  //     /// CASE 3: backend callback me hi token save kar raha ho
-  //     else if (status == "success") {
-  //       print("X STEP 3 => backend already handled callback/token");
-  //     } else {
-  //       throw Exception("Authorization code or token not found");
-  //     }
-  //
-  //     _markConnected(item: item);
-  //
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(content: Text("X connected successfully")),
-  //       );
-  //     }
-  //   } catch (e) {
-  //     print("X ERROR => $e");
-  //
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(content: Text(e.toString())),
-  //       );
-  //     }
-  //   } finally {
-  //     item.isConnecting = false;
-  //     refreshUi();
-  //   }
-  // }
-  // Future<void> connectX({
-  //   required BuildContext context,
-  //   required CrossPostPlatform item,
-  //   required VoidCallback refreshUi,
-  // }) async {
-  //   try {
-  //     item.isConnecting = true;
-  //     refreshUi();
-  //
-  //     final dio = Dio();
-  //
-  //     const String connectApi =
-  //         "https://api-dev.allneeda.com/cross-posting/api/social/connect/x";
-  //
-  //     print("X CONNECT API CALLING...");
-  //
-  //     final response = await dio.get(connectApi);
-  //
-  //     print("X CONNECT RESPONSE => ${response.data}");
-  //
-  //     final data = response.data;
-  //
-  //     if (data == null || data["connection"] == null) {
-  //       throw Exception("Invalid response from server");
-  //     }
-  //
-  //     final connection = data["connection"];
-  //
-  //     /// 🔥 SAVE THESE FOR FUTURE (publish API)
-  //     final String userId = connection["userId"];
-  //     final String connectionId = connection["_id"];
-  //
-  //     print("X userId => $userId");
-  //     print("X connectionId => $connectionId");
-  //
-  //     /// OPTIONAL: store locally (recommended)
-  //     item.meta = {
-  //       "userId": userId,
-  //       "connectionId": connectionId,
-  //     };
-  //
-  //     /// ✅ Mark connected + selected
-  //     item.isConnected = true;
-  //     item.isSelected = true;
-  //
-  //     if (!selectedPlatformIds.contains(item.id)) {
-  //       selectedPlatformIds.add(item.id);
-  //     }
-  //
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(content: Text("X connected successfully")),
-  //       );
-  //     }
-  //   } catch (e) {
-  //     print("X CONNECT ERROR => $e");
-  //
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(content: Text(e.toString())),
-  //       );
-  //     }
-  //   } finally {
-  //     item.isConnecting = false;
-  //     refreshUi();
-  //   }
-  // }
-
-  // Future<void> connectX({
-  //   required BuildContext context,
-  //   required CrossPostPlatform item,
-  //   required VoidCallback refreshUi,
-  // }) async {
-  //   try {
-  //     item.isConnecting = true;
-  //     refreshUi();
-  //
-  //     const String connectUrl =
-  //         "https://api-dev.allneeda.com/cross-posting/api/social/connect/x";
-  //
-  //     print("X STEP 1 => Opening Web Auth");
-  //     print("X URL => $connectUrl");
-  //
-  //     /// ✅ IMPORTANT: open in web auth (NOT Dio)
-  //     final result = await FlutterWebAuth2.authenticate(
-  //       url: connectUrl,
-  //       callbackUrlScheme: "allneeda",
-  //     );
-  //
-  //     print("X CALLBACK RESULT => $result");
-  //
-  //     final uri = Uri.parse(result);
-  //
-  //     print("X CALLBACK URI => $uri");
-  //     print("X QUERY PARAMS => ${uri.queryParameters}");
-  //
-  //     final status = uri.queryParameters["status"];
-  //     final message = uri.queryParameters["message"];
-  //
-  //     /// 🔥 SUCCESS CASE
-  //     if (status == "success") {
-  //       print("X CONNECT SUCCESS");
-  //
-  //       /// ⚠️ backend may or may not send these
-  //       final userId = uri.queryParameters["userId"];
-  //       final connectionId = uri.queryParameters["connectionId"];
-  //
-  //       print("X userId => $userId");
-  //       print("X connectionId => $connectionId");
-  //
-  //       /// store safely (nullable)
-  //       item.meta = {
-  //         "userId": userId,
-  //         "connectionId": connectionId,
-  //       };
-  //
-  //       item.isConnected = true;
-  //       item.isSelected = true;
-  //
-  //       if (!selectedPlatformIds.contains(item.id)) {
-  //         selectedPlatformIds.add(item.id);
-  //       }
-  //
-  //       if (context.mounted) {
-  //         ScaffoldMessenger.of(context).showSnackBar(
-  //           const SnackBar(content: Text("X connected successfully")),
-  //         );
-  //       }
-  //     } else {
-  //       throw Exception(message ?? "X connection failed");
-  //     }
-  //   } catch (e) {
-  //     print("X CONNECT ERROR => $e");
-  //
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(content: Text(e.toString())),
-  //       );
-  //     }
-  //   } finally {
-  //     item.isConnecting = false;
-  //     refreshUi();
-  //   }
-  // }
-  // Future<void> connectX({
-  //   required BuildContext context,
-  //   required CrossPostPlatform item,
-  //   required VoidCallback refreshUi,
-  // }) async {
-  //   try {
-  //     item.isConnecting = true;
-  //     refreshUi();
-  //
-  //     const String connectUrl =
-  //         "https://api-dev.allneeda.com/cross-posting/api/social/connect/x";
-  //
-  //     print("X STEP 1 => Opening Web Auth");
-  //     print("X URL => $connectUrl");
-  //
-  //     final result = await FlutterWebAuth2.authenticate(
-  //       url: connectUrl,
-  //       callbackUrlScheme: "allneeda",
-  //     );
-  //
-  //     print("X CALLBACK RESULT => $result");
-  //
-  //     final uri = Uri.parse(result);
-  //
-  //     print("X CALLBACK URI => $uri");
-  //     print("X QUERY PARAMS => ${uri.queryParameters}");
-  //
-  //     final status = uri.queryParameters["status"];
-  //     final message = uri.queryParameters["message"];
-  //
-  //     if (status == "success") {
-  //       final userId = uri.queryParameters["userId"];
-  //       final connectionId = uri.queryParameters["connectionId"];
-  //
-  //       print("X SUCCESS userId => $userId");
-  //       print("X SUCCESS connectionId => $connectionId");
-  //
-  //       item.meta = {
-  //         "userId": userId,
-  //         "connectionId": connectionId,
-  //       };
-  //
-  //       item.isConnected = true;
-  //       item.isSelected = true;
-  //
-  //       if (!selectedPlatformIds.contains(item.id)) {
-  //         selectedPlatformIds.add(item.id);
-  //       }
-  //
-  //       if (context.mounted) {
-  //         ScaffoldMessenger.of(context).showSnackBar(
-  //           const SnackBar(content: Text("X connected successfully")),
-  //         );
-  //       }
-  //     } else {
-  //       throw Exception(message ?? "X connection failed");
-  //     }
-  //   } catch (e) {
-  //     print("X CONNECT ERROR => $e");
-  //
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(content: Text(e.toString())),
-  //       );
-  //     }
-  //   } finally {
-  //     item.isConnecting = false;
-  //     refreshUi();
-  //   }
-  // }
   void _applyXConnectionToItem({
     required CrossPostPlatform item,
     String? userId,
@@ -1930,21 +1429,19 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   }
 
   List<Object>? _buildBusinessTagPayload() {
-    final name = _selectedBusinessName?.trim() ?? '';
-    final sendAsName = _selectedBusinessTagIsStatic ||
-        (name.isNotEmpty &&
-            BusinessTagMasterData.sendsNameToApi(
-              BusinessTag(id: 0, name: name),
-            ));
-    if (sendAsName) {
-      return name.isNotEmpty ? <Object>[name] : null;
-    }
-    if (_selectedBusinessTagId != null && _selectedBusinessTagId! > 0) {
+    if (_selectedBusinessTagId != null &&
+        _selectedBusinessTagId! > 0) {
       return <Object>[_selectedBusinessTagId!];
     }
+
+    final name = _selectedBusinessName?.trim() ?? '';
+
+    if (name.isNotEmpty) {
+      return <Object>[name];
+    }
+
     return null;
   }
-
   Future<void> _openBusinessSheet() async {
     final result = await TagBusinessBottomSheet.show(
       context,
@@ -1954,29 +1451,30 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     );
 
     if (result != null && mounted) {
-      final tag = result.selected.isNotEmpty ? result.selected.first : null;
+      final tag = result.selected.isNotEmpty
+          ? result.selected.first
+          : null;
+
       setState(() {
-        _selectedBusinessTagIsStatic =
-            tag != null && BusinessTagMasterData.sendsNameToApi(tag);
         _selectedBusinessTagId =
-            tag != null && !_selectedBusinessTagIsStatic && tag.id > 0
+        tag != null && tag.id > 0
             ? tag.id
             : null;
+
         _selectedBusinessName = tag?.name.trim();
-        _selectedBusiness = result.displayLabel.isNotEmpty
+
+        _selectedBusiness =
+        result.displayLabel.isNotEmpty
             ? result.displayLabel
             : null;
       });
     }
   }
-
   @override
   void initState() {
     super.initState();
     loadConnectedPlatforms();
 
-    _cameraManager = SocialCameraManager();
-    _provider = SocialCreateProvider();
 
     _voteQuestionController = TextEditingController(
       text: widget.voteState?.question ?? '',
@@ -4269,210 +3767,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         //   ),
         // ),
         SizedBox(height: 6.h),
-
-        GestureDetector(
-          onTap: _openBusinessSheet,
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2A2A2A),
-              borderRadius: BorderRadius.circular(14.r),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _selectedBusiness ?? 'Tag a business',
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: _selectedBusiness == null
-                          ? Colors.white
-                          : Colors.white,
-                      fontSize: 14.sp,
-                    ),
-                  ),
-                ),
-                Icon(Icons.chevron_right, color: Colors.white, size: 20.sp),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(height: 12.h),
-        // SizedBox(height: 16.h),
-        // Everyone can view this post (privacy)
-        GestureDetector(
-          onTap: () async {
-            final result = await PostPrivacyBottomSheet.show(
-              context,
-              initial: _postVisibility,
-            );
-            if (result != null && mounted) {
-              setState(() {
-                _postVisibility = result;
-                _visibility = result == PostVisibility.everyone
-                    ? 'Everyone can view this post'
-                    : result == PostVisibility.friends
-                    ? 'Friends can view this post'
-                    : 'Only you can view this post';
-              });
-            }
-          },
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2A2A2A),
-              borderRadius: BorderRadius.circular(14.r),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _visibility,
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: Colors.white,
-                      fontSize: 13.sp,
-                    ),
-                  ),
-                ),
-                Icon(Icons.chevron_right, color: Colors.white54, size: 24.w),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(height: 12.h),
-        // More options
-        GestureDetector(
-          onTap: () async {
-            final result = await PostMoreOptionsBottomSheet.show(
-              context,
-              initial: _moreOptions,
-            );
-            if (result != null && mounted) {
-              setState(() => _moreOptions = result);
-            }
-          },
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2A2A2A),
-              borderRadius: BorderRadius.circular(14.r),
-            ),
-            child: Row(
-              children: [
-                Text(
-                  'More options',
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: Colors.white,
-                    fontSize: 13.sp,
-                  ),
-                ),
-                const Spacer(),
-                Icon(Icons.chevron_right, color: Colors.white54, size: 24.w),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(height: 12.h),
-        // Cross-posting
-        // GestureDetector(
-        //   onTap: () async {
-        //     final result = await CrossPostingBottomSheet.show(
-        //       context,
-        //       initialSelected: _crossPostPlatforms,
-        //     );
-        //     if (result != null && mounted) {
-        //       setState(() => _crossPostPlatforms = result);
-        //     }
-        //   },
-        //   child: Container(
-        //     padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        //     decoration: BoxDecoration(
-        //       color: const Color(0xFF2A2A2A),
-        //       borderRadius: BorderRadius.circular(14.r),
-        //     ),
-        //     child: Row(
-        //       children: [
-        //         Text(
-        //           'Cross-posting',
-        //           style: AppTypography.bodyMedium.copyWith(
-        //             color: Colors.white,
-        //             fontSize: 13.sp,
-        //           ),
-        //         ),
-        //         // if (_crossPostPlatforms.isNotEmpty) ...[
-        //         //   SizedBox(width: 8.w),
-        //         //   Container(
-        //         //     padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-        //         //     decoration: BoxDecoration(
-        //         //       color: const Color(0xFFFF467E).withOpacity(0.2),
-        //         //       borderRadius: BorderRadius.circular(8.r),
-        //         //     ),
-        //         //     child: Text(
-        //         //       '${_crossPostPlatforms.length}',
-        //         //       style: AppTypography.bodySmall.copyWith(
-        //         //         color: const Color(0xFFFF467E),
-        //         //         fontSize: 11.sp,
-        //         //         fontWeight: FontWeight.w600,
-        //         //       ),
-        //         //     ),
-        //         //   ),
-        //         // ],
-        //         if (_crossPostPlatforms.isNotEmpty) ...[
-        //           SizedBox(width: 10.w),
-        //
-        //           /// ✅ ALL SELECTED
-        //           if (_crossPostPlatforms.length ==
-        //               CrossPostPlatform.values.length)
-        //             Row(
-        //               children: CrossPostPlatform.values.map((platform) {
-        //                 return Padding(
-        //                   padding: EdgeInsets.only(right: 6.w),
-        //                   child: Container(
-        //                     width: 22.w,
-        //                     height: 22.w,
-        //                     padding: EdgeInsets.all(3.w),
-        //                     decoration: BoxDecoration(
-        //                       color: const Color(0xFFFF467E).withOpacity(0.15),
-        //                       borderRadius: BorderRadius.circular(6.r),
-        //                     ),
-        //                     child: Image.asset(
-        //                       platform.assetPath,
-        //                       fit: BoxFit.contain,
-        //                     ),
-        //                   ),
-        //                 );
-        //               }).toList(),
-        //             )
-        //
-        //           /// ✅ NORMAL SELECTED
-        //           else
-        //             Row(
-        //               children: _crossPostPlatforms.map((platform) {
-        //                 return Padding(
-        //                   padding: EdgeInsets.only(right: 6.w),
-        //                   child: Container(
-        //                     width: 22.w,
-        //                     height: 22.w,
-        //                     padding: EdgeInsets.all(3.w),
-        //                     decoration: BoxDecoration(
-        //                       color: const Color(0xFFFF467E).withOpacity(0.15),
-        //                       borderRadius: BorderRadius.circular(6.r),
-        //                     ),
-        //                     child: Image.asset(
-        //                       platform.assetPath,
-        //                       fit: BoxFit.contain,
-        //                     ),
-        //                   ),
-        //                 );
-        //               }).toList(),
-        //             ),
-        //         ],
-        //         const Spacer(),
-        //         Icon(Icons.chevron_right, color: Colors.white54, size: 24.w),
-        //       ],
-        //     ),
-        //   ),
-        // ),
-
         ///New Cross Posting
         GestureDetector(
           onTap: openCrossPostingSheet,
@@ -4497,15 +3791,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
             ),
           ),
         ),
-        // if (selectedNames.isNotEmpty)
-        //   Text(
-        //     // 'Selected: $selectedNames',
-        // 'Selected: ${selectedNames.join(", ")}',
-        //     style: TextStyle(
-        //       color: Colors.white70,
-        //       fontSize: 12.sp,
-        //     ),
-        //   ),
         SizedBox(height: 8.h),
 
         if (selectedNames.isNotEmpty)
@@ -4585,115 +3870,176 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                       .where((e) => e.isSelected)
                       .map(
                         (e) => Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 8.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.06),
-                            borderRadius: BorderRadius.circular(40.r),
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.08),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              /// SOCIAL ICON
-                              Container(
-                                width: 26.w,
-                                height: 26.w,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white.withOpacity(0.05),
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(100.r),
-                                  child: Image.asset(e.icon, fit: BoxFit.cover),
-                                ),
-                              ),
-
-                              SizedBox(width: 8.w),
-
-                              /// SOCIAL NAME
-                              Text(
-                                e.name,
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-
-                              SizedBox(width: 6.w),
-
-                              /// CHECK ICON
-                              Icon(
-                                Icons.check_circle,
-                                color: const Color(0xFF7B61FF),
-                                size: 16.w,
-                              ),
-                            ],
-                          ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 8.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.06),
+                        borderRadius: BorderRadius.circular(40.r),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.08),
                         ),
-                      )
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.15),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          /// SOCIAL ICON
+                          Container(
+                            width: 26.w,
+                            height: 26.w,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withOpacity(0.05),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(100.r),
+                              child: Image.asset(e.icon, fit: BoxFit.cover),
+                            ),
+                          ),
+
+                          SizedBox(width: 8.w),
+
+                          /// SOCIAL NAME
+                          Text(
+                            e.name,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+
+                          SizedBox(width: 6.w),
+
+                          /// CHECK ICON
+                          Icon(
+                            Icons.check_circle,
+                            color: const Color(0xFF7B61FF),
+                            size: 16.w,
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
                       .toList(),
                 ),
               ],
             ),
           ),
+        SizedBox(height: 6.h),
 
-        // if (selectedNames.isNotEmpty)
-        //   Padding(
-        //     padding: EdgeInsets.only(top: 8.h),
-        //     child: Wrap(
-        //       spacing: 8.w,
-        //       runSpacing: 6.h,
-        //       children: _platforms
-        //           .where((e) => e.isSelected)
-        //           .map((e) => Container(
-        //         padding: EdgeInsets.symmetric(
-        //           horizontal: 10.w,
-        //           vertical: 6.h,
-        //         ),
-        //         decoration: BoxDecoration(
-        //           color: Colors.white.withOpacity(0.08),
-        //           borderRadius: BorderRadius.circular(20.r),
-        //         ),
-        //         child: Row(
-        //           mainAxisSize: MainAxisSize.min,
-        //           children: [
-        //             /// ✅ PLATFORM ICON
-        //             Image.asset(
-        //               e.icon,
-        //               width: 16.w,
-        //               height: 16.w,
-        //               fit: BoxFit.contain,
-        //             ),
-        //
-        //             SizedBox(width: 6.w),
-        //
-        //             /// NAME
-        //             Text(
-        //               e.name,
-        //               style: TextStyle(
-        //                 color: Colors.white,
-        //                 fontSize: 12.sp,
-        //               ),
-        //             ),
-        //           ],
-        //         ),
-        //       ))
-        //           .toList(),
-        //     ),
-        //   ),
+
+        GestureDetector(
+          onTap: _openBusinessSheet,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFF2A2A2A),
+              borderRadius: BorderRadius.circular(14.r),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _selectedBusiness ?? 'Tag a business',
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: _selectedBusiness == null
+                          ? Colors.white
+                          : Colors.white,
+                      fontSize: 14.sp,
+                    ),
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: Colors.white, size: 20.sp),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 12.h),
+        // More options
+        GestureDetector(
+          onTap: () async {
+            final result = await PostMoreOptionsBottomSheet.show(
+              context,
+              initial: _moreOptions,
+            );
+            if (result != null && mounted) {
+              setState(() => _moreOptions = result);
+            }
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFF2A2A2A),
+              borderRadius: BorderRadius.circular(14.r),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  'More options',
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: Colors.white,
+                    fontSize: 13.sp,
+                  ),
+                ),
+                const Spacer(),
+                Icon(Icons.chevron_right, color: Colors.white54, size: 24.w),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 12.h),
+
+        // Everyone can view this post (privacy)
+        GestureDetector(
+          onTap: () async {
+            final result = await PostPrivacyBottomSheet.show(
+              context,
+              initial: _postVisibility,
+            );
+            if (result != null && mounted) {
+              setState(() {
+                _postVisibility = result;
+                _visibility = result == PostVisibility.everyone
+                    ? 'Everyone can view this post'
+                    : result == PostVisibility.friends
+                    ? 'Friends can view this post'
+                    : 'Only you can view this post';
+              });
+            }
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFF2A2A2A),
+              borderRadius: BorderRadius.circular(14.r),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _visibility,
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: Colors.white,
+                      fontSize: 13.sp,
+                    ),
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: Colors.white54, size: 24.w),
+              ],
+            ),
+          ),
+        ),
+
+
       ],
     );
   }

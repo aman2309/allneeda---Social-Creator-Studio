@@ -20,7 +20,7 @@ class BusinessTagLookup {
     try {
       final getAll = sl<GetAllBusinessTags>();
       final result = await getAll(
-        const GetAllBusinessTagsParams(page: 1, limit: 500, status: true),
+        const GetAllBusinessTagsParams(page: 1, limit: 50, status: true),
       );
       result.fold((_) {}, (response) {
         _nameById.clear();

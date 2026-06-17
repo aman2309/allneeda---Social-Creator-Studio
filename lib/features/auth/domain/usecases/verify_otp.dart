@@ -10,11 +10,14 @@ class VerifyOTP {
 
   final AuthRepository _repository;
 
-  Future<Either<Failure, VerifyOtpResponse>> call(VerifyOtpParams params) async {
+  Future<Either<Failure, VerifyOtpResponse>> call(
+      VerifyOtpParams params,
+      ) async {
     return _repository.verifyOTP(
       params.phoneNo,
       params.countryCode,
       params.otp,
+      email: params.email,
       role: params.role,
       hobby: params.hobby,
     );
@@ -27,6 +30,7 @@ class VerifyOtpParams extends Equatable {
     required this.phoneNo,
     required this.countryCode,
     required this.otp,
+    this.email,
     this.role = 'User',
     this.hobby = const [],
   });
@@ -34,10 +38,18 @@ class VerifyOtpParams extends Equatable {
   final String phoneNo;
   final String countryCode;
   final String otp;
+  final String? email;
   final String role;
   final List<String> hobby;
 
   @override
-  List<Object> get props => [phoneNo, countryCode, otp, role, hobby];
+  List<Object?> get props => [
+    phoneNo,
+    countryCode,
+    otp,
+    email,
+    role,
+    hobby,
+  ];
 }
 

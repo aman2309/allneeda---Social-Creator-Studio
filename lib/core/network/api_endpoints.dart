@@ -97,7 +97,7 @@ class ApiEndpoints {
   static const String getAllHobbies = '/user/auth/api/v2/Hobby/getAll';
 
   // Referral endpoints
-  static const String referralScreen = '/api/v2/Referral/screen';
+  static const String referralScreen = 'user/api/v2/Referral/screen';
   static String referralCode(String code) => '/api/v2/Referral/code/$code';
   static const String referralApplyCode = '/api/v2/Referral/apply-code';
   static const String referralSendInvite = '/api/v2/Referral/send-invite';
