@@ -276,10 +276,10 @@ class SocialAuthService {
   //     final dio = Dio();
   //
   //     const generateAuthUrlApi =
-  //         "https://flyweistechnologies.com/api/api/v2/crossPosting/generateTwitterAuthUrl";
+  //         "https://api-dev.allneeda.com/api/api/v2/crossPosting/generateTwitterAuthUrl";
   //
   //     const verifyApi =
-  //         "https://flyweistechnologies.com/api/api/v2/crossPosting/verifyTwitterToken";
+  //         "https://api-dev.allneeda.com/api/api/v2/crossPosting/verifyTwitterToken";
   //
   //     /// ================= STEP 1: GET AUTH URL =================
   //     final response = await dio.get(generateAuthUrlApi);

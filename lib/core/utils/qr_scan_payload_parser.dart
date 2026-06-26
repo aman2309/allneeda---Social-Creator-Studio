@@ -55,7 +55,7 @@ class QrScanPayloadParser {
       final segments =
           uri.pathSegments.map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
 
-      // https://flyweistechnologies.com/profile/410
+      // https://api-dev.allneeda.com/profile/410
       final profileIndex =
           segments.indexWhere((s) => s.toLowerCase() == 'profile');
       if (profileIndex >= 0 && profileIndex + 1 < segments.length) {

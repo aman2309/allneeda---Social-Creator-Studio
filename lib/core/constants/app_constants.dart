@@ -7,7 +7,7 @@ class AppConstants {
   /// Pass at build/run time: `--dart-define=IS_PROD=true`
   static const bool isProd = bool.fromEnvironment('IS_PROD', defaultValue: false);
 
-  // static const String _legacyBaseUrl = 'https://flyweistechnologies.com/api/';
+  // static const String _legacyBaseUrl = 'https://api-dev.allneeda.com/api/';
   static const String _legacyBaseUrl = 'https://api-dev.allneeda.com/';
   static const String _prodBaseUrl = 'https://api-dev.allneeda.com/';
 
@@ -67,12 +67,12 @@ class AppConstants {
   static const int defaultPageSize = 20;
   static const int maxPageSize = 100;
 
-  /// Base URL for sharing reels (deep link). Used to build share links like https://flyweistechnologies.com/api/post/123
-  static const String shareReelBaseUrl = 'https://flyweistechnologies.com/api/post';
+  /// Base URL for sharing reels (deep link). Used to build share links like https://api-dev.allneeda.com/api/post/123
+  static const String shareReelBaseUrl = 'https://api-dev.allneeda.com/api/post';
 
-  /// Profile link encoded in user QR codes, e.g. https://flyweistechnologies.com/profile/410
+  /// Profile link encoded in user QR codes, e.g. https://api-dev.allneeda.com/profile/410
   static const String shareUserProfileBaseUrl =
-      'https://flyweistechnologies.com/profile';
+      'https://api-dev.allneeda.com/profile';
 
   static String buildUserProfileShareLink(int userId) =>
       '$shareUserProfileBaseUrl/$userId';

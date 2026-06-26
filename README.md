@@ -110,8 +110,8 @@ lib/
 2026-05-27
 - business tags ordered as: API list first, then static master tags
 - business tags switched to local categorized master list (no API dependency)
-- share message link updated to flyweistechnologies.com/api/post/{id}
-- deep link supports flyweistechnologies.com/api/post/{id}
+- share message link updated to api-dev.allneeda.com/api/post/{id}
+- deep link supports api-dev.allneeda.com/api/post/{id}
 - help and feedback FAQs wired to getAll API
 - Agora live join -17 fix (leave channel before retry)
 - home feed: text post covers render without cropping (BoxFit.contain)

@@ -6,7 +6,7 @@ This folder contains `assetlinks.json` for [Android App Links](https://developer
 
 Host `assetlinks.json` at:
 
-- **flyweistechnologies.com**: `https://flyweistechnologies.com/.well-known/assetlinks.json`
+- **api-dev.allneeda.com**: `https://api-dev.allneeda.com/.well-known/assetlinks.json`
 
 The file must be served with:
 - `Content-Type: application/json`
@@ -35,7 +35,7 @@ The current `sha256_cert_fingerprints` includes the **debug** keystore only. For
 ## Verify
 
 After deployment, verify the file is accessible:
-- https://flyweistechnologies.com/.well-known/assetlinks.json
+- https://api-dev.allneeda.com/.well-known/assetlinks.json
 
 Then test verification on device:
 ```bash

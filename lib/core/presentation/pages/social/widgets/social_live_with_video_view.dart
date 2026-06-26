@@ -11,7 +11,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/soc
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_mode_selector.dart';
-import 'package:mr_amani_customer_app/core/services/ant_media_service.dart';
+// import 'package:mr_amani_customer_app/core/services/ant_media_service.dart';
 import 'package:mr_amani_customer_app/core/services/live_streaming_service.dart';
 import 'package:mr_amani_customer_app/core/services/restream_service.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_bottom_sheet.dart'
@@ -49,6 +49,8 @@ class SocialLiveWithVideoView extends StatefulWidget {
     this.onEffectsTap,
     this.onShareTap,
     this.onMoreTap,
+    this.onPauseResumeTap,
+    this.isLivePaused = false,
   });
 
   final TextEditingController titleController;
@@ -90,6 +92,9 @@ class SocialLiveWithVideoView extends StatefulWidget {
   final VoidCallback? onShareTap;
   final VoidCallback? onMoreTap;
 
+  final VoidCallback? onPauseResumeTap;
+  final bool isLivePaused;
+
   @override
   State<SocialLiveWithVideoView> createState() =>
       _SocialLiveWithVideoViewState();
@@ -102,7 +107,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
   final LiveStreamingService _liveStreamingService =
       LiveStreamingService.instance;
   // Ant Media service (when useAntMedia)
-  final AntMediaService _antMediaService = AntMediaService.instance;
+  // final AntMediaService _antMediaService = AntMediaService.instance;
 
   // Track when live streaming started for timer
   DateTime? _liveStartTime;
@@ -114,6 +119,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
 
   bool _isMuted = false;
   bool _showCommentInput = false;
+  bool _isLivePaused = false;
   Timer? _durationTimer;
   final FocusNode _hostCommentFocusNode = FocusNode();
 
@@ -176,6 +182,40 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
   Future<void> _handleCloseOrEndLive() async {
     final handler = widget.onEndLive ?? widget.onClose;
     await handler();
+  }
+
+  Future<void> _toggleLivePause() async {
+    setState(() {
+      _isLivePaused = !_isLivePaused;
+    });
+
+    if (_isLivePaused) {
+      _durationTimer?.cancel();
+      _durationTimer = null;
+
+      if (_liveStartTime != null) {
+        _liveFrozenAt = DateTime.now();
+      }
+
+      await _liveStreamingService.engine?.muteLocalAudioStream(true);
+      await _liveStreamingService.engine?.muteLocalVideoStream(true);
+    } else {
+      if (_liveFrozenAt != null && _liveStartTime != null) {
+        final pausedDuration = DateTime.now().difference(_liveFrozenAt!);
+        _liveStartTime = _liveStartTime!.add(pausedDuration);
+        _liveFrozenAt = null;
+      }
+
+      _durationTimer?.cancel();
+      _durationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) {
+          setState(() {});
+        }
+      });
+
+      await _liveStreamingService.engine?.muteLocalAudioStream(false);
+      await _liveStreamingService.engine?.muteLocalVideoStream(false);
+    }
   }
 
   @override
@@ -522,7 +562,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
                     onMicTap: () async {
                       setState(() => _isMuted = !_isMuted);
                       if (widget.useAntMedia) {
-                        _antMediaService.muteMic(_isMuted);
+                        // _antMediaService.muteMic(_isMuted);
                       } else {
                         await _liveStreamingService.toggleMute(_isMuted);
                       }
@@ -541,6 +581,14 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
                     },
                     onBringFriendsTap: widget.onBringFriendsTap,
                     onMoreTap: widget.onMoreTap,
+                    // onPlayPauseTap: widget.onRecordTap,
+
+                    onFlipCameraTap: widget.onCameraSwitchTap,
+                    isRecording: widget.isRecording,
+                    // onPauseResumeTap: widget.onPauseResumeTap,
+                    // isLivePaused: widget.isLivePaused,
+                    onPauseResumeTap: _toggleLivePause,
+                    isLivePaused: _isLivePaused,
                   ),
 
                 if (widget.isRecording && _showCommentInput)
@@ -599,214 +647,208 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
                     ),
                   ),
 
-                if (!widget.isRecording)
-                  Positioned(
-                    top: 10.h,
-                    left: 0,
-                    right: 0,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Row(
-                        children: [
-                          GestureDetector(
-                            onTap: widget.onClose,
-                            child: Container(
-                              width: 40.w,
-                              height: 40.w,
-                              decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.5),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.close,
-                                color: Colors.white,
-                                size: 22.w,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Container(
-                              height: 40.h,
-                              padding: EdgeInsets.symmetric(horizontal: 16.w),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.5),
-                                borderRadius: BorderRadius.circular(20.r),
-                              ),
-                              child: TextField(
-                                controller: widget.titleController,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: 'Live title...',
-                                  hintStyle: GoogleFonts.poppins(
-                                    fontSize: 14.sp,
-                                    color: Colors.white.withOpacity(0.6),
-                                  ),
-                                  contentPadding: EdgeInsets.symmetric(
-                                    vertical: 10.h,
-                                  ),
-                                  border: InputBorder.none,
-                                  isDense: true,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 10.w,
-                              vertical: 6.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.5),
-                              borderRadius: BorderRadius.circular(20.r),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.people,
-                                  color: Colors.white,
-                                  size: 16.w,
-                                ),
-                                SizedBox(width: 4.w),
-                                Text(
-                                  '${widget.audienceCount}',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                // if (!widget.isRecording)
+                //   Positioned(
+                //     top: 10.h,
+                //     left: 0,
+                //     right: 0,
+                //     child: Padding(
+                //       padding: EdgeInsets.symmetric(horizontal: 16.w),
+                //       child: Row(
+                //         children: [
+                //           GestureDetector(
+                //             onTap: widget.onClose,
+                //             child: Container(
+                //               width: 40.w,
+                //               height: 40.w,
+                //               decoration: BoxDecoration(
+                //                 color: Colors.black.withOpacity(0.5),
+                //                 shape: BoxShape.circle,
+                //               ),
+                //               child: Icon(
+                //                 Icons.close,
+                //                 color: Colors.white,
+                //                 size: 22.w,
+                //               ),
+                //             ),
+                //           ),
+                //           SizedBox(width: 12.w),
+                //           Expanded(
+                //             child: Container(
+                //               height: 40.h,
+                //               padding: EdgeInsets.symmetric(horizontal: 16.w),
+                //               decoration: BoxDecoration(
+                //                 color: Colors.black.withOpacity(0.5),
+                //                 borderRadius: BorderRadius.circular(20.r),
+                //               ),
+                //               child: TextField(
+                //                 controller: widget.titleController,
+                //                 style: GoogleFonts.poppins(
+                //                   fontSize: 14.sp,
+                //                   fontWeight: FontWeight.w500,
+                //                   color: Colors.white,
+                //                 ),
+                //                 decoration: InputDecoration(
+                //                   hintText: 'Live title...',
+                //                   hintStyle: GoogleFonts.poppins(
+                //                     fontSize: 14.sp,
+                //                     color: Colors.white.withOpacity(0.6),
+                //                   ),
+                //                   contentPadding: EdgeInsets.symmetric(
+                //                     vertical: 10.h,
+                //                   ),
+                //                   border: InputBorder.none,
+                //                   isDense: true,
+                //                 ),
+                //               ),
+                //             ),
+                //           ),
+                //           SizedBox(width: 12.w),
+                //           Container(
+                //             padding: EdgeInsets.symmetric(
+                //               horizontal: 10.w,
+                //               vertical: 6.h,
+                //             ),
+                //             decoration: BoxDecoration(
+                //               color: Colors.black.withOpacity(0.5),
+                //               borderRadius: BorderRadius.circular(20.r),
+                //             ),
+                //             child: Row(
+                //               mainAxisSize: MainAxisSize.min,
+                //               children: [
+                //                 Icon(
+                //                   Icons.people,
+                //                   color: Colors.white,
+                //                   size: 16.w,
+                //                 ),
+                //                 SizedBox(width: 4.w),
+                //                 Text(
+                //                   '${widget.audienceCount}',
+                //                   style: GoogleFonts.poppins(
+                //                     fontSize: 14.sp,
+                //                     fontWeight: FontWeight.w600,
+                //                     color: Colors.white,
+                //                   ),
+                //                 ),
+                //               ],
+                //             ),
+                //           ),
+                //         ],
+                //       ),
+                //     ),
+                //   ),
 
                 // Selected friends - vertical column on RIGHT (Figma 52-37904 before live)
-                if (widget.selectedFriends.isNotEmpty && !widget.isRecording)
-                  Positioned(
-                    right: 20.w,
-                    top: 60.h,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: List.generate(
-                        widget.selectedFriends.length,
-                        (index) => Padding(
-                          padding: EdgeInsets.only(
-                            bottom: index < widget.selectedFriends.length - 1
-                                ? 12.h
-                                : 0,
-                          ),
-                          child: GestureDetector(
-                            onTap: () => widget.onRemoveFriend(index),
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                // Friend profile picture
-                                Container(
-                                  width: 52.w,
-                                  height: 52.w,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: ClipOval(
-                                    child: _buildFriendAvatar(
-                                      widget.selectedFriends[index].imagePath,
-                                    ),
-                                  ),
-                                ),
-                                // Cross icon overlay on bottom-right
-                                Positioned(
-                                  right: 0,
-                                  bottom: 0,
-                                  child: Container(
-                                    width: 18.w,
-                                    height: 18.w,
-                                    decoration: const BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Colors.white,
-                                    ),
-                                    child: Icon(
-                                      Icons.close,
-                                      color: Colors.black,
-                                      size: 12.w,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                if (!widget.isRecording)
-                  Positioned(
-                    right: 20.w,
-                    top: 100.h,
-                    child: _VideoRightToolbar(
-                    onMusicTap: widget.onMusicTap,
-                    isRestreamEnabled: widget.useAntMedia
-                        ? _antMediaService.isPublishing
-                        : _restreamService.isEnabled,
-                    onRestreamTap: () {
-                      if (widget.useAntMedia) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              _antMediaService.isPublishing
-                                  ? 'Broadcasting live'
-                                  : 'Live stream ready',
-                            ),
-                            backgroundColor: _antMediaService.isPublishing
-                                ? Colors.green
-                                : Colors.blue,
-                            duration: const Duration(seconds: 2),
-                          ),
-                        );
-                      } else if (_restreamService.isEnabled) {
-                        final platforms = _restreamService.enabledPlatformNames;
-                        final platformText = platforms.isNotEmpty
-                            ? platforms.join(', ')
-                            : 'your connected platforms';
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              _restreamService.isConnected
-                                  ? 'Broadcasting to: $platformText'
-                                  : 'Ready to broadcast to: $platformText',
-                            ),
-                            backgroundColor: _restreamService.isConnected
-                                ? Colors.green
-                                : Colors.blue,
-                            duration: const Duration(seconds: 2),
-                          ),
-                        );
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Select Agora or Ant Media when starting live mode.',
-                            ),
-                            backgroundColor: Colors.orange,
-                            duration: Duration(seconds: 3),
-                          ),
-                        );
-                      }
-                    },
-                    onCameraSwitchTap: widget.onCameraSwitchTap,
-                    onFlashTap: widget.onFlashTap,
-                    isTorchOn: widget.isTorchOn,
-                  ),
-                  ),
+                // if (widget.selectedFriends.isNotEmpty && !widget.isRecording)
+                //   Positioned(
+                //     right: 20.w,
+                //     top: 60.h,
+                //     child: Column(
+                //       mainAxisSize: MainAxisSize.min,
+                //       children: List.generate(
+                //         widget.selectedFriends.length,
+                //         (index) => Padding(
+                //           padding: EdgeInsets.only(
+                //             bottom: index < widget.selectedFriends.length - 1
+                //                 ? 12.h
+                //                 : 0,
+                //           ),
+                //           child: GestureDetector(
+                //             onTap: () => widget.onRemoveFriend(index),
+                //             child: Stack(
+                //               clipBehavior: Clip.none,
+                //               children: [
+                //                 // Friend profile picture
+                //                 Container(
+                //                   width: 52.w,
+                //                   height: 52.w,
+                //                   decoration: const BoxDecoration(
+                //                     shape: BoxShape.circle,
+                //                   ),
+                //                   child: ClipOval(
+                //                     child: _buildFriendAvatar(
+                //                       widget.selectedFriends[index].imagePath,
+                //                     ),
+                //                   ),
+                //                 ),
+                //                 // Cross icon overlay on bottom-right
+                //                 Positioned(
+                //                   right: 0,
+                //                   bottom: 0,
+                //                   child: Container(
+                //                     width: 18.w,
+                //                     height: 18.w,
+                //                     decoration: const BoxDecoration(
+                //                       shape: BoxShape.circle,
+                //                       color: Colors.white,
+                //                     ),
+                //                     child: Icon(
+                //                       Icons.close,
+                //                       color: Colors.black,
+                //                       size: 12.w,
+                //                     ),
+                //                   ),
+                //                 ),
+                //               ],
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                //     ),
+                //   ),
+                // if (!widget.isRecording)
+                //   Positioned(
+                //     right: 20.w,
+                //     top: 100.h,
+                //     child: _VideoRightToolbar(
+                //     onMusicTap: widget.onMusicTap,
+                //     isRestreamEnabled:  _restreamService.isEnabled,
+                //     onRestreamTap: () {
+                //       if (widget.useAntMedia) {
+                //         ScaffoldMessenger.of(context).showSnackBar(
+                //           SnackBar(
+                //             content: Text(
+                //               'Live stream ready',
+                //             ),
+                //             backgroundColor: Colors.blue,
+                //             duration: const Duration(seconds: 2),
+                //           ),
+                //         );
+                //       } else if (_restreamService.isEnabled) {
+                //         final platforms = _restreamService.enabledPlatformNames;
+                //         final platformText = platforms.isNotEmpty
+                //             ? platforms.join(', ')
+                //             : 'your connected platforms';
+                //         ScaffoldMessenger.of(context).showSnackBar(
+                //           SnackBar(
+                //             content: Text(
+                //               _restreamService.isConnected
+                //                   ? 'Broadcasting to: $platformText'
+                //                   : 'Ready to broadcast to: $platformText',
+                //             ),
+                //             backgroundColor: _restreamService.isConnected
+                //                 ? Colors.green
+                //                 : Colors.blue,
+                //             duration: const Duration(seconds: 2),
+                //           ),
+                //         );
+                //       } else {
+                //         ScaffoldMessenger.of(context).showSnackBar(
+                //           const SnackBar(
+                //             content: Text(
+                //               'Select Agora or Ant Media when starting live mode.',
+                //             ),
+                //             backgroundColor: Colors.orange,
+                //             duration: Duration(seconds: 3),
+                //           ),
+                //         );
+                //       }
+                //     },
+                //     onCameraSwitchTap: widget.onCameraSwitchTap,
+                //     onFlashTap: widget.onFlashTap,
+                //     isTorchOn: widget.isTorchOn,
+                //   ),
+                //   ),
 
                 if (!widget.isRecording)
                   Positioned(
@@ -823,7 +865,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
                     onMicTap: () async {
                       setState(() => _isMuted = !_isMuted);
                       if (widget.useAntMedia) {
-                        _antMediaService.muteMic(_isMuted);
+                        // _antMediaService.muteMic(_isMuted);
                       } else {
                         await _liveStreamingService.toggleMute(_isMuted);
                       }
@@ -1026,64 +1068,64 @@ class _LiveVideoControls extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.6),
+        // color: Colors.black.withOpacity(0.6),
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(20.r),
           topRight: Radius.circular(20.r),
         ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Bring Friends (left)
-          GestureDetector(
-            onTap: onBringFriendsTap,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 60.w,
-                  height: 60.h,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14.r),
-                  ),
-                  child: Image.asset(
-                    _bringFriendsButtonPath,
-                    width: 60.w,
-                    height: 60.h,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      width: 60.w,
-                      height: 60.h,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2A2A2A),
-                        borderRadius: BorderRadius.circular(14.r),
-                      ),
-                      child: Icon(
-                        Icons.group_add,
-                        color: Colors.white,
-                        size: 24.w,
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  localizations.translate('socialBringFriends') ??
-                      'Bring Friends',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                    letterSpacing: 0.2,
-                    height: 1.4,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
+          // GestureDetector(
+          //   onTap: onBringFriendsTap,
+          //   child: Column(
+          //     mainAxisSize: MainAxisSize.min,
+          //     children: [
+          //       Container(
+          //         width: 60.w,
+          //         height: 60.h,
+          //         decoration: BoxDecoration(
+          //           borderRadius: BorderRadius.circular(14.r),
+          //         ),
+          //         child: Image.asset(
+          //           _bringFriendsButtonPath,
+          //           width: 60.w,
+          //           height: 60.h,
+          //           fit: BoxFit.contain,
+          //           errorBuilder: (context, error, stackTrace) => Container(
+          //             width: 60.w,
+          //             height: 60.h,
+          //             decoration: BoxDecoration(
+          //               color: const Color(0xFF2A2A2A),
+          //               borderRadius: BorderRadius.circular(14.r),
+          //             ),
+          //             child: Icon(
+          //               Icons.group_add,
+          //               color: Colors.white,
+          //               size: 24.w,
+          //             ),
+          //           ),
+          //         ),
+          //       ),
+          //       SizedBox(height: 4.h),
+          //       Text(
+          //         localizations.translate('socialBringFriends') ??
+          //             'Bring Friends',
+          //         style: GoogleFonts.poppins(
+          //           fontSize: 14.sp,
+          //           fontWeight: FontWeight.w500,
+          //           color: Colors.white,
+          //           letterSpacing: 0.2,
+          //           height: 1.4,
+          //         ),
+          //         textAlign: TextAlign.center,
+          //       ),
+          //     ],
+          //   ),
+          // ),
           // Participant / Record button (center)
           GestureDetector(
             onTap: isStartingLive ? null : onRecordTap,
@@ -1112,7 +1154,12 @@ class _LiveVideoControls extends StatelessWidget {
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0xFFFF467E), Color(0xFFFF9557)],
+
+                          colors: [
+                            Color(0xFF299FF1),
+                            Color(0xFFB33BC2),
+                            Color(0xFFF9246B),
+                          ],
                         ),
                       ),
                       child: Center(
@@ -1135,46 +1182,46 @@ class _LiveVideoControls extends StatelessWidget {
             ),
           ),
           // Live duration + mic (right)
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              if (isRecording && liveStartTime != null) ...[
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 8.w,
-                      height: 8.w,
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    SizedBox(width: 6.w),
-                    Text(
-                      _formatDuration(elapsed),
-                      style: GoogleFonts.poppins(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 8.h),
-              ],
-              if (onMicTap != null)
-                GestureDetector(
-                  onTap: onMicTap,
-                  child: Icon(
-                    isMuted ? Icons.mic_off : Icons.mic,
-                    color: Colors.white,
-                    size: 28.w,
-                  ),
-                ),
-            ],
-          ),
+          // Column(
+          //   mainAxisSize: MainAxisSize.min,
+          //   crossAxisAlignment: CrossAxisAlignment.end,
+          //   children: [
+          //     if (isRecording && liveStartTime != null) ...[
+          //       Row(
+          //         mainAxisSize: MainAxisSize.min,
+          //         children: [
+          //           Container(
+          //             width: 8.w,
+          //             height: 8.w,
+          //             decoration: const BoxDecoration(
+          //               color: Colors.red,
+          //               shape: BoxShape.circle,
+          //             ),
+          //           ),
+          //           SizedBox(width: 6.w),
+          //           Text(
+          //             _formatDuration(elapsed),
+          //             style: GoogleFonts.poppins(
+          //               fontSize: 12.sp,
+          //               fontWeight: FontWeight.w500,
+          //               color: Colors.white,
+          //             ),
+          //           ),
+          //         ],
+          //       ),
+          //       SizedBox(height: 8.h),
+          //     ],
+          //     if (onMicTap != null)
+          //       GestureDetector(
+          //         onTap: onMicTap,
+          //         child: Icon(
+          //           isMuted ? Icons.mic_off : Icons.mic,
+          //           color: Colors.white,
+          //           size: 28.w,
+          //         ),
+          //       ),
+          //   ],
+          // ),
         ],
       ),
     );

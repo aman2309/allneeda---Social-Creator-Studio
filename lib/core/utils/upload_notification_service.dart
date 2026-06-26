@@ -1363,22 +1363,22 @@ class UploadNotificationService {
       enableVibration: false,
       playSound: false,
       onlyAlertOnce: true,
-      actions: <AndroidNotificationAction>[
-        AndroidNotificationAction(
-          'pause_upload',
-          isPaused ? 'Resume' : 'Pause',
-          showsUserInterface: true,
-          // showsUserInterface: true, // 🔥 CHANGE THIS
-
-        ),
-        AndroidNotificationAction(
-          'cancel_upload',
-          'Cancel',
-          showsUserInterface: true,
-          // showsUserInterface: true, // 🔥 CHANGE THIS
-
-        ),
-      ],
+      // actions: <AndroidNotificationAction>[
+      //   AndroidNotificationAction(
+      //     'pause_upload',
+      //     isPaused ? 'Resume' : 'Pause',
+      //     showsUserInterface: true,
+      //     // showsUserInterface: true, // 🔥 CHANGE THIS
+      //
+      //   ),
+      //   AndroidNotificationAction(
+      //     'cancel_upload',
+      //     'Cancel',
+      //     showsUserInterface: true,
+      //     // showsUserInterface: true, // 🔥 CHANGE THIS
+      //
+      //   ),
+      // ],
     );
 
     const darwinDetails = DarwinNotificationDetails(
@@ -1502,22 +1502,22 @@ class UploadNotificationService {
       enableVibration: false,
       playSound: false,
       onlyAlertOnce: true,
-      actions: <AndroidNotificationAction>[
-        AndroidNotificationAction(
-          'pause_upload',
-          isPaused ? 'Resume' : 'Pause',
-          showsUserInterface: false,
-          // showsUserInterface: true, // ✅ FIX
-
-        ),
-        AndroidNotificationAction(
-          'cancel_upload',
-          'Cancel',
-          showsUserInterface: false,
-          // showsUserInterface: true, // ✅ FIX
-
-        ),
-      ],
+      // actions: <AndroidNotificationAction>[
+      //   AndroidNotificationAction(
+      //     'pause_upload',
+      //     isPaused ? 'Resume' : 'Pause',
+      //     showsUserInterface: false,
+      //     // showsUserInterface: true, // ✅ FIX
+      //
+      //   ),
+      //   AndroidNotificationAction(
+      //     'cancel_upload',
+      //     'Cancel',
+      //     showsUserInterface: false,
+      //     // showsUserInterface: true, // ✅ FIX
+      //
+      //   ),
+      // ],
     );
 
     const darwinDetails = DarwinNotificationDetails(

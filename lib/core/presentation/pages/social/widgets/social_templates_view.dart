@@ -33,20 +33,21 @@ class SocialTemplatesView extends StatefulWidget {
   final VoidCallback onClose;
 
   static const List<String> _templateCategories = [
-    'Saved',
-    'For Me',
-    'Viral Song',
-    'Meme',
-    'AI',
-    'Aesthetic',
-    'One Clip',
-    'Daily Life',
-    'Travel',
-    'Recording',
-    'Beats',
-    'Landscape',
-    'Food',
-    'Friends',
+    'Template',
+    'Challenge',
+    // 'For Me',
+    // 'Viral Song',
+    // 'Meme',
+    // 'AI',
+    // 'Aesthetic',
+    // 'One Clip',
+    // 'Daily Life',
+    // 'Travel',
+    // 'Recording',
+    // 'Beats',
+    // 'Landscape',
+    // 'Food',
+    // 'Friends',
   ];
 
   // Template data with required clips count, duration, and media metadata
@@ -147,7 +148,7 @@ class _SocialTemplatesViewState extends State<SocialTemplatesView> {
   @override
   void initState() {
     super.initState();
-    controller.fetchTemplates("Saved");
+    controller.fetchTemplates("");
   }
 
   @override

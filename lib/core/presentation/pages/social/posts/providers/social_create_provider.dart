@@ -285,6 +285,65 @@ class SocialCreateProvider extends ChangeNotifier {
   bool _liveCaptionsEnabled = false;
   bool _liveGiftsEnabled = true;
 
+
+  // ===== NEW LIVE SETTINGS =====
+
+  bool _aboutMeEnabled = true;
+  bool _rankingEnabled = true;
+  bool _allowComments = true;
+
+  bool _filterCommentsEnabled = true;
+  bool _filterPotentiallyUnkind = true;
+  bool _filterCommunityFlagged = false;
+
+  String _muteDuration = "Entire LIVE";
+
+
+  bool _potentiallyUnkindComments = true;
+  bool _communityFlaggedComments = false;
+
+  bool get potentiallyUnkindComments =>
+      _potentiallyUnkindComments;
+
+  bool get communityFlaggedComments =>
+      _communityFlaggedComments;
+
+  void setPotentiallyUnkindComments(bool value) {
+    _potentiallyUnkindComments = value;
+    notifyListeners();
+  }
+
+  void setCommunityFlaggedComments(bool value) {
+    _communityFlaggedComments = value;
+    notifyListeners();
+  }
+
+  final List<String> _blockedKeywords = [];
+
+  final TextEditingController blockKeywordController =
+  TextEditingController();
+
+
+
+  final TextEditingController _aboutMeController =
+  TextEditingController();
+
+  bool get aboutMeEnabled => _aboutMeEnabled;
+  bool get rankingEnabled => _rankingEnabled;
+  bool get allowComments => _allowComments;
+
+  bool get filterCommentsEnabled => _filterCommentsEnabled;
+  bool get filterPotentiallyUnkind => _filterPotentiallyUnkind;
+  bool get filterCommunityFlagged => _filterCommunityFlagged;
+
+  String get muteDuration => _muteDuration;
+
+  List<String> get blockedKeywords =>
+      List.unmodifiable(_blockedKeywords);
+
+  TextEditingController get aboutMeController =>
+      _aboutMeController;
+
   /// Camera facing for live: false = back, true = front. Updated when Flip is tapped in practice mode.
   bool _liveUseFrontCamera = false;
 
@@ -430,10 +489,62 @@ class SocialCreateProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setAboutMeEnabled(bool value) {
+    _aboutMeEnabled = value;
+    notifyListeners();
+  }
+
+  void setRankingEnabled(bool value) {
+    _rankingEnabled = value;
+    notifyListeners();
+  }
+
+  void setAllowComments(bool value) {
+    _allowComments = value;
+    notifyListeners();
+  }
+
+  void setFilterCommentsEnabled(bool value) {
+    _filterCommentsEnabled = value;
+    notifyListeners();
+  }
+
+  void setFilterPotentiallyUnkind(bool value) {
+    _filterPotentiallyUnkind = value;
+    notifyListeners();
+  }
+
+  void setFilterCommunityFlagged(bool value) {
+    _filterCommunityFlagged = value;
+    notifyListeners();
+  }
+
+  void setMuteDuration(String value) {
+    _muteDuration = value;
+    notifyListeners();
+  }
+
+  void addBlockedKeyword(String keyword) {
+    final text = keyword.trim();
+
+    if (text.isEmpty) return;
+
+    if (!_blockedKeywords.contains(text)) {
+      _blockedKeywords.add(text);
+      notifyListeners();
+    }
+  }
+
+  void removeBlockedKeyword(String keyword) {
+    _blockedKeywords.remove(keyword);
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     _liveTitleController.dispose();
     _titleController.dispose();
+    _aboutMeController.dispose();
     super.dispose();
   }
 }

@@ -1,4 +1,4 @@
-import 'package:ant_media_flutter/ant_media_flutter.dart';
+// import 'package:ant_media_flutter/ant_media_flutter.dart';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/core/utils/onboarding_interest_storage.dart';
@@ -152,11 +152,11 @@ void main() async {
 
   _initDeepLinkListener(skipInitialUri: launchUri);
 
-  if (!kIsWeb && ant_media_platform.isAntMediaAndroid) {
-    try {
-      AntMediaFlutter.startForegroundService();
-    } catch (_) {}
-  }
+  // if (!kIsWeb && ant_media_platform.isAntMediaAndroid) {
+  //   try {
+  //     AntMediaFlutter.startForegroundService();
+  //   } catch (_) {}
+  // }
 
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.presentError(details);

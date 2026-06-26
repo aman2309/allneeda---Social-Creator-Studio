@@ -116,7 +116,7 @@ class ApiEndpoints {
   static String getReelById(int realPostId) =>
       '/social/api/v2/Reel/getById/$realPostId';
   static String recordReelView(int realPostId) =>
-      '/api/v2/Reel/view/$realPostId';
+      '/social/api/v2/Reel/view/$realPostId';
   /// Same endpoint as [getReelById]; accepts numeric `Real_Post_id` or Mongo `_id`.
   static String getReelByIdentifier(String reelId) =>
       '/api/v2/Reel/getById/$reelId';
@@ -314,7 +314,7 @@ class ApiEndpoints {
 
   // Cross-posting (X, YouTube, etc.) — full URLs (separate service path)
   static const String crossPostingSocialBase =
-      'https://flyweistechnologies.com/api/cross-posting/api/social';
+      'https://api-dev.allneeda.com/api/cross-posting/api/social';
   static const String crossPostingConnections =
       '$crossPostingSocialBase/connections';
 
@@ -332,23 +332,23 @@ class ApiEndpoints {
 
   /// Legacy main-API YouTube OAuth (v2 crossPosting).
   static const String crossPostingV2GenerateYoutubeAuthUrl =
-      'https://flyweistechnologies.com/api/api/v2/crossPosting/generateYoutubeAuthUrl';
+      'https://api-dev.allneeda.com/api/api/v2/crossPosting/generateYoutubeAuthUrl';
   static const String crossPostingV2VerifyYoutubeToken =
-      'https://flyweistechnologies.com/api/api/v2/crossPosting/verifyYoutubeToken';
+      'https://api-dev.allneeda.com/api/api/v2/crossPosting/verifyYoutubeToken';
 
   /// X / Twitter OAuth (v2 crossPosting).
   static const String crossPostingV2GenerateTwitterAuthUrl =
-      'https://flyweistechnologies.com/api/api/v2/crossPosting/generateTwitterAuthUrl';
+      'https://api-dev.allneeda.com/api/api/v2/crossPosting/generateTwitterAuthUrl';
   static const String crossPostingV2VerifyTwitterToken =
-      'https://flyweistechnologies.com/api/api/v2/crossPosting/verifyTwitterToken';
+      'https://api-dev.allneeda.com/api/api/v2/crossPosting/verifyTwitterToken';
 
   /// TikTok OAuth + publish (v2 crossPosting, bundle.social on backend).
   static const String crossPostingV2GenerateTiktokAuthUrl =
-      'https://flyweistechnologies.com/api/api/v2/crossPosting/generateTiktokAuthUrl';
+      'https://api-dev.allneeda.com/api/api/v2/crossPosting/generateTiktokAuthUrl';
   static const String crossPostingV2VerifyTiktokToken =
-      'https://flyweistechnologies.com/api/api/v2/crossPosting/verifyTiktokToken';
+      'https://api-dev.allneeda.com/api/api/v2/crossPosting/verifyTiktokToken';
   static const String crossPostingV2PostToTiktok =
-      'https://flyweistechnologies.com/api/api/v2/crossPosting/postToTiktok';
+      'https://api-dev.allneeda.com/api/api/v2/crossPosting/postToTiktok';
 
   /// Default TikTok options for bundle.social publish / Reel `shareTo`.
   static Map<String, dynamic> defaultTiktokOptions() => {

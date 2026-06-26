@@ -11,79 +11,115 @@ class LiveEndDialogs {
   LiveEndDialogs._();
 
   /// Returns `true` when the host chooses "End now".
+  /// Returns `true` when the host chooses "End now".
   static Future<bool> showEndLiveConfirmation(BuildContext context) async {
     final localizations = AppLocalizations.of(context)!;
+
     final result = await showDialog<bool>(
       context: context,
       useRootNavigator: true,
       barrierDismissible: true,
       builder: (dialogContext) {
         return Dialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.r),
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 8.h),
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.symmetric(horizontal: 14.w),
+          child: Container(
+            padding: EdgeInsets.all(20.w),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0D0D0D),
+              borderRadius: BorderRadius.circular(28.r),
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Logout Icon
+                Image.asset(
+                  "assets/icons/live/logout.png",
+                  width: 52.w,
+                  height: 52.w,
+                  color: const Color(0xFFFF453A),
+                ),
+
+                SizedBox(height: 22.h),
+
                 Text(
                   localizations.translate('socialLiveEndTitle') ??
-                      'End LIVE?',
+                      'End LIVE ?',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black,
-                    height: 1.35,
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
                   ),
                 ),
-                SizedBox(height: 8.h),
+
+                SizedBox(height: 10.h),
+
                 Text(
                   localizations.translate('socialLiveEndSubtitle') ??
-                      'Share your Live for more viewers.',
+                      'Share your LIVE for getting more viewers.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
-                    fontSize: 13.sp,
+                    fontSize: 14.sp,
                     fontWeight: FontWeight.w400,
-                    color: Colors.black.withOpacity(0.65),
-                    height: 1.4,
+                    color: Colors.white70,
+                    height: 1.5,
                   ),
                 ),
-                SizedBox(height: 20.h),
+
+                SizedBox(height: 30.h),
+
                 Row(
                   children: [
                     Expanded(
-                      child: TextButton(
-                        onPressed: () =>
-                            Navigator.of(dialogContext).pop(false),
-                        child: Text(
-                          localizations.translate('cancel') ?? 'Cancel',
-                          style: GoogleFonts.poppins(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.black87,
+                      child: SizedBox(
+                        height: 56.h,
+                        child: OutlinedButton(
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop(false),
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(
+                              color: Colors.white.withOpacity(0.12),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18.r),
+                            ),
+                          ),
+                          child: Text(
+                            localizations.translate('cancel') ?? 'Cancel',
+                            style: GoogleFonts.poppins(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                    Container(
-                      width: 1,
-                      height: 36.h,
-                      color: Colors.black.withOpacity(0.12),
-                    ),
+
+                    SizedBox(width: 14.w),
+
                     Expanded(
-                      child: TextButton(
-                        onPressed: () =>
-                            Navigator.of(dialogContext).pop(true),
-                        child: Text(
-                          localizations.translate('socialLiveEndNow') ??
-                              'End now',
-                          style: GoogleFonts.poppins(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
+                      child: SizedBox(
+                        height: 56.h,
+                        child: ElevatedButton(
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop(true),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFFF453A),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18.r),
+                            ),
+                          ),
+                          child: Text(
+                            localizations.translate('socialLiveEndNow') ??
+                                'End now',
+                            style: GoogleFonts.poppins(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
@@ -96,15 +132,33 @@ class LiveEndDialogs {
         );
       },
     );
+
     return result ?? false;
   }
-
-  /// Shows download dialog immediately; DELETE + download APIs run inside with a loader.
+  // /// Shows download dialog immediately; DELETE + download APIs run inside with a loader.
+  // static Future<void> runAfterEndNowConfirmed(
+  //   BuildContext context, {
+  //   required Future<LiveRecordingSource> Function() prepareDownload,
+  //   required Future<void> Function(LiveRecordingSource source) onDownload,
+  // }) async {
+  //   await SchedulerBinding.instance.endOfFrame;
+  //   if (!context.mounted) return;
+  //
+  //   await showDialog<void>(
+  //     context: context,
+  //     useRootNavigator: true,
+  //     barrierDismissible: false,
+  //     builder: (dialogContext) => _PostLiveDownloadDialog(
+  //       prepareDownload: prepareDownload,
+  //       onDownload: onDownload,
+  //     ),
+  //   );
+  // }
   static Future<void> runAfterEndNowConfirmed(
-    BuildContext context, {
-    required Future<LiveRecordingSource> Function() prepareDownload,
-    required Future<void> Function(LiveRecordingSource source) onDownload,
-  }) async {
+      BuildContext context, {
+        required Future<LiveRecordingSource> Function() prepareDownload,
+        required Future<void> Function(LiveRecordingSource source) onDownload,
+      }) async {
     await SchedulerBinding.instance.endOfFrame;
     if (!context.mounted) return;
 
@@ -112,9 +166,47 @@ class LiveEndDialogs {
       context: context,
       useRootNavigator: true,
       barrierDismissible: false,
-      builder: (dialogContext) => _PostLiveDownloadDialog(
-        prepareDownload: prepareDownload,
-        onDownload: onDownload,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: const Color(0xFF2A2A2A),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 28,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle,
+                color: Colors.green,
+                size: 50,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Live ended successfully',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 20),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                },
+                child: const Text(
+                  'Dismiss',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -152,9 +244,10 @@ class _PostLiveDownloadDialogState extends State<_PostLiveDownloadDialog> {
       if (!mounted) return;
       setState(() {
         _source = source;
-        _phase = source.isDownloadReady
-            ? _PostLiveDownloadPhase.ready
-            : _PostLiveDownloadPhase.failed;
+        // _phase = source.isDownloadReady
+        //     ? _PostLiveDownloadPhase.ready
+        //     : _PostLiveDownloadPhase.failed;
+        _phase = _PostLiveDownloadPhase.ready;
       });
     } catch (e) {
       debugPrint('_PostLiveDownloadDialog: prepare failed: $e');
@@ -275,14 +368,42 @@ class _PostLiveDownloadDialogState extends State<_PostLiveDownloadDialog> {
                 ),
               ),
             ] else ...[
+              // Icon(
+              //   Icons.error_outline,
+              //   color: Colors.white.withOpacity(0.85),
+              //   size: 40.w,
+              // ),
+              // SizedBox(height: 16.h),
+              // Text(
+              //   failedText,
+              //   textAlign: TextAlign.center,
+              //   style: GoogleFonts.poppins(
+              //     fontSize: 15.sp,
+              //     fontWeight: FontWeight.w500,
+              //     color: Colors.white,
+              //     height: 1.45,
+              //   ),
+              // ),
+              // SizedBox(height: 20.h),
+              // TextButton(
+              //   onPressed: () => Navigator.of(context).pop(),
+              //   child: Text(
+              //     localizations.translate('socialLiveDismiss') ?? 'Dismiss',
+              //     style: GoogleFonts.poppins(
+              //       fontSize: 15.sp,
+              //       fontWeight: FontWeight.w500,
+              //       color: Colors.white,
+              //     ),
+              //   ),
+              // ),
               Icon(
-                Icons.error_outline,
-                color: Colors.white.withOpacity(0.85),
+                Icons.check_circle_outline,
+                color: Colors.green,
                 size: 40.w,
               ),
               SizedBox(height: 16.h),
               Text(
-                failedText,
+                'Live ended successfully.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   fontSize: 15.sp,
@@ -293,9 +414,11 @@ class _PostLiveDownloadDialogState extends State<_PostLiveDownloadDialog> {
               ),
               SizedBox(height: 20.h),
               TextButton(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
                 child: Text(
-                  localizations.translate('socialLiveDismiss') ?? 'Dismiss',
+                  'Dismiss',
                   style: GoogleFonts.poppins(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w500,

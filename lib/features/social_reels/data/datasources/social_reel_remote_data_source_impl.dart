@@ -307,7 +307,7 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
       );
 
       final response = await _dioClient.put(
-        'https://flyweistechnologies.com/api/api/v2/Reel/updatePinVideoReelStatus/$realPostId',
+        'https://api-dev.allneeda.com/api/api/v2/Reel/updatePinVideoReelStatus/$realPostId',
       );
 
       debugPrint(

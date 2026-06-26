@@ -9,7 +9,6 @@ import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/services/comment_manager.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_gift_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/ant_media_video_content.dart';
 import 'social_live_comment_list.dart';
 
 /// Live viewer widget for users watching live streams
@@ -757,17 +756,17 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
   /// Build main content: video view for video streams, audio-only UI for audio streams.
   Widget _buildLiveContent() {
     // Ant Media stream: use same UI shell (video or audio-only overlay)
-    if (widget.useAntMediaStream &&
-        widget.antMediaStreamId != null &&
-        widget.antMediaStreamId!.isNotEmpty) {
-      return AntMediaVideoContent(
-        streamId: widget.antMediaStreamId!,
-        isAudioOnly: widget.isAudioOnly,
-        hostAvatarUrl: widget.hostAvatarUrl,
-        liveThumbnailUrl: widget.liveThumbnailUrl,
-      );
-    }
-
+    // if (widget.useAntMediaStream &&
+    //     widget.antMediaStreamId != null &&
+    //     widget.antMediaStreamId!.isNotEmpty) {
+    //   return AntMediaVideoContent(
+    //     streamId: widget.antMediaStreamId!,
+    //     isAudioOnly: widget.isAudioOnly,
+    //     hostAvatarUrl: widget.hostAvatarUrl,
+    //     liveThumbnailUrl: widget.liveThumbnailUrl,
+    //   );
+    // }
+    //
     final joined = _engine != null && _isJoined && _hostOnline;
 
     // Audio-only: no video track to show; display thumbnail/avatar and "LIVE" badge

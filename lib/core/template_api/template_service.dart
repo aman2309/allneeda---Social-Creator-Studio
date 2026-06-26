@@ -9,7 +9,7 @@ class TemplateService {
   Future<List<TemplateModel>> getTemplates(String? category) async {
     final res = await dio.get(
       "${TemplateApiConstants.baseUrl}${TemplateApiConstants.getTemplates}",
-      queryParameters: {"category": category},
+      // queryParameters: {"category": category},
     );
 
     final List list = res.data['data'];

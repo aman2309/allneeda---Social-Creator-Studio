@@ -47,7 +47,7 @@ class MainActivity : FlutterFragmentActivity() {
 
         if (scheme == "https" || scheme == "http") {
             val host = data.host ?: return false
-            return host == "flyweistechnologies.com" || host == "www.flyweistechnologies.com"
+            return host == "api-dev.allneeda.com" || host == "www.api-dev.allneeda.com"
         }
 
         return false

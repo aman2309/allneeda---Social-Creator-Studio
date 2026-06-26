@@ -105,15 +105,15 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                    android:host="flyweistechnologies.com"
+                    android:host="api-dev.allneeda.com"
                     android:pathPrefix="/api/post" />
                 <data
                     android:scheme="https"
-                    android:host="flyweistechnologies.com"
+                    android:host="api-dev.allneeda.com"
                     android:pathPrefix="/post" />
                 <data
                     android:scheme="https"
-                    android:host="flyweistechnologies.com"
+                    android:host="api-dev.allneeda.com"
                     android:pathPrefix="/refer" />
             </intent-filter>
 
@@ -124,15 +124,15 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                    android:host="flyweistechnologies.com"
+                    android:host="api-dev.allneeda.com"
                     android:pathPrefix="/api/post" />
                 <data
                     android:scheme="https"
-                    android:host="flyweistechnologies.com"
+                    android:host="api-dev.allneeda.com"
                     android:pathPrefix="/post" />
                 <data
                     android:scheme="https"
-                    android:host="flyweistechnologies.com"
+                    android:host="api-dev.allneeda.com"
                     android:pathPrefix="/refer" />
             </intent-filter>
 

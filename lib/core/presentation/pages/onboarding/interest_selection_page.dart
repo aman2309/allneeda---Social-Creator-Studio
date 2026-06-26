@@ -33,7 +33,7 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
     try {
       final response = await http.get(
         Uri.parse(
-            "https://flyweistechnologies.com/api/api/v2/Interest/getAll"),
+            "https://api-dev.allneeda.com/social/api/v2/Interest/getAll"),
       );
 
       final data = jsonDecode(response.body);
@@ -64,7 +64,7 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: const Color(0xFF050505),
 
       body: SafeArea(
         child: Column(
@@ -73,25 +73,27 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
 
             /// TITLE
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              padding: EdgeInsets.only(top: 40.h),
               child: Column(
                 children: [
                   Text(
-                    "Choose what you like",
+                    "Choose your interests",
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
-                      fontSize: 22.sp,
+                      fontSize: 30.sp,
                       fontWeight: FontWeight.w700,
-                      color: Colors.black,
+                      color: Colors.white,
+                      height: 1.1,
                     ),
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 10.h),
                   Text(
-                    "Your feed will be personalized based on what you like.",
+                    "Get better video recommendations",
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
-                      fontSize: 13.sp,fontWeight: FontWeight.w400
-                      // color: Colors.grey,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.white.withOpacity(.55),
                     ),
                   ),
                 ],
@@ -103,7 +105,11 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
             /// LIST
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const Center(
+                child: CircularProgressIndicator(
+                  color: Color(0xFFFF2D78),
+                ),
+              )
                   : Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: SingleChildScrollView(
@@ -118,40 +124,42 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
 
                       return GestureDetector(
                         onTap: () => _toggle(id),
-                        child: Container(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
                           padding: EdgeInsets.symmetric(
-                            horizontal: 14.w,
-                            vertical: 10.h,
+                            horizontal: 20.w,
+                            vertical: 13.h,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius:
-                            BorderRadius.circular(30.r),
+                            color: isSelected
+                                ? const Color(0xFFFF2D78)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(30.r),
                             border: Border.all(
                               color: isSelected
-                                  ? Colors.black
-                                  : Colors.grey.shade300,
-                              width: isSelected ? 2 : 1,
+                                  ? const Color(0xFFFF2D78)
+                                  : Colors.white.withOpacity(.12),
+                              width: 1.2,
                             ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              Icon(
+                                isSelected
+                                    ? Icons.favorite
+                                    : Icons.circle_outlined,
+                                size: 15.sp,
+                                color: Colors.white,
+                              ),
+                              SizedBox(width: 8.w),
                               Text(
                                 name,
                                 style: GoogleFonts.poppins(
-                                  fontSize: 13.sp,
+                                  color: Colors.white,
+                                  fontSize: 15.sp,
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.black,
                                 ),
-                              ),
-                              SizedBox(width: 8.w),
-                              Icon(
-                                isSelected
-                                    ? Icons.check
-                                    : Icons.add,
-                                size: 18.w,
-                                color: Colors.black,
                               ),
                             ],
                           ),
@@ -165,72 +173,81 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
 
             /// ✅ BOTTOM BUTTONS (EXACT LIKE IMAGE)
             Container(
-              padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
+              padding: EdgeInsets.fromLTRB(
+                24.w,
+                12.h,
+                24.w,
+                24.h,
+              ),
               child: Row(
                 children: [
-                  /// SKIP (LEFT)
                   Expanded(
-                    child: GestureDetector(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18.r),
                       onTap: () {
-                        context.go(AppRoutes.auth);
+                        // context.go(AppRoutes.auth);
+                        context.push(AppRoutes.login);
                       },
                       child: Container(
-                        height: 50.h,
+                        height: 52.h,
                         decoration: BoxDecoration(
-                          color: Colors.grey.shade300,
-                          borderRadius: BorderRadius.circular(30.r),
+                          color: const Color(0xFF101010),
+                          borderRadius: BorderRadius.circular(18.r),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(.08),
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           "Skip",
                           style: GoogleFonts.poppins(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
+                            color: Colors.white,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
                     ),
                   ),
 
-                  SizedBox(width: 12.w),
+                  SizedBox(width: 14.w),
 
-                  /// NEXT (RIGHT)
                   Expanded(
-                    child: GestureDetector(
-                      onTap: _selectedIds.isEmpty
-                          ? null
-                          : () async {
-                        await OnboardingInterestStorage
-                            .saveInterests(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18.r),
+                      onTap: () async {
+                        await OnboardingInterestStorage.saveInterests(
                           _selectedIds
                               .map((e) => e.toString())
                               .toList(),
                         );
 
                         if (mounted) {
-                          context.go(AppRoutes.auth);
+                          // context.go(AppRoutes.auth);
+                          context.push(AppRoutes.login);
                         }
                       },
                       child: Container(
-                        height: 50.h,
+                        height: 52.h,
                         decoration: BoxDecoration(
-                          color: _selectedIds.isEmpty
-                              ? Colors.grey.shade300
-                              : const Color(0xFFFF2E63),
-                          borderRadius: BorderRadius.circular(30.r),
+                          borderRadius: BorderRadius.circular(18.r),
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xFF3AA8FF),
+                              Color(0xFF8A4DFF),
+                              Color(0xFFFF2D78),
+                            ],
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          _selectedIds.isEmpty
-                              ? "Next"
-                              : "Next (${_selectedIds.length})",
+                          "Let's start",
                           style: GoogleFonts.poppins(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: _selectedIds.isEmpty
-                                ? Colors.black
-                                : Colors.white,
+                            color: Colors.white,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -238,7 +255,7 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
                   ),
                 ],
               ),
-            ),
+            )
           ],
         ),
       ),

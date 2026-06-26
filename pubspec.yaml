@@ -141,7 +141,9 @@ dependencies:
   # Live Streaming
 #  rtmp_streaming: ^1.0.0
   agora_rtc_engine: ^6.3.2
-  ant_media_flutter: ^1.5.4
+#  ant_media_flutter: ^1.5.4
+
+
   flutter_web_auth_2: ^4.1.0
 
   # Payment
@@ -207,6 +209,7 @@ flutter:
     - assets/images/social/studio/
     - assets/images/support/
     - assets/icons/dashboard/
+    - assets/icons/live/
     - assets/icons/social/
     - assets/icons/social/whatsupp.svg
     - assets/icons/social/studio/

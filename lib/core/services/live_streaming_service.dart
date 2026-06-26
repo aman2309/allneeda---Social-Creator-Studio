@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import '../network/api_client.dart';
 import '../network/api_endpoints.dart';
-import 'ant_media_service.dart';
+// import 'ant_media_service.dart';
 import 'comment_manager.dart';
 
 /// Remote and/or local paths for downloading a finished live session.
@@ -112,6 +112,9 @@ class LiveStreamingService extends ChangeNotifier {
   bool get isStreaming => _isStreaming;
   bool get isInitialized => _isInitialized;
   bool get isChannelJoined => _isChannelJoined;
+  String? get localRecordingPath => _localRecordingPath;
+  bool get isLocalRecording => _isLocalRecording;
+
   RtcEngine? get engine => _engine;
 
   /// Audience count: Agora does NOT fire onUserJoined for audience role, only
@@ -616,10 +619,48 @@ class LiveStreamingService extends ChangeNotifier {
           await commentManager.initializeForLive(_currentLiveId.toString());
         }
 
-        if (!isAudioOnly) {
-          await startLocalRecording();
-        }
+        // if (!isAudioOnly) {
+        //   await startLocalRecording();
+        // }
 
+        if (!isAudioOnly) {
+          try {
+            debugPrint(
+              '🎥 Waiting before MediaRecorder start...',
+            );
+
+            await Future.delayed(
+              const Duration(seconds: 2),
+            );
+
+            if (!_isChannelJoined || _localUid == null) {
+              debugPrint(
+                '❌ Recorder skipped. Channel not fully joined.',
+              );
+            } else {
+              debugPrint(
+                '🎥 Starting local live recording...'
+                    '\nChannel=$_currentChannelName'
+                    '\nUID=$_localUid',
+              );
+
+              await startLocalRecording();
+
+              debugPrint(
+                '✅ Recording Start Finished'
+                    '\nPath=$_localRecordingPath'
+                    '\nRecording=$_isLocalRecording',
+              );
+            }
+          } catch (e, s) {
+            debugPrint('❌ Local recording failed: $e');
+            debugPrint('$s');
+
+            _isLocalRecording = false;
+            _localRecordingPath = null;
+            _mediaRecorder = null;
+          }
+        }
         return true;
       } else {
         debugPrint(
@@ -1060,25 +1101,57 @@ class LiveStreamingService extends ChangeNotifier {
   Future<void> stopLocalRecordingForDownload() => stopLocalRecording();
 
   /// DELETE live on backend, then fetch download URL. Does not tear down Agora/Ant Media.
+  // Future<LiveRecordingSource> finalizeHostLiveEnd({
+  //   String? antMediaStreamId,
+  //   bool pollUntilReady = true,
+  // }) async {
+  //   if (_currentLiveId != null) {
+  //     await endLiveSession();
+  //   } else {
+  //     debugPrint(
+  //       '🎥 finalizeHostLiveEnd START path=$_localRecordingPath',
+  //     );
+  //
+  //     _pendingDownloadMongoId ??= _currentLiveMongoId;
+  //     debugPrint(
+  //       'LiveStreamingService: finalizeHostLiveEnd without liveId, '
+  //       'mongoId=$_pendingDownloadMongoId',
+  //     );
+  //   }
+  //   return resolveRecordingForDownload(
+  //     antMediaStreamId: antMediaStreamId,
+  //     pollUntilReady: pollUntilReady,
+  //   );
+  // }
+
   Future<LiveRecordingSource> finalizeHostLiveEnd({
     String? antMediaStreamId,
     bool pollUntilReady = true,
   }) async {
+
+    debugPrint(
+      '🎥 finalizeHostLiveEnd START path=$_localRecordingPath',
+    );
+
     if (_currentLiveId != null) {
       await endLiveSession();
     } else {
       _pendingDownloadMongoId ??= _currentLiveMongoId;
-      debugPrint(
-        'LiveStreamingService: finalizeHostLiveEnd without liveId, '
-        'mongoId=$_pendingDownloadMongoId',
-      );
     }
-    return resolveRecordingForDownload(
+
+    final result = await resolveRecordingForDownload(
       antMediaStreamId: antMediaStreamId,
       pollUntilReady: pollUntilReady,
     );
-  }
 
+    debugPrint(
+      '🎥 finalizeHostLiveEnd RESULT '
+          'local=${result.localPath} '
+          'remote=${result.remoteUrl}',
+    );
+
+    return result;
+  }
   /// Leaves Agora channel and releases camera after live ended (no DELETE).
   Future<void> tearDownLiveRtcMedia() async {
     if (!_isStreaming && !_isChannelJoined && _engine == null) {
@@ -1136,9 +1209,9 @@ class LiveStreamingService extends ChangeNotifier {
       );
     }
 
-    remoteUrl ??= AntMediaConfig.vodMp4Url(
-      antMediaStreamId ?? _currentAntMediaStreamId,
-    );
+    // remoteUrl ??= AntMediaConfig.vodMp4Url(
+    //   antMediaStreamId ?? _currentAntMediaStreamId,
+    // );
 
     return LiveRecordingSource(
       remoteUrl: remoteUrl,
@@ -1204,52 +1277,142 @@ class LiveStreamingService extends ChangeNotifier {
         _isLocalRecording ||
         _currentChannelName == null ||
         _localUid == null) {
+      debugPrint(
+        '❌ Local recording skipped | '
+            'engine=${_engine != null} '
+            'recording=$_isLocalRecording '
+            'channel=$_currentChannelName '
+            'uid=$_localUid',
+      );
       return;
     }
+
     try {
-      final dir = Directory('${Directory.systemTemp.path}/live_recordings');
-      if (!await dir.exists()) await dir.create(recursive: true);
-      final path =
-          '${dir.path}/live_${DateTime.now().millisecondsSinceEpoch}.mp4';
+      // Use app temp directory instead of system temp
+      final tempDir = await Directory(
+        '${Directory.systemTemp.path}/live_recordings',
+      ).create(recursive: true);
+
+      final recordingPath =
+          '${tempDir.path}/live_${DateTime.now().millisecondsSinceEpoch}.mp4';
+
+      debugPrint('🎥 Creating MediaRecorder...');
+      debugPrint('🎥 Channel: $_currentChannelName');
+      debugPrint('🎥 UID: $_localUid');
+      debugPrint('🎥 Recording Path: $recordingPath');
 
       _mediaRecorder = await _engine!.createMediaRecorder(
-        RecorderStreamInfo(channelId: _currentChannelName, uid: _localUid),
+        RecorderStreamInfo(
+          channelId: _currentChannelName,
+          uid: _localUid,
+        ),
       );
+
       await _mediaRecorder!.startRecording(
         MediaRecorderConfiguration(
-          storagePath: path,
+          storagePath: recordingPath,
           containerFormat: MediaRecorderContainerFormat.formatMp4,
         ),
       );
-      _localRecordingPath = path;
+
+      _localRecordingPath = recordingPath;
       _isLocalRecording = true;
-      debugPrint('LiveStreamingService: Local recording started at $path');
-    } catch (e) {
-      debugPrint('LiveStreamingService: Failed to start local recording - $e');
+
+      debugPrint('✅ Local recording started');
+      debugPrint('✅ Path: $_localRecordingPath');
+
+      // Verify file creation after recorder starts
+      Future.delayed(const Duration(seconds: 2), () {
+        try {
+          final exists =
+          File(_localRecordingPath ?? '').existsSync();
+
+          debugPrint(
+            '🎥 Recording File Exists After Start: $exists',
+          );
+
+          if (exists) {
+            debugPrint(
+              '🎥 Recording Size: '
+                  '${File(_localRecordingPath!).lengthSync()} bytes',
+            );
+          }
+        } catch (e) {
+          debugPrint('⚠️ Recording verification failed: $e');
+        }
+      });
+    } catch (e, stackTrace) {
+      debugPrint('❌ Failed to start local recording');
+      debugPrint('❌ Error: $e');
+      debugPrint('❌ StackTrace: $stackTrace');
+
       _mediaRecorder = null;
+      _localRecordingPath = null;
       _isLocalRecording = false;
     }
   }
-
   /// Stop Agora local recording and keep [localPath] for download.
+  // Future<void> stopLocalRecording() async {
+  //   if (!_isLocalRecording) return;
+  //   try {
+  //     await _mediaRecorder?.stopRecording();
+  //     if (_mediaRecorder != null && _engine != null) {
+  //       await _engine!.destroyMediaRecorder(_mediaRecorder!);
+  //     }
+  //     debugPrint(
+  //       'LiveStreamingService: Local recording stopped at $_localRecordingPath',
+  //     );
+  //   } catch (e) {
+  //     debugPrint('LiveStreamingService: Failed to stop local recording - $e');
+  //   } finally {
+  //     _mediaRecorder = null;
+  //     _isLocalRecording = false;
+  //   }
+  // }
+
   Future<void> stopLocalRecording() async {
-    if (!_isLocalRecording) return;
+    if (!_isLocalRecording) {
+      debugPrint(
+        '⚠️ stopLocalRecording skipped. '
+            'path=$_localRecordingPath',
+      );
+      return;
+    }
+
     try {
       await _mediaRecorder?.stopRecording();
+
+      await Future.delayed(
+        const Duration(seconds: 2),
+      );
+
       if (_mediaRecorder != null && _engine != null) {
         await _engine!.destroyMediaRecorder(_mediaRecorder!);
       }
+
+      final exists =
+          _localRecordingPath != null &&
+              File(_localRecordingPath!).existsSync();
+
+      final size = exists
+          ? File(_localRecordingPath!).lengthSync()
+          : 0;
+
       debugPrint(
-        'LiveStreamingService: Local recording stopped at $_localRecordingPath',
+        '✅ Recording stopped'
+            '\nPath=$_localRecordingPath'
+            '\nExists=$exists'
+            '\nSize=$size',
       );
     } catch (e) {
-      debugPrint('LiveStreamingService: Failed to stop local recording - $e');
+      debugPrint(
+        '❌ stopLocalRecording error: $e',
+      );
     } finally {
       _mediaRecorder = null;
       _isLocalRecording = false;
     }
   }
-
   void clearRecordingCache() {
     _localRecordingPath = null;
     _isLocalRecording = false;

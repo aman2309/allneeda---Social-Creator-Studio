@@ -123,41 +123,81 @@ class DashboardHeader extends StatelessWidget {
       return tabsList[index].isSelected;
     }
 
+    // return [
+    //   HeaderTextItem(
+    //     label: labelOrDefault(0, 'For Me'),
+    //     isSelected: tabsList.isEmpty ? true : isSelected(0),
+    //     onTap: () => onTabSelected?.call(0),
+    //   ),
+    //   HeaderIconItem(
+    //     assetPath: _searchIconPath,
+    //     width: 40,
+    //     height: 50,
+    //     onTap: () => context.push(AppRoutes.socialSearch),
+    //   ),
+    //   HeaderIconItem(
+    //     assetPath: _liveIconPath,
+    //     width: 40,
+    //     height: 50,
+    //     isSelected: selectedTabIndex == 6,
+    //     onTap: () => onTabSelected?.call(6),
+    //   ),
+    //   HeaderTextItem(
+    //     label: labelOrDefault(1, 'Explore'),
+    //     isSelected: isSelected(1),
+    //     onTap: () => onTabSelected?.call(1),
+    //   ),
+    //   HeaderIconItem(
+    //     assetPath: _usersIconPath,
+    //     width: 40,
+    //     height: 50,
+    //     isSelected: selectedTabIndex == 4,
+    //     onTap: () => onTabSelected?.call(4),
+    //   ),
+    //   HeaderTextItem(
+    //     label: labelOrDefault(2, 'Trending'),
+    //     isSelected: isSelected(2),
+    //     onTap: () => onTabSelected?.call(2),
+    //   ),
+    // ];
     return [
       HeaderTextItem(
         label: labelOrDefault(0, 'For Me'),
         isSelected: tabsList.isEmpty ? true : isSelected(0),
         onTap: () => onTabSelected?.call(0),
       ),
-      HeaderIconItem(
-        assetPath: _searchIconPath,
-        width: 40,
-        height: 50,
-        onTap: () => context.push(AppRoutes.socialSearch),
-      ),
-      HeaderIconItem(
-        assetPath: _liveIconPath,
-        width: 40,
-        height: 50,
+
+      HeaderTextItem(
+        label: 'Live',
         isSelected: selectedTabIndex == 6,
         onTap: () => onTabSelected?.call(6),
       ),
+
+      HeaderTextItem(
+        label: 'Friends',
+        isSelected: selectedTabIndex == 4,
+        onTap: () => onTabSelected?.call(4),
+      ),
+
       HeaderTextItem(
         label: labelOrDefault(1, 'Explore'),
         isSelected: isSelected(1),
         onTap: () => onTabSelected?.call(1),
       ),
-      HeaderIconItem(
-        assetPath: _usersIconPath,
-        width: 40,
-        height: 50,
-        isSelected: selectedTabIndex == 4,
-        onTap: () => onTabSelected?.call(4),
-      ),
+
       HeaderTextItem(
         label: labelOrDefault(2, 'Trending'),
         isSelected: isSelected(2),
         onTap: () => onTabSelected?.call(2),
+      ),
+      // SizedBox(width:5,),
+
+
+      HeaderIconItem(
+        assetPath: _searchIconPath,
+        width: 24,
+        height: 24,
+        onTap: () => context.push(AppRoutes.socialSearch),
       ),
     ];
   }
@@ -193,7 +233,17 @@ class HeaderTextItem extends StatelessWidget {
         }
 
         // Full label, no ellipsis: scale down uniformly to fit cell (Figma-style).
-        final labelStyle = baseStyle.copyWith(fontSize: 16.sp);
+        // final labelStyle = baseStyle.copyWith(fontSize: 16.sp);
+        // final labelStyle = baseStyle.copyWith(fontSize: 13.sp);
+        final labelStyle = TextStyle(
+          fontSize: 13.sp,
+          fontWeight: FontWeight.w400,
+          color: isSelected
+              ? Colors.white
+              : Colors.white.withOpacity(0.55),
+          letterSpacing: 0,
+        );
+
         final tp = TextPainter(
           text: TextSpan(text: label, style: labelStyle),
           textDirection: Directionality.of(context),
@@ -201,9 +251,10 @@ class HeaderTextItem extends StatelessWidget {
           textScaler: textScaler,
         )..layout(maxWidth: double.infinity);
         final intrinsicW = tp.width;
-        final underlineW =
-            isSelected ? math.min(intrinsicW, maxW) * 0.98 : 0.0;
+        // final underlineW =
+        //     isSelected ? math.min(intrinsicW, maxW) * 0.98 : 0.0;
 
+        final underlineW = isSelected ? 46.w : 0.0;
         return SizedBox(
           height: 33.h,
           child: Column(
@@ -227,20 +278,27 @@ class HeaderTextItem extends StatelessWidget {
               SizedBox(height: 6.h),
               AnimatedContainer(
                 duration: const Duration(milliseconds: 250),
-                height: 3.h,
+                height: 4.h,
                 width: underlineW,
+                // decoration: BoxDecoration(
+                //   borderRadius: BorderRadius.circular(2.r),
+                //   gradient: isSelected
+                //       ? const LinearGradient(
+                //           colors: [
+                //             Color(0xFF51A2FF),
+                //             Color(0xFFAD46FF),
+                //           ],
+                //         )
+                //       : null,
+                // ),
+
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2.r),
-                  gradient: isSelected
-                      ? const LinearGradient(
-                          colors: [
-                            Color(0xFF51A2FF),
-                            Color(0xFFAD46FF),
-                          ],
-                        )
-                      : null,
+                  color: isSelected
+                      ? Colors.white
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(20.r),
                 ),
-              ),
+                ),
             ],
           ),
         );
@@ -289,39 +347,42 @@ class HeaderIconItem extends StatelessWidget {
 
     Widget content = SizedBox(
       height: 41.h, // Match container height
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Image.asset(
-            assetPath,
-            width: resolvedWidth,
-            height: constrainedHeight,
-            color: Colors.white,
-          ),
-          SizedBox(height: 4.h),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            height: 2.h,
-            width: resolvedWidth,
-            // decoration: BoxDecoration(
-            //   color: isSelected ? Colors.white : Colors.transparent,
-            //   borderRadius: BorderRadius.circular(1.r),
-            // ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(2.r),
-              gradient: isSelected
-                  ? const LinearGradient(
-                colors: [
-                  Color(0xFF51A2FF), // blue
-                  Color(0xFFAD46FF), // purple
-                ],
-              )
-                  : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              assetPath,
+              width: resolvedWidth,
+              height: constrainedHeight,
+              color: Colors.white,
             ),
+            SizedBox(height: 4.h),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              height: 2.h,
+              width: resolvedWidth,
+              // decoration: BoxDecoration(
+              //   color: isSelected ? Colors.white : Colors.transparent,
+              //   borderRadius: BorderRadius.circular(1.r),
+              // ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(2.r),
+                gradient: isSelected
+                    ? const LinearGradient(
+                  colors: [
+                    Color(0xFF51A2FF), // blue
+                    Color(0xFFAD46FF), // purple
+                  ],
+                )
+                    : null,
+              ),
 
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
 

@@ -234,7 +234,7 @@ class AppLocalizations {
       'socialCreateModeVideo': 'Video',
       'socialCreateModeLive': 'Live',
       'socialLiveEndTitle': 'End LIVE?',
-      'socialLiveEndSubtitle': 'Share your Live for more viewers.',
+      'socialLiveEndSubtitle': 'Share your LIVE for getting more viewers.',
       'socialLiveEndNow': 'End now',
       'socialLiveSavedMessage':
           'Your live session has been saved successfully. You can download it from here.',

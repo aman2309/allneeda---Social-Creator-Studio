@@ -27,6 +27,11 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
     this.onChatTap,
     this.onBringFriendsTap,
     this.onMoreTap,
+    this.onPlayPauseTap,
+    this.onFlipCameraTap,
+    required this.isRecording,
+    this.onPauseResumeTap,
+    this.isLivePaused = false,
   });
 
   final int audienceCount;
@@ -49,6 +54,13 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
   final VoidCallback? onBringFriendsTap;
   final VoidCallback? onMoreTap;
 
+  final VoidCallback? onPlayPauseTap;
+  final VoidCallback? onFlipCameraTap;
+  final bool isRecording;
+
+  final VoidCallback? onPauseResumeTap;
+  final bool isLivePaused;
+
   String _formatDuration(Duration duration) {
     final hours = duration.inHours.toString().padLeft(2, '0');
     final minutes = (duration.inMinutes % 60).toString().padLeft(2, '0');
@@ -64,91 +76,121 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
 
     return Stack(
       children: [
-        // Top bar: close, music pill, audience, power
+
         Positioned(
-          top: 10.h,
-          left: 16.w,
-          right: 16.w,
+          top: MediaQuery.of(context).padding.top + 8.h,
+          left: 12.w,
+          right: 12.w,
           child: Row(
             children: [
-              _circleIconButton(icon: Icons.close, onTap: onClose),
-              SizedBox(width: 8.w),
-              Expanded(
+
+              Spacer(),
+
+
+              // Timer
+              Container(
+                height: 52.h,
+                padding: EdgeInsets.symmetric(horizontal: 18.w),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(30.r),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.12),
+                  ),
+                ),
                 child: Center(
-                  child: musicTitle != null && musicTitle!.isNotEmpty
-                      ? SocialMusicPill(
-                          title: musicTitle!,
-                          onRemove: onRemoveMusic,
-                        )
-                      : GestureDetector(
-                          onTap: onMusicTap,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 14.w,
-                              vertical: 8.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.45),
-                              borderRadius: BorderRadius.circular(20.r),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.music_note,
-                                  color: Colors.white,
-                                  size: 16.w,
-                                ),
-                                SizedBox(width: 6.w),
-                                Text(
-                                  'Add music',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 12.sp,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                  child: Text(
+                    _formatDuration(elapsed),
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
+
               SizedBox(width: 8.w),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-                decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.45),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.people, color: Colors.white, size: 16.w),
-                    SizedBox(width: 4.w),
-                    Text(
-                      '$audienceCount',
-                      style: GoogleFonts.poppins(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w600,
+
+              // Audience
+              GestureDetector(
+                onTap: () {
+                  _showViewerBottomSheet(context);
+                },
+                child: Container(
+                  height: 52.h,
+                  padding: EdgeInsets.symmetric(horizontal: 18.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(30.r),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.12),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        "assets/icons/live/people.png",
+                        width: 22.w,
+                        height: 22.w,
                         color: Colors.white,
                       ),
+                      SizedBox(width: 6.w),
+                      Text(
+                        '$audienceCount',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              SizedBox(width: 8.w),
+
+
+              // End Live
+              GestureDetector(
+                // onTap: () {
+                //   _showEndLiveDialog(context);
+                // },
+                onTap: onEndLive,
+                child: Container(
+                  width: 52.w,
+                  height: 52.w,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.12),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.12),
                     ),
-                  ],
+                  ),
+                  child: Center(
+                    child: Image.asset(
+                      "assets/icons/live/logout.png",
+                      width: 26.w,
+                      height: 26.w,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
         ),
         // Power / end live
-        Positioned(
-          top: 62.h,
-          right: 16.w,
-          child: _circleIconButton(
-            icon: Icons.power_settings_new,
-            onTap: onEndLive,
-            size: 44.w,
-          ),
-        ),
+        // Positioned(
+        //   top: 62.h,
+        //   right: 16.w,
+        //   child: _circleIconButton(
+        //     icon: Icons.power_settings_new,
+        //     onTap: onEndLive,
+        //     size: 44.w,
+        //   ),
+        // ),
         // Comments — left
         Positioned(
           left: 12.w,
@@ -174,48 +216,49 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
             ],
           ),
         ),
-        // Timer + mic — bottom right
-        Positioned(
-          right: 16.w,
-          bottom: 100.h,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                _formatDuration(elapsed),
-                style: GoogleFonts.poppins(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                  letterSpacing: 0.5,
-                ),
-              ),
-              SizedBox(height: 8.h),
-              GestureDetector(
-                onTap: onMicTap,
-                child: Icon(
-                  isMuted ? Icons.mic_off : Icons.mic,
-                  color: Colors.white,
-                  size: 22.w,
-                ),
-              ),
-            ],
-          ),
-        ),
-        // Bottom toolbar
+
         Positioned(
           left: 0,
           right: 0,
           bottom: 24.h,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _toolbarButton(Icons.auto_fix_high, onEffectsTap),
-              _toolbarButton(Icons.near_me_outlined, onShareTap),
-              _toolbarButton(Icons.chat_bubble_outline, onChatTap),
-              _toolbarButton(Icons.people_outline, onBringFriendsTap),
-              _toolbarButton(Icons.more_horiz, onMoreTap),
-            ],
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 12.w),
+            child: Row(
+              children: [
+                _toolbarButton(Icons.auto_fix_high, onEffectsTap),
+                SizedBox(width: 12.w),
+
+
+                _toolbarButton(
+                  isLivePaused ? Icons.play_arrow : Icons.pause,
+                  onPauseResumeTap,
+                ),
+                SizedBox(width: 12.w),
+
+                _toolbarButton(isMuted ? Icons.mic_off : Icons.mic, onMicTap),
+                SizedBox(width: 12.w),
+
+                _toolbarButtonImage("assets/icons/live/flip.png", onFlipCameraTap),
+                SizedBox(width: 12.w),
+
+                _toolbarButtonImage("assets/icons/live/goal.png", onFlipCameraTap),
+                SizedBox(width: 12.w),
+
+                _toolbarButton(Icons.people_outline, onBringFriendsTap),
+                SizedBox(width: 12.w),
+
+                _toolbarButton(Icons.near_me_outlined, onShareTap),
+                SizedBox(width: 12.w),
+
+                // _toolbarButton(Icons.chat_bubble_outline, onChatTap),
+                // SizedBox(width: 12.w),
+
+
+                _toolbarButton(Icons.more_horiz, onMoreTap),
+              ],
+            ),
           ),
         ),
       ],
@@ -242,6 +285,7 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
     );
   }
 
+
   Widget _toolbarButton(IconData icon, VoidCallback? onTap) {
     return GestureDetector(
       onTap: onTap,
@@ -249,11 +293,301 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
         width: 48.w,
         height: 48.w,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.2),
+          color: Colors.black,
+
           shape: BoxShape.circle,
         ),
         child: Icon(icon, color: Colors.white, size: 22.w),
       ),
     );
   }
+  Widget _toolbarButtonImage(String image, VoidCallback? onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 48.w,
+        height: 48.w,
+        decoration: BoxDecoration(
+          color: Colors.black,
+          shape: BoxShape.circle,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Image.asset(image, height: 22,width: 22,),
+        ),
+      ),
+    );
+  }
+  void _showViewerBottomSheet(BuildContext context) {
+    final searchController = TextEditingController();
+
+    List<DummyViewer> viewers = List.from(dummyViewers);
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xff121212),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(28),
+        ),
+      ),
+      builder: (_) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return SafeArea(
+              top: false,
+              child: SizedBox(
+                height: MediaQuery.of(context).size.height * .82,
+                child: Column(
+                  children: [
+
+                    SizedBox(height: 12.h),
+
+                    Container(
+                      width: 64.w,
+                      height: 5.h,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade700,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+
+                    SizedBox(height: 22.h),
+
+                    Text(
+                      "Viewers",
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16.sp,
+                      ),
+                    ),
+
+                    SizedBox(height: 18.h),
+
+                    Divider(
+                      color: Colors.white.withOpacity(.12),
+                      height: 1,
+                    ),
+
+                    Padding(
+                      padding: EdgeInsets.all(20.w),
+                      child: TextField(
+                        controller: searchController,
+                        onChanged: (value) {
+                          setState(() {
+                            viewers = dummyViewers
+                                .where(
+                                  (e) => e.name
+                                  .toLowerCase()
+                                  .contains(value.toLowerCase()),
+                            )
+                                .toList();
+                          });
+                        },
+                        style: const TextStyle(color: Colors.white),
+                        decoration: InputDecoration(
+                          hintText: "Search viewer",
+                          hintStyle: GoogleFonts.poppins(
+                            color: Colors.white54,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            color: Colors.white70,
+                          ),
+                          filled: true,
+                          fillColor: const Color(0xff1B1B1B),
+                          contentPadding: EdgeInsets.zero,
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(18.r),
+                            borderSide: BorderSide(
+                              color: Colors.white.withOpacity(.12),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(18.r),
+                            borderSide: BorderSide(
+                              color: Colors.white.withOpacity(.20),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    Expanded(
+                      child: ListView.builder(
+                        padding: EdgeInsets.only(
+                          left: 20.w,
+                          right: 20.w,
+                          bottom: 25.h,
+                        ),
+                        itemCount: viewers.length,
+                        itemBuilder: (context, index) {
+
+                          final viewer = viewers[index];
+
+                          return _viewerTile(
+                            viewer,
+                                () {
+                              setState(() {
+                                viewers.removeAt(index);
+                              });
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _viewerTile(
+      DummyViewer viewer,
+      VoidCallback onRemove,
+      ) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 22.h),
+      child: Row(
+        children: [
+
+          CircleAvatar(
+            radius: 20.r,
+            backgroundImage: NetworkImage(viewer.image),
+          ),
+
+          SizedBox(width: 12.w),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+
+                Text(
+                  viewer.name,
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+                SizedBox(height: 2.h),
+
+                Text(
+                  viewer.joinedTime,
+                  style: GoogleFonts.poppins(
+                    color: Colors.white60,
+                    fontSize: 12.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          GestureDetector(
+            onTap: onRemove,
+            child: Container(
+              width: 89.w,
+              height: 36.h,
+              decoration: BoxDecoration(
+                color: const Color(0xff4A1E1A),
+                borderRadius: BorderRadius.circular(30.r),
+              ),
+              child: Center(
+                child: Text(
+                  "Remove",
+                  style: GoogleFonts.poppins(
+                    color: Colors.redAccent,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13.sp,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
+
+class DummyViewer {
+  final String name;
+  final String image;
+  final String joinedTime;
+
+  const DummyViewer({
+    required this.name,
+    required this.image,
+    required this.joinedTime,
+  });
+}
+final List<DummyViewer> dummyViewers = [
+  DummyViewer(
+    name: "Alice Smith",
+    image: "https://i.pravatar.cc/150?img=1",
+    joinedTime: "2 minutes ago",
+  ),
+  DummyViewer(
+    name: "Sophia Martinez",
+    image: "https://i.pravatar.cc/150?img=2",
+    joinedTime: "3 minutes ago",
+  ),
+  DummyViewer(
+    name: "James Wilson",
+    image: "https://i.pravatar.cc/150?img=3",
+    joinedTime: "10 minutes ago",
+  ),
+  DummyViewer(
+    name: "Emma Johnson",
+    image: "https://i.pravatar.cc/150?img=4",
+    joinedTime: "10 minutes ago",
+  ),
+  DummyViewer(
+    name: "Sophia Chen",
+    image: "https://i.pravatar.cc/150?img=5",
+    joinedTime: "2 minutes ago",
+  ),
+  DummyViewer(
+    name: "Marcus Johnson",
+    image: "https://i.pravatar.cc/150?img=6",
+    joinedTime: "5 minutes ago",
+  ),
+  DummyViewer(
+    name: "Aisha Patel",
+    image: "https://i.pravatar.cc/150?img=7",
+    joinedTime: "12 minutes ago",
+  ),
+  DummyViewer(
+    name: "Liam O'Brien",
+    image: "https://i.pravatar.cc/150?img=8",
+    joinedTime: "18 minutes ago",
+  ),
+  DummyViewer(
+    name: "Yuki Tanaka",
+    image: "https://i.pravatar.cc/150?img=9",
+    joinedTime: "25 minutes ago",
+  ),
+  DummyViewer(
+    name: "Carlos Rivera",
+    image: "https://i.pravatar.cc/150?img=10",
+    joinedTime: "33 minutes ago",
+  ),
+  DummyViewer(
+    name: "Olivia Brown",
+    image: "https://i.pravatar.cc/150?img=11",
+    joinedTime: "40 minutes ago",
+  ),
+  DummyViewer(
+    name: "Noah Davis",
+    image: "https://i.pravatar.cc/150?img=12",
+    joinedTime: "1 hour ago",
+  ),
+];

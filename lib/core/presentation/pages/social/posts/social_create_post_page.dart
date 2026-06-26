@@ -285,10 +285,10 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   // static const String _instagramClientId = '919512547716019';
   static const String _instagramClientId = '2449419882176255';
   static const String _instagramRedirectUri =
-      'https://flyweistechnologies.com/instagram-callback';
+      'https://api-dev.allneeda.com/instagram-callback';
 
   static const String _updateProfileUrl =
-      'https://flyweistechnologies.com/api/api/v2/user/updateProfile';
+      'https://api-dev.allneeda.com/api/api/v2/user/updateProfile';
 
   static const String _connectionsApi = ApiEndpoints.crossPostingConnections;
 
@@ -717,7 +717,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     final dio = Dio();
 
     final response = await dio.post(
-      'https://flyweistechnologies.com/api/api/v2/crossPosting/verifyInstagramToken',
+      'https://api-dev.allneeda.com/api/api/v2/crossPosting/verifyInstagramToken',
       data: {'code': code, 'redirectUri': _instagramRedirectUri},
       options: Options(
         headers: {
@@ -1324,7 +1324,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   //     final dio = Dio();
   //
   //     const String url =
-  //         "https://flyweistechnologies.com/api/api/v2/user/updateProfile";
+  //         "https://api-dev.allneeda.com/api/api/v2/user/updateProfile";
   //
   //     final response = await dio.put(
   //       url,
