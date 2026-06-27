@@ -32,6 +32,7 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
     required this.isRecording,
     this.onPauseResumeTap,
     this.isLivePaused = false,
+    this.onGoalTap
   });
 
   final int audienceCount;
@@ -60,6 +61,7 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
 
   final VoidCallback? onPauseResumeTap;
   final bool isLivePaused;
+  final VoidCallback? onGoalTap;
 
   String _formatDuration(Duration duration) {
     final hours = duration.inHours.toString().padLeft(2, '0');
@@ -243,7 +245,7 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
                 _toolbarButtonImage("assets/icons/live/flip.png", onFlipCameraTap),
                 SizedBox(width: 12.w),
 
-                _toolbarButtonImage("assets/icons/live/goal.png", onFlipCameraTap),
+                _toolbarButtonImage("assets/icons/live/goal.png",onGoalTap),
                 SizedBox(width: 12.w),
 
                 _toolbarButton(Icons.people_outline, onBringFriendsTap),

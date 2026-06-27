@@ -57,6 +57,7 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_b
     show BringFriendsBottomSheet, FriendItem;
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_v2_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/effects_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_goal_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_options_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/restream_choice_bottom_sheet.dart'
     show LiveStreamChoice, RestreamChoiceBottomSheet;
@@ -981,6 +982,46 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     }
   }
 
+  // Future<void> _onGoalTap() async {
+  //   if (!_liveStreamingService.isStreaming) return;
+  //
+  //   await LiveGoalBottomSheet.show(
+  //     context,
+  //     liveId: _liveStreamingService.currentLiveId.toString(),
+  //   );
+  // }
+
+  Future<void> _onGoalTap() async {
+    if (!_liveStreamingService.isStreaming) {
+      debugPrint("❌ Live is not streaming");
+      return;
+    }
+
+    final liveMongoId = _liveStreamingService.currentLiveMongoId;
+
+    debugPrint("========== GOAL TAP ==========");
+    debugPrint("currentLiveId      : ${_liveStreamingService.currentLiveId}");
+    debugPrint("currentLiveMongoId : $liveMongoId");
+    debugPrint("isStreaming        : ${_liveStreamingService.isStreaming}");
+    debugPrint("==============================");
+
+    if (liveMongoId == null || liveMongoId.toString().isEmpty) {
+      debugPrint("❌ currentLiveMongoId is NULL or EMPTY");
+      return;
+    }
+
+    try {
+      await LiveGoalBottomSheet.show(
+        context,
+        liveId: liveMongoId.toString(), // ✅ Mongo ID pass
+      );
+
+      debugPrint("✅ LiveGoalBottomSheet opened successfully");
+    } catch (e, stackTrace) {
+      debugPrint("❌ LiveGoalBottomSheet Crash: $e");
+      debugPrint(stackTrace.toString());
+    }
+  }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
@@ -3291,6 +3332,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     );
   }
 
+
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
@@ -3578,6 +3620,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           onFlashTap: _onToggleFlash,
           isTorchOn: _provider.isTorchOn,
           useAntMedia: _provider.useAntMedia,
+          onGoalTap: _onGoalTap,
         ),
       );
     }
@@ -3784,54 +3827,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                       ),
                     ),
                   ),
-
-                  // Go LIVE CTA - big pill button
-                  // Positioned(
-                  //   left: 22.w,
-                  //   right: 22.w,
-                  //   bottom: 120.h,
-                  //   child: GestureDetector(
-                  //     onTap: () async {
-                  //       // If already actively live via provider, proceed with provider state.
-                  //       if (_provider.isLiveWithVideo ||
-                  //           _provider.isLiveWithAudio) {
-                  //         await _startLiveForSelectedTab();
-                  //         return;
-                  //       }
-                  //
-                  //       // Otherwise use the visual selection to decide the flow (no immediate provider change).
-                  //       final visualVideoSelected =
-                  //           _liveVisualSelectedIndex == 0;
-                  //       await _startLiveForSelectedTab(
-                  //         forceVideo: visualVideoSelected,
-                  //       );
-                  //     },
-                  //     child: Container(
-                  //       height: 56.h,
-                  //       decoration: BoxDecoration(
-                  //         color: const Color(0xFFFF575C).withOpacity(0.85),
-                  //         borderRadius: BorderRadius.circular(33.r),
-                  //         boxShadow: [
-                  //           BoxShadow(
-                  //             color: Colors.black.withOpacity(0.4),
-                  //             blurRadius: 8,
-                  //             offset: const Offset(0, 4),
-                  //           ),
-                  //         ],
-                  //       ),
-                  //       child: Center(
-                  //         child: Text(
-                  //           'Go LIVE',
-                  //           style: AppTypography.bodyLarge.copyWith(
-                  //             color: Colors.white,
-                  //             fontSize: 18.sp,
-                  //             fontWeight: FontWeight.w600,
-                  //           ),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
 
                   Positioned(
                     left: 12.w,

@@ -51,6 +51,7 @@ class SocialLiveWithVideoView extends StatefulWidget {
     this.onMoreTap,
     this.onPauseResumeTap,
     this.isLivePaused = false,
+    this.onGoalTap
   });
 
   final TextEditingController titleController;
@@ -94,6 +95,8 @@ class SocialLiveWithVideoView extends StatefulWidget {
 
   final VoidCallback? onPauseResumeTap;
   final bool isLivePaused;
+
+  final VoidCallback? onGoalTap;
 
   @override
   State<SocialLiveWithVideoView> createState() =>
@@ -589,6 +592,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
                     // isLivePaused: widget.isLivePaused,
                     onPauseResumeTap: _toggleLivePause,
                     isLivePaused: _isLivePaused,
+                    onGoalTap: widget.onGoalTap,
                   ),
 
                 if (widget.isRecording && _showCommentInput)

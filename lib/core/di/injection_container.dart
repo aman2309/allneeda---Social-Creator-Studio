@@ -1,6 +1,8 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/delete_user.dart';
+import 'package:mr_amani_customer_app/features/live/domain/repositories/live_gift_repository_impl.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/providers/live_goal_provider.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/confirm_stripe_payment_intent.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/create_stripe_payment_intent.dart';
 import 'package:mr_amani_customer_app/update_pin_status.dart';
@@ -219,6 +221,11 @@ import '../network/api_client.dart';
 import '../network/dio_client.dart';
 import '../network/network_info.dart';
 import '../network/socket_service.dart';
+
+
+import 'package:mr_amani_customer_app/core/data/remote/live/live_gift_remote_datasource.dart';
+import 'package:mr_amani_customer_app/features/live/domain/repositories/live_gift_repository.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/providers/live_goal_provider.dart';
 
 /// Dependency injection container
 final GetIt sl = GetIt.instance;
@@ -802,6 +809,29 @@ Future<void> init() async {
   sl.registerFactory(
     () => SocialMediaLiveProvider(sl<SocialMediaLiveRemoteDataSource>()),
   );
+
+
+  /// ================= Live Goal =================
+
+// Remote Data Source
+  sl.registerLazySingleton<LiveGiftRemoteDataSource>(
+        () => LiveGiftRemoteDataSource.instance,
+  );
+
+// Repository
+  sl.registerLazySingleton<LiveGiftRepository>(
+        () => LiveGiftRepositoryImpl(
+      sl<LiveGiftRemoteDataSource>(),
+    ),
+  );
+
+// Provider
+  sl.registerFactory<LiveGoalProvider>(
+        () => LiveGoalProvider(
+      sl<LiveGiftRepository>(),
+    ),
+  );
+
 
   // TODO: Register other feature data sources here
   // Example:

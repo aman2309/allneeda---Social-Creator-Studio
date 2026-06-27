@@ -287,6 +287,24 @@ class ApiEndpoints {
   static String giveVirtualCoinToSocialMediaLive(int socialMediaLiveId) =>
       '/social/api/v2/SocialMedia_Live/giveVirtualCoin/$socialMediaLiveId';
 
+
+  //================ LIVE GIFT GOAL =================//
+
+  static const String getAllLiveGifts =
+      "social/api/v2/LiveGift/getAll";
+
+  static String createLiveGoal(String liveId) =>
+      "/social/api/v2/LiveGift/goal/$liveId";
+
+  static String getLiveGoal(String liveId) =>
+      "/social/api/v2/LiveGift/goal/$liveId";
+
+  static String updateLiveGoal(String liveId) =>
+      "/social/api/v2/LiveGift/goal/$liveId";
+
+  static String deleteLiveGoal(String liveId) =>
+      "social/api/v2/LiveGift/goal/$liveId";
+
   // Twilio SMS endpoints
   static const String sendTwilioSMS = 'auth/api/v2/twilio/send-sms';
 

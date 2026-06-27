@@ -112,6 +112,7 @@ class _BringFriendsV2BottomSheetState
       }
     });
   }
+
   @override
   void dispose(){
 
@@ -519,6 +520,7 @@ class _BringFriendsV2BottomSheetState
     );
 
   }
+
   Widget _buildInviteButton() {
 
     return SafeArea(
@@ -631,6 +633,7 @@ class _BringFriendsV2BottomSheetState
     );
 
   }
+
   Widget _avatarPlaceholder() {
     return Container(
       width: 58.w,
@@ -810,6 +813,7 @@ class _BringFriendsV2BottomSheetState
       },
     );
   }
+
   Widget _buildModeratorTab() {
     final filtered = moderators.where((e){
 
@@ -1119,6 +1123,7 @@ class _BringFriendsV2BottomSheetState
       ],
     );
   }
+
   void _showModeratorControls() {
 
     final permissions = [
@@ -1288,6 +1293,7 @@ class _BringFriendsV2BottomSheetState
     );
 
   }
+
   void _showRemoveModeratorDialog(int index) {
     showDialog(
       context: context,
@@ -1423,7 +1429,6 @@ class _BringFriendsV2BottomSheetState
 }
 
 
-
 class RequestUser {
 
   final String id;
@@ -1456,6 +1461,7 @@ class ModeratorUser {
     this.invited = false,
   });
 }
+
 final List<RequestUser> requests=[
 
   RequestUser(
@@ -1507,6 +1513,7 @@ final List<RequestUser> requests=[
   ),
 
 ];
+
 final List<ModeratorUser> moderators=[
 
   ModeratorUser(

@@ -30,16 +30,6 @@ android {
         multiDexEnabled = true
     }
 
-    // ✅ APK optimization (only affects APK, NOT AAB)
-//    splits {
-//        abi {
-//            isEnable = true
-//            reset()
-//            include("arm64-v8a", "armeabi-v7a")
-//            isUniversalApk = false
-//        }
-//    }
-
     // ✅ Native size optimization
     packaging {
         jniLibs {
