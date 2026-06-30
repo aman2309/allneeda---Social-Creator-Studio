@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/constants/deepar_effects.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/effect_search_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/recent_effects_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/recent_effects_manager.dart';
+
+import 'favorite_effects_bottom_sheet.dart';
 
 /// Effect item data model
 class EffectItem {
@@ -185,6 +189,23 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
     return rows;
   }
 
+  List<EffectItem> _getAllEffects() {
+    final Map<String, EffectItem> all = {};
+
+    void addEffects(List<EffectItem> effects) {
+      for (final effect in effects) {
+        all[effect.id] = effect; // duplicate remove
+      }
+    }
+
+    addEffects(_trendingEffects);
+    addEffects(_premiumEffects);
+    addEffects(_newEffects);
+    addEffects(_favouriteEffects);
+
+    return all.values.toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -198,125 +219,228 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
       ),
       child: Column(
         children: [
-          // Header
-          Container(
-            height: 60.h,
-            decoration: BoxDecoration(
-              color: const Color(0xFF111111),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF696969).withOpacity(0.3),
-                  offset: Offset(0, 1.h),
-                  blurRadius: 0,
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                SizedBox(width: 23.w),
-                Text(
-                  'Effects',
-                  style: GoogleFonts.poppins(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                    letterSpacing: 0.2,
-                    height: 1.4,
-                  ),
-                ),
-                const Spacer(),
-                GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Container(
-                    width: 24.w,
-                    height: 24.h,
-                    padding: EdgeInsets.all(4.w),
-                    child: SvgPicture.asset(
-                      'assets/icons/social/effects_close.svg',
-                      width: 24.w,
-                      height: 24.h,
-                      colorFilter: const ColorFilter.mode(
-                        Colors.white,
-                        BlendMode.srcIn,
-                      ),
-                      errorBuilder: (context, error, stackTrace) =>
-                          Icon(Icons.close, color: Colors.white, size: 24.w),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 23.w),
-              ],
-            ),
-          ),
-          // Tabs
-          Padding(
-            padding: EdgeInsets.only(left: 23.w, top: 14.h, right: 23.w),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (int i = 0; i < _tabs.length; i++) ...[
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedTabIndex = i;
-                        });
-                      },
-                      child: Padding(
-                        padding: EdgeInsets.only(right: 33.w),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              _tabs[i],
-                              style: GoogleFonts.poppins(
-                                fontSize: 15.sp,
-                                fontWeight: _selectedTabIndex == i
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                                color: _selectedTabIndex == i
-                                    ? Colors.white
-                                    : const Color(0xFF696969),
-                                letterSpacing: 0.2,
-                                height: 1.4,
-                              ),
-                            ),
-                            SizedBox(height: 2.h),
-                            if (_selectedTabIndex == i)
-                              Container(
-                                width: 69.w,
-                                height: 2.h,
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    begin: Alignment.centerLeft,
-                                    end: Alignment.centerRight,
-                                    colors: [
-                                      Color(0xFFFF467E),
-                                      Color(0xFFFF9557),
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(100.r),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
+
+          _buildTopNavigation(),
           SizedBox(height: 25.h),
           // Effects grid
+
           Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [..._buildEffectRows(_getCurrentEffects())],
+            child: GridView.builder(
+              padding: EdgeInsets.fromLTRB(
+                18.w,
+                10.h,
+                18.w,
+                10.h,
               ),
+              physics: const BouncingScrollPhysics(),
+              itemCount: _getCurrentEffects().length,
+              gridDelegate:
+              SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4,
+                crossAxisSpacing: 12.w,
+                mainAxisSpacing: 16.h,
+                childAspectRatio: .65,
+              ),
+              itemBuilder: (context, index) {
+                final effect = _getCurrentEffects()[index];
+
+                return _EffectThumbnail(
+                  effect: effect,
+                  isSelected:
+                  _selectedEffectId == effect.id,
+                  onTap: () {
+                    RecentEffectsManager.instance.add(effect);
+
+                    setState(() {
+                      _selectedEffectId = effect.id;
+                    });
+
+                    Navigator.pop(
+                      context,
+                      effect,
+                    );
+
+                  },
+                );
+              },
             ),
+          ),
+        ],
+      ),
+    );
+  }
+  Widget _buildTopNavigation() {
+    final tabs = ["Trending", "New", "Play", "Face"];
+
+    return Container(
+      height: 82.h,
+      padding: EdgeInsets.symmetric(horizontal: 18.w),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: Color(0xff2A2A2A),
+            width: .8,
+          ),
+        ),
+      ),
+      child: Column(
+        children: [
+
+          SizedBox(height: 8.h),
+
+          Container(
+            width: 48.w,
+            height: 5.h,
+            decoration: BoxDecoration(
+              color: Colors.white24,
+              borderRadius: BorderRadius.circular(100),
+            ),
+          ),
+
+          SizedBox(height: 14.h),
+
+          Row(
+            children: [
+
+              GestureDetector(
+                onTap: () async {
+                  final effect = await EffectSearchBottomSheet.show(
+                    context,
+                    // effects: _getCurrentEffects(),
+                    effects: _getAllEffects(),
+                  );
+
+                  if (effect != null) {
+                    setState(() {
+                      _selectedEffectId = effect.id;
+                    });
+
+                    Navigator.pop(context, effect);
+                  }
+                },
+                child: Icon(
+                  Icons.search,
+                  color: Colors.white,
+                  size: 22.sp,
+                ),
+              ),
+
+              SizedBox(width: 8.w),
+
+              GestureDetector(
+                onTap: () async {
+
+                  final effect =
+                  await FavoriteEffectsBottomSheet.show(
+                    context,
+                    effects: _favouriteEffects,
+                  );
+
+                  if (effect == null) return;
+
+                  setState(() {
+                    _selectedEffectId = effect.id;
+                  });
+
+                  Navigator.pop(
+                    context,
+                    effect,
+                  );
+
+                },
+                child: Icon(
+                  Icons.bookmark_border,
+                  color: Colors.white,
+                  size: 22.sp,
+                ),
+              ),
+
+              SizedBox(width: 8.w),
+
+              GestureDetector(
+                onTap: () async {
+
+                  final effect =
+                  await RecentEffectsBottomSheet.show(context);
+
+                  if (effect == null) return;
+
+                  setState(() {
+                    _selectedEffectId = effect.id;
+                  });
+
+                  Navigator.pop(
+                    context,
+                    effect,
+                  );
+
+                },
+                child: Icon(
+                  Icons.history,
+                  color: Colors.white,
+                  size: 22.sp,
+                ),
+              ),
+              SizedBox(width: 15.w),
+
+              Expanded(
+                child: Row(
+                  mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween,
+                  children: List.generate(
+                    tabs.length,
+                        (index) {
+
+                      final selected =
+                          _selectedTabIndex == index;
+
+                      return GestureDetector(
+                        onTap: () {
+
+                          setState(() {
+
+                            _selectedTabIndex = index;
+
+                          });
+
+                        },
+                        child: AnimatedContainer(
+                          duration:
+                          const Duration(milliseconds: 250),
+                          padding: EdgeInsets.only(
+                            bottom: 10.h,
+                          ),
+                          decoration: BoxDecoration(
+                            border: selected
+                                ? Border(
+                              bottom: BorderSide(
+                                color: Colors.white,
+                                width: 3.h,
+                              ),
+                            )
+                                : null,
+                          ),
+                          child: Text(
+                            tabs[index],
+                            style: GoogleFonts.poppins(
+                              color: selected
+                                  ? Colors.white
+                                  : Colors.white54,
+                              fontSize: selected
+                                  ? 17.sp
+                                  : 16.sp,
+                              fontWeight: selected
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -347,16 +471,16 @@ class _EffectThumbnail extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 78.w,
-            height: 78.h,
+            width: 91.w,
+            height: 86.h,
             decoration: hasGradientBorder
                 ? BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFFFF467E), Color(0xFFFF9557)],
-                    ),
-                    borderRadius: BorderRadius.circular(14.r),
+                    // gradient: const LinearGradient(
+                    //   begin: Alignment.topLeft,
+                    //   end: Alignment.bottomRight,
+                    //   colors: [Color(0xFFFF467E), Color(0xFFFF9557)],
+                    // ),
+                    borderRadius: BorderRadius.circular(16.r),
                   )
                 : null,
             child: Padding(
