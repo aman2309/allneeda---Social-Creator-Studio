@@ -147,7 +147,7 @@ class ApiEndpoints {
   static const String getAllGiftCardsVirtualCoin =
       'user/api/v2/GiftCardsVirtualCoin/getAll';
   static const String getAllGiftCardsRechargeCoin =
-      'user/api/v2/GiftCardsRechargeCoin/getAll';
+      'user/api/v2/GiftCardRechargeCoin/getAll';
 
     static const String createStory = '/social/api/v2/Story/create';
     static const String getStoriesByAuth = '/social/api/v2/Story/getByAuth';
@@ -257,6 +257,9 @@ class ApiEndpoints {
       '/social/api/v2/SocialMedia_Live/getById/$liveId';
   static String deleteSocialMediaLive(int liveId) =>
       '/social/api/v2/SocialMedia_Live/delete/$liveId';
+
+  static String inviteLiveGuests(String liveId) =>
+      '/social/api/v2/SocialMedia_Live/guests/invite/$liveId';
 
 
   /// liveId: MongoDB ObjectId (24 hex chars) - API expects Mongo _id in path

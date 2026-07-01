@@ -57,6 +57,7 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_b
     show BringFriendsBottomSheet, FriendItem;
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_v2_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/effects_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live/live_share_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_goal_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_options_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/restream_choice_bottom_sheet.dart'
@@ -3473,7 +3474,16 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             }
           },
           onShareTap: () {
-            Share.share('Join my live on Allneeda!');
+            // print("and here >>>>>>>>");
+            // Share.share('Join my live on Allneeda!');
+            print("Live Id Is >>>>>>>>>>>${_liveStreamingService.currentLiveId}");
+            print("Live MOngo Id Is >>>>>>>>>>>${_liveStreamingService.currentLiveMongoId}");
+            LiveShareBottomSheet.show(
+              context,
+              shareText: "liveUrl",
+              liveId: _liveStreamingService.currentLiveMongoId.toString(),
+              title: "Live Stream",
+            );
           },
           onMoreTap: () {
             LiveSettingsBottomSheet.show(context, provider: _provider);
@@ -3789,144 +3799,153 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
 
                   // Row of icon buttons (Flip, Enhance, Effects, Settings, Share) above Go LIVE
-                  if (_liveVisualSelectedIndex == 0)
-                  Positioned(
-                    left: 15.w,
-                    right: 22.w,
-                    bottom: 200.h,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          _liveIconButton(
-                            flipIconUrl,
-                            'Flip',
-                            onTap: () async {
-                              // Switch between primary (back) and secondary (front) camera (UI only, not sent to API)
-                              if (_liveStreamingService.isInitialized) {
-                                await _liveStreamingService.switchCamera();
-                              } else if (_provider.useDeepARCamera) {
-                                await DeepARService.instance.switchCamera();
-                              } else {
-                                await _cameraManager.switchCamera();
-                              }
-                              _provider.toggleLiveCameraFacing();
-                            },
-                          ),
-                          SizedBox(width: 18.w),
-                          _liveIconButton(
-                            enhanceIconUrl,
-                            'Enhance',
-                            onTap: () {
-                              // Open enhance/effects sheet
-                              EffectsBottomSheet.show(context);
-                            },
-                          ),
-                          SizedBox(width: 18.w),
-                          _liveIconButton(
-                            effectsIconUrl,
-                            'Effects',
-                            onTap: () async {
-                              final EffectItem? selected =
-                              await EffectsBottomSheet.show(context);
-                              if (selected != null) {
-                                await _applySelectedEffect(selected);
-                              }
-                            },
-                          ),
-                          SizedBox(width: 18.w),
-                          _liveIconButton(
-                            settingsIconUrl,
-                            'Settings',
-                            onTap: () {
-                              LiveSettingsBottomSheet.show(
-                                context,
-                                provider: _provider,
-                              );
-                            },
-                          ),
-                          SizedBox(width: 18.w),
-                          _liveIconButton(
-                            shareIconUrl,
-                            'Share',
-                            onTap: () {
-                              Share.share('Join my live stream!');
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
                   // if (_liveVisualSelectedIndex == 0)
-                  Positioned(
-                    left: 15.w,
-                    right: 22.w,
-                    bottom: 200.h,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          _liveIconButton(
-                            flipIconUrl,
-                            'Flip',
-                            onTap: () async {
-                              // Switch between primary (back) and secondary (front) camera (UI only, not sent to API)
-                              if (_liveStreamingService.isInitialized) {
-                                await _liveStreamingService.switchCamera();
-                              } else if (_provider.useDeepARCamera) {
-                                await DeepARService.instance.switchCamera();
-                              } else {
-                                await _cameraManager.switchCamera();
-                              }
-                              _provider.toggleLiveCameraFacing();
-                            },
-                          ),
-                          SizedBox(width: 18.w),
-                          _liveIconButton(
-                            enhanceIconUrl,
-                            'Enhance',
-                            onTap: () {
-                              // Open enhance/effects sheet
-                              EffectsBottomSheet.show(context);
-                            },
-                          ),
-                          SizedBox(width: 18.w),
-                          _liveIconButton(
-                            effectsIconUrl,
-                            'Effects',
-                            onTap: () async {
-                              final EffectItem? selected =
-                              await EffectsBottomSheet.show(context);
-                              if (selected != null) {
-                                await _applySelectedEffect(selected);
-                              }
-                            },
-                          ),
-                          SizedBox(width: 18.w),
-                          _liveIconButton(
-                            settingsIconUrl,
-                            'Settings',
-                            onTap: () {
-                              LiveSettingsBottomSheet.show(
-                                context,
-                                provider: _provider,
-                              );
-                            },
-                          ),
-                          SizedBox(width: 18.w),
-                          _liveIconButton(
-                            shareIconUrl,
-                            'Share',
-                            onTap: () {
-                              Share.share('Join my live stream!');
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  // Positioned(
+                  //   left: 15.w,
+                  //   right: 22.w,
+                  //   bottom: 200.h,
+                  //   child: SingleChildScrollView(
+                  //     scrollDirection: Axis.horizontal,
+                  //     child: Row(
+                  //       crossAxisAlignment: CrossAxisAlignment.center,
+                  //       children: [
+                  //         _liveIconButton(
+                  //           flipIconUrl,
+                  //           'Flip',
+                  //           onTap: () async {
+                  //             // Switch between primary (back) and secondary (front) camera (UI only, not sent to API)
+                  //             if (_liveStreamingService.isInitialized) {
+                  //               await _liveStreamingService.switchCamera();
+                  //             } else if (_provider.useDeepARCamera) {
+                  //               await DeepARService.instance.switchCamera();
+                  //             } else {
+                  //               await _cameraManager.switchCamera();
+                  //             }
+                  //             _provider.toggleLiveCameraFacing();
+                  //           },
+                  //         ),
+                  //         SizedBox(width: 18.w),
+                  //         _liveIconButton(
+                  //           enhanceIconUrl,
+                  //           'Enhance',
+                  //           onTap: () {
+                  //             // Open enhance/effects sheet
+                  //             EffectsBottomSheet.show(context);
+                  //           },
+                  //         ),
+                  //         SizedBox(width: 18.w),
+                  //         _liveIconButton(
+                  //           effectsIconUrl,
+                  //           'Effects',
+                  //           onTap: () async {
+                  //             final EffectItem? selected =
+                  //             await EffectsBottomSheet.show(context);
+                  //             if (selected != null) {
+                  //               await _applySelectedEffect(selected);
+                  //             }
+                  //           },
+                  //         ),
+                  //         SizedBox(width: 18.w),
+                  //         _liveIconButton(
+                  //           settingsIconUrl,
+                  //           'Settings',
+                  //           onTap: () {
+                  //             LiveSettingsBottomSheet.show(
+                  //               context,
+                  //               provider: _provider,
+                  //             );
+                  //           },
+                  //         ),
+                  //         SizedBox(width: 18.w),
+                  //         _liveIconButton(
+                  //           shareIconUrl,
+                  //           'Share',
+                  //           onTap: () {
+                  //             print("here >>>>> share ");
+                  //             // Share.share('Join my live stream!');
+                  //           },
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ),
+                  // ),
+
+                  // if (_liveVisualSelectedIndex == 0)
+                  // Positioned(
+                  //   left: 15.w,
+                  //   right: 22.w,
+                  //   bottom: 200.h,
+                  //   child: SingleChildScrollView(
+                  //     scrollDirection: Axis.horizontal,
+                  //     child: Row(
+                  //       crossAxisAlignment: CrossAxisAlignment.center,
+                  //       children: [
+                  //         _liveIconButton(
+                  //           flipIconUrl,
+                  //           'Flip',
+                  //           onTap: () async {
+                  //             // Switch between primary (back) and secondary (front) camera (UI only, not sent to API)
+                  //             if (_liveStreamingService.isInitialized) {
+                  //               await _liveStreamingService.switchCamera();
+                  //             } else if (_provider.useDeepARCamera) {
+                  //               await DeepARService.instance.switchCamera();
+                  //             } else {
+                  //               await _cameraManager.switchCamera();
+                  //             }
+                  //             _provider.toggleLiveCameraFacing();
+                  //           },
+                  //         ),
+                  //         SizedBox(width: 18.w),
+                  //         _liveIconButton(
+                  //           enhanceIconUrl,
+                  //           'Enhance',
+                  //           onTap: () {
+                  //             // Open enhance/effects sheet
+                  //             EffectsBottomSheet.show(context);
+                  //           },
+                  //         ),
+                  //         SizedBox(width: 18.w),
+                  //         _liveIconButton(
+                  //           effectsIconUrl,
+                  //           'Effects',
+                  //           onTap: () async {
+                  //             final EffectItem? selected =
+                  //             await EffectsBottomSheet.show(context);
+                  //             if (selected != null) {
+                  //               await _applySelectedEffect(selected);
+                  //             }
+                  //           },
+                  //         ),
+                  //         SizedBox(width: 18.w),
+                  //         _liveIconButton(
+                  //           settingsIconUrl,
+                  //           'Settings',
+                  //           onTap: () {
+                  //             LiveSettingsBottomSheet.show(
+                  //               context,
+                  //               provider: _provider,
+                  //             );
+                  //           },
+                  //         ),
+                  //         SizedBox(width: 18.w),
+                  //         _liveIconButton(
+                  //           shareIconUrl,
+                  //           'Share',
+                  //           onTap: () {
+                  //             // print("or here >>>>");
+                  //             // Share.share('Join my live stream!');
+                  //             LiveShareBottomSheet.show(
+                  //               context,
+                  //               shareText: "liveUrl",
+                  //               liveId: "",
+                  //               title: "Live Stream",
+                  //             );
+                  //           },
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ),
+                  // ),
 
 
                   if (_liveVisualSelectedIndex == 1)
@@ -3937,7 +3956,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                             0.w,
                             0.h,
                             0.w,
-                            200.h,
+                            220.h,
                           ),
                           child: Container(
                             decoration: BoxDecoration(
@@ -4058,104 +4077,104 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                                   ),
                                 ),
 
-                                const Spacer(),
+                                // const Spacer(),
 
                                 //----------------------------------
                                 // SETTINGS + SHARE
                                 //----------------------------------
 
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
+                                // Row(
+                                //   mainAxisAlignment: MainAxisAlignment.center,
+                                //   children: [
+                                //
+                                //     Column(
+                                //       children: [
+                                //
+                                //         GestureDetector(
+                                //           onTap: () {
+                                //             LiveSettingsBottomSheet.show(
+                                //               context,
+                                //               provider: _provider,
+                                //             );
+                                //           },
+                                //           child: Container(
+                                //             width: 64.w,
+                                //             height: 64.w,
+                                //             decoration: BoxDecoration(
+                                //               color: const Color(0xff2D2D2D),
+                                //               shape: BoxShape.circle,
+                                //               border: Border.all(
+                                //                 color: Colors.white10,
+                                //               ),
+                                //             ),
+                                //             child: Center(
+                                //               child: Image.asset(
+                                //                 settingsIconUrl,
+                                //                 width: 26.w,
+                                //                 height: 26.w,
+                                //               ),
+                                //             ),
+                                //           ),
+                                //         ),
+                                //
+                                //         SizedBox(height: 12.h),
+                                //
+                                //         Text(
+                                //           "Settings",
+                                //           style: GoogleFonts.sora(
+                                //             color: Colors.white,
+                                //             fontSize: 16.sp,
+                                //             fontWeight: FontWeight.w400,
+                                //           ),
+                                //         ),
+                                //       ],
+                                //     ),
+                                //
+                                //     SizedBox(width: 42.w),
+                                //
+                                //     Column(
+                                //       children: [
+                                //
+                                //         GestureDetector(
+                                //           onTap: () {
+                                //             Share.share("Join my live stream!");
+                                //           },
+                                //           child: Container(
+                                //             width: 64.w,
+                                //             height: 64.w,
+                                //             decoration: BoxDecoration(
+                                //               color: const Color(0xff2D2D2D),
+                                //               shape: BoxShape.circle,
+                                //               border: Border.all(
+                                //                 color: Colors.white10,
+                                //               ),
+                                //             ),
+                                //             child: Center(
+                                //               child: Image.asset(
+                                //                 shareIconUrl,
+                                //                 width: 26.w,
+                                //                 height: 26.w,
+                                //               ),
+                                //             ),
+                                //           ),
+                                //         ),
+                                //
+                                //         SizedBox(height: 12.h),
+                                //
+                                //         Text(
+                                //           "Share",
+                                //           style: GoogleFonts.sora(
+                                //             color: Colors.white,
+                                //             fontSize: 16.sp,
+                                //             fontWeight: FontWeight.w400,
+                                //           ),
+                                //         ),
+                                //       ],
+                                //     ),
+                                //   ],
+                                // ),
 
-                                    Column(
-                                      children: [
-
-                                        GestureDetector(
-                                          onTap: () {
-                                            LiveSettingsBottomSheet.show(
-                                              context,
-                                              provider: _provider,
-                                            );
-                                          },
-                                          child: Container(
-                                            width: 64.w,
-                                            height: 64.w,
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xff2D2D2D),
-                                              shape: BoxShape.circle,
-                                              border: Border.all(
-                                                color: Colors.white10,
-                                              ),
-                                            ),
-                                            child: Center(
-                                              child: Image.asset(
-                                                settingsIconUrl,
-                                                width: 26.w,
-                                                height: 26.w,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-
-                                        SizedBox(height: 12.h),
-
-                                        Text(
-                                          "Settings",
-                                          style: GoogleFonts.sora(
-                                            color: Colors.white,
-                                            fontSize: 16.sp,
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-
-                                    SizedBox(width: 42.w),
-
-                                    Column(
-                                      children: [
-
-                                        GestureDetector(
-                                          onTap: () {
-                                            Share.share("Join my live stream!");
-                                          },
-                                          child: Container(
-                                            width: 64.w,
-                                            height: 64.w,
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xff2D2D2D),
-                                              shape: BoxShape.circle,
-                                              border: Border.all(
-                                                color: Colors.white10,
-                                              ),
-                                            ),
-                                            child: Center(
-                                              child: Image.asset(
-                                                shareIconUrl,
-                                                width: 26.w,
-                                                height: 26.w,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-
-                                        SizedBox(height: 12.h),
-
-                                        Text(
-                                          "Share",
-                                          style: GoogleFonts.sora(
-                                            color: Colors.white,
-                                            fontSize: 16.sp,
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-
-                                SizedBox(height: 26.h),
+                                // SizedBox(height: 26.h),
                               ],
                             ),
                           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_request.dart';
 
 import '../../../../core/error/exceptions.dart';
 import '../../data/datasources/social_media_live_remote_data_source.dart';
@@ -11,6 +12,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   final SocialMediaLiveRemoteDataSource _dataSource;
 
   bool _isLoading = false;
+  bool _isInviting = false;
+
+  bool get isInviting => _isInviting;
   String? _error;
   List<SocialMediaLive> _liveStreams = [];
   int _currentPage = 1;
@@ -86,6 +90,59 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   /// Refresh live streams
   Future<void> refresh() async {
     await loadLiveStreams(refresh: true);
+  }
+
+
+  Future<bool> inviteGuests({
+    required String liveId,
+    required List<String> userIds,
+  }) async {
+    if (_isInviting) return false;
+
+    _isInviting = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final response = await _dataSource.inviteLiveGuests(
+        liveId: liveId,
+        request: InviteLiveGuestRequestModel(
+          userIds: userIds,
+        ),
+      );
+
+      _isInviting = false;
+      notifyListeners();
+
+      debugPrint("Invite Success : ${response.message}");
+
+      return response.success;
+    } on ServerException catch (e) {
+
+      _error = e.message;
+      _isInviting = false;
+      notifyListeners();
+
+      return false;
+
+    } on NetworkException catch (e) {
+
+      _error = e.message;
+      _isInviting = false;
+      notifyListeners();
+
+      return false;
+
+    } catch (e) {
+
+      _error = e.toString();
+      _isInviting = false;
+      notifyListeners();
+
+      return false;
+
+    }
+
   }
 
   /// Clear error

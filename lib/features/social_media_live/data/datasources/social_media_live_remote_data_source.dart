@@ -1,3 +1,6 @@
+import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_request.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_response.dart';
+
 import '../models/social_media_live_model.dart';
 
 /// Response model for social media lives
@@ -66,5 +69,10 @@ abstract class SocialMediaLiveRemoteDataSource {
   Future<SocialMediaLiveResponseModel> getAllSocialMediaLives({
     int page = 1,
     int limit = 10,
+  });
+
+  Future<InviteLiveGuestResponseModel> inviteLiveGuests({
+    required String liveId,
+    required InviteLiveGuestRequestModel request,
   });
 }
