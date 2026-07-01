@@ -593,6 +593,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
                     onPauseResumeTap: _toggleLivePause,
                     isLivePaused: _isLivePaused,
                     onGoalTap: widget.onGoalTap,
+                    isAudioLive : false
                   ),
 
                 if (widget.isRecording && _showCommentInput)

@@ -32,7 +32,8 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
     required this.isRecording,
     this.onPauseResumeTap,
     this.isLivePaused = false,
-    this.onGoalTap
+    this.onGoalTap,
+    this.isAudioLive = false,
   });
 
   final int audienceCount;
@@ -62,6 +63,9 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
   final VoidCallback? onPauseResumeTap;
   final bool isLivePaused;
   final VoidCallback? onGoalTap;
+  final bool isAudioLive;
+
+
 
   String _formatDuration(Duration duration) {
     final hours = duration.inHours.toString().padLeft(2, '0');
@@ -194,6 +198,7 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
         //   ),
         // ),
         // Comments — left
+        if (!isAudioLive)
         Positioned(
           left: 12.w,
           bottom: 110.h,
@@ -229,8 +234,11 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 12.w),
             child: Row(
               children: [
-                _toolbarButton(Icons.auto_fix_high, onEffectsTap),
-                SizedBox(width: 12.w),
+                if (!isAudioLive)...[
+                  _toolbarButton(Icons.auto_fix_high, onEffectsTap),
+                  SizedBox(width: 12.w),
+
+                ],
 
 
                 _toolbarButton(
@@ -242,8 +250,11 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
                 _toolbarButton(isMuted ? Icons.mic_off : Icons.mic, onMicTap),
                 SizedBox(width: 12.w),
 
-                _toolbarButtonImage("assets/icons/live/flip.png", onFlipCameraTap),
-                SizedBox(width: 12.w),
+                if (!isAudioLive)...[
+                  _toolbarButtonImage("assets/icons/live/flip.png", onFlipCameraTap),
+                  SizedBox(width: 12.w),
+
+                ],
 
                 _toolbarButtonImage("assets/icons/live/goal.png",onGoalTap),
                 SizedBox(width: 12.w),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/active_live_broadcast_overlay.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/live_reaction_effects_overlay.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_live_comment_list.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
@@ -38,6 +39,14 @@ class SocialLiveWithAudioView extends StatefulWidget {
     this.profileImageUrl,
     this.comments = const [],
     this.audienceCount = 0,
+    this.onGoalTap,
+    this.onShareTap,
+    this.onMoreTap,
+
+    this.onPauseResumeTap,
+    this.isLivePaused = false,
+
+
   });
 
   final TextEditingController titleController;
@@ -47,7 +56,9 @@ class SocialLiveWithAudioView extends StatefulWidget {
   final ValueChanged<int>? onRemoveRemoteUser;
   final VoidCallback onToggleMic;
   final VoidCallback onMusicTap;
-  final VoidCallback onClose;
+  // final VoidCallback onClose;
+  final Future<void> Function() onClose;
+
   final VoidCallback onBringFriendsTap;
   final VoidCallback onRecordTap;
   final bool isRecording;
@@ -59,6 +70,14 @@ class SocialLiveWithAudioView extends StatefulWidget {
   final String? profileImageUrl;
   final List<LiveComment> comments;
   final int audienceCount;
+
+  final VoidCallback? onGoalTap;
+  final VoidCallback? onShareTap;
+  final VoidCallback? onMoreTap;
+
+  final VoidCallback? onPauseResumeTap;
+  final bool isLivePaused;
+
 
   @override
   State<SocialLiveWithAudioView> createState() => _SocialLiveWithAudioViewState();
@@ -72,16 +91,51 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> {
 
   // Track when live streaming started for timer
   DateTime? _liveStartTime;
+  DateTime? _liveFrozenAt;
+  Timer? _durationTimer;
+
+  bool _isMuted = false;
+  bool _showCommentInput = false;
+  bool _isLivePaused = false;
+
+  late final TextEditingController _hostCommentController;
+
+  TextEditingController _commentController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+    // _commentController = TextEditingController();
+
+    _hostCommentController = TextEditingController();
+
     // Listen to LiveStreamingService changes
     _liveStreamingService.addListener(_onLiveStreamingServiceChanged);
   }
 
   @override
+  void didUpdateWidget(SocialLiveWithAudioView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isRecording && !widget.isRecording) {
+      _freezeLiveTimer();
+    } else if (!oldWidget.isRecording && widget.isRecording) {
+      _liveFrozenAt = null;
+    }
+  }
+
+  void _freezeLiveTimer() {
+    _durationTimer?.cancel();
+    _durationTimer = null;
+    if (_liveStartTime != null) {
+      _liveFrozenAt = DateTime.now();
+    }
+  }
+
+  @override
   void dispose() {
+    _hostCommentController.dispose();
+    _commentController.dispose();
+
     _liveStreamingService.removeListener(_onLiveStreamingServiceChanged);
     super.dispose();
   }
@@ -321,6 +375,48 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> {
     );
   }
 
+
+
+  Future<void> _handleCloseOrEndLive() async {
+    final handler =  widget.onClose;
+    await handler();
+  }
+
+  Future<void> _toggleLivePause() async {
+    setState(() {
+      _isLivePaused = !_isLivePaused;
+    });
+
+    if (_isLivePaused) {
+      _durationTimer?.cancel();
+      _durationTimer = null;
+
+      if (_liveStartTime != null) {
+        _liveFrozenAt = DateTime.now();
+      }
+
+      await _liveStreamingService.engine?.muteLocalAudioStream(true);
+      await _liveStreamingService.engine?.muteLocalVideoStream(true);
+    } else {
+      if (_liveFrozenAt != null && _liveStartTime != null) {
+        final pausedDuration = DateTime.now().difference(_liveFrozenAt!);
+        _liveStartTime = _liveStartTime!.add(pausedDuration);
+        _liveFrozenAt = null;
+      }
+
+      _durationTimer?.cancel();
+      _durationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) {
+          setState(() {});
+        }
+      });
+
+      await _liveStreamingService.engine?.muteLocalAudioStream(false);
+      await _liveStreamingService.engine?.muteLocalVideoStream(false);
+    }
+  }
+
+
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
@@ -341,16 +437,17 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> {
               top: 0,
               bottom: 0,
               child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      const Color(0xFFFF7F7F),
-                      const Color(0xFFFF7F7F).withOpacity(0.9),
-                    ],
-                  ),
-                ),
+                color: Color(0xFF171717),
+                // decoration: BoxDecoration(
+                //   gradient: LinearGradient(
+                //     begin: Alignment.topCenter,
+                //     end: Alignment.bottomCenter,
+                //     colors: [
+                //       const Color(0xFFFF7F7F),
+                //       const Color(0xFFFF7F7F).withOpacity(0.9),
+                //     ],
+                //   ),
+                // ),
               ),
             ),
 
@@ -362,43 +459,86 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> {
                 ),
               ),
 
+
             SafeArea(
               child: Stack(
                 children: [
                   // Dismiss button (X) - top left
-                  Positioned(
-                    left: 16.w,
-                    top: 10.h,
-                    child: GestureDetector(
-                      onTap: widget.onClose,
-                      child: Image.asset(
-                        'assets/icons/social/dismiss_button.png',
-                        width: 41.w,
-                        height: 41.w,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          width: 41.w,
-                          height: 41.w,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.23),
-                            borderRadius: BorderRadius.circular(100.r),
-                          ),
-                          child: Icon(
-                            Icons.close,
-                            color: Colors.white,
-                            size: 20.w,
-                          ),
-                        ),
-                      ),
+                  // Positioned(
+                  //   left: 16.w,
+                  //   top: 10.h,
+                  //   child: GestureDetector(
+                  //     onTap: widget.onClose,
+                  //     child: Image.asset(
+                  //       'assets/icons/social/dismiss_button.png',
+                  //       width: 41.w,
+                  //       height: 41.w,
+                  //       fit: BoxFit.contain,
+                  //       errorBuilder: (context, error, stackTrace) => Container(
+                  //         width: 41.w,
+                  //         height: 41.w,
+                  //         decoration: BoxDecoration(
+                  //           color: Colors.white.withOpacity(0.23),
+                  //           borderRadius: BorderRadius.circular(100.r),
+                  //         ),
+                  //         child: Icon(
+                  //           Icons.close,
+                  //           color: Colors.white,
+                  //           size: 20.w,
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+
+                  if (widget.isRecording)
+                    ActiveLiveBroadcastOverlay(
+                      audienceCount: widget.audienceCount,
+                      liveStartTime: _liveStartTime,
+                      liveTimerEnd: _liveFrozenAt,
+                      commentManager: _liveStreamingService.commentManager,
+                      hostCommentController: _hostCommentController,
+                      onSendComment: (message) async {
+                        try {
+                          await _liveStreamingService.commentManager.addComment(
+                            message: message,
+                            userName: 'Host',
+                          );
+                          _hostCommentController.clear();
+                        } catch (e) {
+                          debugPrint('Failed to send comment: $e');
+                        }
+                      },
+                      onClose: _handleCloseOrEndLive,
+                      onEndLive: _handleCloseOrEndLive,
+                      onMicTap: () async {
+                        // setState(() => _isMuted = !_isMuted);
+                        // if (widget.useAntMedia) {
+                        //   // _antMediaService.muteMic(_isMuted);
+                        // } else {
+                        //   await _liveStreamingService.toggleMute(_isMuted);
+                        // }
+                      },
+                      isMuted: _isMuted,
+
+                      onShareTap: widget.onShareTap,
+
+                      onBringFriendsTap: widget.onBringFriendsTap,
+                      onMoreTap: widget.onMoreTap,
+
+                      isRecording: widget.isRecording,
+                      onPauseResumeTap: _toggleLivePause,
+                      isLivePaused: _isLivePaused,
+                      onGoalTap: widget.onGoalTap,
+                      isAudioLive : true,
                     ),
-                  ),
 
                   // Comment section positioned above channel names but below other controls (only show when recording)
                   if (widget.isRecording)
                     Positioned(
-                      bottom: 140.h,
-                      left: 20.w,
-                      right: 100.w, // Leave space for right toolbar
+                      bottom: 90.h,
+                      left: 16.w,
+                      right: 20.w, // Leave space for right toolbar
                       child: ListenableBuilder(
                         listenable: _liveStreamingService.commentManager,
                         builder: (context, child) {
@@ -415,7 +555,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> {
                           final effectiveName = displayName.isNotEmpty ? displayName : 'Host';
 
                           return _LiveAudioCommentInput(
-                            titleController: widget.titleController,
+                            commentController: _commentController,
                             comments: _liveStreamingService.commentManager.comments,
                             onSendComment: (message) async {
                               try {
@@ -438,51 +578,51 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> {
                     ),
 
                   // Live timer and audience count in top right (single host only; multi-host shows timer in bottom tile)
-                  if (_liveStreamingService.isStreaming &&
-                      _liveStartTime != null &&
-                      !isMultiHost)
-                    Positioned(
-                      top: 10.h,
-                      right: 16.w,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _HostLiveTimer(startTime: _liveStartTime),
-                          SizedBox(height: 8.h),
-                          // Audience count display
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.7),
-                              borderRadius: BorderRadius.circular(16.r),
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.3),
-                                width: 1,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.people,
-                                  color: Colors.white,
-                                  size: 14.w,
-                                ),
-                                SizedBox(width: 4.w),
-                                Text(
-                                  '${widget.audienceCount}',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  // if (_liveStreamingService.isStreaming &&
+                  //     _liveStartTime != null &&
+                  //     !isMultiHost)
+                  //   Positioned(
+                  //     top: 10.h,
+                  //     right: 16.w,
+                  //     child: Column(
+                  //       mainAxisSize: MainAxisSize.min,
+                  //       children: [
+                  //         _HostLiveTimer(startTime: _liveStartTime),
+                  //         SizedBox(height: 8.h),
+                  //         // Audience count display
+                  //         Container(
+                  //           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                  //           decoration: BoxDecoration(
+                  //             color: Colors.black.withOpacity(0.7),
+                  //             borderRadius: BorderRadius.circular(16.r),
+                  //             border: Border.all(
+                  //               color: Colors.white.withOpacity(0.3),
+                  //               width: 1,
+                  //             ),
+                  //           ),
+                  //           child: Row(
+                  //             mainAxisSize: MainAxisSize.min,
+                  //             children: [
+                  //               Icon(
+                  //                 Icons.people,
+                  //                 color: Colors.white,
+                  //                 size: 14.w,
+                  //               ),
+                  //               SizedBox(width: 4.w),
+                  //               Text(
+                  //                 '${widget.audienceCount}',
+                  //                 style: GoogleFonts.poppins(
+                  //                   fontSize: 12.sp,
+                  //                   fontWeight: FontWeight.w600,
+                  //                   color: Colors.white,
+                  //                 ),
+                  //               ),
+                  //             ],
+                  //           ),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ),
 
                   // Selected friends - vertical column on RIGHT (Figma 52-37904 before live)
                   if (widget.selectedFriends.isNotEmpty && !widget.isRecording)
@@ -548,199 +688,240 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> {
                       child: _buildMultiHostAudioLayout(remoteUids),
                     )
                   else
+                    // Positioned.fill(
+                    //   bottom: 120.h,
+                    //   child: Center(
+                    //     child: Container(
+                    //       width: 168.w,
+                    //       height: 168.w,
+                    //       decoration: BoxDecoration(
+                    //         shape: BoxShape.circle,
+                    //         border: Border.all(color: Colors.white, width: 3.w),
+                    //       ),
+                    //       child: ClipOval(
+                    //         child:
+                    //             widget.profileImageUrl != null &&
+                    //                 widget.profileImageUrl!.isNotEmpty
+                    //             ? Image.network(
+                    //                 widget.profileImageUrl!,
+                    //                 fit: BoxFit.cover,
+                    //                 errorBuilder: (context, error, stackTrace) =>
+                    //                     _buildProfilePlaceholder(widget.isRecording),
+                    //                 loadingBuilder:
+                    //                     (context, child, loadingProgress) {
+                    //                       if (loadingProgress == null)
+                    //                         return child;
+                    //                       return _buildProfilePlaceholder(
+                    //                         widget.isRecording,
+                    //                       );
+                    //                     },
+                    //               )
+                    //             : _buildProfilePlaceholder(widget.isRecording),
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                     Positioned.fill(
                       bottom: 120.h,
                       child: Center(
                         child: Container(
-                          width: 168.w,
-                          height: 168.w,
+                          width: 130.w,
+                          height: 130.w,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 3.w),
+                            color: Colors.white.withOpacity(.08),
                           ),
-                          child: ClipOval(
-                            child:
-                                widget.profileImageUrl != null &&
-                                    widget.profileImageUrl!.isNotEmpty
-                                ? Image.network(
-                                    widget.profileImageUrl!,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stackTrace) =>
-                                        _buildProfilePlaceholder(widget.isRecording),
-                                    loadingBuilder:
-                                        (context, child, loadingProgress) {
-                                          if (loadingProgress == null)
-                                            return child;
-                                          return _buildProfilePlaceholder(
-                                            widget.isRecording,
-                                          );
-                                        },
-                                  )
-                                : _buildProfilePlaceholder(widget.isRecording),
-                          ),
-                        ),
-                      ),
-                    ),
-                  // Record controls at bottom
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 10.h,
-                    child: _LiveAudioControls(
-                      onRecordTap: widget.onRecordTap,
-                      isRecording: widget.isRecording,
-                      isStartingLive: widget.isStartingLive,
-                    ),
-                  ),
-                  // Mode selector tabs - horizontal scrollable
-                  Positioned(
-                    right: 20.w,
-                    bottom: 110.h,
-                    width: 368.w,
-                    child: SizedBox(
-                      height: 46.h,
-                      child: SocialModeSelector(
-                        labels: widget.modeLabels,
-                        selectedIndex: widget.selectedModeIndex,
-                        onModeTap: widget.onModeTap,
-                      ),
-                    ),
-                  ),
-                  // Bring Friends button - left side
-                  Positioned(
-                    left: 20.w,
-                    bottom: 10.h,
-                    child: GestureDetector(
-                      onTap: widget.onBringFriendsTap,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 60.w,
-                            height: 60.h,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14.r),
-                            ),
-                            child: Image.asset(
-                              _bringFriendsLiveAudioPath,
-                              width: 60.w,
-                              height: 60.h,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  Container(
-                                    color: const Color(0xFF2A2A2A),
-                                    child: Icon(
-                                      Icons.group,
-                                      color: Colors.white,
-                                      size: 30.w,
-                                    ),
-                                  ),
-                            ),
-                          ),
-                          SizedBox(height: 4.h),
-                          Text(
-                            localizations.translate('socialBringFriends') ??
-                                'Bring Friends',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white,
-                              letterSpacing: 0.2,
-                              height: 1.4,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Record button - centered at bottom (82px)
-                  // Shows play icon before recording, stop icon during recording
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 20.h,
-                    child: Center(
-                      child: GestureDetector(
-                        onTap: widget.isStartingLive ? null : widget.onRecordTap,
-                        child: SizedBox(
-                          width: 82.w,
-                          height: 82.w,
-                          child: widget.isStartingLive
-                              ? Container(
-                                  width: 82.w,
-                                  height: 82.w,
-                                  decoration: BoxDecoration(
+                          child: Center(
+                            child: Container(
+                              width: 104.w,
+                              height: 104.w,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withOpacity(.12),
+                              ),
+                              child: Center(
+                                child: Container(
+                                  width: 78.w,
+                                  height: 78.w,
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
                                     shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 2.w,
-                                    ),
-                                    gradient: const LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        Color(0xFFFF467E),
-                                        Color(0xFFFF9557),
-                                      ],
-                                    ),
                                   ),
-                                  child: Center(
-                                    child: SizedBox(
-                                      width: 30.w,
-                                      height: 30.w,
-                                      child: const ThemedLoader(useLightColor: true, strokeWidth: 3),
-                                    ),
-                                  ),
-                                )
-                              : Container(
-                                  width: 82.w,
-                                  height: 82.w,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 2.w,
-                                    ),
-                                    gradient: const LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        Color(0xFFFF467E),
-                                        Color(0xFFFF9557),
-                                      ],
-                                    ),
-                                  ),
-                                  child: Center(
-                                    child: Icon(
-                                      widget.isRecording
-                                          ? Icons.stop
-                                          : Icons.play_arrow,
-                                      color: Colors.white,
-                                      size: 40.w,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(12.w),
+                                    child: Image.asset(
+                                      "assets/icons/live/mic.png",
+                                      fit: BoxFit.contain,
                                     ),
                                   ),
                                 ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+
+                  // Record controls at bottom
+                  // Positioned(
+                  //   left: 0,
+                  //   right: 0,
+                  //   bottom: 10.h,
+                  //   child: _LiveAudioControls(
+                  //     onRecordTap: widget.onRecordTap,
+                  //     isRecording: widget.isRecording,
+                  //     isStartingLive: widget.isStartingLive,
+                  //   ),
+                  // ),
+                  // Mode selector tabs - horizontal scrollable
+                  // Positioned(
+                  //   right: 20.w,
+                  //   bottom: 110.h,
+                  //   width: 368.w,
+                  //   child: SizedBox(
+                  //     height: 46.h,
+                  //     child: SocialModeSelector(
+                  //       labels: widget.modeLabels,
+                  //       selectedIndex: widget.selectedModeIndex,
+                  //       onModeTap: widget.onModeTap,
+                  //     ),
+                  //   ),
+                  // ),
+                  // Bring Friends button - left side
+                  // Positioned(
+                  //   left: 20.w,
+                  //   bottom: 10.h,
+                  //   child: GestureDetector(
+                  //     onTap: widget.onBringFriendsTap,
+                  //     child: Column(
+                  //       mainAxisSize: MainAxisSize.min,
+                  //       children: [
+                  //         Container(
+                  //           width: 60.w,
+                  //           height: 60.h,
+                  //           decoration: BoxDecoration(
+                  //             borderRadius: BorderRadius.circular(14.r),
+                  //           ),
+                  //           child: Image.asset(
+                  //             _bringFriendsLiveAudioPath,
+                  //             width: 60.w,
+                  //             height: 60.h,
+                  //             fit: BoxFit.contain,
+                  //             errorBuilder: (context, error, stackTrace) =>
+                  //                 Container(
+                  //                   color: const Color(0xFF2A2A2A),
+                  //                   child: Icon(
+                  //                     Icons.group,
+                  //                     color: Colors.white,
+                  //                     size: 30.w,
+                  //                   ),
+                  //                 ),
+                  //           ),
+                  //         ),
+                  //         SizedBox(height: 4.h),
+                  //         Text(
+                  //           localizations.translate('socialBringFriends') ??
+                  //               'Bring Friends',
+                  //           style: GoogleFonts.poppins(
+                  //             fontSize: 14.sp,
+                  //             fontWeight: FontWeight.w500,
+                  //             color: Colors.white,
+                  //             letterSpacing: 0.2,
+                  //             height: 1.4,
+                  //           ),
+                  //           textAlign: TextAlign.center,
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ),
+                  // ),
+                  // Record button - centered at bottom (82px)
+                  // Shows play icon before recording, stop icon during recording
+                  // Positioned(
+                  //   left: 0,
+                  //   right: 0,
+                  //   bottom: 20.h,
+                  //   child: Center(
+                  //     child: GestureDetector(
+                  //       onTap: widget.isStartingLive ? null : widget.onRecordTap,
+                  //       child: SizedBox(
+                  //         width: 82.w,
+                  //         height: 82.w,
+                  //         child: widget.isStartingLive
+                  //             ? Container(
+                  //                 width: 82.w,
+                  //                 height: 82.w,
+                  //                 decoration: BoxDecoration(
+                  //                   shape: BoxShape.circle,
+                  //                   border: Border.all(
+                  //                     color: Colors.white,
+                  //                     width: 2.w,
+                  //                   ),
+                  //                   gradient: const LinearGradient(
+                  //                     begin: Alignment.topLeft,
+                  //                     end: Alignment.bottomRight,
+                  //                     colors: [
+                  //                       Color(0xFFFF467E),
+                  //                       Color(0xFFFF9557),
+                  //                     ],
+                  //                   ),
+                  //                 ),
+                  //                 child: Center(
+                  //                   child: SizedBox(
+                  //                     width: 30.w,
+                  //                     height: 30.w,
+                  //                     child: const ThemedLoader(useLightColor: true, strokeWidth: 3),
+                  //                   ),
+                  //                 ),
+                  //               )
+                  //             : Container(
+                  //                 width: 82.w,
+                  //                 height: 82.w,
+                  //                 decoration: BoxDecoration(
+                  //                   shape: BoxShape.circle,
+                  //                   border: Border.all(
+                  //                     color: Colors.white,
+                  //                     width: 2.w,
+                  //                   ),
+                  //                   gradient: const LinearGradient(
+                  //                     begin: Alignment.topLeft,
+                  //                     end: Alignment.bottomRight,
+                  //                     colors: [
+                  //                       Color(0xFFFF467E),
+                  //                       Color(0xFFFF9557),
+                  //                     ],
+                  //                   ),
+                  //                 ),
+                  //                 child: Center(
+                  //                   child: Icon(
+                  //                     widget.isRecording
+                  //                         ? Icons.stop
+                  //                         : Icons.play_arrow,
+                  //                     color: Colors.white,
+                  //                     size: 40.w,
+                  //                   ),
+                  //                 ),
+                  //               ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                   // Bottom indicator bar
-                  Positioned(
-                    bottom: 3.h,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: Container(
-                        width: 124.w,
-                        height: 6.h,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2A2A2A),
-                          borderRadius: BorderRadius.circular(100.r),
-                        ),
-                      ),
-                    ),
-                  ),
+                  // Positioned(
+                  //   bottom: 3.h,
+                  //   left: 0,
+                  //   right: 0,
+                  //   child: Center(
+                  //     child: Container(
+                  //       width: 124.w,
+                  //       height: 6.h,
+                  //       decoration: BoxDecoration(
+                  //         color: const Color(0xFF2A2A2A),
+                  //         borderRadius: BorderRadius.circular(100.r),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -1229,12 +1410,12 @@ class _LiveAudioCommentSection extends StatelessWidget {
 /// Comment input widget for top of live audio screen
 class _LiveAudioCommentInput extends StatelessWidget {
   const _LiveAudioCommentInput({
-    required this.titleController,
+    required this.commentController,
     required this.comments,
     required this.onSendComment,
   });
 
-  final TextEditingController titleController;
+  final TextEditingController commentController;
   final List<LiveComment> comments;
   final Future<void> Function(String message) onSendComment;
 
@@ -1250,81 +1431,126 @@ class _LiveAudioCommentInput extends StatelessWidget {
           Container(
             margin: EdgeInsets.only(bottom: 8.h),
             constraints: BoxConstraints(
-              maxHeight: 80.h, // Smaller height for top position
+              maxHeight: 200.h, // Smaller height for top position
             ),
             child: SocialLiveCommentList(comments: comments),
           ),
 
         // Comment input field with send button
         Container(
-          height: 44.h,
+          height: 50.h,
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.7),
-            borderRadius: BorderRadius.circular(22.r),
+            color: const Color(0xFF343434),
+            borderRadius: BorderRadius.circular(18.r),
             border: Border.all(
-              color: Colors.white.withOpacity(0.3),
+              color: const Color(0xFF555555),
               width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.35),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFF3B3B3B),
+                Color(0xFF2E2E2E),
+              ],
             ),
           ),
           child: Row(
             children: [
-              // Input field
               Expanded(
                 child: TextField(
-                  controller: titleController,
+                  controller: commentController,
+                  cursorColor: Colors.white,
                   style: GoogleFonts.poppins(
-                    fontSize: 14.sp,
+                    fontSize: 15.sp,
                     fontWeight: FontWeight.w400,
                     color: Colors.white,
-                    height: 1.5,
                   ),
                   decoration: InputDecoration(
-                    hintText: localizations.translate('socialLiveRoomAddComment') ?? 'Add comment...',
+                    hintText: localizations.translate(
+                      'socialLiveRoomAddComment',
+                    ) ??
+                        'Add comment',
                     hintStyle: GoogleFonts.poppins(
-                      fontSize: 14.sp,
+                      fontSize: 15.sp,
                       fontWeight: FontWeight.w400,
-                      color: const Color(0xFF696969),
-                      height: 1.5,
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 12.h,
+                      color: Colors.white.withOpacity(0.75),
                     ),
                     border: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
                     enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
                     disabledBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.only(
+                      left: 18.w,
+                      right: 12.w,
+                      top: 14.h,
+                      bottom: 14.h,
+                    ),
                   ),
+                  onSubmitted: (_) {
+                    commentController.clear();
+                  },
                 ),
               ),
-              // Send button
+
               GestureDetector(
+
                 onTap: () async {
-                  final message = titleController.text.trim();
-                  if (message.isNotEmpty) {
-                    await onSendComment(message);
-                    titleController.clear();
+                  final message = commentController.text.trim();
+
+                  if (message.isEmpty) return;
+
+                  // Clear FIRST
+                  commentController.value = const TextEditingValue();
+
+                  if (context.mounted) {
+                    (context as Element).markNeedsBuild();
                   }
+
+                  FocusScope.of(context).unfocus();
+
+                  // Then send comment
+                  await onSendComment(message);
                 },
                 child: Container(
-                  width: 44.w,
-                  height: 44.w,
-                  margin: EdgeInsets.only(right: 2.w),
+                  width: 48.w,
+                  height: 48.w,
+                  margin: EdgeInsets.only(right: 6.w),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFF467E),
                     shape: BoxShape.circle,
+
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF299FF1),
+                        Color(0xFFB33BC2),
+                        Color(0xFFF9246B),
+                      ],
+                      stops: [0.0, 0.55, 1.0],
+                    ),
+
                   ),
                   child: Icon(
-                    Icons.send,
+                    Icons.send_rounded,
                     color: Colors.white,
-                    size: 20.w,
+                    size: 22.w,
                   ),
                 ),
               ),
             ],
           ),
-        ),
+        )
       ],
     );
   }

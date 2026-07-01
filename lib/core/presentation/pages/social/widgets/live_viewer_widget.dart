@@ -152,19 +152,19 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
     // Fire-and-forget - don't await in dispose
     ApiClient.instance
         .post(
-          ApiEndpoints.removeUserFromSocialMediaLive(widget.liveMongoId),
-          data: {'userId': userMongoId},
-        )
+      ApiEndpoints.removeUserFromSocialMediaLive(widget.liveMongoId),
+      data: {'userId': userMongoId},
+    )
         .then(
           (_) => debugPrint(
-            'LiveViewerWidget: Registered viewer leave for audience count',
-          ),
-        )
+        'LiveViewerWidget: Registered viewer leave for audience count',
+      ),
+    )
         .catchError(
           (e) => debugPrint(
-            'LiveViewerWidget: Failed to register viewer leave: $e',
-          ),
-        );
+        'LiveViewerWidget: Failed to register viewer leave: $e',
+      ),
+    );
   }
 
   Future<void> _initializeAgoraViewer() async {
@@ -372,8 +372,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
       final displayName = baseName.isNotEmpty
           ? baseName
           : (userProfile != null
-                ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
-                : 'User');
+          ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
+          : 'User');
       final effectiveName = displayName.isNotEmpty ? displayName : 'User';
 
       await _commentManager.addComment(
@@ -401,8 +401,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
       final displayName = baseName.isNotEmpty
           ? baseName
           : (userProfile != null
-                ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
-                : 'User');
+          ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
+          : 'User');
       final effectiveName = displayName.isNotEmpty ? displayName : 'User';
 
       await _commentManager.sendHeart(
@@ -447,18 +447,153 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
             Positioned.fill(child: _buildLiveContent()),
 
             // Top overlay with host info and follow/close actions (Figma-style)
+            // Positioned(
+            //   top: 0,
+            //   left: 0,
+            //   right: 0,
+            //   child: Container(
+            //     padding: EdgeInsets.only(
+            //       // Push below dashboard header (tab bar) to avoid overlap
+            //       top: MediaQuery.of(context).padding.top + 96.h,
+            //       left: 16.w,
+            //       right: 16.w,
+            //       bottom: 12.h,
+            //     ),
+            //     decoration: BoxDecoration(
+            //       gradient: LinearGradient(
+            //         begin: Alignment.topCenter,
+            //         end: Alignment.bottomCenter,
+            //         colors: [
+            //           Colors.black.withOpacity(0.70),
+            //           Colors.black.withOpacity(0.0),
+            //         ],
+            //       ),
+            //     ),
+            //     child: Row(
+            //       crossAxisAlignment: CrossAxisAlignment.center,
+            //       children: [
+            //         // Pause / play button (Agora only)
+            //         // if (!widget.useAntMediaStream)
+            //         //   GestureDetector(
+            //         //     onTap: _togglePause,
+            //         //     child: Container(
+            //         //       width: 36.w,
+            //         //       height: 36.w,
+            //         //       decoration: BoxDecoration(
+            //         //         color: Colors.black.withOpacity(0.65),
+            //         //         shape: BoxShape.circle,
+            //         //       ),
+            //         //       child: Icon(
+            //         //         _isPaused ? Icons.play_arrow : Icons.pause,
+            //         //         color: Colors.white,
+            //         //         size: 20.w,
+            //         //       ),
+            //         //     ),
+            //         //   ),
+            //         if (!widget.useAntMediaStream) SizedBox(width: 10.w),
+            //         // Host avatar
+            //         Container(
+            //           width: 40.w,
+            //           height: 40.w,
+            //           decoration: BoxDecoration(
+            //             color: Colors.white.withOpacity(0.2),
+            //             shape: BoxShape.circle,
+            //           ),
+            //           child: widget.hostAvatarUrl != null
+            //               ? ClipOval(
+            //                   child: Image.network(
+            //                     widget.hostAvatarUrl!,
+            //                     fit: BoxFit.cover,
+            //                     errorBuilder: (context, error, stackTrace) =>
+            //                         _buildAvatarPlaceholder(),
+            //                   ),
+            //                 )
+            //               : _buildAvatarPlaceholder(),
+            //         ),
+            //         SizedBox(width: 10.w),
+            //         // Name + title
+            //         Expanded(
+            //           child: Column(
+            //             crossAxisAlignment: CrossAxisAlignment.start,
+            //             mainAxisSize: MainAxisSize.min,
+            //             children: [
+            //               Row(
+            //                 children: [
+            //                   Expanded(
+            //                     child: Text(
+            //                       widget.hostName,
+            //                       maxLines: 1,
+            //                       overflow: TextOverflow.ellipsis,
+            //                       style: GoogleFonts.poppins(
+            //                         color: Colors.white,
+            //                         fontSize: 14.sp,
+            //                         fontWeight: FontWeight.w600,
+            //                       ),
+            //                     ),
+            //                   ),
+            //                 ],
+            //               ),
+            //               SizedBox(height: 2.h),
+            //               Text(
+            //                 widget.liveTitle,
+            //                 maxLines: 1,
+            //                 overflow: TextOverflow.ellipsis,
+            //                 style: GoogleFonts.poppins(
+            //                   color: Colors.white.withOpacity(0.8),
+            //                   fontSize: 11.sp,
+            //                   fontWeight: FontWeight.w400,
+            //                 ),
+            //               ),
+            //             ],
+            //           ),
+            //         ),
+            //
+            //         // if (!widget.isFollowed && widget.hostId != null) ...[
+            //           SizedBox(width: 8.w),
+            //           GestureDetector(
+            //             onTap: widget.onFollowTap,
+            //             child: Container(
+            //               padding: EdgeInsets.symmetric(
+            //                 horizontal: 12.w,
+            //                 vertical: 6.h,
+            //               ),
+            //               decoration: BoxDecoration(
+            //                 color: const Color(0xFFFF467E),
+            //                 borderRadius: BorderRadius.circular(20.r),
+            //               ),
+            //               child: Text(
+            //                 'Follow',
+            //                 style: GoogleFonts.poppins(
+            //                   color: Colors.white,
+            //                   fontSize: 11.sp,
+            //                   fontWeight: FontWeight.w600,
+            //                 ),
+            //               ),
+            //             ),
+            //           ),
+            //         // ],
+            //       ],
+            //     ),
+            //   ),
+            // ),
             Positioned(
               top: 0,
               left: 0,
               right: 0,
               child: Container(
                 padding: EdgeInsets.only(
-                  // Push below dashboard header (tab bar) to avoid overlap
                   top: MediaQuery.of(context).padding.top + 96.h,
-                  left: 16.w,
-                  right: 16.w,
-                  bottom: 12.h,
+                  left: 18.w,
+                  right: 18.w,
+                  bottom: 14.h,
                 ),
+                // padding: EdgeInsets.only(
+                //   // Push below dashboard header (tab bar) to avoid overlap
+                //   top: MediaQuery.of(context).padding.top + 96.h,
+                //   left: 16.w,
+                //   right: 16.w,
+                //   bottom: 12.h,
+                // ),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -472,105 +607,68 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Pause / play button (Agora only)
-                    if (!widget.useAntMediaStream)
-                      GestureDetector(
-                        onTap: _togglePause,
-                        child: Container(
-                          width: 36.w,
-                          height: 36.w,
-                          decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.65),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            _isPaused ? Icons.play_arrow : Icons.pause,
-                            color: Colors.white,
-                            size: 20.w,
-                          ),
-                        ),
-                      ),
-                    if (!widget.useAntMediaStream) SizedBox(width: 10.w),
-                    // Host avatar
+                    // Host Avatar
                     Container(
-                      width: 40.w,
-                      height: 40.w,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                      width: 48.w,
+                      height: 48.w,
+                      decoration: const BoxDecoration(
                         shape: BoxShape.circle,
                       ),
                       child: widget.hostAvatarUrl != null
                           ? ClipOval(
-                              child: Image.network(
-                                widget.hostAvatarUrl!,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    _buildAvatarPlaceholder(),
-                              ),
-                            )
+                        child: Image.network(
+                          widget.hostAvatarUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => _buildAvatarPlaceholder(),
+                        ),
+                      )
                           : _buildAvatarPlaceholder(),
                     ),
-                    SizedBox(width: 10.w),
-                    // Name + title
+
+                    SizedBox(width: 12.w),
+
+                    // Host Name
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  widget.hostName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.white,
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 2.h),
-                          Text(
-                            widget.liveTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.poppins(
-                              color: Colors.white.withOpacity(0.8),
-                              fontSize: 11.sp,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        widget.hostName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.2,
+                        ),
                       ),
                     ),
-                    if (!widget.isFollowed && widget.hostId != null) ...[
-                      SizedBox(width: 8.w),
-                      GestureDetector(
-                        onTap: widget.onFollowTap,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 6.h,
+
+                    SizedBox(width: 12.w),
+
+                    // Follow Button
+                    GestureDetector(
+                      onTap: widget.onFollowTap,
+                      child: Container(
+                        height: 42.h,
+                        padding: EdgeInsets.symmetric(horizontal: 22.w),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.20),
+                          borderRadius: BorderRadius.circular(22.r),
+                          border: Border.all(
+                            color: Colors.white,
+                            width: 1.2,
                           ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFF467E),
-                            borderRadius: BorderRadius.circular(20.r),
-                          ),
-                          child: Text(
-                            'Follow',
-                            style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontSize: 11.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          "Follow",
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
@@ -588,18 +686,18 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
                     height: 140.h,
                     child: _commentManager.comments.isNotEmpty
                         ? SocialLiveCommentList(
-                            comments: _commentManager.comments,
-                          )
+                      comments: _commentManager.comments,
+                    )
                         : Align(
-                            alignment: Alignment.bottomLeft,
-                            child: Text(
-                              'No comments yet',
-                              style: GoogleFonts.poppins(
-                                color: Colors.white.withOpacity(0.6),
-                                fontSize: 12.sp,
-                              ),
-                            ),
-                          ),
+                      alignment: Alignment.bottomLeft,
+                      child: Text(
+                        'No comments yet',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white.withOpacity(0.6),
+                          fontSize: 12.sp,
+                        ),
+                      ),
+                    ),
                   ),
                 );
               },
@@ -731,9 +829,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
                             builder: (context, _) => _ActionIcon(
                               icon: Icons.card_giftcard,
                               label:
-                                  (_commentManager.roseCount +
-                                          _commentManager.diamondCount) >
-                                      0
+                              (_commentManager.roseCount +
+                                  _commentManager.diamondCount) >
+                                  0
                                   ? '${_commentManager.roseCount + _commentManager.diamondCount}'
                                   : 'Gift',
                             ),
@@ -799,26 +897,26 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
                     ),
                     child: ClipOval(
                       child:
-                          widget.liveThumbnailUrl != null &&
-                              widget.liveThumbnailUrl!.isNotEmpty
+                      widget.liveThumbnailUrl != null &&
+                          widget.liveThumbnailUrl!.isNotEmpty
                           ? Image.network(
-                              widget.liveThumbnailUrl!,
-                              fit: BoxFit.cover,
-                              width: 200.w,
-                              height: 200.w,
-                              errorBuilder: (_, __, ___) =>
-                                  _buildAudioOnlyAvatar(),
-                            )
+                        widget.liveThumbnailUrl!,
+                        fit: BoxFit.cover,
+                        width: 200.w,
+                        height: 200.w,
+                        errorBuilder: (_, __, ___) =>
+                            _buildAudioOnlyAvatar(),
+                      )
                           : widget.hostAvatarUrl != null &&
-                                widget.hostAvatarUrl!.isNotEmpty
+                          widget.hostAvatarUrl!.isNotEmpty
                           ? Image.network(
-                              widget.hostAvatarUrl!,
-                              fit: BoxFit.cover,
-                              width: 200.w,
-                              height: 200.w,
-                              errorBuilder: (_, __, ___) =>
-                                  _buildAudioOnlyAvatar(),
-                            )
+                        widget.hostAvatarUrl!,
+                        fit: BoxFit.cover,
+                        width: 200.w,
+                        height: 200.w,
+                        errorBuilder: (_, __, ___) =>
+                            _buildAudioOnlyAvatar(),
+                      )
                           : _buildAudioOnlyAvatar(),
                     ),
                   ),
@@ -985,3 +1083,4 @@ class _ActionIcon extends StatelessWidget {
     );
   }
 }
+

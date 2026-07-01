@@ -3634,36 +3634,64 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       const flipIconUrl = 'assets/images/social/figma_flip.svg';
       const enhanceIconUrl = 'assets/images/social/figma_enhance.svg';
       const effectsIconUrl = 'assets/images/social/figma_effects.svg';
-      const settingsIconUrl = 'assets/images/social/figma_settings.svg';
-      const shareIconUrl = 'assets/images/social/figma_share.svg';
+      const settingsIconUrl = 'assets/icons/live/setting.png';
+
+      const shareIconUrl = 'assets/icons/live/share.png';
 
       // Show Live tab selection UI with sub-tabs + practice overlay and Go LIVE CTA
       return Scaffold(
         backgroundColor: AppColors.cameraBackground,
         body: Stack(
           children: [
-            // Camera preview (background) - if a DeepAR effect is selected show DeepAR preview
-            if (_provider.useDeepARCamera && _provider.selectedEffect != null)
-              Positioned.fill(
-                child: DeepARCameraWidget(
-                  initialEffect: _provider.selectedEffect?.id,
-                  onInitialized: () {
-                    debugPrint('DeepAR initialized in Live selection preview');
-                  },
-                  onError: (error) {
-                    debugPrint('DeepAR error in Live preview: $error');
-                  },
-                ),
+            // // Camera preview (background) - if a DeepAR effect is selected show DeepAR preview
+            // if (_provider.useDeepARCamera && _provider.selectedEffect != null)
+            //   Positioned.fill(
+            //     child: DeepARCameraWidget(
+            //       initialEffect: _provider.selectedEffect?.id,
+            //       onInitialized: () {
+            //         debugPrint('DeepAR initialized in Live selection preview');
+            //       },
+            //       onError: (error) {
+            //         debugPrint('DeepAR error in Live preview: $error');
+            //       },
+            //     ),
+            //   )
+            // else
+            //   SocialCameraBackground(
+            //     isPhotoMode: true,
+            //     isVideoMode: false,
+            //     hasCameraPermission: _cameraManager.hasCameraPermission,
+            //     cameraController: _cameraManager.cameraController,
+            //     backgroundImagePath: _liveVideoBackgroundPath,
+            //   ),
+
+            Positioned.fill(
+              child: _liveVisualSelectedIndex == 1
+                  ? const ColoredBox(
+                color: Colors.black,
               )
-            else
-              SocialCameraBackground(
+                  : (_provider.useDeepARCamera &&
+                  _provider.selectedEffect != null)
+                  ? DeepARCameraWidget(
+                initialEffect: _provider.selectedEffect?.id,
+                onInitialized: () {
+                  debugPrint('DeepAR initialized in Live selection preview');
+                },
+                onError: (error) {
+                  debugPrint(error.toString());
+                },
+              )
+                  : SocialCameraBackground(
                 isPhotoMode: true,
                 isVideoMode: false,
-                hasCameraPermission: _cameraManager.hasCameraPermission,
-                cameraController: _cameraManager.cameraController,
-                backgroundImagePath: _liveVideoBackgroundPath,
+                hasCameraPermission:
+                _cameraManager.hasCameraPermission,
+                cameraController:
+                _cameraManager.cameraController,
+                backgroundImagePath:
+                _liveVideoBackgroundPath,
               ),
-
+            ),
             // Safe area content
             SafeArea(
               child: Stack(
@@ -3695,6 +3723,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                   ),
 
                   // Practice mode overlay near top (title + description + Practice now)
+                  if (_liveVisualSelectedIndex == 0)
                   Positioned(
                     // left: 22.w,
                     right: 10.w,
@@ -3758,9 +3787,11 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                     ),
                   ),
 
+
                   // Row of icon buttons (Flip, Enhance, Effects, Settings, Share) above Go LIVE
+                  if (_liveVisualSelectedIndex == 0)
                   Positioned(
-                    left: 22.w,
+                    left: 15.w,
                     right: 22.w,
                     bottom: 200.h,
                     child: SingleChildScrollView(
@@ -3798,7 +3829,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                             'Effects',
                             onTap: () async {
                               final EffectItem? selected =
-                                  await EffectsBottomSheet.show(context);
+                              await EffectsBottomSheet.show(context);
                               if (selected != null) {
                                 await _applySelectedEffect(selected);
                               }
@@ -3827,6 +3858,310 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                       ),
                     ),
                   ),
+                  // if (_liveVisualSelectedIndex == 0)
+                  Positioned(
+                    left: 15.w,
+                    right: 22.w,
+                    bottom: 200.h,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          _liveIconButton(
+                            flipIconUrl,
+                            'Flip',
+                            onTap: () async {
+                              // Switch between primary (back) and secondary (front) camera (UI only, not sent to API)
+                              if (_liveStreamingService.isInitialized) {
+                                await _liveStreamingService.switchCamera();
+                              } else if (_provider.useDeepARCamera) {
+                                await DeepARService.instance.switchCamera();
+                              } else {
+                                await _cameraManager.switchCamera();
+                              }
+                              _provider.toggleLiveCameraFacing();
+                            },
+                          ),
+                          SizedBox(width: 18.w),
+                          _liveIconButton(
+                            enhanceIconUrl,
+                            'Enhance',
+                            onTap: () {
+                              // Open enhance/effects sheet
+                              EffectsBottomSheet.show(context);
+                            },
+                          ),
+                          SizedBox(width: 18.w),
+                          _liveIconButton(
+                            effectsIconUrl,
+                            'Effects',
+                            onTap: () async {
+                              final EffectItem? selected =
+                              await EffectsBottomSheet.show(context);
+                              if (selected != null) {
+                                await _applySelectedEffect(selected);
+                              }
+                            },
+                          ),
+                          SizedBox(width: 18.w),
+                          _liveIconButton(
+                            settingsIconUrl,
+                            'Settings',
+                            onTap: () {
+                              LiveSettingsBottomSheet.show(
+                                context,
+                                provider: _provider,
+                              );
+                            },
+                          ),
+                          SizedBox(width: 18.w),
+                          _liveIconButton(
+                            shareIconUrl,
+                            'Share',
+                            onTap: () {
+                              Share.share('Join my live stream!');
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+
+                  if (_liveVisualSelectedIndex == 1)
+                    Positioned.fill(
+                      child: SafeArea(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            0.w,
+                            0.h,
+                            0.w,
+                            200.h,
+                          ),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0xff1A1A1A),
+                              borderRadius: BorderRadius.only(bottomRight: Radius.circular(45),bottomLeft: Radius.circular(45)),
+                            ),
+                            child: Column(
+                              children: [
+                                Positioned(
+                                  left: 16.w,
+                                  top: 10.h,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      _provider.setMainTabIndex(0); // Reset to Post tab
+                                    },
+                                    child: Align(
+                                      alignment: AlignmentGeometry.topLeft,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 18.0,vertical: 20),
+                                        child: Container(
+                                          width: 40.w,
+                                          height: 40.h,
+                                          decoration: BoxDecoration(
+                                            color: AppColors.cameraSemiTransparentWhite23,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Center(
+                                            child: Icon(
+                                              Icons.close,
+                                              color: Colors.white,
+                                              size: 20.w,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+
+
+                                SizedBox(height: 16.h),
+
+                                //----------------------------------
+                                // MIC
+                                //----------------------------------
+
+                                Container(
+                                  width: 130.w,
+                                  height: 130.w,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.white.withOpacity(.08),
+                                  ),
+                                  child: Center(
+                                    child: Container(
+                                      width: 104.w,
+                                      height: 104.w,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Colors.white.withOpacity(.12),
+                                      ),
+                                      child: Center(
+                                        child: Container(
+                                          width: 78.w,
+                                          height: 78.w,
+                                          decoration: const BoxDecoration(
+                                            color: Colors.white,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Padding(
+                                            padding: EdgeInsets.all(12.w),
+                                            child: Image.asset(
+                                              "assets/icons/live/mic.png",
+                                              fit: BoxFit.contain,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+
+                                SizedBox(height: 24.h),
+
+                                //----------------------------------
+                                // TITLE
+                                //----------------------------------
+
+                                Text(
+                                  "Go LIVE with audio",
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.sora(
+                                    fontSize: 20.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                    height: 1,
+                                    letterSpacing: 0,
+                                  ),
+                                ),
+
+                                SizedBox(height: 18.h),
+
+                                //----------------------------------
+                                // DESCRIPTION
+                                //----------------------------------
+
+                                Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                                  child: Text(
+                                    "Listeners will only listen to your audio.No camera access required.",
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.sora(
+                                      fontSize: 16.sp,
+                                      color: const Color(0xff8F8F8F),
+                                      fontWeight: FontWeight.w400,
+                                      height: 1.45,
+                                    ),
+                                  ),
+                                ),
+
+                                const Spacer(),
+
+                                //----------------------------------
+                                // SETTINGS + SHARE
+                                //----------------------------------
+
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+
+                                    Column(
+                                      children: [
+
+                                        GestureDetector(
+                                          onTap: () {
+                                            LiveSettingsBottomSheet.show(
+                                              context,
+                                              provider: _provider,
+                                            );
+                                          },
+                                          child: Container(
+                                            width: 64.w,
+                                            height: 64.w,
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xff2D2D2D),
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: Colors.white10,
+                                              ),
+                                            ),
+                                            child: Center(
+                                              child: Image.asset(
+                                                settingsIconUrl,
+                                                width: 26.w,
+                                                height: 26.w,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+
+                                        SizedBox(height: 12.h),
+
+                                        Text(
+                                          "Settings",
+                                          style: GoogleFonts.sora(
+                                            color: Colors.white,
+                                            fontSize: 16.sp,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                    SizedBox(width: 42.w),
+
+                                    Column(
+                                      children: [
+
+                                        GestureDetector(
+                                          onTap: () {
+                                            Share.share("Join my live stream!");
+                                          },
+                                          child: Container(
+                                            width: 64.w,
+                                            height: 64.w,
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xff2D2D2D),
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: Colors.white10,
+                                              ),
+                                            ),
+                                            child: Center(
+                                              child: Image.asset(
+                                                shareIconUrl,
+                                                width: 26.w,
+                                                height: 26.w,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+
+                                        SizedBox(height: 12.h),
+
+                                        Text(
+                                          "Share",
+                                          style: GoogleFonts.sora(
+                                            color: Colors.white,
+                                            fontSize: 16.sp,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+
+                                SizedBox(height: 26.h),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
 
                   Positioned(
                     left: 12.w,
@@ -3988,7 +4323,10 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               _provider.setSelectedSong(song);
             }
           },
+          // onClose: _handleLiveVideoCloseOrEnd,
+
           onClose: () async {
+
             // Stop audio streaming if active (Agora or Ant Media)
             if (_provider.isRecording) {
 
@@ -4115,6 +4453,12 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               await TagBusinessBottomSheet.show(context);
             }
           },
+          onGoalTap: _onGoalTap,
+          onMoreTap: () {
+            LiveSettingsBottomSheet.show(context, provider: _provider);
+          },
+
+
         ),
       );
     }
