@@ -1,5 +1,7 @@
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_request.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_response.dart';
+import 'package:mr_amani_customer_app/features/social_media_live/data/models/live_stats_model.dart';
+import 'package:mr_amani_customer_app/features/social_media_live/data/models/live_viewer_model.dart';
 
 import '../models/social_media_live_model.dart';
 
@@ -75,4 +77,16 @@ abstract class SocialMediaLiveRemoteDataSource {
     required String liveId,
     required InviteLiveGuestRequestModel request,
   });
+
+  Future<LiveViewerResponseModel> getLiveAudience(
+      String liveId,
+      );
+
+  Future<void> removeLiveAudience({
+    required String liveId,
+    required String userId,
+  });
+  Future<LiveStatsResponseModel> getLiveStats(
+      String liveId,
+      );
 }

@@ -205,6 +205,19 @@ class ApiEndpoints {
   static String removeFriend(String userId) =>
       'social/api/v2/friendRequest/delete/$userId';
 
+  /// Get audience list by Live Mongo Id
+  static String getLiveAudience(String liveMongoId) =>
+      '/social/api/v2/SocialMedia_Live/audience/$liveMongoId';
+
+  /// Remove user from live
+  static String removeLiveAudience(String liveMongoId) =>
+      '/social/api/v2/SocialMedia_Live/removeUser/$liveMongoId';
+
+  /// Get Live Audience Count
+  static String getLiveStats(
+      String liveId,) =>
+      '/social/api/v2/SocialMedia_Live/stats/$liveId';
+
 
   // Favorites endpoints
   static const String createFavorite = '/api/v2/MyFavorites/create';

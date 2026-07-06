@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_request.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_response.dart';
+import 'package:mr_amani_customer_app/features/social_media_live/data/models/live_stats_model.dart';
+import 'package:mr_amani_customer_app/features/social_media_live/data/models/live_viewer_model.dart';
 
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/api_endpoints.dart';
@@ -114,6 +116,177 @@ class SocialMediaLiveRemoteDataSourceImpl
             e.message ??
             "Server Error",
         statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<LiveViewerResponseModel> getLiveAudience(
+      String liveId,
+      ) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.getLiveAudience(liveId),
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+
+        if (data is Map<String, dynamic>) {
+          return LiveViewerResponseModel.fromJson(data);
+        }
+
+        throw const ServerException(
+          'Invalid response format',
+        );
+      }
+
+      throw ServerException(
+        'Failed to fetch viewers',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw const NotFoundException(
+          'Audience endpoint not found',
+        );
+      } else if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(
+          e.message ?? 'Network error occurred',
+        );
+      } else {
+        throw ServerException(
+          e.response?.data?['message'] ??
+              e.message ??
+              'Server error occurred',
+          statusCode: e.response?.statusCode,
+        );
+      }
+    } catch (e) {
+      if (e is ServerException ||
+          e is NetworkException) {
+        rethrow;
+      }
+
+      throw ServerException(
+        'Unexpected error: ${e.toString()}',
+      );
+    }
+  }
+
+  @override
+  Future<void> removeLiveAudience({
+    required String liveId,
+    required String userId,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.removeLiveAudience(liveId),
+        data: {
+          "userId": userId,
+        },
+      );
+
+      if (response.statusCode != 200 &&
+          response.statusCode != 201) {
+        throw ServerException(
+          'Failed to remove viewer',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw const NotFoundException(
+          'Remove viewer endpoint not found',
+        );
+      } else if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(
+          e.message ?? 'Network error occurred',
+        );
+      } else {
+        throw ServerException(
+          e.response?.data?['message'] ??
+              e.message ??
+              'Server error occurred',
+          statusCode: e.response?.statusCode,
+        );
+      }
+    } catch (e) {
+      if (e is ServerException ||
+          e is NetworkException) {
+        rethrow;
+      }
+
+      throw ServerException(
+        'Unexpected error: ${e.toString()}',
+      );
+    }
+  }
+
+  @override
+  Future<LiveStatsResponseModel> getLiveStats(
+      String liveId,
+      ) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.getLiveStats(liveId),
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+
+        if (data is Map<String, dynamic>) {
+          return LiveStatsResponseModel.fromJson(data);
+        }
+
+        throw const ServerException(
+          'Invalid response format',
+        );
+      }
+
+      throw ServerException(
+        'Failed to fetch live stats',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+
+      if (e.response?.statusCode == 404) {
+        throw const NotFoundException(
+          'Live stats endpoint not found',
+        );
+      }
+
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(
+          e.message ?? 'Network error occurred',
+        );
+      }
+
+      throw ServerException(
+        e.response?.data?['message'] ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+
+    } catch (e) {
+
+      if (e is ServerException ||
+          e is NetworkException) {
+        rethrow;
+      }
+
+      throw ServerException(
+        'Unexpected error: ${e.toString()}',
       );
     }
   }

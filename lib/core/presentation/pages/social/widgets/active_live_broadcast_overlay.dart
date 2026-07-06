@@ -4,9 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_live_comment_list.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_music_pill.dart';
 import 'package:mr_amani_customer_app/core/services/comment_manager.dart';
+import 'package:mr_amani_customer_app/features/social_media_live/data/models/live_viewer_model.dart';
+import 'package:mr_amani_customer_app/features/social_media_live/presentation/providers/social_media_live_provider.dart';
+import 'package:provider/provider.dart';
 
 /// Active live broadcast chrome (Figma): music pill, power end, comments, toolbar.
-class ActiveLiveBroadcastOverlay extends StatelessWidget {
+class ActiveLiveBroadcastOverlay extends StatefulWidget {
   const ActiveLiveBroadcastOverlay({
     super.key,
     required this.audienceCount,
@@ -34,6 +37,8 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
     this.isLivePaused = false,
     this.onGoalTap,
     this.isAudioLive = false,
+    required this.liveId,
+
   });
 
   final int audienceCount;
@@ -64,9 +69,13 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
   final bool isLivePaused;
   final VoidCallback? onGoalTap;
   final bool isAudioLive;
+  final String liveId;
 
+  @override
+  State<ActiveLiveBroadcastOverlay> createState() => _ActiveLiveBroadcastOverlayState();
+}
 
-
+class _ActiveLiveBroadcastOverlayState extends State<ActiveLiveBroadcastOverlay> {
   String _formatDuration(Duration duration) {
     final hours = duration.inHours.toString().padLeft(2, '0');
     final minutes = (duration.inMinutes % 60).toString().padLeft(2, '0');
@@ -75,9 +84,18 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
   }
 
   @override
+  void initState() {
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<SocialMediaLiveProvider>()
+          .getLiveStats(widget.liveId);
+    });
+    super.initState();
+  }
+  @override
   Widget build(BuildContext context) {
-    final elapsed = liveStartTime != null
-        ? (liveTimerEnd ?? DateTime.now()).difference(liveStartTime!)
+    final elapsed = widget.liveStartTime != null
+        ? (widget.liveTimerEnd ?? DateTime.now()).difference(widget.liveStartTime!)
         : Duration.zero;
 
     return Stack(
@@ -91,12 +109,59 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
             children: [
 
               Spacer(),
+              GestureDetector(
+                onTap: () {
+                },
+                child: Container(
+                  height: 52.h,
+                  padding: EdgeInsets.symmetric(horizontal: 10.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(30.r),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.12),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+
+                      Consumer<SocialMediaLiveProvider>(
+                        builder: (context, provider, _) {
+
+                          debugPrint(
+                            "Gift Goal : "
+                                "${provider.giftGoal?.currentQuantity ?? 0}"
+                                "/"
+                                "${provider.giftGoal?.targetQuantity ?? 0}",
+                          );
+
+                          return Text(
+                            "${provider.giftGoal?.currentQuantity ?? 0}"
+                                "/"
+                                "${provider.giftGoal?.targetQuantity ?? 0}",
+                            style: GoogleFonts.poppins(
+                              color: Colors.white,
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          );
+                        },
+                      ),
+                      SizedBox(width: 5.w,),
+                      Icon(Icons.card_giftcard,color: Colors.white,),
+
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(width: 8.w),
 
 
               // Timer
               Container(
                 height: 52.h,
-                padding: EdgeInsets.symmetric(horizontal: 18.w),
+                padding: EdgeInsets.symmetric(horizontal: 10.w),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(30.r),
@@ -121,11 +186,14 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
               // Audience
               GestureDetector(
                 onTap: () {
-                  _showViewerBottomSheet(context);
+                  _showViewerBottomSheet(
+                    context,
+                    widget.liveId,
+                  );
                 },
                 child: Container(
                   height: 52.h,
-                  padding: EdgeInsets.symmetric(horizontal: 18.w),
+                  padding: EdgeInsets.symmetric(horizontal: 10.w),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(30.r),
@@ -142,13 +210,23 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
                         color: Colors.white,
                       ),
                       SizedBox(width: 6.w),
-                      Text(
-                        '$audienceCount',
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
+
+                      Consumer<SocialMediaLiveProvider>(
+                        builder: (context, provider, _) {
+
+                          debugPrint(
+                            "UI Rebuild Count : ${provider.viewerCount}",
+                          );
+
+                          return Text(
+                            provider.viewerCount.toString(),
+                            style: GoogleFonts.poppins(
+                              color: Colors.white,
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -163,7 +241,7 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
                 // onTap: () {
                 //   _showEndLiveDialog(context);
                 // },
-                onTap: onEndLive,
+                onTap: widget.onEndLive,
                 child: Container(
                   width: 52.w,
                   height: 52.w,
@@ -198,7 +276,7 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
         //   ),
         // ),
         // Comments — left
-        if (!isAudioLive)
+        if (!widget.isAudioLive)
         Positioned(
           left: 12.w,
           bottom: 110.h,
@@ -209,9 +287,9 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               ListenableBuilder(
-                listenable: commentManager,
+                listenable: widget.commentManager,
                 builder: (context, _) {
-                  final comments = commentManager.comments;
+                  final comments = widget.commentManager.comments;
                   if (comments.isEmpty) return const SizedBox.shrink();
                   return SocialLiveCommentList(
                     comments: comments,
@@ -234,42 +312,42 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 12.w),
             child: Row(
               children: [
-                if (!isAudioLive)...[
-                  _toolbarButton(Icons.auto_fix_high, onEffectsTap),
+                if (!widget.isAudioLive)...[
+                  _toolbarButton(Icons.auto_fix_high, widget.onEffectsTap),
                   SizedBox(width: 12.w),
 
                 ],
 
 
                 _toolbarButton(
-                  isLivePaused ? Icons.play_arrow : Icons.pause,
-                  onPauseResumeTap,
+                  widget.isLivePaused ? Icons.play_arrow : Icons.pause,
+                  widget.onPauseResumeTap,
                 ),
                 SizedBox(width: 12.w),
 
-                _toolbarButton(isMuted ? Icons.mic_off : Icons.mic, onMicTap),
+                _toolbarButton(widget.isMuted ? Icons.mic_off : Icons.mic, widget.onMicTap),
                 SizedBox(width: 12.w),
 
-                if (!isAudioLive)...[
-                  _toolbarButtonImage("assets/icons/live/flip.png", onFlipCameraTap),
+                if (!widget.isAudioLive)...[
+                  _toolbarButtonImage("assets/icons/live/flip.png", widget.onFlipCameraTap),
                   SizedBox(width: 12.w),
 
                 ],
 
-                _toolbarButtonImage("assets/icons/live/goal.png",onGoalTap),
+                _toolbarButtonImage("assets/icons/live/goal.png",widget.onGoalTap),
                 SizedBox(width: 12.w),
 
-                _toolbarButton(Icons.people_outline, onBringFriendsTap),
+                _toolbarButton(Icons.people_outline, widget.onBringFriendsTap),
                 SizedBox(width: 12.w),
 
-                _toolbarButton(Icons.near_me_outlined, onShareTap),
+                _toolbarButton(Icons.near_me_outlined, widget.onShareTap),
                 SizedBox(width: 12.w),
 
                 // _toolbarButton(Icons.chat_bubble_outline, onChatTap),
                 // SizedBox(width: 12.w),
 
 
-                _toolbarButton(Icons.more_horiz, onMoreTap),
+                _toolbarButton(Icons.more_horiz, widget.onMoreTap),
               ],
             ),
           ),
@@ -297,7 +375,6 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _toolbarButton(IconData icon, VoidCallback? onTap) {
     return GestureDetector(
@@ -331,10 +408,18 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
       ),
     );
   }
-  void _showViewerBottomSheet(BuildContext context) {
-    final searchController = TextEditingController();
 
-    List<DummyViewer> viewers = List.from(dummyViewers);
+  void _showViewerBottomSheet(
+      BuildContext context,
+      String liveId,
+      ) {
+
+    final provider =
+    context.read<SocialMediaLiveProvider>();
+
+    provider.getLiveAudience(liveId);
+
+    final searchController =  TextEditingController();
 
     showModalBottomSheet(
       context: context,
@@ -389,15 +474,7 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
                       child: TextField(
                         controller: searchController,
                         onChanged: (value) {
-                          setState(() {
-                            viewers = dummyViewers
-                                .where(
-                                  (e) => e.name
-                                  .toLowerCase()
-                                  .contains(value.toLowerCase()),
-                            )
-                                .toList();
-                          });
+                          provider.searchViewer(value);
                         },
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
@@ -429,23 +506,42 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
                     ),
 
                     Expanded(
-                      child: ListView.builder(
-                        padding: EdgeInsets.only(
-                          left: 20.w,
-                          right: 20.w,
-                          bottom: 25.h,
-                        ),
-                        itemCount: viewers.length,
-                        itemBuilder: (context, index) {
+                      child: Consumer<SocialMediaLiveProvider>(
+                        builder: (context, provider, _) {
 
-                          final viewer = viewers[index];
+                          if (provider.isViewerLoading) {
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          }
 
-                          return _viewerTile(
-                            viewer,
-                                () {
-                              setState(() {
-                                viewers.removeAt(index);
-                              });
+                          if (provider.viewers.isEmpty) {
+                            return Center(
+                              child: Text(
+                                "No Viewers Found",
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white70,
+                                ),
+                              ),
+                            );
+                          }
+
+                          return ListView.builder(
+                            padding: EdgeInsets.only(
+                              left: 20.w,
+                              right: 20.w,
+                              bottom: 25.h,
+                            ),
+                            itemCount: provider.viewers.length,
+                            itemBuilder: (context, index) {
+
+                              final viewer =
+                              provider.viewers[index];
+
+                              return _viewerTile(
+                                viewer: viewer,
+                                liveId: liveId,
+                              );
                             },
                           );
                         },
@@ -461,10 +557,10 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
     );
   }
 
-  Widget _viewerTile(
-      DummyViewer viewer,
-      VoidCallback onRemove,
-      ) {
+  Widget _viewerTile({
+    required LiveViewerModel viewer,
+    required String liveId,
+  }){
     return Padding(
       padding: EdgeInsets.only(bottom: 22.h),
       child: Row(
@@ -472,7 +568,11 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
 
           CircleAvatar(
             radius: 20.r,
-            backgroundImage: NetworkImage(viewer.image),
+            child: Text(
+              viewer.user.firstName.isNotEmpty
+                  ? viewer.user.firstName[0]
+                  : "?",
+            ),
           ),
 
           SizedBox(width: 12.w),
@@ -483,7 +583,7 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
               children: [
 
                 Text(
-                  viewer.name,
+                  viewer.user.fullName,
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 15.sp,
@@ -494,7 +594,12 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
                 SizedBox(height: 2.h),
 
                 Text(
-                  viewer.joinedTime,
+                  viewer.joinedAt == null
+                      ? ""
+                      : viewer.joinedAt!
+                      .toLocal()
+                      .toString()
+                      .substring(0,16),
                   style: GoogleFonts.poppins(
                     color: Colors.white60,
                     fontSize: 12.sp,
@@ -505,7 +610,29 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
           ),
 
           GestureDetector(
-            onTap: onRemove,
+            // onTap: onRemove,
+            onTap: () async {
+
+              final provider =
+              context.read<SocialMediaLiveProvider>();
+
+              final success =
+              await provider.removeLiveAudience(
+                liveId: liveId,
+                userId: viewer.userId,
+              );
+
+              if (success && context.mounted) {
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      "Viewer removed successfully",
+                    ),
+                  ),
+                );
+              }
+            },
             child: Container(
               width: 89.w,
               height: 36.h,
@@ -531,76 +658,3 @@ class ActiveLiveBroadcastOverlay extends StatelessWidget {
   }
 }
 
-class DummyViewer {
-  final String name;
-  final String image;
-  final String joinedTime;
-
-  const DummyViewer({
-    required this.name,
-    required this.image,
-    required this.joinedTime,
-  });
-}
-final List<DummyViewer> dummyViewers = [
-  DummyViewer(
-    name: "Alice Smith",
-    image: "https://i.pravatar.cc/150?img=1",
-    joinedTime: "2 minutes ago",
-  ),
-  DummyViewer(
-    name: "Sophia Martinez",
-    image: "https://i.pravatar.cc/150?img=2",
-    joinedTime: "3 minutes ago",
-  ),
-  DummyViewer(
-    name: "James Wilson",
-    image: "https://i.pravatar.cc/150?img=3",
-    joinedTime: "10 minutes ago",
-  ),
-  DummyViewer(
-    name: "Emma Johnson",
-    image: "https://i.pravatar.cc/150?img=4",
-    joinedTime: "10 minutes ago",
-  ),
-  DummyViewer(
-    name: "Sophia Chen",
-    image: "https://i.pravatar.cc/150?img=5",
-    joinedTime: "2 minutes ago",
-  ),
-  DummyViewer(
-    name: "Marcus Johnson",
-    image: "https://i.pravatar.cc/150?img=6",
-    joinedTime: "5 minutes ago",
-  ),
-  DummyViewer(
-    name: "Aisha Patel",
-    image: "https://i.pravatar.cc/150?img=7",
-    joinedTime: "12 minutes ago",
-  ),
-  DummyViewer(
-    name: "Liam O'Brien",
-    image: "https://i.pravatar.cc/150?img=8",
-    joinedTime: "18 minutes ago",
-  ),
-  DummyViewer(
-    name: "Yuki Tanaka",
-    image: "https://i.pravatar.cc/150?img=9",
-    joinedTime: "25 minutes ago",
-  ),
-  DummyViewer(
-    name: "Carlos Rivera",
-    image: "https://i.pravatar.cc/150?img=10",
-    joinedTime: "33 minutes ago",
-  ),
-  DummyViewer(
-    name: "Olivia Brown",
-    image: "https://i.pravatar.cc/150?img=11",
-    joinedTime: "40 minutes ago",
-  ),
-  DummyViewer(
-    name: "Noah Davis",
-    image: "https://i.pravatar.cc/150?img=12",
-    joinedTime: "1 hour ago",
-  ),
-];

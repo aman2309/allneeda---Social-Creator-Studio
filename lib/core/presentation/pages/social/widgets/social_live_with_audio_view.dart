@@ -531,6 +531,8 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> {
                       isLivePaused: _isLivePaused,
                       onGoalTap: widget.onGoalTap,
                       isAudioLive : true,
+
+                      liveId:_liveStreamingService.currentLiveMongoId??"",
                     ),
 
                   // Comment section positioned above channel names but below other controls (only show when recording)
