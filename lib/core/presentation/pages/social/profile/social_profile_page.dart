@@ -30,8 +30,6 @@ import 'package:mr_amani_customer_app/features/social_reels/data/models/reel_mod
 import 'package:mr_amani_customer_app/features/social_reels/domain/repositories/social_reel_repository.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/get_reels_by_auth.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
-// UpdateReel import will be needed when edit functionality is implemented
-// import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/update_reel.dart';
 import 'package:mr_amani_customer_app/features/social_rooms/data/models/room_model.dart';
 import 'package:mr_amani_customer_app/features/social_rooms/domain/repositories/room_repository.dart';
 import 'package:mr_amani_customer_app/features/social_rooms/domain/usecases/get_rooms_by_auth.dart';
@@ -87,15 +85,11 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   final GetRoomsByAuth _getRoomsByAuth = sl<GetRoomsByAuth>();
   final GetReelDraftsByAuth _getReelDraftsByAuth = sl<GetReelDraftsByAuth>();
   final DeleteReelDraft _deleteReelDraft = sl<DeleteReelDraft>();
-  // UpdateReel will be used when edit navigation is implemented
-  // final UpdateReel _updateReel = sl<UpdateReel>();
   final SocialReelRepository _reelRepository = sl<SocialReelRepository>();
   bool _hasInitialized = false;
   int _lastProfileSessionGeneration = 0;
 
   late final TabController _tabController;
-
-  bool _hasRetriedProfile = false;
 
   final ScrollController _scrollController = ScrollController();
 
@@ -107,88 +101,22 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   List<TemplateModel> _savedTemplates = [];
   bool _isLoadingSavedTemplates = false;
   String? _savedTemplatesError;
-  // Future<void> _togglePin(ReelModel post) async {
-  //   try {
-  //     final postId = post.realPostId;
-  //
-  //     if (postId == null) {
-  //       AppSnackbar.showError("Invalid post", context: context);
-  //       return;
-  //     }
-  //
-  //     final result = await _reelRepository.updatePinStatus(postId);
-  //
-  //     result.fold(
-  //           (failure) {
-  //         AppSnackbar.showError("Failed to update pin", context: context);
-  //       },
-  //           (response) {
-  //         final bool newPinValue =
-  //             response['data']?['pinVideo'] == true;
-  //
-  //         setState(() {
-  //           /// 🔥 CREATE NEW LIST (IMPORTANT)
-  //           _posts = _posts.map((p) {
-  //             if (p.id == post.id) {
-  //               return p.copyWith(pinVideo: newPinValue);
-  //             }
-  //             return p;
-  //           }).toList();
-  //
-  //           /// 🔥 SORT NEW LIST (NOT MUTATE OLD)
-  //           _posts = List.from(_posts)
-  //             ..sort((a, b) {
-  //               final aPin = (a.pinVideo ?? false) ? 1 : 0;
-  //               final bPin = (b.pinVideo ?? false) ? 1 : 0;
-  //               return bPin.compareTo(aPin);
-  //             });
-  //         });
-  //
-  //         AppSnackbar.showSuccess(
-  //           newPinValue ? "Pinned to profile" : "Unpinned from profile",
-  //           context: context,
-  //         );
-  //       },
-  //     );
-  //   } catch (e) {
-  //     AppSnackbar.showError("Something went wrong", context: context);
-  //   }
-  // }
+
   @override
   void initState() {
     super.initState();
-    // _tabController = TabController(length: 9, vsync: this);
     _tabController = TabController(length: 8, vsync: this);
-    // _scrollController.addListener(() {
-    //   if (_scrollController.position.pixels >=
-    //       _scrollController.position.maxScrollExtent - 200) {
-    //     debugPrint("📦 Reached bottom → load more");
-    //
-    //     loadMorePosts();
-    //   }
-    // });
-    // _scrollController.addListener(() {
-    //   if (_scrollController.position.pixels >=
-    //       _scrollController.position.maxScrollExtent) {
-    //     print("🔥 LOAD MORE TRIGGER");
-    //
-    //     loadMorePosts();
-    //   }
-    // });
     _scrollController.addListener(() {
       final position = _scrollController.position;
 
-      /// 🔥 TRIGGER BEFORE END (approx 60% scroll)
+      // Early load trigger (approx 60% scroll)
       if (position.pixels >= position.maxScrollExtent * 0.6) {
-        debugPrint("🔥 EARLY LOAD TRIGGER");
-
         loadMorePosts();
       }
     });
     ProfileGridRefreshNotifier.instance.addListener(
       _onProfileGridRefreshRequested,
     );
-    // Note: Profile data is loaded via loadPageData() when page becomes visible
   }
 
   void _onProfileGridRefreshRequested() {
@@ -235,9 +163,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
 
     // Handle shouldRefresh parameter change (when navigating back from create post/story)
     if (widget.shouldRefresh && !oldWidget.shouldRefresh) {
-      debugPrint(
-        'SocialProfilePage.didUpdateWidget: shouldRefresh changed to true, triggering incremental refresh',
-      );
       refreshIncremental();
     }
   }
@@ -325,7 +250,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
 
       final hasCachedGrid = ProfileContentCache.isValid && _posts.isNotEmpty;
       _loadPosts(showLoading: !hasCachedGrid);
-      // _loadRooms(showLoading: _rooms.isEmpty);
       _loadSavedReels(showLoading: _savedReels.isEmpty);
       _loadSavedTemplates(showLoading: _savedTemplates.isEmpty);
       _loadDrafts(showLoading: _drafts.isEmpty);
@@ -354,7 +278,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
       if (!mounted) return;
       profileProvider.loadProfile(forceRefresh: true);
       _loadPosts(showLoading: false);
-      // _loadRooms(showLoading: false);
       _loadSavedReels(showLoading: false);
       _loadSavedTemplates(showLoading: false);
       _loadDrafts(showLoading: false);
@@ -368,10 +291,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     _currentPage = 1;
     _hasMore = true;
 
-    debugPrint(
-      'SocialProfilePage.refreshIncremental: Starting incremental refresh',
-    );
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
@@ -384,68 +303,14 @@ class _SocialProfilePageState extends State<SocialProfilePage>
 
         // Refresh each tab's data incrementally instead of full reload
         _refreshPostsIncremental();
-        // _refreshRoomsIncremental();
         _refreshSavedReelsIncremental();
         _refreshDraftsIncremental();
 
-        debugPrint(
-          'SocialProfilePage.refreshIncremental: Completed incremental refresh',
-        );
       } catch (e) {
         debugPrint('SocialProfilePage.refreshIncremental: Error - $e');
       }
     });
   }
-
-  // /// Refresh posts incrementally without full reload
-  // Future<void> _refreshPostsIncremental() async {
-  //   if (_isLoadingPosts) return; // Don't refresh if already loading
-  //
-  //   debugPrint(
-  //     'SocialProfilePage._refreshPostsIncremental: Refreshing posts incrementally',
-  //   );
-  //
-  //   try {
-  //     final params = const GetReelsByAuthParams(
-  //       page: 1,
-  //       limit: 10,
-  //       status: true,
-  //       sortBy: 'created_at',
-  //       sortOrder: 'desc',
-  //     );
-  //
-  //     final result = await _getReelsByAuth(params);
-  //
-  //     if (mounted) {
-  //       result.fold(
-  //         (failure) {
-  //           // On failure, don't update UI - keep existing data
-  //           debugPrint(
-  //             'SocialProfilePage._refreshPostsIncremental: Failed to refresh posts - $failure',
-  //           );
-  //         },
-  //         (response) {
-  //           setState(() {
-  //             // _posts = response.data;
-  //             _posts = response.data;
-  //
-  //             /// 🔥 PIN SORT AGAIN
-  //             _posts.sort((a, b) {
-  //               final aPin = a.pinVideo == true ? 1 : 0;
-  //               final bPin = b.pinVideo == true ? 1 : 0;
-  //               return bPin.compareTo(aPin);
-  //             });
-  //           });
-  //           debugPrint(
-  //             'SocialProfilePage._refreshPostsIncremental: Successfully refreshed ${response.data.length} posts',
-  //           );
-  //         },
-  //       );
-  //     }
-  //   } catch (e) {
-  //     debugPrint('SocialProfilePage._refreshPostsIncremental: Exception - $e');
-  //   }
-  // }
 
   Future<void> _refreshPostsIncremental() async {
     if (_isLoadingPosts) return;
@@ -475,17 +340,17 @@ class _SocialProfilePageState extends State<SocialProfilePage>
           debugPrint("✅ API SUCCESS → ${newData.length} items");
 
           setState(() {
-            /// 🔥 PAGINATION LOGIC
+            // Pagination logic
             if (_currentPage == 1) {
               _posts = newData;
             } else {
               _posts.addAll(newData);
             }
 
-            /// 🔥 HAS MORE CHECK
+            // Has more check
             _hasMore = newData.length == _limit;
 
-            /// 🔥 PIN SORT
+            // Pin sort
             _posts = List.from(_posts)
               ..sort((a, b) {
                 final aPin = (a.pinVideo ?? false) ? 1 : 0;
@@ -501,32 +366,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     }
   }
 
-  // Future<void> loadMorePosts() async {
-  //   if (!_hasMore || _isLoadingPosts) return;
-  //
-  //   _currentPage++;
-  //
-  //   debugPrint("📥 Load more → page $_currentPage");
-  //
-  //   await _refreshPostsIncremental();
-  // }
-  // Future<void> loadMorePosts() async {
-  //   if (!_hasMore || _isLoadingPosts) return;
-  //
-  //   setState(() {
-  //     _isLoadingPosts = true; // 👈 ADD
-  //   });
-  //
-  //   _currentPage++;
-  //
-  //   print("📥 Load more → page $_currentPage");
-  //
-  //   await _refreshPostsIncremental();
-  //
-  //   setState(() {
-  //     _isLoadingPosts = false; // 👈 ADD
-  //   });
-  // }
   Future<void> loadMorePosts() async {
     if (!_hasMore || _isLoadingPosts) return;
 
@@ -536,7 +375,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
 
     _currentPage++;
 
-    print("📥 Load more → page $_currentPage");
+    debugPrint("📥 Load more → page $_currentPage");
 
     await _refreshPostsIncremental();
 
@@ -659,48 +498,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     }
   }
 
-  // Future<void> _loadPosts() async {
-  //   setState(() {
-  //     _isLoadingPosts = true;
-  //     _postsError = null;
-  //   });
-  //
-  //   final params = const GetReelsByAuthParams(
-  //     page: 1,
-  //     limit: 10,
-  //     status: true,
-  //     sortBy: 'created_at',
-  //     sortOrder: 'desc',
-  //   );
-  //
-  //   final result = await _getReelsByAuth(params);
-  //
-  //   if (mounted) {
-  //     result.fold(
-  //       (failure) {
-  //         setState(() {
-  //           _isLoadingPosts = false;
-  //           _postsError = _mapFailureToMessage(failure);
-  //         });
-  //       },
-  //       (response) {
-  //         setState(() {
-  //           _isLoadingPosts = false;
-  //           // _posts = response.data;
-  //           _posts = response.data;
-  //
-  //           /// 🔥 PINNED POSTS TOP
-  //           _posts.sort((a, b) {
-  //             final aPin = a.pinVideo == true ? 1 : 0;
-  //             final bPin = b.pinVideo == true ? 1 : 0;
-  //             return bPin.compareTo(aPin);
-  //           });
-  //         });
-  //       },
-  //     );
-  //   }
-  // }
-
   Future<void> _loadPosts({bool showLoading = true}) async {
     if (showLoading) {
       setState(() {
@@ -747,13 +544,13 @@ class _SocialProfilePageState extends State<SocialProfilePage>
           setState(() {
             _isLoadingPosts = false;
 
-            /// 🔥 SET DATA
+            // Set data
             _posts = List.from(data);
 
-            /// 🔥 HAS MORE CHECK
+            // Has more check
             _hasMore = data.length == _limit;
 
-            /// 🔥 PINNED POSTS TOP (SAFE)
+            // Pinned posts top
             _posts.sort((a, b) {
               final aPin = (a.pinVideo ?? false) ? 1 : 0;
               final bPin = (b.pinVideo ?? false) ? 1 : 0;
@@ -774,45 +571,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
       });
     }
   }
-
-  // Future<void> _loadRooms({bool showLoading = true}) async {
-  //   if (showLoading) {
-  //     setState(() {
-  //       _isLoadingRooms = true;
-  //       _roomsError = null;
-  //     });
-  //   } else {
-  //     _roomsError = null;
-  //   }
-  //
-  //   final params = const GetRoomsByAuthParams(
-  //     page: 1,
-  //     limit: 10,
-  //     status: true,
-  //     sortBy: 'created_at',
-  //     sortOrder: 'desc',
-  //   );
-  //
-  //   final result = await _getRoomsByAuth(params);
-  //
-  //   if (mounted) {
-  //     result.fold(
-  //       (failure) {
-  //         setState(() {
-  //           _isLoadingRooms = false;
-  //           _roomsError = _mapFailureToMessage(failure);
-  //         });
-  //       },
-  //       (response) {
-  //         setState(() {
-  //           _isLoadingRooms = false;
-  //           _rooms = response.data;
-  //           _persistToCache();
-  //         });
-  //       },
-  //     );
-  //   }
-  // }
 
   Future<void> _loadSavedReels({bool showLoading = true}) async {
     if (showLoading) {
@@ -900,10 +658,8 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     // Refresh posts, rooms, saved reels, and drafts in parallel
     await Future.wait([
       _loadPosts(),
-      // _loadRooms(),
       _loadSavedReels(),
       _loadSavedTemplates(),
-
       _loadDrafts(),
     ]);
   }
@@ -1084,167 +840,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     super.dispose();
   }
 
-  // @override
-  // Widget build(BuildContext context) {
-  //   final localizations = AppLocalizations.of(context)!;
-  //
-  //   // Listen to ProfileProvider changes - this will rebuild when profile loads
-  //   return Consumer<ProfileProvider>(
-  //     builder: (context, profileProvider, _) {
-  //       final userProfile = profileProvider.userProfile;
-  //       final isLoading = profileProvider.isLoading;
-  //
-  //       // Show loading indicator while profile is loading
-  //       if (isLoading && userProfile == null) {
-  //         return Scaffold(
-  //           backgroundColor: const Color(0xff111111),
-  //           body: const Center(
-  //             child: ThemedLoader(),
-  //           ),
-  //         );
-  //       }
-  //
-  //       // Get name from API if available
-  //       String name = '';
-  //       if (userProfile != null) {
-  //         final firstName = userProfile.firstName.trim();
-  //         final lastName = userProfile.lastName.trim();
-  //         name = '$firstName $lastName'.trim();
-  //       }
-  //
-  //       // Fallback to provider's profileName if name is empty (shouldn't happen but safety check)
-  //       final displayName = name.isNotEmpty
-  //           ? name
-  //           : (profileProvider.profileName.isNotEmpty
-  //                 ? profileProvider.profileName
-  //                 : '');
-  //
-  //       // Get bio and persona from API response if available
-  //       final String? bio = userProfile?.bio;
-  //       final String? persona = userProfile?.personType;
-  //
-  //       final editLabel =
-  //           localizations.translate('socialProfileEdit') ?? 'Edit';
-  //       final shareLabel =
-  //           localizations.translate('socialProfileShare') ?? 'Share & Earn';
-  //
-  //       // Get profile image - check if it's a network URL (not a default asset path)
-  //       final profileImagePath = profileProvider.profileImagePath;
-  //       final bool hasProfileImage =
-  //           profileImagePath.isNotEmpty && profileImagePath.startsWith('http');
-  //
-  //       String? firstName = userProfile?.firstName;
-  //       String? lastName = userProfile?.lastName;
-  //       if (firstName == null && lastName == null && displayName.isNotEmpty) {
-  //         final parts = displayName.trim().split(RegExp(r'\s+'));
-  //         firstName = parts.isNotEmpty ? parts.first : null;
-  //         lastName = parts.length > 1 ? parts.sublist(1).join(' ') : null;
-  //       }
-  //
-  //       return _buildContent(
-  //         context: context,
-  //         localizations: localizations,
-  //         profileProvider: profileProvider,
-  //         userProfile: userProfile,
-  //         name: displayName,
-  //         firstName: firstName,
-  //         lastName: lastName,
-  //         bio: bio,
-  //         persona: persona,
-  //         editLabel: editLabel,
-  //         shareLabel: shareLabel,
-  //         hasProfileImage: hasProfileImage,
-  //         profileImagePath: profileImagePath,
-  //       );
-  //     },
-  //   );
-  // }
-
-  @override
-  // Widget build(BuildContext context) {
-  //   final localizations = AppLocalizations.of(context)!;
-  //
-  //   return Consumer<ProfileProvider>(
-  //     builder: (context, profileProvider, _) {
-  //       final userProfile = profileProvider.userProfile;
-  //       final isLoading = profileProvider.isLoading;
-  //
-  //       /// 🔥 LOADING STATE (SAFE)
-  //       if (isLoading && userProfile == null) {
-  //         return const Scaffold(
-  //           backgroundColor: Color(0xff111111),
-  //           body: Center(
-  //             child: ThemedLoader(),
-  //           ),
-  //         );
-  //       }
-  //
-  //       /// 🔥 NAME BUILD (SAFE)
-  //       String name = '';
-  //       if (userProfile != null) {
-  //         final first = (userProfile.firstName ?? '').trim();
-  //         final last = (userProfile.lastName ?? '').trim();
-  //         name = '$first $last'.trim();
-  //       }
-  //
-  //       /// 🔥 FALLBACK NAME
-  //       final displayName = name.isNotEmpty
-  //           ? name
-  //           : (profileProvider.profileName.isNotEmpty
-  //           ? profileProvider.profileName
-  //           : '');
-  //
-  //       /// 🔥 EXTRA DATA
-  //       final String? bio = userProfile?.bio;
-  //       final String? persona = userProfile?.personType;
-  //
-  //       /// 🔥 LOCALIZED LABELS (SAFE)
-  //       final editLabel =
-  //           localizations.translate('socialProfileEdit') ?? 'Edit';
-  //
-  //       final shareLabel =
-  //           localizations.translate('socialProfileShare') ?? 'Share & Earn';
-  //
-  //       /// 🔥 PROFILE IMAGE CHECK
-  //       final profileImagePath = profileProvider.profileImagePath;
-  //       final bool hasProfileImage =
-  //           profileImagePath.isNotEmpty &&
-  //               profileImagePath.startsWith('http');
-  //
-  //       /// 🔥 FIRST / LAST NAME SAFE EXTRACTION
-  //       String? firstName = userProfile?.firstName;
-  //       String? lastName = userProfile?.lastName;
-  //
-  //       if ((firstName == null || firstName.isEmpty) &&
-  //           (lastName == null || lastName.isEmpty) &&
-  //           displayName.isNotEmpty) {
-  //         final parts = displayName.trim().split(RegExp(r'\s+'));
-  //
-  //         firstName = parts.isNotEmpty ? parts.first : null;
-  //         lastName = parts.length > 1
-  //             ? parts.sublist(1).join(' ')
-  //             : null;
-  //       }
-  //
-  //       /// 🔥 FINAL UI CALL
-  //       return _buildContent(
-  //         context: context,
-  //         localizations: localizations,
-  //         profileProvider: profileProvider,
-  //         userProfile: userProfile,
-  //         name: displayName,
-  //         firstName: firstName,
-  //         lastName: lastName,
-  //         bio: bio,
-  //         persona: persona,
-  //         editLabel: editLabel,
-  //         shareLabel: shareLabel,
-  //         hasProfileImage: hasProfileImage,
-  //         profileImagePath: profileImagePath,
-  //       );
-  //     },
-  //   );
-  // }
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
@@ -1302,23 +897,23 @@ class _SocialProfilePageState extends State<SocialProfilePage>
         final last = userProfile.lastName.trim();
         final displayName = '$first $last'.trim();
 
-        /// 🔥 EXTRA DATA
+        /// EXTRA DATA
         final String? bio = userProfile.bio;
         final String? persona = userProfile.personType;
 
-        /// 🔥 LOCALIZED LABELS
+        /// LOCALIZED LABELS
         final editLabel =
             localizations.translate('socialProfileEdit') ?? 'Edit';
 
         final shareLabel =
             localizations.translate('socialProfileShare') ?? 'Share & Earn';
 
-        /// 🔥 PROFILE IMAGE CHECK
+        /// PROFILE IMAGE CHECK
         final profileImagePath = profileProvider.profileImagePath;
         final bool hasProfileImage =
             profileImagePath.isNotEmpty && profileImagePath.startsWith('http');
 
-        /// 🔥 NAME SPLIT SAFE
+        /// NAME SPLIT SAFE
         var firstName = userProfile.firstName;
         var lastName = userProfile.lastName;
 
@@ -1329,7 +924,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
           lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
         }
 
-        /// 🔥 FINAL UI CALL (NO CHANGE)
+        /// FINAL UI CALL
         return _buildContent(
           context: context,
           localizations: localizations,
@@ -1348,494 +943,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
       },
     );
   }
-  //
-  // Widget _buildContent({
-  //   required BuildContext context,
-  //   required AppLocalizations localizations,
-  //   required ProfileProvider profileProvider,
-  //   required UserProfile? userProfile,
-  //   required String name,
-  //   String? firstName,
-  //   String? lastName,
-  //   required String? bio,
-  //   required String? persona,
-  //   required String editLabel,
-  //   required String shareLabel,
-  //   required bool hasProfileImage,
-  //   required String profileImagePath,
-  // }) {
-  //   // Build stats list - use API data if available, otherwise use local data or 0
-  //   // 🔍 DEBUG PRINTS
-  //   print("===== PROFILE STATS DEBUG =====");
-  //   print("userProfile: $userProfile");
-  //   print("postCount: ${userProfile?.postCount}");
-  //   print("followersCount: ${userProfile?.followersCount}");
-  //   print("followingCount: ${userProfile?.followingCount}");
-  //   print("likeCount: ${userProfile?.likeCount}");
-  //   print("local posts length: ${_posts.length}");
-  //   print("================================");
-  //   // final stats = [
-  //   //   // Posts count - use API postCount if available, otherwise use local posts length
-  //   //
-  //   //   _ProfileStatData(
-  //   //     value: userProfile != null
-  //   //         ? '${userProfile.postCount ?? _posts.length}'
-  //   //         : '${_posts.length}',
-  //   //     label: localizations.translate('socialProfileStatPosts') ?? 'Post',
-  //   //   ),
-  //   //   // Followers - use API followersCount if available
-  //   //   _ProfileStatData(
-  //   //     value: userProfile != null ? '${userProfile.followersCount ?? 0}' : '0',
-  //   //     label:
-  //   //         localizations.translate('socialProfileStatFollowers') ??
-  //   //         'Followers',
-  //   //   ),
-  //   //   // Followings - use API followingCount if available
-  //   //   _ProfileStatData(
-  //   //     value: userProfile != null ? '${userProfile.followingCount ?? 0}' : '0',
-  //   //     label:
-  //   //         localizations.translate('socialProfileStatFollowings') ??
-  //   //         'Followings',
-  //   //   ),
-  //   //   // Liked - use API likeCount if available
-  //   //   _ProfileStatData(
-  //   //     value: userProfile != null ? '${userProfile.likeCount ?? 0}' : '0',
-  //   //     label: localizations.translate('socialProfileStatLiked') ?? 'Liked',
-  //   //   ),
-  //   // ];
-  //
-  //   // // 🔥 AUTO FIX: if counts null aaye to API dubara call karo
-  //   // if (userProfile != null &&
-  //   //     userProfile.postCount == null &&
-  //   //     userProfile.likeCount == null) {
-  //   //
-  //   //   print("🚨 Counts null detected → calling GET profile again");
-  //   //
-  //   //   Future.microtask(() {
-  //   //     profileProvider.loadProfile(forceRefresh: true);
-  //   //   });
-  //   // }
-  //
-  //   if (!_hasRetriedProfile &&
-  //       userProfile != null &&
-  //       userProfile.postCount == null &&
-  //       userProfile.likeCount == null) {
-  //
-  //     _hasRetriedProfile = true;
-  //
-  //     print("🚨 Counts null → retrying GET profile ONCE");
-  //
-  //     Future.delayed(const Duration(microseconds:500 ), () {
-  //       profileProvider.loadProfile(forceRefresh: true);
-  //     });
-  //   }
-  //   final postCount = userProfile?.postCount ?? _posts.length;
-  //   final followersCount = userProfile?.followersCount ?? 0;
-  //   final followingCount = userProfile?.followingCount ?? 0;
-  //   final likeCount = userProfile?.likeCount ?? 0;
-  //
-  //   final stats = [
-  //     _ProfileStatData(
-  //       value: '$postCount',
-  //       label: localizations.translate('socialProfileStatPosts') ?? 'Post',
-  //     ),
-  //     _ProfileStatData(
-  //       value: '$followersCount',
-  //       label: localizations.translate('socialProfileStatFollowers') ?? 'Followers',
-  //     ),
-  //     _ProfileStatData(
-  //       value: '$followingCount',
-  //       label: localizations.translate('socialProfileStatFollowings') ?? 'Followings',
-  //     ),
-  //     _ProfileStatData(
-  //       value: '$likeCount',
-  //       label: localizations.translate('socialProfileStatLiked') ?? 'Liked',
-  //     ),
-  //   ];
-  //   // Build Stack children list
-  //   final stackChildren = <Widget>[
-  //     SafeArea(
-  //       bottom: false,
-  //       child: RefreshIndicator(
-  //         onRefresh: _refreshProfile,
-  //         color: AppColors.dashboardPink,
-  //         child: Padding(
-  //           padding: EdgeInsets.fromLTRB(8.w, 20.h, 8.w, 10.h),
-  //           child: SingleChildScrollView(
-  //             physics: AlwaysScrollableScrollPhysics(),
-  //             child: Column(
-  //               crossAxisAlignment: CrossAxisAlignment.start,
-  //               children: [
-  //                 // Check if user is already an influencer from profile data
-  //                 _ProfileQuickActions(
-  //                   isInfluencer: userProfile?.influencer != null,
-  //                   profileName: name,
-  //                   name: name,
-  //                   bio: bio,
-  //                 ),
-  //                 SizedBox(height: 20.h),
-  //                 _ProfileOverviewSection(
-  //                   profileImagePath: hasProfileImage ? profileImagePath : null,
-  //                   firstName: firstName,
-  //                   lastName: lastName,
-  //                   name: name,
-  //                   bio: bio,
-  //                   persona: persona,
-  //                   editLabel: editLabel,
-  //                   shareLabel: shareLabel,
-  //                   // onEditTap: () async {
-  //                   //   await context.push(AppRoutes.socialProfileEdit);
-  //                   //   // Reload profile when returning from edit (force refresh to get updated data)
-  //                   //   profileProvider.loadProfile(forceRefresh: true);
-  //                   // },
-  //                   onEditTap: () async {
-  //                     await context.push(AppRoutes.socialProfileEdit);
-  //
-  //                     print("🟡 Returned from Edit Screen");
-  //
-  //                     // 🔥 Delay to avoid update API overwrite issue
-  //                     Future.delayed(const Duration(seconds: 2), () async {
-  //                       print("🟢 Calling GET profile after delay...");
-  //
-  //                       await profileProvider.loadProfile(forceRefresh: true);
-  //
-  //                       print("✅ GET profile refreshed after update");
-  //                     });
-  //                   },
-  //                   onShareTap: () {
-  //                     final shareText =
-  //                         'Check out $name on Mr Amani!${bio != null && bio.isNotEmpty ? '\n\n$bio' : ''}';
-  //                     Share.share(shareText);
-  //                   },
-  //                   isInfluencer: userProfile?.influencer != null,
-  //                   profileProvider: profileProvider,
-  //                 ),
-  //                 // Only show "Become an Influencer" related buttons if user doesn't have influencer data
-  //                 if (userProfile?.influencer == null) ...[
-  //                   SizedBox(height: 12.h),
-  //                   _BecomeInfluencerButton(
-  //                     onTap: () async {
-  //                       await context.push(AppRoutes.socialBecomeCreator);
-  //                       // Reload profile when returning to get updated influencer status
-  //                       profileProvider.loadProfile(forceRefresh: true);
-  //                     },
-  //                   ),
-  //                   SizedBox(height: 8.h),
-  //                   const _AlneedaStudioButton(),
-  //                 ],
-  //                 SizedBox(height: 22.h),
-  //                 ///Post Followers Following Liked
-  //                 _ProfileStatsRow(stats: stats),
-  //                 SizedBox(height: 28.h),
-  //                 _ProfileTabBar(controller: _tabController),
-  //                 SizedBox(height: 12.h),
-  //                 SizedBox(
-  //                   // height: 580,
-  //                  // height:  MediaQuery.of(context).size.height * 1.3,
-  //                   child: TabBarView(
-  //                     controller: _tabController,
-  //                     physics: const NeverScrollableScrollPhysics(), // 🔥 important
-  //                     // physics: const BouncingScrollPhysics(),
-  //                     children: [
-  //                       // _ProfileGalleryGrid(
-  //                       //   posts: _posts,
-  //                       //   isLoading: _isLoadingPosts,
-  //                       //   error: _postsError,
-  //                       //   onRetry: _loadPosts,
-  //                       //   onPostTap: (post, index) => _navigateToSinglePost(context, post, index, _posts),
-  //                       //   scrollController: _scrollController, // 👈 ADD THIS
-  //                       //
-  //                       // ),
-  //                       _ProfileGalleryGrid(
-  //                         posts: _posts
-  //                             .where((p) => p.videoUrl.isNotEmpty)
-  //                             .toList(),
-  //                         isLoading: _isLoadingPosts,
-  //                         error: _postsError,
-  //                         onRetry: _loadPosts,
-  //                         onPostTap: (post, index) => _navigateToSinglePost(
-  //                           context,
-  //                           post,
-  //                           index,
-  //                           _posts.where((p) => p.videoUrl.isNotEmpty).toList(),
-  //                         ),
-  //                         scrollController: _scrollController, // 👈 ADD THIS
-  //
-  //                       ),
-  //                       _ProfileGalleryGrid(
-  //                         posts: _posts
-  //                             .where((p) =>
-  //                                 p.image.isNotEmpty && p.videoUrl.isEmpty)
-  //                             .toList(),
-  //                         isLoading: _isLoadingPosts,
-  //                         error: _postsError,
-  //                         onRetry: _loadPosts,
-  //                         onPostTap: (post, index) => _navigateToSinglePost(
-  //                           context,
-  //                           post,
-  //                           index,
-  //                           _posts
-  //                               .where((p) =>
-  //                                   p.image.isNotEmpty && p.videoUrl.isEmpty)
-  //                               .toList(),
-  //                         ),
-  //                         scrollController: _scrollController, // 👈 ADD THIS
-  //
-  //                       ),
-  //                       _ProfileGalleryGrid(
-  //                         posts: _posts
-  //                             .where((p) =>
-  //                                 p.songImage != null &&
-  //                                 p.songImage!.startsWith('#'))
-  //                             .toList(),
-  //                         isLoading: _isLoadingPosts,
-  //                         error: _postsError,
-  //                         onRetry: _loadPosts,
-  //                         onPostTap: (post, index) => _navigateToSinglePost(
-  //                           context,
-  //                           post,
-  //                           index,
-  //                           _posts
-  //                               .where((p) =>
-  //                                   p.songImage != null &&
-  //                                   p.songImage!.startsWith('#'))
-  //                               .toList(),
-  //                         ),
-  //                         scrollController: _scrollController, // 👈 ADD THIS
-  //
-  //                       ),
-  //                       _RoomGrid(
-  //                         rooms: _rooms,
-  //                         isLoading: _isLoadingRooms,
-  //                         error: _roomsError,
-  //                         onRetry: _loadRooms,
-  //                       ),
-  //                       _ProfileGalleryGrid(
-  //                         posts: _posts
-  //                             .where((p) =>
-  //                                 p.videoUrl.isNotEmpty &&
-  //                                 p.isVisibility == false)
-  //                             .toList(),
-  //                         isLoading: _isLoadingPosts,
-  //                         error: _postsError,
-  //                         onRetry: _loadPosts,
-  //                         onPostTap: (post, index) => _navigateToSinglePost(
-  //                           context,
-  //                           post,
-  //                           index,
-  //                           _posts
-  //                               .where((p) =>
-  //                                   p.videoUrl.isNotEmpty &&
-  //                                   p.isVisibility == false)
-  //                               .toList(),
-  //                         ),
-  //                         showFullCaption: true,
-  //                         scrollController: _scrollController, // 👈 ADD THIS
-  //
-  //                       ),
-  //                       // _ProfileGalleryGrid(
-  //                       //   posts: _savedReels,
-  //                       //   isLoading: _isLoadingSavedReels,
-  //                       //   error: _savedReelsError,
-  //                       //   onRetry: _loadSavedReels,
-  //                       //   onPostTap: (post, index) => _navigateToSinglePost(context, post, index, _savedReels),
-  //                       //   scrollController: _scrollController, // 👈 ADD THIS
-  //                       //
-  //                       // ),
-  //                       CustomScrollView(
-  //                         // controller: _scrollController,
-  //                         slivers: [
-  //
-  //                           /// 🔥 SAVED REELS
-  //                           SliverPadding(
-  //                             padding: EdgeInsets.all(4),
-  //                             sliver: SliverGrid(
-  //                               delegate: SliverChildBuilderDelegate(
-  //                                     (context, index) {
-  //                                   final post = _savedReels[index];
-  //
-  //                                   return GestureDetector(
-  //                                     onTap: () => _navigateToSinglePost(
-  //                                         context, post, index, _savedReels),
-  //                                     child: Image.network(
-  //                                       post.image.isNotEmpty ? post.image.first : '',
-  //                                       fit: BoxFit.cover,
-  //                                     ),
-  //                                   );
-  //                                 },
-  //                                 childCount: _savedReels.length,
-  //                               ),
-  //                               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-  //                                 crossAxisCount: 3,
-  //                                 crossAxisSpacing: 4,
-  //                                 mainAxisSpacing: 4,
-  //                                 childAspectRatio: 0.7,
-  //                               ),
-  //                             ),
-  //                           ),
-  //
-  //                           /// 🔥 TITLE
-  //                           if (_savedTemplates.isNotEmpty)
-  //                             SliverToBoxAdapter(
-  //                               child: Padding(
-  //                                 padding: EdgeInsets.symmetric(vertical: 10.h),
-  //                                 child: Text(
-  //                                   "Saved Templates",
-  //                                   style: TextStyle(color: Colors.white, fontSize: 16.sp),
-  //                                 ),
-  //                               ),
-  //                             ),
-  //
-  //                           /// 🔥 LOADING
-  //                           if (_isLoadingSavedTemplates)
-  //                             SliverToBoxAdapter(
-  //                               child: Center(child: CircularProgressIndicator()),
-  //                             ),
-  //
-  //                           /// 🔥 EMPTY
-  //                           if (!_isLoadingSavedTemplates && _savedTemplates.isEmpty)
-  //                             SliverToBoxAdapter(
-  //                               child: Padding(
-  //                                 padding: EdgeInsets.all(20),
-  //                                 child: Center(
-  //                                   child: Text(
-  //                                     "No Saved Templates",
-  //                                     style: TextStyle(color: Colors.white),
-  //                                   ),
-  //                                 ),
-  //                               ),
-  //                             ),
-  //
-  //                           /// 🔥 TEMPLATE GRID
-  //                           SliverPadding(
-  //                             padding: EdgeInsets.all(4),
-  //                             sliver: SliverGrid(
-  //                               delegate: SliverChildBuilderDelegate(
-  //                                     (context, index) {
-  //                                   final template = _savedTemplates[index];
-  //
-  //                                   return GestureDetector(
-  //                                     onTap: () {
-  //                                       print("🚀 OPEN TEMPLATE: ${template.templateId}");
-  //                                     },
-  //                                     child: ClipRRect(
-  //                                       borderRadius: BorderRadius.circular(10),
-  //                                       child: Image.network(
-  //                                         template.previewImage,
-  //                                         fit: BoxFit.cover,
-  //                                       ),
-  //                                     ),
-  //                                   );
-  //                                 },
-  //                                 childCount: _savedTemplates.length,
-  //                               ),
-  //                               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-  //                                 crossAxisCount: 3,
-  //                                 crossAxisSpacing: 4,
-  //                                 mainAxisSpacing: 4,
-  //                                 childAspectRatio: 0.7,
-  //                               ),
-  //                             ),
-  //                           ),
-  //                         ],
-  //                       ),
-  //                       _DraftGalleryGrid(
-  //                         drafts: _drafts,
-  //                         isLoading: _isLoadingDrafts,
-  //                         error: _draftsError,
-  //                         onRetry: _loadDrafts,
-  //                         onDraftTap: (draft) =>
-  //                             _showDraftOptionsBottomSheet(context, draft),
-  //
-  //                       ),
-  //                       _ProfileGalleryGrid(
-  //                         posts: const [],
-  //                         isLoading: false,
-  //                         error: null,
-  //                         onRetry: _loadPosts,
-  //                         onPostTap: (post, index) => _navigateToSinglePost(context, post, index, _posts),
-  //                         scrollController: _scrollController, // 👈 ADD THIS
-  //
-  //                       ),
-  //                     ],
-  //                   ),
-  //                 ),
-  //               ],
-  //             ),
-  //           ),
-  //         ),
-  //       ),
-  //     ),
-  //   ];
-  //
-  //   // Add loading overlay if deleting post
-  //   if (_isDeletingPost) {
-  //     stackChildren.add(
-  //       Container(
-  //         color: Colors.black.withOpacity(0.5),
-  //         child: const Center(
-  //           child: ThemedLoader(),
-  //         ),
-  //       ),
-  //     );
-  //   }
-  //
-  //   return Scaffold(
-  //     backgroundColor: Color(0xff111111),
-  //     body: Stack(children: stackChildren),
-  //   );
-  // }
-
-  // double getDynamicGridHeight({
-  //   required int itemCount,
-  //   required double screenWidth,
-  //   int crossAxisCount = 3,
-  //   double spacing = 2,
-  //   double aspectRatio = 0.68,
-  // }) {
-  //   if (itemCount == 0) return 0;
-  //
-  //   final totalSpacing = spacing * (crossAxisCount - 1);
-  //   final itemWidth = (screenWidth - totalSpacing) / crossAxisCount;
-  //
-  //   final itemHeight = itemWidth / aspectRatio;
-  //
-  //   final rows = (itemCount / crossAxisCount).ceil();
-  //
-  //   final totalHeight = (rows * itemHeight) + ((rows - 1) * spacing);
-  //
-  //   return totalHeight;
-  // }
-
-  double getDynamicGridHeight({
-    required int itemCount,
-    required double screenWidth,
-    int crossAxisCount = 3,
-    double spacing = 4,
-    double childAspectRatio = 0.68,
-  }) {
-    /// ✅ EMPTY STATE
-    if (itemCount <= 0) {
-      return 250.h;
-    }
-
-    /// ✅ ROW COUNT
-    final rows = (itemCount / crossAxisCount).ceil();
-
-    /// ✅ ITEM WIDTH
-    final totalSpacing = spacing * (crossAxisCount - 1);
-
-    final itemWidth = (screenWidth - totalSpacing - 16.w) / crossAxisCount;
-
-    /// ✅ ITEM HEIGHT
-    final itemHeight = itemWidth / childAspectRatio;
-
-    /// ✅ FINAL HEIGHT
-    final totalHeight = (rows * itemHeight) + ((rows - 1) * spacing);
-
-    /// ✅ EXTRA BOTTOM SAFE SPACE
-    return totalHeight + 40.h;
-  }
 
   bool _isAudioPost(ReelModel post) => AudioPostUtils.isReelAudioPost(
     songImage: post.songImage,
@@ -1844,83 +951,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     videoUrls: post.videoUrl,
     imageUrls: post.image,
   );
-
-  double getCurrentTabHeight(double screenWidth) {
-    final videoPosts = _posts
-        .where((p) => p.videoUrl.isNotEmpty && !_isAudioPost(p))
-        .toList();
-
-    final imagePosts = _posts
-        .where(
-          (p) => p.image.isNotEmpty && p.videoUrl.isEmpty && !_isAudioPost(p),
-        )
-        .toList();
-
-    final audioPosts = _posts.where(_isAudioPost).toList();
-
-    final privatePosts = _posts.where((p) => p.isVisibility == false).toList();
-
-    switch (_tabController.index) {
-      /// VIDEO
-      case 0:
-        return getDynamicGridHeight(
-          itemCount: videoPosts.length,
-          screenWidth: screenWidth,
-        );
-
-      /// IMAGE
-      case 1:
-        return getDynamicGridHeight(
-          itemCount: imagePosts.length,
-          screenWidth: screenWidth,
-        );
-
-      /// AUDIO
-      case 2:
-        return getDynamicGridHeight(
-          itemCount: audioPosts.length,
-          screenWidth: screenWidth,
-        );
-
-      /// LIVE
-      case 3:
-        return getDynamicGridHeight(
-          itemCount: _rooms.length,
-          screenWidth: screenWidth,
-        );
-
-      /// PRIVATE
-      case 4:
-        return getDynamicGridHeight(
-          itemCount: privatePosts.length,
-          screenWidth: screenWidth,
-        );
-
-      /// SAVED
-      case 5:
-        return getDynamicGridHeight(
-          itemCount: _savedReels.length,
-          screenWidth: screenWidth,
-        );
-
-      /// DRAFT
-      case 6:
-        return getDynamicGridHeight(
-          itemCount: _drafts.length,
-          screenWidth: screenWidth,
-        );
-
-      /// REPOST
-      case 7:
-        return getDynamicGridHeight(
-          itemCount: privatePosts.length,
-          screenWidth: screenWidth,
-        );
-
-      default:
-        return 400.h;
-    }
-  }
 
   Widget _buildNestedTabScrollView({
     required Key key,
@@ -1984,10 +1014,10 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     final audioPosts = _posts.where(_isAudioPost).toList();
     final privatePosts = _posts.where((p) => p.isVisibility == false).toList();
     final stats = [
-      _ProfileStatData(value: '$postCount', label: 'Post'),
-      _ProfileStatData(value: '$followersCount', label: 'Followers'),
-      _ProfileStatData(value: '$followingCount', label: 'Followings'),
+      _ProfileStatData(value: '$postCount', label: 'Posts'),
       _ProfileStatData(value: '$likeCount', label: 'Liked'),
+      _ProfileStatData(value: '$followersCount', label: 'Followers'),
+      _ProfileStatData(value: '$followingCount', label: 'Following'),
     ];
 
     return Scaffold(
@@ -2002,7 +1032,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                 return [
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(8.w, 20.h, 8.w, 0),
+                      padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2012,47 +1042,58 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                             name: name,
                             bio: bio,
                           ),
-                          SizedBox(height: 20.h),
-                          _ProfileOverviewSection(
-                            profileImagePath: hasProfileImage
-                                ? profileImagePath
-                                : null,
-                            firstName: firstName,
-                            lastName: lastName,
-                            name: name,
-                            bio: bio,
-                            persona: persona,
-                            editLabel: editLabel,
-                            shareLabel: shareLabel,
-                            onEditTap: () async {
-                              await context.push(AppRoutes.socialProfileEdit);
-                              Future.delayed(const Duration(seconds: 2), () {
-                                profileProvider.loadProfile(forceRefresh: true);
-                              });
-                            },
-                            onShareTap: () {
-                              final shareText =
-                                  'Check out $name${bio != null ? '\n$bio' : ''}';
-                              Share.share(shareText);
-                            },
-                            isInfluencer: userProfile?.influencer != null,
-                            profileProvider: profileProvider,
-                          ),
-                          // if (userProfile?.influencer == null) ...[
-                            SizedBox(height: 12.h),
-                            _BecomeInfluencerButton(
-                              onTap: () async {
-                                await context.push(
-                                  AppRoutes.socialBecomeCreator,
-                                );
-                                profileProvider.loadProfile(forceRefresh: true);
-                              },
-                              followersCount: followersCount,
+                          SizedBox(height: 24.h),
+                          Container(
+                            padding: EdgeInsets.all(20.w),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1A1A1A),
+                              borderRadius: BorderRadius.circular(32.r),
                             ),
-                            SizedBox(height: 8.h),
-                            const _AlneedaStudioButton(),
-                          // ],
-                          SizedBox(height: 22.h),
+                            child: Column(
+                              children: [
+                                _ProfileOverviewSection(
+                                  profileImagePath: hasProfileImage
+                                      ? profileImagePath
+                                      : null,
+                                  firstName: firstName,
+                                  lastName: lastName,
+                                  name: name,
+                                  bio: bio,
+                                  persona: persona,
+                                  editLabel: editLabel,
+                                  shareLabel: shareLabel,
+                                  onEditTap: () async {
+                                    await context.push(AppRoutes.socialProfileEdit);
+                                    Future.delayed(const Duration(seconds: 2), () {
+                                      profileProvider.loadProfile(forceRefresh: true);
+                                    });
+                                  },
+                                  onShareTap: () {
+                                    final shareText =
+                                        'Check out $name${bio != null ? '\n$bio' : ''}';
+                                    Share.share(shareText);
+                                  },
+                                  isInfluencer: userProfile?.influencer != null,
+                                  profileProvider: profileProvider,
+                                ),
+                                SizedBox(height: 16.h),
+                                _BecomeInfluencerButton(
+                                  onTap: () async {
+                                    await context.push(
+                                      AppRoutes.socialBecomeCreator,
+                                    );
+                                    profileProvider.loadProfile(forceRefresh: true);
+                                  },
+                                  followersCount: followersCount,
+                                ),
+                                SizedBox(height: 20.h),
+                                _ProfileStatsRow(stats: stats),
+                                SizedBox(height: 20.h),
+                                const _AlneedaStudioButton(),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 24.h),
                         ],
                       ),
                     ),
@@ -2064,17 +1105,32 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                     sliver: SliverPersistentHeader(
                       pinned: true,
                       delegate: _ProfileStickyHeaderDelegate(
-                        stats: stats,
                         tabController: _tabController,
                       ),
                     ),
                   ),
                 ];
               },
+
               body: TabBarView(
                 controller: _tabController,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_all'),
+                    slivers: _ProfileGalleryGrid(
+                      posts: _posts,
+                      isLoading: _isLoadingPosts && _posts.isEmpty,
+                      error: _postsError,
+                      onRetry: _loadPosts,
+                      onPostTap: (post, index) => _navigateToSinglePost(
+                        context,
+                        post,
+                        index,
+                        _posts,
+                      ),
+                    ).buildSlivers(context),
+                  ),
                   _buildNestedTabScrollView(
                     key: const PageStorageKey<String>('profile_tab_videos'),
                     slivers: _ProfileGalleryGrid(
@@ -2126,22 +1182,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                       rooms: _rooms,
                       isLoading: _isLoadingRooms && _rooms.isEmpty,
                       error: _roomsError,
-                      // onRetry: _loadRooms,
-                    ).buildSlivers(context),
-                  ),
-                  _buildNestedTabScrollView(
-                    key: const PageStorageKey<String>('profile_tab_private'),
-                    slivers: _ProfileGalleryGrid(
-                      posts: privatePosts,
-                      isLoading: _isLoadingPosts && _posts.isEmpty,
-                      error: _postsError,
-                      onRetry: _loadPosts,
-                      onPostTap: (post, index) => _navigateToSinglePost(
-                        context,
-                        post,
-                        index,
-                        privatePosts,
-                      ),
                     ).buildSlivers(context),
                   ),
                   _buildNestedTabScrollView(
@@ -2211,110 +1251,28 @@ class _BecomeInfluencerButton extends StatelessWidget {
   final VoidCallback onTap;
   final int followersCount;
 
-  static const int targetFollowers = 10000;
-
   @override
   Widget build(BuildContext context) {
-    /// 🔥 SAFE CALCULATIONS
-    final int currentFollowers = followersCount;
-    final int remaining = (targetFollowers - currentFollowers).clamp(
-      0,
-      targetFollowers,
-    );
-
-    final double progress = (currentFollowers / targetFollowers).clamp(
-      0.0,
-      1.0,
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        /// 🔥 PROGRESS BAR WITH NUMBERS
-        Row(
-          children: [
-            /// LEFT COUNT (CURRENT)
-            Text(
-              _formatNumber(currentFollowers),
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-
-            SizedBox(width: 8.w),
-
-            /// 🔥 PROGRESS BAR
-            Expanded(
-              child: Stack(
-                children: [
-                  /// BACKGROUND
-                  Container(
-                    height: 6.h,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                  ),
-
-                  /// 🔥 PROGRESS (DYNAMIC)
-                  FractionallySizedBox(
-                    widthFactor: progress,
-                    child: Container(
-                      height: 6.h,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF4FACFE), Color(0xFFB721FF)],
-                        ),
-                        borderRadius: BorderRadius.circular(10.r),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            SizedBox(width: 8.w),
-
-            /// RIGHT TARGET
-            Text(
-              _formatNumber(targetFollowers),
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(vertical: 12.h),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: const Color(0xFFFF2D7A)),
         ),
-
-        SizedBox(height: 6.h),
-
-        /// 🔥 DYNAMIC TEXT
-        Text(
-          remaining == 0
-              ? "🎉 You’ve unlocked creator tools!"
-              : "Gain more followers to unlock creator tools. You need $remaining more followers.",
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: Colors.white.withOpacity(0.7),
-            fontSize: 9.sp,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.6,
+        child: Center(
+          child: Text(
+            "Become an influencer",
+            style: TextStyle(
+              color: const Color(0xFFFF2D7A),
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
-      ],
-    );
-  }
-
-  /// 🔥 FORMAT LIKE 9,999
-  String _formatNumber(int value) {
-    return value.toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (match) => ",",
+      ),
     );
   }
 }
@@ -2324,120 +1282,43 @@ class _AlneedaStudioButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Figma: Two pill buttons, Alneeda Studio (#ff467e), Allneeda Marketing Hub (#ff8f5a)
-    return Stack(
-      clipBehavior: Clip.none,
+    return Row(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _SmallGradientPillButton(
-                label: 'Alneeda Studio',
-                icon: Icons.star_rounded,
-                gradientColors: const [
-                  Color(0xFF4FACFE),
-                  Color(0xFF4FACFE),
-                  // Color(0xFFFF467E),
-                  // Color(0xFFFF467E),
-                  // Color(0xFFFF9557)
-                  // AppColors.dashboardPink,
-                  // Color(0xFFFF6B4A),
-                ],
-                onTap: () => context.push(AppRoutes.allneedaStudio),
-              ),
-            ),
-            SizedBox(width: 8.w),
-            Expanded(
-              child: _SmallGradientPillButton(
-                label: 'Allneeda Marketing Hub',
-                icon: Icons.campaign_rounded,
-                gradientColors: const [
-                  // static const Color dashboardPink = Color(0xFFFF467E);
-                  // static const Color dashboardOrange = Color(0xFFFF9557);
-                  // Color(0xFFFF9557),
-                  // Color(0xFFFF9557),
-                  Color(0xFFB721FF), // purple
-                  Color(0xFFB721FF), // purple
-                ],
-
-                /// Allneeda marketing hub
-                // onTap: () => context.push(AppRoutes.allneedaMarketingHub),
-                // TODO: Wire navigation when Allneeda Marketing Hub screen is available
-              ),
-            ),
-          ],
+        Expanded(
+          child: _SmallGradientPillButton(
+            label: 'Alneeda studio',
+            icon: Icons.person_outline,
+            backgroundColor: const Color(0xFFFF2D7A),
+            onTap: () => context.push(AppRoutes.allneedaStudio),
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: _SmallGradientPillButton(
+            label: 'Marketing Hub',
+            icon: Icons.campaign_outlined,
+            isOutlined: true,
+            onTap: () {},
+          ),
         ),
       ],
     );
   }
 }
 
-// class _SmallGradientPillButton extends StatelessWidget {
-//   const _SmallGradientPillButton({
-//     required this.label,
-//     this.icon,
-//     this.gradientColors,
-//     this.onTap,
-//   });
-//
-//   final String label;
-//   final IconData? icon;
-//   final List<Color>? gradientColors;
-//   final VoidCallback? onTap;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final colors =
-//         gradientColors ?? [AppColors.dashboardPink, AppColors.dashboardOrange];
-//
-//     return GestureDetector(
-//       onTap: onTap,
-//       child: Container(
-//         padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 6.h),
-//         decoration: BoxDecoration(
-//           gradient: LinearGradient(colors: colors),
-//           borderRadius: BorderRadius.circular(100.r),
-//         ),
-//         alignment: Alignment.center,
-//         child: Row(
-//           mainAxisSize: MainAxisSize.min,
-//           mainAxisAlignment: MainAxisAlignment.center,
-//           children: [
-//             if (icon != null) ...[
-//               Icon(icon, size: 16.w, color: Colors.white),
-//               SizedBox(width: 5.w),
-//             ],
-//             Flexible(
-//               child: Text(
-//                 label,
-//                 textAlign: TextAlign.center,
-//                 maxLines: 1,
-//                 overflow: TextOverflow.ellipsis,
-//                 style: AppTypography.bodyMedium.copyWith(
-//                   fontSize: 12.sp,
-//                   color: Colors.white,
-//                   fontWeight: FontWeight.w600,
-//                 ),
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
-
 class _SmallGradientPillButton extends StatelessWidget {
   const _SmallGradientPillButton({
     required this.label,
     required this.icon,
-    required this.gradientColors,
+    this.backgroundColor,
+    this.isOutlined = false,
     this.onTap,
   });
 
   final String label;
   final IconData icon;
-  final List<Color> gradientColors;
+  final Color? backgroundColor;
+  final bool isOutlined;
   final VoidCallback? onTap;
 
   @override
@@ -2445,26 +1326,26 @@ class _SmallGradientPillButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: 12.w,
-          vertical: 5.h, // 🔥 THODA PATLA
-        ),
+        padding: EdgeInsets.symmetric(vertical: 12.h),
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: gradientColors),
-          borderRadius: BorderRadius.circular(30.r), // keep same pill
+          color: isOutlined ? Colors.transparent : backgroundColor,
+          borderRadius: BorderRadius.circular(12.r),
+          border: isOutlined
+              ? Border.all(color: Colors.white.withOpacity(0.2))
+              : null,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 14.w, color: Colors.white), // 🔥 slightly smaller
-            SizedBox(width: 6.w),
+            Icon(icon, size: 20.w, color: Colors.white),
+            SizedBox(width: 8.w),
             Flexible(
               child: Text(
                 label,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11.sp, // 🔥 slightly smaller
-                  fontWeight: FontWeight.w600,
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w500,
                   color: Colors.white,
                 ),
               ),
@@ -2492,76 +1373,56 @@ class _ProfileQuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        _RoundIconButton(
-          // svgPath: 'assets/images/social/wallet.svg',
-          imagePath: 'assets/images/social/wallet.png',
-          onTap: () => context.push(AppRoutes.socialEarningsSummary),
+        Expanded(
+          child: _RoundIconButton(
+            imagePath: 'assets/images/social/wallet.png',
+            onTap: () => context.push(AppRoutes.socialEarningsSummary),
+          ),
         ),
-        SizedBox(width: 12.w),
+        SizedBox(width: 8.w),
+        Expanded(
+          child: _RoundIconButton(
+            imagePath: 'assets/icons/social/share.png',
+            onTap: () {
+              final shareText =
+                  'Check out ${profileName.isNotEmpty ? profileName : 'my profile'} on Mr Amani!'
+                  '${bio != null && bio!.isNotEmpty ? '\n\n$bio' : ''}';
 
-        _RoundIconButton(
-          // icon: Icons.share,
-          imagePath: 'assets/icons/social/share.png',
-          // onTap: () => Share.share(
-          //   'Check out ${profileName.isNotEmpty ? profileName : 'my profile'} on Mr Amani!',
-          // ),
-          // onTap: () {
-          //   context.push(AppRoutes.socialInviteRefer);
-          //   // final shareText =
-          //   //     'Check out $name on Mr Amani!${bio != null && bio!.isNotEmpty ? '\n\n$bio' : ''}';
-          //   // Share.share(shareText);
-          //
-          // },
-          onTap: () {
-            final shareText =
-                'Check out ${profileName.isNotEmpty ? profileName : 'my profile'} on Mr Amani!'
-                '${bio != null && bio!.isNotEmpty ? '\n\n$bio' : ''}';
-
-            context.push(
-              AppRoutes.socialInviteRefer,
-              extra: {
-                'shareText': shareText,
-                'title': profileName.isNotEmpty
-                    ? profileName
-                    : 'Social Profile',
-                // 'thumbnailUrl': profileImagePath.isNotEmpty
-                //     ? profileImagePath
-                //     : null,
-              },
-            );
-          },
+              context.push(
+                AppRoutes.socialInviteRefer,
+                extra: {
+                  'shareText': shareText,
+                  'title': profileName.isNotEmpty
+                      ? profileName
+                      : 'Social Profile',
+                },
+              );
+            },
+          ),
         ),
-        SizedBox(width: 12.w),
-
-        // Order from left: wallet (4th from right), share (3rd from right), QR (2nd from right), settings (1st from right)
-        // if (isInfluencer) ...[
-        //   _RoundIconButton(
-        //     // svgPath: 'assets/images/social/wallet.svg',
-        //     imagePath: 'assets/images/social/wallet.png',
-        //     onTap: () => context.push(AppRoutes.socialEarningsSummary),
-        //   ),
-        //   SizedBox(width: 12.w),
-        // ],
-        _RoundIconButton(
-          imagePath: 'assets/images/social/stash_link-solid.png',
-          // onTap: () => Share.share(
-          //   'Check out ${profileName.isNotEmpty ? profileName : 'my profile'} on Mr Amani!',
-          // ),
-          onTap: () {
-            context.push(AppRoutes.socialConnectPage);
-          },
+        SizedBox(width: 8.w),
+        Expanded(
+          child: _RoundIconButton(
+            imagePath: 'assets/images/social/stash_link-solid.png',
+            onTap: () {
+              context.push(AppRoutes.socialConnectPage);
+            },
+          ),
         ),
-        SizedBox(width: 12.w),
-        _RoundIconButton(
-          icon: Icons.qr_code_2,
-          onTap: () => SocialQrCodeDialog.show(context),
+        SizedBox(width: 8.w),
+        Expanded(
+          child: _RoundIconButton(
+            icon: Icons.qr_code_2,
+            onTap: () => SocialQrCodeDialog.show(context),
+          ),
         ),
-        SizedBox(width: 12.w),
-        _RoundIconButton(
-          icon: Icons.settings_outlined,
-          onTap: () => context.push(AppRoutes.socialProfileSettings),
+        SizedBox(width: 8.w),
+        Expanded(
+          child: _RoundIconButton(
+            icon: Icons.settings_outlined,
+            onTap: () => context.push(AppRoutes.socialProfileSettings),
+          ),
         ),
       ],
     );
@@ -2582,285 +1443,37 @@ class _RoundIconButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 51.w,
-        width: 51.w,
+        height: 52.w,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.12),
-          borderRadius: BorderRadius.circular(14.r),
+          color: const Color(0xFF1A1A1A),
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: Colors.white.withOpacity(0.1)),
         ),
         child: Center(
           child: icon != null
               ? Icon(icon, color: Colors.white, size: 24.w)
               : svgPath != null
-              ? SvgPicture.asset(
-                  svgPath!,
-                  width: 24.w,
-                  height: 24.w,
-                  fit: BoxFit.contain,
-                  colorFilter: const ColorFilter.mode(
-                    Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                )
-              : Image.asset(
-                  imagePath!,
-                  width: 24.w,
-                  height: 24.w,
-                  fit: BoxFit.contain,
-                ),
+                  ? SvgPicture.asset(
+                      svgPath!,
+                      width: 24.w,
+                      height: 24.w,
+                      fit: BoxFit.contain,
+                      colorFilter: const ColorFilter.mode(
+                        Colors.white,
+                        BlendMode.srcIn,
+                      ),
+                    )
+                  : Image.asset(
+                      imagePath!,
+                      width: 24.w,
+                      height: 24.w,
+                      fit: BoxFit.contain,
+                    ),
         ),
       ),
     );
   }
 }
-
-// class _ProfileOverviewSection extends StatelessWidget {
-//   const _ProfileOverviewSection({
-//     this.profileImagePath,
-//     this.firstName,
-//     this.lastName,
-//     required this.name,
-//     this.bio,
-//     this.persona,
-//     required this.editLabel,
-//     required this.shareLabel,
-//     this.onEditTap,
-//     this.onShareTap,
-//     this.isInfluencer = false,
-//     required this.profileProvider,
-//
-//   });
-//
-//   final String? profileImagePath;
-//   final String? firstName;
-//   final String? lastName;
-//   final String name;
-//   final String? bio;
-//   final String? persona;
-//   final String editLabel;
-//   final String shareLabel;
-//   final VoidCallback? onEditTap;
-//   final VoidCallback? onShareTap;
-//   final bool isInfluencer;
-//   final ProfileProvider profileProvider;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Row(
-//       crossAxisAlignment: CrossAxisAlignment.start,
-//       children: [
-//         Expanded(
-//           child: Row(
-//             crossAxisAlignment: CrossAxisAlignment.start,
-//             children: [
-//               // GestureDetector(
-//               //   // onTap: onEditTap,
-//               //   child: UserInitialsAvatar(
-//               //     firstName: "",
-//               //     lastName: "",
-//               //     size: 60.w,
-//               //     imageUrl: profileImagePath != null &&
-//               //         profileImagePath!.isNotEmpty &&
-//               //         profileImagePath!.startsWith('http')
-//               //         ? profileImagePath
-//               //         : null,
-//               //   ),
-//               // ),
-//
-//               // GestureDetector(
-//               //   // onTap: onEditTap,
-//               //   child: UserInitialsAvatar(
-//               //     firstName: firstName,
-//               //     lastName: lastName,
-//               //     size: 60.w,
-//               //     imageUrl: profileImagePath != null &&
-//               //             profileImagePath!.isNotEmpty &&
-//               //             profileImagePath!.startsWith('http')
-//               //         ? profileImagePath
-//               //         : null,
-//               //   ),
-//               // ),
-//               GestureDetector(
-//                 onTap: () {
-//                   if (profileImagePath != null &&
-//                       profileImagePath!.isNotEmpty &&
-//                       profileImagePath!.startsWith('http')) {
-//                     Navigator.push(
-//                       context,
-//                       PageRouteBuilder(
-//                         opaque: false,
-//                         pageBuilder: (_, __, ___) => FullImageView(
-//                           imageUrl: profileImagePath!,
-//                           firstName: firstName,
-//                           lastName: lastName,
-//                         ),
-//                       ),
-//                     );
-//                   }
-//                 },
-//                 child: UserInitialsAvatar(
-//                   firstName: firstName,
-//                   lastName: lastName,
-//                   size: 60.w,
-//                   imageUrl: profileImagePath,
-//                 ),
-//               ),
-//               SizedBox(width: 16.w),
-//               Expanded(
-//                 child: Column(
-//                   crossAxisAlignment: CrossAxisAlignment.start,
-//                   children: [
-//                     if (name.isNotEmpty)
-//                       Text(
-//                         name,
-//                         style: AppTypography.h3.copyWith(
-//                           fontSize: 18.sp,
-//                           color: Colors.white,
-//                           fontWeight: FontWeight.w600,
-//                         ),
-//                       ),
-//                     if (bio != null && bio!.isNotEmpty) ...[
-//                       // Text(
-//                       //   bio!,
-//                       //   style: AppTypography.bodySmall.copyWith(
-//                       //     fontSize: 12.sp,
-//                       //     color: const Color(0xFF696969),
-//                       //     height: 1.4,
-//                       //   ),
-//                       // ),
-//
-//                       // Text(
-//                       //   bio!.length > 80 ? '${bio!.substring(0, 80)}...' : bio!,
-//                       //   maxLines: 2,
-//                       //   overflow: TextOverflow.ellipsis,
-//                       //   style: AppTypography.bodySmall.copyWith(
-//                       //     fontSize: 12.sp,
-//                       //     color: const Color(0xFF696969),
-//                       //     height: 1.4,
-//                       //   ),
-//                       // ),
-//                       _ExpandableBio(bio: bio),
-//                     ],
-//                     if (persona != null && persona!.isNotEmpty) ...[
-//                       SizedBox(height: 4.h),
-//                       Text(
-//                         persona!,
-//                         style: AppTypography.bodySmall.copyWith(
-//                           fontSize: 12.sp,
-//                           color: Colors.white,
-//                           fontWeight: FontWeight.w600,
-//                         ),
-//                       ),
-//                     ],
-//                       SizedBox(height: 2.h),
-//                       Row(
-//                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                         children: [
-//                           isInfluencer ?ShaderMask(
-//                             shaderCallback: (bounds) => const LinearGradient(
-//                               colors: [
-//                                 AppColors.dashboardPink,
-//                                 AppColors.dashboardOrange,
-//                               ],
-//                             ).createShader(bounds),
-//                             child: Text(
-//                               'Total Earn: \$29.200',
-//                               style: AppTypography.bodySmall.copyWith(
-//                                 fontSize: 11.sp,
-//                                 color: Colors.white,
-//                                 fontWeight: FontWeight.w600,
-//                               ),
-//                             ),
-//                           ):SizedBox.shrink(),
-//                           // _BecomeInfluencerButton(
-//                           //   onTap: () async {
-//                           //     await context.push(AppRoutes.socialBecomeCreator);
-//                           //     // Reload profile when returning to get updated influencer status
-//                           //     profileProvider.loadProfile(forceRefresh: true);
-//                           //   },
-//                           // ),
-//
-//                           // Padding(
-//                           //   padding: const EdgeInsets.only(right: 8.0,bottom: 5),
-//                           //   child: GestureDetector(
-//                           //     onTap: () async {
-//                           //       await context.push(AppRoutes.socialBecomeCreator);
-//                           //       profileProvider.loadProfile(forceRefresh: true);
-//                           //     },
-//                           //     child: Container(
-//                           //       height: 36.w, // 👈 SMALL size (important)
-//                           //       width: 36.w,
-//                           //       decoration: BoxDecoration(
-//                           //         gradient: const LinearGradient(
-//                           //           colors: [
-//                           //             AppColors.dashboardPink,
-//                           //             AppColors.dashboardOrange,
-//                           //           ],
-//                           //         ),
-//                           //         shape: BoxShape.circle,
-//                           //         boxShadow: [
-//                           //           BoxShadow(
-//                           //             color: AppColors.dashboardPink.withOpacity(0.4),
-//                           //             blurRadius: 8,
-//                           //           ),
-//                           //         ],
-//                           //       ),
-//                           //       child: Center(
-//                           //         child: Icon(
-//                           //           Icons.auto_awesome, // 🔥 influencer icon
-//                           //           color: Colors.white,
-//                           //           size: 28.w,
-//                           //         ),
-//                           //       ),
-//                           //     ),
-//                           //   ),
-//                           // ),
-//
-//                           // _ProfileMiniButton(
-//                           //   label: shareLabel,
-//                           //   backgroundColor: Colors.white.withOpacity(0.06),
-//                           //   textColor: Colors.white,
-//                           //   // onTap: onShareTap,
-//                           //   onTap: () {
-//                           //     print("tapped Profile share button");
-//                           //   },
-//                           // ),
-//                         ],
-//                       ),
-//                   ],
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//         // SizedBox(width: 14.w),
-//         // SizedBox(
-//         //   width: 100.w,
-//         //   child: Column(
-//         //     crossAxisAlignment: CrossAxisAlignment.stretch,
-//         //     children: [
-//         //       // _ProfileMiniButton(
-//         //       //   label: editLabel,
-//         //       //   backgroundColor: const Color(0xFF880084),
-//         //       //   onTap: onEditTap,
-//         //       // ),
-//         //       SizedBox(height: 6.h),
-//         //       _ProfileMiniButton(
-//         //         label: shareLabel,
-//         //         backgroundColor: Colors.white.withOpacity(0.06),
-//         //         textColor: Colors.white,
-//         //         // onTap: onShareTap,
-//         //         onTap: () {
-//         //           print("tapped Profile share button");
-//         //         },
-//         //       ),
-//         //     ],
-//         //   ),
-//         // ),
-//       ],
-//     );
-//   }
-// }
 
 class _ProfileOverviewSection extends StatelessWidget {
   const _ProfileOverviewSection({
@@ -2893,157 +1506,60 @@ class _ProfileOverviewSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// PROFILE IMAGE
-              GestureDetector(
-                onTap: () {
-                  if (profileImagePath != null &&
-                      profileImagePath!.isNotEmpty &&
-                      profileImagePath!.startsWith('http')) {
-                    Navigator.push(
-                      context,
-                      PageRouteBuilder(
-                        opaque: false,
-                        pageBuilder: (_, __, ___) => FullImageView(
-                          imageUrl: profileImagePath!,
-                          firstName: firstName,
-                          lastName: lastName,
-                        ),
-                      ),
-                    );
-                  }
-                },
-                child: UserInitialsAvatar(
-                  firstName: firstName,
-                  lastName: lastName,
-                  size: 60.w,
-                  imageUrl: profileImagePath,
-                  heroTag:
-                      profileImagePath != null &&
-                          profileImagePath!.startsWith('http')
-                      ? profileImagePath
-                      : null,
+        GestureDetector(
+          onTap: () {
+            if (profileImagePath != null &&
+                profileImagePath!.isNotEmpty &&
+                profileImagePath!.startsWith('http')) {
+              Navigator.push(
+                context,
+                PageRouteBuilder(
+                  opaque: false,
+                  pageBuilder: (_, __, ___) => FullImageView(
+                    imageUrl: profileImagePath!,
+                    firstName: firstName,
+                    lastName: lastName,
+                  ),
                 ),
-              ),
-
-              SizedBox(width: 16.w),
-
-              /// RIGHT CONTENT
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    /// 🔥 NAME + BUTTON (MAIN FIX)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        /// NAME
-                        Expanded(
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.h3.copyWith(
-                              fontSize: 18.sp,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-
-                        /// 🔥 BUTTON RIGHT SIDE
-                        /// if (userProfile?.influencer == null) ...[
-                        if (!isInfluencer) ...[
-                          // SizedBox(width: 8.w),
-                          GestureDetector(
-                            onTap: () async {
-                              await context.push(AppRoutes.socialBecomeCreator);
-                              profileProvider.loadProfile(forceRefresh: true);
-                            },
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 12.w,
-                                vertical: 6.h,
-                              ),
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFF4FACFE),
-                                    Color(0xFFB721FF),
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(10.r),
-                              ),
-                              child: Text(
-                                "Become an\ninfluencer",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-
-                    /// BIO
-                    if (bio != null && bio!.isNotEmpty)
-                      _ExpandableBio(bio: bio),
-
-                    /// PERSONA
-                    if (persona != null && persona!.isNotEmpty) ...[
-                      SizedBox(height: 4.h),
-                      Text(
-                        persona!,
-                        style: AppTypography.bodySmall.copyWith(
-                          fontSize: 12.sp,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-
-                    SizedBox(height: 2.h),
-
-                    /// EARN ROW (NO CHANGE)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        isInfluencer
-                            ? ShaderMask(
-                                shaderCallback: (bounds) =>
-                                    const LinearGradient(
-                                      colors: [
-                                        AppColors.dashboardPink,
-                                        AppColors.dashboardOrange,
-                                      ],
-                                    ).createShader(bounds),
-                                child: Text(
-                                  'Total Earn: \$29.200',
-                                  style: AppTypography.bodySmall.copyWith(
-                                    fontSize: 11.sp,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              )
-                            : const SizedBox.shrink(),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              );
+            }
+          },
+          child: UserInitialsAvatar(
+            firstName: firstName,
+            lastName: lastName,
+            size: 96.w,
+            imageUrl: profileImagePath,
+            heroTag: profileImagePath != null &&
+                    profileImagePath!.startsWith('http')
+                ? profileImagePath
+                : null,
           ),
         ),
+        SizedBox(height: 16.h),
+        Text(
+          name,
+          textAlign: TextAlign.center,
+          style: AppTypography.h3.copyWith(
+            fontSize: 20.sp,
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (persona != null && persona!.isNotEmpty) ...[
+          SizedBox(height: 4.h),
+          Text(
+            persona!,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              fontSize: 14.sp,
+              color: const Color(0xFF9E9E9E),
+            ),
+          ),
+        ],
+        if (bio != null && bio!.isNotEmpty) _ExpandableBio(bio: bio),
       ],
     );
   }
@@ -3075,7 +1591,6 @@ class _ExpandableBioState extends State<_ExpandableBio> {
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth;
 
-        /// 🔥 TEXT PAINTER FOR 2 LINES
         final textPainter = TextPainter(
           text: TextSpan(text: bio, style: style),
           maxLines: 2,
@@ -3086,7 +1601,6 @@ class _ExpandableBioState extends State<_ExpandableBio> {
 
         final isOverflowing = textPainter.didExceedMaxLines;
 
-        /// 🔥 FIND PERFECT CUT POSITION
         String visibleText = bio;
 
         if (!isExpanded && isOverflowing) {
@@ -3115,11 +1629,10 @@ class _ExpandableBioState extends State<_ExpandableBio> {
         }
 
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             SizedBox(height: 6.h),
 
-            /// 🔥 RICH TEXT WITH INLINE BUTTON
             GestureDetector(
               onTap: () {
                 if (isOverflowing) {
@@ -3129,6 +1642,7 @@ class _ExpandableBioState extends State<_ExpandableBio> {
                 }
               },
               child: RichText(
+                textAlign: TextAlign.center,
                 text: TextSpan(
                   style: style,
                   children: [
@@ -3215,39 +1729,22 @@ class _ProfileStatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Don't show stats row if no stats available
-    if (stats.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    if (stats.isEmpty) return const SizedBox.shrink();
 
-    // Height for vertical dividers: spacing (22.h) + horizontal divider (1.w)
-    final double dividerHeight = 50.h + 1.w;
-
-    return Column(
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (int index = 0; index < stats.length; index++) ...[
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [_StatTile(stat: stats[index])],
-                ),
-              ),
-              if (index < stats.length - 1)
-                Container(
-                  margin: EdgeInsets.symmetric(horizontal: 10.w),
-                  width: 1.w,
-                  height: dividerHeight,
-                  color: Colors.grey,
-                ),
-            ],
-          ],
-        ),
-        Container(width: double.infinity, height: 1.w, color: Colors.grey),
+        for (int index = 0; index < stats.length; index++) ...[
+          Expanded(
+            child: _StatTile(stat: stats[index]),
+          ),
+          if (index < stats.length - 1)
+            Container(
+              width: 1.w,
+              height: 32.h,
+              color: Colors.white.withOpacity(0.1),
+            ),
+        ],
       ],
     );
   }
@@ -3272,25 +1769,19 @@ class _StatTile extends StatelessWidget {
         Text(
           stat.value,
           style: AppTypography.h2.copyWith(
-            fontSize: 20.sp,
+            fontSize: 18.sp,
             color: Colors.white,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.bold,
           ),
         ),
-        SizedBox(height: 2.h),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            stat.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySmall.copyWith(
-              fontSize: 13.sp,
-              color: const Color(0xFF696969),
-            ),
+        SizedBox(height: 4.h),
+        Text(
+          stat.label,
+          style: AppTypography.bodySmall.copyWith(
+            fontSize: 12.sp,
+            color: const Color(0xFF9E9E9E),
           ),
         ),
-        SizedBox(height: 6.h),
       ],
     );
   }
@@ -3298,14 +1789,12 @@ class _StatTile extends StatelessWidget {
 
 class _ProfileStickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   _ProfileStickyHeaderDelegate({
-    required this.stats,
     required this.tabController,
   });
 
-  final List<_ProfileStatData> stats;
   final TabController tabController;
 
-  static final double _headerHeight = 148.h;
+  static final double _headerHeight = 48.h;
 
   @override
   double get minExtent => _headerHeight;
@@ -3322,23 +1811,15 @@ class _ProfileStickyHeaderDelegate extends SliverPersistentHeaderDelegate {
     return ColoredBox(
       color: const Color(0xff111111),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(8.w, 0, 8.w, 8.h),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            _ProfileStatsRow(stats: stats),
-            SizedBox(height: 12.h),
-            _ProfileTabBar(controller: tabController),
-          ],
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        child: _ProfileTabBar(controller: tabController),
       ),
     );
   }
 
   @override
   bool shouldRebuild(covariant _ProfileStickyHeaderDelegate oldDelegate) {
-    return oldDelegate.stats != stats ||
-        oldDelegate.tabController.index != tabController.index;
+    return oldDelegate.tabController.index != tabController.index;
   }
 }
 
@@ -3349,70 +1830,36 @@ class _ProfileTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return TabBar(
       controller: controller,
       isScrollable: true,
-      padding: EdgeInsets.zero,
       tabAlignment: TabAlignment.start,
-      indicator: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: AppColors.dashboardPink, width: 3.w),
-        ),
+      padding: EdgeInsets.zero,
+      indicator: UnderlineTabIndicator(
+        borderSide: BorderSide(width: 2.w, color: Colors.white),
+        insets: EdgeInsets.symmetric(horizontal: 16.w),
       ),
-      indicatorSize: TabBarIndicatorSize.label,
-      labelPadding: EdgeInsets.symmetric(horizontal: 10.w),
       labelColor: Colors.white,
-      indicatorColor: Colors.transparent,
-      dividerColor: Colors.transparent,
-      unselectedLabelColor: const Color(0xFF696969),
-      labelStyle: AppTypography.bodyMedium.copyWith(
+      unselectedLabelColor: const Color(0xFF9E9E9E),
+      labelStyle: TextStyle(
         fontSize: 16.sp,
         fontWeight: FontWeight.w600,
       ),
-      unselectedLabelStyle: AppTypography.bodyMedium.copyWith(
+      unselectedLabelStyle: TextStyle(
         fontSize: 16.sp,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w400,
       ),
-      tabs: [
-        // _TabLabel(
-        //   text:
-        //       localizations.translate('socialProfileTabPosts') ??
-        //       'Your Post',
-        // ),
-        const _TabLabel(text: 'Videos'),
-        const _TabLabel(text: 'Images'),
-        const _TabLabel(text: 'Audio'),
-        const _TabLabel(text: 'LIVE'),
-        const _TabLabel(text: 'Private'),
-        _TabLabel(
-          text: localizations.translate('socialProfileTabSaved') ?? 'Saved',
-        ),
-        _TabLabel(
-          text: localizations.translate('socialProfileTabDrafts') ?? 'Draft',
-        ),
-        const _TabLabel(text: 'Re-posts'),
+      dividerColor: Colors.transparent,
+      tabs: const [
+        Tab(text: 'Posts'),
+        Tab(text: 'Videos'),
+        Tab(text: 'Images'),
+        Tab(text: 'Audio'),
+        Tab(text: 'LIVE'),
+        Tab(text: 'Saved'),
+        Tab(text: 'Draft'),
+        Tab(text: 'Re-posts'),
       ],
-    );
-  }
-}
-
-class _TabLabel extends StatelessWidget {
-  const _TabLabel({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tab(
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: AppTypography.bodyMedium.copyWith(
-          fontSize: 13.sp,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
     );
   }
 }
@@ -3437,7 +1884,7 @@ class _ProfileGalleryGrid extends StatelessWidget {
     this.onRetry,
     this.onPostTap,
     this.showFullCaption = false,
-    this.scrollController, // 👈 ADD
+    this.scrollController,
   });
 
   final List<ReelModel> posts;
@@ -3451,8 +1898,8 @@ class _ProfileGalleryGrid extends StatelessWidget {
   SliverGridDelegate get _gridDelegate =>
       SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        mainAxisSpacing: 2.h,
-        crossAxisSpacing: 2.w,
+        mainAxisSpacing: 8.h,
+        crossAxisSpacing: 8.w,
         childAspectRatio: 0.68,
       );
 
@@ -3503,12 +1950,15 @@ class _ProfileGalleryGrid extends StatelessWidget {
   List<Widget> buildSlivers(BuildContext context) {
     if (isLoading) {
       return [
-        SliverGrid(
-          delegate: SliverChildBuilderDelegate(
-            (_, __) => const _ShimmerGridTile(),
-            childCount: 9,
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+              (_, __) => const _ShimmerGridTile(),
+              childCount: 9,
+            ),
+            gridDelegate: _gridDelegate,
           ),
-          gridDelegate: _gridDelegate,
         ),
       ];
     }
@@ -3561,44 +2011,35 @@ class _ProfileGalleryGrid extends StatelessWidget {
     }
 
     return [
-      SliverGrid(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) => _buildGalleryItem(context, index),
-          childCount: posts.length,
+      SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        sliver: SliverGrid(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => _buildGalleryItem(context, index),
+            childCount: posts.length,
+          ),
+          gridDelegate: _gridDelegate,
         ),
-        gridDelegate: _gridDelegate,
       ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
-    // if (isLoading) {
-    //   return const Center(
-    //     child: ThemedLoader(),
-    //   );
-    // }
     if (isLoading) {
       return GridView.builder(
-        // shrinkWrap: false, // ✅ MUST
-        // physics: NeverScrollableScrollPhysics(), // ✅ MUST
-        // controller: scrollController, // 👈 ADD THIS
         padding: EdgeInsets.zero,
-        // shrinkWrap: false,
         primary: false,
-        // physics: const AlwaysScrollableScrollPhysics(
-        //   parent: BouncingScrollPhysics(),
-        // ),
-        shrinkWrap: true, // ✅ IMPORTANT
-        physics: const NeverScrollableScrollPhysics(), // ✅ IMPORTANT
-        controller: null, // ❌ remove scrollController
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        controller: null,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
           mainAxisSpacing: 2.h,
           crossAxisSpacing: 2.w,
           childAspectRatio: 0.68,
         ),
-        itemCount: 9, // show 9 shimmer tiles
+        itemCount: 9,
         itemBuilder: (_, __) => const _ShimmerGridTile(),
       );
     }
@@ -3631,14 +2072,6 @@ class _ProfileGalleryGrid extends StatelessWidget {
     }
 
     if (posts.isEmpty) {
-      // return Center(
-      //   child: Text(
-      //     'No posts yet',
-      //     style: AppTypography.bodyMedium.copyWith(
-      //       color: Colors.white.withOpacity(0.6),
-      //     ),
-      //   ),
-      // );
       return Align(
         alignment: Alignment.topCenter,
         child: Padding(
@@ -3650,21 +2083,12 @@ class _ProfileGalleryGrid extends StatelessWidget {
 
     return GridView.builder(
       padding: EdgeInsets.zero,
-
-      // shrinkWrap: false,                      // ✅ ADD
-      // physics: NeverScrollableScrollPhysics(), // ✅ ADD
-      // physics: AlwaysScrollableScrollPhysics(),
       primary: false,
-      // physics: const AlwaysScrollableScrollPhysics(
-      //   parent: BouncingScrollPhysics(),
-      // ),
-      shrinkWrap: true, // ✅ IMPORTANT
-      physics: const NeverScrollableScrollPhysics(), // ✅ IMPORTANT
-      controller: null, // ❌ remove scrollController
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      controller: null,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        // mainAxisSpacing: 24.h,
-        // crossAxisSpacing: 24.w,
         mainAxisSpacing: 2.h,
         crossAxisSpacing: 2.w,
         childAspectRatio: 0.68,
@@ -3686,45 +2110,22 @@ class _ProfileGalleryGrid extends StatelessWidget {
           imageUrls: post.image,
         );
 
-        // Prefer API image/cover overlays for video posts.
-        // Fall back to generated thumbnail only when we don't have a usable image.
-        // bool isVideoUrl = false;
-        // String? videoUrlForThumbnail;
-        // if (!isAudioPost && post.videoUrl.isNotEmpty) {
-        //   final hasOverlayImage =
-        //       post.image.isNotEmpty && post.image.first.isNotEmpty;
-        //   final coverLooksLikeVideo =
-        //       post.coverImage.isNotEmpty && _isVideoUrl(post.coverImage);
-        //
-        //   if (coverLooksLikeVideo && hasOverlayImage) {
-        //     imageUrl = post.image.first;
-        //   } else if (imageUrl == null || _isVideoUrl(imageUrl)) {
-        //     isVideoUrl = true;
-        //     videoUrlForThumbnail = post.videoUrl.first;
-        //     imageUrl = null;
-        //   }
-        // }
-
         bool isVideoUrl = false;
         String? videoUrlForThumbnail;
 
-        /// ✅ VIDEO POSTS ONLY
+        // Video posts only
         if (!isAudioPost && post.videoUrl.isNotEmpty) {
-          /// If API already gives image/cover image
-          /// then use image directly instead of thumbnail
+          // If API already gives image/cover image then use image directly instead of thumbnail
           final hasImage = post.image.isNotEmpty && post.image.first.isNotEmpty;
+          final hasCover = post.coverImage.isNotEmpty && !_isVideoUrl(post.coverImage);
 
-          final hasCover =
-              post.coverImage.isNotEmpty && !_isVideoUrl(post.coverImage);
-
-          /// ✅ USE IMAGE/COVER FIRST
+          // Use image/cover first
           if (hasCover) {
             imageUrl = post.coverImage;
           } else if (hasImage) {
             imageUrl = post.image.first;
           }
-          /// ✅ ONLY GENERATE VIDEO THUMBNAIL
-          /// when NO valid image exists
+          // Only generate video thumbnail when no valid image exists
           else {
             isVideoUrl = true;
             videoUrlForThumbnail = post.videoUrl.first;
@@ -3764,23 +2165,13 @@ class _GalleryTile extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showFullCaption;
 
-  String _buildFullCaption(ReelModel post) {
-    final parts = <String>[];
-    if (post.title.isNotEmpty) parts.add(post.title);
-    if (post.description.isNotEmpty) parts.add(post.description);
-    if (post.caption != null && post.caption!.isNotEmpty) {
-      parts.add(post.caption!);
+  String _formatCount(int count) {
+    if (count >= 1000000) {
+      return '${(count / 1000000).toStringAsFixed(1)}M';
+    } else if (count >= 1000) {
+      return '${(count / 1000).toStringAsFixed(1)}k';
     }
-    return parts.join('\n\n');
-  }
-
-  String _buildVideoOverlayText(ReelModel post) {
-    if (post.title.trim().isNotEmpty) return post.title.trim();
-    if (post.caption != null && post.caption!.trim().isNotEmpty) {
-      return post.caption!.trim();
-    }
-    if (post.description.trim().isNotEmpty) return post.description.trim();
-    return '';
+    return count.toString();
   }
 
   Widget _buildAudioGalleryTile({required ReelModel post}) {
@@ -3821,44 +2212,30 @@ class _GalleryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Determine if post has video or only images
     final hasVideo = post.videoUrl.isNotEmpty;
-    final hasImage = post.image.isNotEmpty;
-    final videoOverlayText = _buildVideoOverlayText(post);
 
     return GestureDetector(
       onTap: onTap,
-      onLongPress: () {
-        _showPostOptions(context, post);
-      },
+      onLongPress: () => _showPostOptions(context, post),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(16.r),
         child: Container(
-          color: Colors.white,
+          color: const Color(0xFF1A1A1A),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Main content (audio icon, video thumbnail, or image)
               if (isAudioPost)
                 _buildAudioGalleryTile(post: post)
               else if (isVideoThumbnail && videoUrl != null)
                 VideoThumbnailWidget(
                   videoUrl: videoUrl!,
                   fit: BoxFit.cover,
-                  // placeholder: Container(
-                  //   color: Colors.grey.withOpacity(0.3),
-                  //   child: Center(
-                  //     child: ThemedLoader(
-                  //       strokeWidth: 2,
-                  //     ),
-                  //   ),
-                  // ),
                   placeholder: const ShimmerPlaceholder(),
                   errorWidget: Container(
-                    color: Colors.grey.withOpacity(0.3),
+                    color: Colors.grey.withOpacity(0.1),
                     child: Icon(
                       Icons.broken_image,
-                      color: Colors.white.withOpacity(0.5),
+                      color: Colors.white.withOpacity(0.2),
                       size: 24.w,
                     ),
                   ),
@@ -3867,140 +2244,72 @@ class _GalleryTile extends StatelessWidget {
                 Image.network(
                   imageUrl!,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Colors.grey.withOpacity(0.3),
-                      child: Icon(
-                        Icons.broken_image,
-                        color: Colors.white.withOpacity(0.5),
-                        size: 24.w,
-                      ),
-                    );
-                  },
-                  // loadingBuilder: (context, child, loadingProgress) {
-                  //   if (loadingProgress == null) return child;
-                  //   return Container(
-                  //     color: Colors.grey.withOpacity(0.3),
-                  //     child: Center(
-                  //       child: ThemedLoader(
-                  //         value: loadingProgress.expectedTotalBytes != null
-                  //             ? loadingProgress.cumulativeBytesLoaded /
-                  //                   loadingProgress.expectedTotalBytes!
-                  //             : null,
-                  //         strokeWidth: 2,
-                  //       ),
-                  //     ),
-                  //   );
-                  // },
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: Colors.grey.withOpacity(0.1),
+                    child: Icon(
+                      Icons.broken_image,
+                      color: Colors.white.withOpacity(0.2),
+                      size: 24.w,
+                    ),
+                  ),
                   loadingBuilder: (context, child, loadingProgress) {
                     if (loadingProgress == null) return child;
-                    return const ShimmerPlaceholder(); // shimmer instead of loader
+                    return const ShimmerPlaceholder();
                   },
                 )
               else
                 Container(
-                  color: Colors.grey.withOpacity(0.3),
+                  color: Colors.grey.withOpacity(0.1),
                   child: Icon(
                     Icons.image,
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withOpacity(0.2),
                     size: 24.w,
                   ),
                 ),
-              // Icon overlay to indicate video or image
-              if (hasVideo || hasImage)
-                Positioned(
-                  top: 6.h,
-                  right: 6.w,
-                  child: Container(
-                    padding: EdgeInsets.all(4.w),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.6),
-                      borderRadius: BorderRadius.circular(6.r),
-                    ),
-                    child: Icon(
-                      hasVideo ? Icons.videocam : Icons.image,
-                      color: Colors.white,
-                      size: 14.w,
-                    ),
-                  ),
-                ),
-              // Full caption overlay for private video tab
-              if (showFullCaption)
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    constraints: BoxConstraints(maxHeight: 72.h),
-                    padding: EdgeInsets.all(8.w),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black.withOpacity(0.8),
-                        ],
-                      ),
-                    ),
-                    child: SingleChildScrollView(
-                      child: Text(
-                        _buildFullCaption(post),
-                        style: AppTypography.bodySmall.copyWith(
-                          fontSize: 10.sp,
-                          color: Colors.white,
-                          height: 1.2,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              if (!showFullCaption && hasVideo && videoOverlayText.isNotEmpty)
-                Positioned(
-                  left: 8.w,
-                  right: 8.w,
-                  bottom: 8.h,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8.w,
-                      vertical: 6.h,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black.withOpacity(0.78),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(8.r),
-                    ),
-                    child: Text(
-                      videoOverlayText,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall.copyWith(
-                        fontSize: 11.sp,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+
+              // Play icon in center for videos
+              if (hasVideo)
+                Center(
+                  child: Icon(
+                    Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: 32.w,
                   ),
                 ),
 
-              /// 📌 PIN ICON
+              // View count at bottom
+              Positioned(
+                left: 10.w,
+                bottom: 10.h,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.visibility_outlined,
+                      color: Colors.white,
+                      size: 14.w,
+                    ),
+                    SizedBox(width: 4.w),
+                    Text(
+                      _formatCount(post.viewCount ?? 0),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Pin icon
               if (post.pinVideo == true)
                 Positioned(
-                  top: 6,
-                  left: 6,
-                  child: Container(
-                    padding: EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.6),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.push_pin, size: 14, color: Colors.white),
+                  top: 8.h,
+                  left: 8.w,
+                  child: Icon(
+                    Icons.push_pin,
+                    size: 16.w,
+                    color: Colors.white,
                   ),
                 ),
             ],
@@ -4010,43 +2319,6 @@ class _GalleryTile extends StatelessWidget {
     );
   }
 
-  // void _showPostOptions(BuildContext context, ReelModel post) {
-  //   final isPinned = post.pinVideo == true;
-  //
-  //   showModalBottomSheet(
-  //     context: context,
-  //     backgroundColor: Colors.black,
-  //     shape: RoundedRectangleBorder(
-  //       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-  //     ),
-  //     builder: (_) {
-  //       return SafeArea(
-  //         child: Column(
-  //           mainAxisSize: MainAxisSize.min,
-  //           children: [
-  //
-  //             ListTile(
-  //               leading: Icon(Icons.push_pin, color: Colors.white),
-  //               title: Text(
-  //                 isPinned ? "Unpin from profile" : "Pin to profile",
-  //                 style: TextStyle(color: Colors.white),
-  //               ),
-  //               onTap: () {
-  //                 Navigator.pop(context);
-  //
-  //                 /// 🔥 DIRECT API CALL
-  //                 await provider.togglePinReel(post.realPostId ?? 0);
-  //
-  //                 // _togglePin(post);
-  //               },
-  //             ),
-  //
-  //           ],
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
   void _showPostOptions(BuildContext context, ReelModel post) {
     final provider = context.read<SocialReelProvider>();
 
@@ -4074,12 +2346,6 @@ class _GalleryTile extends StatelessWidget {
                   isPinned ? "Unpin from profile" : "Pin to profile",
                   style: const TextStyle(color: Colors.white),
                 ),
-                // onTap: () async {
-                //   Navigator.pop(context);
-                //
-                //   /// 🔥 DIRECT API CALL
-                //   await provider.togglePinReel(post.realPostId ?? 0);
-                // },
                 onTap: () async {
                   Navigator.pop(context);
 
@@ -4094,7 +2360,7 @@ class _GalleryTile extends StatelessWidget {
                     post.realPostId!,
                   );
 
-                  /// 🔥 AFTER SUCCESS → REFRESH POSTS
+                  // After success → refresh posts
                   if (success) {
                     debugPrint("🔄 Calling refreshPostsIncremental after pin");
 
@@ -4132,20 +2398,23 @@ class _RoomGrid extends StatelessWidget {
   SliverGridDelegate get _gridDelegate =>
       SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        mainAxisSpacing: 2.h,
-        crossAxisSpacing: 2.w,
+        mainAxisSpacing: 8.h,
+        crossAxisSpacing: 8.w,
         childAspectRatio: 0.68,
       );
 
   List<Widget> buildSlivers(BuildContext context) {
     if (isLoading) {
       return [
-        SliverGrid(
-          delegate: SliverChildBuilderDelegate(
-            (_, __) => const _ShimmerGridTile(),
-            childCount: 9,
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+              (_, __) => const _ShimmerGridTile(),
+              childCount: 9,
+            ),
+            gridDelegate: _gridDelegate,
           ),
-          gridDelegate: _gridDelegate,
         ),
       ];
     }
@@ -4198,36 +2467,29 @@ class _RoomGrid extends StatelessWidget {
     }
 
     return [
-      SliverGrid(
-        delegate: SliverChildBuilderDelegate(
-          (_, index) => _RoomCard(room: rooms[index]),
-          childCount: rooms.length,
+      SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        sliver: SliverGrid(
+          delegate: SliverChildBuilderDelegate(
+            (_, index) => _RoomCard(room: rooms[index]),
+            childCount: rooms.length,
+          ),
+          gridDelegate: _gridDelegate,
         ),
-        gridDelegate: _gridDelegate,
       ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
-    // if (isLoading) {
-    //   return const Center(
-    //     child: ThemedLoader(),
-    //   );
-    // }
-
     if (isLoading) {
       return GridView.builder(
         padding: EdgeInsets.zero,
-        // shrinkWrap: false,
         primary: false,
-        // physics: const AlwaysScrollableScrollPhysics(
-        //   parent: BouncingScrollPhysics(),
-        // ),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: _gridDelegate,
-        itemCount: 9, // show 9 shimmer tiles
+        itemCount: 9,
         itemBuilder: (_, __) => const _ShimmerGridTile(),
       );
     }
@@ -4270,11 +2532,7 @@ class _RoomGrid extends StatelessWidget {
 
     return GridView.builder(
       padding: EdgeInsets.zero,
-      // shrinkWrap: false,
       primary: false,
-      // physics: const AlwaysScrollableScrollPhysics(
-      //   parent: BouncingScrollPhysics(),
-      // ),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -4316,24 +2574,9 @@ class _RoomCard extends StatelessWidget {
                         ),
                       );
                     },
-                    // loadingBuilder: (context, child, loadingProgress) {
-                    //   if (loadingProgress == null) return child;
-                    //   return Container(
-                    //     color: Colors.grey.withOpacity(0.3),
-                    //     child: Center(
-                    //       child: ThemedLoader(
-                    //         value: loadingProgress.expectedTotalBytes != null
-                    //             ? loadingProgress.cumulativeBytesLoaded /
-                    //                   loadingProgress.expectedTotalBytes!
-                    //             : null,
-                    //         strokeWidth: 2,
-                    //       ),
-                    //     ),
-                    //   );
-                    // },
                     loadingBuilder: (context, child, loadingProgress) {
                       if (loadingProgress == null) return child;
-                      return const ShimmerPlaceholder(); // shimmer instead of loader
+                      return const ShimmerPlaceholder();
                     },
                   )
                 : Container(
@@ -4428,8 +2671,8 @@ class _DraftGalleryGrid extends StatelessWidget {
   SliverGridDelegate get _gridDelegate =>
       SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        mainAxisSpacing: 2.h,
-        crossAxisSpacing: 2.w,
+        mainAxisSpacing: 8.h,
+        crossAxisSpacing: 8.w,
         childAspectRatio: 0.68,
       );
 
@@ -4475,12 +2718,15 @@ class _DraftGalleryGrid extends StatelessWidget {
   List<Widget> buildSlivers(BuildContext context) {
     if (isLoading) {
       return [
-        SliverGrid(
-          delegate: SliverChildBuilderDelegate(
-            (_, __) => const _ShimmerGridTile(),
-            childCount: 9,
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+              (_, __) => const _ShimmerGridTile(),
+              childCount: 9,
+            ),
+            gridDelegate: _gridDelegate,
           ),
-          gridDelegate: _gridDelegate,
         ),
       ];
     }
@@ -4533,35 +2779,29 @@ class _DraftGalleryGrid extends StatelessWidget {
     }
 
     return [
-      SliverGrid(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) => _buildDraftItem(context, index),
-          childCount: drafts.length,
+      SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        sliver: SliverGrid(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => _buildDraftItem(context, index),
+            childCount: drafts.length,
+          ),
+          gridDelegate: _gridDelegate,
         ),
-        gridDelegate: _gridDelegate,
       ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
-    // if (isLoading) {
-    //   return const Center(
-    //     child: ThemedLoader(),
-    //   );
-    // }
     if (isLoading) {
       return GridView.builder(
         padding: EdgeInsets.zero,
-        // shrinkWrap: false,
         primary: false,
-        // physics: const AlwaysScrollableScrollPhysics(
-        //   parent: BouncingScrollPhysics(),
-        // ),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: _gridDelegate,
-        itemCount: 9, // show 9 shimmer tiles
+        itemCount: 9,
         itemBuilder: (_, __) => const _ShimmerGridTile(),
       );
     }
@@ -4594,12 +2834,6 @@ class _DraftGalleryGrid extends StatelessWidget {
     }
 
     if (drafts.isEmpty) {
-      // return Text(
-      //   'No drafts yet',
-      //   style: AppTypography.bodyMedium.copyWith(
-      //     color: Colors.white.withOpacity(0.6),
-      //   ),
-      // );
       return Align(
         alignment: Alignment.topCenter,
         child: Padding(
@@ -4613,13 +2847,9 @@ class _DraftGalleryGrid extends StatelessWidget {
       padding: EdgeInsets.zero,
       shrinkWrap: false,
       primary: false,
-      physics: const AlwaysScrollableScrollPhysics(
-        parent: BouncingScrollPhysics(),
-      ),
+      physics: const AlwaysScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        // mainAxisSpacing: 18.h,
-        // crossAxisSpacing: 18.w,
         mainAxisSpacing: 2.h,
         crossAxisSpacing: 2.w,
         childAspectRatio: 0.68,
