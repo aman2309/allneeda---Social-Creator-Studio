@@ -255,4 +255,58 @@ class FriendRequestRemoteDataSourceImpl
       throw ServerException('Unexpected error: ${e.toString()}');
     }
   }
+
+  @override
+  Future<Map<String, dynamic>> followUser(String userId) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.followUser(userId),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return response.data as Map<String, dynamic>;
+      } else {
+        throw ServerException(
+          'Failed to follow user',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      throw ServerException('Unexpected error: ${e.toString()}');
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> unfollowUser(String userId) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.unfollowUser(userId),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return response.data as Map<String, dynamic>;
+      } else {
+        throw ServerException(
+          'Failed to unfollow user',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      throw ServerException('Unexpected error: ${e.toString()}');
+    }
+  }
 }

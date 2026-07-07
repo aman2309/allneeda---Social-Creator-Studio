@@ -205,6 +205,9 @@ class ApiEndpoints {
   static String removeFriend(String userId) =>
       'social/api/v2/friendRequest/delete/$userId';
 
+  static String followUser(String userId) => '/social/api/v2/follow/$userId';
+  static String unfollowUser(String userId) => '/social/api/v2/unfollow/$userId';
+
   /// Get audience list by Live Mongo Id
   static String getLiveAudience(String liveMongoId) =>
       '/social/api/v2/SocialMedia_Live/audience/$liveMongoId';

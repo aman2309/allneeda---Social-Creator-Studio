@@ -97,7 +97,7 @@ class _UserProfilePageState extends State<UserProfilePage>
     _isFollowed = widget.isFollowed;
     // _tabController = TabController(length: 2, vsync: this);
     // _tabController = TabController(length: 3, vsync: this);
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
     _scrollController.addListener(_onScroll); // 👈 ADD THIS
 
     _loadData();
@@ -274,7 +274,7 @@ class _UserProfilePageState extends State<UserProfilePage>
     if (widget.userId.isEmpty) return;
     setState(() => _isFollowed = true);
     final provider = context.read<FriendRequestProvider>();
-    final success = await provider.sendRequest(widget.userId);
+    final success = await provider.followUser(widget.userId);
     if (mounted) {
       final alreadySent = provider.isFriendRequestAlreadySent;
       if (success || alreadySent) {
@@ -433,7 +433,7 @@ class _UserProfilePageState extends State<UserProfilePage>
     required String followingMongoId,
     required List<String> creatorIdsForRevert,
   }) async {
-    final success = await friendProvider.removeFriend(
+    final success = await friendProvider.unfollowUser(
       followingMongoId,
       updateLocalList: false,
     );
@@ -555,6 +555,10 @@ class _UserProfilePageState extends State<UserProfilePage>
         label: localizations.translate('socialProfileStatPosts') ?? 'Post',
       ),
       _ProfileStatData(
+        value: _formatCount(_profile?.likeCount ?? 0),
+        label: localizations.translate('socialProfileStatLiked') ?? 'Liked',
+      ),
+      _ProfileStatData(
         value: _formatCount(_profile?.followersCount ?? 0),
         label:
             localizations.translate('socialProfileStatFollowers') ??
@@ -565,10 +569,6 @@ class _UserProfilePageState extends State<UserProfilePage>
         label:
             localizations.translate('socialProfileStatFollowings') ??
             'Followings',
-      ),
-      _ProfileStatData(
-        value: _formatCount(_profile?.likeCount ?? 0),
-        label: localizations.translate('socialProfileStatLiked') ?? 'Liked',
       ),
     ];
     String? firstName;
@@ -659,7 +659,7 @@ class _UserProfilePageState extends State<UserProfilePage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _ProfileHeader(username: name),
-                      SizedBox(height: 20.h),
+                      SizedBox(height: 24.h),
                       _ProfileOverviewSection(
                         profileImagePath: profileImagePath,
                         firstName: firstName,
@@ -681,60 +681,32 @@ class _UserProfilePageState extends State<UserProfilePage>
                         isLoading: _isFollowLoading,
                         onFollowTap: () => _handleFollow(context),
                         onUnfollowTap: () => _handleUnfollow(context),
+                        stats: stats,
                       ),
-                      SizedBox(height: 22.h),
-                      _ProfileStatsRow(stats: stats),
-                      SizedBox(height: 28.h),
-                      _ProfileTabBar(controller: _tabController),
                       SizedBox(height: 24.h),
-                      // SizedBox(
-                      //   height: 600.h,
-                      //   child: TabBarView(
-                      //     controller: _tabController,
-                      //     physics: const BouncingScrollPhysics(),
-                      //     children: [
-                      //       _ProfileGalleryGrid(
-                      //         posts: _posts,
-                      //         isLoading: _isLoadingPosts,
-                      //         error: _postsError,
-                      //         onRetry: _loadPosts,
-                      //         onPostTap: (post, index) =>
-                      //             _navigateToSinglePost(
-                      //               context,
-                      //               post,
-                      //               index,
-                      //               _posts,
-                      //             ),
-                      //         controller: _scrollController,
-                      //       ),
-                      //       _RoomGrid(
-                      //         rooms: _rooms,
-                      //         isLoading: _isLoadingRooms,
-                      //         error: _roomsError,
-                      //         onRetry: _loadRooms,
-                      //       ),
-                      //     ],
-                      //   ),
-                      // ),
+                      _ProfileTabBar(controller: _tabController),
+                      SizedBox(height: 16.h),
                       SizedBox(
                         height: 600.h,
                         child: TabBarView(
                           controller: _tabController,
                           children: [
+                            /// ALL POSTS
+                            _ProfileGalleryGrid(
+                              posts: _posts,
+                              isLoading: _isLoadingPosts,
+                              error: _postsError,
+                              onRetry: _loadPosts,
+                              onPostTap: (post, index) => _navigateToSinglePost(
+                                context,
+                                post,
+                                index,
+                                _posts,
+                              ),
+                              controller: _scrollController,
+                            ),
+
                             /// 🎥 VIDEO POSTS
-                            // _ProfileGalleryGrid(
-                            //   posts: _posts.where((p) => p.videoUrl.isNotEmpty).toList(),
-                            //   isLoading: _isLoadingPosts,
-                            //   error: _postsError,
-                            //   onRetry: _loadPosts,
-                            //   onPostTap: (post, index) => _navigateToSinglePost(
-                            //     context,
-                            //     post,
-                            //     index,
-                            //     _posts.where((p) => p.videoUrl.isNotEmpty).toList(),
-                            //   ),
-                            //   controller: _scrollController,
-                            // ),
                             _ProfileGalleryGrid(
                               posts: _posts
                                   .where((p) => isVideoPost(p))
@@ -795,39 +767,20 @@ class _UserProfilePageState extends State<UserProfilePage>
                               controller: _scrollController,
                             ),
 
-                            /// 🔁 REPOST (NEW)
-                            _ProfileGalleryGrid(
-                              posts: _posts.where((p) => isRepost(p)).toList(),
-                              isLoading: _isLoadingPosts,
-                              error: _postsError,
-                              onRetry: _loadPosts,
-                              onPostTap: (post, index) => _navigateToSinglePost(
-                                context,
-                                post,
-                                index,
-                                _posts.where((p) => isRepost(p)).toList(),
-                              ),
-                              controller: _scrollController,
+                            /// 🟢 ROOMS
+                            _RoomGrid(
+                              rooms: _rooms,
+                              isLoading: _isLoadingRooms,
+                              error: _roomsError,
                             ),
 
-                            /// 🟢 ROOMS (existing)
-                            // _RoomGrid(
-                            //   rooms: _rooms,
-                            //   isLoading: _isLoadingRooms,
-                            //   error: _roomsError,
-                            //   onRetry: _loadRooms,
-                            // ),
-
-                            /// 🔥 ALL POSTS
-                            // _ProfileGalleryGrid(
-                            //   posts: _posts,
-                            //   isLoading: _isLoadingPosts,
-                            //   error: _postsError,
-                            //   onRetry: _loadPosts,
-                            //   onPostTap: (post, index) =>
-                            //       _navigateToSinglePost(context, post, index, _posts),
-                            //   controller: _scrollController,
-                            // ),
+                            /// 💾 SAVED (Placeholder for now as this is another user's profile)
+                            _ProfileGalleryGrid(
+                              posts: const [],
+                              isLoading: false,
+                              error: null,
+                              controller: _scrollController,
+                            ),
                           ],
                         ),
                       ),
@@ -866,34 +819,35 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Stack(
+      alignment: Alignment.center,
       children: [
-        GestureDetector(
-          onTap: () => context.pop(),
-          child: Container(
-            width: 40.w,
-            height: 40.w,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.25),
-              borderRadius: BorderRadius.circular(1000.r),
-            ),
-            child: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: Colors.white,
-              size: 24.w,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: GestureDetector(
+            onTap: () => context.pop(),
+            child: Container(
+              width: 48.w,
+              height: 48.w,
+              decoration: BoxDecoration(
+                color: const Color(0xFF1A1A1A),
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: Colors.white.withOpacity(0.1)),
+              ),
+              child: Icon(
+                Icons.arrow_back,
+                color: Colors.white,
+                size: 24.w,
+              ),
             ),
           ),
         ),
-        SizedBox(width: 20.w),
-        Expanded(
-          child: Text(
-            username,
-            style: AppTypography.h3.copyWith(
-              fontSize: 18.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
-            overflow: TextOverflow.ellipsis,
+        Text(
+          "User details",
+          style: AppTypography.h3.copyWith(
+            fontSize: 20.sp,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
           ),
         ),
       ],
@@ -919,6 +873,7 @@ class _ProfileOverviewSection extends StatelessWidget {
     this.isLoading = false,
     this.onFollowTap,
     this.onUnfollowTap,
+    required this.stats,
   });
 
   final String profileImagePath;
@@ -937,117 +892,113 @@ class _ProfileOverviewSection extends StatelessWidget {
   final bool isLoading;
   final VoidCallback? onFollowTap;
   final VoidCallback? onUnfollowTap;
+  final List<_ProfileStatData> stats;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              UserInitialsAvatar(
-                firstName: firstName,
-                lastName: lastName,
-                size: 75.w,
-                imageUrl: profileImagePath.isNotEmpty ? profileImagePath : null,
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(24.w),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A1A1A),
+        borderRadius: BorderRadius.circular(32.r),
+      ),
+      child: Column(
+        children: [
+          UserInitialsAvatar(
+            firstName: firstName,
+            lastName: lastName,
+            size: 96.w,
+            imageUrl: profileImagePath.isNotEmpty ? profileImagePath : null,
+          ),
+          SizedBox(height: 16.h),
+          Text(
+            name,
+            textAlign: TextAlign.center,
+            style: AppTypography.h3.copyWith(
+              fontSize: 20.sp,
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (persona.isNotEmpty) ...[
+            SizedBox(height: 4.h),
+            Text(
+              persona,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall.copyWith(
+                fontSize: 14.sp,
+                color: const Color(0xFF9E9E9E),
               ),
-              SizedBox(width: 16.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: AppTypography.h3.copyWith(
-                        fontSize: 18.sp,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (bio.isNotEmpty) ...[
-                      SizedBox(height: 6.h),
-                      Text(
-                        bio,
-                        style: AppTypography.bodySmall.copyWith(
-                          fontSize: 11.sp,
-                          color: Colors.white.withOpacity(0.6),
-                          height: 1.4,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                    if (persona.isNotEmpty) ...[
-                      SizedBox(height: 4.h),
-                      Text(
-                        persona,
-                        style: AppTypography.bodySmall.copyWith(
-                          fontSize: 11.sp,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                    if (isInfluencer && totalEarn != null) ...[
-                      SizedBox(height: 2.h),
-                      ShaderMask(
-                        shaderCallback: (bounds) => const LinearGradient(
-                          colors: [
-                            AppColors.dashboardPink,
-                            AppColors.dashboardOrange,
-                          ],
-                        ).createShader(bounds),
-                        child: Text(
-                          'Total Earn: $totalEarn',
-                          style: AppTypography.bodySmall.copyWith(
-                            fontSize: 11.sp,
+            ),
+          ],
+          if (isInfluencer && totalEarn != null) ...[
+            SizedBox(height: 4.h),
+            ShaderMask(
+              shaderCallback: (bounds) => const LinearGradient(
+                colors: [
+                  AppColors.dashboardPink,
+                  AppColors.dashboardOrange,
+                ],
+              ).createShader(bounds),
+              child: Text(
+                'Total Earn: $totalEarn',
+                style: AppTypography.bodySmall.copyWith(
+                  fontSize: 14.sp,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+          SizedBox(height: 20.h),
+          _ProfileStatsRow(stats: stats),
+          if (!isOwnProfile) ...[
+            SizedBox(height: 20.h),
+            GestureDetector(
+              onTap: isLoading ? null : (isFollowed ? onUnfollowTap : onFollowTap),
+              child: Container(
+                width: 110.w,
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFF2D7A),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Center(
+                  child: isLoading
+                      ? SizedBox(
+                          width: 20.w,
+                          height: 20.w,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
                             color: Colors.white,
-                            fontWeight: FontWeight.w600,
                           ),
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              isFollowed ? Icons.check : Icons.add,
+                              color: Colors.white,
+                              size: 20.w,
+                            ),
+                            SizedBox(width: 8.w),
+                            Text(
+                              isFollowed ? unfollowLabel : followLabel,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ],
                 ),
               ),
-            ],
-          ),
-        ),
-        SizedBox(width: 5.w),
-        SizedBox(
-          width: 80.w,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!isOwnProfile)
-                _ProfileMiniButton(
-                  label: isFollowed ? unfollowLabel : followLabel,
-                  backgroundColor: isFollowed
-                      ? Colors.white.withOpacity(0.2)
-                      : const Color(0xFF880084),
-                  textColor: Colors.white,
-                  isLoading: isLoading,
-                  onTap: isLoading
-                      ? null
-                      : (isFollowed ? onUnfollowTap : onFollowTap),
-                ),
-              if (!isOwnProfile) SizedBox(height: 12.h),
-
-              ///message button comment for now
-              // _ProfileMiniButton(
-              //   label: messageLabel,
-              //   backgroundColor: Colors.white.withOpacity(0.06),
-              //   textColor: Colors.white,
-              //   onTap: () {
-              //     // Handle message action
-              //   },
-              // ),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -1107,35 +1058,21 @@ class _ProfileStatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double dividerHeight = 50.h + 1.w;
+    if (stats.isEmpty) return const SizedBox.shrink();
 
-    return Column(
+    return Row(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (int index = 0; index < stats.length; index++) ...[
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [_StatTile(stat: stats[index])],
-                ),
-              ),
-              if (index != stats.length - 1)
-                Container(
-                  margin: index == 0 || index != stats.length - 1
-                      ? EdgeInsets.symmetric(horizontal: 10.w)
-                      : null,
-                  width: 1.w,
-                  height: dividerHeight,
-                  color: Colors.grey,
-                ),
-            ],
-          ],
-        ),
-        Container(width: double.infinity, height: 1.w, color: Colors.grey),
+        for (int index = 0; index < stats.length; index++) ...[
+          Expanded(
+            child: _StatTile(stat: stats[index]),
+          ),
+          if (index < stats.length - 1)
+            Container(
+              width: 1.w,
+              height: 28.h, // Slightly shorter divider
+              color: Colors.white.withOpacity(0.1),
+            ),
+        ],
       ],
     );
   }
@@ -1156,24 +1093,25 @@ class _StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           stat.value,
           style: AppTypography.h2.copyWith(
-            fontSize: 20.sp,
+            fontSize: 20.sp, // Slightly larger value
             color: Colors.white,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.bold,
           ),
         ),
-        SizedBox(height: 3.h),
+        SizedBox(height: 4.h),
         Text(
           stat.label,
           style: AppTypography.bodySmall.copyWith(
-            fontSize: 11.sp,
-            color: Colors.white.withOpacity(0.55),
+            fontSize: 12.sp,
+            color: const Color(0xFF9E9E9E),
+            fontWeight: FontWeight.w400,
           ),
         ),
-        SizedBox(height: 6.h),
       ],
     );
   }
@@ -1272,77 +1210,35 @@ class _ProfileTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: Theme.of(context).copyWith(
-        splashColor: Colors.transparent,
-        highlightColor: Colors.transparent,
+    return TabBar(
+      controller: controller,
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      padding: EdgeInsets.zero,
+      indicator: UnderlineTabIndicator(
+        borderSide: BorderSide(width: 2.w, color: Colors.white),
+        insets: EdgeInsets.symmetric(horizontal: 16.w),
       ),
-      child: TabBar(
-        isScrollable: true,
-        tabAlignment: TabAlignment.center,
-        controller: controller,
-        // isScrollable: true,
-
-        /// ❌ REMOVE WHITE LINE
-        dividerColor: Colors.transparent,
-
-        /// ✅ LABEL STYLING
-        labelColor: Colors.white,
-        unselectedLabelColor: Colors.white.withOpacity(0.5),
-
-        labelStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w400,
-        ),
-
-        /// ✅ SPACING FIX (alignment perfect)
-        // labelPadding: const EdgeInsets.symmetric(horizontal: 16),
-
-        /// 🔥 GRADIENT INDICATOR
-        indicator: const _GradientTabIndicator(),
-
-        tabs: const [
-          Tab(text: "Video"),
-          Tab(text: "Images"),
-          Tab(text: "Audio"),
-          Tab(text: "Repost"), // ✅ NEW
-          // Tab(text: "Rooms"),
-          // Tab(text: "All"),
-        ],
+      labelColor: Colors.white,
+      unselectedLabelColor: const Color(0xFF9E9E9E),
+      labelStyle: TextStyle(
+        fontSize: 16.sp,
+        fontWeight: FontWeight.w600,
       ),
+      unselectedLabelStyle: TextStyle(
+        fontSize: 16.sp,
+        fontWeight: FontWeight.w400,
+      ),
+      dividerColor: Colors.transparent,
+      tabs: const [
+        Tab(text: 'Posts'),
+        Tab(text: 'Videos'),
+        Tab(text: 'Images'),
+        Tab(text: 'Audio'),
+        Tab(text: 'LIVE'),
+        Tab(text: 'Saved'),
+      ],
     );
-  }
-}
-
-class _GradientTabIndicator extends Decoration {
-  const _GradientTabIndicator();
-
-  @override
-  BoxPainter createBoxPainter([VoidCallback? onChanged]) {
-    return _GradientPainter();
-  }
-}
-
-class _GradientPainter extends BoxPainter {
-  @override
-  void paint(Canvas canvas, Offset offset, ImageConfiguration config) {
-    final Rect rect =
-        Offset(offset.dx, config.size!.height - 3) &
-        Size(config.size!.width, 3);
-
-    final Paint paint = Paint()
-      ..shader = const LinearGradient(
-        colors: [
-          Color(0xFF51A2FF), // blue
-          Color(0xFFAD46FF), // purple
-        ],
-      ).createShader(rect)
-      ..style = PaintingStyle.fill;
-
-    final RRect rRect = RRect.fromRectAndRadius(rect, const Radius.circular(3));
-
-    canvas.drawRRect(rRect, paint);
   }
 }
 
@@ -1535,13 +1431,13 @@ class _GalleryTile extends StatelessWidget {
   final ReelModel post;
   final VoidCallback? onTap;
 
-  String _overlayText() {
-    if (post.title.trim().isNotEmpty) return post.title.trim();
-    if (post.caption != null && post.caption!.trim().isNotEmpty) {
-      return post.caption!.trim();
+  String _formatCount(int count) {
+    if (count >= 1000000) {
+      return '${(count / 1000000).toStringAsFixed(1)}M';
+    } else if (count >= 1000) {
+      return '${(count / 1000).toStringAsFixed(1)}k';
     }
-    if (post.description.trim().isNotEmpty) return post.description.trim();
-    return '';
+    return count.toString();
   }
 
   Widget _buildAudioProfileTile(ReelModel post) {
@@ -1599,142 +1495,79 @@ class _GalleryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final overlayText = _overlayText();
-
     return GestureDetector(
       onTap: onTap,
-      // child: ClipRRect(
-      //   borderRadius: BorderRadius.circular(14.r),
-      //   child: Container(
-      //     color: isAudioPost
-      //         ? (_parseHexColor(post.songImage) ?? Colors.grey[800])
-      //         : Colors.white,
-      //     child: isAudioPost
-      //         ? Center(
-      //             child: Icon(
-      //               Icons.music_note,
-      //               color: Colors.white,
-      //               size: 40.w,
-      //             ),
-      //           )
-      //         : isVideoThumbnail && videoUrl != null
-      //             ? VideoThumbnailWidget(
-      //                 videoUrl: videoUrl!,
-      //                 fit: BoxFit.cover,
-      //               )
-      //             : imageUrl != null && imageUrl!.isNotEmpty
-      //                 ? Image.network(
-      //                     imageUrl!,
-      //                     fit: BoxFit.cover,
-      //                     width: double.infinity,
-      //                     height: double.infinity,
-      //                     errorBuilder: (_, __, ___) => Container(
-      //                       color: Colors.grey[800],
-      //                       child: Icon(
-      //                         Icons.broken_image,
-      //                         color: Colors.white54,
-      //                         size: 24.w,
-      //                       ),
-      //                     ),
-      //                   )
-      //                 : Container(
-      //                     color: Colors.grey[800],
-      //                     child: Icon(
-      //                       Icons.image,
-      //                       color: Colors.white54,
-      //                       size: 24.w,
-      //                     ),
-      //                   ),
-      //   ),
-      // ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: isAudioPost
-                ? _buildAudioProfileTile(post)
-                //     : isVideoThumbnail && videoUrl != null
-                //     ? VideoThumbnailWidget(
-                //   videoUrl: videoUrl!,
-                //   fit: BoxFit.cover,
-                // )
-                : isVideoThumbnail && videoUrl != null
-                ? FutureBuilder<Uint8List?>(
-                    future: getVideoThumbnail(videoUrl!),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.done &&
-                          snapshot.data != null) {
-                        return Image.memory(
-                          snapshot.data!,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          height: double.infinity,
-                        );
-                      }
-
-                      return Container(
-                        color: Colors.grey[800],
-                        child: Center(
-                          child: Icon(
-                            Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 28.w,
-                          ),
-                        ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16.r),
+        child: Container(
+          color: const Color(0xFF1A1A1A),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (isAudioPost)
+                _buildAudioProfileTile(post)
+              else if (isVideoThumbnail && videoUrl != null)
+                FutureBuilder<Uint8List?>(
+                  future: getVideoThumbnail(videoUrl!),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.done &&
+                        snapshot.data != null) {
+                      return Image.memory(
+                        snapshot.data!,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
                       );
-                    },
-                  )
-                : imageUrl != null && imageUrl!.isNotEmpty
-                ? Image.network(
-                    imageUrl!,
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: double.infinity,
-                  )
-                : Container(color: Colors.grey[800]),
-          ),
+                    }
+                    return Container(color: Colors.grey[800]);
+                  },
+                )
+              else if (imageUrl != null && imageUrl!.isNotEmpty)
+                Image.network(
+                  imageUrl!,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                )
+              else
+                Container(color: Colors.grey[800]),
 
-          /// 🎥 VIDEO ICON
-          if (isVideoThumbnail)
-            Positioned(
-              top: 6.h,
-              right: 6.w,
-              child: Icon(
-                Icons.play_circle_fill,
-                color: Colors.white,
-                size: 22.w,
-              ),
-            ),
-          if (isVideoThumbnail && overlayText.isNotEmpty)
-            Positioned(
-              left: 8.w,
-              right: 8.w,
-              bottom: 8.h,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withOpacity(0.78),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Text(
-                  overlayText,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySmall.copyWith(
+              /// 🎥 VIDEO PLAY ICON IN CENTER
+              if (isVideoThumbnail)
+                Center(
+                  child: Icon(
+                    Icons.play_arrow_rounded,
                     color: Colors.white,
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w600,
+                    size: 32.w,
                   ),
                 ),
+
+              /// VIEW COUNT AT BOTTOM LEFT
+              Positioned(
+                left: 10.w,
+                bottom: 10.h,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.visibility_outlined,
+                      color: Colors.white,
+                      size: 14.w,
+                    ),
+                    SizedBox(width: 4.w),
+                    Text(
+                      _formatCount(post.viewCount ?? 0),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

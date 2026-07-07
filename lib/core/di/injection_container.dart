@@ -67,6 +67,8 @@ import '../../features/friend_requests/domain/usecases/accept_friend_request.dar
 import '../../features/friend_requests/domain/usecases/reject_friend_request.dart';
 import '../../features/friend_requests/domain/usecases/remove_friend.dart';
 import '../../features/friend_requests/domain/usecases/get_all_friends.dart';
+import '../../features/friend_requests/domain/usecases/follow_user.dart';
+import '../../features/friend_requests/domain/usecases/unfollow_user.dart';
 import '../../features/friend_requests/presentation/providers/friend_request_provider.dart';
 import '../../features/payment_methods/data/datasources/payment_method_remote_data_source.dart';
 import '../../features/payment_methods/data/datasources/payment_method_remote_data_source_impl.dart';
@@ -751,6 +753,8 @@ Future<void> init() async {
   sl.registerLazySingleton(() => RejectFriendRequest(sl()));
   sl.registerLazySingleton(() => RemoveFriend(sl()));
   sl.registerLazySingleton(() => GetAllFriends(sl()));
+  sl.registerLazySingleton(() => FollowUser(sl()));
+  sl.registerLazySingleton(() => UnfollowUser(sl()));
 
   // Friend Request feature - Providers
   sl.registerFactory(
@@ -761,6 +765,8 @@ Future<void> init() async {
       sl<RejectFriendRequest>(),
       sl<RemoveFriend>(),
       sl<GetAllFriends>(),
+      sl<FollowUser>(),
+      sl<UnfollowUser>(),
     ),
   );
 

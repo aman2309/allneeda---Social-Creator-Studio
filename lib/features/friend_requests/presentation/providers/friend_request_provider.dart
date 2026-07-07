@@ -8,6 +8,8 @@ import '../../domain/usecases/send_friend_request.dart';
 import '../../domain/usecases/accept_friend_request.dart';
 import '../../domain/usecases/reject_friend_request.dart';
 import '../../domain/usecases/remove_friend.dart';
+import '../../domain/usecases/follow_user.dart';
+import '../../domain/usecases/unfollow_user.dart';
 
 /// Provider for friend request operations
 class FriendRequestProvider extends ChangeNotifier {
@@ -18,6 +20,8 @@ class FriendRequestProvider extends ChangeNotifier {
     this._rejectFriendRequest,
     this._removeFriend,
     this._getAllFriends,
+    this._followUser,
+    this._unfollowUser,
   );
 
   final GetFriendRequestsByAuth _getFriendRequestsByAuth;
@@ -26,6 +30,8 @@ class FriendRequestProvider extends ChangeNotifier {
   final RejectFriendRequest _rejectFriendRequest;
   final RemoveFriend _removeFriend;
   final GetAllFriends _getAllFriends;
+  final FollowUser _followUser;
+  final UnfollowUser _unfollowUser;
 
   bool _isLoading = false;
   bool _isLoadingFriends = false;
@@ -48,7 +54,9 @@ class FriendRequestProvider extends ChangeNotifier {
   }
 
   static bool _isFriendRequestAlreadySentMessage(String? message) {
-    return message?.trim().toLowerCase() == 'friend request already sent';
+    final msg = message?.trim().toLowerCase() ?? '';
+    return msg == 'friend request already sent' ||
+        msg == 'you are already following this user';
   }
 
   /// Get pending friend requests
@@ -83,10 +91,10 @@ class FriendRequestProvider extends ChangeNotifier {
     await loadFriendRequests();
   }
 
-  /// Send a friend request
+  /// Send a friend request (now using Follow API)
   Future<bool> sendRequest(String receiverId) async {
     _error = null;
-    final result = await _sendFriendRequest(receiverId);
+    final result = await _followUser(receiverId);
 
     return result.fold(
       (failure) {
@@ -187,11 +195,12 @@ class FriendRequestProvider extends ChangeNotifier {
 
   /// Remove/unfollow a friend. Set [updateLocalList] to false when the list
   /// was already updated via [markFriendUnfollowed].
+  /// (Now using Unfollow API)
   Future<bool> removeFriend(
     String userId, {
     bool updateLocalList = true,
   }) async {
-    final result = await _removeFriend(userId);
+    final result = await _unfollowUser(userId);
 
     return result.fold(
       (failure) {
@@ -203,6 +212,50 @@ class FriendRequestProvider extends ChangeNotifier {
         if (updateLocalList) {
           markFriendUnfollowed(mongoId: userId, numericUserId: userId);
         }
+        return true;
+      },
+    );
+  }
+
+  /// Follow a user using the new follow API
+  Future<bool> followUser(String userId) async {
+    _error = null;
+    final result = await _followUser(userId);
+
+    return result.fold(
+      (failure) {
+        _error = failure;
+        notifyListeners();
+        return false;
+      },
+      (data) {
+        _error = null;
+        notifyListeners();
+        return true;
+      },
+    );
+  }
+
+  /// Unfollow a user using the new unfollow API
+  Future<bool> unfollowUser(
+    String userId, {
+    bool updateLocalList = true,
+  }) async {
+    _error = null;
+    final result = await _unfollowUser(userId);
+
+    return result.fold(
+      (failure) {
+        _error = failure;
+        notifyListeners();
+        return false;
+      },
+      (data) {
+        if (updateLocalList) {
+          markFriendUnfollowed(mongoId: userId, numericUserId: userId);
+        }
+        _error = null;
+        notifyListeners();
         return true;
       },
     );

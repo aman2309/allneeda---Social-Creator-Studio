@@ -41,6 +41,37 @@ import 'package:shimmer/shimmer.dart';
 
 import '../other/social_qr_code_dialog.dart';
 
+/// Maps a [ReelDraftModel] to a lightweight [ReelModel] so draft previews can
+/// reuse the same gallery tile / open-for-edit UI as real posts.
+extension ReelDraftMapping on ReelDraftModel {
+  ReelModel toPreviewReelModel() {
+    return ReelModel(
+      id: id ?? '',
+      title: title,
+      description: description,
+      image: image,
+      emoji: emoji,
+      videoUrl: videoUrl,
+      coverImage: coverImage,
+      status: status,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+  }
+}
+
+/// Helper function to check if a URL is a video URL.
+bool _isVideoUrl(String url) {
+  final lowerUrl = url.toLowerCase();
+  return lowerUrl.endsWith('.mp4') ||
+      lowerUrl.endsWith('.mov') ||
+      lowerUrl.endsWith('.avi') ||
+      lowerUrl.endsWith('.mkv') ||
+      lowerUrl.endsWith('.webm') ||
+      lowerUrl.endsWith('.flv') ||
+      lowerUrl.endsWith('.wmv');
+}
+
 class SocialProfilePage extends StatefulWidget {
   const SocialProfilePage({
     super.key,
@@ -61,6 +92,13 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   List<ReelModel> _posts = [];
   bool _isLoadingPosts = false;
   String? _postsError;
+
+  // Derived post subsets, recomputed only whenever `_posts` changes
+  // (see _recomputeDerivedPostLists) instead of on every build().
+  List<ReelModel> _videoPosts = [];
+  List<ReelModel> _imagePosts = [];
+  List<ReelModel> _audioPosts = [];
+  List<ReelModel> _privatePosts = [];
 
   // Rooms state
   List<RoomModel> _rooms = [];
@@ -86,6 +124,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   final GetReelDraftsByAuth _getReelDraftsByAuth = sl<GetReelDraftsByAuth>();
   final DeleteReelDraft _deleteReelDraft = sl<DeleteReelDraft>();
   final SocialReelRepository _reelRepository = sl<SocialReelRepository>();
+
   bool _hasInitialized = false;
   int _lastProfileSessionGeneration = 0;
 
@@ -94,10 +133,10 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   final ScrollController _scrollController = ScrollController();
 
   int _currentPage = 1;
-  int _limit = 20;
+  final int _limit = 20;
   bool _hasMore = true;
 
-  /// Saved template
+  /// Saved templates
   List<TemplateModel> _savedTemplates = [];
   bool _isLoadingSavedTemplates = false;
   String? _savedTemplatesError;
@@ -114,6 +153,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
         loadMorePosts();
       }
     });
+
     ProfileGridRefreshNotifier.instance.addListener(
       _onProfileGridRefreshRequested,
     );
@@ -160,11 +200,31 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   @override
   void didUpdateWidget(SocialProfilePage oldWidget) {
     super.didUpdateWidget(oldWidget);
-
-    // Handle shouldRefresh parameter change (when navigating back from create post/story)
+    // Handle shouldRefresh parameter change (e.g. returning from create post/story).
     if (widget.shouldRefresh && !oldWidget.shouldRefresh) {
       refreshIncremental();
     }
+  }
+
+  @override
+  void dispose() {
+    ProfileGridRefreshNotifier.instance.removeListener(
+      _onProfileGridRefreshRequested,
+    );
+    _tabController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  // ---------------------------------------------------------------------
+  // Session / cache handling
+  // ---------------------------------------------------------------------
+
+  void _onProfileGridRefreshRequested() {
+    if (!mounted || !_hasInitialized) return;
+    _currentPage = 1;
+    _hasMore = true;
+    refreshIncremental();
   }
 
   void _onProfileSessionChanged() {
@@ -182,6 +242,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
       _savedReelsError = null;
       _draftsError = null;
       _savedTemplatesError = null;
+      _recomputeDerivedPostLists();
     });
   }
 
@@ -213,6 +274,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
           ProfileContentCache.savedTemplates!,
         );
       }
+      _recomputeDerivedPostLists();
     });
   }
 
@@ -226,7 +288,35 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     );
   }
 
-  /// Called when page becomes visible to load data
+  /// Recomputes the video/image/audio/private post subsets from `_posts`.
+  /// Call this any time `_posts` is reassigned, instead of filtering inline
+  /// inside build() (which used to run on every rebuild of this State).
+  void _recomputeDerivedPostLists() {
+    _videoPosts = _posts
+        .where((p) => p.videoUrl.isNotEmpty && !_isAudioPost(p))
+        .toList();
+    _imagePosts = _posts
+        .where(
+          (p) => p.image.isNotEmpty && p.videoUrl.isEmpty && !_isAudioPost(p),
+    )
+        .toList();
+    _audioPosts = _posts.where(_isAudioPost).toList();
+    _privatePosts = _posts.where((p) => p.isVisibility == false).toList();
+  }
+
+  bool _isAudioPost(ReelModel post) => AudioPostUtils.isReelAudioPost(
+    songImage: post.songImage,
+    postType: post.postType,
+    songs: post.songs,
+    videoUrls: post.videoUrl,
+    imageUrls: post.image,
+  );
+
+  // ---------------------------------------------------------------------
+  // Page lifecycle: initial load / refresh / incremental refresh
+  // ---------------------------------------------------------------------
+
+  /// Called when page becomes visible to load data.
   void loadPageData() {
     if (!mounted) return;
 
@@ -284,7 +374,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     });
   }
 
-  /// Called to refresh only incremental changes (used after creating/deleting content)
+  /// Refresh only incremental changes (used after creating/deleting content).
   void refreshIncremental() {
     if (!mounted) return;
 
@@ -301,7 +391,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
         );
         profileProvider.loadProfile(forceRefresh: true);
 
-        // Refresh each tab's data incrementally instead of full reload
         _refreshPostsIncremental();
         _refreshSavedReelsIncremental();
         _refreshDraftsIncremental();
@@ -315,188 +404,9 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   Future<void> _refreshPostsIncremental() async {
     if (_isLoadingPosts) return;
 
-    debugPrint("🔄 Refreshing posts (page: $_currentPage, limit: $_limit)");
-
-    try {
-      final params = GetReelsByAuthParams(
-        page: _currentPage,
-        limit: _limit,
-        status: true,
-        sortBy: 'created_at',
-        sortOrder: 'desc',
-      );
-
-      final result = await _getReelsByAuth(params);
-
-      if (!mounted) return;
-
-      result.fold(
-        (failure) {
-          debugPrint("❌ Refresh failed: ${failure.message}");
-        },
-        (response) {
-          final newData = response.data;
-
-          debugPrint("✅ API SUCCESS → ${newData.length} items");
-
-          setState(() {
-            // Pagination logic
-            if (_currentPage == 1) {
-              _posts = newData;
-            } else {
-              _posts.addAll(newData);
-            }
-
-            // Has more check
-            _hasMore = newData.length == _limit;
-
-            // Pin sort
-            _posts = List.from(_posts)
-              ..sort((a, b) {
-                final aPin = (a.pinVideo ?? false) ? 1 : 0;
-                final bPin = (b.pinVideo ?? false) ? 1 : 0;
-                return bPin.compareTo(aPin);
-              });
-            _persistToCache();
-          });
-        },
-      );
-    } catch (e) {
-      debugPrint("❌ Exception: $e");
-    }
-  }
-
-  Future<void> loadMorePosts() async {
-    if (!_hasMore || _isLoadingPosts) return;
-
-    setState(() {
-      _isLoadingPosts = true;
-    });
-
-    _currentPage++;
-
-    debugPrint("📥 Load more → page $_currentPage");
-
-    await _refreshPostsIncremental();
-
-    setState(() {
-      _isLoadingPosts = false;
-    });
-  }
-
-  /// Refresh rooms incrementally without full reload
-  Future<void> _refreshRoomsIncremental() async {
-    if (_isLoadingRooms) return; // Don't refresh if already loading
-
-    debugPrint(
-      'SocialProfilePage._refreshRoomsIncremental: Refreshing rooms incrementally',
-    );
-
-    try {
-      final params = const GetRoomsByAuthParams(
-        page: 1,
-        limit: 10,
-        status: true,
-        sortBy: 'created_at',
-        sortOrder: 'desc',
-      );
-
-      final result = await _getRoomsByAuth(params);
-
-      if (mounted) {
-        result.fold(
-          (failure) {
-            // On failure, don't update UI - keep existing data
-            debugPrint(
-              'SocialProfilePage._refreshRoomsIncremental: Failed to refresh rooms - $failure',
-            );
-          },
-          (response) {
-            setState(() {
-              _rooms = response.data;
-            });
-            debugPrint(
-              'SocialProfilePage._refreshRoomsIncremental: Successfully refreshed ${response.data.length} rooms',
-            );
-          },
-        );
-      }
-    } catch (e) {
-      debugPrint('SocialProfilePage._refreshRoomsIncremental: Exception - $e');
-    }
-  }
-
-  /// Refresh saved reels incrementally without full reload
-  Future<void> _refreshSavedReelsIncremental() async {
-    if (_isLoadingSavedReels) return; // Don't refresh if already loading
-
-    debugPrint(
-      'SocialProfilePage._refreshSavedReelsIncremental: Refreshing saved reels incrementally',
-    );
-
-    try {
-      final result = await _reelRepository.getSavedReelsByAuth();
-
-      if (mounted) {
-        result.fold(
-          (failure) {
-            // On failure, don't update UI - keep existing data
-            debugPrint(
-              'SocialProfilePage._refreshSavedReelsIncremental: Failed to refresh saved reels - $failure',
-            );
-          },
-          (response) {
-            setState(() {
-              _savedReels = response.data;
-            });
-            debugPrint(
-              'SocialProfilePage._refreshSavedReelsIncremental: Successfully refreshed ${response.data.length} saved reels',
-            );
-          },
-        );
-      }
-    } catch (e) {
-      debugPrint(
-        'SocialProfilePage._refreshSavedReelsIncremental: Exception - $e',
-      );
-    }
-  }
-
-  /// Refresh drafts incrementally without full reload
-  Future<void> _refreshDraftsIncremental() async {
-    if (_isLoadingDrafts) return; // Don't refresh if already loading
-
-    debugPrint(
-      'SocialProfilePage._refreshDraftsIncremental: Refreshing drafts incrementally',
-    );
-
-    try {
-      final params = const GetReelDraftsByAuthParams(page: 1, limit: 50);
-
-      final result = await _getReelDraftsByAuth(params);
-
-      if (mounted) {
-        result.fold(
-          (failure) {
-            // On failure, don't update UI - keep existing data
-            debugPrint(
-              'SocialProfilePage._refreshDraftsIncremental: Failed to refresh drafts - $failure',
-            );
-          },
-          (response) {
-            setState(() {
-              _drafts = response.data;
-            });
-            debugPrint(
-              'SocialProfilePage._refreshDraftsIncremental: Successfully refreshed ${response.data.length} drafts',
-            );
-          },
-        );
-      }
-    } catch (e) {
-      debugPrint('SocialProfilePage._refreshDraftsIncremental: Exception - $e');
-    }
-  }
+  // ---------------------------------------------------------------------
+  // Posts
+  // ---------------------------------------------------------------------
 
   Future<void> _loadPosts({bool showLoading = true}) async {
     if (showLoading) {
@@ -521,26 +431,237 @@ class _SocialProfilePageState extends State<SocialProfilePage>
         sortOrder: 'desc',
       );
 
-      debugPrint("📡 Calling API → page: $_currentPage, limit: $_limit");
+      final result = await _getReelsByAuth(params);
+
+      if (!mounted) return;
+
+      result.fold(
+            (failure) {
+          debugPrint('SocialProfilePage._loadPosts: ${failure.message}');
+          setState(() {
+            _isLoadingPosts = false;
+            _postsError = _mapFailureToMessage(failure);
+          });
+        },
+            (response) {
+          final data = response.data;
+          setState(() {
+            _isLoadingPosts = false;
+            _posts = List.from(data);
+            _hasMore = data.length == _limit;
+            _sortPostsByPin();
+            _recomputeDerivedPostLists();
+            _persistToCache();
+          });
+        },
+      );
+    } catch (e, stack) {
+      debugPrint('SocialProfilePage._loadPosts: Exception - $e\n$stack');
+      if (!mounted) return;
+      setState(() {
+        _isLoadingPosts = false;
+        _postsError = 'Something went wrong';
+      });
+    }
+  }
+
+  Future<void> _refreshPostsIncremental() async {
+    if (_isLoadingPosts) return;
+
+    try {
+      final params = GetReelsByAuthParams(
+        page: _currentPage,
+        limit: _limit,
+        status: true,
+        sortBy: 'created_at',
+        sortOrder: 'desc',
+      );
 
       final result = await _getReelsByAuth(params);
 
       if (!mounted) return;
 
       result.fold(
-        (failure) {
-          debugPrint("❌ API FAILED: ${failure.message}");
-
+            (failure) {
+          debugPrint(
+            'SocialProfilePage._refreshPostsIncremental: ${failure.message}',
+          );
+        },
+            (response) {
+          final newData = response.data;
           setState(() {
-            _isLoadingPosts = false;
-            _postsError = _mapFailureToMessage(failure);
+            // Pagination logic
+            if (_currentPage == 1) {
+              _posts = newData;
+            } else {
+              _posts.addAll(newData);
+            }
+
+            // Has more check
+            _hasMore = newData.length == _limit;
+
+            // Pin sort
+            _posts = List.from(_posts)
+              ..sort((a, b) {
+                final aPin = (a.pinVideo ?? false) ? 1 : 0;
+                final bPin = (b.pinVideo ?? false) ? 1 : 0;
+                return bPin.compareTo(aPin);
+              });
+            _persistToCache();
           });
         },
-        (response) {
-          final data = response.data;
+      );
+    } catch (e) {
+      debugPrint('SocialProfilePage._refreshPostsIncremental: Exception - $e');
+    }
+  }
 
-          debugPrint("✅ API SUCCESS → ${data.length} posts");
+  Future<void> loadMorePosts() async {
+    if (!_hasMore || _isLoadingPosts) return;
 
+    setState(() => _isLoadingPosts = true);
+    _currentPage++;
+    await _refreshPostsIncremental();
+    if (mounted) setState(() => _isLoadingPosts = false);
+  }
+
+    debugPrint("📥 Load more → page $_currentPage");
+
+  Future<void> _loadRooms({bool showLoading = true}) async {
+    if (showLoading) {
+      setState(() {
+        _isLoadingRooms = true;
+        _roomsError = null;
+      });
+    } else {
+      _roomsError = null;
+    }
+
+    const params = GetRoomsByAuthParams(
+      page: 1,
+      limit: 10,
+      status: true,
+      sortBy: 'created_at',
+      sortOrder: 'desc',
+    );
+
+    final result = await _getRoomsByAuth(params);
+
+    if (!mounted) return;
+
+    result.fold(
+          (failure) {
+        setState(() {
+          _isLoadingRooms = false;
+          _roomsError = _mapFailureToMessage(failure);
+        });
+      },
+          (response) {
+        setState(() {
+          _isLoadingRooms = false;
+          _rooms = response.data;
+          _persistToCache();
+        });
+      },
+    );
+  }
+
+  Future<void> _refreshRoomsIncremental() async {
+    if (_isLoadingRooms) return;
+
+    try {
+      const params = GetRoomsByAuthParams(
+        page: 1,
+        limit: 10,
+        status: true,
+        sortBy: 'created_at',
+        sortOrder: 'desc',
+      );
+
+      final result = await _getRoomsByAuth(params);
+
+      if (!mounted) return;
+
+      result.fold(
+            (failure) {
+          debugPrint(
+            'SocialProfilePage._refreshRoomsIncremental: ${failure.message}',
+          );
+        },
+            (response) {
+          setState(() {
+            _rooms = response.data;
+            _persistToCache();
+          });
+        },
+      );
+    } catch (e) {
+      debugPrint('SocialProfilePage._refreshRoomsIncremental: Exception - $e');
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Saved reels / templates
+  // ---------------------------------------------------------------------
+
+  Future<void> _loadSavedReels({bool showLoading = true}) async {
+    if (showLoading) {
+      setState(() {
+        _isLoadingSavedReels = true;
+        _savedReelsError = null;
+      });
+    } else {
+      _savedReelsError = null;
+    }
+    _loadSavedTemplates(showLoading: showLoading && _savedTemplates.isEmpty);
+
+    final result = await _reelRepository.getSavedReelsByAuth();
+
+    if (!mounted) return;
+
+    result.fold(
+          (failure) {
+        setState(() {
+          _isLoadingSavedReels = false;
+          _savedReelsError = _mapFailureToMessage(failure);
+        });
+      },
+          (response) {
+        setState(() {
+          _isLoadingSavedReels = false;
+          _savedReels = response.data;
+          _persistToCache();
+        });
+      },
+    );
+  }
+
+  Future<void> _loadPosts({bool showLoading = true}) async {
+    if (showLoading) {
+      setState(() {
+        _isLoadingPosts = true;
+        _postsError = null;
+        _currentPage = 1;
+        _hasMore = true;
+      });
+    } else {
+      _postsError = null;
+      _currentPage = 1;
+      _hasMore = true;
+    }
+
+    try {
+      final result = await _reelRepository.getSavedReelsByAuth();
+
+      if (!mounted) return;
+
+      result.fold(
+            (failure) {
+          debugPrint(
+            'SocialProfilePage._refreshSavedReelsIncremental: ${failure.message}',
+          );
+        },
+            (response) {
           setState(() {
             _isLoadingPosts = false;
 
@@ -560,49 +681,45 @@ class _SocialProfilePageState extends State<SocialProfilePage>
           });
         },
       );
-    } catch (e, stack) {
-      debugPrint("Exception in _loadPosts: $e\n$stack");
-
-      if (!mounted) return;
-
-      setState(() {
-        _isLoadingPosts = false;
-        _postsError = "Something went wrong";
-      });
+    } catch (e) {
+      debugPrint(
+        'SocialProfilePage._refreshSavedReelsIncremental: Exception - $e',
+      );
     }
   }
 
   Future<void> _loadSavedReels({bool showLoading = true}) async {
     if (showLoading) {
       setState(() {
-        _isLoadingSavedReels = true;
-        _savedReelsError = null;
+        _isLoadingSavedTemplates = true;
+        _savedTemplatesError = null;
       });
     } else {
-      _savedReelsError = null;
+      _savedTemplatesError = null;
     }
-    _loadSavedTemplates(showLoading: showLoading && _savedTemplates.isEmpty);
 
-    final result = await _reelRepository.getSavedReelsByAuth();
+    try {
+      final token = await TokenStorage.getAccessToken();
+      final data = await TemplateService().getSavedTemplates(token);
 
-    if (mounted) {
-      result.fold(
-        (failure) {
-          setState(() {
-            _isLoadingSavedReels = false;
-            _savedReelsError = _mapFailureToMessage(failure);
-          });
-        },
-        (response) {
-          setState(() {
-            _isLoadingSavedReels = false;
-            _savedReels = response.data;
-            _persistToCache();
-          });
-        },
-      );
+      if (!mounted) return;
+      setState(() {
+        _savedTemplates = data;
+        _isLoadingSavedTemplates = false;
+        _persistToCache();
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingSavedTemplates = false;
+        _savedTemplatesError = 'Failed to load templates';
+      });
     }
   }
+
+  // ---------------------------------------------------------------------
+  // Drafts
+  // ---------------------------------------------------------------------
 
   Future<void> _loadDrafts({bool showLoading = true}) async {
     if (showLoading) {
@@ -624,17 +741,42 @@ class _SocialProfilePageState extends State<SocialProfilePage>
 
     final result = await _getReelDraftsByAuth(params);
 
-    if (mounted) {
+    if (!mounted) return;
+
+    result.fold(
+          (failure) {
+        setState(() {
+          _isLoadingDrafts = false;
+          _draftsError = _mapFailureToMessage(failure);
+        });
+      },
+          (response) {
+        setState(() {
+          _isLoadingDrafts = false;
+          _drafts = response.data;
+          _persistToCache();
+        });
+      },
+    );
+  }
+
+  Future<void> _refreshDraftsIncremental() async {
+    if (_isLoadingDrafts) return;
+
+    try {
+      const params = GetReelDraftsByAuthParams(page: 1, limit: 50);
+      final result = await _getReelDraftsByAuth(params);
+
+      if (!mounted) return;
+
       result.fold(
-        (failure) {
-          setState(() {
-            _isLoadingDrafts = false;
-            _draftsError = _mapFailureToMessage(failure);
-          });
+            (failure) {
+          debugPrint(
+            'SocialProfilePage._refreshDraftsIncremental: ${failure.message}',
+          );
         },
-        (response) {
+            (response) {
           setState(() {
-            _isLoadingDrafts = false;
             _drafts = response.data;
             _persistToCache();
           });
@@ -675,9 +817,9 @@ class _SocialProfilePageState extends State<SocialProfilePage>
   }
 
   void _showDraftOptionsBottomSheet(
-    BuildContext context,
-    ReelDraftModel draft,
-  ) {
+      BuildContext context,
+      ReelDraftModel draft,
+      ) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -696,12 +838,61 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     );
   }
 
+  void _handleOpenDraft(BuildContext context, ReelDraftModel draft) {
+    // Reuse the existing edit flow in SocialCreatePostPage (it expects a
+    // ReelModel for postToEdit), mapped from the draft.
+    context.push(
+      AppRoutes.socialCreatePost,
+      extra: {
+        'postToEdit': draft.toPreviewReelModel(),
+        'reelDraftPostId': draft.reelDraftPostId,
+      },
+    );
+  }
+
+  Future<void> _deleteDraft(BuildContext context, ReelDraftModel draft) async {
+    final reelDraftPostId = draft.reelDraftPostId;
+    if (reelDraftPostId == null) return;
+
+    setState(() => _isDeletingPost = true);
+
+    final result = await _deleteReelDraft(reelDraftPostId);
+
+    if (!mounted) return;
+    setState(() => _isDeletingPost = false);
+
+    result.fold(
+          (failure) {
+        final message =
+            _mapFailureToMessage(failure) ?? 'Failed to delete draft';
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          AppSnackbar.showError(message, context: context);
+        });
+      },
+          (_) {
+        _refreshDraftsIncremental();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          AppSnackbar.showSuccess(
+            'Draft deleted successfully',
+            context: context,
+          );
+        });
+      },
+    );
+  }
+
+  // ---------------------------------------------------------------------
+  // Navigation / engagement updates
+  // ---------------------------------------------------------------------
+
   Future<void> _navigateToSinglePost(
-    BuildContext context,
-    ReelModel post,
-    int index,
-    List<ReelModel> posts,
-  ) async {
+      BuildContext context,
+      ReelModel post,
+      int index,
+      List<ReelModel> posts,
+      ) async {
     if (post.realPostId == null) return;
     await GlobalFeedPlayback.suspendHomeFeed();
     if (!context.mounted) return;
@@ -760,70 +951,34 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     setState(() {
       _posts = updatedPosts;
       _savedReels = updatedSavedReels;
+      _recomputeDerivedPostLists();
       _persistToCache();
     });
   }
 
-  void _handleOpenDraft(BuildContext context, ReelDraftModel draft) {
-    // Map draft to a temporary ReelModel so we can reuse the existing
-    // edit flow in SocialCreatePostPage (it expects ReelModel for postToEdit)
-    final postFromDraft = ReelModel(
-      id: draft.id ?? '',
-      title: draft.title,
-      description: draft.description,
-      image: draft.image,
-      emoji: draft.emoji,
-      videoUrl: draft.videoUrl,
-      coverImage: draft.coverImage,
-      status: draft.status,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    );
-
-    context.push(
-      AppRoutes.socialCreatePost,
-      extra: {
-        'postToEdit': postFromDraft,
-        'reelDraftPostId': draft.reelDraftPostId,
-      },
-    );
+  String? _mapFailureToMessage(Failure failure) {
+    if (failure is ServerFailure) return failure.message;
+    if (failure is NetworkFailure) return failure.message;
+    return 'An unexpected error occurred';
   }
 
-  Future<void> _deleteDraft(BuildContext context, ReelDraftModel draft) async {
-    final reelDraftPostId = draft.reelDraftPostId;
-    if (reelDraftPostId == null) {
-      return;
-    }
+  // ---------------------------------------------------------------------
+  // Build
+  // ---------------------------------------------------------------------
 
-    setState(() {
-      _isDeletingPost = true;
-    });
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
 
-    final result = await _deleteReelDraft(reelDraftPostId);
+    return Consumer<ProfileProvider>(
+      builder: (context, profileProvider, _) {
+        final userProfile = profileProvider.userProfile;
 
-    if (!mounted) return;
-
-    setState(() {
-      _isDeletingPost = false;
-    });
-
-    result.fold(
-      (failure) {
-        final message =
-            _mapFailureToMessage(failure) ?? 'Failed to delete draft';
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          AppSnackbar.showError(message, context: context);
-        });
-      },
-      (_) {
-        // Refresh drafts list incrementally after successful delete
-        _refreshDraftsIncremental();
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          AppSnackbar.showSuccess(
-            'Draft deleted successfully',
+        if (userProfile == null) {
+          return _buildProfileUnavailable(
             context: context,
+            localizations: localizations,
+            profileProvider: profileProvider,
           );
         });
       },
@@ -904,13 +1059,12 @@ class _SocialProfilePageState extends State<SocialProfilePage>
         /// LOCALIZED LABELS
         final editLabel =
             localizations.translate('socialProfileEdit') ?? 'Edit';
-
         final shareLabel =
             localizations.translate('socialProfileShare') ?? 'Share & Earn';
 
         /// PROFILE IMAGE CHECK
         final profileImagePath = profileProvider.profileImagePath;
-        final bool hasProfileImage =
+        final hasProfileImage =
             profileImagePath.isNotEmpty && profileImagePath.startsWith('http');
 
         /// NAME SPLIT SAFE
@@ -919,7 +1073,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
 
         if (firstName.isEmpty && lastName.isEmpty && displayName.isNotEmpty) {
           final parts = displayName.trim().split(RegExp(r'\s+'));
-
           firstName = parts.isNotEmpty ? parts.first : '';
           lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
         }
@@ -956,30 +1109,46 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     required Key key,
     required List<Widget> slivers,
   }) {
-    return Builder(
-      builder: (context) {
-        final tabSlivers = <Widget>[
-          SliverOverlapInjector(
-            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+    final errorMessage = profileProvider.errorMessage;
+
+    return Scaffold(
+      backgroundColor: const Color(0xff111111),
+      body: Center(
+        child: profileProvider.isLoading
+            ? const ThemedLoader()
+            : Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                errorMessage?.isNotEmpty == true
+                    ? errorMessage!
+                    : 'Unable to load profile',
+                textAlign: TextAlign.center,
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.textPrimaryDark,
+                ),
+              ),
+              SizedBox(height: 16.h),
+              ElevatedButton(
+                onPressed: () =>
+                    profileProvider.loadProfile(forceRefresh: true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.dashboardPink,
+                  foregroundColor: Colors.white,
+                ),
+                child: Text(
+                  localizations.translate(
+                    'socialProfessionalProfileInviteRetry',
+                  ) ??
+                      'Try again',
+                ),
+              ),
+            ],
           ),
-          ...slivers,
-        ];
-        if (widget.showBottomNav) {
-          tabSlivers.add(SliverToBoxAdapter(child: SizedBox(height: 88.h)));
-        }
-        return RefreshIndicator(
-          onRefresh: _refreshProfile,
-          color: AppColors.dashboardPink,
-          backgroundColor: const Color(0xff111111),
-          child: CustomScrollView(
-            key: key,
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            slivers: tabSlivers,
-          ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -1003,16 +1172,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     final followingCount = userProfile?.followingCount ?? 0;
     final likeCount = userProfile?.likeCount ?? 0;
 
-    final videoPosts = _posts
-        .where((p) => p.videoUrl.isNotEmpty && !_isAudioPost(p))
-        .toList();
-    final imagePosts = _posts
-        .where(
-          (p) => p.image.isNotEmpty && p.videoUrl.isEmpty && !_isAudioPost(p),
-        )
-        .toList();
-    final audioPosts = _posts.where(_isAudioPost).toList();
-    final privatePosts = _posts.where((p) => p.isVisibility == false).toList();
     final stats = [
       _ProfileStatData(value: '$postCount', label: 'Posts'),
       _ProfileStatData(value: '$likeCount', label: 'Liked'),
@@ -1099,7 +1258,8 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                     ),
                   ),
                   SliverOverlapAbsorber(
-                    handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                    handle:
+                    NestedScrollView.sliverOverlapAbsorberHandleFor(
                       context,
                     ),
                     sliver: SliverPersistentHeader(
@@ -1133,8 +1293,8 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                   ),
                   _buildNestedTabScrollView(
                     key: const PageStorageKey<String>('profile_tab_videos'),
-                    slivers: _ProfileGalleryGrid(
-                      posts: videoPosts,
+                    slivers: ProfileGalleryGrid(
+                      posts: _videoPosts,
                       isLoading: _isLoadingPosts && _posts.isEmpty,
                       error: _postsError,
                       onRetry: _loadPosts,
@@ -1142,14 +1302,14 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                         context,
                         post,
                         index,
-                        videoPosts,
+                        _videoPosts,
                       ),
                     ).buildSlivers(context),
                   ),
                   _buildNestedTabScrollView(
                     key: const PageStorageKey<String>('profile_tab_images'),
-                    slivers: _ProfileGalleryGrid(
-                      posts: imagePosts,
+                    slivers: ProfileGalleryGrid(
+                      posts: _imagePosts,
                       isLoading: _isLoadingPosts && _posts.isEmpty,
                       error: _postsError,
                       onRetry: _loadPosts,
@@ -1157,14 +1317,14 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                         context,
                         post,
                         index,
-                        imagePosts,
+                        _imagePosts,
                       ),
                     ).buildSlivers(context),
                   ),
                   _buildNestedTabScrollView(
                     key: const PageStorageKey<String>('profile_tab_audio'),
-                    slivers: _ProfileGalleryGrid(
-                      posts: audioPosts,
+                    slivers: ProfileGalleryGrid(
+                      posts: _audioPosts,
                       isLoading: _isLoadingPosts && _posts.isEmpty,
                       error: _postsError,
                       onRetry: _loadPosts,
@@ -1172,13 +1332,13 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                         context,
                         post,
                         index,
-                        audioPosts,
+                        _audioPosts,
                       ),
                     ).buildSlivers(context),
                   ),
                   _buildNestedTabScrollView(
                     key: const PageStorageKey<String>('profile_tab_live'),
-                    slivers: _RoomGrid(
+                    slivers: RoomGrid(
                       rooms: _rooms,
                       isLoading: _isLoadingRooms && _rooms.isEmpty,
                       error: _roomsError,
@@ -1186,7 +1346,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                   ),
                   _buildNestedTabScrollView(
                     key: const PageStorageKey<String>('profile_tab_saved'),
-                    slivers: _ProfileGalleryGrid(
+                    slivers: ProfileGalleryGrid(
                       posts: _savedReels,
                       isLoading: _isLoadingSavedReels && _savedReels.isEmpty,
                       error: _savedReelsError,
@@ -1201,7 +1361,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                   ),
                   _buildNestedTabScrollView(
                     key: const PageStorageKey<String>('profile_tab_drafts'),
-                    slivers: _DraftGalleryGrid(
+                    slivers: DraftGalleryGrid(
                       drafts: _drafts,
                       isLoading: _isLoadingDrafts && _drafts.isEmpty,
                       error: _draftsError,
@@ -1212,8 +1372,8 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                   ),
                   _buildNestedTabScrollView(
                     key: const PageStorageKey<String>('profile_tab_reposts'),
-                    slivers: _ProfileGalleryGrid(
-                      posts: privatePosts,
+                    slivers: ProfileGalleryGrid(
+                      posts: _privatePosts,
                       isLoading: _isLoadingPosts && _posts.isEmpty,
                       error: _postsError,
                       onRetry: _loadPosts,
@@ -1221,7 +1381,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                         context,
                         post,
                         index,
-                        privatePosts,
+                        _privatePosts,
                       ),
                     ).buildSlivers(context),
                   ),
@@ -1229,8 +1389,6 @@ class _SocialProfilePageState extends State<SocialProfilePage>
               ),
             ),
           ),
-
-          /// LOADING OVERLAY
           if (_isDeletingPost)
             Container(
               color: Colors.black54,
@@ -1240,7 +1398,42 @@ class _SocialProfilePageState extends State<SocialProfilePage>
       ),
     );
   }
+
+  Widget _buildNestedTabScrollView({
+    required Key key,
+    required List<Widget> slivers,
+  }) {
+    return Builder(
+      builder: (context) {
+        final tabSlivers = <Widget>[
+          SliverOverlapInjector(
+            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+          ),
+          ...slivers,
+        ];
+        if (widget.showBottomNav) {
+          tabSlivers.add(SliverToBoxAdapter(child: SizedBox(height: 88.h)));
+        }
+        return RefreshIndicator(
+          onRefresh: _refreshProfile,
+          color: AppColors.dashboardPink,
+          backgroundColor: const Color(0xff111111),
+          child: CustomScrollView(
+            key: key,
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            slivers: tabSlivers,
+          ),
+        );
+      },
+    );
+  }
 }
+
+// ===========================================================================
+// Header widgets
+// ===========================================================================
 
 class _BecomeInfluencerButton extends StatelessWidget {
   const _BecomeInfluencerButton({
@@ -1290,6 +1483,15 @@ class _AlneedaStudioButton extends StatelessWidget {
             icon: Icons.person_outline,
             backgroundColor: const Color(0xFFFF2D7A),
             onTap: () => context.push(AppRoutes.allneedaStudio),
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: _SmallGradientPillButton(
+            label: 'Marketing Hub',
+            icon: Icons.campaign_outlined,
+            isOutlined: true,
+            onTap: () {},
           ),
         ),
         SizedBox(width: 12.w),
@@ -1358,7 +1560,7 @@ class _SmallGradientPillButton extends StatelessWidget {
 }
 
 class _ProfileQuickActions extends StatelessWidget {
-  _ProfileQuickActions({
+  const _ProfileQuickActions({
     required this.isInfluencer,
     required this.profileName,
     this.name,
@@ -1367,8 +1569,8 @@ class _ProfileQuickActions extends StatelessWidget {
 
   final bool isInfluencer;
   final String profileName;
-  String? name;
-  String? bio;
+  final String? name;
+  final String? bio;
 
   @override
   Widget build(BuildContext context) {
@@ -1431,7 +1633,7 @@ class _ProfileQuickActions extends StatelessWidget {
 
 class _RoundIconButton extends StatelessWidget {
   const _RoundIconButton({this.icon, this.imagePath, this.svgPath, this.onTap})
-    : assert(icon != null || imagePath != null || svgPath != null);
+      : assert(icon != null || imagePath != null || svgPath != null);
 
   final IconData? icon;
   final String? imagePath;
@@ -1566,8 +1768,9 @@ class _ProfileOverviewSection extends StatelessWidget {
 }
 
 class _ExpandableBio extends StatefulWidget {
-  final String? bio;
   const _ExpandableBio({this.bio});
+
+  final String? bio;
 
   @override
   State<_ExpandableBio> createState() => _ExpandableBioState();
@@ -1595,29 +1798,23 @@ class _ExpandableBioState extends State<_ExpandableBio> {
           text: TextSpan(text: bio, style: style),
           maxLines: 2,
           textDirection: TextDirection.ltr,
-        );
-
-        textPainter.layout(maxWidth: maxWidth);
+        )..layout(maxWidth: maxWidth);
 
         final isOverflowing = textPainter.didExceedMaxLines;
 
         String visibleText = bio;
 
         if (!isExpanded && isOverflowing) {
-          int endIndex = bio.length;
+          const moreText = '... more';
+          var endIndex = bio.length;
 
-          final moreText = "... more";
-
-          for (int i = bio.length; i > 0; i--) {
+          for (var i = bio.length; i > 0; i--) {
             final testText = bio.substring(0, i) + moreText;
-
             final tp = TextPainter(
               text: TextSpan(text: testText, style: style),
               maxLines: 2,
               textDirection: TextDirection.ltr,
-            );
-
-            tp.layout(maxWidth: maxWidth);
+            )..layout(maxWidth: maxWidth);
 
             if (!tp.didExceedMaxLines) {
               endIndex = i;
@@ -1636,9 +1833,7 @@ class _ExpandableBioState extends State<_ExpandableBio> {
             GestureDetector(
               onTap: () {
                 if (isOverflowing) {
-                  setState(() {
-                    isExpanded = !isExpanded;
-                  });
+                  setState(() => isExpanded = !isExpanded);
                 }
               },
               child: RichText(
@@ -1647,13 +1842,12 @@ class _ExpandableBioState extends State<_ExpandableBio> {
                   style: style,
                   children: [
                     TextSpan(
-                      text: isExpanded
-                          ? bio
-                          : (isOverflowing ? visibleText : bio),
+                      text:
+                      isExpanded ? bio : (isOverflowing ? visibleText : bio),
                     ),
                     if (!isExpanded && isOverflowing)
                       TextSpan(
-                        text: "... more",
+                        text: '... more',
                         style: style.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w600,
@@ -1661,7 +1855,7 @@ class _ExpandableBioState extends State<_ExpandableBio> {
                       ),
                     if (isExpanded && isOverflowing)
                       TextSpan(
-                        text: " less",
+                        text: ' less',
                         style: style.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w600,
@@ -1676,48 +1870,6 @@ class _ExpandableBioState extends State<_ExpandableBio> {
           ],
         );
       },
-    );
-  }
-}
-
-class _ProfileMiniButton extends StatelessWidget {
-  const _ProfileMiniButton({
-    required this.label,
-    required this.backgroundColor,
-    this.textColor = Colors.white,
-    this.onTap,
-  });
-
-  final String label;
-  final Color backgroundColor;
-  final Color textColor;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 4.h),
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(100.r),
-        ),
-        alignment: Alignment.center,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            maxLines: 1,
-            style: AppTypography.bodyMedium.copyWith(
-              fontSize: 14.sp,
-              color: textColor,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 0.2,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -1765,6 +1917,7 @@ class _StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           stat.value,
@@ -1787,6 +1940,14 @@ class _StatTile extends StatelessWidget {
   }
 }
 
+/// Sticky tab-bar header for the profile's NestedScrollView.
+///
+/// Uses an [AnimatedBuilder] on the [TabController]'s animation so the tab
+/// bar repaints (selected label/indicator) as the user switches tabs.
+/// Relying on `shouldRebuild` diffing two delegates doesn't work here because
+/// both delegates share the same underlying TabController instance, so an
+/// index comparison between "old" and "new" delegates is always comparing a
+/// controller against itself.
 class _ProfileStickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   _ProfileStickyHeaderDelegate({
     required this.tabController,
@@ -1876,8 +2037,11 @@ bool _isVideoUrl(String url) {
       lowerUrl.endsWith('.wmv');
 }
 
-class _ProfileGalleryGrid extends StatelessWidget {
-  const _ProfileGalleryGrid({
+/// Builds the sliver list for a grid of [ReelModel] posts (loading / error /
+/// empty / populated states). This is a plain helper class, not a Widget —
+/// only `buildSlivers()` is used, so there is exactly one rendering path.
+class ProfileGalleryGrid {
+  ProfileGalleryGrid({
     required this.posts,
     this.isLoading = false,
     this.error,
@@ -1893,7 +2057,6 @@ class _ProfileGalleryGrid extends StatelessWidget {
   final VoidCallback? onRetry;
   final void Function(ReelModel post, int index)? onPostTap;
   final bool showFullCaption;
-  final ScrollController? scrollController;
 
   SliverGridDelegate get _gridDelegate =>
       SliverGridDelegateWithFixedCrossAxisCount(
@@ -1917,7 +2080,7 @@ class _ProfileGalleryGrid extends StatelessWidget {
       imageUrls: post.image,
     );
 
-    bool isVideoUrl = false;
+    var isVideoUrl = false;
     String? videoUrlForThumbnail;
 
     if (!isAudioPost && post.videoUrl.isNotEmpty) {
@@ -1964,50 +2127,11 @@ class _ProfileGalleryGrid extends StatelessWidget {
     }
 
     if (error != null) {
-      return [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  error!,
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: Colors.white.withOpacity(0.6),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                if (onRetry != null) ...[
-                  SizedBox(height: 12.h),
-                  ElevatedButton(
-                    onPressed: onRetry,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.dashboardPink,
-                    ),
-                    child: const Text('Retry'),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ];
+      return [_buildErrorSliver(error!, onRetry)];
     }
 
     if (posts.isEmpty) {
-      return [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.only(top: 40.h),
-            child: Text(
-              'No posts yet',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white.withOpacity(0.6)),
-            ),
-          ),
-        ),
-      ];
+      return [_buildEmptySliver('No posts yet')];
     }
 
     return [
@@ -2023,6 +2147,7 @@ class _ProfileGalleryGrid extends StatelessWidget {
       ),
     ];
   }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -2042,33 +2167,21 @@ class _ProfileGalleryGrid extends StatelessWidget {
         itemCount: 9,
         itemBuilder: (_, __) => const _ShimmerGridTile(),
       );
-    }
 
-    if (error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              error!,
-              style: AppTypography.bodyMedium.copyWith(
-                color: Colors.white.withOpacity(0.6),
-              ),
-              textAlign: TextAlign.center,
+  List<Widget> buildSlivers(BuildContext context) {
+    if (isLoading) {
+      return [
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+                  (_, __) => const _ShimmerGridTile(),
+              childCount: 9,
             ),
-            if (onRetry != null) ...[
-              SizedBox(height: 12.h),
-              ElevatedButton(
-                onPressed: onRetry,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.dashboardPink,
-                ),
-                child: const Text('Retry'),
-              ),
-            ],
-          ],
+            gridDelegate: _gridDelegate,
+          ),
         ),
-      );
+      ];
     }
 
     if (posts.isEmpty) {
@@ -2092,23 +2205,7 @@ class _ProfileGalleryGrid extends StatelessWidget {
         mainAxisSpacing: 2.h,
         crossAxisSpacing: 2.w,
         childAspectRatio: 0.68,
-      ),
-      itemCount: posts.length,
-      itemBuilder: (_, index) {
-        final post = posts[index];
-        // Use cover image if available, otherwise use first image, otherwise placeholder
-        String? imageUrl = post.coverImage.isNotEmpty
-            ? post.coverImage
-            : (post.image.isNotEmpty ? post.image.first : null);
-
-        // Audio post: colored background + voice URL (same rules as feed)
-        final isAudioPost = AudioPostUtils.isReelAudioPost(
-          songImage: post.songImage,
-          postType: post.postType,
-          songs: post.songs,
-          videoUrls: post.videoUrl,
-          imageUrls: post.image,
-        );
+      );
 
         bool isVideoUrl = false;
         String? videoUrlForThumbnail;
@@ -2144,7 +2241,94 @@ class _ProfileGalleryGrid extends StatelessWidget {
       },
     );
   }
+
+  List<Widget> buildSlivers(BuildContext context) {
+    if (isLoading) {
+      return [
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+                  (_, __) => const _ShimmerGridTile(),
+              childCount: 9,
+            ),
+            gridDelegate: _gridDelegate,
+          ),
+        ),
+      ];
+    }
+
+    if (error != null) {
+      return [_buildErrorSliver(error!, onRetry)];
+    }
+
+    if (drafts.isEmpty) {
+      return [_buildEmptySliver('No drafts yet')];
+    }
+
+    return [
+      SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        sliver: SliverGrid(
+          delegate: SliverChildBuilderDelegate(
+                (context, index) => _buildDraftItem(context, index),
+            childCount: drafts.length,
+          ),
+          gridDelegate: _gridDelegate,
+        ),
+      ),
+    ];
+  }
 }
+
+/// Shared "error with retry" sliver used by all three grid helpers above.
+Widget _buildErrorSliver(String message, VoidCallback? onRetry) {
+  return SliverFillRemaining(
+    hasScrollBody: false,
+    child: Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            message,
+            style: AppTypography.bodyMedium.copyWith(
+              color: Colors.white.withOpacity(0.6),
+            ),
+            textAlign: TextAlign.center,
+          ),
+          if (onRetry != null) ...[
+            SizedBox(height: 12.h),
+            ElevatedButton(
+              onPressed: onRetry,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.dashboardPink,
+              ),
+              child: const Text('Retry'),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+/// Shared "empty state" sliver used by all three grid helpers above.
+Widget _buildEmptySliver(String message) {
+  return SliverToBoxAdapter(
+    child: Padding(
+      padding: EdgeInsets.only(top: 40.h),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Colors.white.withOpacity(0.6)),
+      ),
+    ),
+  );
+}
+
+// ===========================================================================
+// Tiles
+// ===========================================================================
 
 class _GalleryTile extends StatelessWidget {
   const _GalleryTile({
@@ -2477,7 +2661,7 @@ class _RoomGrid extends StatelessWidget {
           gridDelegate: _gridDelegate,
         ),
       ),
-    ];
+    );
   }
 
   @override
@@ -2520,15 +2704,7 @@ class _RoomGrid extends StatelessWidget {
       );
     }
 
-    if (rooms.isEmpty) {
-      return Align(
-        alignment: Alignment.topCenter,
-        child: Padding(
-          padding: EdgeInsets.only(top: 40.h),
-          child: Text("No Live yet", style: TextStyle(color: Colors.white)),
-        ),
-      );
-    }
+    final isPinned = currentPost.pinVideo ?? false;
 
     return GridView.builder(
       padding: EdgeInsets.zero,
@@ -2541,8 +2717,43 @@ class _RoomGrid extends StatelessWidget {
         crossAxisSpacing: 18.w,
         childAspectRatio: 0.68,
       ),
-      itemCount: rooms.length,
-      itemBuilder: (_, index) => _RoomCard(room: rooms[index]),
+      builder: (_) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.push_pin, color: Colors.white),
+                title: Text(
+                  isPinned ? 'Unpin from profile' : 'Pin to profile',
+                  style: const TextStyle(color: Colors.white),
+                ),
+                onTap: () async {
+                  Navigator.pop(context);
+
+                  if (post.realPostId == null) {
+                    AppSnackbar.showError('Invalid post ID');
+                    return;
+                  }
+
+                  final success = await provider.togglePinReel(
+                    post.realPostId!,
+                  );
+
+                  if (success && context.mounted) {
+                    Future.microtask(() {
+                      if (!context.mounted) return;
+                      context
+                          .findAncestorStateOfType<_SocialProfilePageState>()
+                          ?._refreshPostsIncremental();
+                    });
+                  }
+                },
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -2587,6 +2798,21 @@ class _RoomCard extends StatelessWidget {
                       size: 24.w,
                     ),
                   ),
+                );
+              },
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return const ShimmerPlaceholder();
+              },
+            )
+                : Container(
+              color: Colors.grey.withOpacity(0.3),
+              child: Icon(
+                Icons.image,
+                color: Colors.white.withOpacity(0.5),
+                size: 24.w,
+              ),
+            ),
           ),
           Positioned(
             left: 5.w,
@@ -2595,13 +2821,10 @@ class _RoomCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Room name badge
                 if (room.roomName.isNotEmpty)
                   Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 11.w,
-                      vertical: 3.h,
-                    ),
+                    padding:
+                    EdgeInsets.symmetric(horizontal: 11.w, vertical: 3.h),
                     decoration: BoxDecoration(
                       color: const Color(0xFF2A2623),
                       borderRadius: BorderRadius.circular(100.r),
@@ -2616,12 +2839,9 @@ class _RoomCard extends StatelessWidget {
                     ),
                   ),
                 if (room.roomName.isNotEmpty) SizedBox(height: 4.h),
-                // Emoji badge with play icon
                 Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 11.w,
-                    vertical: 3.h,
-                  ),
+                  padding:
+                  EdgeInsets.symmetric(horizontal: 11.w, vertical: 3.h),
                   decoration: BoxDecoration(
                     color: const Color(0xFF2A2623),
                     borderRadius: BorderRadius.circular(100.r),
@@ -2925,7 +3145,6 @@ class _DraftOptionsBottomSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Drag handle
           Container(
             margin: EdgeInsets.only(top: 6.5.h),
             width: 40.w,
@@ -2935,8 +3154,6 @@ class _DraftOptionsBottomSheet extends StatelessWidget {
               borderRadius: BorderRadius.circular(4.r),
             ),
           ),
-
-          // Options container
           Container(
             margin: EdgeInsets.only(
               top: 15.h,
@@ -2994,9 +3211,8 @@ class _BottomSheetOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final defaultColor = Colors.white;
-    final finalTextColor = textColor ?? defaultColor;
-    final finalIconColor = iconColor ?? defaultColor;
+    final finalTextColor = textColor ?? Colors.white;
+    final finalIconColor = iconColor ?? Colors.white;
 
     return GestureDetector(
       onTap: onTap,
@@ -3020,10 +3236,6 @@ class _BottomSheetOption extends StatelessWidget {
 }
 
 class FullImageView extends StatelessWidget {
-  final String imageUrl;
-  final String? firstName;
-  final String? lastName;
-
   const FullImageView({
     super.key,
     required this.imageUrl,
@@ -3031,15 +3243,18 @@ class FullImageView extends StatelessWidget {
     this.lastName,
   });
 
+  final String imageUrl;
+  final String? firstName;
+  final String? lastName;
+
   @override
   Widget build(BuildContext context) {
-    final name = "${firstName ?? ''} ${lastName ?? ''}".trim();
+    final name = '${firstName ?? ''} ${lastName ?? ''}'.trim();
 
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.95),
       body: Stack(
         children: [
-          /// Tap to close
           GestureDetector(
             onTap: () => Navigator.pop(context),
             child: Center(
@@ -3056,11 +3271,10 @@ class FullImageView extends StatelessWidget {
               ),
             ),
           ),
-
-          /// Top bar (name + close)
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
                 children: [
                   Expanded(
@@ -3088,7 +3302,7 @@ class FullImageView extends StatelessWidget {
 }
 
 class _ShimmerGridTile extends StatelessWidget {
-  const _ShimmerGridTile({super.key});
+  const _ShimmerGridTile();
 
   @override
   Widget build(BuildContext context) {
@@ -3104,16 +3318,16 @@ class _ShimmerGridTile extends StatelessWidget {
 }
 
 class ShimmerPlaceholder extends StatelessWidget {
-  final double? width;
-  final double? height;
-  final BorderRadius? borderRadius;
-
   const ShimmerPlaceholder({
     super.key,
     this.width,
     this.height,
     this.borderRadius,
   });
+
+  final double? width;
+  final double? height;
+  final BorderRadius? borderRadius;
 
   @override
   Widget build(BuildContext context) {

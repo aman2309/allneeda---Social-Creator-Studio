@@ -20,4 +20,10 @@ abstract class FriendRequestRemoteDataSource {
 
   /// Remove/unfollow a friend
   Future<void> removeFriend(String userId);
+
+  /// Follow a user
+  Future<Map<String, dynamic>> followUser(String userId);
+
+  /// Unfollow a user
+  Future<Map<String, dynamic>> unfollowUser(String userId);
 }

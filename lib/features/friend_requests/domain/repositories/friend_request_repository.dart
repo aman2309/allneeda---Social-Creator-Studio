@@ -22,4 +22,10 @@ abstract class FriendRequestRepository {
 
   /// Remove/unfollow a friend
   Future<Either<Failure, Unit>> removeFriend(String userId);
+
+  /// Follow a user
+  Future<Either<Failure, Map<String, dynamic>>> followUser(String userId);
+
+  /// Unfollow a user
+  Future<Either<Failure, Map<String, dynamic>>> unfollowUser(String userId);
 }
