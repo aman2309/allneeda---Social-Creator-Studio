@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/live_comment_settings_request_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_item.dart';
+import 'package:mr_amani_customer_app/features/social_media_live/presentation/providers/social_media_live_provider.dart';
+import 'package:provider/provider.dart';
 import '../models/social_create_models.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/effects_bottom_sheet.dart'
     show EffectItem;
@@ -540,6 +543,59 @@ class SocialCreateProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+
+
+
+  Future<bool> updateLiveSettings({
+    required BuildContext context,
+    required String liveId,
+  }) async {
+
+    debugPrint("");
+    debugPrint("=========== BUILD LIVE SETTINGS REQUEST ===========");
+
+    final request = LiveCommentSettingsRequestModel(
+      allowComments: allowComments,
+
+      filterComment: FilterCommentRequest(
+        filterUnkind: filterPotentiallyUnkind,
+        filterCommunityFlagged: filterCommunityFlagged,
+      ),
+
+      muteDuration: muteDuration,
+
+      blockedKeywords: List<String>.from(blockedKeywords),
+
+      about: AboutRequest(
+        description: aboutMeController.text.trim(),
+        showIntro: aboutMeEnabled,
+      ),
+
+      allowLiveGift: liveGiftsEnabled,
+
+      ranking: rankingEnabled,
+    );
+
+    debugPrint(request.toJson().toString());
+
+    final liveProvider =
+    Provider.of<SocialMediaLiveProvider>(
+      context,
+      listen: false,
+    );
+
+    final result =
+    await liveProvider.updateLiveCommentSettings(
+      liveId: liveId,
+      request: request,
+    );
+
+    debugPrint("=========== UPDATE RESULT ===========");
+    debugPrint(result.toString());
+    debugPrint("====================================");
+
+    return result;
+  }
   @override
   void dispose() {
     _liveTitleController.dispose();

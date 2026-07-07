@@ -2,6 +2,8 @@ import 'package:mr_amani_customer_app/core/presentation/models/live/guest_reques
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_guest_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_request.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/live_comment_settings_request_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/live_comment_settings_response_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/moderator_control_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/moderator_list_response.dart';
 import 'package:mr_amani_customer_app/features/social_media_live/data/models/live_stats_model.dart';
@@ -153,5 +155,15 @@ abstract class SocialMediaLiveRemoteDataSource {
     required String liveId,
     required String userId,
     required ModeratorControlModel controls,
+  });
+
+
+// =========================
+// COMMENT SETTING
+// =========================
+
+  Future<LiveCommentSettingsResponseModel> updateLiveCommentSettings({
+    required String liveId,
+    required LiveCommentSettingsRequestModel request,
   });
 }

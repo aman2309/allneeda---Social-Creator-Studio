@@ -4,6 +4,8 @@ import 'package:mr_amani_customer_app/core/presentation/models/live/guest_reques
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_guest_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_request.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/live_comment_settings_request_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/live_comment_settings_response_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/moderator_control_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/moderator_list_response.dart';
 import 'package:mr_amani_customer_app/features/social_media_live/data/models/live_stats_model.dart';
@@ -620,6 +622,81 @@ class SocialMediaLiveRemoteDataSourceImpl
             "Server Error",
         statusCode: e.response?.statusCode,
       );
+    }
+  }
+
+  @override
+  Future<LiveCommentSettingsResponseModel> updateLiveCommentSettings({
+    required String liveId,
+    required LiveCommentSettingsRequestModel request,
+  }) async {
+    try {
+      debugPrint("");
+      debugPrint("========== UPDATE LIVE SETTINGS ==========");
+      debugPrint("Live ID : $liveId");
+      debugPrint("Endpoint : ${ApiEndpoints.updateLiveCommentSettings(liveId)}");
+      debugPrint("Request : ${request.toJson()}");
+
+      final response = await _dioClient.patch(
+        ApiEndpoints.updateLiveCommentSettings(liveId),
+        data: request.toJson(),
+      );
+
+      debugPrint("Status Code : ${response.statusCode}");
+      debugPrint("Response : ${response.data}");
+
+      if (response.statusCode == 200 ||
+          response.statusCode == 201) {
+        final model =
+        LiveCommentSettingsResponseModel.fromJson(response.data);
+
+        debugPrint("Success : ${model.message}");
+        debugPrint("=========================================");
+        debugPrint("");
+
+        return model;
+      }
+
+      throw ServerException(
+        "Unable to update live settings",
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      debugPrint("");
+      debugPrint("========== UPDATE LIVE SETTINGS ERROR ==========");
+      debugPrint("Status : ${e.response?.statusCode}");
+      debugPrint("Message : ${e.response?.data}");
+      debugPrint("===============================================");
+      debugPrint("");
+
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(
+          e.message ?? "Network Error",
+        );
+      }
+
+      throw ServerException(
+        e.response?.data?["message"] ??
+            e.message ??
+            "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      debugPrint("");
+      debugPrint("========== UPDATE LIVE SETTINGS EXCEPTION ==========");
+      debugPrint(e.toString());
+      debugPrint("===================================================");
+      debugPrint("");
+
+      if (e is ServerException ||
+          e is NetworkException) {
+        rethrow;
+      }
+
+      throw ServerException(e.toString());
     }
   }
 }

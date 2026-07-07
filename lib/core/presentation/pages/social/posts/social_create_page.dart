@@ -3475,10 +3475,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             }
           },
           onShareTap: () {
-            // print("and here >>>>>>>>");
-            // Share.share('Join my live on Allneeda!');
-            print("Live Id Is >>>>>>>>>>>${_liveStreamingService.currentLiveId}");
-            print("Live MOngo Id Is >>>>>>>>>>>${_liveStreamingService.currentLiveMongoId}");
             LiveShareBottomSheet.show(
               context,
               shareText: "liveUrl",
@@ -3487,7 +3483,11 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             );
           },
           onMoreTap: () {
-            LiveSettingsBottomSheet.show(context, provider: _provider);
+            LiveSettingsBottomSheet.show(
+                context,
+                provider: _provider,
+                liveId: _liveStreamingService.currentLiveMongoId.toString(),
+            );
           },
           onClose: _handleLiveVideoCloseOrEnd,
           // onBringFriendsTap: () async {
@@ -4543,7 +4543,11 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           },
           onGoalTap: _onGoalTap,
           onMoreTap: () {
-            LiveSettingsBottomSheet.show(context, provider: _provider);
+            LiveSettingsBottomSheet.show(
+              context,
+              provider: _provider,
+              liveId: _liveStreamingService.currentLiveMongoId.toString(),
+            );
           },
 
 

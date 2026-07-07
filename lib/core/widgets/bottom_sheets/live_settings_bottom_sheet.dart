@@ -5,30 +5,70 @@ import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/providers/social_create_provider.dart';
 
 class LiveSettingsBottomSheet {
+  const LiveSettingsBottomSheet({
+    required this.shareText,
+    this.liveId,
+    this.title,
+  });
+
+  final String shareText;
+  final String? liveId;
+  final String? title;
+
+
   /// Shows the Live Settings bottom sheet. Returns when dismissed.
-  static Future<void> show(BuildContext context, {SocialCreateProvider? provider}) {
+  static Future<void> show(BuildContext context, {
+        SocialCreateProvider? provider,
+        required String liveId,
+      }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _LiveSettingsContent(provider: provider),
+      builder: (_) => _LiveSettingsContent(
+        provider: provider,
+        liveId: liveId,
+      ),
     );
   }
+
 }
 
 class _LiveSettingsContent extends StatefulWidget {
-  const _LiveSettingsContent({Key? key, this.provider}) : super(key: key);
+  const _LiveSettingsContent({
+    super.key,
+    this.provider,
+    required this.liveId,
+  });
 
   final SocialCreateProvider? provider;
+  final String liveId;
 
   @override
-  State<_LiveSettingsContent> createState() => _LiveSettingsContentState();
+  State<_LiveSettingsContent> createState() =>
+      _LiveSettingsContentState();
 }
 
 class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
 
+  Future<void> _updateLiveSettings() async {
+    final provider = widget.provider ??
+        Provider.of<SocialCreateProvider>(
+          context,
+          listen: false,
+        );
 
+    if (widget.liveId.isEmpty) {
+      debugPrint("❌ Live Id is empty");
+      return;
+    }
+
+    await provider.updateLiveSettings(
+      context: context,
+      liveId: widget.liveId,
+    );
+  }
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
@@ -230,26 +270,31 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                         ),
                       ),
 
+
                       // Switch(
                       //   value: (widget.provider ??
                       //       Provider.of<SocialCreateProvider>(
                       //         context,
                       //         listen: true,
-                      //       ))
-                      //       .liveGiftsEnabled,
-                      //   onChanged: (v) {
-                      //     (widget.provider ??
+                      //       )).liveGiftsEnabled,
+                      //
+                      //   onChanged: (value) {
+                      //     final provider = widget.provider ??
                       //         Provider.of<SocialCreateProvider>(
                       //           context,
                       //           listen: false,
-                      //         ))
-                      //         .setLiveGiftsEnabled(v);
+                      //         );
+                      //
+                      //     provider.setLiveGiftsEnabled(value);
+                      //
+                      //     setState(() {});
                       //   },
+                      //
                       //   activeColor: Colors.white,
-                      //   activeTrackColor: const Color(0xFF2D2D31),
+                      //   activeTrackColor: const Color(0xFF34C759), // Figma Green
                       //   inactiveThumbColor: Colors.white,
-                      //   inactiveTrackColor: const Color(0xFF2D2D31),
-                      // ),
+                      //   inactiveTrackColor: const Color(0xFF3A3A3A),
+                      // )
                       Switch(
                         value: (widget.provider ??
                             Provider.of<SocialCreateProvider>(
@@ -257,20 +302,29 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                               listen: true,
                             )).liveGiftsEnabled,
 
-                        onChanged: (value) {
+                        onChanged: (value) async {
                           final provider = widget.provider ??
                               Provider.of<SocialCreateProvider>(
                                 context,
                                 listen: false,
                               );
 
+                          debugPrint("");
+                          debugPrint("========== LIVE GIFTS ==========");
+                          debugPrint("Old Value : ${provider.liveGiftsEnabled}");
+                          debugPrint("New Value : $value");
+
                           provider.setLiveGiftsEnabled(value);
 
                           setState(() {});
+
+                          await _updateLiveSettings();
+
+                          debugPrint("========== LIVE GIFTS UPDATED ==========");
                         },
 
                         activeColor: Colors.white,
-                        activeTrackColor: const Color(0xFF34C759), // Figma Green
+                        activeTrackColor: const Color(0xFF34C759),
                         inactiveThumbColor: Colors.white,
                         inactiveTrackColor: const Color(0xFF3A3A3A),
                       )
@@ -485,16 +539,21 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                                   ),
                                 ),
 
+
                                 Switch(
                                   value: provider.aboutMeEnabled,
-                                  onChanged: (v) {
+                                  onChanged: (v) async {
+
                                     provider.setAboutMeEnabled(v);
+
                                     setModalState(() {});
+
+                                    await _updateLiveSettings();
+
                                   },
                                   activeColor: Colors.white,
-                                  activeTrackColor:
-                                  const Color(0xFF34C759),
-                                ),
+                                  activeTrackColor: const Color(0xFF34C759),
+                                )
                               ],
                             ),
                           ),
@@ -561,8 +620,30 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
 
                           GestureDetector(
-                            onTap: () {
+                            onTap: () async {
+
+                              debugPrint("");
+                              debugPrint("========== ABOUT UPDATE ==========");
+                              debugPrint(widget.liveId);
+
+                              final provider = widget.provider ??
+                                  Provider.of<SocialCreateProvider>(
+                                    context,
+                                    listen: false,
+                                  );
+
+                              debugPrint(provider.aboutMeController.text);
+
+                              debugPrint(provider.aboutMeEnabled.toString());
+
+                              FocusScope.of(context).unfocus();
+
+                              await _updateLiveSettings();
+
+                              if (!mounted) return;
+
                               Navigator.pop(context);
+
                             },
                             child: Container(
                               width: double.infinity,
@@ -725,22 +806,44 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
                           SizedBox(width: 12.w),
 
+                          // Switch(
+                          //   value: provider.rankingEnabled,
+                          //   onChanged: (value) {
+                          //     provider.setRankingEnabled(
+                          //       value,
+                          //     );
+                          //     setModalState(() {});
+                          //   },
+                          //   activeColor: Colors.white,
+                          //   activeTrackColor:
+                          //   const Color(0xFF34C759),
+                          //   inactiveThumbColor:
+                          //   Colors.white,
+                          //   inactiveTrackColor:
+                          //   const Color(0xFF3A3A3A),
+                          // ),
                           Switch(
                             value: provider.rankingEnabled,
-                            onChanged: (value) {
-                              provider.setRankingEnabled(
-                                value,
-                              );
+                            onChanged: (value) async {
+
+                              debugPrint("");
+                              debugPrint("========== RANKING ==========");
+                              debugPrint("Old Value : ${provider.rankingEnabled}");
+                              debugPrint("New Value : $value");
+
+                              provider.setRankingEnabled(value);
+
                               setModalState(() {});
+
+                              await _updateLiveSettings();
+
+                              debugPrint("========== RANKING UPDATED ==========");
                             },
                             activeColor: Colors.white,
-                            activeTrackColor:
-                            const Color(0xFF34C759),
-                            inactiveThumbColor:
-                            Colors.white,
-                            inactiveTrackColor:
-                            const Color(0xFF3A3A3A),
-                          ),
+                            activeTrackColor: const Color(0xFF34C759),
+                            inactiveThumbColor: Colors.white,
+                            inactiveTrackColor: const Color(0xFF3A3A3A),
+                          )
                         ],
                       ),
                     ),
@@ -846,18 +949,28 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
                         Switch(
                           value: provider.allowComments,
-                          onChanged: (value) {
+
+                          onChanged: (value) async {
+
+                            debugPrint("");
+                            debugPrint("========== ALLOW COMMENTS ==========");
+                            debugPrint("Old : ${provider.allowComments}");
+                            debugPrint("New : $value");
+
                             provider.setAllowComments(value);
+
                             setModalState(() {});
+
+                            await _updateLiveSettings();
+
+                            debugPrint("========== ALLOW COMMENTS UPDATED ==========");
                           },
+
                           activeColor: Colors.white,
-                          activeTrackColor:
-                          const Color(0xFF34C759),
-                          inactiveThumbColor:
-                          Colors.white,
-                          inactiveTrackColor:
-                          const Color(0xFF3A3A3A),
-                        ),
+                          activeTrackColor: const Color(0xFF34C759),
+                          inactiveThumbColor: Colors.white,
+                          inactiveTrackColor: const Color(0xFF3A3A3A),
+                        )
                       ],
                     ),
                   ),
@@ -884,7 +997,8 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                         ),
 
                         Text(
-                          provider.filterCommentsEnabled
+                          (provider.potentiallyUnkindComments ||
+                              provider.communityFlaggedComments)
                               ? "ON"
                               : "OFF",
                           style: GoogleFonts.poppins(
@@ -1137,24 +1251,35 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
                         SizedBox(width: 12.w),
 
+
                         Checkbox(
-                          value: provider
-                              .potentiallyUnkindComments,
-                          onChanged: (value) {
-                            provider
-                                .setPotentiallyUnkindComments(
+                          value: provider.potentiallyUnkindComments,
+
+                          onChanged: (value) async {
+
+                            debugPrint("");
+                            debugPrint("========== FILTER UNKIND ==========");
+                            debugPrint("Old : ${provider.potentiallyUnkindComments}");
+                            debugPrint("New : ${value ?? false}");
+
+                            provider.setPotentiallyUnkindComments(
                               value ?? false,
                             );
+
                             setModalState(() {});
+
+                            await _updateLiveSettings();
+
+                            debugPrint("========== FILTER UPDATED ==========");
                           },
-                          activeColor:
-                          const Color(0xFFC63DFF),
+
+                          activeColor: const Color(0xFFC63DFF),
                           checkColor: Colors.white,
                           side: const BorderSide(
                             color: Colors.white24,
                           ),
                           shape: const CircleBorder(),
-                        ),
+                        )
                       ],
                     ),
                   ),
@@ -1207,24 +1332,35 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
                         SizedBox(width: 12.w),
 
+
                         Checkbox(
-                          value: provider
-                              .communityFlaggedComments,
-                          onChanged: (value) {
-                            provider
-                                .setCommunityFlaggedComments(
+                          value: provider.communityFlaggedComments,
+
+                          onChanged: (value) async {
+
+                            debugPrint("");
+                            debugPrint("========== COMMUNITY FLAGGED ==========");
+                            debugPrint("Old : ${provider.communityFlaggedComments}");
+                            debugPrint("New : ${value ?? false}");
+
+                            provider.setCommunityFlaggedComments(
                               value ?? false,
                             );
+
                             setModalState(() {});
+
+                            await _updateLiveSettings();
+
+                            debugPrint("========== COMMUNITY UPDATED ==========");
                           },
-                          activeColor:
-                          const Color(0xFFC63DFF),
+
+                          activeColor: const Color(0xFFC63DFF),
                           checkColor: Colors.white,
                           side: const BorderSide(
                             color: Colors.white24,
                           ),
                           shape: const CircleBorder(),
-                        ),
+                        )
                       ],
                     ),
                   ),
@@ -1237,194 +1373,214 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
     );
   }
   void _showMuteDurationBottomSheet(BuildContext context) {
-    final provider = widget.provider ??
-        Provider.of<SocialCreateProvider>(
-          context,
-          listen: false,
-        );
+      final provider = widget.provider ??
+          Provider.of<SocialCreateProvider>(
+            context,
+            listen: false,
+          );
 
-    final options = [
-      "5 seconds",
-      "30 seconds",
-      "1 minute",
-      "5 minute",
-      "Entire LIVE",
-    ];
+      // final options = [
+      //   "5 seconds",
+      //   "30 seconds",
+      //   "1 minute",
+      //   "5 minute",
+      //   "Entire LIVE",
+      // ];
 
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            return Container(
-              height: MediaQuery.of(context).size.height * 0.62,
-              decoration: BoxDecoration(
-                color: const Color(0xFF111111),
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(28.r),
+      final options = [
+        "5 seconds",
+        "30 seconds",
+        "1 min",
+        "5 min",
+        "Entire LIVE",
+      ];
+
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) {
+          return StatefulBuilder(
+            builder: (context, setModalState) {
+              return Container(
+                height: MediaQuery.of(context).size.height * 0.62,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF111111),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(28.r),
+                  ),
                 ),
-              ),
-              child: Column(
-                children: [
+                child: Column(
+                  children: [
 
-                  SizedBox(height: 12.h),
+                    SizedBox(height: 12.h),
 
-                  Container(
-                    width: 60.w,
-                    height: 5.h,
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(20.r),
-                    ),
-                  ),
-
-                  SizedBox(height: 20.h),
-
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20.w,
-                    ),
-                    child: Row(
-                      children: [
-
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: Icon(
-                            Icons.arrow_back_outlined,
-                            color: Colors.white,
-                            size: 22.sp,
-                          ),
-                        ),
-
-                        SizedBox(width: 12.w),
-
-                        Text(
-                          "Mute",
-                          style: GoogleFonts.poppins(
-                            color: Colors.white,
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  SizedBox(height: 18.h),
-
-                  Divider(
-                    color: Colors.white10,
-                    height: 1,
-                  ),
-
-                  SizedBox(height: 18.h),
-
-                  Expanded(
-                    child: ListView.separated(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
+                    Container(
+                      width: 60.w,
+                      height: 5.h,
+                      decoration: BoxDecoration(
+                        color: Colors.white24,
+                        borderRadius: BorderRadius.circular(20.r),
                       ),
-                      itemCount: options.length,
-                      separatorBuilder: (_, __) =>
-                          SizedBox(height: 12.h),
-                      itemBuilder: (context, index) {
-                        final item = options[index];
+                    ),
 
-                        final isSelected =
-                            provider.muteDuration == item;
+                    SizedBox(height: 20.h),
 
-                        return InkWell(
-                          borderRadius:
-                          BorderRadius.circular(18.r),
-                          onTap: () {
-                            provider.setMuteDuration(item);
-                            setModalState(() {});
-                          },
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 18.w,
-                              vertical: 16.h,
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 20.w,
+                      ),
+                      child: Row(
+                        children: [
+
+                          GestureDetector(
+                            onTap: () => Navigator.pop(context),
+                            child: Icon(
+                              Icons.arrow_back_outlined,
+                              color: Colors.white,
+                              size: 22.sp,
                             ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1A1A1D),
-                              borderRadius:
-                              BorderRadius.circular(16.r),
-                            ),
-                            child: Row(
-                              children: [
+                          ),
 
-                                Expanded(
-                                  child: Text(
-                                    item,
-                                    style:
-                                    GoogleFonts.poppins(
-                                      color: Colors.white,
-                                      fontSize: 16.sp,
-                                      fontWeight:
-                                      FontWeight.w500,
+                          SizedBox(width: 12.w),
+
+                          Text(
+                            "Mute",
+                            style: GoogleFonts.poppins(
+                              color: Colors.white,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    SizedBox(height: 18.h),
+
+                    Divider(
+                      color: Colors.white10,
+                      height: 1,
+                    ),
+
+                    SizedBox(height: 18.h),
+
+                    Expanded(
+                      child: ListView.separated(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12.w,
+                        ),
+                        itemCount: options.length,
+                        separatorBuilder: (_, __) =>
+                            SizedBox(height: 12.h),
+                        itemBuilder: (context, index) {
+                          final item = options[index];
+
+                          final isSelected =
+                              provider.muteDuration == item;
+
+                          return InkWell(
+                            borderRadius:
+                            BorderRadius.circular(18.r),
+                            onTap: () async {
+
+                              debugPrint("");
+                              debugPrint("========== MUTE DURATION ==========");
+                              debugPrint("Old : ${provider.muteDuration}");
+                              debugPrint("New : $item");
+
+                              provider.setMuteDuration(item);
+
+                              setModalState(() {});
+
+                              await _updateLiveSettings();
+
+                              debugPrint("========== MUTE UPDATED ==========");
+
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 18.w,
+                                vertical: 16.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF1A1A1D),
+                                borderRadius:
+                                BorderRadius.circular(16.r),
+                              ),
+                              child: Row(
+                                children: [
+
+                                  Expanded(
+                                    child: Text(
+                                      item,
+                                      style:
+                                      GoogleFonts.poppins(
+                                        color: Colors.white,
+                                        fontSize: 16.sp,
+                                        fontWeight:
+                                        FontWeight.w500,
+                                      ),
                                     ),
                                   ),
-                                ),
 
-                                Container(
-                                  width: 28.w,
-                                  height: 28.w,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? Colors.transparent
-                                          : Colors.white24,
-                                      width: 1.5,
+                                  Container(
+                                    width: 28.w,
+                                    height: 28.w,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? Colors.transparent
+                                            : Colors.white24,
+                                        width: 1.5,
+                                      ),
+                                      gradient: isSelected
+                                          ? const LinearGradient(
+                                        colors: [
+                                          Color(
+                                              0xFF4D7CFF),
+                                          Color(
+                                              0xFFC63DFF),
+                                          Color(
+                                              0xFFFF4DA6),
+                                        ],
+                                      )
+                                          : null,
                                     ),
-                                    gradient: isSelected
-                                        ? const LinearGradient(
-                                      colors: [
-                                        Color(
-                                            0xFF4D7CFF),
-                                        Color(
-                                            0xFFC63DFF),
-                                        Color(
-                                            0xFFFF4DA6),
-                                      ],
+                                    child: isSelected
+                                        ? Center(
+                                      child: Container(
+                                        width: 14.w,
+                                        height: 14.w,
+                                        decoration:
+                                        const BoxDecoration(
+                                          color:
+                                          Colors.white,
+                                          shape: BoxShape
+                                              .circle,
+                                        ),
+                                      ),
                                     )
                                         : null,
                                   ),
-                                  child: isSelected
-                                      ? Center(
-                                    child: Container(
-                                      width: 14.w,
-                                      height: 14.w,
-                                      decoration:
-                                      const BoxDecoration(
-                                        color:
-                                        Colors.white,
-                                        shape: BoxShape
-                                            .circle,
-                                      ),
-                                    ),
-                                  )
-                                      : null,
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
-                  ),
 
-                  SizedBox(height: 12.h),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
+                    SizedBox(height: 12.h),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      );
+    }
   void _showBlockKeywordsBottomSheet(BuildContext context) {
     final provider = widget.provider ??
         Provider.of<SocialCreateProvider>(
@@ -1509,12 +1665,34 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                         color: Colors.white,
                       ),
                       textInputAction: TextInputAction.done,
-                      onSubmitted: (value) {
-                        provider.addBlockedKeyword(value);
+                      // onSubmitted: (value) {
+                      //   provider.addBlockedKeyword(value);
+                      //
+                      //   provider.blockKeywordController.clear();
+                      //
+                      //   setModalState(() {});
+                      // },
+                      onSubmitted: (value) async {
+
+                        final keyword = value.trim();
+
+                        if (keyword.isEmpty) {
+                          return;
+                        }
+
+                        debugPrint("");
+                        debugPrint("========== ADD BLOCK KEYWORD ==========");
+                        debugPrint("Keyword : $keyword");
+
+                        provider.addBlockedKeyword(keyword);
 
                         provider.blockKeywordController.clear();
 
                         setModalState(() {});
+
+                        await _updateLiveSettings();
+
+                        debugPrint("========== BLOCK KEYWORD ADDED ==========");
                       },
                       decoration: InputDecoration(
                         hintText:
@@ -1592,13 +1770,29 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                                   SizedBox(width: 8.w),
 
                                   GestureDetector(
-                                    onTap: () {
-                                      provider
-                                          .removeBlockedKeyword(
+                                    // onTap: () {
+                                    //   provider
+                                    //       .removeBlockedKeyword(
+                                    //     keyword,
+                                    //   );
+                                    //
+                                    //   setModalState(() {});
+                                    // },
+                                    onTap: () async {
+
+                                      debugPrint("");
+                                      debugPrint("========== REMOVE BLOCK KEYWORD ==========");
+                                      debugPrint("Keyword : $keyword");
+
+                                      provider.removeBlockedKeyword(
                                         keyword,
                                       );
 
                                       setModalState(() {});
+
+                                      await _updateLiveSettings();
+
+                                      debugPrint("========== BLOCK KEYWORD REMOVED ==========");
                                     },
                                     child: Icon(
                                       Icons.close,

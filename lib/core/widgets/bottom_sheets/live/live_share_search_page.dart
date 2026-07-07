@@ -115,24 +115,19 @@ class _LiveShareSearchPageState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.green,
-          content: Text(
-            selectedFriends.length == 1
-                ? "Invitation sent successfully"
-                : "Invitations sent successfully",
-          ),
+          content: Text("Invitation sent successfully"),
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,
-          content: Text(
-            provider.error ?? "Something went wrong",
-          ),
+          content: Text(provider.error ?? "Something went wrong"),
         ),
       );
     }
   }
+
   @override
   Widget build(BuildContext context){
     return Scaffold(
@@ -496,12 +491,14 @@ class _LiveShareSearchPageState
   Widget buildButton() {
     // final bool enabled = selectedFriends.isNotEmpty;
 
-    final provider =
-    context.watch<SocialMediaLiveProvider>();
+    // final provider =
+    // context.watch<SocialMediaLiveProvider>();
+    //
+    // final bool enabled =
+    //     selectedFriends.isNotEmpty &&
+    //         !provider.isInviting;
 
-    final bool enabled =
-        selectedFriends.isNotEmpty &&
-            !provider.isInviting;
+    final bool enabled = selectedFriends.isNotEmpty;
 
     return SafeArea(
       top: false,
@@ -532,11 +529,12 @@ class _LiveShareSearchPageState
             ),
             child: ElevatedButton(
               // onPressed: enabled ? sendLive : null,
-              onPressed: provider.isInviting
-                  ? null
-                  : enabled
-                  ? sendLive
-                  : null,
+              // onPressed: provider.isInviting
+              //     ? null
+              //     : enabled
+              //     ? sendLive
+              //     : null,
+              onPressed: enabled ? sendLive : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.transparent,
                 shadowColor: Colors.transparent,
@@ -544,16 +542,7 @@ class _LiveShareSearchPageState
                   borderRadius: BorderRadius.circular(30.r),
                 ),
               ),
-              child: provider.isInviting
-                  ? SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
-                  : Text(
+              child: Text(
                 "Send",
                 style: GoogleFonts.inter(
                   color: Colors.white,

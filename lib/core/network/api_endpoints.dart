@@ -350,6 +350,12 @@ class ApiEndpoints {
       ) =>
       "/social/api/v2/SocialMedia_Live/moderators/controls/$liveId/$userId";
 
+  /// ===============================
+  /// LIVE SETTINGS
+  /// ===============================
+
+  static String updateLiveCommentSettings(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/commentSettings/$liveId";
 
 
   //================ LIVE GIFT GOAL =================//

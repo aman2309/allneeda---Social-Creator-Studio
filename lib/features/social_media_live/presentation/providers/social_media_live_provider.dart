@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/guest_request_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_guest_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_request.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/live_comment_settings_request_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/live_comment_settings_response_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/moderator_control_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/moderator_model.dart';
 import 'package:mr_amani_customer_app/features/social_media_live/data/models/live_stats_model.dart';
@@ -149,6 +151,17 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       _updatingControls;
 
 
+//=====================================================
+// COMMENT SETTING
+//=====================================================
+
+  bool _isUpdatingLiveSettings = false;
+
+  bool get isUpdatingLiveSettings => _isUpdatingLiveSettings;
+
+  LiveCommentSettingsResponseModel? _liveSettings;
+
+  LiveCommentSettingsResponseModel? get liveSettings => _liveSettings;
 //=====================================================
 // SEARCH
 //=====================================================
@@ -995,6 +1008,80 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     }
 
     _updatingControls = false;
+    notifyListeners();
+
+    return false;
+  }
+
+  Future<bool> updateLiveCommentSettings({
+    required String liveId,
+    required LiveCommentSettingsRequestModel request,
+  }) async {
+
+    if (_isUpdatingLiveSettings) {
+      debugPrint("Already updating live settings...");
+      return false;
+    }
+
+    _isUpdatingLiveSettings = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+
+      debugPrint("");
+      debugPrint("========== PROVIDER UPDATE LIVE SETTINGS ==========");
+      debugPrint("LiveId : $liveId");
+      debugPrint("Request : ${request.toJson()}");
+
+      final response =
+      await _dataSource.updateLiveCommentSettings(
+        liveId: liveId,
+        request: request,
+      );
+
+      _liveSettings = response;
+
+      debugPrint("Success : ${response.message}");
+
+      _isUpdatingLiveSettings = false;
+      notifyListeners();
+
+      debugPrint("==============================================");
+      debugPrint("");
+
+      return response.success;
+
+    } on ServerException catch (e) {
+
+      debugPrint("");
+      debugPrint("SERVER ERROR");
+      debugPrint(e.message);
+      debugPrint("");
+
+      _error = e.message;
+
+    } on NetworkException catch (e) {
+
+      debugPrint("");
+      debugPrint("NETWORK ERROR");
+      debugPrint(e.message);
+      debugPrint("");
+
+      _error = e.message;
+
+    } catch (e) {
+
+      debugPrint("");
+      debugPrint("UNKNOWN ERROR");
+      debugPrint(e.toString());
+      debugPrint("");
+
+      _error = e.toString();
+
+    }
+
+    _isUpdatingLiveSettings = false;
     notifyListeners();
 
     return false;
