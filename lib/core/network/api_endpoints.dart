@@ -303,6 +303,54 @@ class ApiEndpoints {
   static String giveVirtualCoinToSocialMediaLive(int socialMediaLiveId) =>
       '/social/api/v2/SocialMedia_Live/giveVirtualCoin/$socialMediaLiveId';
 
+// ===============================
+// LIVE GUESTS
+// ===============================
+
+  static String getInviteGuestList(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/guests/friends/$liveId";
+
+  static String inviteGuests(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/guests/invite/$liveId";
+
+  static String getGuestRequests(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/requests/$liveId";
+
+  static String acceptGuestRequest(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/acceptUser/$liveId";
+
+  static String rejectGuestRequest(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/rejectUser/$liveId";
+
+
+// ===============================
+// LIVE MODERATORS
+// ===============================
+
+  static String getModerators(
+      String liveId, {
+        String? search,
+      }) {
+    if (search != null && search.trim().isNotEmpty) {
+      return "/social/api/v2/SocialMedia_Live/moderators/$liveId?search=$search";
+    }
+
+    return "/social/api/v2/SocialMedia_Live/moderators/$liveId";
+  }
+
+  static String inviteModerator(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/moderators/invite/$liveId";
+
+  static String removeModerator(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/moderators/$liveId";
+
+  static String moderatorControls(
+      String liveId,
+      String userId,
+      ) =>
+      "/social/api/v2/SocialMedia_Live/moderators/controls/$liveId/$userId";
+
+
 
   //================ LIVE GIFT GOAL =================//
 

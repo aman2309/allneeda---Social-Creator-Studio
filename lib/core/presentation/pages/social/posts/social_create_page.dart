@@ -66,6 +66,7 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_business_bo
 import 'package:mr_amani_customer_app/core/widgets/deepar_camera_widget.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_ar_camera_view.dart';
 import 'package:mr_amani_customer_app/core/widgets/live_platform_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/social_media_live/presentation/providers/social_media_live_provider.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
@@ -3489,17 +3490,57 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             LiveSettingsBottomSheet.show(context, provider: _provider);
           },
           onClose: _handleLiveVideoCloseOrEnd,
+          // onBringFriendsTap: () async {
+          //   // final selectedFriends = await BringFriendsBottomSheet.show(context);
+          //   final selectedFriends = await BringFriendsV2BottomSheet.show(context);
+          //   if (selectedFriends != null && selectedFriends.isNotEmpty) {
+          //     // Send invite for each selected friend (one API call per user)
+          //     for (final friend in selectedFriends) {
+          //       await _inviteFriendToLive(friend);
+          //     }
+          //     _provider.setSelectedFriends(selectedFriends);
+          //   }
+          // },
+
+          // onBringFriendsTap: () async {
+          //
+          //   final invited =
+          //   await BringFriendsV2BottomSheet.show(
+          //     context,
+          //     liveId: _liveStreamingService.currentLiveMongoId??''
+          //   );
+          //
+          //   if (invited == true) {
+          //
+          //     context
+          //         .read<SocialMediaLiveProvider>()
+          //         .getInviteGuestList(
+          //       liveId: _liveStreamingService.currentLiveMongoId ??'',
+          //     );
+          //
+          //   }
+          //
+          // },
           onBringFriendsTap: () async {
-            // final selectedFriends = await BringFriendsBottomSheet.show(context);
-            final selectedFriends = await BringFriendsV2BottomSheet.show(context);
-            if (selectedFriends != null && selectedFriends.isNotEmpty) {
-              // Send invite for each selected friend (one API call per user)
-              for (final friend in selectedFriends) {
-                await _inviteFriendToLive(friend);
-              }
-              _provider.setSelectedFriends(selectedFriends);
+
+            final invited =
+            await BringFriendsV2BottomSheet.show(
+                context,
+                liveId: _liveStreamingService.currentLiveMongoId??''
+            );
+
+            if (invited == true) {
+
+              context
+                  .read<SocialMediaLiveProvider>()
+                  .getInviteGuestList(
+                liveId: _liveStreamingService.currentLiveMongoId ??'',
+              );
+
             }
+
           },
+
           onRecordTap: () async {
             if (_provider.isRecording) {
               await _confirmEndLiveAndDownload();
@@ -4343,6 +4384,14 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             }
           },
           // onClose: _handleLiveVideoCloseOrEnd,
+          onShareTap: () {
+            LiveShareBottomSheet.show(
+              context,
+              shareText: "liveUrl",
+              liveId: _liveStreamingService.currentLiveMongoId.toString(),
+              title: "Live Stream",
+            );
+          },
 
           onClose: () async {
 
@@ -4356,17 +4405,37 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             _provider.setMicExpanded(false);
             _provider.clearSelectedFriends();
           },
+          // onBringFriendsTap: () async {
+          //   // final selectedFriends = await BringFriendsBottomSheet.show(context);
+          //   final selectedFriends = await BringFriendsV2BottomSheet.show(context);
+          //   if (selectedFriends != null && selectedFriends.isNotEmpty) {
+          //     // Send invite for each selected friend (one API call per user)
+          //     for (final friend in selectedFriends) {
+          //       await _inviteFriendToLive(friend);
+          //     }
+          //     _provider.setSelectedFriends(selectedFriends);
+          //   }
+          // },
           onBringFriendsTap: () async {
-            // final selectedFriends = await BringFriendsBottomSheet.show(context);
-            final selectedFriends = await BringFriendsV2BottomSheet.show(context);
-            if (selectedFriends != null && selectedFriends.isNotEmpty) {
-              // Send invite for each selected friend (one API call per user)
-              for (final friend in selectedFriends) {
-                await _inviteFriendToLive(friend);
-              }
-              _provider.setSelectedFriends(selectedFriends);
+
+            final invited =
+            await BringFriendsV2BottomSheet.show(
+                context,
+                liveId: _liveStreamingService.currentLiveMongoId??''
+            );
+
+            if (invited == true) {
+
+              context
+                  .read<SocialMediaLiveProvider>()
+                  .getInviteGuestList(
+                liveId: _liveStreamingService.currentLiveMongoId ??'',
+              );
+
             }
+
           },
+
           onRecordTap: () async {
             // Handle record action for live audio (Agora or Ant Media)
             if (_provider.isRecording) {

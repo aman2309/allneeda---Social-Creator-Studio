@@ -1,5 +1,9 @@
+import 'package:mr_amani_customer_app/core/presentation/models/live/guest_request_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/invite_guest_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_request.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/moderator_control_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/moderator_list_response.dart';
 import 'package:mr_amani_customer_app/features/social_media_live/data/models/live_stats_model.dart';
 import 'package:mr_amani_customer_app/features/social_media_live/data/models/live_viewer_model.dart';
 
@@ -89,4 +93,65 @@ abstract class SocialMediaLiveRemoteDataSource {
   Future<LiveStatsResponseModel> getLiveStats(
       String liveId,
       );
+
+
+  // =========================
+// INVITE GUEST LIST
+// =========================
+
+  Future<List<InviteGuestModel>> getInviteGuestList({
+    required String liveId,
+  });
+
+// =========================
+// REQUESTS
+// =========================
+
+  Future<List<GuestRequestModel>> getGuestRequests({
+    required String liveId,
+  });
+
+  Future<void> acceptGuestRequest({
+    required String liveId,
+    required String userId,
+  });
+
+  Future<void> rejectGuestRequest({
+    required String liveId,
+    required String userId,
+  });
+
+// =========================
+// MODERATORS
+// =========================
+
+  Future<ModeratorListResponse> getModerators({
+    required String liveId,
+    String? search,
+  });
+
+  Future<void> inviteModerator({
+    required String liveId,
+    required String userId,
+  });
+
+  Future<void> removeModerator({
+    required String liveId,
+    required String userId,
+  });
+
+// =========================
+// MODERATOR CONTROLS
+// =========================
+
+  Future<ModeratorControlModel> getModeratorControls({
+    required String liveId,
+    required String userId,
+  });
+
+  Future<void> updateModeratorControls({
+    required String liveId,
+    required String userId,
+    required ModeratorControlModel controls,
+  });
 }

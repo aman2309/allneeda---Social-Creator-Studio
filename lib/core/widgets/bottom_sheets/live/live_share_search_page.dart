@@ -99,7 +99,7 @@ class _LiveShareSearchPageState
     context.read<SocialMediaLiveProvider>();
 
     final success =
-    await provider.inviteGuests(
+    await provider.inviteLiveGuests(
       liveId: widget.liveId,
       userIds: selectedFriends
           .map((e) => e.id.toString())

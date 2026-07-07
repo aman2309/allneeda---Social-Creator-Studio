@@ -1,5 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/guest_request_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/invite_guest_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/live/invite_live_guest_request.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/moderator_control_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/moderator_model.dart';
 import 'package:mr_amani_customer_app/features/social_media_live/data/models/live_stats_model.dart';
 import 'package:mr_amani_customer_app/features/social_media_live/data/models/live_viewer_model.dart';
 
@@ -53,6 +59,101 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   String? get error => _error;
   List<SocialMediaLive> get liveStreams => _liveStreams;
   bool get hasMore => _hasMore;
+
+
+
+  //=====================================================
+// INVITE GUEST
+//=====================================================
+
+  List<InviteGuestModel> _inviteGuests = [];
+
+  List<InviteGuestModel> _filteredInviteGuests = [];
+
+  List<InviteGuestModel> get inviteGuests =>
+      _filteredInviteGuests;
+
+  bool _inviteGuestLoading = false;
+
+  bool get inviteGuestLoading => _inviteGuestLoading;
+
+  Set<String> _selectedGuestIds = {};
+
+  Set<String> get selectedGuestIds => _selectedGuestIds;
+
+  bool _sendingInvite = false;
+
+  bool get sendingInvite => _sendingInvite;
+
+
+//=====================================================
+// REQUEST TAB
+//=====================================================
+
+  List<GuestRequestModel> _guestRequests = [];
+
+  List<GuestRequestModel> get guestRequests => _guestRequests;
+
+  bool _requestLoading = false;
+
+  bool get requestLoading => _requestLoading;
+
+  String? _processingRequestUserId;
+
+  String? get processingRequestUserId =>
+      _processingRequestUserId;
+
+
+//=====================================================
+// MODERATOR
+//=====================================================
+
+  List<ModeratorModel> _moderators = [];
+
+  List<ModeratorModel> get moderators =>
+      _moderators;
+
+  List<ModeratorModel> _addMoreModerators = [];
+
+  List<ModeratorModel> get addMoreModerators =>
+      _addMoreModerators;
+
+  bool _moderatorLoading = false;
+
+  bool get moderatorLoading =>
+      _moderatorLoading;
+
+  String? _moderatorActionUserId;
+
+  String? get moderatorActionUserId =>
+      _moderatorActionUserId;
+
+
+//=====================================================
+// MODERATOR CONTROLS
+//=====================================================
+
+  ModeratorControlModel? _moderatorControls;
+
+  ModeratorControlModel? get moderatorControls =>
+      _moderatorControls;
+
+  bool _controlsLoading = false;
+
+  bool get controlsLoading =>
+      _controlsLoading;
+
+  bool _updatingControls = false;
+
+  bool get updatingControls =>
+      _updatingControls;
+
+
+//=====================================================
+// SEARCH
+//=====================================================
+
+  Timer? _searchDebounce;
 
   /// Load live streams from the API
   Future<void> loadLiveStreams({
@@ -122,7 +223,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   }
 
 
-  Future<bool> inviteGuests({
+  Future<bool> inviteLiveGuests({
     required String liveId,
     required List<String> userIds,
   }) async {
@@ -289,31 +390,15 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _filteredViewers.clear();
     _liveStats = null;
 
+    _inviteGuests.clear();
+
+    _filteredInviteGuests.clear();
+
+    _selectedGuestIds.clear();
+
     notifyListeners();
   }
-  // Future<void> getLiveStats(
-  //     String liveId,
-  //     ) async {
-  //   _isStatsLoading = true;
-  //   notifyListeners();
-  //
-  //   try {
-  //     final response = await _dataSource.getLiveStats(
-  //       liveId,
-  //     );
-  //
-  //     _liveStats = response.data;
-  //   } on ServerException catch (e) {
-  //     _error = e.message;
-  //   } on NetworkException catch (e) {
-  //     _error = e.message;
-  //   } catch (e) {
-  //     _error = e.toString();
-  //   }
-  //
-  //   _isStatsLoading = false;
-  //   notifyListeners();
-  // }
+
   Future<void> getLiveStats(String liveId) async {
     _isStatsLoading = true;
     notifyListeners();
@@ -337,6 +422,583 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _isStatsLoading = false;
     notifyListeners();
   }
+
+  void toggleGuestSelection(
+      String userId,
+      ) {
+
+    if (_selectedGuestIds.contains(userId)) {
+
+      _selectedGuestIds.remove(userId);
+
+    } else {
+
+      _selectedGuestIds.add(userId);
+
+    }
+
+    notifyListeners();
+  }
+  void selectAllGuests() {
+
+    if (_selectedGuestIds.length ==
+        _inviteGuests.length) {
+
+      _selectedGuestIds.clear();
+
+    } else {
+
+      _selectedGuestIds = _inviteGuests
+          .map((e) => e.id)
+          .toSet();
+
+    }
+
+    notifyListeners();
+  }
+
+  bool isGuestSelected(
+      String id,
+      ) {
+
+    return _selectedGuestIds.contains(id);
+
+  }
+  void clearGuestSelection() {
+
+    _selectedGuestIds.clear();
+
+    notifyListeners();
+
+  }
+
+  void searchModerator({
+    required String liveId,
+    required String keyword,
+  }) {
+
+    _searchDebounce?.cancel();
+
+    _searchDebounce = Timer(
+      const Duration(
+        milliseconds: 500,
+      ),
+          () {
+
+        getModerators(
+          liveId: liveId,
+          search: keyword,
+        );
+
+      },
+    );
+
+  }
+
+  // Future<void> getInviteGuestList({
+  //   required String liveId,
+  // }) async {
+  //
+  //   _inviteGuestLoading = true;
+  //   _error = null;
+  //   notifyListeners();
+  //
+  //   try {
+  //
+  //     // _inviteGuests = await _dataSource.getInviteGuestList(
+  //     //   liveId: liveId,
+  //     // );
+  //     final response =
+  //     await _dataSource.getInviteGuestList(
+  //       liveId: liveId,
+  //     );
+  //
+  //     _inviteGuests = List.from(response);
+  //
+  //     _filteredInviteGuests =
+  //         List.from(response);
+  //
+  //   } on ServerException catch (e) {
+  //
+  //     _error = e.message;
+  //
+  //   } on NetworkException catch (e) {
+  //
+  //     _error = e.message;
+  //
+  //   } catch (e) {
+  //
+  //     _error = e.toString();
+  //
+  //   }
+  //
+  //   _inviteGuestLoading = false;
+  //   notifyListeners();
+  // }
+  Future<void> getInviteGuestList({
+    required String liveId,
+  }) async {
+
+    _inviteGuestLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+
+      final response = await _dataSource.getInviteGuestList(
+        liveId: liveId,
+      );
+
+      debugPrint("============= INVITE API =============");
+      debugPrint("LiveId : $liveId");
+      debugPrint("Total : ${response.length}");
+      debugPrint(response.toString());
+
+      _inviteGuests = List.from(response);
+      _filteredInviteGuests = List.from(response);
+
+    } catch (e) {
+
+      debugPrint(e.toString());
+
+    }
+
+    _inviteGuestLoading = false;
+    notifyListeners();
+  }
+
+  Future<bool> sendGuestInvites({
+    required String liveId,
+  }) async {
+
+    if (_selectedGuestIds.isEmpty) {
+      return false;
+    }
+
+    _sendingInvite = true;
+    notifyListeners();
+
+    try {
+
+      await _dataSource.inviteLiveGuests(
+        liveId: liveId,
+        request: InviteLiveGuestRequestModel(
+          userIds: _selectedGuestIds.toList(),
+        ),
+      );
+
+      _selectedGuestIds.clear();
+
+      await getInviteGuestList(
+        liveId: liveId,
+      );
+
+
+      _sendingInvite = false;
+      notifyListeners();
+
+      return true;
+
+    } on ServerException catch (e) {
+
+      _error = e.message;
+
+    } on NetworkException catch (e) {
+
+      _error = e.message;
+
+    } catch (e) {
+
+      _error = e.toString();
+
+    }
+
+    _sendingInvite = false;
+    notifyListeners();
+
+    return false;
+  }
+
+  void searchInviteGuest(
+      String keyword,
+      ) {
+
+    if (keyword.trim().isEmpty) {
+
+      _filteredInviteGuests =
+          List.from(_inviteGuests);
+
+    } else {
+
+      final search =
+      keyword.toLowerCase();
+
+      _filteredInviteGuests =
+          _inviteGuests.where((guest) {
+
+            return guest.fullName
+                .toLowerCase()
+                .contains(search) ||
+
+                (guest.email ?? "")
+                    .toLowerCase()
+                    .contains(search);
+
+          }).toList();
+
+    }
+
+    notifyListeners();
+
+  }
+  Future<void> getGuestRequests({
+    required String liveId,
+  }) async {
+
+    _requestLoading = true;
+    notifyListeners();
+
+    try {
+
+      _guestRequests =
+      await _dataSource.getGuestRequests(
+        liveId: liveId,
+      );
+
+    } on ServerException catch (e) {
+
+      _error = e.message;
+
+    } on NetworkException catch (e) {
+
+      _error = e.message;
+
+    } catch (e) {
+
+      _error = e.toString();
+
+    }
+
+    _requestLoading = false;
+    notifyListeners();
+  }
+
+  Future<bool> acceptGuestRequest({
+    required String liveId,
+    required String userId,
+  }) async {
+
+    _processingRequestUserId = userId;
+    notifyListeners();
+
+    try {
+
+      await _dataSource.acceptGuestRequest(
+        liveId: liveId,
+        userId: userId,
+      );
+
+      await Future.wait([
+
+        getGuestRequests(
+          liveId: liveId,
+        ),
+
+        getLiveAudience(
+          liveId,
+        ),
+
+        getLiveStats(
+          liveId,
+        ),
+
+      ]);
+
+      _processingRequestUserId = null;
+      notifyListeners();
+
+      return true;
+
+    } on ServerException catch (e) {
+
+      _error = e.message;
+
+    } on NetworkException catch (e) {
+
+      _error = e.message;
+
+    } catch (e) {
+
+      _error = e.toString();
+
+    }
+
+    _processingRequestUserId = null;
+    notifyListeners();
+
+    return false;
+  }
+
+  Future<bool> rejectGuestRequest({
+    required String liveId,
+    required String userId,
+  }) async {
+
+    _processingRequestUserId = userId;
+    notifyListeners();
+
+    try {
+
+      await _dataSource.rejectGuestRequest(
+        liveId: liveId,
+        userId: userId,
+      );
+
+      await Future.wait([
+
+        getGuestRequests(
+          liveId: liveId,
+        ),
+
+        getLiveAudience(
+          liveId,
+        ),
+
+        getLiveStats(
+          liveId,
+        ),
+
+      ]);
+
+      _processingRequestUserId = null;
+      notifyListeners();
+
+      return true;
+
+    } on ServerException catch (e) {
+
+      _error = e.message;
+
+    } on NetworkException catch (e) {
+
+      _error = e.message;
+
+    } catch (e) {
+
+      _error = e.toString();
+
+    }
+
+    _processingRequestUserId = null;
+    notifyListeners();
+
+    return false;
+  }
+
+
+  Future<void> getModerators({
+    required String liveId,
+    String? search,
+  }) async {
+
+    _moderatorLoading = true;
+    notifyListeners();
+
+    try {
+
+      final response =
+      await _dataSource.getModerators(
+        liveId: liveId,
+        search: search,
+      );
+
+      _moderators = response.moderators;
+      _addMoreModerators = response.addMore;
+
+    } on ServerException catch (e) {
+
+      _error = e.message;
+
+    } on NetworkException catch (e) {
+
+      _error = e.message;
+
+    } catch (e) {
+
+      _error = e.toString();
+
+    }
+
+    _moderatorLoading = false;
+    notifyListeners();
+  }
+
+
+  Future<bool> inviteModerator({
+    required String liveId,
+    required String userId,
+  }) async {
+
+    _moderatorActionUserId = userId;
+    notifyListeners();
+
+    try {
+
+      await _dataSource.inviteModerator(
+        liveId: liveId,
+        userId: userId,
+      );
+
+      await getModerators(
+        liveId: liveId,
+      );
+
+      _moderatorActionUserId = null;
+      notifyListeners();
+
+      return true;
+
+    } on ServerException catch (e) {
+
+      _error = e.message;
+
+    } on NetworkException catch (e) {
+
+      _error = e.message;
+
+    } catch (e) {
+
+      _error = e.toString();
+
+    }
+
+    _moderatorActionUserId = null;
+    notifyListeners();
+
+    return false;
+  }
+
+  Future<bool> removeModerator({
+    required String liveId,
+    required String userId,
+  }) async {
+
+    _moderatorActionUserId = userId;
+    notifyListeners();
+
+    try {
+
+      await _dataSource.removeModerator(
+        liveId: liveId,
+        userId: userId,
+      );
+
+      await getModerators(
+        liveId: liveId,
+      );
+
+      _moderatorActionUserId = null;
+      notifyListeners();
+
+      return true;
+
+    } on ServerException catch (e) {
+
+      _error = e.message;
+
+    } on NetworkException catch (e) {
+
+      _error = e.message;
+
+    } catch (e) {
+
+      _error = e.toString();
+
+    }
+
+    _moderatorActionUserId = null;
+    notifyListeners();
+
+    return false;
+  }
+
+  Future<void> getModeratorControls({
+    required String liveId,
+    required String userId,
+  }) async {
+
+    _controlsLoading = true;
+    notifyListeners();
+
+    try {
+
+      _moderatorControls =
+      await _dataSource.getModeratorControls(
+        liveId: liveId,
+        userId: userId,
+      );
+
+    } on ServerException catch (e) {
+
+      _error = e.message;
+
+    } on NetworkException catch (e) {
+
+      _error = e.message;
+
+    } catch (e) {
+
+      _error = e.toString();
+
+    }
+
+    _controlsLoading = false;
+    notifyListeners();
+  }
+
+  Future<bool> updateModeratorControls({
+    required String liveId,
+    required String userId,
+    required ModeratorControlModel controls,
+  }) async {
+
+    _updatingControls = true;
+    notifyListeners();
+
+    try {
+
+      await _dataSource.updateModeratorControls(
+        liveId: liveId,
+        userId: userId,
+        controls: controls,
+      );
+
+      _moderatorControls = controls;
+
+      _updatingControls = false;
+      notifyListeners();
+
+      return true;
+
+    } on ServerException catch (e) {
+
+      _error = e.message;
+
+    } on NetworkException catch (e) {
+
+      _error = e.message;
+
+    } catch (e) {
+
+      _error = e.toString();
+
+    }
+
+    _updatingControls = false;
+    notifyListeners();
+
+    return false;
+  }
   /// Clear error
   void clearError() {
     _error = null;
@@ -350,5 +1012,13 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _hasMore = true;
     _error = null;
     notifyListeners();
+  }
+  @override
+  void dispose() {
+
+    _searchDebounce?.cancel();
+
+    super.dispose();
+
   }
 }
