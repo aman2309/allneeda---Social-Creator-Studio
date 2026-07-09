@@ -1,0 +1,407 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mr_amani_customer_app/core/challenge_api/challenge_controller.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/caption_section.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/image_source_bottomsheet.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/options_section.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/quick_vote_bottom_buttons.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/quick_vote_header.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+
+import '../../../../../challenge_api/create_challenge_request.dart';
+import 'widgets/upload_image_card.dart';
+
+class QuickVoteScreen extends StatefulWidget {
+  const QuickVoteScreen({super.key});
+
+  @override
+  State<QuickVoteScreen> createState() => _QuickVoteScreenState();
+}
+
+class _QuickVoteScreenState extends State<QuickVoteScreen> {
+
+  final ChallengeController controller =
+  Get.put(ChallengeController());
+
+  final questionController = TextEditingController();
+
+  late List<TextEditingController> optionControllers;
+
+  final captionController = TextEditingController();
+  final hashtagController = TextEditingController();
+
+  @override
+  void initState() {
+    optionControllers = [
+      TextEditingController(),
+      TextEditingController(),
+    ];
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    questionController.dispose();
+    for (final c in optionControllers) {
+      c.dispose();
+    }
+    captionController.dispose();
+    hashtagController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _selectImage() async {
+
+    final source =
+    await showImageSourceBottomSheet(context);
+
+    if (source == null) return;
+
+    if (source == ChallengeImageSource.camera) {
+
+      controller.pickImage(ImageSource.camera);
+
+    } else {
+
+      controller.pickImage(ImageSource.gallery);
+
+    }
+  }
+
+  Future<void> _submitQuickVote() async {
+    FocusScope.of(context).unfocus();
+    /// IMAGE
+    if (controller.coverImage.value.isEmpty) {
+      AppSnackbar.showWarning("Please upload an image");
+      return;
+    }
+
+    /// QUESTION
+    if (questionController.text.trim().isEmpty) {
+      AppSnackbar.showWarning("Please enter your question");
+
+      return;
+    }
+
+    /// OPTIONS
+    final options = optionControllers
+        .map((e) => e.text.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+
+    if (options.length < 2) {
+      AppSnackbar.showWarning("Minimum 2 options required");
+      return;
+    }
+
+    /// CAPTION
+    if (captionController.text.trim().isEmpty) {
+      AppSnackbar.showWarning("Please enter caption");
+      return;
+    }
+
+    print("");
+    print("══════════════════════════════════════");
+    print("QUICK VOTE SUBMIT");
+    print("IMAGE : ${controller.coverImage.value}");
+    print("QUESTION : ${questionController.text}");
+    print("OPTIONS : $options");
+    print("CAPTION : ${captionController.text}");
+    print("HASHTAG : ${hashtagController.text}");
+    print("══════════════════════════════════════");
+
+    final request = CreateChallengeRequest(
+
+      challengeType: "QuickVote",
+
+      question: questionController.text.trim(),
+
+      coverImage: controller.coverImage.value,
+
+      options: options
+          .map((e) => OptionRequest(text: e))
+          .toList(),
+
+      allowMultipleAnswers: false,
+
+      caption: captionController.text.trim(),
+
+      hashtag: hashtagController.text.trim(),
+      privacy: "everyone",
+      allowComments: true,
+      allowReuse: true,
+      aiGeneratedContent: false,
+      challengeCategory: "trending",
+
+      isDraft: false,
+    );
+
+    final success = await controller.createChallenge(
+        request,
+        isDraft: false,
+    );
+
+
+    if (success) {
+      _clearForm();
+      AppSnackbar.showSuccess("Challenge created successfully");
+      await Future.delayed(const Duration(milliseconds: 400));
+
+      if (mounted) {
+        Navigator.of(context).pop(true);
+      }
+    }
+  }
+
+  void _clearForm() {
+    questionController.clear();
+    captionController.clear();
+    hashtagController.clear();
+
+    for (final controller in optionControllers) {
+      controller.dispose();
+    }
+
+    optionControllers = [
+      TextEditingController(),
+      TextEditingController(),
+    ];
+
+    controller.selectedImage.value = null;
+    controller.coverImage.value = "";
+    controller.createdChallenge.value = null;
+
+    setState(() {});
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xff121212),
+      body: SafeArea(
+        child: Obx(() {
+          return SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: 18.w,
+            ),
+
+            child: Column(
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 18.h),
+
+                 QuickVoteHeader(),
+
+                SizedBox(height: 24.h),
+
+                UploadImageCard(
+
+                  imageFile:
+                  controller.selectedImage.value,
+
+                  isUploading:
+                  controller.isUploadingImage.value,
+
+                  onTap: _selectImage,
+
+                  onRemove: () {
+
+                    controller.selectedImage.value =
+                    null;
+
+                    controller.coverImage.value = "";
+
+                  },
+                ),
+
+                SizedBox(height: 22.h),
+
+
+
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: "Ask a question",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+
+                      TextSpan(
+                        text: " *",
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontSize: 16.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 10.h),
+
+                TextField(
+
+                  controller: questionController,
+
+                  style: const TextStyle(
+                    color: Colors.white,
+                  ),
+
+                  decoration: InputDecoration(
+
+                    hintText:
+                    "Enter your question here",
+
+                    hintStyle: const TextStyle(
+                      color: Color(0xff7A7A7A),
+                    ),
+
+                    filled: true,
+
+                    fillColor:
+                    const Color(0xff181818),
+
+                    contentPadding:
+                    EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 16.h,
+                    ),
+
+                    enabledBorder:
+                    OutlineInputBorder(
+
+                      borderRadius:
+                      BorderRadius.circular(14.r),
+
+                      borderSide:
+                      const BorderSide(
+                        color: Color(0xff2C2C2C),
+                      ),
+                    ),
+
+                    focusedBorder:
+                    OutlineInputBorder(
+
+                      borderRadius:
+                      BorderRadius.circular(14.r),
+
+                      borderSide:
+                      const BorderSide(
+                        color: Colors.white24,
+                      ),
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: 22.h),
+
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: "Options",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+
+                      TextSpan(
+                        text: " *",
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontSize: 16.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                SizedBox(height: 12.h),
+                OptionsSection(
+                  controllers: optionControllers,
+                  onAdd: () {
+                    setState(() {
+                      optionControllers.add(
+                        TextEditingController(),
+                      );
+                    });
+                  },
+
+                  onRemove: (index) {
+                    setState(() {
+                      optionControllers[index].dispose();
+                      optionControllers.removeAt(index);
+                    });
+                  },
+                ),
+                SizedBox(height: 26.h),
+
+                CaptionSection(
+                  captionController: captionController,
+                  hashtagController: hashtagController,
+                ),
+
+                SizedBox(height: 34.h),
+
+                Obx(() => QuickVoteBottomButtons(
+                  isDraftLoading: controller.isDraftLoading.value,
+                  isPostLoading: controller.isPostLoading.value,
+                  onDraft: () async {
+                    FocusScope.of(context).unfocus();
+
+                    if (controller.coverImage.value.isEmpty) {
+                      AppSnackbar.showWarning("Please upload image");
+                      return;
+                    }
+
+                    final options = optionControllers
+                        .where((e) => e.text.trim().isNotEmpty)
+                        .map((e) => OptionRequest(text: e.text.trim()))
+                        .toList();
+
+                    final request = CreateChallengeRequest(
+                      challengeType: "QuickVote",
+                      question: questionController.text.trim(),
+                      coverImage: controller.coverImage.value,
+                      options: options,
+                      allowMultipleAnswers: false,
+                      caption: captionController.text.trim(),
+                      hashtag: hashtagController.text.trim(),
+                      privacy: "everyone",
+                      allowComments: true,
+                      allowReuse: true,
+                      aiGeneratedContent: false,
+                      challengeCategory: "trending",
+
+                      isDraft: true,
+                    );
+
+                    final success = await controller.createChallenge(
+                      request,
+                      isDraft: true,
+                    );
+
+                    if (success) {
+                      Get.back(result: true);
+                    }
+                  },
+                  onPost: _submitQuickVote,
+                  ),
+                ),
+
+                SizedBox(height: 30.h),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}

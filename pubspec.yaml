@@ -161,6 +161,7 @@ dependencies:
   flutter_contacts: ^2.0.2
   firebase_database: ^12.3.0
   twitter_login: ^4.4.2
+  dotted_border: ^3.1.0
 
 
 dev_dependencies:
@@ -205,6 +206,7 @@ flutter:
     - assets/images/misc/
     - assets/images/payments/
     - assets/images/social/
+    - assets/images/social/challenge/
     - assets/images/share/
     - assets/images/social/studio/
     - assets/images/support/

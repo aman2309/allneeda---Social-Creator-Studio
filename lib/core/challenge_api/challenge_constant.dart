@@ -1,0 +1,14 @@
+
+class ChallengeApiConstants {
+  // static String get baseUrl => AppConstants.apiV2BaseUrl;
+  static String get baseUrl =>
+      "https://api-dev.allneeda.com/social/api/";
+
+  static String get uploadBaseUrl =>
+      "https://api-dev.allneeda.com/auth/api/";
+
+  static const String createChallenge =
+      "/v2/challenge/create";
+  static const String uploadImage =
+      "/v2/upload/loadfile";
+}
