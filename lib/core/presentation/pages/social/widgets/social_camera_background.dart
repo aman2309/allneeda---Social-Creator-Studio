@@ -31,12 +31,10 @@ class SocialCameraBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Positioned.fill(
-      // Show the real camera feed when we're in Photo or Video mode and
-      // camera permission is granted. Otherwise, fall back to the
-      // provided background image (or a plain background color).
-      child: _buildCameraPreview(),
-    );
+    // Show the real camera feed when we're in Photo or Video mode and
+    // camera permission is granted. Otherwise, fall back to the
+    // provided background image (or a plain background color).
+    return _buildCameraPreview();
   }
 
   Widget _buildCameraPreview() {

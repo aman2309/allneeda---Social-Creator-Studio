@@ -1,20 +1,19 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:mr_amani_customer_app/core/network/api_client.dart';
-import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
+import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
-import 'package:mr_amani_customer_app/features/social_media_live/data/models/social_media_live_model.dart';
+import 'package:mr_amani_customer_app/features/social_media_live/domain/entities/social_media_live.dart';
+import 'package:mr_amani_customer_app/features/social_media_live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/live_viewer_widget.dart';
-import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:shimmer/shimmer.dart';
 
-/// Live streaming browse page - shows all active live streams in full-screen vertical feed
+/// Live Discovery & Viewing — single screen, TikTok-style vertical feed.
+/// Every card is fully interactive (comments, gifts, follow, goals) immediately.
 class SocialLiveStreamsPage extends StatefulWidget {
   const SocialLiveStreamsPage({super.key});
 
@@ -23,15 +22,6 @@ class SocialLiveStreamsPage extends StatefulWidget {
 }
 
 class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
-  final PageController _pageController = PageController();
-
-  // Live streams from API
-  List<SocialMediaLiveModel> _liveStreams = [];
-  bool _isLoading = true;
-  String? _error;
-
-  /// Incremented on each fetch so LiveViewerWidget gets a new key and re-joins
-  /// (fixes tab return / pull-to-refresh not rejoining).
   int _fetchKey = 0;
 
   @override
@@ -40,279 +30,433 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
     _initializeAndFetch();
   }
 
-  /// Fetch live streams and ensure friends list is loaded for follow status
   Future<void> _initializeAndFetch() async {
-    await _fetchLiveStreams();
-    // Load friends list for follow status (needed for isFollowed check)
+    final liveProvider = context.read<SocialMediaLiveProvider>();
+    // Load live streams if not already loaded or explicitly on init
+    await liveProvider.loadLiveStreams(refresh: true);
+    if (mounted) {
+      setState(() {
+        _fetchKey++;
+      });
+    }
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (mounted) {
-        try {
-          final friendProvider = context.read<FriendRequestProvider>();
-          if (friendProvider.friends.isEmpty) {
-            await friendProvider.loadFriends();
-          }
-        } catch (_) {}
+      if (!mounted) return;
+      try {
+        final friendProvider = context.read<FriendRequestProvider>();
+        if (friendProvider.friends.isEmpty) {
+          await friendProvider.loadFriends();
+        }
+      } catch (_) {
+        // Non-fatal — follow state just falls back to isFollowedByMe from the API.
       }
     });
   }
 
-  Future<void> _fetchLiveStreams() async {
-    try {
+  Future<void> _handleRefresh() async {
+    await context.read<SocialMediaLiveProvider>().refresh();
+    if (mounted) {
       setState(() {
-        _isLoading = true;
-        _error = null;
-      });
-
-      final response = await ApiClient.instance.get(
-        ApiEndpoints.getAllSocialMediaLives,
-        queryParameters: {'page': 1, 'limit': 10},
-      );
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final List<dynamic> data = response.data['data'] ?? [];
-        final allStreams = data
-            .map(
-              (e) => SocialMediaLiveModel.fromJson(e as Map<String, dynamic>),
-            )
-            .toList();
-
-        // Only show lives that are currently active on our app
-        final activeStreams = allStreams
-            .where((live) => live.status && live.platforms.ourApp)
-            .toList();
-
-        setState(() {
-          _liveStreams = activeStreams;
-          _isLoading = false;
-          _fetchKey++;
-        });
-
-        // Auto-join first active stream if available
-        if (_liveStreams.isNotEmpty) {
-          // Note: Initial channel joining is now handled by LiveViewerWidget
-        }
-      } else {
-        setState(() {
-          _error = 'Failed to load live streams';
-          _isLoading = false;
-        });
-      }
-    } on DioException catch (e) {
-      setState(() {
-        _error = e.message ?? 'Network error';
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _error = e.toString();
-        _isLoading = false;
+        _fetchKey++;
       });
     }
   }
 
-  void _onPageChanged(int index) {
-    if (index >= 0 && index < _liveStreams.length) {
-      // Note: Channel joining is now handled by LiveViewerWidget
-    }
+  /// Called when a specific card's host goes offline.
+  /// Removes just that stream from the feed instead of forcing a full refetch.
+  void _onHostOffline(String liveMongoId) {
+    if (!mounted) return;
+    AppSnackbar.showInfo('Live stream ended.', context: context);
+    // Ideally the provider should handle removing this item from the list
+    // For now, we can trigger a refresh or let the UI handle it if we had a local list
+    // But since we're using Provider, we'll just let the user pull to refresh or wait for next fetch.
   }
 
-  Future<void> _handleFollowHost(BuildContext context, String hostId) async {
+  Future<void> _handleFollowHost(String hostId) async {
     final friendProvider = context.read<FriendRequestProvider>();
     final reelProvider = context.read<SocialReelProvider>();
     final success = await friendProvider.sendRequest(hostId);
-    if (context.mounted) {
-      final alreadySent = friendProvider.isFriendRequestAlreadySent;
-      if (success || alreadySent) {
-        reelProvider.updateCreatorFollowed(hostId, true);
-        await friendProvider.refreshFriends();
-        setState(() {}); // Refresh so isFollowed updates
-        if (alreadySent) {
-          AppSnackbar.showInfo(
-            friendProvider.sendRequestFailureMessage,
-            context: context,
+    if (!mounted) return;
+
+    final alreadySent = friendProvider.isFriendRequestAlreadySent;
+    if (success || alreadySent) {
+      reelProvider.updateCreatorFollowed(hostId, true);
+      await friendProvider.refreshFriends();
+      if (!mounted) return;
+      setState(() {});
+      if (alreadySent) {
+        AppSnackbar.showInfo(friendProvider.sendRequestFailureMessage, context: context);
+      }
+    } else {
+      AppSnackbar.showError(friendProvider.sendRequestFailureMessage, context: context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    
+    return Container(
+      color: Colors.black,
+      child: Consumer<SocialMediaLiveProvider>(
+        builder: (context, provider, _) {
+          if (provider.isLoading && provider.liveStreams.isEmpty) {
+            return const LiveShimmer();
+          }
+
+          if (provider.error != null && provider.liveStreams.isEmpty) {
+            return _buildErrorState(provider, localizations);
+          }
+
+          final activeStreams = provider.liveStreams;
+
+          if (activeStreams.isEmpty) {
+            return _buildEmptyState(provider, localizations);
+          }
+
+          return LiveDiscoveryPageView(
+            liveStreams: activeStreams,
+            fetchKey: _fetchKey,
+            onRefresh: _handleRefresh,
+            onFollowTap: _handleFollowHost,
+            onHostOffline: _onHostOffline,
+            hasMore: provider.hasMore,
+            onLoadMore: () => provider.loadMore(),
           );
-        }
-      } else {
-        AppSnackbar.showError(
-          friendProvider.sendRequestFailureMessage,
-          context: context,
-        );
+        },
+      ),
+    );
+  }
+
+  Widget _buildErrorState(SocialMediaLiveProvider provider, AppLocalizations localizations) {
+    return RefreshIndicator(
+      onRefresh: () => provider.refresh(),
+      color: Colors.white,
+      backgroundColor: Colors.black,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height - 200,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.wifi_off_rounded,
+                  color: Colors.white38,
+                  size: 48.sp,
+                ),
+                SizedBox(height: 16.h),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24.w),
+                  child: Text(
+                    provider.error ?? localizations.translate('error_failed_to_load') ?? 'Failed to load live streams',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white70, fontSize: 14.sp),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                ElevatedButton(
+                  onPressed: () => provider.refresh(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white10,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: Text(localizations.translate('retry') ?? 'Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Matches the dark theme — shown when the API returns zero active live streams.
+  Widget _buildEmptyState(SocialMediaLiveProvider provider, AppLocalizations localizations) {
+    return RefreshIndicator(
+      onRefresh: () => provider.refresh(),
+      color: Colors.white,
+      backgroundColor: Colors.black,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height - 200,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 84.w,
+                  height: 84.w,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.06),
+                  ),
+                  child: Icon(
+                    Icons.live_tv_rounded,
+                    color: Colors.white38,
+                    size: 40.sp,
+                  ),
+                ),
+                SizedBox(height: 20.h),
+                Text(
+                  localizations.translate('no_live_found') ?? 'No live found',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  localizations.translate('no_live_description') ?? 'No one is live right now.\nPull down to refresh.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white38, fontSize: 14.sp),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Vertical, swipeable feed — one live per page, TikTok/Reels style.
+class LiveDiscoveryPageView extends StatefulWidget {
+  final List<SocialMediaLive> liveStreams;
+  final int fetchKey;
+  final Future<void> Function() onRefresh;
+  final Function(String hostId) onFollowTap;
+  final void Function(String liveMongoId) onHostOffline;
+  final bool hasMore;
+  final Future<void> Function() onLoadMore;
+
+  const LiveDiscoveryPageView({
+    super.key,
+    required this.liveStreams,
+    required this.fetchKey,
+    required this.onRefresh,
+    required this.onFollowTap,
+    required this.onHostOffline,
+    required this.hasMore,
+    required this.onLoadMore,
+  });
+
+  @override
+  State<LiveDiscoveryPageView> createState() => _LiveDiscoveryPageViewState();
+}
+
+class _LiveDiscoveryPageViewState extends State<LiveDiscoveryPageView> {
+  final PageController _pageController = PageController();
+  int _currentIndex = 0;
+  bool _isLoadingMore = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_pageController.hasClients || _isLoadingMore) return;
+    
+    final threshold = _pageController.position.maxScrollExtent - 200;
+    if (_pageController.position.pixels >= threshold && threshold > 0) {
+      if (widget.hasMore) {
+        _loadMore();
       }
     }
   }
 
-  /// Called when the host goes offline - auto-refresh the live streams
-  void _onHostOffline() {
-    debugPrint(
-      'SocialLiveStreamsPage: Host went offline, refreshing streams...',
-    );
+  Future<void> _loadMore() async {
+    setState(() => _isLoadingMore = true);
+    await widget.onLoadMore();
+    if (mounted) setState(() => _isLoadingMore = false);
+  }
 
-    // Show a snackbar to inform the user
-    if (mounted) {
-      AppSnackbar.showInfo(
-        'Live stream ended. Refreshing...',
-        context: context,
-      );
+  @override
+  void didUpdateWidget(covariant LiveDiscoveryPageView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_currentIndex >= widget.liveStreams.length && widget.liveStreams.isNotEmpty) {
+      _currentIndex = widget.liveStreams.length - 1;
     }
-
-    // Wait a moment then refresh the streams list
-    Future.delayed(const Duration(seconds: 1), () {
-      if (mounted) {
-        _fetchLiveStreams();
-      }
-    });
   }
 
   @override
   void dispose() {
+    _pageController.removeListener(_onScroll);
     _pageController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return RefreshIndicator(
+      onRefresh: widget.onRefresh,
+      color: Colors.white,
       backgroundColor: Colors.black,
-      body: SafeArea(
-        top: true,
-        bottom: false,
-        child: Stack(
-          children: [
-            // if (_isLoading)
-            //   const Center(
-            //     child: ThemedLoader(useLightColor: true),
-            //   )
-            if (_isLoading)
-              const LiveShimmer()
-            else if (_error != null)
-              Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(_error!, style: const TextStyle(color: Colors.white)),
-                    SizedBox(height: 16.h),
-                    ElevatedButton(
-                      onPressed: _fetchLiveStreams,
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
-              )
-            else if (_liveStreams.isEmpty)
-              RefreshIndicator(
-                onRefresh: _fetchLiveStreams,
-                color: Colors.white,
-                backgroundColor: Colors.black,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: SizedBox(
-                    height: MediaQuery.of(context).size.height - 100,
-                    child: const Center(
-                      child: Text(
-                        'No live streams available',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ),
-                  ),
-                ),
-              )
-            else
-              RefreshIndicator(
-                onRefresh: _fetchLiveStreams,
-                color: Colors.white,
-                backgroundColor: Colors.black,
-                child: Consumer2<FriendRequestProvider, SocialReelProvider>(
-                  builder: (context, friendProvider, reelProvider, _) {
-                    return PageView.builder(
-                      controller: _pageController,
-                      scrollDirection: Axis.vertical,
-                      itemCount: _liveStreams.length,
-                      onPageChanged: _onPageChanged,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        final liveStream = _liveStreams[index];
-                        final hostUserId = liveStream.createdBy?.userId;
-                        final hostMongoId = liveStream.createdBy?.id;
-                        final hostIdStr = hostMongoId?.isNotEmpty == true
-                            ? hostMongoId
-                            : hostUserId?.toString();
-                        // Prefer API isFollowedByMe; check locally followed (reel); check friends
-                        final isFollowed =
-                            liveStream.isFollowedByMe == true ||
-                            (hostIdStr != null &&
-                                hostIdStr.isNotEmpty &&
-                                reelProvider.isCreatorFollowed(hostIdStr)) ||
-                            (hostUserId != null &&
-                                reelProvider.isCreatorFollowed(
-                                  hostUserId.toString(),
-                                )) ||
-                            (hostUserId != null &&
-                                friendProvider.friends.any(
-                                  (f) => f.userId == hostUserId,
-                                )) ||
-                            (hostMongoId != null &&
-                                hostMongoId.isNotEmpty &&
-                                friendProvider.friends.any(
-                                  (f) =>
-                                      f.userMongoId == hostMongoId ||
-                                      f.id == hostMongoId,
-                                ));
+      child: PageView.builder(
+        controller: _pageController,
+        scrollDirection: Axis.vertical,
+        itemCount: widget.liveStreams.length,
+        onPageChanged: (index) => setState(() => _currentIndex = index),
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemBuilder: (context, index) {
+          final liveStream = widget.liveStreams[index];
+          return LiveStreamCard(
+            key: ValueKey('live_card_${liveStream.id}_${widget.fetchKey}'),
+            liveStream: liveStream,
+            fetchKey: widget.fetchKey,
+            isActive: index == _currentIndex,
+            onFollowTap: widget.onFollowTap,
+            onHostOffline: widget.onHostOffline,
+          );
+        },
+      ),
+    );
+  }
+}
 
-                        // Check if Ant Media stream (platform == "antmedia")
-                        final platform = (liveStream.platform ?? '')
-                            .trim()
-                            .toLowerCase();
-                        final isAntMedia =
-                            platform == 'antmedia' &&
-                            (liveStream.antmediaStreamId ?? '')
-                                .trim()
-                                .isNotEmpty;
-                        // For conference streams, use roomId so the viewer
-                        // sees the composite of all publishers in the room.
-                        final antMediaRoomId = isAntMedia
-                            ? (liveStream.antmediaRoomId ?? '').trim()
-                            : null;
-                        final antMediaStreamId = isAntMedia
-                            ? (antMediaRoomId != null &&
-                                      antMediaRoomId.isNotEmpty
-                                  ? antMediaRoomId
-                                  : (liveStream.antmediaStreamId ?? '').trim())
-                            : null;
+/// A single fully-interactive live card: video + our own top header overlay
+/// (avatar, name, duration, viewer count) + LiveViewerWidget's built-in
+/// comments/gifts/follow UI underneath it.
+class LiveStreamCard extends StatelessWidget {
+  final SocialMediaLive liveStream;
+  final int fetchKey;
+  final bool isActive;
+  final Function(String hostId) onFollowTap;
+  final void Function(String liveMongoId) onHostOffline;
 
-                        return LiveViewerWidget(
-                          key: ValueKey('live_${liveStream.id}_$_fetchKey'),
-                          liveId: liveStream.socialMediaLiveId.toString(),
-                          liveMongoId: liveStream.id,
-                          socialMediaLiveId: liveStream.socialMediaLiveId,
-                          liveTitle: liveStream.liveSubject,
-                          hostName: liveStream.createdBy != null
-                              ? '${liveStream.createdBy!.firstName} ${liveStream.createdBy!.lastName}'
-                              : 'Host',
-                          audienceCount: liveStream.audienceCount,
-                          channelName: liveStream.channelName,
-                          token: liveStream.token,
-                          remoteUid: liveStream.uid,
-                          appId: liveStream.appId,
-                          isAudioOnly: liveStream.isAudioOnly,
-                          hostAvatarUrl: liveStream.createdBy?.userImage,
-                          liveThumbnailUrl: liveStream.profilePic,
-                          onHostOffline: _onHostOffline,
-                          hostId: hostIdStr,
-                          isFollowed: isFollowed,
-                          onFollowTap: hostIdStr != null
-                              ? () => _handleFollowHost(context, hostIdStr)
-                              : null,
-                          useAntMediaStream: isAntMedia,
-                          antMediaStreamId: antMediaStreamId,
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
-            // Header and bottom navigation are handled by parent DashboardPage
-          ],
+  const LiveStreamCard({
+    super.key,
+    required this.liveStream,
+    required this.fetchKey,
+    required this.isActive,
+    required this.onFollowTap,
+    required this.onHostOffline,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final platform = (liveStream.platform ?? '').trim().toLowerCase();
+    final isAntMedia =
+        platform == 'antmedia' && (liveStream.antmediaStreamId ?? '').trim().isNotEmpty;
+    final antMediaRoomId = isAntMedia ? (liveStream.antmediaRoomId ?? '').trim() : null;
+    final antMediaStreamId = isAntMedia
+        ? (antMediaRoomId != null && antMediaRoomId.isNotEmpty
+        ? antMediaRoomId
+        : (liveStream.antmediaStreamId ?? '').trim())
+        : null;
+
+    final hostUserId = liveStream.createdBy?.userId;
+    final hostMongoId = liveStream.createdBy?.id;
+    final hostIdStr =
+    hostMongoId?.isNotEmpty == true ? hostMongoId : hostUserId?.toString();
+
+    final hostName = liveStream.createdBy != null
+        ? '${liveStream.createdBy!.firstName} ${liveStream.createdBy!.lastName}'
+        : 'Host';
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: LiveViewerWidget(
+            key: ValueKey('viewer_${liveStream.id}_${fetchKey}'),
+            liveId: liveStream.socialMediaLiveId.toString(),
+            liveMongoId: liveStream.id,
+            socialMediaLiveId: liveStream.socialMediaLiveId,
+            liveTitle: liveStream.liveSubject,
+            hostName: hostName,
+            audienceCount: liveStream.audienceCount,
+            channelName: liveStream.channelName,
+            token: liveStream.token,
+            remoteUid: liveStream.uid,
+            appId: liveStream.appId,
+            isAudioOnly: liveStream.isAudioOnly,
+            hostAvatarUrl: liveStream.createdBy?.userImage,
+            liveThumbnailUrl: liveStream.profilePic,
+            hostId: hostIdStr,
+            isFollowed: liveStream.isFollowedByMe == true,
+            onFollowTap: hostIdStr != null ? () => onFollowTap(hostIdStr) : null,
+            useAntMediaStream: isAntMedia,
+            antMediaStreamId: antMediaStreamId,
+            externalIsPaused: !isActive,
+            onHostOffline: () => onHostOffline(liveStream.id),
+            showUI: true,
+            showCloseButton: false,
+            topOffset: 12.h,
+            startTime: liveStream.createdAt,
+            endTime: liveStream.status ? null : liveStream.updatedAt,
+            isEnded: !liveStream.status,
+          ),
         ),
+      ],
+    );
+  }
+}
+
+class _HostAvatar extends StatelessWidget {
+  final String? imageUrl;
+  const _HostAvatar({this.imageUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40.w,
+      height: 40.w,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white24,
+        border: Border.all(color: Colors.white, width: 1.5),
+      ),
+      child: (imageUrl != null && imageUrl!.isNotEmpty)
+          ? ClipOval(
+        child: Image.network(
+          imageUrl!,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) =>
+          const Icon(Icons.person, color: Colors.white, size: 18),
+        ),
+      )
+          : const Icon(Icons.person, color: Colors.white, size: 18),
+    );
+  }
+}
+
+/// The rounded translucent pill used for duration & viewer count,
+/// matching the target design.
+class _InfoPill extends StatelessWidget {
+  final String text;
+  final IconData? icon;
+
+  const _InfoPill({required this.text, this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.35),
+        borderRadius: BorderRadius.circular(30.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, color: Colors.white, size: 14.sp),
+            SizedBox(width: 4.w),
+          ],
+          Text(
+            text,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }

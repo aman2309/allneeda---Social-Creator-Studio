@@ -4605,15 +4605,17 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                     )
                   else
                     // Normal camera (CameraController for both photo and video)
-                    SocialCameraBackground(
-                      isPhotoMode: _provider.selectedModeIndex == 3,
-                      isVideoMode:
-                          _provider.selectedModeIndex == 4 ||
-                          _provider.selectedModeIndex == 0 ||
-                          _provider.selectedModeIndex == 1,
-                      hasCameraPermission: _cameraManager.hasCameraPermission,
-                      cameraController: _cameraManager.cameraController,
-                      backgroundImagePath: _getBackgroundImage(),
+                    Positioned.fill(
+                      child: SocialCameraBackground(
+                        isPhotoMode: _provider.selectedModeIndex == 3,
+                        isVideoMode:
+                            _provider.selectedModeIndex == 4 ||
+                            _provider.selectedModeIndex == 0 ||
+                            _provider.selectedModeIndex == 1,
+                        hasCameraPermission: _cameraManager.hasCameraPermission,
+                        cameraController: _cameraManager.cameraController,
+                        backgroundImagePath: _getBackgroundImage(),
+                      ),
                     ),
 
                   // Text overlays are now rendered directly onto the image during capture

@@ -59,6 +59,7 @@
   import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_video_call_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_explore_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_live_streams_page.dart';
+  import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_live_viewing_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_search_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/marketing/allneeda_marketing_hub_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/notfication/social_notifications_page.dart';
@@ -164,7 +165,8 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/marketing/a
   import 'package:mr_amani_customer_app/features/user_addresses/domain/entities/user_address.dart';
 import 'package:mr_amani_customer_app/social_connect.dart';
 
-  import '../services/deep_link_service.dart';
+  import '../../features/social_media_live/data/models/social_media_live_model.dart';
+import '../services/deep_link_service.dart';
   import '../utils/app_snackbar.dart';
   import 'app_routes.dart';
   import 'route_observer.dart';
@@ -950,6 +952,19 @@ import 'package:mr_amani_customer_app/social_connect.dart';
           path: AppRoutes.socialLiveStreams,
           name: 'socialLiveStreams',
           builder: (context, state) => const SocialLiveStreamsPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.socialLiveViewing,
+          name: 'socialLiveViewing',
+          builder: (context, state) {
+            final args = state.extra as Map<String, dynamic>;
+            return SocialLiveViewingPage(
+              liveStream: args['liveStream'] as SocialMediaLiveModel,
+              isFollowed: args['isFollowed'] as bool? ?? false,
+              onFollowTap: args['onFollowTap'] as VoidCallback?,
+              onHostOffline: args['onHostOffline'] as VoidCallback,
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.socialSearch,

@@ -546,14 +546,14 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> {
                         builder: (context, child) {
                           // Get current user name from ProfileProvider if available
                           final profileProvider =
-                              context.mounted ? Provider.of<ProfileProvider?>(context, listen: false) : null;
+                          context.mounted ? Provider.of<ProfileProvider?>(context, listen: false) : null;
                           final baseName = (profileProvider?.profileName ?? '').trim();
                           final userProfile = profileProvider?.userProfile;
                           final displayName = baseName.isNotEmpty
                               ? baseName
                               : (userProfile != null
-                                  ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
-                                  : 'Host');
+                              ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
+                              : 'Host');
                           final effectiveName = displayName.isNotEmpty ? displayName : 'Host';
 
                           return _LiveAudioCommentInput(

@@ -1291,36 +1291,36 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     );
   }
 
-  Widget _buildNestedTabScrollView({
-    required Key key,
-    required List<Widget> slivers,
-  }) {
-    return Builder(
-      builder: (context) {
-        final tabSlivers = <Widget>[
-          SliverOverlapInjector(
-            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-          ),
-          ...slivers,
-        ];
-        if (widget.showBottomNav) {
-          tabSlivers.add(SliverToBoxAdapter(child: SizedBox(height: 88.h)));
-        }
-        return RefreshIndicator(
-          onRefresh: _refreshProfile,
-          color: AppColors.dashboardPink,
-          backgroundColor: const Color(0xff111111),
-          child: CustomScrollView(
-            key: key,
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            slivers: tabSlivers,
-          ),
-        );
-      },
-    );
-  }
+  // Widget _buildNestedTabScrollView({
+  //   required Key key,
+  //   required List<Widget> slivers,
+  // }) {
+  //   return Builder(
+  //     builder: (context) {
+  //       final tabSlivers = <Widget>[
+  //         SliverOverlapInjector(
+  //           handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+  //         ),
+  //         ...slivers,
+  //       ];
+  //       if (widget.showBottomNav) {
+  //         tabSlivers.add(SliverToBoxAdapter(child: SizedBox(height: 88.h)));
+  //       }
+  //       return RefreshIndicator(
+  //         onRefresh: _refreshProfile,
+  //         color: AppColors.dashboardPink,
+  //         backgroundColor: const Color(0xff111111),
+  //         child: CustomScrollView(
+  //           key: key,
+  //           physics: const BouncingScrollPhysics(
+  //             parent: AlwaysScrollableScrollPhysics(),
+  //           ),
+  //           slivers: tabSlivers,
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 }
 
 // ===========================================================================

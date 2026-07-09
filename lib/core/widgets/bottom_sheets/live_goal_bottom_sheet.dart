@@ -26,8 +26,8 @@ class LiveGoalBottomSheet extends StatefulWidget {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
-        return ChangeNotifierProvider.value(
-          value: sl<LiveGoalProvider>(),
+        return ChangeNotifierProvider(
+          create: (_) => sl<LiveGoalProvider>(),
           child: LiveGoalBottomSheet(
             liveId: liveId,
           ),

@@ -11,6 +11,8 @@ class AppCachedNetworkImage extends StatelessWidget {
     this.height,
     this.alignment = Alignment.center,
     this.borderRadius,
+    this.errorWidget,
+    this.placeholder,
   });
 
   final String imageUrl;
@@ -19,6 +21,8 @@ class AppCachedNetworkImage extends StatelessWidget {
   final double? height;
   final Alignment alignment;
   final BorderRadius? borderRadius;
+  final Widget Function(BuildContext, String, dynamic)? errorWidget;
+  final Widget Function(BuildContext, String)? placeholder;
 
   @override
   Widget build(BuildContext context) {
@@ -28,19 +32,21 @@ class AppCachedNetworkImage extends StatelessWidget {
       height: height,
       fit: fit ?? BoxFit.cover,
       alignment: alignment,
-      placeholder: (context, url) =>
-          Container(width: width, height: height, color: Colors.grey.shade800),
-      errorWidget: (context, url, error) => Container(
-        width: width,
-        height: height,
-        color: Colors.grey.shade800,
-        alignment: Alignment.center,
-        child: const Icon(
-          Icons.broken_image_outlined,
-          color: Colors.white54,
-          size: 18,
-        ),
-      ),
+      placeholder: placeholder ??
+          (context, url) => Container(
+              width: width, height: height, color: Colors.grey.shade800),
+      errorWidget: errorWidget ??
+          (context, url, error) => Container(
+                width: width,
+                height: height,
+                color: Colors.grey.shade800,
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.broken_image_outlined,
+                  color: Colors.white54,
+                  size: 18,
+                ),
+              ),
     );
 
     if (borderRadius != null) {

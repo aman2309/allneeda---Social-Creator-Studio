@@ -1164,7 +1164,13 @@ class _DashboardPageState extends State<DashboardPage>
                     ),
                   )
                 else if (_selectedTabIndex == 6)
-                  const SocialLiveStreamsPage()
+                  Positioned(
+                    top: 65.h,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: const SocialLiveStreamsPage(),
+                  )
                 else
                   // Main reels feed - positioned below tab bar
                   Positioned(

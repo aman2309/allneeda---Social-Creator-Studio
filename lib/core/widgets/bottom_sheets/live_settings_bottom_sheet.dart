@@ -72,43 +72,38 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
-      // initialChildSize: 0.6,
-      // minChildSize: 0.3,
-      // maxChildSize: 0.95,
-      initialChildSize: 0.52,
-      minChildSize: 0.52,
-      maxChildSize: 0.52,
+      initialChildSize: 0.55,
+      minChildSize: 0.55,
+      maxChildSize: 0.55,
       builder: (context, controller) {
         return Container(
           decoration: BoxDecoration(
             color: const Color(0xFF111111),
-            // color: const Color(0xFF1B1B1F),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
           ),
-          child: Column(
+          child: ListView(
+            controller: controller, // <-- key fix: attach the sheet's controller
+            padding: EdgeInsets.zero,
             children: [
               // handle
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
-                child: Container(
-                  width: 80.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(4.r),
+                child: Center(
+                  child: Container(
+                    width: 80.w,
+                    height: 4.h,
+                    decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
                   ),
                 ),
               ),
 
               Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 12.w,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 12.w),
                 child: Row(
                   children: [
-
-
-
                     Text(
                       'Settings',
                       style: GoogleFonts.poppins(
@@ -120,13 +115,8 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                     Spacer(),
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: Icon(
-                        Icons.close,
-                        color: Colors.white,
-                        size: 20.sp,
-                      ),
+                      child: Icon(Icons.close, color: Colors.white, size: 20.sp),
                     ),
-
                   ],
                 ),
               ),
@@ -134,12 +124,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
               Divider(color: Colors.white12, height: 1),
 
               Padding(
-                padding: EdgeInsets.fromLTRB(
-                  12.w,
-                  12.h,
-                  12.w,
-                  12.h,
-                ),
+                padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 12.h),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
@@ -155,36 +140,24 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
               /// ABOUT ME
               Container(
-                margin: EdgeInsets.symmetric(
-                  horizontal: 12.w,
-                ),
+                margin: EdgeInsets.symmetric(horizontal: 12.w),
                 decoration: BoxDecoration(
                   color: const Color(0xFF1A1A1D),
                   borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16.r),
-                  onTap: () {
-                    _showAboutMeBottomSheet(context);
-                  },
+                  onTap: () => _showAboutMeBottomSheet(context),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12,vertical: 12),
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     child: Row(
                       children: [
-
-                        Icon(
-                          Icons.account_circle_outlined,
-                          color: Colors.white,
-                          size: 26.sp,
-                        ),
-
+                        Icon(Icons.account_circle_outlined, color: Colors.white, size: 26.sp),
                         SizedBox(width: 16.w),
-
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-
                               Text(
                                 'About me',
                                 style: GoogleFonts.poppins(
@@ -193,9 +166,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-
                               SizedBox(height: 1.h),
-
                               Text(
                                 'Introduce yourself and your LIVE.',
                                 style: GoogleFonts.poppins(
@@ -206,11 +177,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                             ],
                           ),
                         ),
-
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: Colors.white,
-                        ),
+                        Icon(Icons.arrow_forward_ios, color: Colors.white),
                       ],
                     ),
                   ),
@@ -221,32 +188,21 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
               /// LIVE GIFTS
               Container(
-
-                margin: EdgeInsets.symmetric(
-                  horizontal: 12.w,
-                ),
+                margin: EdgeInsets.symmetric(horizontal: 12.w),
                 decoration: BoxDecoration(
                   color: const Color(0xFF1A1A1D),
                   borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12,vertical: 12),
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   child: Row(
                     children: [
-
-                      Icon(
-                        Icons.card_giftcard_outlined,
-                        color: Colors.white,
-                        size: 24.sp,
-                      ),
-
+                      Icon(Icons.card_giftcard_outlined, color: Colors.white, size: 24.sp),
                       SizedBox(width: 16.w),
-
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-
                             Text(
                               'Live gifts',
                               style: GoogleFonts.poppins(
@@ -255,9 +211,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-
                             SizedBox(height: 6.h),
-
                             Text(
                               'Allow users to send gifts during your LIVE.',
                               style: GoogleFonts.poppins(
@@ -269,45 +223,13 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                           ],
                         ),
                       ),
-
-
-                      // Switch(
-                      //   value: (widget.provider ??
-                      //       Provider.of<SocialCreateProvider>(
-                      //         context,
-                      //         listen: true,
-                      //       )).liveGiftsEnabled,
-                      //
-                      //   onChanged: (value) {
-                      //     final provider = widget.provider ??
-                      //         Provider.of<SocialCreateProvider>(
-                      //           context,
-                      //           listen: false,
-                      //         );
-                      //
-                      //     provider.setLiveGiftsEnabled(value);
-                      //
-                      //     setState(() {});
-                      //   },
-                      //
-                      //   activeColor: Colors.white,
-                      //   activeTrackColor: const Color(0xFF34C759), // Figma Green
-                      //   inactiveThumbColor: Colors.white,
-                      //   inactiveTrackColor: const Color(0xFF3A3A3A),
-                      // )
                       Switch(
                         value: (widget.provider ??
-                            Provider.of<SocialCreateProvider>(
-                              context,
-                              listen: true,
-                            )).liveGiftsEnabled,
-
+                            Provider.of<SocialCreateProvider>(context, listen: true))
+                            .liveGiftsEnabled,
                         onChanged: (value) async {
                           final provider = widget.provider ??
-                              Provider.of<SocialCreateProvider>(
-                                context,
-                                listen: false,
-                              );
+                              Provider.of<SocialCreateProvider>(context, listen: false);
 
                           debugPrint("");
                           debugPrint("========== LIVE GIFTS ==========");
@@ -322,12 +244,11 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
                           debugPrint("========== LIVE GIFTS UPDATED ==========");
                         },
-
                         activeColor: Colors.white,
                         activeTrackColor: const Color(0xFF34C759),
                         inactiveThumbColor: Colors.white,
                         inactiveTrackColor: const Color(0xFF3A3A3A),
-                      )
+                      ),
                     ],
                   ),
                 ),
@@ -337,31 +258,20 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
               /// RANKING
               Container(
-                margin: EdgeInsets.symmetric(
-                  horizontal: 12.w,
-                ),
+                margin: EdgeInsets.symmetric(horizontal: 12.w),
                 decoration: BoxDecoration(
                   color: const Color(0xFF1A1A1D),
                   borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16.r),
-                  onTap: () {
-                    _showRankingBottomSheet(context);
-                  },
+                  onTap: () => _showRankingBottomSheet(context),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12,vertical: 12),
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     child: Row(
                       children: [
-
-                        Icon(
-                          Icons.emoji_events_outlined,
-                          color: Colors.white,
-                          size: 24.sp,
-                        ),
-
+                        Icon(Icons.emoji_events_outlined, color: Colors.white, size: 24.sp),
                         SizedBox(width: 16.w),
-
                         Expanded(
                           child: Text(
                             'Ranking',
@@ -372,11 +282,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                             ),
                           ),
                         ),
-
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: Colors.white,
-                        ),
+                        Icon(Icons.arrow_forward_ios, color: Colors.white),
                       ],
                     ),
                   ),
@@ -387,31 +293,20 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
               /// COMMENT SETTINGS
               Container(
-                margin: EdgeInsets.symmetric(
-                  horizontal: 12.w,
-                ),
+                margin: EdgeInsets.symmetric(horizontal: 12.w),
                 decoration: BoxDecoration(
                   color: const Color(0xFF1A1A1D),
                   borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16.r),
-                  onTap: () {
-                    _showCommentSettingsBottomSheet(context);
-                  },
+                  onTap: () => _showCommentSettingsBottomSheet(context),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12,vertical: 12),
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     child: Row(
                       children: [
-
-                        Icon(
-                          Icons.chat_bubble_outline,
-                          color: Colors.white,
-                          size: 24.sp,
-                        ),
-
+                        Icon(Icons.chat_bubble_outline, color: Colors.white, size: 24.sp),
                         SizedBox(width: 16.w),
-
                         Expanded(
                           child: Text(
                             'Comment settings',
@@ -422,16 +317,14 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                             ),
                           ),
                         ),
-
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: Colors.white,
-                        ),
+                        Icon(Icons.arrow_forward_ios, color: Colors.white),
                       ],
                     ),
                   ),
                 ),
               ),
+
+              SizedBox(height: 24.h), // bottom breathing room, avoids clipped last item
             ],
           ),
         );
@@ -454,7 +347,10 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
         return StatefulBuilder(
           builder: (context, setModalState) {
             return Container(
-              height: MediaQuery.of(context).size.height * 0.58,
+              height: MediaQuery
+                  .of(context)
+                  .size
+                  .height * 0.58,
               decoration: BoxDecoration(
                 color: const Color(0xFF111111),
                 borderRadius: BorderRadius.vertical(
@@ -514,167 +410,151 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
                   Expanded(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12,vertical: 15),
-                      child: Column(
-                        children: [
-
-                          Container(
-                            padding: EdgeInsets.all(18.w),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1A1A1D),
-                              borderRadius:
-                              BorderRadius.circular(18.r),
-                            ),
-                            child: Row(
-                              children: [
-
-                                Expanded(
-                                  child: Text(
-                                    'Show an intro of yourself and your LIVE.',
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.white,
-                                      fontSize: 16.sp,
-                                      height: 1.4,
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 15),
+                      child: SingleChildScrollView( // <-- add this
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.all(18.w),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF1A1A1D),
+                                borderRadius: BorderRadius.circular(18.r),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Show an intro of yourself and your LIVE.',
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white,
+                                        fontSize: 16.sp,
+                                        height: 1.4,
+                                      ),
                                     ),
                                   ),
+                                  Switch(
+                                    value: provider.aboutMeEnabled,
+                                    onChanged: (v) async {
+                                      provider.setAboutMeEnabled(v);
+                                      setModalState(() {});
+                                      await _updateLiveSettings();
+                                    },
+                                    activeColor: Colors.white,
+                                    activeTrackColor: const Color(0xFF34C759),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            SizedBox(height: 24.h),
+
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Introduction',
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 18.sp,
                                 ),
-
-
-                                Switch(
-                                  value: provider.aboutMeEnabled,
-                                  onChanged: (v) async {
-
-                                    provider.setAboutMeEnabled(v);
-
-                                    setModalState(() {});
-
-                                    await _updateLiveSettings();
-
-                                  },
-                                  activeColor: Colors.white,
-                                  activeTrackColor: const Color(0xFF34C759),
-                                )
-                              ],
-                            ),
-                          ),
-
-                          SizedBox(height: 24.h),
-
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              'Introduction',
-                              style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 18.sp,
                               ),
                             ),
-                          ),
 
-                          SizedBox(height: 14.h),
+                            SizedBox(height: 14.h),
 
-                          Container(
-                            height: 120.h,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 18.w,
-                              vertical: 14.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1A1A1D),
-                              borderRadius: BorderRadius.circular(18.r),
-                            ),
-                            child: TextField(
-                              controller: provider.aboutMeController,
-                              maxLines: null,
-                              expands: true,
-                              cursorColor: Colors.white,
-                              style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontSize: 15.sp,
-                                fontWeight: FontWeight.w400,
-                                height: 1.5,
+                            Container(
+                              height: 120.h,
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 18.w, vertical: 14.h),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF1A1A1D),
+                                borderRadius: BorderRadius.circular(18.r),
                               ),
-                              decoration: InputDecoration(
-                                isCollapsed: true,
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                disabledBorder: InputBorder.none,
-                                errorBorder: InputBorder.none,
-                                focusedErrorBorder: InputBorder.none,
-                                hintText:
-                                "Lorem ipsum dolor sit amet consectetur.\nCursus turpis tincidunt gravida volutpat aliquam.",
-                                hintStyle: GoogleFonts.poppins(
-                                  color: const Color(0xFF8E8E93),
+                              child: TextField(
+                                controller: provider.aboutMeController,
+                                maxLines: null,
+                                expands: true,
+                                cursorColor: Colors.white,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
                                   fontSize: 15.sp,
                                   fontWeight: FontWeight.w400,
                                   height: 1.5,
                                 ),
-                              ),
-                            ),
-                          ),
-
-                          SizedBox(height: 30.h),
-
-
-
-                          GestureDetector(
-                            onTap: () async {
-
-                              debugPrint("");
-                              debugPrint("========== ABOUT UPDATE ==========");
-                              debugPrint(widget.liveId);
-
-                              final provider = widget.provider ??
-                                  Provider.of<SocialCreateProvider>(
-                                    context,
-                                    listen: false,
-                                  );
-
-                              debugPrint(provider.aboutMeController.text);
-
-                              debugPrint(provider.aboutMeEnabled.toString());
-
-                              FocusScope.of(context).unfocus();
-
-                              await _updateLiveSettings();
-
-                              if (!mounted) return;
-
-                              Navigator.pop(context);
-
-                            },
-                            child: Container(
-                              width: double.infinity,
-                              height: 52.h,
-                              decoration: BoxDecoration(
-                                borderRadius:
-                                BorderRadius.circular(16.r),
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFF299FF1),
-                                    Color(0xFFB33BC2),
-                                    Color(0xFFF9246B),
-                                  ],
-                                ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  "Save",
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.white,
-                                    fontSize: 18.sp,
-                                    fontWeight:
-                                    FontWeight.w700,
+                                decoration: InputDecoration(
+                                  isCollapsed: true,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  disabledBorder: InputBorder.none,
+                                  errorBorder: InputBorder.none,
+                                  focusedErrorBorder: InputBorder.none,
+                                  hintText:
+                                  "Lorem ipsum dolor sit amet consectetur.\nCursus turpis tincidunt gravida volutpat aliquam.",
+                                  hintStyle: GoogleFonts.poppins(
+                                    color: const Color(0xFF8E8E93),
+                                    fontSize: 15.sp,
+                                    fontWeight: FontWeight.w400,
+                                    height: 1.5,
                                   ),
                                 ),
                               ),
                             ),
-                          ),
 
-                          SizedBox(height: 8.h),
-                        ],
+                            SizedBox(height: 30.h),
+
+                            GestureDetector(
+                              onTap: () async {
+                                debugPrint("");
+                                debugPrint(
+                                    "========== ABOUT UPDATE ==========");
+                                debugPrint(widget.liveId);
+
+                                final provider = widget.provider ??
+                                    Provider.of<SocialCreateProvider>(
+                                        context, listen: false);
+
+                                debugPrint(provider.aboutMeController.text);
+                                debugPrint(provider.aboutMeEnabled.toString());
+
+                                FocusScope.of(context).unfocus();
+
+                                await _updateLiveSettings();
+
+                                if (!mounted) return;
+
+                                Navigator.pop(context);
+                              },
+                              child: Container(
+                                width: double.infinity,
+                                height: 52.h,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(16.r),
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xFF299FF1),
+                                      Color(0xFFB33BC2),
+                                      Color(0xFFF9246B),
+                                    ],
+                                  ),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    "Save",
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white,
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            SizedBox(height: 8.h),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -686,6 +566,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
       },
     );
   }
+
   void _showRankingBottomSheet(BuildContext context) {
     final provider = widget.provider ??
         Provider.of<SocialCreateProvider>(
@@ -856,6 +737,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
       },
     );
   }
+
   void _showCommentSettingsBottomSheet(BuildContext context) {
     final provider = widget.provider ??
         Provider.of<SocialCreateProvider>(
@@ -878,216 +760,209 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                   top: Radius.circular(28.r),
                 ),
               ),
-              child: Column(
-                children: [
+              child: SafeArea(              // <-- respects safe areas on all devices
+                top: false,
+                child: Column(
+                  children: [
+                    SizedBox(height: 12.h),
 
-                  SizedBox(height: 12.h),
-
-                  Container(
-                    width: 60.w,
-                    height: 5.h,
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(20.r),
+                    Container(
+                      width: 60.w,
+                      height: 5.h,
+                      decoration: BoxDecoration(
+                        color: Colors.white24,
+                        borderRadius: BorderRadius.circular(20.r),
+                      ),
                     ),
-                  ),
 
-                  SizedBox(height: 20.h),
+                    SizedBox(height: 20.h),
 
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w),
-                    child: Row(
-                      children: [
-
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: Icon(
-                            Icons.arrow_back_outlined,
-                            color: Colors.white,
-                            size: 22.sp,
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20.w),
+                      child: Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () => Navigator.pop(context),
+                            child: Icon(
+                              Icons.arrow_back_outlined,
+                              color: Colors.white,
+                              size: 22.sp,
+                            ),
                           ),
-                        ),
-
-                        SizedBox(width: 12.w),
-
-                        Text(
-                          "Comment settings",
-                          style: GoogleFonts.poppins(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16.sp,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  SizedBox(height: 18.h),
-
-                  Divider(
-                    color: Colors.white10,
-                    height: 1,
-                  ),
-
-                  SizedBox(height: 16.h),
-
-                  /// ALLOW COMMENTS
-                  _commentCard(
-                    child: Row(
-                      children: [
-
-                        Expanded(
-                          child: Text(
-                            "Allow comments",
+                          SizedBox(width: 12.w),
+                          Text(
+                            "Comment settings",
                             style: GoogleFonts.poppins(
                               color: Colors.white,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.bold,
                               fontSize: 16.sp,
                             ),
                           ),
-                        ),
-
-                        Switch(
-                          value: provider.allowComments,
-
-                          onChanged: (value) async {
-
-                            debugPrint("");
-                            debugPrint("========== ALLOW COMMENTS ==========");
-                            debugPrint("Old : ${provider.allowComments}");
-                            debugPrint("New : $value");
-
-                            provider.setAllowComments(value);
-
-                            setModalState(() {});
-
-                            await _updateLiveSettings();
-
-                            debugPrint("========== ALLOW COMMENTS UPDATED ==========");
-                          },
-
-                          activeColor: Colors.white,
-                          activeTrackColor: const Color(0xFF34C759),
-                          inactiveThumbColor: Colors.white,
-                          inactiveTrackColor: const Color(0xFF3A3A3A),
-                        )
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
 
-                  SizedBox(height: 12.h),
+                    SizedBox(height: 18.h),
 
-                  /// FILTER COMMENTS
-                  _commentCard(
-                    onTap: () {
-                      _showFilterCommentsBottomSheet(context);
-                    },
-                    child: Row(
-                      children: [
+                    Divider(
+                      color: Colors.white10,
+                      height: 1,
+                    ),
 
-                        Expanded(
-                          child: Text(
-                            "Filter comments",
-                            style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16.sp,
+                    /// SCROLLABLE CONTENT — fixes overflow on smaller screens/text scaling
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(0, 16.h, 0, 16.h),
+                        child: Column(
+                          children: [
+                            /// ALLOW COMMENTS
+                            _commentCard(
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      "Allow comments",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 16.sp,
+                                      ),
+                                    ),
+                                  ),
+                                  Switch(
+                                    value: provider.allowComments,
+                                    onChanged: (value) async {
+                                      debugPrint("");
+                                      debugPrint("========== ALLOW COMMENTS ==========");
+                                      debugPrint("Old : ${provider.allowComments}");
+                                      debugPrint("New : $value");
+
+                                      provider.setAllowComments(value);
+
+                                      setModalState(() {});
+
+                                      await _updateLiveSettings();
+
+                                      debugPrint("========== ALLOW COMMENTS UPDATED ==========");
+                                    },
+                                    activeColor: Colors.white,
+                                    activeTrackColor: const Color(0xFF34C759),
+                                    inactiveThumbColor: Colors.white,
+                                    inactiveTrackColor: const Color(0xFF3A3A3A),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ),
 
-                        Text(
-                          (provider.potentiallyUnkindComments ||
-                              provider.communityFlaggedComments)
-                              ? "ON"
-                              : "OFF",
-                          style: GoogleFonts.poppins(
-                            color: Colors.white,
-                            fontSize: 15.sp,
-                          ),
-                        ),
+                            SizedBox(height: 12.h),
 
-                        SizedBox(width: 10.w),
-
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: Colors.white,
-                          size: 18.sp,
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  SizedBox(height: 12.h),
-
-                  /// MUTE DURATION
-                  _commentCard(
-                    onTap: () {
-                      _showMuteDurationBottomSheet(context);
-                    },
-                    child: Row(
-                      children: [
-
-                        Expanded(
-                          child: Text(
-                            "Mute duration",
-                            style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16.sp,
+                            /// FILTER COMMENTS
+                            _commentCard(
+                              onTap: () {
+                                _showFilterCommentsBottomSheet(context);
+                              },
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      "Filter comments",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 16.sp,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    (provider.potentiallyUnkindComments ||
+                                        provider.communityFlaggedComments)
+                                        ? "ON"
+                                        : "OFF",
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white,
+                                      fontSize: 15.sp,
+                                    ),
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  Icon(
+                                    Icons.arrow_forward_ios,
+                                    color: Colors.white,
+                                    size: 18.sp,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ),
 
-                        Text(
-                          provider.muteDuration,
-                          style: GoogleFonts.poppins(
-                            color: Colors.white70,
-                            fontSize: 15.sp,
-                          ),
-                        ),
+                            SizedBox(height: 12.h),
 
-                        SizedBox(width: 10.w),
-
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: Colors.white,
-                          size: 18.sp,
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  SizedBox(height: 12.h),
-
-                  /// BLOCK KEYWORDS
-                  _commentCard(
-                    onTap: () {
-                      _showBlockKeywordsBottomSheet(context);
-                    },
-                    child: Row(
-                      children: [
-
-                        Expanded(
-                          child: Text(
-                            "Block keywords",
-                            style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16.sp,
+                            /// MUTE DURATION
+                            _commentCard(
+                              onTap: () {
+                                _showMuteDurationBottomSheet(context);
+                              },
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      "Mute duration",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 16.sp,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    provider.muteDuration,
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white70,
+                                      fontSize: 15.sp,
+                                    ),
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  Icon(
+                                    Icons.arrow_forward_ios,
+                                    color: Colors.white,
+                                    size: 18.sp,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ),
 
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: Colors.white,
-                          size: 18.sp,
+                            SizedBox(height: 12.h),
+
+                            /// BLOCK KEYWORDS
+                            _commentCard(
+                              onTap: () {
+                                _showBlockKeywordsBottomSheet(context);
+                              },
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      "Block keywords",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 16.sp,
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios,
+                                    color: Colors.white,
+                                    size: 18.sp,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },
@@ -1095,6 +970,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
       },
     );
   }
+
   Widget _commentCard({
     required Widget child,
     VoidCallback? onTap,

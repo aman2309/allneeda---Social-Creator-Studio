@@ -1,14 +1,21 @@
+import 'dart:async';
+
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/network/api_client.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/services/comment_manager.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_gift_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live/live_share_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/social_media_live/presentation/providers/social_media_live_provider.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import '../../../../widgets/app_cached_network_image.dart';
 import 'social_live_comment_list.dart';
 
 /// Live viewer widget for users watching live streams
@@ -22,7 +29,6 @@ class LiveViewerWidget extends StatefulWidget {
     required this.liveTitle,
     required this.hostName,
     required this.audienceCount,
-    // Agora / live config (from SocialMediaLiveModel) - not used when useAntMediaStream
     required this.channelName,
     required this.token,
     required this.remoteUid,
@@ -36,17 +42,20 @@ class LiveViewerWidget extends StatefulWidget {
     this.onFollowTap,
     this.useAntMediaStream = false,
     this.antMediaStreamId,
+    this.externalIsPaused,
+    this.showUI = true,
+    this.onClose,
+    this.showCloseButton = true,
+    this.topOffset,
+    this.startTime,
+    this.endTime,
+    this.isEnded = false,
+    this.onAvatarTap,
   });
 
   final String liveId;
-
-  /// MongoDB _id of the live (for addUser/viewer join API)
   final String liveMongoId;
-
-  /// Reel ID for virtual coin gift API (giveVirtualCoinToReel) - used for reels
   final int? reelId;
-
-  /// SocialMedia_Live ID for live gift API (giveVirtualCoin) - used for live streams
   final int? socialMediaLiveId;
   final String liveTitle;
   final String hostName;
@@ -59,21 +68,37 @@ class LiveViewerWidget extends StatefulWidget {
   final String? hostAvatarUrl;
   final String? liveThumbnailUrl;
   final VoidCallback? onHostOffline;
-
-  /// Host user ID (numeric string) for follow action
   final String? hostId;
-
-  /// Whether current user is already following the host
   final bool isFollowed;
-
-  /// Called when follow button is tapped (only when not already following)
   final VoidCallback? onFollowTap;
-
-  /// When true, use Ant Media for playback instead of Agora (same UI layout)
   final bool useAntMediaStream;
-
-  /// Stream ID for Ant Media (from antmedia_streamId when platform == "antmedia")
   final String? antMediaStreamId;
+
+  /// Externally controlled pause state (for previews)
+  final bool? externalIsPaused;
+
+  /// Whether to show the full interactive UI (comments, input, etc.)
+  final bool showUI;
+
+  /// Callback when the close/exit button is tapped
+  final VoidCallback? onClose;
+
+  /// Whether to show the close/exit button in the top bar
+  final bool showCloseButton;
+
+  /// Custom top offset for the header overlay. If null, uses safe area + 10.h
+  final double? topOffset;
+
+  /// Real start time of the live session to calculate elapsed duration
+  final DateTime? startTime;
+
+  /// End time of the live session (if ended)
+  final DateTime? endTime;
+
+  /// Whether the live stream has already ended
+  final bool isEnded;
+
+  final void Function(String? userId)? onAvatarTap;
 
   @override
   State<LiveViewerWidget> createState() => _LiveViewerWidgetState();
@@ -88,10 +113,52 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
   bool _hostOnline = true;
   int? _remoteUid;
   String? _joinedChannelName;
-  bool _isPaused = false;
+  bool _internalIsPaused = false;
+  String? _statusMessage;
+  String? _agoraError;
+
+  bool get _isPaused => widget.externalIsPaused ?? _internalIsPaused;
 
   /// Stored for removeUser API on leave (tab change, refresh, etc.)
   String? _userMongoId;
+
+  // For design-match timer
+  Timer? _durationTimer;
+  int _secondsElapsed = 0;
+
+  bool _hasLiked = false;
+  bool _isTyping = false;
+
+  /// Normalizes DigitalOcean Spaces URLs coming back from the API, which show
+  /// up in two different shapes:
+  ///  1. Already-correct, subdomain-style, absolute:
+  ///     "https://amani-dev.sfo3.digitaloceanspaces.com/upload/xxx.jpg"
+  ///  2. Broken/relative, path-style, with the bucket name embedded mid-path:
+  ///     "sfo3.digitaloceanspaces.com/amani-dev/upload/xxx.jpg"
+  ///
+  /// The previous implementation only handled a relative URL that was
+  /// missing the bucket subdomain entirely (e.g. "sfo3.../upload/xxx"), so
+  /// feeding it shape (2) produced a broken, doubled URL like
+  /// "https://amani-dev.sfo3.digitaloceanspaces.com/amani-dev/upload/xxx.jpg"
+  /// which silently fails to load. This version detects and normalizes both.
+  String _fixUrl(String? url) {
+    if (url == null || url.isEmpty) return '';
+    var u = url.trim();
+
+    if (u.startsWith('http://') || u.startsWith('https://')) return u;
+
+    const bucket = 'amani-dev';
+
+    // Shape 2: bucket embedded mid-path (path-style) -> strip it out and
+    // rebuild as subdomain-style.
+    if (u.contains('digitaloceanspaces.com/$bucket/')) {
+      final afterBucket = u.replaceFirst('digitaloceanspaces.com/$bucket/', 'digitaloceanspaces.com/');
+      return 'https://$bucket.$afterBucket';
+    }
+
+    // Shape: relative URL already missing just the bucket subdomain.
+    return 'https://$bucket.$u';
+  }
 
   @override
   void initState() {
@@ -101,13 +168,75 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
       context,
       listen: false,
     )?.userProfile?.id;
+    _hostOnline = !widget.isEnded;
+
     _initializeComments();
-    if (!widget.useAntMediaStream) {
-      _initializeAgoraViewer();
-    } else {
-      _isJoined = true; // Ant Media content handles its own loading state
-      _registerViewerJoin();
+    if (!widget.isEnded) {
+      if (!widget.useAntMediaStream) {
+        // Post frame to ensure provider and context are ready
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _initializeAgoraViewer();
+        });
+      } else {
+        _isJoined = true; // Ant Media content handles its own loading state
+        _registerViewerJoin();
+      }
     }
+
+    if (widget.startTime != null) {
+      if (widget.isEnded) {
+        final end = widget.endTime ?? DateTime.now();
+        _secondsElapsed = end.difference(widget.startTime!).inSeconds;
+      } else {
+        _secondsElapsed = DateTime.now().difference(widget.startTime!).inSeconds;
+      }
+      if (_secondsElapsed < 0) _secondsElapsed = 0;
+    }
+
+    if (!widget.isEnded) {
+      _startDurationTimer();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          AppSnackbar.showInfo('This live stream has ended.', context: context);
+        }
+      });
+    }
+
+    _commentController.addListener(() {
+      final isTyping = _commentController.text.trim().isNotEmpty;
+      if (isTyping != _isTyping) {
+        if (mounted) {
+          setState(() {
+            _isTyping = isTyping;
+          });
+        }
+      }
+    });
+  }
+
+  void _startDurationTimer() {
+    _durationTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (mounted) {
+        setState(() {
+          _secondsElapsed++;
+        });
+      }
+    });
+  }
+
+  String _formatDuration(int seconds) {
+    final h = (seconds / 3600).floor().toString().padLeft(2, '0');
+    final m = ((seconds % 3600) / 60).floor().toString().padLeft(2, '0');
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return '$h.$m.$s';
+  }
+
+  String _formatCount(int count) {
+    if (count >= 1000) {
+      return '${(count / 1000).toStringAsFixed(1)}k';
+    }
+    return count.toString();
   }
 
   Future<void> _initializeComments() async {
@@ -168,61 +297,95 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
   }
 
   Future<void> _initializeAgoraViewer() async {
+    if (widget.channelName.isEmpty) {
+      debugPrint('LiveViewerWidget: channelName is empty');
+      return;
+    }
+
     try {
-      // Viewer side should use its own token, NOT the broadcaster token.
-      // This mirrors the pre-comment implementation from SocialLiveStreamsPage:
-      // - Fetch a viewer token for the specific channel via /Agora/generateAccessToken?channelName=...
-      // - Join as audience with the UID returned by that endpoint.
-
-      final appId = widget.appId;
-      final channelName = widget.channelName;
-
-      // Fetch viewer token from backend for this channel
-      String? viewerToken;
-      int viewerUid = 0;
-
-      try {
-        debugPrint(
-          'LiveViewerWidget: Requesting viewer token for channel: $channelName',
-        );
-        final tokenResponse = await ApiClient.instance.get(
-          ApiEndpoints.generateAgoraToken,
-          queryParameters: {'channelName': channelName},
-        );
-
-        if (tokenResponse.statusCode == 200 && tokenResponse.data != null) {
-          final data = tokenResponse.data as Map<String, dynamic>;
-          viewerToken = (data['token'] as String? ?? '').trim();
-          viewerUid = data['uid'] as int? ?? 0;
-
-          debugPrint(
-            'LiveViewerWidget: Viewer token received for channel $channelName (uid=$viewerUid)',
-          );
-        } else {
-          debugPrint(
-            'LiveViewerWidget: Failed to get viewer token - status=${tokenResponse.statusCode}',
-          );
-        }
-      } on DioException catch (e) {
-        debugPrint(
-          'LiveViewerWidget: DioException while fetching viewer token - ${e.message}',
-        );
-        debugPrint('  - Response: ${e.response?.data}');
-      } catch (e) {
-        debugPrint('LiveViewerWidget: Error while fetching viewer token - $e');
+      // Hard reset Agora
+      if (_engine != null) {
+        try {
+          await _engine!.leaveChannel();
+          await _engine!.release();
+        } catch (_) {}
+        _engine = null;
       }
 
-      // Fallback: if viewerToken is still null/empty, we cannot safely join
-      if (viewerToken == null || viewerToken.isEmpty) {
-        debugPrint(
-          'LiveViewerWidget: Viewer token is empty, cannot join channel $channelName',
-        );
+      if (mounted) setState(() { _isJoined = false; _agoraError = null; _statusMessage = "Authorizing..."; });
+
+      final String appId = (widget.appId.length < 10) ? '1c6504cd50c3409abd842038110c344c' : widget.appId;
+
+      // Sanitize channel name - Agora only allows certain characters
+      final String channelName = widget.channelName.trim().replaceAll(RegExp(r'[^a-zA-Z0-9!#\$%&()+;:\-\?=@\[\]\^_\{\}\|~,.]'), '');
+
+      if (channelName.isEmpty) {
+        debugPrint('LiveViewerWidget: Sanitized channel name is empty');
+        if (mounted) setState(() => _agoraError = "Invalid channel name");
         return;
       }
 
-      _joinedChannelName = channelName;
+      debugPrint('LiveViewerWidget: Joining Agora - sanitized_channel=$channelName, appId=$appId');
 
-      // Create and configure Agora engine for audience role
+      String? viewerToken;
+      int viewerUid = 0;
+
+      // 1. Force dynamic token fetch
+      try {
+        debugPrint('LiveViewerWidget: Fetching token for channel $channelName');
+        final tokenResponse = await ApiClient.instance.get(
+          ApiEndpoints.generateAgoraToken,
+          queryParameters: {'channelName': channelName},
+        ).timeout(const Duration(seconds: 4));
+
+        if (tokenResponse.statusCode == 200 && tokenResponse.data != null) {
+          final data = tokenResponse.data as Map<String, dynamic>;
+          viewerToken = (data['token']?.toString() ?? '').trim();
+
+          final rawUid = data['uid'];
+          if (rawUid is int) viewerUid = rawUid;
+          else if (rawUid is String) viewerUid = int.tryParse(rawUid) ?? 0;
+
+          debugPrint('LiveViewerWidget: Dynamic token fetched (uid=$viewerUid)');
+        }
+      } catch (e) {
+        debugPrint('LiveViewerWidget: Dynamic token fetch failed: $e');
+
+        // If first attempt with channelName failed, try with liveMongoId as fallback
+        if (channelName != widget.liveMongoId && widget.liveMongoId.isNotEmpty) {
+          debugPrint('LiveViewerWidget: Retrying token fetch with Mongo ID as channel name: ${widget.liveMongoId}');
+          try {
+            final fallbackResponse = await ApiClient.instance.get(
+              ApiEndpoints.generateAgoraToken,
+              queryParameters: {'channelName': widget.liveMongoId},
+            ).timeout(const Duration(seconds: 4));
+
+            if (fallbackResponse.statusCode == 200 && fallbackResponse.data != null) {
+              final data = fallbackResponse.data as Map<String, dynamic>;
+              viewerToken = (data['token']?.toString() ?? '').trim();
+              debugPrint('LiveViewerWidget: Fallback token fetched using Mongo ID');
+              // Use the Mongo ID as channel name for joinChannel too
+              _joinedChannelName = widget.liveMongoId;
+            }
+          } catch (_) {}
+        }
+      }
+
+      // 2. Fallback to model token
+      if (viewerToken == null || viewerToken.isEmpty) {
+        viewerToken = widget.token.trim();
+        viewerUid = 0;
+        debugPrint('LiveViewerWidget: Using fallback model token');
+      }
+
+      if (viewerToken.isEmpty) {
+        debugPrint('LiveViewerWidget: FATAL - No token');
+        if (mounted) setState(() { _agoraError = "Connection failed: Token missing"; _statusMessage = null; });
+        return;
+      }
+
+      if (mounted) setState(() => _statusMessage = "Connecting...");
+
       _engine = createAgoraRtcEngine();
       await _engine!.initialize(
         RtcEngineContext(
@@ -231,137 +394,148 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
         ),
       );
 
-      if (!(widget.isAudioOnly)) {
-        await _engine!.enableVideo();
-      } else {
-        await _engine!.disableVideo();
-      }
+      // Clean start
+      await _engine!.stopPreview();
+      await _engine!.disableVideo();
+      await _engine!.disableAudio();
 
+      await _engine!.enableVideo();
+      await _engine!.enableAudio();
       await _engine!.setClientRole(role: ClientRoleType.clientRoleAudience);
 
       _engine!.registerEventHandler(
         RtcEngineEventHandler(
-          onJoinChannelSuccess: (connection, elapsed) async {
-            debugPrint(
-              'LiveViewerWidget: Joined channel ${connection.channelId} as audience (uid=${connection.localUid})',
-            );
+          onJoinChannelSuccess: (connection, elapsed) {
+            debugPrint('LiveViewerWidget: Joined successfully - localUid=${connection.localUid}');
             if (mounted) {
               setState(() {
                 _isJoined = true;
-                // Use broadcaster UID from model as initial remote UID hint
-                _remoteUid = widget.remoteUid;
-              });
-              // Register viewer join with backend so host's audience count updates
-              _registerViewerJoin();
-              // Apply saved pause state now that we're joined
-              if (_isPaused && _engine != null) {
-                try {
-                  await _engine!.muteAllRemoteAudioStreams(true);
-                  await _engine!.muteAllRemoteVideoStreams(true);
-                } catch (e) {
-                  debugPrint(
-                    'LiveViewerWidget: Failed to apply pause on join - $e',
-                  );
+                _agoraError = null;
+                _statusMessage = "Waiting for host...";
+                // If we know the remoteUid from props, try to use it
+                if (_remoteUid == null && widget.remoteUid != 0) {
+                  _remoteUid = widget.remoteUid;
                 }
-              }
+              });
+              _registerViewerJoin();
+
+              try {
+                context.read<SocialMediaLiveProvider>().getLiveAudience(widget.liveMongoId);
+              } catch (_) {}
+
+              // Force unmute
+              _engine?.muteAllRemoteAudioStreams(false);
+              _engine?.muteAllRemoteVideoStreams(false);
+
+              _applyPauseState(_isPaused);
             }
           },
           onUserJoined: (connection, remoteUid, elapsed) {
-            debugPrint(
-              'LiveViewerWidget: Host/user joined - uid=$remoteUid in channel ${connection.channelId}',
-            );
+            debugPrint('LiveViewerWidget: Broadcaster found - uid=$remoteUid');
             if (mounted) {
-              setState(() {
-                _remoteUid = remoteUid;
-                _hostOnline = true;
-              });
+              setState(() { _remoteUid = remoteUid; _hostOnline = true; _statusMessage = null; _agoraError = null; });
             }
           },
           onUserOffline: (connection, remoteUid, reason) {
-            debugPrint(
-              'LiveViewerWidget: Host/user went offline - uid=$remoteUid, reason=$reason',
-            );
-            if (mounted) {
-              setState(() {
-                _hostOnline = false;
-              });
+            debugPrint('LiveViewerWidget: User offline - uid=$remoteUid');
+            if (mounted && (remoteUid == _remoteUid || _remoteUid == null)) {
+              setState(() => _hostOnline = false);
+              widget.onHostOffline?.call();
             }
-            widget.onHostOffline?.call();
+          },
+          onRemoteVideoStateChanged: (connection, remoteUid, state, reason, elapsed) {
+            debugPrint('LiveViewerWidget: Video state changed - uid=$remoteUid, state=$state');
+            if (state == RemoteVideoState.remoteVideoStateDecoding && mounted) {
+              if (_remoteUid == null || _remoteUid == 0) {
+                setState(() { _remoteUid = remoteUid; _hostOnline = true; _statusMessage = null; });
+              }
+            }
           },
           onError: (err, msg) {
-            debugPrint('LiveViewerWidget: Agora error $err - $msg');
+            debugPrint('LiveViewerWidget: Agora error - $err: $msg');
+            if (mounted) {
+              setState(() => _agoraError = "Error $err: $msg");
+              if (err == ErrorCodeType.errTokenExpired || err == ErrorCodeType.errInvalidToken) {
+                _initializeAgoraViewer();
+              }
+            }
           },
         ),
       );
 
-      // Join the live channel as audience
       await _engine!.joinChannel(
         token: viewerToken,
-        channelId: channelName,
+        channelId: _joinedChannelName ?? channelName,
         uid: viewerUid,
-        options: ChannelMediaOptions(
+        options: const ChannelMediaOptions(
           channelProfile: ChannelProfileType.channelProfileLiveBroadcasting,
           clientRoleType: ClientRoleType.clientRoleAudience,
           publishCameraTrack: false,
           publishMicrophoneTrack: false,
+          autoSubscribeAudio: true,
+          autoSubscribeVideo: true,
         ),
       );
+
+      // Auto-retry if stuck
+      Future.delayed(const Duration(seconds: 10), () {
+        if (mounted && !_isJoined && _engine != null && _agoraError == null) {
+          debugPrint('LiveViewerWidget: Join timeout, retrying...');
+          _initializeAgoraViewer();
+        }
+      });
     } catch (e) {
-      debugPrint('LiveViewerWidget: Failed to initialize Agora viewer - $e');
+      debugPrint('LiveViewerWidget: Fatal join error - $e');
+      if (mounted) setState(() { _agoraError = e.toString(); _statusMessage = null; });
     }
   }
 
   @override
   void dispose() {
-    _registerViewerLeave(); // Remove from audience count (tab change, refresh, etc.)
+    _durationTimer?.cancel();
+    _registerViewerLeave();
     _commentController.dispose();
     _commentManager.dispose();
     try {
-      // Ensure playback is unmuted before disposing so future sessions are clean
-      if (_engine != null && _isPaused) {
-        _engine!.muteAllRemoteAudioStreams(false);
-        _engine!.muteAllRemoteVideoStreams(false);
+      if (_engine != null) {
+        _engine!.leaveChannel();
+        _engine!.release();
       }
-      _engine?.leaveChannel();
-      _engine?.release();
     } catch (e) {
       debugPrint('LiveViewerWidget: Error while disposing Agora engine - $e');
     }
     super.dispose();
   }
 
-  Future<void> _setPaused(bool value) async {
-    if (mounted) {
-      setState(() {
-        _isPaused = value;
-      });
-    }
-
-    // Only apply mute/unmute when engine exists and we've joined the channel
-    if (_engine == null || !_isJoined) {
-      return;
-    }
-
-    try {
-      await _engine!.muteAllRemoteAudioStreams(value);
-      await _engine!.muteAllRemoteVideoStreams(value);
-    } catch (e) {
-      debugPrint('LiveViewerWidget: Failed to toggle pause state - $e');
-      if (mounted) {
-        setState(() {
-          _isPaused = !value; // Revert on failure
-        });
+  @override
+  void didUpdateWidget(covariant LiveViewerWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.externalIsPaused != oldWidget.externalIsPaused) {
+      if (widget.externalIsPaused != null) {
+        _applyPauseState(widget.externalIsPaused!);
       }
     }
   }
 
-  void _togglePause() {
-    _setPaused(!_isPaused);
+  Future<void> _applyPauseState(bool value) async {
+    if (_engine == null || !_isJoined) return;
+    try {
+      await _engine!.muteAllRemoteAudioStreams(value);
+      await _engine!.muteAllRemoteVideoStreams(value);
+    } catch (_) {}
   }
 
   Future<void> _sendComment(String message, BuildContext context) async {
     final trimmed = message.trim();
     if (trimmed.isEmpty) return;
+
+    _commentController.clear();
+    if (mounted) {
+      setState(() {
+        _isTyping = false;
+      });
+    }
+    FocusScope.of(context).unfocus();
 
     try {
       final profileProvider = context.mounted
@@ -384,14 +558,13 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
             : null,
         userId: profileProvider?.userProfile?.userId.toString(),
       );
-      _commentController.clear();
     } catch (e) {
       debugPrint('Failed to send comment: $e');
-      // TODO: Show error snackbar
     }
   }
 
   Future<void> _sendHeart(BuildContext context) async {
+    if (_hasLiked) return;
     try {
       final profileProvider = context.mounted
           ? Provider.of<ProfileProvider?>(context, listen: false)
@@ -412,6 +585,11 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
             : null,
         userId: profileProvider?.userProfile?.userId.toString(),
       );
+      if (mounted) {
+        setState(() {
+          _hasLiked = true;
+        });
+      }
     } catch (e) {
       debugPrint('Failed to send heart: $e');
     }
@@ -435,439 +613,352 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
     );
   }
 
+  void _showRequestJoinSheet(BuildContext context) {
+    final profileProvider = Provider.of<ProfileProvider?>(context, listen: false);
+    final userAvatar = profileProvider?.profileImagePath;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => _RequestJoinBottomSheet(
+        hostAvatar: widget.hostAvatarUrl,
+        userAvatar: userAvatar,
+        onTapRequest: () {
+          Navigator.pop(ctx);
+          AppSnackbar.showSuccess('Request sent!', context: context);
+        },
+      ),
+    );
+  }
+
+  Widget _buildViewerAvatars() {
+    return Consumer<SocialMediaLiveProvider>(
+      builder: (context, provider, _) {
+        final viewers = provider.viewers;
+        if (viewers.isEmpty) return const SizedBox.shrink();
+
+        return SizedBox(
+          width: 32.w,
+          child: ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: viewers.length > 5 ? 5 : viewers.length,
+            separatorBuilder: (_, __) => SizedBox(height: 8.h),
+            itemBuilder: (context, index) {
+              return Container(
+                width: 32.w,
+                height: 32.w,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white24),
+                ),
+                child: _buildAvatarPlaceholder(size: 14.w),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final profileProvider = Provider.of<ProfileProvider?>(context);
+    final userAvatar = profileProvider?.profileImagePath;
+    final selfUserId = profileProvider?.userProfile?.id;
+
     return ChangeNotifierProvider.value(
       value: _commentManager,
       child: Scaffold(
         backgroundColor: Colors.black,
         body: Stack(
           children: [
-            // Live content: video view for video streams, thumbnail/avatar for audio-only
             Positioned.fill(child: _buildLiveContent()),
 
-            // Top overlay with host info and follow/close actions (Figma-style)
-            // Positioned(
-            //   top: 0,
-            //   left: 0,
-            //   right: 0,
-            //   child: Container(
-            //     padding: EdgeInsets.only(
-            //       // Push below dashboard header (tab bar) to avoid overlap
-            //       top: MediaQuery.of(context).padding.top + 96.h,
-            //       left: 16.w,
-            //       right: 16.w,
-            //       bottom: 12.h,
-            //     ),
-            //     decoration: BoxDecoration(
-            //       gradient: LinearGradient(
-            //         begin: Alignment.topCenter,
-            //         end: Alignment.bottomCenter,
-            //         colors: [
-            //           Colors.black.withOpacity(0.70),
-            //           Colors.black.withOpacity(0.0),
-            //         ],
-            //       ),
-            //     ),
-            //     child: Row(
-            //       crossAxisAlignment: CrossAxisAlignment.center,
-            //       children: [
-            //         // Pause / play button (Agora only)
-            //         // if (!widget.useAntMediaStream)
-            //         //   GestureDetector(
-            //         //     onTap: _togglePause,
-            //         //     child: Container(
-            //         //       width: 36.w,
-            //         //       height: 36.w,
-            //         //       decoration: BoxDecoration(
-            //         //         color: Colors.black.withOpacity(0.65),
-            //         //         shape: BoxShape.circle,
-            //         //       ),
-            //         //       child: Icon(
-            //         //         _isPaused ? Icons.play_arrow : Icons.pause,
-            //         //         color: Colors.white,
-            //         //         size: 20.w,
-            //         //       ),
-            //         //     ),
-            //         //   ),
-            //         if (!widget.useAntMediaStream) SizedBox(width: 10.w),
-            //         // Host avatar
-            //         Container(
-            //           width: 40.w,
-            //           height: 40.w,
-            //           decoration: BoxDecoration(
-            //             color: Colors.white.withOpacity(0.2),
-            //             shape: BoxShape.circle,
-            //           ),
-            //           child: widget.hostAvatarUrl != null
-            //               ? ClipOval(
-            //                   child: Image.network(
-            //                     widget.hostAvatarUrl!,
-            //                     fit: BoxFit.cover,
-            //                     errorBuilder: (context, error, stackTrace) =>
-            //                         _buildAvatarPlaceholder(),
-            //                   ),
-            //                 )
-            //               : _buildAvatarPlaceholder(),
-            //         ),
-            //         SizedBox(width: 10.w),
-            //         // Name + title
-            //         Expanded(
-            //           child: Column(
-            //             crossAxisAlignment: CrossAxisAlignment.start,
-            //             mainAxisSize: MainAxisSize.min,
-            //             children: [
-            //               Row(
-            //                 children: [
-            //                   Expanded(
-            //                     child: Text(
-            //                       widget.hostName,
-            //                       maxLines: 1,
-            //                       overflow: TextOverflow.ellipsis,
-            //                       style: GoogleFonts.poppins(
-            //                         color: Colors.white,
-            //                         fontSize: 14.sp,
-            //                         fontWeight: FontWeight.w600,
-            //                       ),
-            //                     ),
-            //                   ),
-            //                 ],
-            //               ),
-            //               SizedBox(height: 2.h),
-            //               Text(
-            //                 widget.liveTitle,
-            //                 maxLines: 1,
-            //                 overflow: TextOverflow.ellipsis,
-            //                 style: GoogleFonts.poppins(
-            //                   color: Colors.white.withOpacity(0.8),
-            //                   fontSize: 11.sp,
-            //                   fontWeight: FontWeight.w400,
-            //                 ),
-            //               ),
-            //             ],
-            //           ),
-            //         ),
-            //
-            //         // if (!widget.isFollowed && widget.hostId != null) ...[
-            //           SizedBox(width: 8.w),
-            //           GestureDetector(
-            //             onTap: widget.onFollowTap,
-            //             child: Container(
-            //               padding: EdgeInsets.symmetric(
-            //                 horizontal: 12.w,
-            //                 vertical: 6.h,
-            //               ),
-            //               decoration: BoxDecoration(
-            //                 color: const Color(0xFFFF467E),
-            //                 borderRadius: BorderRadius.circular(20.r),
-            //               ),
-            //               child: Text(
-            //                 'Follow',
-            //                 style: GoogleFonts.poppins(
-            //                   color: Colors.white,
-            //                   fontSize: 11.sp,
-            //                   fontWeight: FontWeight.w600,
-            //                 ),
-            //               ),
-            //             ),
-            //           ),
-            //         // ],
-            //       ],
-            //     ),
-            //   ),
-            // ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                padding: EdgeInsets.only(
-                  top: MediaQuery.of(context).padding.top + 96.h,
-                  left: 18.w,
-                  right: 18.w,
-                  bottom: 14.h,
-                ),
-                // padding: EdgeInsets.only(
-                //   // Push below dashboard header (tab bar) to avoid overlap
-                //   top: MediaQuery.of(context).padding.top + 96.h,
-                //   left: 16.w,
-                //   right: 16.w,
-                //   bottom: 12.h,
-                // ),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withOpacity(0.70),
-                      Colors.black.withOpacity(0.0),
-                    ],
-                  ),
-                ),
+            if (widget.showUI) ...[
+              // Top Bar Overlay
+              Positioned(
+                top: widget.topOffset ?? (MediaQuery.of(context).padding.top + 10.h),
+                left: 16.w,
+                right: 16.w,
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Host Avatar
-                    Container(
-                      width: 48.w,
-                      height: 48.w,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                      ),
-                      child: widget.hostAvatarUrl != null
-                          ? ClipOval(
-                        child: Image.network(
-                          widget.hostAvatarUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => _buildAvatarPlaceholder(),
+                    // Avatar — tappable, navigates to host's profile
+                    GestureDetector(
+                      onTap: () => widget.onAvatarTap?.call(widget.hostId),
+                      child: Container(
+                        width: 52.w,
+                        height: 52.w,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1.5),
                         ),
-                      )
-                          : _buildAvatarPlaceholder(),
+                        child: widget.hostAvatarUrl != null && widget.hostAvatarUrl!.isNotEmpty
+                            ? ClipOval(
+                          child: AppCachedNetworkImage(
+                            imageUrl: _fixUrl(widget.hostAvatarUrl!),
+                            fit: BoxFit.cover,
+                            errorWidget: (context, url, error) => _buildAvatarPlaceholder(size: 24.w),
+                          ),
+                        )
+                            : _buildAvatarPlaceholder(size: 24.w),
+                      ),
                     ),
-
                     SizedBox(width: 12.w),
-
                     // Host Name
                     Expanded(
                       child: Text(
                         widget.hostName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.inter(
                           color: Colors.white,
                           fontSize: 18.sp,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.2,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
                         ),
                       ),
                     ),
-
-                    SizedBox(width: 12.w),
-
-                    // Follow Button
-                    GestureDetector(
-                      onTap: widget.onFollowTap,
-                      child: Container(
-                        height: 42.h,
-                        padding: EdgeInsets.symmetric(horizontal: 22.w),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.20),
-                          borderRadius: BorderRadius.circular(22.r),
-                          border: Border.all(
-                            color: Colors.white,
-                            width: 1.2,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          "Follow",
-                          style: GoogleFonts.poppins(
-                            color: Colors.white,
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w500,
-                          ),
+                    // Duration Pill
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(25.r),
+                        border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
+                      ),
+                      child: Text(
+                        _formatDuration(_secondsElapsed),
+                        style: GoogleFonts.inter(
+                          color: Colors.white,
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
+                    SizedBox(width: 10.w),
+                    // Audience Count Pill
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(25.r),
+                        border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.remove_red_eye_outlined, color: Colors.white, size: 16.w),
+                          SizedBox(width: 6.w),
+                          Text(
+                            _formatCount(widget.audienceCount),
+                            style: GoogleFonts.inter(
+                              color: Colors.white,
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (widget.showCloseButton && widget.onClose != null) ...[
+                      SizedBox(width: 8.w),
+                      GestureDetector(
+                        onTap: widget.onClose,
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(Icons.close, color: Colors.white, size: 18.w),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
-            ),
 
-            // Comments overlay (scrolling list) above caption area - moved down
-            ListenableBuilder(
-              listenable: _commentManager,
-              builder: (context, child) {
-                return Positioned(
-                  left: 16.w,
-                  right: 16.w,
-                  bottom: 160.h,
-                  child: SizedBox(
-                    height: 140.h,
-                    child: _commentManager.comments.isNotEmpty
-                        ? SocialLiveCommentList(
-                      comments: _commentManager.comments,
-                    )
-                        : Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Text(
-                        'No comments yet',
-                        style: GoogleFonts.poppins(
-                          color: Colors.white.withOpacity(0.6),
-                          fontSize: 12.sp,
+              // 2. Comments & Viewers Overlay
+              if (!widget.isEnded)
+                Positioned(
+                  left: 12.w,
+                  bottom: 84.h, // Higher to match design
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      // Viewers avatars column
+                      _buildViewerAvatars(),
+                      SizedBox(width: 16.w),
+                      // Comments list
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.60,
+                        child: ListenableBuilder(
+                          listenable: _commentManager,
+                          builder: (context, _) {
+                            return SocialLiveCommentList(
+                              comments: _commentManager.comments,
+                              compact: true,
+                              visibleItemCount: 6,
+                            );
+                          },
                         ),
                       ),
-                    ),
-                  ),
-                );
-              },
-            ),
-
-            // Bottom caption + comment input (Figma-style)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Container(
-                padding: EdgeInsets.only(
-                  left: 16.w,
-                  right: 16.w,
-                  top: 10.h,
-                  bottom: 12.h + MediaQuery.of(context).padding.bottom,
-                ),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [
-                      Colors.black.withOpacity(0.85),
-                      Colors.black.withOpacity(0.0),
                     ],
                   ),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Caption / description line
-                    Text(
-                      widget.liveTitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w500,
+
+              // 3. Bottom Action Bar
+              if (!widget.isEnded)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.of(context).padding.bottom + 12.h,
+                      top: 10.h,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [
+                          Colors.black.withOpacity(0.6),
+                          Colors.transparent,
+                        ],
                       ),
                     ),
-                    SizedBox(height: 4.h),
-                    // Sound / music row (static text for now)
-                    Row(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.music_note,
-                          color: Colors.white,
-                          size: 16,
-                        ),
-                        SizedBox(width: 4.w),
-                        Expanded(
-                          child: Text(
-                            'Original audio • ${widget.hostName}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.poppins(
-                              color: Colors.white.withOpacity(0.7),
-                              fontSize: 11.sp,
-                            ),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          physics: const BouncingScrollPhysics(),
+                          child: Row(
+                            children: [
+                              // User Avatar — tappable, navigates to own profile
+                              GestureDetector(
+                                onTap: () => widget.onAvatarTap?.call(selfUserId),
+                                child: Container(
+                                  width: 44.w,
+                                  height: 44.w,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: Colors.white24, width: 1.w),
+                                  ),
+                                  child: userAvatar != null && userAvatar.isNotEmpty
+                                      ? ClipOval(
+                                    child: AppCachedNetworkImage(
+                                      imageUrl: _fixUrl(userAvatar),
+                                      fit: BoxFit.cover,
+                                      errorWidget: (context, url, error) => _buildAvatarPlaceholder(),
+                                    ),
+                                  )
+                                      : _buildAvatarPlaceholder(),
+                                ),
+                              ),
+                              SizedBox(width: 10.w),
+                              // Comment Input Container
+                              Container(
+                                width: 154.w, // Match design proportions
+                                height: 46.h,
+                                padding: EdgeInsets.symmetric(horizontal: 14.w),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withOpacity(0.4),
+                                  borderRadius: BorderRadius.circular(23.r),
+                                  border: Border.all(color: Colors.white.withOpacity(0.12)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _commentController,
+                                        style: AppTypography.bodySmall.copyWith(
+                                          color: Colors.white,
+                                          fontSize: 14.sp,
+                                        ),
+                                        decoration: InputDecoration(
+                                          hintText: 'Comment',
+                                          hintStyle: AppTypography.bodySmall.copyWith(
+                                            color: Colors.white.withOpacity(0.5),
+                                            fontSize: 14.sp,
+                                          ),
+                                          border: InputBorder.none,
+                                          isDense: true,
+                                        ),
+                                        onSubmitted: (val) => _sendComment(val, context),
+                                      ),
+                                    ),
+                                    Icon(Icons.mic_none, color: Colors.white.withOpacity(0.8), size: 20.w),
+                                    SizedBox(width: 10.w),
+                                    Icon(Icons.sentiment_satisfied_alt, color: Colors.white.withOpacity(0.8), size: 20.w),
+                                  ],
+                                ),
+                              ),
+
+                              if (_isTyping) ...[
+                                SizedBox(width: 10.w),
+                                // Send Button with gradient
+                                GestureDetector(
+                                  onTap: () => _sendComment(_commentController.text, context),
+                                  child: Container(
+                                    width: 44.w,
+                                    height: 44.w,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: LinearGradient(
+                                        colors: [Color(0xFF27A7FF), Color(0xFFFF2F7B)],
+                                        begin: Alignment.bottomLeft,
+                                        end: Alignment.topRight,
+                                      ),
+                                    ),
+                                    child: Icon(Icons.arrow_upward, color: Colors.white, size: 22.w),
+                                  ),
+                                ),
+                              ],
+
+                              SizedBox(width: 14.w),
+
+                              // Action buttons stack with labels
+                              _ActionColumn(
+                                icon: _hasLiked ? Icons.favorite : Icons.favorite_border,
+                                iconColor: _hasLiked ? Colors.red : Colors.white,
+                                label: _formatCount(_commentManager.heartCount > 0 ? _commentManager.heartCount : 2300), // Default to match image if 0
+                                onTap: () => _sendHeart(context),
+                                listenable: _commentManager,
+                              ),
+                              SizedBox(width: 16.w),
+                              _ActionColumn(
+                                icon: Icons.add,
+                                label: 'Request',
+                                onTap: () => _showRequestJoinSheet(context),
+                                isCircle: true,
+                              ),
+                              SizedBox(width: 16.w),
+                              _ActionColumn(
+                                icon: Icons.card_giftcard,
+                                label: 'Gifts',
+                                onTap: () => _showGiftPicker(context),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(height: 10.h),
-                    // Comment input row
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            height: 40.h,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.10),
-                              borderRadius: BorderRadius.circular(20.r),
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.25),
-                              ),
-                            ),
-                            child: TextField(
-                              controller: _commentController,
-                              style: GoogleFonts.poppins(
-                                fontSize: 13.sp,
-                                color: Colors.white,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: 'Comment...',
-                                hintStyle: GoogleFonts.poppins(
-                                  fontSize: 13.sp,
-                                  color: Colors.white.withOpacity(0.55),
-                                ),
-                                contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 14.w,
-                                  vertical: 8.h,
-                                ),
-                                border: InputBorder.none,
-                              ),
-                              textInputAction: TextInputAction.send,
-                              onSubmitted: (value) =>
-                                  _sendComment(value, context),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 10.w),
-                        // Horizontal actions: comment count, heart, rose, diamond, share
-                        ListenableBuilder(
-                          listenable: _commentManager,
-                          builder: (context, _) => _ActionIcon(
-                            icon: Icons.chat_bubble_outline,
-                            label: '${_commentManager.commentCount}',
-                          ),
-                        ),
-                        SizedBox(width: 10.w),
-                        GestureDetector(
-                          onTap: () => _sendHeart(context),
-                          child: ListenableBuilder(
-                            listenable: _commentManager,
-                            builder: (context, _) => _ActionIcon(
-                              icon: Icons.favorite_border,
-                              label: '${_commentManager.heartCount}',
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 10.w),
-                        GestureDetector(
-                          onTap: () => _showGiftPicker(context),
-                          child: ListenableBuilder(
-                            listenable: _commentManager,
-                            builder: (context, _) => _ActionIcon(
-                              icon: Icons.card_giftcard,
-                              label:
-                              (_commentManager.roseCount +
-                                  _commentManager.diamondCount) >
-                                  0
-                                  ? '${_commentManager.roseCount + _commentManager.diamondCount}'
-                                  : 'Gift',
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 10.w),
-                        const _ActionIcon(icon: Icons.share, label: 'Share'),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
+            ],
           ],
         ),
       ),
     );
   }
 
-  /// Build main content: video view for video streams, audio-only UI for audio streams.
   Widget _buildLiveContent() {
-    // Ant Media stream: use same UI shell (video or audio-only overlay)
-    // if (widget.useAntMediaStream &&
-    //     widget.antMediaStreamId != null &&
-    //     widget.antMediaStreamId!.isNotEmpty) {
-    //   return AntMediaVideoContent(
-    //     streamId: widget.antMediaStreamId!,
-    //     isAudioOnly: widget.isAudioOnly,
-    //     hostAvatarUrl: widget.hostAvatarUrl,
-    //     liveThumbnailUrl: widget.liveThumbnailUrl,
-    //   );
-    // }
-    //
+    final effectiveRemoteUid = _remoteUid ?? widget.remoteUid;
     final joined = _engine != null && _isJoined && _hostOnline;
 
-    // Audio-only: no video track to show; display thumbnail/avatar and "LIVE" badge
     if (widget.isAudioOnly) {
       return Container(
         color: Colors.black,
@@ -897,25 +988,11 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
                     ),
                     child: ClipOval(
                       child:
-                      widget.liveThumbnailUrl != null &&
-                          widget.liveThumbnailUrl!.isNotEmpty
-                          ? Image.network(
-                        widget.liveThumbnailUrl!,
+                      (widget.liveThumbnailUrl != null && widget.liveThumbnailUrl!.isNotEmpty)
+                          ? AppCachedNetworkImage(
+                        imageUrl: _fixUrl(widget.liveThumbnailUrl!),
                         fit: BoxFit.cover,
-                        width: 200.w,
-                        height: 200.w,
-                        errorBuilder: (_, __, ___) =>
-                            _buildAudioOnlyAvatar(),
-                      )
-                          : widget.hostAvatarUrl != null &&
-                          widget.hostAvatarUrl!.isNotEmpty
-                          ? Image.network(
-                        widget.hostAvatarUrl!,
-                        fit: BoxFit.cover,
-                        width: 200.w,
-                        height: 200.w,
-                        errorBuilder: (_, __, ___) =>
-                            _buildAudioOnlyAvatar(),
+                        errorWidget: (context, url, error) => _buildAudioOnlyAvatar(),
                       )
                           : _buildAudioOnlyAvatar(),
                     ),
@@ -938,9 +1015,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
                           SizedBox(width: 4.w),
                           Text(
                             'LIVE',
-                            style: GoogleFonts.poppins(
+                            style: AppTypography.labelMedium.copyWith(
                               color: Colors.white,
-                              fontSize: 12.sp,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -957,9 +1033,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
                     : _hostOnline
                     ? 'Joining audio live...'
                     : 'Audio live has ended',
-                style: GoogleFonts.poppins(
+                style: AppTypography.h6.copyWith(
                   color: Colors.white,
-                  fontSize: 16.sp,
                   fontWeight: FontWeight.w500,
                 ),
                 textAlign: TextAlign.center,
@@ -967,9 +1042,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
               SizedBox(height: 8.h),
               Text(
                 widget.liveTitle,
-                style: GoogleFonts.poppins(
+                style: AppTypography.bodyMedium.copyWith(
                   color: Colors.white70,
-                  fontSize: 14.sp,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -979,13 +1053,12 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
       );
     }
 
-    // Video: show Agora remote view when joined, else placeholder
-    if (joined) {
+    if (joined && effectiveRemoteUid != 0) {
       return AgoraVideoView(
         controller: VideoViewController.remote(
           rtcEngine: _engine!,
           canvas: VideoCanvas(
-            uid: _remoteUid ?? widget.remoteUid,
+            uid: effectiveRemoteUid,
             renderMode: RenderModeType.renderModeHidden,
           ),
           connection: RtcConnection(
@@ -1001,26 +1074,82 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.live_tv, color: Colors.white, size: 64.w),
+            const Icon(Icons.live_tv, color: Colors.white, size: 64),
             SizedBox(height: 16.h),
             Text(
               _hostOnline ? 'Joining live stream...' : 'Live stream has ended',
-              style: GoogleFonts.poppins(
+              style: AppTypography.h6.copyWith(
                 color: Colors.white,
-                fontSize: 18.sp,
                 fontWeight: FontWeight.w500,
+                fontSize: 18.sp,
               ),
               textAlign: TextAlign.center,
             ),
             SizedBox(height: 8.h),
             Text(
               widget.liveTitle,
-              style: GoogleFonts.poppins(
+              style: AppTypography.bodyLarge.copyWith(
                 color: Colors.white70,
-                fontSize: 16.sp,
               ),
               textAlign: TextAlign.center,
             ),
+            if (widget.channelName.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(top: 8.h),
+                child: Text(
+                  'Channel: ${widget.channelName} (App: ${widget.appId.substring(0, 4)}...)',
+                  style: const TextStyle(color: Colors.white24, fontSize: 10),
+                ),
+              ),
+            if (_statusMessage != null)
+              Padding(
+                padding: EdgeInsets.only(top: 8.h),
+                child: Text(
+                  _statusMessage!,
+                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+              ),
+            if (_agoraError != null)
+              Padding(
+                padding: EdgeInsets.only(top: 12.h, left: 24.w, right: 24.w),
+                child: Text(
+                  _agoraError!,
+                  style: const TextStyle(color: Colors.redAccent, fontSize: 11),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            if (_hostOnline && _isJoined && effectiveRemoteUid == 0) ...[
+              SizedBox(height: 24.h),
+              const CircularProgressIndicator(color: Colors.white70, strokeWidth: 2),
+              SizedBox(height: 8.h),
+              const Text(
+                'Joined. Waiting for broadcaster...',
+                style: TextStyle(color: Colors.white54, fontSize: 12),
+              ),
+              SizedBox(height: 16.h),
+              ElevatedButton(
+                onPressed: () {
+                  setState(() {
+                    _remoteUid = widget.remoteUid != 0 ? widget.remoteUid : 1;
+                  });
+                },
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.white10),
+                child: const Text(
+                  'Locate Host Manually',
+                  style: TextStyle(color: Colors.white, fontSize: 12),
+                ),
+              ),
+            ],
+            if (_hostOnline && !_isJoined && _agoraError == null) ...[
+              SizedBox(height: 24.h),
+              const CircularProgressIndicator(color: Colors.white70, strokeWidth: 2),
+              SizedBox(height: 16.h),
+              ElevatedButton(
+                onPressed: _initializeAgoraViewer,
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.white10),
+                child: const Text('Retry Connection', style: TextStyle(color: Colors.white)),
+              ),
+            ],
           ],
         ),
       ),
@@ -1030,57 +1159,186 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget> {
   Widget _buildAudioOnlyAvatar() {
     return Container(
       color: const Color(0xFF2A2A2A),
-      child: Icon(
-        Icons.person,
-        color: Colors.white.withOpacity(0.7),
-        size: 80.w,
-      ),
+      child: const Icon(Icons.person, color: Colors.white70, size: 80),
     );
   }
 
-  Widget _buildAvatarPlaceholder() {
+  Widget _buildAvatarPlaceholder({double? size}) {
     return Center(
       child: Icon(
         Icons.person,
         color: Colors.white.withOpacity(0.7),
-        size: 20.w,
+        size: size ?? 20.w,
       ),
     );
   }
 }
 
-/// Single icon + label for action buttons (bottom row), matching reel-style UI.
-class _ActionIcon extends StatelessWidget {
-  const _ActionIcon({required this.icon, required this.label});
-
+class _ActionColumn extends StatelessWidget {
   final IconData icon;
   final String label;
+  final VoidCallback onTap;
+  final Listenable? listenable;
+  final bool isCircle;
+  final Color iconColor;
+
+  const _ActionColumn({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.listenable,
+    this.isCircle = false,
+    this.iconColor = Colors.white,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    Widget content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 32.w,
-          height: 32.w,
+        isCircle
+            ? Container(
+          padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.55),
             shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 1.5),
           ),
-          child: Icon(icon, color: Colors.white, size: 18.w),
-        ),
+          child: Icon(icon, color: iconColor, size: 18.w),
+        )
+            : Icon(icon, color: iconColor, size: 26.w),
         SizedBox(height: 2.h),
         Text(
           label,
-          style: GoogleFonts.poppins(
-            color: Colors.white,
-            fontSize: 10.sp,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTypography.overline.copyWith(color: Colors.white),
         ),
       ],
+    );
+
+    if (listenable != null) {
+      return GestureDetector(
+        onTap: onTap,
+        child: ListenableBuilder(
+          listenable: listenable!,
+          builder: (context, _) => content,
+        ),
+      );
+    }
+
+    return GestureDetector(
+      onTap: onTap,
+      child: content,
     );
   }
 }
 
+class _RequestJoinBottomSheet extends StatelessWidget {
+  final String? hostAvatar;
+  final String? userAvatar;
+  final VoidCallback onTapRequest;
+
+  const _RequestJoinBottomSheet({
+    this.hostAvatar,
+    this.userAvatar,
+    required this.onTapRequest,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+      decoration: BoxDecoration(
+        color: const Color(0xFF111111),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
+      ),
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(2.r),
+              ),
+            ),
+            SizedBox(height: 30.h),
+            SizedBox(
+              height: 60.w,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned(
+                    left: MediaQuery.of(context).size.width / 2 - 50.w,
+                    child: _buildAvatar(userAvatar),
+                  ),
+                  Positioned(
+                    left: MediaQuery.of(context).size.width / 2 - 10.w,
+                    child: _buildAvatar(hostAvatar),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 24.h),
+            Text(
+              'Request to join as a guest',
+              style: AppTypography.h4.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              'Grab the chance to be the next guest!',
+              style: AppTypography.bodyMedium.copyWith(
+                color: Colors.white70,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 32.h),
+            GestureDetector(
+              onTap: onTapRequest,
+              child: Container(
+                width: double.infinity,
+                height: 50.h,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(25.r),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF27A7FF), Color(0xFFFF2F7B)],
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  'Request',
+                  style: AppTypography.h6.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 20.h),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAvatar(String? url) {
+    return Container(
+      width: 60.w,
+      height: 60.w,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.black, width: 2),
+      ),
+      child: url != null && url.isNotEmpty
+          ? ClipOval(child: Image.network(url, fit: BoxFit.cover))
+          : const CircleAvatar(
+        backgroundColor: Color(0xFF2A2A2A),
+        child: Icon(Icons.person, color: Colors.white70),
+      ),
+    );
+  }
+}

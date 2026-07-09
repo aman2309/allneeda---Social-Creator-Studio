@@ -597,7 +597,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
                     liveId:_liveStreamingService.currentLiveMongoId ??'',
                   ),
 
-                if (widget.isRecording && _showCommentInput)
+                if (widget.isRecording /*&& _showCommentInput*/)
                   Positioned(
                     left: 12.w,
                     right: 12.w,
@@ -625,6 +625,12 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
                           commentController: _hostCommentController,
                           comments: const [],
                           onSendComment: (message) async {
+                            // Clear and hide input immediately
+                            _hostCommentController.clear();
+                            if (mounted) {
+                              setState(() => _showCommentInput = false);
+                            }
+                            
                             try {
                               await _liveStreamingService.commentManager
                                   .addComment(
@@ -642,8 +648,6 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
                                     userId: profileProvider?.userProfile?.userId
                                         .toString(),
                                   );
-                              _hostCommentController.clear();
-                              setState(() => _showCommentInput = false);
                             } catch (e) {
                               debugPrint('Failed to send comment: $e');
                             }
@@ -1010,15 +1014,28 @@ class _LiveVideoCommentInput extends StatelessWidget {
                 enabledBorder: InputBorder.none,
                 disabledBorder: InputBorder.none,
               ),
+              onSubmitted: (_) {
+                commentController.clear();
+                FocusScope.of(context).unfocus();
+              },
             ),
           ),
           GestureDetector(
             onTap: () async {
               final message = commentController.text.trim();
-              if (message.isNotEmpty) {
-                await onSendComment(message);
-                commentController.clear();
+              if (message.isEmpty) return;
+
+              // Clear FIRST for immediate feedback
+              commentController.value = const TextEditingValue();
+
+              if (context.mounted) {
+                (context as Element).markNeedsBuild();
               }
+              
+              FocusScope.of(context).unfocus();
+
+              // Then send comment
+              await onSendComment(message);
             },
             child: Container(
               width: 44.w,
