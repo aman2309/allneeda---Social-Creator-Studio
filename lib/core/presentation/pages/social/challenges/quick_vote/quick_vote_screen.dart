@@ -2,15 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mr_amani_customer_app/core/challenge_api/challenge_controller.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/challenge_preview/preview/challenge_preview_screen.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/controller/challenge_preview_controller.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/caption_section.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/image_source_bottomsheet.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/options_section.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/quick_vote_bottom_buttons.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/quick_vote_header.dart';
-import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/features/challenges/models/create_challenge_request.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 
-import '../../../../../challenge_api/create_challenge_request.dart';
+import '../challenge_preview/challenge_preview_model.dart';
 import 'widgets/upload_image_card.dart';
 
 class QuickVoteScreen extends StatefulWidget {
@@ -73,17 +75,17 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
   Future<void> _submitQuickVote() async {
     FocusScope.of(context).unfocus();
     /// IMAGE
-    if (controller.coverImage.value.isEmpty) {
-      AppSnackbar.showWarning("Please upload an image");
-      return;
-    }
+    // if (controller.coverImage.value.isEmpty) {
+    //   AppSnackbar.showWarning("Please upload an image");
+    //   return;
+    // }
 
     /// QUESTION
-    if (questionController.text.trim().isEmpty) {
-      AppSnackbar.showWarning("Please enter your question");
-
-      return;
-    }
+    // if (questionController.text.trim().isEmpty) {
+    //   AppSnackbar.showWarning("Please enter your question");
+    //
+    //   return;
+    // }
 
     /// OPTIONS
     final options = optionControllers
@@ -91,16 +93,16 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
         .where((e) => e.isNotEmpty)
         .toList();
 
-    if (options.length < 2) {
-      AppSnackbar.showWarning("Minimum 2 options required");
-      return;
-    }
+    // if (options.length < 2) {
+    //   AppSnackbar.showWarning("Minimum 2 options required");
+    //   return;
+    // }
 
     /// CAPTION
-    if (captionController.text.trim().isEmpty) {
-      AppSnackbar.showWarning("Please enter caption");
-      return;
-    }
+    // if (captionController.text.trim().isEmpty) {
+    //   AppSnackbar.showWarning("Please enter caption");
+    //   return;
+    // }
 
     print("");
     print("══════════════════════════════════════");
@@ -146,7 +148,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
 
     if (success) {
       _clearForm();
-      AppSnackbar.showSuccess("Challenge created successfully");
+      // AppSnackbar.showSuccess("Challenge created successfully");
       await Future.delayed(const Duration(milliseconds: 400));
 
       if (mounted) {
@@ -175,6 +177,11 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
 
     setState(() {});
   }
+  final previewController = Get.put(
+    ChallengePreviewController(),
+    permanent: true,
+  );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -192,8 +199,40 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
               children: [
                 SizedBox(height: 18.h),
 
-                 QuickVoteHeader(),
+                 // QuickVoteHeader(),
+                QuickVoteHeader(
+                  title: "Quick Vote",
 
+                  onPreview: () {
+
+                    final model = ChallengePreviewModel(
+                      type: ChallengeType.quickVote,
+                      title: "Quick Vote",
+
+                      image: controller.coverImage.value,
+
+                      question: questionController.text,
+
+                      caption: captionController.text,
+
+                      hashtag: hashtagController.text,
+
+                      options: optionControllers
+                          .where((e) => e.text.trim().isNotEmpty)
+                          .map((e) => e.text.trim())
+                          .toList(),
+                    );
+
+                    previewController.setPreview(model);
+                    Navigator.push(context,MaterialPageRoute(builder: (context) =>  ChallengePreviewScreen(),));
+
+                  },
+
+                  onMusicTap: () {
+                    // Music
+                  },
+                  onClose: () => Navigator.pop(context),
+                ),
                 SizedBox(height: 24.h),
 
                 UploadImageCard(
@@ -356,10 +395,10 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                   onDraft: () async {
                     FocusScope.of(context).unfocus();
 
-                    if (controller.coverImage.value.isEmpty) {
-                      AppSnackbar.showWarning("Please upload image");
-                      return;
-                    }
+                    // if (controller.coverImage.value.isEmpty) {
+                    //   AppSnackbar.showWarning("Please upload image");
+                    //   return;
+                    // }
 
                     final options = optionControllers
                         .where((e) => e.text.trim().isNotEmpty)
@@ -389,7 +428,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                     );
 
                     if (success) {
-                      Get.back(result: true);
+                      Navigator.pop(context);
                     }
                   },
                   onPost: _submitQuickVote,

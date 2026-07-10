@@ -13,6 +13,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image/image.dart' as img;
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/challenge_home_view.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/quick_vote_screen.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/handlers/social_mode_handler.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_camera_manager.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_live_streaming_manager.dart';
@@ -385,7 +387,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         print(
           'Cohost mode: isAudioOnly=$isAudioOnly, isAntMedia=$isAntMediaCohost',
         );
-        _provider.setMainTabIndex(2); // Live tab
+        _provider.setMainTabIndex(3); // Live tab
         _provider.setSelectedModeIndex(5); // Live mode
         if (isAudioOnly) {
           _provider.setLiveWithAudio(true);
@@ -3284,11 +3286,33 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               bottom: 0,
               child: SocialMainTabBar(
                 selectedIndex: _provider.mainTabIndex,
+                // onTabTap: (index) {
+                //   _provider.setMainTabIndex(index);
+                //   if (index == 2) {
+                //     // Live tab - show sub-tabs for live with video/audio
+                //     // This will be handled in the Live tab view
+                //   }
+                // },
                 onTabTap: (index) {
                   _provider.setMainTabIndex(index);
-                  if (index == 2) {
+
+                  switch (index) {
+                    case 0:
+                    // POST
+                      break;
+
+                    case 1:
+                    // TEMPLATES
+                      break;
+
+                    case 2:
+                    // CHALLENGES
+                      break;
+
+                    case 3:
+                    // LIVE
                     // Live tab - show sub-tabs for live with video/audio
-                    // This will be handled in the Live tab view
+                      break;
                   }
                 },
                 trailing: _provider.mainTabIndex == 0
@@ -3362,6 +3386,31 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           _provider.setMainTabIndex(0); // Reset to Post tab
           _provider.setSelectedTemplateCategory(0);
         },
+      );
+    }
+    if (_provider.mainTabIndex == 2) {
+      return Scaffold(
+        backgroundColor: const Color(0xFF111111),
+        body: SafeArea(
+          child: ChallengeHomeView(
+            onItemTap: (value) {
+              if (value == ChallengeType.quickVote) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => QuickVoteScreen(),
+                  ),
+                );
+              }else{
+
+              }
+            },
+            onClose: () {
+              _provider.setMainTabIndex(0); // Reset to Post tab
+              _provider.setSelectedTemplateCategory(0);
+            },
+          ),
+        ),
       );
     }
 
@@ -3664,7 +3713,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             } else {
               await _cameraManager.switchCamera();
             }
-            if (_provider.mainTabIndex == 2) {
+            if (_provider.mainTabIndex == 3) {
               _provider.toggleLiveCameraFacing();
             }
           },
@@ -3677,7 +3726,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     }
 
     // Show Live tab view when Live tab is selected (but not if Live with Video/Audio is active)
-    if (_provider.mainTabIndex == 2 &&
+    if (_provider.mainTabIndex == 3 &&
         !_provider.isLiveWithVideo &&
         !_provider.isLiveWithAudio) {
       // Figma asset fallbacks (use network if local asset missing)
@@ -4340,9 +4389,32 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                     bottom: 0,
                     child: SocialMainTabBar(
                       selectedIndex: _provider.mainTabIndex,
+                      // onTabTap: (index) {
+                      //   _provider.setMainTabIndex(index);
+                      // },
                       onTabTap: (index) {
                         _provider.setMainTabIndex(index);
+
+                        switch (index) {
+                          case 0:
+                          // POST
+                            break;
+
+                          case 1:
+                          // TEMPLATES
+                            break;
+
+                          case 2:
+                          // CHALLENGES
+                            break;
+
+                          case 3:
+                          // LIVE
+                          // Live tab - show sub-tabs for live with video/audio
+                            break;
+                        }
                       },
+
                     ),
                   ),
                 ],

@@ -1,9 +1,10 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:mr_amani_customer_app/core/challenge_api/challenge_constant.dart';
-import 'package:mr_amani_customer_app/core/challenge_api/challenge_model.dart';
-import 'package:mr_amani_customer_app/core/challenge_api/create_challenge_request.dart';
+import 'package:mr_amani_customer_app/features/challenges/models/challenge_model.dart';
+
+import 'challenge_constant.dart';
+import '../models/create_challenge_request.dart';
 
 class ChallengeService {
   final Dio dio = Dio();

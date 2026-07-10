@@ -46,6 +46,9 @@ class AppConstants {
   static const String refreshTokenKey = 'refresh_token';
   static const String userIdKey = 'user_id';
   static const String mongoUserIdKey = 'mongo_user_id';
+  static const String firstNameKey = "first_name";
+  static const String lastNameKey = "last_name";
+  static const String profileImageKey = "profile_image";
 
   static const String languageKey = 'language';
   static const String themeKey = 'theme';

@@ -493,24 +493,6 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
         debugPrint('✅ OTP verified successfully');
 
-        // // Save tokens
-        // if (verifyResponse!.token != null) {
-        //   await TokenStorage.saveAccessToken(verifyResponse!.token!);
-        //   debugPrint('✅ Access token saved');
-        // }
-        // if (verifyResponse!.refreshToken != null) {
-        //   await TokenStorage.saveRefreshToken(verifyResponse!.refreshToken!);
-        //   debugPrint('✅ Refresh token saved');
-        // }
-        //
-        // if (verifyResponse!.userId != null) {
-        //   await TokenStorage.saveUserId(verifyResponse!.userId!);
-        //   debugPrint('✅ User ID saved: ${verifyResponse!.userId}');
-        // }
-        // final savedId = await TokenStorage.getUserId();
-        // print("SAVED USER ID IN STORAGE: $savedId");
-
-        // Save tokens
         if (verifyResponse!.token != null) {
           await TokenStorage.saveAccessToken(verifyResponse!.token!);
           debugPrint('✅ Access token saved');
@@ -541,11 +523,10 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
         final savedUserId = await TokenStorage.getUserId();
         final savedMongoId = await TokenStorage.getMongoUserId();
 
-        debugPrint("📦 STORED userId: $savedUserId");
-        debugPrint("📦 STORED mongoId: $savedMongoId");
 
-        debugPrint("📦 userId TYPE: ${savedUserId.runtimeType}");
-        debugPrint("📦 mongoId TYPE: ${savedMongoId.runtimeType}");
+        await TokenStorage.saveFirstName(verifyResponse!.firstName ?? "");
+        await TokenStorage.saveLastName(verifyResponse!.lastName ?? "");
+        await TokenStorage.saveProfileImage(verifyResponse!.profileImage ?? "");
 
         // debugPrint('📍 Checking location permission...');
         // if (!mounted) return;

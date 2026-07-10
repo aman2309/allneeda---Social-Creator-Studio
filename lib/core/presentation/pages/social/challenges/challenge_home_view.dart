@@ -8,9 +8,11 @@ class ChallengeHomeView extends StatelessWidget {
   const ChallengeHomeView({
     super.key,
     this.onItemTap,
+    required this.onClose,
   });
 
   final ValueChanged<ChallengeType>? onItemTap;
+  final VoidCallback onClose;
 
   static const List<_ChallengeItemData> _items = [
 
@@ -66,52 +68,66 @@ class ChallengeHomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 12.w),
+    return SafeArea(
       child: Column(
         children: [
-          SizedBox(height: 12.h),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
 
-            itemCount: _items.length,
-            gridDelegate:
-            SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
-              mainAxisSpacing: 1.h,
-              crossAxisSpacing: 10.w,
-              childAspectRatio: .70,
+          _ChallengeHeader(
+            onClose: onClose,
+          ),
+
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 12.w),
+              child: Column(
+                children: [
+                  SizedBox(height: 12.h),
+
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+
+                    itemCount: _items.length,
+                    gridDelegate:
+                    SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 4,
+                      mainAxisSpacing: 1.h,
+                      crossAxisSpacing: 10.w,
+                      childAspectRatio: .70,
+                    ),
+                    itemBuilder: (_, index) {
+                      final item = _items[index];
+
+                      return _ChallengeItem(
+                        item: item,
+                        onTap: () {
+                          onItemTap?.call(item.type);
+                        },
+                      );
+                    },
+                  ),
+
+                  SizedBox(height: 12.h),
+
+                  _ManageChallengeCard(),
+
+                  SizedBox(height: 20.h),
+
+                  TrendingChallengesSection(
+                    onTap: (item) {},
+                  ),
+
+                  SizedBox(height: 20.h),
+
+                  RewardChallengesSection(
+                    onTap: (item) {},
+                  ),
+
+                  SizedBox(height: 28.h),
+                ],
+              ),
             ),
-            itemBuilder: (_, index) {
-              final item = _items[index];
-              return _ChallengeItem(
-                item: item,
-                onTap: () {
-                  onItemTap?.call(item.type);
-                },
-
-              );
-            },
           ),
-
-          SizedBox(height: 12.h),
-
-          _ManageChallengeCard(),
-          SizedBox(height: 20.h),
-
-          TrendingChallengesSection(
-            onTap: (item) {
-            },
-          ),
-          SizedBox(height: 20.h),
-
-          RewardChallengesSection(
-            onTap: (item) {},
-          ),
-
-          SizedBox(height: 28),
-
         ],
       ),
     );
@@ -197,6 +213,64 @@ class _ChallengeItem extends StatelessWidget {
     );
   }
 }
+
+class _ChallengeHeader extends StatelessWidget {
+  const _ChallengeHeader({
+    super.key,
+    required this.onClose,
+  });
+
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 55.h,
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      decoration: const BoxDecoration(
+        color: Color(0xff111111),
+        border: Border(
+          bottom: BorderSide(
+            color: Color(0xff2B2B2B),
+            width: 1,
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(100),
+            onTap: onClose,
+            child: SizedBox(
+              width: 42.w,
+              height: 42.w,
+              child: Icon(
+                Icons.arrow_back_rounded,
+                color: Colors.white,
+                size: 20.sp,
+              ),
+            ),
+          ),
+
+          Expanded(
+            child: Center(
+              child: Text(
+                "Challenges",
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+
+          SizedBox(width: 42.w),
+        ],
+      ),
+    );
+  }
+}
 class _ManageChallengeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -207,7 +281,7 @@ class _ManageChallengeCard extends StatelessWidget {
         debugPrint("Manage Challenge");
       },
       child: Container(
-        height: 56.h,
+        height: 50.h,
         padding: EdgeInsets.symmetric(horizontal: 10.w),
         decoration: BoxDecoration(
           color: const Color(0xff171717),

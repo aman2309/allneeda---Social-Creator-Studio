@@ -36,21 +36,9 @@ class SocialTemplatesView extends StatefulWidget {
   final VoidCallback onClose;
 
   static const List<String> _templateCategories = [
-    'Template',
-    'Challenge',
-    // 'For Me',
-    // 'Viral Song',
-    // 'Meme',
-    // 'AI',
-    // 'Aesthetic',
-    // 'One Clip',
-    // 'Daily Life',
-    // 'Travel',
-    // 'Recording',
-    // 'Beats',
-    // 'Landscape',
-    // 'Food',
-    // 'Friends',
+    'Audio',
+    'Image',
+    'Video',
   ];
 
   @override
@@ -75,183 +63,78 @@ class _SocialTemplatesViewState extends State<SocialTemplatesView> {
         child: Column(
           children: [
             // Header with title and dismiss button
-            // Padding(
-            //   padding: EdgeInsets.fromLTRB(18.w, 24.h, 18.w, 0),
-            //   child: Row(
-            //     children: [
-            //       GestureDetector(
-            //         onTap: widget.onClose,
-            //         child: Container(
-            //           width: 40.w,
-            //           height: 40.w,
-            //           decoration: BoxDecoration(
-            //             color: const Color(0xFF2A2A2A),
-            //             borderRadius: BorderRadius.circular(1000.r),
-            //           ),
-            //           child: Center(
-            //             child: Icon(
-            //               Icons.clear,
-            //               color: Colors.white,
-            //               size: 20.w,
-            //             ),
-            //           ),
-            //         ),
-            //       ),
-            //       // SizedBox(width: 20.w),
-            //       // Text(
-            //       //   'Templates',
-            //       //   textAlign: TextAlign.center,
-            //       //   style: GoogleFonts.poppins(
-            //       //     fontSize: 18.sp,
-            //       //     fontWeight: FontWeight.w600,
-            //       //     color: Colors.white,
-            //       //     letterSpacing: 0.2,
-            //       //     height: 1.4,
-            //       //   ),
-            //       // ),
-            //       TemplateToggle(
-            //         selectedIndex: selectedIndex,
-            //         onChanged: (index) {
-            //           if (index == 0) {
-            //             setState(() {
-            //               selectedIndex = 0;
-            //             });
-            //
-            //             widget.onCategoryChanged(0);
-            //             controller.fetchTemplates("Template");
-            //           } else {
-            //             Navigator.push(
-            //               context,
-            //               MaterialPageRoute(
-            //                 builder: (_) => const ChallengeScreen(),
-            //               ),
-            //             );
-            //           }
-            //         },
-            //       ),
-            //     ],
-            //   ),
-            // ),
             Padding(
-              padding: EdgeInsets.fromLTRB(12.w, 20.h, 12.w, 0),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
+              padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 0),
+              child: SizedBox(
+                height: 40.h,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
 
-                  /// Close Button
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: GestureDetector(
-                      onTap: widget.onClose,
-                      child: Container(
-                        width: 42.w,
-                        height: 42.w,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2A2A2A),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.clear,
-                          color: Colors.white,
-                          size: 20.sp,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: GestureDetector(
+                        onTap: widget.onClose,
+                        child: Container(
+                          width: 42.w,
+                          height: 42.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: const Color(0xff3A3A3A),
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 22.sp,
+                          ),
                         ),
                       ),
                     ),
-                  ),
 
-
-                  /// Center Toggle
-                  Padding(
-                    padding: EdgeInsets.only(left: 40.w),
-                    child: SizedBox(
-                      width: 360.w,
-                      child: TemplateToggle(
-                        selectedIndex: selectedIndex,
-                        onChanged: (index) {
-                          if (index == 0) {
-                            setState(() {
-                              selectedIndex = 0;
-                            });
-
-                            widget.onCategoryChanged(0);
-                            controller.fetchTemplates("Template");
-                          } else {
-                            // Navigator.push(
-                            //   context,
-                            //   MaterialPageRoute(
-                            //     builder: (_) => const ChallengeScreen(),
-                            //   ),
-                            // );
-                            setState(() {
-                              selectedIndex = index;
-                            });
-                          }
-                        },
+                    Text(
+                      "Choose a template",
+                      style: GoogleFonts.poppins(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
+
             SizedBox(height: 8.h),
             // Category tabs
-            // _TemplateCategoryTabs(
-            //   categories: SocialTemplatesView._templateCategories,
-            //   selectedIndex: widget.selectedCategory,
-            //   onCategoryTap: widget.onCategoryChanged,
-            // ),
+            _TemplateCategoryTabs(
+              categories: SocialTemplatesView._templateCategories,
+              selectedIndex: widget.selectedCategory,
+              onCategoryTap: (index) {
+                widget.onCategoryChanged(index);
 
-            // _TemplateCategoryTabs(
-            //   categories: SocialTemplatesView._templateCategories,
-            //   selectedIndex: widget.selectedCategory,
-            //   onCategoryTap: (index) {
-            //     widget.onCategoryChanged(index);
-            //
-            //     final selectedCategory =
-            //     SocialTemplatesView._templateCategories[index];
-            //
-            //     print("🟢 TAB CLICK: $selectedCategory");
-            //
-            //     controller.fetchTemplates(selectedCategory);
-            //   },
-            // ),
+                final selectedCategory =
+                SocialTemplatesView._templateCategories[index];
+
+                print("🟢 TAB CLICK: $selectedCategory");
+
+                controller.fetchTemplates(selectedCategory);
+              },
+            ),
 
             SizedBox(height: 10.h),
 
-            // Expanded(
-            //   child: Obx(() {
-            //     print("🎯 BUILD CALLED: ${controller.templates.length}");
-            //
-            //     if (controller.isLoading.value) {
-            //       return Center(child: CircularProgressIndicator());
-            //     }
-            //
-            //     if (controller.templates.isEmpty) {
-            //       return Center(
-            //         child: Text(
-            //           "No Data Found",
-            //           style: TextStyle(color: Colors.white),
-            //         ),
-            //       );
-            //     }
-            //
-            //     return _TemplateGrid(
-            //       templates: controller.templates,
-            //     );
-            //   }),
-            // ),
             Expanded(
-              child: selectedIndex == 0
-                  ? Obx(() {
+              child: Obx(() {
+                print("🎯 BUILD CALLED: ${controller.templates.length}");
 
                 if (controller.isLoading.value) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
+                  return Center(child: CircularProgressIndicator());
                 }
 
                 if (controller.templates.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Text(
                       "No Data Found",
                       style: TextStyle(color: Colors.white),
@@ -262,18 +145,9 @@ class _SocialTemplatesViewState extends State<SocialTemplatesView> {
                 return _TemplateGrid(
                   templates: controller.templates,
                 );
-              })
-                  :  ChallengeHomeView(
-                onItemTap: (value) {
-                  print("value>>>>>>>>${value}");
-                  if(value == ChallengeType.quickVote){
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => QuickVoteScreen(),));
-
-                  }
-                },
-              ),
+              }),
             ),
-            // Bottom indicator
+
             Padding(
               padding: EdgeInsets.only(bottom: 3.h),
               child: Container(
@@ -328,120 +202,85 @@ class _TemplateData {
 }
 
 /// Category tabs for templates
-// class _TemplateCategoryTabs extends StatelessWidget {
-//   const _TemplateCategoryTabs({
-//     required this.categories,
-//     required this.selectedIndex,
-//     required this.onCategoryTap,
-//   });
-//
-//   final List<String> categories;
-//   final int selectedIndex;
-//   final ValueChanged<int> onCategoryTap;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return SizedBox(
-//       height: 51.h,
-//       child: ListView.separated(
-//         scrollDirection: Axis.horizontal,
-//         physics: const BouncingScrollPhysics(),
-//         padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-//         itemBuilder: (context, index) {
-//           final isSelected = index == selectedIndex;
-//           return GestureDetector(
-//             onTap: () => onCategoryTap(index),
-//             child: Container(
-//               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
-//               decoration: isSelected
-//                   ? BoxDecoration(
-//                       border: Border(
-//                         bottom: BorderSide(color: Colors.white, width: 2.w),
-//                       ),
-//                     )
-//                   : null,
-//               child: Text(
-//                 categories[index],
-//                 style: GoogleFonts.poppins(
-//                   fontSize: 14.sp,
-//                   fontWeight: FontWeight.w600,
-//                   color: Colors.white,
-//                   letterSpacing: 0.2,
-//                   height: 1.0,
-//                 ),
-//               ),
-//             ),
-//           );
-//         },
-//         separatorBuilder: (_, __) => const SizedBox(width: 0),
-//         itemCount: categories.length,
-//       ),
-//     );
-//   }
-// }
-
-class TemplateToggle extends StatelessWidget {
-  final int selectedIndex;
-  final ValueChanged<int> onChanged;
-
-  const TemplateToggle({
-    super.key,
+class _TemplateCategoryTabs extends StatelessWidget {
+  const _TemplateCategoryTabs({
+    required this.categories,
     required this.selectedIndex,
-    required this.onChanged,
+    required this.onCategoryTap,
   });
+
+  final List<String> categories;
+  final int selectedIndex;
+  final ValueChanged<int> onCategoryTap;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 18),
-      height: 46,
-      decoration: BoxDecoration(
-        color: const Color(0xff1C1C1E),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Row(
-        children: [
-
-          _item("Templates",0),
-
-          _item("Challenge",1),
-        ],
-      ),
-    );
-  }
-
-  Widget _item(String title,int index){
-
-    final selected=index==selectedIndex;
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: ()=>onChanged(index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds:250),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            gradient: selected
-                ? const LinearGradient(
-              colors: [
-                Color(0xff4EA8FF),
-                Color(0xffA64DFF),
-                Color(0xffFF2E93),
-              ],
-            )
-                : null,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            title,
-            style: TextStyle(
-              color: selected
-                  ? Colors.white
-                  : Colors.white70,
-              fontWeight: FontWeight.w600,
-            ),
+      height: 54.h,
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: Color(0xff2A2A2A),
           ),
         ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const double tabWidth = 128; // Same look as Figma
+
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: constraints.maxWidth,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(categories.length, (index) {
+                  final selected = selectedIndex == index;
+
+                  return InkWell(
+                    onTap: () => onCategoryTap(index),
+                    child: SizedBox(
+                      width: tabWidth.w,
+                      height: 54.h,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Center(
+                              child: Text(
+                                categories[index],
+                                style: GoogleFonts.poppins(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: selected
+                                      ? const Color(0xffFF2E93)
+                                      : Colors.white70,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeInOut,
+                            width: double.infinity,
+                            height: 2.h,
+                            color: selected
+                                ? const Color(0xffFF2E93)
+                                : Colors.transparent,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

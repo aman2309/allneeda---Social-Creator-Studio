@@ -1,69 +1,104 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class QuickVoteHeader extends StatelessWidget {
-  const QuickVoteHeader({super.key});
+  final String title;
+  final VoidCallback? onMusicTap;
+  final VoidCallback? onPreview;
+  final VoidCallback? onClose;
+
+  const QuickVoteHeader({
+    super.key,
+    this.title = "Quick Vote",
+    this.onMusicTap,
+    this.onPreview,
+    this.onClose,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        InkWell(
-          onTap: () => Navigator.pop(context),
+        /// Close Button
+        GestureDetector(
+          onTap: onClose ?? () => Navigator.pop(context),
           child: Container(
-            width: 42,
-            height: 42,
+            width: 42.w,
+            height: 42.w,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white12),
+              color: const Color(0xff171717),
+              border: Border.all(
+                color: Colors.white.withOpacity(.10),
+              ),
             ),
             child: const Icon(
               Icons.close,
               color: Colors.white,
+              size: 22,
             ),
           ),
         ),
-        SizedBox(width: 16.w),
+
+        SizedBox(width: 10.w),
+
+        /// Title
         Expanded(
           child: Text(
-            "Quick Vote",
+            title,
             style: TextStyle(
               color: Colors.white,
-              fontSize: 22.sp,
+              fontSize: 18.sp,
               fontWeight: FontWeight.w700,
             ),
           ),
         ),
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white12),
-          ),
-          child: const Icon(
-            Icons.music_note,
-            color: Colors.white,
-          ),
-        ),
-        SizedBox(width: 12.w),
-        Container(
-          height: 42,
-          padding: EdgeInsets.symmetric(horizontal: 18.w),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22.r),
-            border: Border.all(
-              color: const Color(0xffFF2E88),
+
+        /// Music Button
+        GestureDetector(
+          onTap: onMusicTap,
+          child: Container(
+            width: 42.w,
+            height: 42.w,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xff171717),
+              border: Border.all(
+                color: Colors.white.withOpacity(.10),
+              ),
+            ),
+            child: const Icon(
+              Icons.music_note_rounded,
+              color: Colors.white,
+              size: 22,
             ),
           ),
-          alignment: Alignment.center,
-          child: Text(
-            "Preview",
-            style: TextStyle(
-              color: const Color(0xffFF2E88),
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w600,
+        ),
+
+        SizedBox(width: 12.w),
+
+        /// Preview Button
+        GestureDetector(
+          onTap: onPreview,
+          child: Container(
+
+            height: 42,
+            padding: EdgeInsets.symmetric(horizontal: 18.w),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22.r),
+              border: Border.all(
+                color: const Color(0xffFF2E88),
+              ),
+            ),
+
+            alignment: Alignment.center,
+            child: Text(
+              "Preview",
+              style: TextStyle(
+                color: const Color(0xffFF2E88),
+                fontSize: 15.sp,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),

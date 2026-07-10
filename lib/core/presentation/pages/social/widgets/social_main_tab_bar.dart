@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Main tab bar at the bottom with Post, Templates, Live tabs + optional media picker
+/// Main Bottom Tab Bar
 class SocialMainTabBar extends StatelessWidget {
   const SocialMainTabBar({
     super.key,
@@ -15,56 +15,95 @@ class SocialMainTabBar extends StatelessWidget {
   final ValueChanged<int> onTabTap;
   final Widget? trailing;
 
-  static const List<String> _tabs = ['POST', 'TEMPLATES', 'LIVE'];
+  static const List<String> _tabs = [
+    'POST',
+    'TEMPLATES',
+    'CHALLENGES',
+    'LIVE',
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 60.h,
+      height: 58.h,
+      padding: EdgeInsets.symmetric(
+        horizontal: 8.w,
+        vertical: 10.h,
+      ),
       decoration: BoxDecoration(
         color: Colors.black,
         border: Border(
           top: BorderSide(
-            color: Colors.white.withOpacity(0.1),
-            width: 1,
+            color: Colors.white.withOpacity(.08),
           ),
         ),
       ),
       child: Row(
         children: [
           Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                for (int i = 0; i < _tabs.length; i++)
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => onTabTap(i),
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        height: double.infinity,
-                        alignment: Alignment.center,
-                        child: Text(
-                          _tabs[i],
-                          style: GoogleFonts.poppins(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: selectedIndex == i
-                                ? Colors.white
-                                : Colors.white.withOpacity(0.5),
-                            letterSpacing: 0.2,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Container(
+                height: 45.h,
+                decoration: BoxDecoration(
+                  color: const Color(0xff111111),
+                  borderRadius: BorderRadius.circular(30.r),
+                ),
+                padding: EdgeInsets.symmetric(horizontal: 4.w),
+                child: Row(
+                  children: List.generate(
+                    _tabs.length,
+                        (index) {
+                      final selected = selectedIndex == index;
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onTabTap(index),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          margin: EdgeInsets.symmetric(
+                            horizontal: 4.w,
+                            vertical: 4.h,
+                          ),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 14.w, // <-- width increase
+                            vertical: 4.h,
+                          ),
+                          constraints: BoxConstraints(
+                            minWidth: 80.w, // <-- minimum tab width
+                          ),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? const Color(0xffFF2E7A)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(24.r),
+                            border: selected
+                                ? null
+                                : Border.all(
+                              color: Colors.white.withOpacity(.12),
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            _tabs[index],
+                            maxLines: 1,
+                            style: GoogleFonts.poppins(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13.sp,
+                            ),
                           ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
-              ],
+                ),
+              ),
             ),
           ),
           if (trailing != null) ...[
-            SizedBox(width: 8.w),
+            SizedBox(width: 10.w),
             trailing!,
-            SizedBox(width: 12.w),
           ],
         ],
       ),

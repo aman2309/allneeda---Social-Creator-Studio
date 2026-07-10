@@ -1,4 +1,5 @@
 /// Verify OTP response entity
+
 class VerifyOtpResponse {
   const VerifyOtpResponse({
     required this.success,
@@ -6,7 +7,12 @@ class VerifyOtpResponse {
     this.token,
     this.refreshToken,
     this.userId,
-    this.mongoId, // 👈 ADD THIS
+    this.mongoId,
+
+    // User Info
+    this.firstName,
+    this.lastName,
+    this.profileImage,
   });
 
   final bool success;
@@ -14,6 +20,10 @@ class VerifyOtpResponse {
   final String? token;
   final String? refreshToken;
   final String? userId;
-  final String? mongoId; // 👈 ADD THIS
-}
+  final String? mongoId;
 
+  /// User Info
+  final String? firstName;
+  final String? lastName;
+  final String? profileImage;
+}

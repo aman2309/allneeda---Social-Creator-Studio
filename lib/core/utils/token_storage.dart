@@ -54,6 +54,51 @@ class TokenStorage {
     return await _storage.read(key: AppConstants.userIdKey);
   }
 
+  /// Save first name
+  static Future<void> saveFirstName(String firstName) async {
+    await _storage.write(
+      key: AppConstants.firstNameKey,
+      value: firstName,
+    );
+  }
+
+  /// Get first name
+  static Future<String?> getFirstName() async {
+    return await _storage.read(
+      key: AppConstants.firstNameKey,
+    );
+  }
+
+  /// Save last name
+  static Future<void> saveLastName(String lastName) async {
+    await _storage.write(
+      key: AppConstants.lastNameKey,
+      value: lastName,
+    );
+  }
+
+  /// Get last name
+  static Future<String?> getLastName() async {
+    return await _storage.read(
+      key: AppConstants.lastNameKey,
+    );
+  }
+
+  /// Save profile image
+  static Future<void> saveProfileImage(String profileImage) async {
+    await _storage.write(
+      key: AppConstants.profileImageKey,
+      value: profileImage,
+    );
+  }
+
+  /// Get profile image
+  static Future<String?> getProfileImage() async {
+    return await _storage.read(
+      key: AppConstants.profileImageKey,
+    );
+  }
+
   /// Clear all tokens and any other data in secure storage
   static Future<void> clearAll() async {
     await _storage.deleteAll();
