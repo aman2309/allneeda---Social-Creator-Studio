@@ -83,7 +83,7 @@ class SocialLiveWithAudioView extends StatefulWidget {
   State<SocialLiveWithAudioView> createState() => _SocialLiveWithAudioViewState();
 }
 
-class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> {
+class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> with WidgetsBindingObserver {
   // Use shared LiveStreamingService to track live status
   final LiveStreamingService _liveStreamingService = LiveStreamingService.instance;
   // Use shared RestreamService for status
@@ -105,12 +105,28 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // _commentController = TextEditingController();
 
     _hostCommentController = TextEditingController();
 
     // Listen to LiveStreamingService changes
     _liveStreamingService.addListener(_onLiveStreamingServiceChanged);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!widget.isRecording) return;
+
+    if (state == AppLifecycleState.paused) {
+      if (!_isLivePaused) {
+        _toggleLivePause();
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      if (_isLivePaused) {
+        _toggleLivePause();
+      }
+    }
   }
 
   @override
@@ -133,6 +149,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _hostCommentController.dispose();
     _commentController.dispose();
 

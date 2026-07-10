@@ -6,6 +6,7 @@ import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/network/api_client.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/gift_card_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/models/live/live_gift_model.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/shimmer_list_loader.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -26,15 +27,15 @@ class LiveGiftBottomSheet extends StatefulWidget {
   /// SocialMedia_Live ID for live audience gift (uses giveVirtualCoin API)
   final int? socialMediaLiveId;
   final int userBalance;
-  final void Function(GiftCardModel gift)? onGiftSent;
+  final void Function(dynamic gift)? onGiftSent;
 
   static Future<void> show(
-    BuildContext context, {
-    int? reelId,
-    int? socialMediaLiveId,
-    int userBalance = 0,
-    void Function(GiftCardModel gift)? onGiftSent,
-  }) {
+      BuildContext context, {
+        int? reelId,
+        int? socialMediaLiveId,
+        int userBalance = 0,
+        void Function(dynamic gift)? onGiftSent,
+      }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -48,7 +49,7 @@ class LiveGiftBottomSheet extends StatefulWidget {
     );
   }
 
-  static void showGiftSentOverlay(BuildContext context, GiftCardModel gift) {
+  static void showGiftSentOverlay(BuildContext context, dynamic gift) {
     final navigator = Navigator.of(context);
     showDialog<void>(
       context: context,
@@ -68,10 +69,11 @@ class LiveGiftBottomSheet extends StatefulWidget {
 }
 
 class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
-  List<GiftCardModel> _gifts = [];
+  List<dynamic> _gifts = []; // Can be List<GiftCardModel> or List<LiveGiftModel>
   bool _isLoading = true;
   String? _error;
   bool _isSending = false;
+  String? _selectedGiftId; // Track selected gift for live design
 
   @override
   void initState() {
@@ -85,20 +87,31 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
       _error = null;
     });
     try {
-      final response = await ApiClient.instance.get(
-        ApiEndpoints.getAllGiftCardsVirtualCoin,
-      );
+      final isLive = widget.socialMediaLiveId != null;
+      final endpoint = isLive
+          ? ApiEndpoints.getAllLiveGifts
+          : ApiEndpoints.getAllGiftCardsVirtualCoin;
+
+      final response = await ApiClient.instance.get(endpoint);
+
       if (response.statusCode == 200 &&
           response.data != null &&
           (response.data['success'] == true)) {
         final List<dynamic> data = response.data['data'] ?? [];
-        final gifts = data
-            .map((e) => GiftCardModel.fromJson(e as Map<String, dynamic>))
-            .where((g) => g.status)
-            .toList();
+
+        if (isLive) {
+          _gifts = data
+              .map((e) => LiveGiftModel.fromJson(e as Map<String, dynamic>))
+              .toList();
+        } else {
+          _gifts = data
+              .map((e) => GiftCardModel.fromJson(e as Map<String, dynamic>))
+              .where((g) => g.status)
+              .toList();
+        }
+
         if (mounted) {
           setState(() {
-            _gifts = gifts;
             _isLoading = false;
           });
         }
@@ -120,12 +133,15 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
     }
   }
 
-  Future<void> _sendGift(GiftCardModel gift) async {
+  Future<void> _sendGift(dynamic gift) async {
     if (_isSending) return;
-    if (widget.userBalance > 0 && gift.coin > widget.userBalance) {
+
+    final int coinCost = (gift is LiveGiftModel) ? gift.coinCost : (gift as GiftCardModel).coin;
+
+    if (widget.userBalance > 0 && coinCost > widget.userBalance) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Insufficient balance. You need ${gift.coin} coins.'),
+          content: Text('Insufficient balance. You need $coinCost coins.'),
           backgroundColor: Colors.red,
         ),
       );
@@ -148,12 +164,12 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
       if (isLive) {
         await ApiClient.instance.post(
           ApiEndpoints.giveVirtualCoinToSocialMediaLive(widget.socialMediaLiveId!),
-          data: {'virtualCoin': gift.coin},
+          data: {'virtualCoin': coinCost},
         );
       } else {
         await ApiClient.instance.put(
           ApiEndpoints.giveVirtualCoinToReel(widget.reelId!),
-          data: {'virtualCoin': gift.coin},
+          data: {'virtualCoin': coinCost},
         );
       }
       if (mounted) {
@@ -182,56 +198,45 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
       builder: (context, constraints) {
         final screenWidth = MediaQuery.of(context).size.width;
         final horizontalPadding = 18.w;
-        final gap = 7.w;
-        // Always 4 columns; use raw pixels for precise layout
+        final gap = 12.w;
         const cols = 4;
         final totalGaps = gap * (cols - 1);
         final contentWidth = screenWidth - (horizontalPadding * 2);
         final cardWidth = (contentWidth - totalGaps) / cols;
-        final cardHeight = cardWidth * (110 / 84); // Preserve 84:110 aspect
+        // Adjust aspect ratio to match Figma tall cards
+        final cardHeight = cardWidth * 1.9;
 
         return Container(
           constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.7,
+            maxHeight: MediaQuery.of(context).size.height * 0.75,
           ),
           decoration: BoxDecoration(
             color: const Color(0xFF111111),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-            border: Border(
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
-              left: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
-              right: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
           ),
           child: SafeArea(
             top: false,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Pull handle - Figma: 120x4, white, rounded 4
+                // Pull handle
                 Padding(
                   padding: EdgeInsets.only(top: 12.h),
                   child: Center(
                     child: Container(
-                      width: 120.w,
+                      width: 100.w,
                       height: 4.h,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Colors.white24,
                         borderRadius: BorderRadius.circular(4.r),
                       ),
                     ),
                   ),
                 ),
-                // Header row - Figma: 54px, Balance left + arrow right, border bottom
+
+                // Balance Header - Figma Style
                 Container(
-                  height: 54.h,
-                  padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 0),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF111111),
-                    border: Border(
-                      bottom: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
-                    ),
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
                   child: GestureDetector(
                     onTap: () {
                       Navigator.of(context).pop();
@@ -245,26 +250,24 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Balance:',
-                              style: GoogleFonts.roboto(
-                                fontSize: 12.sp,
+                              'Balance: ',
+                              style: GoogleFonts.sora(
+                                fontSize: 15.sp,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white,
-                                letterSpacing: 0.2,
                               ),
                             ),
-                            SizedBox(width: 3.w),
                             Icon(
-                              Icons.star,
-                              color: AppColors.dashboardHighlightYellow,
-                              size: 12.w,
+                              Icons.stars_rounded,
+                              color: const Color(0xFFF7B500),
+                              size: 17.w,
                             ),
-                            SizedBox(width: 2.w),
+                            SizedBox(width: 6.w),
                             Text(
                               '${widget.userBalance}',
-                              style: GoogleFonts.roboto(
-                                fontSize: 10.sp,
-                                fontWeight: FontWeight.w400,
+                              style: GoogleFonts.sora(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w500,
                                 color: Colors.white,
                               ),
                             ),
@@ -272,125 +275,64 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
                         ),
                         Icon(
                           Icons.arrow_forward_ios,
-                          color: Colors.white,
-                          size: 10.w,
+                          color: Colors.white70,
+                          size: 14.w,
                         ),
                       ],
                     ),
                   ),
                 ),
-                // "Frequently used" section - Figma: left "Frequently used", right "Edit"
-                Padding(
-                  padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 8.h),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Frequently used',
-                        style: GoogleFonts.roboto(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {},
-                        child: Text(
-                          'Edit',
-                          style: GoogleFonts.roboto(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.brandRed,
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Gifts grid - Figma: 4 cols, 7px gap, 84x110 cards, scrollable
+
+                Divider(color: Colors.white.withOpacity(0.08), height: 1),
+
+                // Gifts Grid
                 Flexible(
                   child: _isLoading
                       ? SizedBox(
-                          height: 280.h,
-                          child: const ShimmerGridLoader(
-                            itemCount: 8,
-                            crossAxisCount: 4,
-                            childAspectRatio: 84 / 110,
-                          ),
-                        )
+                    height: 300.h,
+                    child: ShimmerGridLoader(
+                      itemCount: 12,
+                      crossAxisCount: 4,
+                      childAspectRatio: cardWidth / cardHeight,
+                    ),
+                  )
                       : _error != null
-                          ? Padding(
-                              padding: EdgeInsets.all(32.w),
-                              child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      _error!,
-                                      style: const TextStyle(color: Colors.white70),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    SizedBox(height: 16.h),
-                                    TextButton(
-                                      onPressed: _fetchGifts,
-                                      child: const Text('Retry'),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            )
-                          : Stack(
-                              children: [
-                                SingleChildScrollView(
-                                  padding: EdgeInsets.only(
-                                    left: 18.w,
-                                    right: 18.w,
-                                    bottom: 24.h,
-                                  ),
-                                  child: SizedBox(
-                                    width: contentWidth,
-                                    child: GridView.count(
-                                    crossAxisCount: 4,
-                                    mainAxisSpacing: 7.h,
-                                    crossAxisSpacing: 7.w,
-                                    shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    childAspectRatio: 84 / 110,
-                                    children: _gifts.map((gift) {
-                                      return _GiftCard(
-                                        gift: gift,
-                                        onSend: () => _sendGift(gift),
-                                        isSending: _isSending,
-                                        cardWidth: cardWidth,
-                                        cardHeight: cardHeight,
-                                      );
-                                    }).toList(),
-                                    ),
-                                  ),
-                                ),
-                                // Bottom gradient fade - Figma: 110px height
-                                Positioned(
-                                  left: 0,
-                                  right: 0,
-                                  bottom: 0,
-                                  child: Container(
-                                    height: 110.h,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          const Color(0xFF111111).withValues(alpha: 0),
-                                          const Color(0xFF111111),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                      ? _buildErrorWidget()
+                      : GridView.builder(
+                    padding: EdgeInsets.fromLTRB(18.w, 20.h, 18.w, 30.h),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: cols,
+                      mainAxisSpacing: 16.h,
+                      crossAxisSpacing: gap,
+                      childAspectRatio: cardWidth / cardHeight,
+                    ),
+                    itemCount: _gifts.length,
+                    itemBuilder: (context, index) {
+                      final gift = _gifts[index];
+                      final String id = (gift is LiveGiftModel) ? gift.id : (gift as GiftCardModel).id;
+                      final String name = (gift is LiveGiftModel) ? gift.name : (gift as GiftCardModel).name;
+                      final String? imageUrl = (gift is LiveGiftModel) ? gift.imageUrl : (gift as GiftCardModel).image;
+                      final String? emoji = (gift is LiveGiftModel) ? gift.emoji : null;
+                      final int coins = (gift is LiveGiftModel) ? gift.coinCost : (gift as GiftCardModel).coin;
+
+                      final bool isSelected = _selectedGiftId == id;
+
+                      return _GiftCard(
+                        name: name,
+                        imageUrl: imageUrl,
+                        emoji: emoji,
+                        coins: coins,
+                        isSelected: isSelected,
+                        isSending: _isSending && isSelected,
+                        onTap: () {
+                          setState(() {
+                            _selectedGiftId = id;
+                          });
+                        },
+                        onSend: () => _sendGift(gift),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
@@ -399,152 +341,201 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
       },
     );
   }
-}
 
-/// Single gift card - Figma: 84x110, rgba(255,255,255,0.1) bg, rounded 14
-/// Layout: image 46x46 center-top, name at 66px (#cdcdcd), coin+star at 86px, Send button at bottom
-class _GiftCard extends StatelessWidget {
-  const _GiftCard({
-    required this.gift,
-    required this.onSend,
-    this.isSending = false,
-    this.cardWidth = 84,
-    this.cardHeight = 110,
-  });
-
-  final GiftCardModel gift;
-  final VoidCallback onSend;
-  final bool isSending;
-  final double cardWidth;
-  final double cardHeight;
-
-  @override
-  Widget build(BuildContext context) {
-    final w = cardWidth;
-    final h = cardHeight;
-    final scale = w / 84; // Scale from Figma base 84
-    // Scale to fit: reserve 44px for Text+Row; scale 86px of content
-    final scaleV = ((h - 44) / 86).clamp(0.5, 1.0);
-    final imgSize = 46.0 * scale * scaleV;
-    final borderRadius = 14.0 * scale;
-    final sendHeight = 24.0 * scale * scaleV;
-    final topPad = 10.0 * scale * scaleV;
-    final midGap = 4.0 * scale * scaleV;
-    final botGap = 2.0 * scale * scaleV;
-
-    return GestureDetector(
-      onTap: isSending ? null : onSend,
-      child: SizedBox(
-        width: w,
-        height: h,
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(borderRadius),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(borderRadius),
-            child: Column(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                // Gift image - Figma: 46x46, centered
-                Padding(
-                  padding: EdgeInsets.only(top: topPad),
-                  child: SizedBox(
-                    width: imgSize,
-                    height: imgSize,
-                    child: gift.image.isNotEmpty
-                        ? CachedNetworkImage(
-                            imageUrl: gift.image,
-                            fit: BoxFit.contain,
-                            placeholder: (_, __) => Icon(
-                              Icons.card_giftcard,
-                              color: Colors.white70,
-                              size: imgSize * 0.6,
-                            ),
-                            errorWidget: (_, __, ___) => Icon(
-                              Icons.card_giftcard,
-                              color: Colors.white70,
-                              size: imgSize * 0.6,
-                            ),
-                          )
-                        : Icon(
-                            Icons.card_giftcard,
-                            color: Colors.white70,
-                            size: imgSize * 0.6,
-                          ),
-                  ),
-                ),
-                SizedBox(height: midGap),
-                // Name - Figma: #cdcdcd, 10px
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4 * scale),
-                  child: Text(
-                    gift.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.roboto(
-                      fontSize: 10 * scaleV,
-                      fontWeight: FontWeight.w400,
-                      color: const Color(0xFFCDCDCD),
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                // Coin + Send button - Figma: star+coin, Send 24h
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.star,
-                      color: AppColors.dashboardHighlightYellow,
-                      size: 12 * scaleV,
-                    ),
-                    SizedBox(width: 2 * scale),
-                    Text(
-                      '${gift.coin}',
-                      style: GoogleFonts.roboto(
-                        fontSize: 10 * scaleV,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: botGap),
-                // Send button - Figma: #ff467e, rounded bottom 14, 24h
-                Container(
-                  width: w,
-                  height: sendHeight,
-                  decoration: BoxDecoration(
-                    color: AppColors.dashboardPink,
-                    borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(borderRadius),
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    'Send',
-                    style: GoogleFonts.roboto(
-                      fontSize: 12 * scaleV,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+  Widget _buildErrorWidget() {
+    return Padding(
+      padding: EdgeInsets.all(32.w),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_error!, style: const TextStyle(color: Colors.white70), textAlign: TextAlign.center),
+            SizedBox(height: 16.h),
+            TextButton(onPressed: _fetchGifts, child: const Text('Retry')),
+          ],
         ),
       ),
     );
   }
 }
 
+/// Figma-style gift card.
+/// Default state: image, name, coin price.
+/// Selected state: image, coin price, "Send" action button (replaces the name).
+class _GiftCard extends StatelessWidget {
+  const _GiftCard({
+    required this.name,
+    this.imageUrl,
+    this.emoji,
+    required this.coins,
+    required this.onTap,
+    required this.onSend,
+    this.isSelected = false,
+    this.isSending = false,
+  });
+
+  final String name;
+  final String? imageUrl;
+  final String? emoji;
+  final int coins;
+  final VoidCallback onTap;
+  final VoidCallback onSend;
+  final bool isSelected;
+  final bool isSending;
+
+  static const Color _accentPink = Color(0xFFFF4D79);
+
+  @override
+  Widget build(BuildContext context) {
+    // Fixed-height slots below are identical whether the card is selected
+    // or not (empty vs filled), so selecting a card never changes its
+    // total height — that's what was causing the grid to overflow.
+    const double nameSlotHeight = 14;
+    const double priceSlotHeight = 15;
+    const double buttonSlotHeight = 26;
+
+    return GestureDetector(
+      onTap: isSending ? null : (isSelected ? onSend : onTap),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 6.w),
+        decoration: BoxDecoration(
+          color: const Color(0xFF181818),
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(
+            color: isSelected ? _accentPink : Colors.transparent,
+            width: 1.4,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Gift image / emoji — fixed size, shrinks only if the card
+            // is too small to fit it.
+            SizedBox(
+              width: 40.w,
+              height: 40.w,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _buildVisual(34.w),
+                ),
+              ),
+            ),
+            SizedBox(height: 6.h),
+
+            // Name — reserved slot, only filled when not selected.
+            SizedBox(
+              height: nameSlotHeight.h,
+              child: isSelected
+                  ? null
+                  : Center(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.sora(
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w400,
+                    color: const Color(0xFFB8B8B8),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 3.h),
+
+            // Coin price row — same slot height in both states.
+            SizedBox(
+              height: priceSlotHeight.h,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.stars_rounded,
+                    color: const Color(0xFFF7B500),
+                    size: 12.w,
+                  ),
+                  SizedBox(width: 4.w),
+                  Text(
+                    coins.toString().padLeft(2, '0'),
+                    style: GoogleFonts.sora(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 6.h),
+
+            // Send button — reserved slot, only filled when selected.
+            SizedBox(
+              width: double.infinity,
+              height: buttonSlotHeight.h,
+              child: isSelected
+                  ? ElevatedButton(
+                onPressed: isSending ? null : onSend,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _accentPink,
+                  disabledBackgroundColor: _accentPink.withOpacity(0.7),
+                  padding: EdgeInsets.zero,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                ),
+                child: isSending
+                    ? SizedBox(
+                  width: 14.w,
+                  height: 14.w,
+                  child: const CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+                    : Text(
+                  'Send',
+                  style: GoogleFonts.sora(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              )
+                  : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVisual(double size) {
+    if (imageUrl != null && imageUrl!.isNotEmpty) {
+      return CachedNetworkImage(
+        imageUrl: imageUrl!,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        placeholder: (_, __) => Icon(Icons.card_giftcard, color: Colors.white24, size: size * 0.7),
+        errorWidget: (_, __, ___) => Icon(Icons.card_giftcard, color: Colors.white24, size: size * 0.7),
+      );
+    } else if (emoji != null && emoji!.isNotEmpty) {
+      return Center(
+        child: Text(
+          emoji!,
+          style: TextStyle(fontSize: size),
+        ),
+      );
+    }
+    return Icon(Icons.card_giftcard, color: Colors.white24, size: size * 0.7);
+  }
+}
+
 /// Celebration overlay - gift_animR.gif on left (normal) and right (flipped)
-/// Used when gift is sent in both live and reel. Shows only the GIFs for 2 seconds.
 class _GiftSentOverlay extends StatelessWidget {
   const _GiftSentOverlay();
 

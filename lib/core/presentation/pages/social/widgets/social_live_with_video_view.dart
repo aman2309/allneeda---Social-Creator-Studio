@@ -103,7 +103,7 @@ class SocialLiveWithVideoView extends StatefulWidget {
       _SocialLiveWithVideoViewState();
 }
 
-class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
+class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> with WidgetsBindingObserver {
   // Use shared RestreamService for status (OAuth is done in SocialCreatePage)
   final RestreamService _restreamService = RestreamService.instance;
   // Use shared LiveStreamingService to track live status
@@ -129,6 +129,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _hostCommentController = TextEditingController();
     // Listen to RestreamService changes
     _restreamService.addListener(_onRestreamServiceChanged);
@@ -222,7 +223,27 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!widget.isRecording) return;
+
+    if (state == AppLifecycleState.paused) {
+      // App minimized - pause live if not already paused
+      if (!_isLivePaused) {
+        _toggleLivePause();
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      // App resumed - resume live if it was paused
+      if (_isLivePaused) {
+        _toggleLivePause();
+      }
+      // Also ensure camera preview is restarted for the host
+      _liveStreamingService.restartPreview();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _durationTimer?.cancel();
     _hostCommentController.dispose();
     _hostCommentFocusNode.dispose();

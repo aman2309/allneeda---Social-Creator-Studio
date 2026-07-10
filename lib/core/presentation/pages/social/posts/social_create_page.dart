@@ -1030,11 +1030,10 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
 
-    // Ensure live streaming is stopped if the app goes to background
-    // or is detached unexpectedly while a live is ongoing.
-    if (state == AppLifecycleState.inactive ||
-        state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
+    // Ensure live streaming is only stopped if the app is detached (killed).
+    // For inactive/paused (minimized), we now allow the child views to handle 
+    // pausing audio/video instead of ending the entire session.
+    if (state == AppLifecycleState.detached) {
       if (_provider.isRecording) {
         // This will stop Agora + Restream and reset UI recording state
         _stopLiveStreaming();

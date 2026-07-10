@@ -66,7 +66,7 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
   /// Removes just that stream from the feed instead of forcing a full refetch.
   void _onHostOffline(String liveMongoId) {
     if (!mounted) return;
-    AppSnackbar.showInfo('Live stream ended.', context: context);
+    // AppSnackbar.showInfo('Live stream ended.', context: context);
     // Ideally the provider should handle removing this item from the list
     // For now, we can trigger a refresh or let the UI handle it if we had a local list
     // But since we're using Provider, we'll just let the user pull to refresh or wait for next fetch.
