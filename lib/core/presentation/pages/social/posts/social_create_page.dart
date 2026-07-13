@@ -13,8 +13,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image/image.dart' as img;
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/challenge_home_view.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/quick_vote_screen.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/handlers/social_mode_handler.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_camera_manager.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_live_streaming_manager.dart';
@@ -41,7 +39,6 @@ import 'package:mr_amani_customer_app/core/constants/deepar_effects.dart';
 import 'package:mr_amani_customer_app/core/services/deepar_service.dart';
 import 'package:mr_amani_customer_app/core/utils/ar_session_support.dart';
 import 'package:mr_amani_customer_app/core/services/live_streaming_service.dart';
-import 'package:mr_amani_customer_app/core/services/restream_oauth_service.dart';
 import 'package:mr_amani_customer_app/core/services/restream_service.dart';
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/network/api_client.dart';
@@ -68,6 +65,10 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_business_bo
 import 'package:mr_amani_customer_app/core/widgets/deepar_camera_widget.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_ar_camera_view.dart';
 import 'package:mr_amani_customer_app/core/widgets/live_platform_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_home_view.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/quick_vote_screen.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/vs_challenge_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/social_media_live/presentation/providers/social_media_live_provider.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -3392,7 +3393,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         backgroundColor: const Color(0xFF111111),
         body: SafeArea(
           child: ChallengeHomeView(
-            onItemTap: (value) {
+            onItemTap: (value) async {
+              print("Selected Challenge : ${value.name}");
               if (value == ChallengeType.quickVote) {
                 Navigator.push(
                   context,
@@ -3400,9 +3402,33 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                     builder: (_) => QuickVoteScreen(),
                   ),
                 );
-              }else{
-
               }
+              if (value == ChallengeType.vsChallenge) {
+
+                final result = await showVsChallengeBottomSheet(context);
+
+                if (result == null) return;
+
+                context.push(
+                  AppRoutes.socialCreateChallenge,
+                  extra: {
+                    "title": result.title,
+                    "challengeType": result.challengeType,
+                    "vsCategory": result.category,
+                  },
+                );
+
+                return;
+              }
+
+              // context.push(
+              //   AppRoutes.socialCreateChallenge,
+              //   extra: {
+              //     "title": value.name,
+              //     "challengeType": value,
+              //   },
+              // );
+
             },
             onClose: () {
               _provider.setMainTabIndex(0); // Reset to Post tab

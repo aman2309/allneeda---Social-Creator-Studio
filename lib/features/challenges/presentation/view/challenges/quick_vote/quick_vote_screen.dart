@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/challenge_preview/preview/challenge_preview_screen.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/controller/challenge_preview_controller.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/caption_section.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/image_source_bottomsheet.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/options_section.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/quick_vote_bottom_buttons.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/widgets/quick_vote_header.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/create_challenge_request.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/preview/challenge_preview_screen.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_preview_controller.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/caption_section.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/image_source_bottomsheet.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/options_section.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/quick_vote_bottom_buttons.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/quick_vote_header.dart';
 
-import '../challenge_preview/challenge_preview_model.dart';
+import '../challenge_preview/challenge_preview_model.dart' hide ChallengeType;
 import 'widgets/upload_image_card.dart';
 
 class QuickVoteScreen extends StatefulWidget {
@@ -150,9 +152,10 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
       _clearForm();
       // AppSnackbar.showSuccess("Challenge created successfully");
       await Future.delayed(const Duration(milliseconds: 400));
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
 
       if (mounted) {
-        Navigator.of(context).pop(true);
+        context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
       }
     }
   }
@@ -432,8 +435,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                     }
                   },
                   onPost: _submitQuickVote,
-                  ),
-                ),
+                  ),),
 
                 SizedBox(height: 30.h),
               ],

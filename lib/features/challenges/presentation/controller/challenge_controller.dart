@@ -1,12 +1,30 @@
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/features/challenges/data/challenge_service.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/create_challenge_request.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/challenge_model.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/privacy_bottom_sheet.dart';
 
+import '../view/challenges/widgets/more_options_bottom_sheet.dart';
+
+enum ChallengeType {
+  quickVote,
+  vsChallenge,
+  rating,
+  opinion,
+  group,
+  local,
+  business,
+}
+enum VsChallengeCategory {
+  foodBattle,
+  fashionFaceOff,
+  custom,
+}
 class ChallengeController extends GetxController {
   final ChallengeService service = ChallengeService();
 
@@ -17,13 +35,93 @@ class ChallengeController extends GetxController {
 
   RxString errorMessage = "".obs;
 
-  final RxString coverImage = "".obs;
-
   final ImagePicker picker = ImagePicker();
 
-  Rx<File?> selectedImage = Rx<File?>(null);
 
-  RxBool isUploadingImage = false.obs;
+  /// ---------- Quick Vote ----------
+
+  final RxString coverImage = "".obs;
+
+  final Rx<File?> selectedImage = Rx<File?>(null);
+
+  final RxBool isUploadingImage = false.obs;
+
+  /// ---------- VS Challenge ----------
+
+  final Rx<File?> vsImage1 = Rx<File?>(null);
+  final Rx<File?> vsImage2 = Rx<File?>(null);
+
+  final RxString vsImage1Url = "".obs;
+  final RxString vsImage2Url = "".obs;
+
+  final RxBool isUploadingVsImage1 = false.obs;
+  final RxBool isUploadingVsImage2 = false.obs;
+
+  final TextEditingController vsTitle1Controller =
+  TextEditingController();
+
+  final TextEditingController vsTitle2Controller =
+  TextEditingController();
+
+  /// VS Caption
+  final TextEditingController vsCaptionController =
+  TextEditingController();
+
+  /// VS Hashtag
+  final TextEditingController vsHashtagController =
+  TextEditingController();
+
+  /// Duration UI
+  final RxString selectedDuration = "".obs;
+
+  /// Duration API VALUE
+  final RxString selectedDurationApi = "".obs;
+
+  /// Cross Posting
+  final RxBool crossPost = false.obs;
+
+  final Rx<PostMoreOptions> moreOptions =
+      const PostMoreOptions().obs;
+
+  final Rx<PostPrivacy> postPrivacy =
+      PostPrivacy.everyone.obs;
+
+  /// Duration List
+  final List<Map<String, String>> durationItems = [
+    {
+      "title": "1 day",
+      "value": "1_day",
+    },
+    {
+      "title": "2 days",
+      "value": "2_days",
+    },
+    {
+      "title": "3 days",
+      "value": "3_days",
+    },
+    {
+      "title": "4 days",
+      "value": "4_days",
+    },
+    {
+      "title": "7 days",
+      "value": "7_days",
+    },
+  ];
+
+  void selectDuration(Map<String, String> item) {
+
+    selectedDuration.value = item["title"]!;
+
+    selectedDurationApi.value = item["value"]!;
+
+    print("═══════════════════════════════");
+    print("VS DURATION");
+    print(selectedDuration.value);
+    print(selectedDurationApi.value);
+    print("═══════════════════════════════");
+  }
 
   Future<void> pickImage(ImageSource source) async {
     try {
@@ -74,6 +172,112 @@ class ChallengeController extends GetxController {
       isUploadingImage.value = false;
     }
   }
+
+  Future<void> pickVsImage(
+      int index,
+      ImageSource source,
+      ) async {
+    try {
+      final picked = await picker.pickImage(
+        source: source,
+        imageQuality: 80,
+      );
+
+      if (picked == null) return;
+
+      final file = File(picked.path);
+
+      if (index == 1) {
+        vsImage1.value = file;
+      } else {
+        vsImage2.value = file;
+      }
+
+      await uploadVsImage(index);
+
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<void> uploadVsImage(
+      int index,
+      ) async {
+
+    try {
+
+      File? file;
+
+      if (index == 1) {
+
+        file = vsImage1.value;
+
+        isUploadingVsImage1.value = true;
+
+      } else {
+
+        file = vsImage2.value;
+
+        isUploadingVsImage2.value = true;
+      }
+
+      if (file == null) return;
+
+      final token = await TokenStorage.getAccessToken();
+
+      final url = await service.uploadImage(
+        file: file,
+        token: token,
+      );
+
+      if (url != null) {
+
+        if (index == 1) {
+
+          vsImage1Url.value = url;
+
+        } else {
+
+          vsImage2Url.value = url;
+        }
+
+        print("");
+        print("════════════════════════════════════");
+        print("VS IMAGE $index");
+        print(url);
+        print("════════════════════════════════════");
+
+      }
+
+    } catch (e) {
+
+      print(e);
+
+    } finally {
+
+      if (index == 1) {
+
+        isUploadingVsImage1.value = false;
+
+      } else {
+
+        isUploadingVsImage2.value = false;
+      }
+    }
+  }
+  void removeVsImage(int index) {
+
+    if (index == 1) {
+
+      vsImage1.value = null;
+      vsImage1Url.value = "";
+
+    } else {
+
+      vsImage2.value = null;
+      vsImage2Url.value = "";
+    }
+  }
   Future<bool> createChallenge(
       CreateChallengeRequest request, {
         bool isDraft = false,
@@ -119,5 +323,37 @@ class ChallengeController extends GetxController {
   void clearCreatedChallenge() {
     createdChallenge.value = null;
     errorMessage.value = "";
+  }
+
+  void clearVsChallenge() {
+
+    vsImage1.value = null;
+    vsImage2.value = null;
+
+    vsImage1Url.value = "";
+    vsImage2Url.value = "";
+
+    vsTitle1Controller.clear();
+    vsTitle2Controller.clear();
+
+    vsCaptionController.clear();
+    vsHashtagController.clear();
+
+    selectedDuration.value = "";
+    selectedDurationApi.value = "";
+
+    crossPost.value = false;
+  }
+
+  @override
+  void onClose() {
+
+    vsTitle1Controller.dispose();
+    vsTitle2Controller.dispose();
+
+    vsCaptionController.dispose();
+    vsHashtagController.dispose();
+
+    super.onClose();
   }
 }

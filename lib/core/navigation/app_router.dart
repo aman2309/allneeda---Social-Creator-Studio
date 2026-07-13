@@ -1,7 +1,6 @@
   import 'package:flutter/material.dart';
   import 'package:go_router/go_router.dart';
   import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
-  import 'package:mr_amani_customer_app/core/presentation/models/promotion.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/auth/auth_welcome_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/auth/change_password_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/auth/change_password_new_password_page.dart';
@@ -74,6 +73,8 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/marketing/a
   import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_downloads_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_offline_media_viewer_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_delete_account_page.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/create_challenge/create_challenge.dart';
   import 'package:mr_amani_customer_app/features/offline_media/data/models/offline_media_item.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_map_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_moods_page.dart';
@@ -488,6 +489,26 @@ import '../services/deep_link_service.dart';
             );
           },
         ),
+        GoRoute(
+          path: AppRoutes.socialCreateChallenge,
+          name: 'socialCreateChallenge',
+          builder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>?;
+
+            final String? title = extra?['title'] as String?;
+            final ChallengeType challengeType =
+            extra?['challengeType'] as ChallengeType;
+
+            print("Router Title => $title");
+            print("Router ChallengeType => ${challengeType.name}");
+
+            return SocialCreateChallenge(
+              title: title,
+              challengeType: challengeType,
+            );
+          },
+        ),
+
         GoRoute(
           path: AppRoutes.socialStoryView,
           name: 'socialStoryView',

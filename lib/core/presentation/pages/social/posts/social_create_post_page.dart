@@ -6362,7 +6362,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                     ),
                   ],
                   if (_taggedFriends.isNotEmpty) ...[
-                    SizedBox(height: 8.h),
+                    SizedBox(height: 1.h),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(

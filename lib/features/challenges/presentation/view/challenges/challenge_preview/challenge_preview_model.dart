@@ -1,12 +1,5 @@
-enum ChallengeType {
-  quickVote,
-  opinion,
-  rating,
-  vsChallenge,
-  group,
-  local,
-  business,
-}
+
+import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 
 class ChallengePreviewModel {
   final ChallengeType type;

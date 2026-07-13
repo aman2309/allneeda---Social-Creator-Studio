@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/challenge_preview/widgets/preview_bottom_user.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/challenge_preview/widgets/preview_vote_widget.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/challenge_preview/widgets/prview_action.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/controller/challenge_preview_controller.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/preview_bottom_user.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/preview_vote_widget.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/prview_action.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_preview_controller.dart';
 
 class ChallengePreviewScreen extends StatefulWidget {
   const ChallengePreviewScreen({super.key});

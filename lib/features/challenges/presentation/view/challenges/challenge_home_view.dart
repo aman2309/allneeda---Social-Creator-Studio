@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/widgets/reward_challenges_section.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/widgets/trending_challenge_section.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/reward_challenges_section.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/trending_challenge_section.dart';
 
 class ChallengeHomeView extends StatelessWidget {
   const ChallengeHomeView({
@@ -134,15 +135,7 @@ class ChallengeHomeView extends StatelessWidget {
   }
 }
 
-enum ChallengeType {
-  quickVote,
-  vsChallenge,
-  rating,
-  opinion,
-  group,
-  local,
-  business,
-}
+
 
 class _ChallengeItemData {
   final ChallengeType type;

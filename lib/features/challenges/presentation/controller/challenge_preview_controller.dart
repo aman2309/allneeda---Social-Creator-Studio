@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/challenge_preview/challenge_preview_model.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/challenge_preview_model.dart';
 
 class ChallengePreviewController extends GetxController {
 

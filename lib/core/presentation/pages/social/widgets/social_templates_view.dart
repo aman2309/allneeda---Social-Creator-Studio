@@ -9,9 +9,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/challenge_home_view.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/challenge_screen.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/challenges/quick_vote/quick_vote_screen.dart';
 import 'package:mr_amani_customer_app/core/template_api/template_controller.dart';
 import 'package:mr_amani_customer_app/core/template_api/template_model.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart'

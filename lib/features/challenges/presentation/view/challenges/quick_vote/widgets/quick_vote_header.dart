@@ -33,7 +33,8 @@ class QuickVoteHeader extends StatelessWidget {
               ),
             ),
             child: const Icon(
-              Icons.close,
+              // Icons.close,
+              Icons.arrow_back,
               color: Colors.white,
               size: 22,
             ),
@@ -54,28 +55,9 @@ class QuickVoteHeader extends StatelessWidget {
           ),
         ),
 
-        /// Music Button
-        GestureDetector(
-          onTap: onMusicTap,
-          child: Container(
-            width: 42.w,
-            height: 42.w,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xff171717),
-              border: Border.all(
-                color: Colors.white.withOpacity(.10),
-              ),
-            ),
-            child: const Icon(
-              Icons.music_note_rounded,
-              color: Colors.white,
-              size: 22,
-            ),
-          ),
-        ),
 
-        SizedBox(width: 12.w),
+
+
 
         /// Preview Button
         GestureDetector(
@@ -99,6 +81,27 @@ class QuickVoteHeader extends StatelessWidget {
                 fontSize: 15.sp,
                 fontWeight: FontWeight.w700,
               ),
+            ),
+          ),
+        ),
+        SizedBox(width: 12.w),
+        /// Music Button
+        GestureDetector(
+          onTap: onMusicTap,
+          child: Container(
+            width: 42.w,
+            height: 42.w,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xff171717),
+              border: Border.all(
+                color: Colors.white.withOpacity(.10),
+              ),
+            ),
+            child: const Icon(
+              Icons.music_note_rounded,
+              color: Colors.white,
+              size: 22,
             ),
           ),
         ),
