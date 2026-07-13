@@ -10,6 +10,7 @@ import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
+import 'package:mr_amani_customer_app/core/utils/app_dropdown.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/create_challenge_request.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
@@ -39,7 +40,6 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_business_bo
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_friends_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/more_options_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/privacy_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/vs_duration_dropdown.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/vs_upload_card.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
 
@@ -1458,8 +1458,44 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
         ),
 
         SizedBox(height: 16.h),
-        VsDurationDropdown(
-          controller: controller,
+        Obx(
+              () {
+            Map<String, String>? selectedItem;
+
+            if (controller.selectedDuration.value.isNotEmpty) {
+              try {
+                selectedItem = controller.durationItems.firstWhere(
+                      (e) => e["title"] == controller.selectedDuration.value,
+                );
+              } catch (_) {
+                selectedItem = null;
+              }
+            }
+
+            return AppDropdown<Map<String, String>>(
+              items: controller.durationItems,
+
+              value: selectedItem,
+
+              hint: "Select challenge duration",
+
+              maxHeight: 260.h,
+
+              itemBuilder: (item) {
+                return Text(
+                  item["title"] ?? "",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16.sp,
+                  ),
+                );
+              },
+
+              onChanged: (item) {
+                controller.selectDuration(item);
+              },
+            );
+          },
         ),
         SizedBox(height: 15.h),
         GestureDetector(
