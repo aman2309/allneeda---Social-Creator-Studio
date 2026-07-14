@@ -9,6 +9,10 @@ class ChallengeApiConstants {
 
   static const String createChallenge =
       "/v2/challenge/create";
+
+  static const createGroup =
+      "/v2/challengeGroup/create";
+
   static const String uploadImage =
       "/v2/upload/loadfile";
 }

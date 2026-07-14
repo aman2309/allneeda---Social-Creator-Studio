@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/challenge_model.dart';
+import 'package:mr_amani_customer_app/features/challenges/models/create_group_request.dart';
+import 'package:mr_amani_customer_app/features/challenges/models/group_response.dart';
 
 import 'challenge_constant.dart';
 import '../models/create_challenge_request.dart';
@@ -38,6 +40,35 @@ class ChallengeService {
       rethrow;
     }
   }
+
+
+  Future<GroupResponse> createGroup({
+    required CreateGroupRequest request,
+    required String? token,
+  }) async {
+    try {
+      final url =
+          "${ChallengeApiConstants.baseUrl}${ChallengeApiConstants.createGroup}";
+
+      final response = await dio.post(
+        url,
+        data: request.toJson(),
+        options: Options(
+          headers: {
+            "Authorization": "Bearer $token",
+            "Content-Type": "application/json",
+          },
+        ),
+      );
+
+      return GroupResponse.fromJson(response.data);
+    } on DioException {
+      rethrow;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
 
   Future<String?> uploadImage({
     required File file,

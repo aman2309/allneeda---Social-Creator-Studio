@@ -67,6 +67,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/soc
 import 'package:mr_amani_customer_app/core/widgets/live_platform_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_home_view.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/group/group_screen.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/quick_vote_screen.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/vs_challenge_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/social_media_live/presentation/providers/social_media_live_provider.dart';
@@ -3464,6 +3465,17 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                     "title": "Business",
                     "challengeType":ChallengeType.business,
                   },
+                );
+
+                return;
+              }
+              if (value == ChallengeType.group) {
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => GroupScreen(),
+                  ),
                 );
 
                 return;

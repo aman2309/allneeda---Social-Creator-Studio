@@ -7,6 +7,8 @@ import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/features/challenges/data/challenge_service.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/create_challenge_request.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/challenge_model.dart';
+import 'package:mr_amani_customer_app/features/challenges/models/create_group_request.dart';
+import 'package:mr_amani_customer_app/features/challenges/models/group_response.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/privacy_bottom_sheet.dart';
 
 import '../view/challenges/widgets/more_options_bottom_sheet.dart';
@@ -25,6 +27,7 @@ enum VsChallengeCategory {
   fashionFaceOff,
   custom,
 }
+
 class ChallengeController extends GetxController {
   final ChallengeService service = ChallengeService();
 
@@ -85,6 +88,22 @@ class ChallengeController extends GetxController {
   TextEditingController();
   final TextEditingController opinionHashtagController =
   TextEditingController();
+
+
+  /// ---------- GROUP ----------
+
+  final TextEditingController groupNameController =
+  TextEditingController();
+
+  final Rx<File?> selectedGroupImage = Rx<File?>(null);
+
+  final RxString groupCoverImage = "".obs;
+
+  final RxBool isUploadingGroupImage = false.obs;
+
+  final RxBool isCreatingGroup = false.obs;
+
+  final Rxn<GroupData> createdGroup = Rxn<GroupData>();
 
   /// ---------- Local ----------
 
@@ -322,6 +341,45 @@ class ChallengeController extends GetxController {
       vsImage2Url.value = "";
     }
   }
+
+  Future<void> pickGroupImage(ImageSource source) async {
+    try {
+      final XFile? picked = await picker.pickImage(
+        source: source,
+        imageQuality: 80,
+      );
+
+      if (picked == null) return;
+
+      selectedGroupImage.value = File(picked.path);
+
+      await uploadGroupImage();
+    } catch (e) {
+      debugPrint("Group Pick Image Error : $e");
+    }
+  }
+  Future<void> uploadGroupImage() async {
+    try {
+      if (selectedGroupImage.value == null) return;
+
+      isUploadingGroupImage.value = true;
+
+      final token = await TokenStorage.getAccessToken();
+
+      final url = await service.uploadImage(
+        file: selectedGroupImage.value!,
+        token: token,
+      );
+
+      if (url != null) {
+        groupCoverImage.value = url;
+      }
+    } catch (e) {
+      debugPrint("Group Upload Error : $e");
+    } finally {
+      isUploadingGroupImage.value = false;
+    }
+  }
   Future<bool> createChallenge(
       CreateChallengeRequest request, {
         bool isDraft = false,
@@ -361,6 +419,48 @@ class ChallengeController extends GetxController {
       isDraftLoading.value = false;
       isPostLoading.value = false;
     }
+  }
+  Future<bool> createGroup() async {
+    try {
+      isCreatingGroup.value = true;
+
+      final token = await TokenStorage.getAccessToken();
+
+      final request = CreateGroupRequest(
+        name: groupNameController.text.trim(),
+        coverImage: groupCoverImage.value,
+      );
+
+      final response = await service.createGroup(
+        request: request,
+        token: token,
+      );
+
+      if (!response.success) {
+        errorMessage.value = response.message;
+        return false;
+      }
+
+      createdGroup.value = response.data;
+
+      clearGroup();
+
+      return true;
+    } catch (e) {
+      errorMessage.value = e.toString();
+      return false;
+    } finally {
+      isCreatingGroup.value = false;
+    }
+  }
+  void clearGroup() {
+    groupNameController.clear();
+
+    selectedGroupImage.value = null;
+
+    groupCoverImage.value = "";
+
+    createdGroup.value = null;
   }
   void clearCreatedChallenge() {
     createdChallenge.value = null;
@@ -430,6 +530,7 @@ class ChallengeController extends GetxController {
     /// VS Challenge
     clearVsChallenge();
     clearReward();
+    clearGroup();
 
     /// Response
     clearCreatedChallenge();
@@ -446,6 +547,7 @@ class ChallengeController extends GetxController {
   @override
   void onClose() {
 
+    groupNameController.dispose();
     vsTitle1Controller.dispose();
     vsTitle2Controller.dispose();
 

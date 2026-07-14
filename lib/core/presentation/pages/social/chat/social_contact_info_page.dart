@@ -1518,7 +1518,7 @@ class _ReportBottomSheet extends StatelessWidget {
 }
 
 class CreateGroupBottomSheet extends StatefulWidget {
-  const CreateGroupBottomSheet();
+  const CreateGroupBottomSheet({super.key});
 
   @override
   State<CreateGroupBottomSheet> createState() =>
