@@ -14,7 +14,7 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/quick_vote_bottom_buttons.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/quick_vote_header.dart';
 
-import '../challenge_preview/challenge_preview_model.dart' hide ChallengeType;
+import '../challenge_preview/challenge_preview_model.dart';
 import 'widgets/upload_image_card.dart';
 
 class QuickVoteScreen extends StatefulWidget {
@@ -180,6 +180,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
 
     setState(() {});
   }
+
   final previewController = Get.put(
     ChallengePreviewController(),
     permanent: true,

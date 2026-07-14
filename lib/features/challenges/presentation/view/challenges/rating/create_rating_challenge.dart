@@ -38,16 +38,16 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/cross_posting_b
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/post_privacy_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_business_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_friends_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/upload_image_card.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/more_options_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/privacy_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/vs_upload_card.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
 
 
 
 /// Page for creating a post after selecting media (images or videos)
-class SocialCreateChallenge extends StatefulWidget {
-  const SocialCreateChallenge({
+class CreateRatingChallenge extends StatefulWidget {
+  const CreateRatingChallenge({
     super.key,
     this.title,
     required this.challengeType,
@@ -57,14 +57,10 @@ class SocialCreateChallenge extends StatefulWidget {
   final ChallengeType challengeType;
 
   @override
-  State<SocialCreateChallenge> createState() => _SocialCreateChallengeState();
+  State<CreateRatingChallenge> createState() => _CreateRatingChallengeState();
 }
 
-class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
-  final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _captionController = TextEditingController();
-  final TextEditingController _hashtagController = TextEditingController();
-  final TextEditingController _linkController = TextEditingController();
+class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
 
   /// Location from Add Location flow (address for display)
   String? _location;
@@ -158,7 +154,7 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
         print("FOUND USER ID => $userId");
         print("FOUND CONNECTION ID => $connectionId");
 
-        if (platform == null || platform.isEmpty) {
+        if (platform.isEmpty) {
           print("PLATFORM NULL OR EMPTY");
           continue;
         }
@@ -1059,8 +1055,6 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
     super.initState();
     loadConnectedPlatforms();
 
-
-
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _clearLocationIfPermissionDenied();
     });
@@ -1072,10 +1066,6 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _captionController.dispose();
-    _hashtagController.dispose();
-    _linkController.dispose();
     _dio.close();
     super.dispose();
   }
@@ -1147,11 +1137,11 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
               onTap: () {
                 FocusScope.of(context).requestFocus(FocusNode());
 
-                _captionController.text =
-                "${_captionController.text.trim()} #";
+                controller.ratingHashtagController.text =
+                "${controller.ratingHashtagController.text.trim()} #";
 
-                _captionController.selection = TextSelection.collapsed(
-                  offset: _captionController.text.length,
+                controller.ratingHashtagController.selection = TextSelection.collapsed(
+                  offset: controller.ratingHashtagController.text.length,
                 );
               },
             ),
@@ -1322,15 +1312,13 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
         SizedBox(height: 10.h),
 
         TextFormField(
-          controller: controller.vsCaptionController,
+          controller: controller.ratingCaptionController,
 
           style: TextStyle(
             color: Colors.white,
             fontSize: 16.sp,
           ),
 
-          // maxLines: 2,
-          // minLines: 2,
 
           decoration: InputDecoration(
             hintText: "Enter your caption",
@@ -1397,7 +1385,7 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
         SizedBox(height: 10.h),
 
         TextFormField(
-          controller: controller.vsHashtagController,
+          controller: controller.ratingHashtagController,
 
           style: TextStyle(
             color: Colors.white,
@@ -1458,6 +1446,30 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
         ),
 
         SizedBox(height: 16.h),
+
+        RichText(
+          text: TextSpan(
+            children: [
+              TextSpan(
+                text: "Duration",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              TextSpan(
+                text: " *",
+                style: TextStyle(
+                  color: Colors.red,
+                  fontSize: 18.sp,
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        SizedBox(height: 10.h),
         Obx(
               () {
             Map<String, String>? selectedItem;
@@ -1509,10 +1521,10 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
                   child: Text(
                     _selectedBusiness ?? 'Tag a business',
                     style: AppTypography.bodyMedium.copyWith(
-                      color: _selectedBusiness == null
-                          ? Colors.white
-                          : Colors.white,
-                      fontSize: 14.sp,fontWeight: FontWeight.bold
+                        color: _selectedBusiness == null
+                            ? Colors.white
+                            : Colors.white,
+                        fontSize: 14.sp,fontWeight: FontWeight.bold
                     ),
                   ),
                 ),
@@ -1567,8 +1579,8 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
                   child: Text(
                     _visibility,
                     style: AppTypography.bodyMedium.copyWith(
-                      color: Colors.white,
-                      fontSize: 14.sp,fontWeight: FontWeight.bold
+                        color: Colors.white,
+                        fontSize: 14.sp,fontWeight: FontWeight.bold
                     ),
                   ),
                 ),
@@ -1598,8 +1610,8 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
                 Text(
                   'More options',
                   style: AppTypography.bodyMedium.copyWith(
-                    color: Colors.white,
-                    fontSize: 14.sp,fontWeight: FontWeight.bold
+                      color: Colors.white,
+                      fontSize: 14.sp,fontWeight: FontWeight.bold
                   ),
                 ),
                 const Spacer(),
@@ -1620,8 +1632,8 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
                 Text(
                   'Cross-posting',
                   style: AppTypography.bodyMedium.copyWith(
-                    color: Colors.white,
-                    fontSize: 15.sp,fontWeight: FontWeight.bold
+                      color: Colors.white,
+                      fontSize: 15.sp,fontWeight: FontWeight.bold
                   ),
                 ),
                 const Spacer(),
@@ -1972,41 +1984,26 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
     permanent: true,
   );
 
-  Future<void> _submitVsChallenge() async {
+  Future<void> _postRatingChallenge() async {
 
     FocusScope.of(context).unfocus();
 
     final request = CreateChallengeRequest(
 
-      challengeType: "VSChallenge",
-
-      vsItem1: VsItemRequest(
-        image: controller.vsImage1Url.value,
-        title: controller.vsTitle1Controller.text.trim(),
-      ),
-
-      vsItem2: VsItemRequest(
-        image: controller.vsImage2Url.value,
-        title: controller.vsTitle2Controller.text.trim(),
-      ),
-      caption: controller.vsCaptionController.text.trim(),
-      hashtag: controller.vsHashtagController.text.trim(),
+      challengeType: "Rating",
+      coverImage: controller.coverImage.value,
+      caption: controller.ratingCaptionController.text.trim(),
+      hashtag: controller.ratingHashtagController.text.trim(),
       duration: controller.selectedDurationApi.value,
       location: _location,
-
       allowComments: controller.moreOptions.value.allowComments,
-
       allowReuse: controller.moreOptions.value.allowReuse,
-
       aiGeneratedContent:
       controller.moreOptions.value.aiGeneratedContent,
-
       saveToDevice:
       controller.moreOptions.value.saveToDevice,
-
       saveWithWatermark:
       controller.moreOptions.value.saveWithWatermark,
-
       privacy:
       controller.postPrivacy.value.apiValue,
       crossPost: false,
@@ -2019,9 +2016,10 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
 
       ),
       isDraft: false,
+
     );
 
-    debugPrint("========== VS REQUEST ==========");
+    debugPrint("========== RATING REQUEST ==========");
     debugPrint(request.toJson().toString());
 
     final success = await controller.createChallenge(request);
@@ -2036,19 +2034,11 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
 
     final request = CreateChallengeRequest(
 
-      challengeType: "VSChallenge",
+      challengeType: "Rating",
+      coverImage: controller.coverImage.value,
 
-      vsItem1: VsItemRequest(
-        image: controller.vsImage1Url.value,
-        title: controller.vsTitle1Controller.text.trim(),
-      ),
-
-      vsItem2: VsItemRequest(
-        image: controller.vsImage2Url.value,
-        title: controller.vsTitle2Controller.text.trim(),
-      ),
-      caption: controller.vsCaptionController.text.trim(),
-      hashtag: controller.vsHashtagController.text.trim(),
+      caption: controller.ratingCaptionController.text.trim(),
+      hashtag: controller.ratingHashtagController.text.trim(),
       duration: controller.selectedDurationApi.value,
       location: _location,
 
@@ -2079,7 +2069,7 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
 
     );
 
-    debugPrint("========== VS DRAFT ==========");
+    debugPrint("========== DRAFT ==========");
     debugPrint(request.toJson().toString());
 
     final success = await controller.createChallenge(
@@ -2092,331 +2082,228 @@ class _SocialCreateChallengeState extends State<SocialCreateChallenge> {
     }
   }
 
+
+  Future<void> _selectImage() async {
+
+    final source =
+    await showImageSourceBottomSheet(context);
+
+    if (source == null) return;
+
+    if (source == ChallengeImageSource.camera) {
+
+      controller.pickImage(ImageSource.camera);
+
+    } else {
+
+      controller.pickImage(ImageSource.gallery);
+
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF111111),
-      body: Column(
-        children: [
-          SizedBox(height: MediaQuery.of(context).padding.top + 2.h,),
-          QuickVoteHeader(
-            title: widget.title ??'',
+      body:  Obx(() {
+        return Column(
+          children: [
+            SizedBox(height: MediaQuery.of(context).padding.top + 2.h,),
+            QuickVoteHeader(
+              title: widget.title ??'',
 
-            onPreview: () {
+              onPreview: () {
 
-              final model = ChallengePreviewModel(
-                type: widget.challengeType ?? ChallengeType.quickVote,
+                final model = ChallengePreviewModel(
+                  type: widget.challengeType ?? ChallengeType.quickVote,
+                  title: controller.ratingCaptionController.text.trim(),
+                  image: controller.coverImage.value,
 
-                title: controller.vsTitle1Controller.text.trim(),
+                  caption: controller.ratingCaptionController.text.trim(),
 
-                image: controller.vsImage1Url.value,
+                  hashtag: controller.ratingHashtagController.text.trim(),
 
-                caption: controller.vsCaptionController.text.trim(),
+                  location: _location ?? "",
 
-                hashtag: controller.vsHashtagController.text.trim(),
+                  duration: controller.selectedDurationApi.value.isEmpty
+                      ? 0
+                      : int.tryParse(
+                    controller.selectedDurationApi.value
+                        .split("_")
+                        .first,
+                  ) ??
+                      0,
 
-                location: _location ?? "",
+                  question: "",
 
-                duration: controller.selectedDurationApi.value.isEmpty
-                    ? 0
-                    : int.tryParse(
-                  controller.selectedDurationApi.value
-                      .split("_")
-                      .first,
-                ) ??
-                    0,
+                  options: const [],
 
-                question: "",
+                  mention: _taggedFriends
+                      .map((e) => e.fullName ?? "")
+                      .join(", "),
 
-                options: const [],
+                  link: _links.join(", "),
+                );
 
-                mention: _taggedFriends
-                    .map((e) => e.fullName ?? "")
-                    .join(", "),
+                previewController.setPreview(model);
 
-                link: _links.join(", "),
-              );
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ChallengePreviewScreen(),
+                  ),
+                );
+              },
 
-              previewController.setPreview(model);
+              onMusicTap: () {
+                // Music
+              },
+              onClose: () => Navigator.pop(context),
+            ),
 
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const ChallengePreviewScreen(),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.only(
+                  top: 16.w,
+                  left: 16.w,
+                  right: 16.w,
+                  bottom: 16.h,
                 ),
-              );
-            },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: 12.h),
+                    UploadImageCard(
+                      imageFile:
+                      controller.selectedImage.value,
+                      isUploading:
+                      controller.isUploadingImage.value,
+                      onTap: _selectImage,
 
-            onMusicTap: () {
-              // Music
-            },
-            onClose: () => Navigator.pop(context),
-          ),
+                      onRemove: () {
 
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.only(
-                top: 16.w,
-                left: 16.w,
-                right: 16.w,
-                bottom: 16.h,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: 12.h),
+                        controller.selectedImage.value =
+                        null;
 
-                  Obx(() => VsUploadCard(
+                        controller.coverImage.value = "";
 
-                    title: "Upload image 1",
-
-                    image: controller.vsImage1.value,
-
-                    isUploading: controller.isUploadingVsImage1.value,
-
-                    onTap: () async {
-
-                      final source = await showImageSourceBottomSheet(context);
-
-                      if (source == null) return;
-
-                      controller.pickVsImage(
-                        1,
-                        source == ChallengeImageSource.camera
-                            ? ImageSource.camera
-                            : ImageSource.gallery,
-                      );
-                    },
-
-                    onRemove: () {
-
-                      controller.removeVsImage(1);
-
-                    },
-                  )),
-                  SizedBox(height: 15.h),
-
-                  Text(
-                    "Title",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 17.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-
-                  SizedBox(height: 8.h),
-
-                  TextField(
-
-                    controller: controller.vsTitle1Controller,
-
-                    style: const TextStyle(
-                      color: Colors.white,
+                      },
                     ),
 
-                    decoration: InputDecoration(
+                    SizedBox(height: 15.h),
 
-                      hintText: "Enter 1st image title",
+                    // Form fields matching Figma: Add Location, Title, Caption, Hashtag, Mention, Link, Privacy, More options, Share to
+                    _buildCreatePostFormFields(),
+                    SizedBox(height: 20.h),
 
-                      hintStyle: const TextStyle(
-                        color: Color(0xff808080),
-                      ),
-
-                      filled: true,
-
-                      fillColor: const Color(0xff181818),
-
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16.r),
-                        borderSide: const BorderSide(
-                          color: Color(0xff2A2A2A),
-                        ),
-                      ),
-
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16.r),
-                        borderSide: const BorderSide(
-                          color: Color(0xff2A2A2A),
-                        ),
-                      ),
-
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16.r),
-                        borderSide: const BorderSide(
-                          color: Colors.white24,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 15.h),
-
-                  Obx(() => VsUploadCard(
-
-                    title: "Upload image 2",
-
-                    image: controller.vsImage2.value,
-
-                    isUploading: controller.isUploadingVsImage2.value,
-
-                    onTap: () async {
-
-                      final source = await showImageSourceBottomSheet(context);
-
-                      if (source == null) return;
-
-                      controller.pickVsImage(
-                        2,
-                        source == ChallengeImageSource.camera
-                            ? ImageSource.camera
-                            : ImageSource.gallery,
-                      );
-                    },
-
-                    onRemove: () {
-
-                      controller.removeVsImage(2);
-
-                    },
-                  )),
-                  SizedBox(height: 12.h),
-
-                  Text(
-                    "Title",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 17.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-
-                  SizedBox(height: 8.h),
-
-                  TextField(
-                    controller: controller.vsTitle2Controller,
-
-                    style: const TextStyle(
-                      color: Colors.white,
-                    ),
-
-                    decoration: InputDecoration(
-                      hintText:
-                      "Enter 2nd image title",
-
-                      hintStyle: const TextStyle(
-                        color: Color(0xff808080),
-                      ),
-
-                      filled: true,
-
-                      fillColor: const Color(0xff181818),
-
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16.r),
-                        borderSide: const BorderSide(
-                          color: Color(0xff2A2A2A),
-                        ),
-                      ),
-
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16.r),
-                        borderSide: const BorderSide(
-                          color: Color(0xff2A2A2A),
-                        ),
-                      ),
-
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16.r),
-                        borderSide: const BorderSide(
-                          color: Colors.white24,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 15.h),
-
-                  // Form fields matching Figma: Add Location, Title, Caption, Hashtag, Mention, Link, Privacy, More options, Share to
-                  _buildCreatePostFormFields(),
-                  SizedBox(height: 20.h),
-
-                  Row(
-                    children: [
-
-                      Expanded(
-                        child: SizedBox(
-                          height: 56.h,
-                          child: OutlinedButton(
-                            onPressed:() => _saveVsDraft(),
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(
-                                color: Color(0xFF343434),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 56.h,
+                            child: Obx(
+                                  () => OutlinedButton(
+                                onPressed: controller.isDraftLoading.value
+                                    ? null
+                                    : () => _saveVsDraft(),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(
+                                    color: Color(0xFF343434),
+                                  ),
+                                  backgroundColor: const Color(0xFF151515),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(18.r),
+                                  ),
+                                ),
+                                child: controller.isDraftLoading.value
+                                    ? SizedBox(
+                                  width: 22.w,
+                                  height: 22.w,
+                                  child: const CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    valueColor:
+                                    AlwaysStoppedAnimation<Color>(Colors.white),
+                                  ),
+                                )
+                                    : Text(
+                                  "Save draft",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 17.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
-                              backgroundColor: const Color(0xFF151515),
-                              shape: RoundedRectangleBorder(
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(width: 14.w),
+
+                        Expanded(
+                          child: SizedBox(
+                            height: 56.h,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(18.r),
-                              ),
-                            ),
-                            child: Text(
-                              "Save draft",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 17.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      SizedBox(width: 14.w),
-
-                      Expanded(
-                        child: SizedBox(
-                          height: 56.h,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(18.r),
-                              gradient: const LinearGradient(
-                                begin: Alignment.centerLeft,
-                                end: Alignment.centerRight,
-                                colors: [
-                                  Color(0xFF3AA7FF),
-                                  Color(0xFFB13EFF),
-                                  Color(0xFFFF2E7A),
-                                ],
-                              ),
-                            ),
-                            child: ElevatedButton(
-                              onPressed:() => _submitVsChallenge(),
-
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(18.r),
+                                gradient: const LinearGradient(
+                                  begin: Alignment.centerLeft,
+                                  end: Alignment.centerRight,
+                                  colors: [
+                                    Color(0xFF3AA7FF),
+                                    Color(0xFFB13EFF),
+                                    Color(0xFFFF2E7A),
+                                  ],
                                 ),
                               ),
-                              child: Text(
-                                "Post",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 17.sp,
-                                  fontWeight: FontWeight.w700,
+                              child: Obx(
+                                    () => ElevatedButton(
+                                  onPressed: controller.isPostLoading.value
+                                      ? null
+                                      : () => _postRatingChallenge(),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.transparent,
+                                    shadowColor: Colors.transparent,
+                                    disabledBackgroundColor: Colors.transparent,
+                                    disabledForegroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(18.r),
+                                    ),
+                                  ),
+                                  child: controller.isPostLoading.value
+                                      ? SizedBox(
+                                    width: 22.w,
+                                    height: 22.w,
+                                    child: const CircularProgressIndicator(
+                                      strokeWidth: 2.2,
+                                      valueColor:
+                                      AlwaysStoppedAnimation<Color>(Colors.white),
+                                    ),
+                                  )
+                                      : Text(
+                                    "Post",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 17.sp,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 20.h),
-                ],
+                      ],
+                    ),
+                    SizedBox(height: 20.h),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        );
+      }),
+
     );
   }
 }

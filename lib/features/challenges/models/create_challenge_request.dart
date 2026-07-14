@@ -21,6 +21,12 @@ class CreateChallengeRequest {
   TaggedBusinessRequest? taggedBusiness;
   bool? isDraft;
 
+  String? title;
+  String? description;
+  String? rewardTitle;
+  String? rewardUsage;
+  String? rules;
+
   CreateChallengeRequest({
     this.challengeType,
     this.question,
@@ -43,6 +49,11 @@ class CreateChallengeRequest {
     this.challengeCategory,
     this.taggedBusiness,
     this.isDraft,
+    this.title,
+    this.description,
+    this.rewardTitle,
+    this.rewardUsage,
+    this.rules,
   });
 
   Map<String, dynamic> toJson() {
@@ -91,7 +102,11 @@ class CreateChallengeRequest {
     if (taggedBusiness != null) {
       json["taggedBusiness"] = taggedBusiness!.toJson();
     }
-
+    add("title", title);
+    add("title", description);
+    add("rewardTitle", rewardTitle);
+    add("rewardUsage", rewardUsage);
+    add("rules", rules);
     add("isDraft", isDraft);
 
     return json;

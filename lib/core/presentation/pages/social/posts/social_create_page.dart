@@ -3410,7 +3410,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                 if (result == null) return;
 
                 context.push(
-                  AppRoutes.socialCreateChallenge,
+                  AppRoutes.socialCreateVsChallenge,
                   extra: {
                     "title": result.title,
                     "challengeType": result.challengeType,
@@ -3420,14 +3420,55 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
                 return;
               }
+              if (value == ChallengeType.rating) {
 
-              // context.push(
-              //   AppRoutes.socialCreateChallenge,
-              //   extra: {
-              //     "title": value.name,
-              //     "challengeType": value,
-              //   },
-              // );
+                context.push(
+                  AppRoutes.createRatingChallenge,
+                  extra: {
+                    "title": "Rating",
+                    "challengeType":ChallengeType.rating,
+                  },
+                );
+
+                return;
+              }
+              if (value == ChallengeType.opinion) {
+
+                context.push(
+                  AppRoutes.createOpinion,
+                  extra: {
+                    "title": "Opinion",
+                    "challengeType":ChallengeType.opinion,
+                  },
+                );
+
+                return;
+              }
+              if (value == ChallengeType.local) {
+
+                context.push(
+                  AppRoutes.createLocal,
+                  extra: {
+                    "title": "Local",
+                    "challengeType":ChallengeType.local,
+                  },
+                );
+
+                return;
+              }
+              if (value == ChallengeType.business) {
+
+                context.push(
+                  AppRoutes.createBusiness,
+                  extra: {
+                    "title": "Business",
+                    "challengeType":ChallengeType.business,
+                  },
+                );
+
+                return;
+              }
+
 
             },
             onClose: () {

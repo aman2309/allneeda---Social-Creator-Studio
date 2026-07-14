@@ -71,6 +71,50 @@ class ChallengeController extends GetxController {
   final TextEditingController vsHashtagController =
   TextEditingController();
 
+  /// ---------- Rating ----------
+
+  final TextEditingController ratingCaptionController =
+  TextEditingController();
+
+  final TextEditingController ratingHashtagController =
+  TextEditingController();
+
+  /// ---------- Opinion ----------
+
+  final TextEditingController opinionCaptionController =
+  TextEditingController();
+  final TextEditingController opinionHashtagController =
+  TextEditingController();
+
+  /// ---------- Local ----------
+
+  final TextEditingController localTitleController =
+  TextEditingController();
+
+  final TextEditingController localDescriptionController =
+  TextEditingController();
+  final TextEditingController localHashtagController =
+  TextEditingController();
+
+  final TextEditingController localRulesController =
+  TextEditingController();
+
+
+  final TextEditingController rewardTitleController =
+  TextEditingController();
+
+  final TextEditingController rewardUsageController =
+  TextEditingController();
+
+  final RxBool hasReward = false.obs;
+
+  /// ---------- BUSINESS ----------
+  final TextEditingController businessTitleController =
+  TextEditingController();
+  final TextEditingController businessHashtagController =
+  TextEditingController();
+
+
   /// Duration UI
   final RxString selectedDuration = "".obs;
 
@@ -288,6 +332,7 @@ class ChallengeController extends GetxController {
       } else {
         isPostLoading.value = true;
       }
+
       errorMessage.value = "";
 
       final token = await TokenStorage.getAccessToken();
@@ -297,34 +342,63 @@ class ChallengeController extends GetxController {
         token: token,
       );
 
-      if (response.success) {
-
-        createdChallenge.value = response.data;
-        return true;
+      if (!response.success) {
+        errorMessage.value =
+            response.message ?? "Something went wrong";
+        return false;
       }
 
-      errorMessage.value = response.message ?? "Something went wrong";
-      return false;
+      createdChallenge.value = response.data;
 
+      /// IMPORTANT
+      clearAll();
+
+      return true;
     } catch (e) {
       errorMessage.value = e.toString();
       return false;
-
     } finally {
-
-      if (isDraft) {
-        isDraftLoading.value = false;
-      } else {
-        isPostLoading.value = false;
-      }
+      isDraftLoading.value = false;
+      isPostLoading.value = false;
     }
   }
-
   void clearCreatedChallenge() {
     createdChallenge.value = null;
     errorMessage.value = "";
   }
 
+  void saveReward({
+    required String title,
+    required String usage,
+  }) {
+    rewardTitleController.text = title.trim();
+    rewardUsageController.text = usage.trim();
+
+    hasReward.value = true;
+  }
+  void clearReward() {
+
+    rewardTitleController.clear();
+
+    rewardUsageController.clear();
+
+    hasReward.value = false;
+  }
+  void removeReward() {
+
+    clearReward();
+  }
+  void editReward({
+    required String title,
+    required String usage,
+  }) {
+
+    rewardTitleController.text = title;
+
+    rewardUsageController.text = usage;
+
+    hasReward.value = true;
+  }
   void clearVsChallenge() {
 
     vsImage1.value = null;
@@ -344,6 +418,30 @@ class ChallengeController extends GetxController {
 
     crossPost.value = false;
   }
+  void clearQuickVote() {
+    coverImage.value = "";
+    selectedImage.value = null;
+  }
+
+  void clearAll() {
+    /// Quick Vote
+    clearQuickVote();
+
+    /// VS Challenge
+    clearVsChallenge();
+    clearReward();
+
+    /// Response
+    clearCreatedChallenge();
+
+    /// Reset options
+    moreOptions.value = const PostMoreOptions();
+    postPrivacy.value = PostPrivacy.everyone;
+
+    errorMessage.value = "";
+  }
+
+
 
   @override
   void onClose() {

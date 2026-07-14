@@ -96,7 +96,11 @@ class AppRoutes {
   static const String socialCreateProfile = '/social/create-profile';
   static const String socialCreate = '/social/create';
   static const String socialCreatePost = '/social/create-post';
-  static const String socialCreateChallenge = '/social/create-challenge';
+  static const String socialCreateVsChallenge = '/social/create-challenge';
+  static const String createRatingChallenge = '/social/create-rating-challenge';
+  static const String createOpinion = '/social/create-opinion';
+  static const String createLocal = '/social/create-local';
+  static const String createBusiness = '/social/create-business';
   static const String socialPostPreviewSelect = '/social/post-preview-select';
   static const String socialTextPostCompose = '/social/text-post-compose';
   static const String socialTextPostStyleSelect = '/social/text-post-style-select';

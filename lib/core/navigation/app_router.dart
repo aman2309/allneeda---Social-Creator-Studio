@@ -74,7 +74,11 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/marketing/a
   import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_offline_media_viewer_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_delete_account_page.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
-import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/create_challenge/create_challenge.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/business/create_business_challenge.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/local/create_local_challenge.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/opinion/create_opinion.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/rating/create_rating_challenge.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/vs_challenge/create_challenge.dart';
   import 'package:mr_amani_customer_app/features/offline_media/data/models/offline_media_item.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_map_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_moods_page.dart';
@@ -166,7 +170,7 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
   import 'package:mr_amani_customer_app/features/user_addresses/domain/entities/user_address.dart';
 import 'package:mr_amani_customer_app/social_connect.dart';
 
-  import '../../features/social_media_live/data/models/social_media_live_model.dart';
+import '../../features/social_media_live/data/models/social_media_live_model.dart';
 import '../services/deep_link_service.dart';
   import '../utils/app_snackbar.dart';
   import 'app_routes.dart';
@@ -490,8 +494,8 @@ import '../services/deep_link_service.dart';
           },
         ),
         GoRoute(
-          path: AppRoutes.socialCreateChallenge,
-          name: 'socialCreateChallenge',
+          path: AppRoutes.socialCreateVsChallenge,
+          name: 'socialCreateVsChallenge',
           builder: (context, state) {
             final extra = state.extra as Map<String, dynamic>?;
 
@@ -502,7 +506,83 @@ import '../services/deep_link_service.dart';
             print("Router Title => $title");
             print("Router ChallengeType => ${challengeType.name}");
 
-            return SocialCreateChallenge(
+            return socialCreateVsChallenge(
+              title: title,
+              challengeType: challengeType,
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.createRatingChallenge,
+          name: 'createRatingChallenge',
+          builder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>?;
+
+            final String? title = extra?['title'] as String?;
+            final ChallengeType challengeType =
+            extra?['challengeType'] as ChallengeType;
+
+            print("Router Title => $title");
+            print("Router ChallengeType => ${challengeType.name}");
+
+            return CreateRatingChallenge(
+              title: title,
+              challengeType: challengeType,
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.createOpinion,
+          name: 'createOpinion',
+          builder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>?;
+
+            final String? title = extra?['title'] as String?;
+            final ChallengeType challengeType =
+            extra?['challengeType'] as ChallengeType;
+
+            print("Router Title => $title");
+            print("Router ChallengeType => ${challengeType.name}");
+
+            return CreateOpinion(
+              title: title,
+              challengeType: challengeType,
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.createLocal,
+          name: 'createLocal',
+          builder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>?;
+
+            final String? title = extra?['title'] as String?;
+            final ChallengeType challengeType =
+            extra?['challengeType'] as ChallengeType;
+
+            print("Router Title => $title");
+            print("Router ChallengeType => ${challengeType.name}");
+
+            return CreateLocalChallenge(
+              title: title,
+              challengeType: challengeType,
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.createBusiness,
+          name: 'createBusiness',
+          builder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>?;
+
+            final String? title = extra?['title'] as String?;
+            final ChallengeType challengeType =
+            extra?['challengeType'] as ChallengeType;
+
+            print("Router Title => $title");
+            print("Router ChallengeType => ${challengeType.name}");
+
+            return CreateBusinessChallenge(
               title: title,
               challengeType: challengeType,
             );
