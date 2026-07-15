@@ -1,268 +1,207 @@
 import 'package:flutter/material.dart';
-
-import '../../../../core/presentation/models/live/live_gift_model.dart';
-import '../../../../core/presentation/models/live/live_goal_model.dart';
-import '../../../../core/presentation/models/live/live_goal_request.dart';
-
+import '../../domain/entities/live_gift.dart';
+import '../../domain/entities/live_goal.dart';
 import '../../domain/repositories/live_gift_repository.dart';
+
 class LiveGoalProvider extends ChangeNotifier {
-LiveGoalProvider(
-this._repository,
-);
+  LiveGoalProvider(this._repository);
 
-final LiveGiftRepository _repository;
+  final LiveGiftRepository _repository;
 
-bool isLoading = false;
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
 
-bool isSaving = false;
+  bool _isSaving = false;
+  bool get isSaving => _isSaving;
 
-bool isDeleting = false;
+  String? _error;
+  String? get error => _error;
 
-bool autoAdd = true;
+  List<LiveGift> _gifts = [];
+  List<LiveGift> get gifts => _gifts;
 
-bool giftsLoaded = false;
+  LiveGoal? _currentGoal;
+  LiveGoal? get currentGoal => _currentGoal;
+  set currentGoal(LiveGoal? value) {
+    _currentGoal = value;
+    notifyListeners();
+  }
 
-List<LiveGiftModel> gifts = [];
+  LiveGift? _selectedGift;
+  LiveGift? get selectedGift => _selectedGift;
+  set selectedGift(LiveGift? value) {
+    _selectedGift = value;
+    notifyListeners();
+  }
 
-LiveGiftModel? selectedGift;
+  final List<int> _quantities = [10, 50, 100, 200, 500, 1000];
+  List<int> get quantities => _quantities;
 
-LiveGoalModel? currentGoal;
+  int _selectedQuantity = 100;
+  int get selectedQuantity => _selectedQuantity;
+  set selectedQuantity(int value) {
+    _selectedQuantity = value;
+    notifyListeners();
+  }
 
-final TextEditingController descriptionController =
-TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
 
-int selectedQuantity = 10;
+  bool _autoAdd = false;
+  bool get autoAdd => _autoAdd;
+  void toggleAutoAdd(bool value) {
+    _autoAdd = value;
+    notifyListeners();
+  }
 
-final List<int> quantities = const [
-10,
-20,
-30,
-40,
-60,
-100,
-];
+  void selectGift(LiveGift gift) {
+    _selectedGift = gift;
+    notifyListeners();
+  }
 
+  void selectQuantity(int quantity) {
+    _selectedQuantity = quantity;
+    notifyListeners();
+  }
 
+  Future<void> loadGifts() async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
 
-void selectGift(
-    LiveGiftModel gift,
-    ) {
-  selectedGift = gift;
-  notifyListeners();
-}
+    final result = await _repository.getAllGifts(const GetAllLiveGiftsParams());
 
-void selectQuantity(
-    int quantity,
-    ) {
-  selectedQuantity = quantity;
+    result.fold(
+      (failure) {
+        _error = failure.message;
+        _isLoading = false;
+        notifyListeners();
+      },
+      (gifts) {
+        _gifts = gifts;
+        if (_gifts.isNotEmpty && _selectedGift == null) {
+          _selectedGift = _gifts.first;
+        }
+        _isLoading = false;
+        notifyListeners();
+      },
+    );
+  }
 
-  notifyListeners();
-}
-void toggleAutoAdd(
-    bool value,
-    ) {
-  autoAdd = value;
+  Future<void> loadGoal(String liveId) async {
+    _isLoading = true;
+    notifyListeners();
 
-  notifyListeners();
-}
-void clear() {
-  selectedGift = null;
+    final result = await _repository.getGoal(liveId);
 
-  currentGoal = null;
+    result.fold(
+      (failure) {
+        _error = failure.message;
+        _isLoading = false;
+        notifyListeners();
+      },
+      (goal) {
+        _currentGoal = goal;
+        if (goal != null) {
+          descriptionController.text = goal.description;
+          _selectedQuantity = goal.targetQuantity;
+          _autoAdd = goal.autoAddToFutureLives;
+          // Note: we don't set _selectedGift here as we might not have the full list yet
+        }
+        _isLoading = false;
+        notifyListeners();
+      },
+    );
+  }
 
-  descriptionController.clear();
+  Future<bool> createGoal(String liveId) async {
+    if (_selectedGift == null) return false;
 
-  selectedQuantity = 10;
+    _isSaving = true;
+    notifyListeners();
 
-  autoAdd = true;
-
-  notifyListeners();
-}
-
-
-Future<void> loadGifts() async {
-  if (giftsLoaded) return;
-
-  isLoading = true;
-
-  notifyListeners();
-
-  final result = await _repository.getAllGifts(
-    const GetAllLiveGiftsParams(),
-  );
-
-  result.fold(
-        (l) {},
-        (r) {
-      gifts = r;
-
-      giftsLoaded = true;
-    },
-  );
-
-  isLoading = false;
-
-  notifyListeners();
-}
-
-Future<void> loadGoal(
-    String liveId,
-    ) async {
-  final result = await _repository.getGoal(
-    liveId,
-  );
-
-  result.fold(
-        (l) {},
-        (goal) {
-      currentGoal = goal;
-
-      if (goal == null) return;
-
-      descriptionController.text =
-          goal.description;
-
-      selectedQuantity =
-          goal.targetQuantity;
-
-      autoAdd =
-          goal.autoAddToFutureLives;
-
-      try {
-        selectedGift = gifts.firstWhere(
-              (e) =>
-          e.id ==
-              goal.giftId,
-        );
-      } catch (_) {}
-    },
-  );
-
-  notifyListeners();
-}
-
-Future<bool> createGoal(
-    String liveId,
-    ) async {
-  if (selectedGift == null) return false;
-
-  isSaving = true;
-
-  notifyListeners();
-
-  final result =
-  await _repository.createGoal(
-    CreateLiveGoalParams(
-      liveId: liveId,
-      request: LiveGoalRequest(
-        giftId: selectedGift!.id,
-        description:
-        descriptionController.text.trim(),
-        targetQuantity:
-        selectedQuantity,
-        autoAddToFutureLives:
-        autoAdd,
+    final result = await _repository.createGoal(
+      CreateLiveGoalParams(
+        liveId: liveId,
+        giftId: _selectedGift!.id,
+        description: descriptionController.text,
+        targetQuantity: _selectedQuantity,
+        autoAddToFutureLives: _autoAdd,
       ),
-    ),
-  );
+    );
 
-  bool success = false;
+    return result.fold(
+      (failure) {
+        _error = failure.message;
+        _isSaving = false;
+        notifyListeners();
+        return false;
+      },
+      (goal) {
+        _currentGoal = goal;
+        _isSaving = false;
+        notifyListeners();
+        return true;
+      },
+    );
+  }
 
-  result.fold(
-        (l) {},
-        (goal) {
-      currentGoal = goal;
+  Future<bool> updateGoal(String liveId) async {
+    if (_selectedGift == null) return false;
 
-      success = true;
-    },
-  );
+    _isSaving = true;
+    notifyListeners();
 
-  isSaving = false;
-
-  notifyListeners();
-
-  return success;
-}
-
-
-
-Future<bool> updateGoal(
-    String liveId,
-    ) async {
-  if (selectedGift == null) return false;
-
-  isSaving = true;
-
-  notifyListeners();
-
-  final result =
-  await _repository.updateGoal(
-    UpdateLiveGoalParams(
-      liveId: liveId,
-      request: LiveGoalRequest(
-        giftId: selectedGift!.id,
-        description:
-        descriptionController.text.trim(),
-        targetQuantity:
-        selectedQuantity,
-        autoAddToFutureLives:
-        autoAdd,
+    final result = await _repository.updateGoal(
+      UpdateLiveGoalParams(
+        liveId: liveId,
+        giftId: _selectedGift!.id,
+        description: descriptionController.text,
+        targetQuantity: _selectedQuantity,
+        autoAddToFutureLives: _autoAdd,
       ),
-    ),
-  );
+    );
 
-  bool success = false;
+    return result.fold(
+      (failure) {
+        _error = failure.message;
+        _isSaving = false;
+        notifyListeners();
+        return false;
+      },
+      (goal) {
+        _currentGoal = goal;
+        _isSaving = false;
+        notifyListeners();
+        return true;
+      },
+    );
+  }
 
-  result.fold(
-        (l) {},
-        (goal) {
-      currentGoal = goal;
+  Future<bool> deleteGoal(String liveId) async {
+    _isLoading = true;
+    notifyListeners();
 
-      success = true;
-    },
-  );
+    final result = await _repository.deleteGoal(liveId);
 
-  isSaving = false;
+    return result.fold(
+      (failure) {
+        _error = failure.message;
+        _isLoading = false;
+        notifyListeners();
+        return false;
+      },
+      (_) {
+        _currentGoal = null;
+        _isLoading = false;
+        notifyListeners();
+        return true;
+      },
+    );
+  }
 
-  notifyListeners();
-
-  return success;
-}
-
-Future<bool> deleteGoal(
-    String liveId,
-    ) async {
-  isDeleting = true;
-
-  notifyListeners();
-
-  final result =
-  await _repository.deleteGoal(
-    liveId,
-  );
-
-  bool success = false;
-
-  result.fold(
-        (l) {},
-        (_) {
-      clear();
-
-      success = true;
-    },
-  );
-
-  isDeleting = false;
-
-  notifyListeners();
-
-  return success;
-}
-
-@override
-void dispose() {
-  descriptionController.dispose();
-
-  super.dispose();
-}
+  @override
+  void dispose() {
+    descriptionController.dispose();
+    super.dispose();
+  }
 }

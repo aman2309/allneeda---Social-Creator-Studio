@@ -57,8 +57,8 @@
   import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_transfer_chats_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_video_call_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_explore_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_live_streams_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_live_viewing_page.dart';
+  import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_streams_page.dart';
+  import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_viewing_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_search_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/marketing/allneeda_marketing_hub_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/notfication/social_notifications_page.dart';
@@ -135,8 +135,8 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
   import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_change_dob_success_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_profile_settings_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/user_profile_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/social/rooms/live_music_room_page.dart';
-  import 'package:mr_amani_customer_app/core/presentation/pages/social/rooms/social_live_rooms_search_page.dart';
+  import 'package:mr_amani_customer_app/features/live/presentation/pages/live_music_room_page.dart';
+  import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_rooms_search_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/rooms/social_music_room_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/rooms/social_new_room_page.dart';
   import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_account_settings_page.dart';
@@ -170,7 +170,7 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
   import 'package:mr_amani_customer_app/features/user_addresses/domain/entities/user_address.dart';
 import 'package:mr_amani_customer_app/social_connect.dart';
 
-import '../../features/social_media_live/data/models/social_media_live_model.dart';
+  import '../../features/live/data/models/social_media_live_model.dart';
 import '../services/deep_link_service.dart';
   import '../utils/app_snackbar.dart';
   import 'app_routes.dart';

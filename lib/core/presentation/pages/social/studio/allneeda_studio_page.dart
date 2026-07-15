@@ -10,7 +10,7 @@ import '../../../../themes/app_typography.dart';
 import 'widgets/studio_analytics_section.dart';
 import 'widgets/studio_creator_academy_section.dart';
 import 'widgets/studio_inspiration_section.dart';
-import 'widgets/studio_live_tab_content.dart';
+import '../../../../../features/live/presentation/widgets/studio_live_tab_content.dart';
 import 'widgets/studio_monetization_section.dart';
 import 'widgets/studio_more_tools_section.dart';
 import 'widgets/studio_start_creating_button.dart';

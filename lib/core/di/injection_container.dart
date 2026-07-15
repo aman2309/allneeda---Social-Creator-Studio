@@ -1,7 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/delete_user.dart';
-import 'package:mr_amani_customer_app/features/live/domain/repositories/live_gift_repository_impl.dart';
+import 'package:mr_amani_customer_app/features/live/data/repositories/live_gift_repository_impl.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/live_goal_provider.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/confirm_stripe_payment_intent.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/create_stripe_payment_intent.dart';
@@ -187,9 +187,15 @@ import '../../features/support/data/repositories/help_feedback_repository_impl.d
 import '../../features/support/domain/repositories/help_feedback_repository.dart';
 import '../../features/support/domain/usecases/submit_feedback.dart';
 import '../../features/support/presentation/providers/feedback_provider.dart';
-import '../../features/social_media_live/data/datasources/social_media_live_remote_data_source.dart';
-import '../../features/social_media_live/data/datasources/social_media_live_remote_data_source_impl.dart';
-import '../../features/social_media_live/presentation/providers/social_media_live_provider.dart';
+import '../../features/live/presentation/providers/social_media_live_provider.dart';
+import '../../features/live/data/datasources/live_remote_data_source.dart';
+import '../../features/live/data/datasources/live_remote_data_source_impl.dart';
+import '../../features/live/data/repositories/live_repository_impl.dart';
+import '../../features/live/domain/repositories/live_repository.dart';
+import '../../features/live/presentation/providers/comment_manager.dart';
+import '../../features/live/domain/repositories/live_streaming_repository.dart';
+import '../../features/live/data/datasources/agora_live_service.dart';
+import '../../features/live/data/services/live_socket_service.dart';
 import '../../features/user_addresses/data/datasources/user_address_remote_data_source.dart';
 import '../../features/user_addresses/data/datasources/user_address_remote_data_source_impl.dart';
 import '../../features/user_addresses/data/repositories/user_address_repository_impl.dart';
@@ -225,9 +231,8 @@ import '../network/network_info.dart';
 import '../network/socket_service.dart';
 
 
-import 'package:mr_amani_customer_app/core/data/remote/live/live_gift_remote_datasource.dart';
+import 'package:mr_amani_customer_app/features/live/data/datasources/live_gift_remote_datasource.dart';
 import 'package:mr_amani_customer_app/features/live/domain/repositories/live_gift_repository.dart';
-import 'package:mr_amani_customer_app/features/live/presentation/providers/live_goal_provider.dart';
 
 /// Dependency injection container
 final GetIt sl = GetIt.instance;
@@ -239,6 +244,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => DioClient(ApiClient.instance));
   sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(Connectivity()));
   sl.registerLazySingleton(() => SocketService.instance);
+  sl.registerLazySingleton<LiveSocketService>(() => LiveSocketServiceImpl());
 
   // File Upload feature - Data sources
   sl.registerLazySingleton<FileUploadRemoteDataSource>(
@@ -811,9 +817,24 @@ Future<void> init() async {
     () => SocialMediaLiveRemoteDataSourceImpl(sl<DioClient>()),
   );
 
+  // Social Media Live feature - Repositories
+  sl.registerLazySingleton<SocialMediaLiveRepository>(
+    () => SocialMediaLiveRepositoryImpl(sl()),
+  );
+
   // Social Media Live feature - Providers
   sl.registerFactory(
-    () => SocialMediaLiveProvider(sl<SocialMediaLiveRemoteDataSource>()),
+    () => SocialMediaLiveProvider(sl(), sl()),
+  );
+
+  // Live Comment feature
+  sl.registerFactory(
+    () => CommentManager(sl(), sl()),
+  );
+
+  // Live Streaming service
+  sl.registerLazySingleton<LiveStreamingRepository>(
+    () => LiveStreamingService.instance,
   );
 
 

@@ -34,7 +34,7 @@ import 'package:mr_amani_customer_app/core/utils/video_duration_helper.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
 import 'package:mr_amani_customer_app/core/widgets/feed_adaptive_image.dart';
 import 'package:mr_amani_customer_app/core/widgets/feed_style_video_controls_overlay.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_gift_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_gift_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/share_reel_bottom_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';

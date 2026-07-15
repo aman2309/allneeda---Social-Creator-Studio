@@ -1,0 +1,80 @@
+import '../entities/guest_request.dart';
+import '../entities/invite_guest.dart';
+import '../entities/moderator_control.dart';
+import '../entities/moderator.dart';
+import '../entities/live_stats.dart';
+import '../entities/live_viewer.dart';
+import '../entities/social_media_live.dart';
+import '../entities/live_settings.dart';
+
+abstract class SocialMediaLiveRepository {
+  Future<({List<SocialMediaLive> data, int currentPage, bool hasMore})>
+  getAllSocialMediaLives({int page = 1, int limit = 10});
+
+  Future<bool> inviteLiveGuests({
+    required String liveId,
+    required List<String> userIds,
+  });
+
+  Future<List<LiveViewer>> getLiveAudience(String liveId);
+
+  Future<void> removeLiveAudience({
+    required String liveId,
+    required String userId,
+  });
+
+  Future<LiveStats> getLiveStats(String liveId);
+
+  Future<List<InviteGuest>> getInviteGuestList({required String liveId});
+
+  Future<List<GuestRequest>> getGuestRequests({required String liveId});
+
+  Future<void> acceptGuestRequest({
+    required String liveId,
+    required String userId,
+  });
+
+  Future<void> rejectGuestRequest({
+    required String liveId,
+    required String userId,
+  });
+
+  Future<({List<Moderator> moderators, List<Moderator> addMore})>
+  getModerators({required String liveId, String? search});
+
+  Future<void> inviteModerator({
+    required String liveId,
+    required String userId,
+  });
+
+  Future<void> removeModerator({
+    required String liveId,
+    required String userId,
+  });
+
+  Future<ModeratorControl> getModeratorControls({
+    required String liveId,
+    required String userId,
+  });
+
+  Future<void> updateModeratorControls({
+    required String liveId,
+    required String userId,
+    required ModeratorControl controls,
+  });
+
+  Future<bool> updateLiveCommentSettings({
+    required String liveId,
+    required LiveSettings settings,
+  });
+
+  Future<bool> sendLiveLike({required int liveId, required bool status});
+
+  Future<bool> sendLiveComment({
+    required int liveId,
+    required int commentId,
+    required String commentText,
+  });
+
+  Future<bool> giveVirtualCoin({required int liveId, required int virtualCoin});
+}

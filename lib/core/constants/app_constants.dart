@@ -28,6 +28,21 @@ class AppConstants {
     return '$normalized/auth/api';
   }
 
+  /// Dedicated socket origin for live streaming.
+  /// Strips any trailing slashes or path segments from [baseUrl].
+  static String get liveSocketOrigin {
+    final uri = Uri.parse(baseUrl.trim());
+    if (uri.scheme.isEmpty || uri.host.isEmpty) return baseUrl.trim();
+    
+    // For standard ports, return origin without explicit port to avoid library handshake mangling.
+    // If a custom port is explicitly provided in baseUrl (like :3003), preserve it.
+    if (uri.hasPort && uri.port != 443 && uri.port != 80) {
+      return '${uri.scheme}://${uri.host}:${uri.port}';
+    }
+    
+    return '${uri.scheme}://${uri.host}';
+  }
+
   // Google Maps API Key
   static const String googleMapsApiKey =
       'AIzaSyD4DzY9Rd2GPbZb1WulCqRtPdI9lo2fvNM';

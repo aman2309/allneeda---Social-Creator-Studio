@@ -11,7 +11,7 @@ import 'package:mr_amani_customer_app/core/network/dio_client.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/widgets/inbox_notification_card.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
-import 'package:mr_amani_customer_app/core/services/live_streaming_service.dart';
+import 'package:mr_amani_customer_app/features/live/data/datasources/agora_live_service.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';

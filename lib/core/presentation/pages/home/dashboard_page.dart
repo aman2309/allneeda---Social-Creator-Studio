@@ -16,7 +16,7 @@ import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/home/explore_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_live_streams_page.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_streams_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_comments_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/providers/people_you_may_know_provider.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_follow_buddies_page.dart';
@@ -32,7 +32,7 @@ import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/services/global_video_controller.dart';
 import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_gift_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_gift_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/services/audius_service.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart'
     show Song;

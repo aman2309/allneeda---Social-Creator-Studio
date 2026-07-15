@@ -1,0 +1,718 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import '../models/send_live_like_request.dart';
+import '../models/send_live_like_response.dart';
+import '../models/send_live_comment_request.dart';
+import '../models/send_live_comment_response.dart';
+import '../models/guest_request_model.dart';
+import '../models/invite_guest_model.dart';
+import '../models/invite_live_guest_request.dart';
+import '../models/invite_live_guest_response.dart';
+import '../models/live_comment_settings_request_model.dart';
+import '../models/live_comment_settings_response_model.dart';
+import '../models/moderator_control_model.dart';
+import '../models/moderator_list_response.dart';
+import '../models/live_stats_model.dart';
+import '../models/live_viewer_model.dart';
+
+import '../../../../core/error/exceptions.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/dio_client.dart';
+import 'live_remote_data_source.dart';
+
+/// Remote data source implementation for social media live
+class SocialMediaLiveRemoteDataSourceImpl
+    implements SocialMediaLiveRemoteDataSource {
+  SocialMediaLiveRemoteDataSourceImpl(this._dioClient);
+
+  final DioClient _dioClient;
+
+  @override
+  Future<SocialMediaLiveResponseModel> getAllSocialMediaLives({
+    int page = 1,
+    int limit = 10,
+  }) async {
+    try {
+      debugPrint('SocialMediaLiveRemoteDataSource: Fetching live streams');
+      debugPrint('  - Page: $page, Limit: $limit');
+
+      final response = await _dioClient.get(
+        ApiEndpoints.getAllSocialMediaLives,
+        queryParameters: {'page': page, 'limit': limit},
+      );
+
+      debugPrint('SocialMediaLiveRemoteDataSource: Response received');
+      debugPrint('  - Status code: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+
+        if (data is Map<String, dynamic>) {
+          final success = data['success'];
+          if (success is bool && success) {
+            final result = SocialMediaLiveResponseModel.fromJson(data);
+            debugPrint(
+              'SocialMediaLiveRemoteDataSource: Parsed ${result.data.length} live streams',
+            );
+            return result;
+          }
+        }
+
+        throw const ServerException('Invalid response format');
+      } else {
+        throw ServerException(
+          'Failed to fetch live streams',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      debugPrint(
+        'SocialMediaLiveRemoteDataSource: DioException - ${e.message}',
+      );
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      } else {
+        throw ServerException(
+          e.response?.data?['message'] as String? ??
+              e.message ??
+              'Server error occurred',
+          statusCode: e.response?.statusCode,
+        );
+      }
+    } catch (e) {
+      debugPrint('SocialMediaLiveRemoteDataSource: Exception - $e');
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<InviteLiveGuestResponseModel> inviteLiveGuests({
+    required String liveId,
+    required InviteLiveGuestRequestModel request,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.inviteLiveGuests(liveId),
+        data: request.toJson(),
+      );
+
+      if (response.statusCode == 200) {
+        return InviteLiveGuestResponseModel.fromJson(response.data);
+      }
+
+      throw ServerException(
+        'Failed to invite guests',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? "Network error");
+      }
+
+      throw ServerException(
+        e.response?.data?['message'] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<LiveViewerResponseModel> getLiveAudience(String liveId) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.getLiveAudience(liveId),
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+
+        if (data is Map<String, dynamic>) {
+          return LiveViewerResponseModel.fromJson(data);
+        }
+
+        throw const ServerException('Invalid response format');
+      }
+
+      throw ServerException(
+        'Failed to fetch viewers',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw const NotFoundException('Audience endpoint not found');
+      } else if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      } else {
+        throw ServerException(
+          e.response?.data?['message'] ?? e.message ?? 'Server error occurred',
+          statusCode: e.response?.statusCode,
+        );
+      }
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+
+      throw ServerException('Unexpected error: ${e.toString()}');
+    }
+  }
+
+  @override
+  Future<void> removeLiveAudience({
+    required String liveId,
+    required String userId,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.removeLiveAudience(liveId),
+        data: {"userId": userId},
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          'Failed to remove viewer',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw const NotFoundException('Remove viewer endpoint not found');
+      } else if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      } else {
+        throw ServerException(
+          e.response?.data?['message'] ?? e.message ?? 'Server error occurred',
+          statusCode: e.response?.statusCode,
+        );
+      }
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+
+      throw ServerException('Unexpected error: ${e.toString()}');
+    }
+  }
+
+  @override
+  Future<LiveStatsResponseModel> getLiveStats(String liveId) async {
+    try {
+      final response = await _dioClient.get(ApiEndpoints.getLiveStats(liveId));
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+
+        if (data is Map<String, dynamic>) {
+          return LiveStatsResponseModel.fromJson(data);
+        }
+
+        throw const ServerException('Invalid response format');
+      }
+
+      throw ServerException(
+        'Failed to fetch live stats',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw const NotFoundException('Live stats endpoint not found');
+      }
+
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+
+      throw ServerException(
+        e.response?.data?['message'] ?? e.message ?? 'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+
+      throw ServerException('Unexpected error: ${e.toString()}');
+    }
+  }
+
+  @override
+  Future<List<InviteGuestModel>> getInviteGuestList({
+    required String liveId,
+  }) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.getInviteGuestList(liveId),
+      );
+
+      if (response.statusCode == 200) {
+        final json = response.data;
+
+        return (json["data"] as List)
+            .map((e) => InviteGuestModel.fromJson(e))
+            .toList();
+      }
+
+      throw ServerException(
+        "Unable to load guest list",
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        throw NetworkException(e.message ?? "Network Error");
+      }
+
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<List<GuestRequestModel>> getGuestRequests({
+    required String liveId,
+  }) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.getGuestRequests(liveId),
+      );
+
+      if (response.statusCode == 200) {
+        final json = response.data;
+
+        return (json["data"] as List)
+            .map((e) => GuestRequestModel.fromJson(e))
+            .toList();
+      }
+
+      throw ServerException(
+        "Unable to load requests",
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        throw NetworkException(e.message ?? "Network Error");
+      }
+
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<void> acceptGuestRequest({
+    required String liveId,
+    required String userId,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.acceptGuestRequest(liveId),
+        data: {"userId": userId},
+      );
+
+      if (response.statusCode != 200) {
+        throw ServerException("Accept failed", statusCode: response.statusCode);
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<void> rejectGuestRequest({
+    required String liveId,
+    required String userId,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.rejectGuestRequest(liveId),
+        data: {"userId": userId},
+      );
+
+      if (response.statusCode != 200) {
+        throw ServerException("Reject failed", statusCode: response.statusCode);
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<ModeratorListResponse> getModerators({
+    required String liveId,
+    String? search,
+  }) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.getModerators(liveId, search: search),
+      );
+
+      if (response.statusCode == 200) {
+        return ModeratorListResponse.fromJson(response.data["data"]);
+      }
+
+      throw ServerException(
+        "Unable to fetch moderators",
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<void> inviteModerator({
+    required String liveId,
+    required String userId,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.inviteModerator(liveId),
+        data: {"userId": userId},
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          "Failed to invite moderator",
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        throw NetworkException(e.message ?? "Network Error");
+      }
+
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<void> removeModerator({
+    required String liveId,
+    required String userId,
+  }) async {
+    try {
+      final response = await _dioClient.delete(
+        ApiEndpoints.removeModerator(liveId),
+        data: {"userId": userId},
+      );
+
+      if (response.statusCode != 200) {
+        throw ServerException(
+          "Failed to remove moderator",
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        throw NetworkException(e.message ?? "Network Error");
+      }
+
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<ModeratorControlModel> getModeratorControls({
+    required String liveId,
+    required String userId,
+  }) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.moderatorControls(liveId, userId),
+      );
+
+      if (response.statusCode == 200) {
+        return ModeratorControlModel.fromJson(response.data["data"]);
+      }
+
+      throw ServerException(
+        "Unable to fetch moderator controls",
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        throw NetworkException(e.message ?? "Network Error");
+      }
+
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<void> updateModeratorControls({
+    required String liveId,
+    required String userId,
+    required ModeratorControlModel controls,
+  }) async {
+    try {
+      final response = await _dioClient.put(
+        ApiEndpoints.moderatorControls(liveId, userId),
+        data: controls.toJson(),
+      );
+
+      if (response.statusCode != 200) {
+        throw ServerException(
+          "Unable to update controls",
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        throw NetworkException(e.message ?? "Network Error");
+      }
+
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<LiveCommentSettingsResponseModel> updateLiveCommentSettings({
+    required String liveId,
+    required LiveCommentSettingsRequestModel request,
+  }) async {
+    try {
+      debugPrint("");
+      debugPrint("========== UPDATE LIVE SETTINGS ==========");
+      debugPrint("Live ID : $liveId");
+      debugPrint(
+        "Endpoint : ${ApiEndpoints.updateLiveCommentSettings(liveId)}",
+      );
+      debugPrint("Request : ${request.toJson()}");
+
+      final response = await _dioClient.patch(
+        ApiEndpoints.updateLiveCommentSettings(liveId),
+        data: request.toJson(),
+      );
+
+      debugPrint("Status Code : ${response.statusCode}");
+      debugPrint("Response : ${response.data}");
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final model = LiveCommentSettingsResponseModel.fromJson(response.data);
+
+        debugPrint("Success : ${model.message}");
+        debugPrint("=========================================");
+        debugPrint("");
+
+        return model;
+      }
+
+      throw ServerException(
+        "Unable to update live settings",
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      debugPrint("");
+      debugPrint("========== UPDATE LIVE SETTINGS ERROR ==========");
+      debugPrint("Status : ${e.response?.statusCode}");
+      debugPrint("Message : ${e.response?.data}");
+      debugPrint("===============================================");
+      debugPrint("");
+
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? "Network Error");
+      }
+
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      debugPrint("");
+      debugPrint("========== UPDATE LIVE SETTINGS EXCEPTION ==========");
+      debugPrint(e.toString());
+      debugPrint("===================================================");
+      debugPrint("");
+
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<SendLiveLikeResponse> sendLiveLike(SendLiveLikeRequest request) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.createLiveLike,
+        data: request.toJson(),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          return SendLiveLikeResponse.fromJson(data);
+        }
+        throw const ServerException('Invalid response format');
+      } else {
+        throw ServerException(
+          'Failed to send live like',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      } else {
+        throw ServerException(
+          e.response?.data?['message'] as String? ??
+              e.message ??
+              'Server error occurred',
+          statusCode: e.response?.statusCode,
+        );
+      }
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<SendLiveCommentResponse> sendLiveComment(
+    SendLiveCommentRequest request,
+  ) async {
+    try {
+      debugPrint('[LIVE_COMMENT_REST][REQUEST] endpoint=${ApiEndpoints.createLiveComment} liveId=${request.socialMediaLiveId} messageLength=${request.commentText.length}');
+      final response = await _dioClient.post(
+        ApiEndpoints.createLiveComment,
+        data: request.toJson(),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          final result = SendLiveCommentResponse.fromJson(data);
+          debugPrint('[LIVE_COMMENT_REST][SUCCESS] status=${response.statusCode} commentId=${result.data?.id}');
+          return result;
+        }
+        throw const ServerException('Invalid response format');
+      } else {
+        debugPrint('[LIVE_COMMENT_REST][ERROR] status=${response.statusCode} body=${response.data}');
+        throw ServerException(
+          'Failed to send live comment',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      debugPrint('[LIVE_COMMENT_REST][ERROR] status=${e.response?.statusCode} body=${e.response?.data}');
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      } else {
+        throw ServerException(
+          e.response?.data?['message'] as String? ??
+              e.message ??
+              'Server error occurred',
+          statusCode: e.response?.statusCode,
+        );
+      }
+    } catch (e) {
+      debugPrint('[LIVE_COMMENT_REST][EXCEPTION] error=$e');
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> giveVirtualCoin({
+    required int liveId,
+    required int virtualCoin,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.giveVirtualCoinToSocialMediaLive(liveId),
+        data: {'virtualCoin': virtualCoin},
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          'Failed to give virtual coin',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+}

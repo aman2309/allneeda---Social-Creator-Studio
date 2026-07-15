@@ -15,15 +15,16 @@ import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/handlers/social_mode_handler.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_camera_manager.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_live_streaming_manager.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/providers/social_live_streaming_manager.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_recording_manager.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/models/social_create_models.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/providers/social_create_provider.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_camera_text_editor_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_camera_background.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_live_video_controls.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_live_with_audio_view.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_live_with_video_view.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/social_live_video_controls.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/social_live_with_audio_view.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/social_live_with_video_view.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_mode_selector.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_music_pill.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_right_toolbar.dart';
@@ -38,39 +39,38 @@ import 'package:mr_amani_customer_app/core/presentation/providers/profile/profil
 import 'package:mr_amani_customer_app/core/constants/deepar_effects.dart';
 import 'package:mr_amani_customer_app/core/services/deepar_service.dart';
 import 'package:mr_amani_customer_app/core/utils/ar_session_support.dart';
-import 'package:mr_amani_customer_app/core/services/live_streaming_service.dart';
-import 'package:mr_amani_customer_app/core/services/restream_service.dart';
+import 'package:mr_amani_customer_app/core/di/injection_container.dart';
+import 'package:mr_amani_customer_app/features/live/domain/repositories/live_streaming_repository.dart';
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/network/api_client.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/widgets/agora_camera_preview.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart'
     show SelectedImage, SelectedVideo;
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/ar_objects_bottom_sheet.dart'
     show ArObjectItem;
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart'
     show AddSongBottomSheet, Song;
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_bottom_sheet.dart'
-    show BringFriendsBottomSheet, FriendItem;
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_v2_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/effects_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live/live_share_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_goal_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_options_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/share/live_share_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_goal_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_options_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/restream_choice_bottom_sheet.dart'
     show LiveStreamChoice, RestreamChoiceBottomSheet;
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_business_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/deepar_camera_widget.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_ar_camera_view.dart';
-import 'package:mr_amani_customer_app/core/widgets/live_platform_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_platform_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_home_view.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/group/group_screen.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/quick_vote_screen.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/vs_challenge_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/features/social_media_live/presentation/providers/social_media_live_provider.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
@@ -78,11 +78,13 @@ import 'package:provider/provider.dart';
 import '../../../../services/permission_helper.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/live_settings_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_settings_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/core/download/live_recording_download_service.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/live_end_dialogs.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_end_dialogs.dart';
+
+import '../../../../services/restream_service.dart';
+import '../../../../widgets/bottom_sheets/bring_friends_bottom_sheet.dart';
 
 /// Social media content creation page
 class SocialCreatePage extends StatefulWidget {
@@ -226,8 +228,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   Timer? _filterPageDebounce;
 
   // Live Streaming service listener
-  final LiveStreamingService _liveStreamingService =
-      LiveStreamingService.instance;
+  final LiveStreamingRepository _liveStreamingService =
+      sl<LiveStreamingRepository>();
 
   // Restream service
   final RestreamService _restreamService = RestreamService.instance;
@@ -309,7 +311,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     // Initialize managers and provider
     _cameraManager = SocialCameraManager();
     _recordingManager = SocialRecordingManager(_cameraManager);
-    _liveStreamingManager = SocialLiveStreamingManager();
+    _liveStreamingManager = SocialLiveStreamingManager(sl<CommentManager>());
     _provider = SocialCreateProvider();
     _modeHandler = SocialModeHandler(
       provider: _provider,
@@ -724,6 +726,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     }
   }
   void _onLiveStreamingUpdate() {
+    if (_liveStreamingService.isStreaming) {
+      WakelockPlus.enable();
+    }
     if (mounted) {
       setState(() {});
     }
@@ -734,6 +739,12 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     debugPrint(
       '[_onProviderUpdate] selectedEffect=${_provider.selectedEffect?.id} selectedArObject=${_provider.selectedArObject?.id} isCaptured=${_provider.isCaptured}',
     );
+
+    // Handle wakelock for live streaming
+    if (_provider.isRecording || _provider.isStartingLive) {
+      WakelockPlus.enable();
+    }
+
     // Avoid rebuilding the entire UI while we're actively applying a filter
     // as a result of page scroll (prevents snapping loops).
     if (_isApplyingFilterFromScroll) return;
@@ -1033,7 +1044,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     super.didChangeAppLifecycleState(state);
 
     // Ensure live streaming is only stopped if the app is detached (killed).
-    // For inactive/paused (minimized), we now allow the child views to handle 
+    // For inactive/paused (minimized), we now allow the child views to handle
     // pausing audio/video instead of ending the entire session.
     if (state == AppLifecycleState.detached) {
       if (_provider.isRecording) {
@@ -1056,6 +1067,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    WakelockPlus.disable();
     // Remove all listeners first
     _provider.removeListener(_onProviderUpdate);
     _cameraManager.removeListener(_onCameraUpdate);
@@ -1907,6 +1919,14 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
       // Start UI recording state
       _startRecording();
+
+      // Initialize comment manager for host
+      if (_liveStreamingService.currentLiveId != null) {
+        await _liveStreamingManager.commentManager.initializeForLive(
+          _liveStreamingService.currentLiveId.toString(),
+          socialMediaLiveId: _liveStreamingService.currentLiveId!,
+        );
+      }
 
       debugPrint('Live streaming started successfully');
     } catch (e) {
@@ -3581,7 +3601,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           titleController: _provider.titleController,
           selectedFriends: _provider.selectedFriends,
           cameraPreview: cameraPreview,
-          comments: const [], // TODO: Connect to real-time comment data
+          commentManager: _liveStreamingManager.commentManager,
+          socialMediaLiveId: _liveStreamingService.currentLiveId,
           audienceCount: _liveStreamingService.audienceCount,
           selectedSongTitle: _provider.selectedSong?.title,
           onRemoveSong: () => _provider.setSelectedSong(null),
@@ -4519,7 +4540,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           selectedFriends: _provider.selectedFriends,
           isStartingLive: _provider.isStartingLive,
           profileImageUrl: userImageUrl,
-          comments: const [], // TODO: Connect to real-time comment data
+          commentManager: _liveStreamingManager.commentManager,
+          socialMediaLiveId: _liveStreamingService.currentLiveId,
           audienceCount: _liveStreamingService.audienceCount,
           onRemoveFriend: (index) {
             _provider.removeFriend(index);

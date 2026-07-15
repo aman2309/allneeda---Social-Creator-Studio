@@ -4,12 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 
 
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
-import 'package:mr_amani_customer_app/core/presentation/models/live/moderator_control_model.dart';
-import 'package:mr_amani_customer_app/core/presentation/models/live/moderator_model.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/moderator.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/moderator_control.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/domain/usecases/get_all_friends.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
-import 'package:mr_amani_customer_app/features/social_media_live/presentation/providers/social_media_live_provider.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:provider/provider.dart';
 
 import 'bring_friends_bottom_sheet.dart';
@@ -2103,7 +2103,7 @@ class _BringFriendsV2BottomSheetState
   }
 
   Future<void> _showModeratorControls(
-      ModeratorModel moderator,
+      Moderator moderator,
       ) async {
     final provider =
     context.read<SocialMediaLiveProvider>();
@@ -2154,7 +2154,7 @@ class _BringFriendsV2BottomSheetState
 
             return StatefulBuilder(
               builder: (context, setSheetState) {
-                ModeratorControlModel current = controls;
+                ModeratorControl current = controls;
 
                 return SafeArea(
                   child: SizedBox(
@@ -2400,8 +2400,8 @@ class _BringFriendsV2BottomSheetState
   }
 
   Future<void> updateControl({
-    required ModeratorModel moderator,
-    required ModeratorControlModel updated,
+    required Moderator moderator,
+    required ModeratorControl updated,
   }) async {
 
     await _provider.updateModeratorControls(
@@ -2475,7 +2475,7 @@ class _BringFriendsV2BottomSheetState
 
 
   void _showRemoveModeratorDialog(
-      ModeratorModel moderator,
+      Moderator moderator,
       ) {
     showDialog(
       context: context,

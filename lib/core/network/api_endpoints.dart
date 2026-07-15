@@ -267,6 +267,8 @@ class ApiEndpoints {
 
   // Social Media Live endpoints
   static const String createSocialMediaLive = '/social/api/v2/SocialMedia_Live/create';
+  static const String createLiveLike = '/social/api/v2/SocialMedia_Live_Like/create';
+  static const String createLiveComment = '/social/api/v2/SocialMedia_Live_Comment/create';
   static const String getAllSocialMediaLives =
       '/social/api/v2/SocialMedia_Live/getAll';
   static String getSocialMediaLiveById(int liveId) =>

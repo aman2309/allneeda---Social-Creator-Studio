@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mr_amani_customer_app/features/social_media_live/data/models/social_media_live_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/live_viewer_widget.dart';
+
+import '../../../../../features/live/data/models/social_media_live_model.dart';
+import '../../../../../features/live/presentation/widgets/live_viewer_widget.dart';
 
 /// Full interactive live viewing screen.
 class SocialLiveViewingPage extends StatelessWidget {
