@@ -8,15 +8,20 @@ import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/utils/app_dropdown.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
+import 'package:mr_amani_customer_app/core/validation/app_validator.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_controller.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_text.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/create_challenge_request.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_preview_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/challenge_preview_model.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/preview/challenge_preview_screen.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/caption_section.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/image_source_bottomsheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/options_section.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/quick_vote_header.dart';
@@ -83,6 +88,19 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
   List<String> _hashtags = [];
   List<String> _links = [];
+
+
+  final ChallengeController controller =
+  Get.put(ChallengeController());
+
+  final ValidationController validation = Get.put(
+    ValidationController(),
+    tag: "opinion_challenge_validation",
+  );
+  final previewController = Get.put(
+    ChallengePreviewController(),
+    permanent: true,
+  );
 
   static const String _appCallbackScheme = 'allneeda';
 
@@ -1295,164 +1313,23 @@ class _CreateOpinionState extends State<CreateOpinion> {
             }).toList(),
           ),
 
-        RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: "Caption",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              TextSpan(
-                text: " *",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
+        GetBuilder<ValidationController>(
+          tag: "opinion_challenge_validation",
+          builder: (_) {
+            return CaptionSection(
+              captionController:
+              controller.opinionCaptionController,
+              hashtagController:
+              controller.opinionHashtagController,
+              captionError:
+              validation.errors.caption,
+              onCaptionChanged:
+              validation.clearCaption,
+              onHashtagChanged: () {},
+            );
+          },
         ),
 
-        SizedBox(height: 10.h),
-
-        TextFormField(
-          controller: controller.opinionCaptionController,
-
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
-
-
-          decoration: InputDecoration(
-            hintText: "Enter your caption",
-
-            hintStyle: TextStyle(
-              color: Colors.white38,
-              fontSize: 16.sp,
-            ),
-
-            filled: true,
-            fillColor: const Color(0xff151515),
-
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 18.w,
-              vertical: 16.h,
-            ),
-
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
-            ),
-
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: Colors.white24,
-              ),
-            ),
-          ),
-        ),
-        SizedBox(height: 24.h),
-
-        RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: "Hashtag",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              TextSpan(
-                text: " *",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 18.sp,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        SizedBox(height: 10.h),
-
-        TextFormField(
-          controller: controller.opinionHashtagController,
-
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
-
-          decoration: InputDecoration(
-            hintText: "#food #fashion",
-
-            hintStyle: TextStyle(
-              color: Colors.white38,
-              fontSize: 16.sp,
-            ),
-
-            prefixIcon: Padding(
-              padding: const EdgeInsets.only(left: 16),
-              child: Icon(
-                Icons.tag,
-                color: Colors.white70,
-                size: 20.sp,
-              ),
-            ),
-
-            prefixIconConstraints: const BoxConstraints(
-              minWidth: 50,
-            ),
-
-            filled: true,
-
-            fillColor: const Color(0xff151515),
-
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 18.w,
-              vertical: 18.h,
-            ),
-
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
-            ),
-
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: Colors.white24,
-              ),
-            ),
-          ),
-        ),
 
 
         SizedBox(height: 16.h),
@@ -1480,25 +1357,43 @@ class _CreateOpinionState extends State<CreateOpinion> {
         ),
 
         SizedBox(height: 12.h),
-        OptionsSection(
-          controllers: optionControllers,
-          onAdd: () {
-            setState(() {
-              optionControllers.add(
-                TextEditingController(),
-              );
-            });
-          },
+        GetBuilder<ValidationController>(
+          tag: "opinion_challenge_validation",
+          builder: (_) {
+            return OptionsSection(
+              controllers: optionControllers,
+              optionError: validation.errors.option,
+              onOptionChanged: validation.clearOption,
+              onAdd: () {
+                setState(() {
+                  optionControllers.add(
+                    TextEditingController(),
+                  );
+                });
 
-          onRemove: (index) {
-            setState(() {
-              optionControllers[index].dispose();
-              optionControllers.removeAt(index);
-            });
+                validation.clearOption();
+              },
+
+              onRemove: (index) {
+                setState(() {
+                  optionControllers[index].dispose();
+                  optionControllers.removeAt(index);
+                });
+
+                validation.clearOption();
+              },
+            );
+          },
+        ),
+        GetBuilder<ValidationController>(
+          tag: "opinion_challenge_validation",
+          builder: (_) {
+            return ValidationText(
+              error: validation.errors.option,
+            );
           },
         ),
         SizedBox(height: 16.h),
-
         RichText(
           text: TextSpan(
             children: [
@@ -1520,7 +1415,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
             ],
           ),
         ),
-
         SizedBox(height: 10.h),
         Obx(
               () {
@@ -1538,13 +1432,9 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
             return AppDropdown<Map<String, String>>(
               items: controller.durationItems,
-
               value: selectedItem,
-
               hint: "Select challenge duration",
-
               maxHeight: 260.h,
-
               itemBuilder: (item) {
                 return Text(
                   item["title"] ?? "",
@@ -1557,7 +1447,16 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
               onChanged: (item) {
                 controller.selectDuration(item);
+                validation.clearDuration();
               },
+            );
+          },
+        ),
+        GetBuilder<ValidationController>(
+          tag: "opinion_challenge_validation",
+          builder: (_) {
+            return ValidationText(
+              error: validation.errors.duration,
             );
           },
         ),
@@ -1752,17 +1651,70 @@ class _CreateOpinionState extends State<CreateOpinion> {
     if (selected != null) setState(() => _taggedFriends = selected);
   }
 
-  final ChallengeController controller =
-  Get.put(ChallengeController());
+  bool _validateOpinionDraft() {
+    validation.clearAll();
 
-  final previewController = Get.put(
-    ChallengePreviewController(),
-    permanent: true,
-  );
+    bool isValid = true;
+
+    validation.errors.image = AppValidator.requiredImage(
+      controller.coverImage.value,
+      "Please upload image",
+    );
+
+    if (validation.errors.image != null) {
+      isValid = false;
+    }
+
+    validation.update();
+
+    return isValid;
+  }
+  bool _validateOpinionPost() {
+    validation.clearAll();
+
+    bool isValid = true;
+
+    validation.errors.image = AppValidator.requiredImage(
+      controller.coverImage.value,
+      "Please upload image",
+    );
+
+    validation.errors.caption = AppValidator.required(
+      controller.opinionCaptionController.text,
+      "Please enter caption",
+    );
+
+    final optionCount = optionControllers
+        .where((e) => e.text.trim().isNotEmpty)
+        .length;
+
+    validation.errors.option = AppValidator.minimumOptions(
+      optionCount,
+    );
+
+    validation.errors.duration = AppValidator.required(
+      controller.selectedDuration.value,
+      "Please select challenge duration",
+    );
+
+    if (validation.errors.image != null ||
+        validation.errors.caption != null ||
+        validation.errors.option != null ||
+        validation.errors.duration != null) {
+      isValid = false;
+    }
+
+    validation.update();
+
+    return isValid;
+  }
 
   Future<void> _postRatingChallenge() async {
 
     FocusScope.of(context).unfocus();
+    if (!_validateOpinionPost()) {
+      return;
+    }
 
     /// OPTIONS
     final options = optionControllers
@@ -1800,6 +1752,9 @@ class _CreateOpinionState extends State<CreateOpinion> {
   Future<void> _saveVsDraft() async {
 
     FocusScope.of(context).unfocus();
+    if (!_validateOpinionDraft()) {
+      return;
+    }
 
     /// OPTIONS
     final options = optionControllers
@@ -1839,7 +1794,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
     }
   }
 
-
   Future<void> _selectImage() async {
 
     final source =
@@ -1848,14 +1802,12 @@ class _CreateOpinionState extends State<CreateOpinion> {
     if (source == null) return;
 
     if (source == ChallengeImageSource.camera) {
-
       controller.pickImage(ImageSource.camera);
 
     } else {
-
       controller.pickImage(ImageSource.gallery);
-
     }
+    validation.clearImage();
   }
 
   @override
@@ -1938,14 +1890,19 @@ class _CreateOpinionState extends State<CreateOpinion> {
                       isUploading:
                       controller.isUploadingImage.value,
                       onTap: _selectImage,
-
                       onRemove: () {
-
                         controller.selectedImage.value =
                         null;
-
                         controller.coverImage.value = "";
-
+                        validation.clearImage();
+                      },
+                    ),
+                    GetBuilder<ValidationController>(
+                      tag: "opinion_challenge_validation",
+                      builder: (_) {
+                        return ValidationText(
+                          error: validation.errors.image,
+                        );
                       },
                     ),
 

@@ -5,9 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/utils/app_dropdown.dart';
+import 'package:mr_amani_customer_app/core/validation/app_validator.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_controller.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_text.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/create_challenge_request.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_preview_controller.dart';
@@ -78,7 +82,18 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
   List<String> _hashtags = [];
   List<String> _links = [];
 
+  final ChallengeController controller =
+  Get.put(ChallengeController());
 
+  final previewController = Get.put(
+    ChallengePreviewController(),
+    permanent: true,
+  );
+
+  final ValidationController validation = Get.put(
+    ValidationController(),
+    tag: "local_challenge_validation",
+  );
 
   Future<void> _openBusinessSheet() async {
     final result = await TagBusinessBottomSheet.show(
@@ -108,6 +123,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
       });
     }
   }
+
   @override
   void initState() {
     super.initState();
@@ -370,12 +386,13 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
         TextFormField(
           controller: controller.localTitleController,
-
+          onChanged: (_) {
+            validation.clearTitle();
+          },
           style: TextStyle(
             color: Colors.white,
             fontSize: 16.sp,
           ),
-
 
           decoration: InputDecoration(
             hintText: "Enter title here",
@@ -415,6 +432,14 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
             ),
           ),
         ),
+        GetBuilder<ValidationController>(
+          tag: "local_challenge_validation",
+          builder: (_) {
+            return ValidationText(
+              error: validation.errors.title,
+            );
+          },
+        ),
         SizedBox(height: 24.h),
         RichText(
           text: TextSpan(
@@ -443,6 +468,9 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
         TextFormField(
           controller: controller.localDescriptionController,
+          onChanged: (_) {
+            validation.clearDescription();
+          },
 
           style: TextStyle(
             color: Colors.white,
@@ -489,10 +517,30 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
             ),
           ),
         ),
+        GetBuilder<ValidationController>(
+          tag: "local_challenge_validation",
+          builder: (_) {
+            return ValidationText(
+              error: validation.errors.description,
+            );
+          },
+        ),
+
         SizedBox(height: 24.h),
 
         RewardSection(
           controller: controller,
+          onRewardChanged: () {
+            validation.clearReward();
+          },
+        ),
+        GetBuilder<ValidationController>(
+          tag: "local_challenge_validation",
+          builder: (_) {
+            return ValidationText(
+              error: validation.errors.reward,
+            );
+          },
         ),
         SizedBox(height: 24.h),
         RichText(
@@ -530,6 +578,9 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
         TextFormField(
           controller: controller.localRulesController,
+          onChanged: (_) {
+            validation.clearRules();
+          },
 
           style: TextStyle(
             color: Colors.white,
@@ -575,7 +626,15 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
             ),
           ),
         ),
-
+        GetBuilder<ValidationController>(
+          tag: "local_challenge_validation",
+          builder: (_) {
+            return ValidationText(
+              error: validation.errors.rules,
+            );
+          },
+        ),
+        SizedBox(height: 10.h),
 
         RichText(
           text: TextSpan(
@@ -589,7 +648,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                 ),
               ),
               TextSpan(
-                text: " *",
+                text: " ",
                 style: TextStyle(
                   color: Colors.red,
                   fontSize: 18.sp,
@@ -703,13 +762,9 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
             return AppDropdown<Map<String, String>>(
               items: controller.durationItems,
-
               value: selectedItem,
-
               hint: "Select challenge duration",
-
               maxHeight: 260.h,
-
               itemBuilder: (item) {
                 return Text(
                   item["title"] ?? "",
@@ -722,7 +777,16 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
               onChanged: (item) {
                 controller.selectDuration(item);
+                validation.clearDuration();
               },
+            );
+          },
+        ),
+        GetBuilder<ValidationController>(
+          tag: "local_challenge_validation",
+          builder: (_) {
+            return ValidationText(
+              error: validation.errors.duration,
             );
           },
         ),
@@ -1028,17 +1092,81 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     if (selected != null) setState(() => _taggedFriends = selected);
   }
 
-  final ChallengeController controller =
-  Get.put(ChallengeController());
 
-  final previewController = Get.put(
-    ChallengePreviewController(),
-    permanent: true,
-  );
+  bool _validateDraft() {
+    validation.clearAll();
+
+    bool isValid = true;
+
+    validation.errors.image = AppValidator.requiredImage(
+      controller.coverImage.value,
+      "Please upload an image",
+    );
+
+    if (validation.errors.image != null) {
+      isValid = false;
+    }
+
+    validation.update();
+
+    return isValid;
+  }
+
+  bool _validatePost() {
+    validation.clearAll();
+
+    bool isValid = true;
+
+    validation.errors.image = AppValidator.requiredImage(
+      controller.coverImage.value,
+      "Please upload image",
+    );
+
+    validation.errors.title = AppValidator.required(
+      controller.localTitleController.text,
+      "Please enter title",
+    );
+
+    validation.errors.description = AppValidator.required(
+      controller.localDescriptionController.text,
+      "Please enter description",
+    );
+
+    validation.errors.reward = AppValidator.required(
+      controller.rewardTitleController.text,
+      "Please Add reward",
+    );
+
+    validation.errors.rules = AppValidator.required(
+      controller.localRulesController.text,
+      "Please enter rules",
+    );
+
+    validation.errors.duration = AppValidator.required(
+      controller.selectedDuration.value,
+      "Please select challenge duration",
+    );
+
+    if (validation.errors.image != null ||
+        validation.errors.title != null ||
+        validation.errors.description != null ||
+        validation.errors.reward != null ||
+        validation.errors.rules != null ||
+        validation.errors.duration != null) {
+      isValid = false;
+    }
+
+    validation.update();
+
+    return isValid;
+  }
 
   Future<void> _postLocalChallenge() async {
 
     FocusScope.of(context).unfocus();
+    if (!_validatePost()) {
+      return;
+    }
 
     final request = CreateChallengeRequest(
 
@@ -1089,6 +1217,10 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
   Future<void> _saveVsDraft() async {
 
     FocusScope.of(context).unfocus();
+
+    if (!_validateDraft()) {
+      return;
+    }
 
     final request = CreateChallengeRequest(
 
@@ -1143,18 +1275,13 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
     final source =
     await showImageSourceBottomSheet(context);
-
     if (source == null) return;
-
     if (source == ChallengeImageSource.camera) {
-
       controller.pickImage(ImageSource.camera);
-
     } else {
-
       controller.pickImage(ImageSource.gallery);
-
     }
+    validation.clearImage();
   }
 
   @override
@@ -1235,17 +1362,22 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                       isUploading:
                       controller.isUploadingImage.value,
                       onTap: _selectImage,
-
                       onRemove: () {
-
                         controller.selectedImage.value =
                         null;
-
                         controller.coverImage.value = "";
+                        validation.clearImage();
 
                       },
                     ),
-
+                    GetBuilder<ValidationController>(
+                      tag: "local_challenge_validation",
+                      builder: (_) {
+                        return ValidationText(
+                          error: validation.errors.image,
+                        );
+                      },
+                    ),
                     SizedBox(height: 15.h),
 
                     // Form fields matching Figma: Add Location, Title, Caption, Hashtag, Mention, Link, Privacy, More options, Share to

@@ -4,6 +4,9 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/validation/app_validator.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_controller.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_text.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/create_challenge_request.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/preview/challenge_preview_screen.dart';
@@ -25,16 +28,25 @@ class QuickVoteScreen extends StatefulWidget {
 }
 
 class _QuickVoteScreenState extends State<QuickVoteScreen> {
-
   final ChallengeController controller =
   Get.put(ChallengeController());
 
+  final previewController = Get.put(
+    ChallengePreviewController(),
+    permanent: true,
+  );
   final questionController = TextEditingController();
-
   late List<TextEditingController> optionControllers;
 
   final captionController = TextEditingController();
   final hashtagController = TextEditingController();
+
+  final ValidationController validation =
+  Get.put(
+    ValidationController(),
+    tag: "quick_vote_validation",
+  );
+
 
   @override
   void initState() {
@@ -60,61 +72,26 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
 
     final source =
     await showImageSourceBottomSheet(context);
-
     if (source == null) return;
-
     if (source == ChallengeImageSource.camera) {
-
       controller.pickImage(ImageSource.camera);
-
     } else {
-
       controller.pickImage(ImageSource.gallery);
-
     }
+    validation.clearImage();
   }
 
   Future<void> _submitQuickVote() async {
     FocusScope.of(context).unfocus();
-    /// IMAGE
-    // if (controller.coverImage.value.isEmpty) {
-    //   AppSnackbar.showWarning("Please upload an image");
-    //   return;
-    // }
-
-    /// QUESTION
-    // if (questionController.text.trim().isEmpty) {
-    //   AppSnackbar.showWarning("Please enter your question");
-    //
-    //   return;
-    // }
+    if (!_validatePost()) {
+      return;
+    }
 
     /// OPTIONS
     final options = optionControllers
         .map((e) => e.text.trim())
         .where((e) => e.isNotEmpty)
         .toList();
-
-    // if (options.length < 2) {
-    //   AppSnackbar.showWarning("Minimum 2 options required");
-    //   return;
-    // }
-
-    /// CAPTION
-    // if (captionController.text.trim().isEmpty) {
-    //   AppSnackbar.showWarning("Please enter caption");
-    //   return;
-    // }
-
-    print("");
-    print("══════════════════════════════════════");
-    print("QUICK VOTE SUBMIT");
-    print("IMAGE : ${controller.coverImage.value}");
-    print("QUESTION : ${questionController.text}");
-    print("OPTIONS : $options");
-    print("CAPTION : ${captionController.text}");
-    print("HASHTAG : ${hashtagController.text}");
-    print("══════════════════════════════════════");
 
     final request = CreateChallengeRequest(
 
@@ -181,10 +158,64 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
     setState(() {});
   }
 
-  final previewController = Get.put(
-    ChallengePreviewController(),
-    permanent: true,
-  );
+  bool _validateDraft() {
+    validation.clearAll();
+
+    bool isValid = true;
+
+    validation.errors.image = AppValidator.requiredImage(
+      controller.coverImage.value,
+      "Please upload an image",
+    );
+
+    if (validation.errors.image != null) {
+      isValid = false;
+    }
+
+    validation.update();
+
+    return isValid;
+  }
+
+  bool _validatePost() {
+    validation.clearAll();
+
+    bool isValid = true;
+
+    validation.errors.image = AppValidator.requiredImage(
+      controller.coverImage.value,
+      "Please upload an image",
+    );
+
+    validation.errors.question = AppValidator.required(
+      questionController.text,
+      "Please enter your question",
+    );
+
+    final optionCount = optionControllers
+        .where((e) => e.text.trim().isNotEmpty)
+        .length;
+
+    validation.errors.option = AppValidator.minimumOptions(
+      optionCount,
+    );
+
+    validation.errors.caption = AppValidator.required(
+      captionController.text,
+      "Please enter caption",
+    );
+
+    if (validation.errors.image != null ||
+        validation.errors.question != null ||
+        validation.errors.option != null ||
+        validation.errors.caption != null) {
+      isValid = false;
+    }
+
+    validation.update();
+
+    return isValid;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -240,28 +271,28 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                 SizedBox(height: 24.h),
 
                 UploadImageCard(
-
                   imageFile:
                   controller.selectedImage.value,
-
                   isUploading:
                   controller.isUploadingImage.value,
-
                   onTap: _selectImage,
-
                   onRemove: () {
-
                     controller.selectedImage.value =
                     null;
-
                     controller.coverImage.value = "";
-
+                    validation.clearImage();
+                  },
+                ),
+                GetBuilder<ValidationController>(
+                  tag: "quick_vote_validation",
+                  builder: (_) {
+                    return ValidationText(
+                      error: validation.errors.image,
+                    );
                   },
                 ),
 
                 SizedBox(height: 22.h),
-
-
 
                 RichText(
                   text: TextSpan(
@@ -286,29 +317,26 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                   ),
                 ),
                 SizedBox(height: 10.h),
-
                 TextField(
-
                   controller: questionController,
+                  onChanged: (_) {
+                    validation.clearQuestion();
+                  },
 
                   style: const TextStyle(
                     color: Colors.white,
                   ),
 
                   decoration: InputDecoration(
-
+                    // errorText: validation.errors.question,
                     hintText:
                     "Enter your question here",
-
                     hintStyle: const TextStyle(
                       color: Color(0xff7A7A7A),
                     ),
-
                     filled: true,
-
                     fillColor:
                     const Color(0xff181818),
-
                     contentPadding:
                     EdgeInsets.symmetric(
                       horizontal: 16.w,
@@ -340,6 +368,14 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                     ),
                   ),
                 ),
+                GetBuilder<ValidationController>(
+                  tag: "quick_vote_validation",
+                  builder: (_) {
+                    return ValidationText(
+                      error: validation.errors.question,
+                    );
+                  },
+                ),
 
                 SizedBox(height: 22.h),
 
@@ -365,30 +401,56 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                     ],
                   ),
                 ),
-
                 SizedBox(height: 12.h),
-                OptionsSection(
-                  controllers: optionControllers,
-                  onAdd: () {
-                    setState(() {
-                      optionControllers.add(
-                        TextEditingController(),
-                      );
-                    });
-                  },
+                GetBuilder<ValidationController>(
+                  tag: "quick_vote_validation",
+                  builder: (_) {
+                    return OptionsSection(
+                      controllers: optionControllers,
+                      optionError: validation.errors.option,
+                      onOptionChanged: validation.clearOption,
+                      onAdd: () {
+                        setState(() {
+                          optionControllers.add(
+                            TextEditingController(),
+                          );
+                        });
 
-                  onRemove: (index) {
-                    setState(() {
-                      optionControllers[index].dispose();
-                      optionControllers.removeAt(index);
-                    });
+                        validation.clearOption();
+                      },
+
+                      onRemove: (index) {
+                        setState(() {
+                          optionControllers[index].dispose();
+                          optionControllers.removeAt(index);
+                        });
+
+                        validation.clearOption();
+                      },
+                    );
+                  },
+                ),
+                GetBuilder<ValidationController>(
+                  tag: "quick_vote_validation",
+                  builder: (_) {
+                    return ValidationText(
+                      error: validation.errors.option,
+                    );
                   },
                 ),
                 SizedBox(height: 26.h),
 
-                CaptionSection(
-                  captionController: captionController,
-                  hashtagController: hashtagController,
+                GetBuilder<ValidationController>(
+                  tag: "quick_vote_validation",
+                  builder: (_) {
+                    return CaptionSection(
+                      captionController: captionController,
+                      hashtagController: hashtagController,
+                      captionError: validation.errors.caption,
+                      onCaptionChanged: validation.clearCaption,
+                      onHashtagChanged: () {},
+                    );
+                  },
                 ),
 
                 SizedBox(height: 34.h),
@@ -399,10 +461,9 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                   onDraft: () async {
                     FocusScope.of(context).unfocus();
 
-                    // if (controller.coverImage.value.isEmpty) {
-                    //   AppSnackbar.showWarning("Please upload image");
-                    //   return;
-                    // }
+                    if (!_validateDraft()) {
+                      return;
+                    }
 
                     final options = optionControllers
                         .where((e) => e.text.trim().isNotEmpty)

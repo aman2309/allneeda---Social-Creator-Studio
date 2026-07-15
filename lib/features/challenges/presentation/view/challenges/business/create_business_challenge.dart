@@ -5,9 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/utils/app_dropdown.dart';
+import 'package:mr_amani_customer_app/core/validation/app_validator.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_controller.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_text.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/create_challenge_request.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_preview_controller.dart';
@@ -78,7 +82,19 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
   List<String> _hashtags = [];
   List<String> _links = [];
 
+  final ChallengeController controller =
+  Get.put(ChallengeController());
 
+  final previewController = Get.put(
+    ChallengePreviewController(),
+    permanent: true,
+  );
+
+
+  final ValidationController validation = Get.put(
+    ValidationController(),
+    tag: "business_challenge_validation",
+  );
 
   Future<void> _openBusinessSheet() async {
     final result = await TagBusinessBottomSheet.show(
@@ -370,6 +386,9 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
 
         TextFormField(
           controller: controller.businessTitleController,
+          onChanged: (_) {
+            validation.clearTitle();
+          },
 
           style: TextStyle(
             color: Colors.white,
@@ -415,8 +434,17 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
             ),
           ),
         ),
+        GetBuilder<ValidationController>(
+          tag: "business_challenge_validation",
+          builder: (_) {
+            return ValidationText(
+              error: validation.errors.title,
+            );
+          },
+        ),
 
-        SizedBox(height: 24.h),
+
+        SizedBox(height: 14.h),
 
 
         RichText(
@@ -430,13 +458,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              TextSpan(
-                text: " *",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 18.sp,
-                ),
-              ),
+
             ],
           ),
         ),
@@ -561,13 +583,22 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
                   ),
                 );
               },
-
               onChanged: (item) {
                 controller.selectDuration(item);
+                validation.clearDuration();
               },
             );
           },
         ),
+        GetBuilder<ValidationController>(
+          tag: "business_challenge_validation",
+          builder: (_) {
+            return ValidationText(
+              error: validation.errors.duration,
+            );
+          },
+        ),
+
         SizedBox(height: 15.h),
         GestureDetector(
           onTap: _openBusinessSheet,
@@ -870,17 +901,62 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
     if (selected != null) setState(() => _taggedFriends = selected);
   }
 
-  final ChallengeController controller =
-  Get.put(ChallengeController());
+  bool _validateDraft() {
+    validation.clearAll();
 
-  final previewController = Get.put(
-    ChallengePreviewController(),
-    permanent: true,
-  );
+    bool isValid = true;
+
+    validation.errors.image = AppValidator.requiredImage(
+      controller.coverImage.value,
+      "Please upload image",
+    );
+
+    if (validation.errors.image != null) {
+      isValid = false;
+    }
+
+    validation.update();
+
+    return isValid;
+  }
+
+  bool _validatePost() {
+    validation.clearAll();
+
+    bool isValid = true;
+
+    validation.errors.image = AppValidator.requiredImage(
+      controller.coverImage.value,
+      "Please upload image",
+    );
+
+    validation.errors.title = AppValidator.required(
+      controller.businessTitleController.text,
+      "Please enter title",
+    );
+
+    validation.errors.duration = AppValidator.required(
+      controller.selectedDuration.value,
+      "Please select challenge duration",
+    );
+
+    if (validation.errors.image != null ||
+        validation.errors.title != null ||
+        validation.errors.duration != null) {
+      isValid = false;
+    }
+
+    validation.update();
+
+    return isValid;
+  }
 
   Future<void> _postBusinessChallenge() async {
 
     FocusScope.of(context).unfocus();
+    if (!_validatePost()) {
+      return;
+    }
 
     final request = CreateChallengeRequest(
 
@@ -925,6 +1001,9 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
   Future<void> _saveDraft() async {
 
     FocusScope.of(context).unfocus();
+    if (!_validateDraft()) {
+      return;
+    }
 
     final request = CreateChallengeRequest(
 
@@ -976,16 +1055,12 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
     await showImageSourceBottomSheet(context);
 
     if (source == null) return;
-
     if (source == ChallengeImageSource.camera) {
-
       controller.pickImage(ImageSource.camera);
-
     } else {
-
       controller.pickImage(ImageSource.gallery);
-
     }
+    validation.clearImage();
   }
 
   @override
@@ -1065,17 +1140,22 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
                       isUploading:
                       controller.isUploadingImage.value,
                       onTap: _selectImage,
-
                       onRemove: () {
-
                         controller.selectedImage.value =
                         null;
-
                         controller.coverImage.value = "";
+                        validation.clearImage();
 
                       },
                     ),
-
+                    GetBuilder<ValidationController>(
+                      tag: "business_challenge_validation",
+                      builder: (_) {
+                        return ValidationText(
+                          error: validation.errors.image,
+                        );
+                      },
+                    ),
                     SizedBox(height: 15.h),
 
                     // Form fields matching Figma: Add Location, Title, Caption, Hashtag, Mention, Link, Privacy, More options, Share to

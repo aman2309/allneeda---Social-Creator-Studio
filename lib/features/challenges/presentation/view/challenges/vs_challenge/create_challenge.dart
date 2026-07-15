@@ -8,15 +8,20 @@ import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/utils/app_dropdown.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
+import 'package:mr_amani_customer_app/core/validation/app_validator.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_controller.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_text.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/create_challenge_request.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_preview_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/challenge_preview_model.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/preview/challenge_preview_screen.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/caption_section.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/image_source_bottomsheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/quick_vote_header.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -83,9 +88,23 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
   int? _selectedBusinessTagId;
   String? _selectedBusinessName;
 
-
   List<String> _hashtags = [];
   List<String> _links = [];
+
+
+  final ChallengeController controller =
+  Get.put(ChallengeController());
+
+  final previewController = Get.put(
+    ChallengePreviewController(),
+    permanent: true,
+  );
+  final ValidationController validation =
+  Get.put(
+    ValidationController(),
+    tag: "vs_challenge_validation",
+  );
+
 
   static const String _appCallbackScheme = 'allneeda';
 
@@ -1288,166 +1307,49 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
             }).toList(),
           ),
 
-        RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: "Caption",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              TextSpan(
-                text: " *",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
+        GetBuilder<ValidationController>(
+          tag: "vs_challenge_validation",
+          builder: (_) {
+            return CaptionSection(
+              captionController:
+              controller.vsCaptionController,
+              hashtagController:
+              controller.vsHashtagController,
+              captionError:
+              validation.errors.caption,
 
-        SizedBox(height: 10.h),
+              onCaptionChanged:
+              validation.clearCaption,
 
-        TextFormField(
-          controller: controller.vsCaptionController,
+              onHashtagChanged: () {},
 
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
-
-
-          decoration: InputDecoration(
-            hintText: "Enter your caption",
-
-            hintStyle: TextStyle(
-              color: Colors.white38,
-              fontSize: 16.sp,
-            ),
-
-            filled: true,
-            fillColor: const Color(0xff151515),
-
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 18.w,
-              vertical: 16.h,
-            ),
-
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
-            ),
-
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: Colors.white24,
-              ),
-            ),
-          ),
-        ),
-        SizedBox(height: 24.h),
-
-        RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: "Hashtag",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              TextSpan(
-                text: " *",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 18.sp,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        SizedBox(height: 10.h),
-
-        TextFormField(
-          controller: controller.vsHashtagController,
-
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
-
-          decoration: InputDecoration(
-            hintText: "#food #fashion",
-
-            hintStyle: TextStyle(
-              color: Colors.white38,
-              fontSize: 16.sp,
-            ),
-
-            prefixIcon: Padding(
-              padding: const EdgeInsets.only(left: 16),
-              child: Icon(
-                Icons.tag,
-                color: Colors.white70,
-                size: 20.sp,
-              ),
-            ),
-
-            prefixIconConstraints: const BoxConstraints(
-              minWidth: 50,
-            ),
-
-            filled: true,
-
-            fillColor: const Color(0xff151515),
-
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 18.w,
-              vertical: 18.h,
-            ),
-
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
-            ),
-
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: Colors.white24,
-              ),
-            ),
-          ),
+            );
+          },
         ),
 
         SizedBox(height: 16.h),
+        RichText(
+          text: TextSpan(
+            children: [
+              TextSpan(
+                text: "Duration",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              TextSpan(
+                text: "*",
+                style: TextStyle(
+                  color: Colors.red,
+                  fontSize: 18.sp,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: 8.h),
         Obx(
               () {
             Map<String, String>? selectedItem;
@@ -1483,7 +1385,16 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
               onChanged: (item) {
                 controller.selectDuration(item);
+                validation.clearDuration();
               },
+            );
+          },
+        ),
+        GetBuilder<ValidationController>(
+          tag: "vs_challenge_validation",
+          builder: (_) {
+            return ValidationText(
+              error: validation.errors.duration,
             );
           },
         ),
@@ -1954,17 +1865,84 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     if (selected != null) setState(() => _taggedFriends = selected);
   }
 
-  final ChallengeController controller =
-  Get.put(ChallengeController());
+  bool _validateVsDraft() {
+    validation.clearAll();
 
-  final previewController = Get.put(
-    ChallengePreviewController(),
-    permanent: true,
-  );
+    bool isValid = true;
+
+    validation.errors.image1 = AppValidator.requiredImage(
+      controller.vsImage1Url.value,
+      "Please upload first image",
+    );
+
+    validation.errors.image2 = AppValidator.requiredImage(
+      controller.vsImage2Url.value,
+      "Please upload second image",
+    );
+
+    if (validation.errors.image1 != null ||
+        validation.errors.image2 != null) {
+      isValid = false;
+    }
+
+    validation.update();
+
+    return isValid;
+  }
+  bool _validateVsPost() {
+    validation.clearAll();
+
+    bool isValid = true;
+
+    validation.errors.image1 = AppValidator.requiredImage(
+      controller.vsImage1Url.value,
+      "Please upload first image",
+    );
+
+    validation.errors.image2 = AppValidator.requiredImage(
+      controller.vsImage2Url.value,
+      "Please upload second image",
+    );
+
+    validation.errors.title1 = AppValidator.required(
+      controller.vsTitle1Controller.text,
+      "Please enter first title",
+    );
+
+    validation.errors.title2 = AppValidator.required(
+      controller.vsTitle2Controller.text,
+      "Please enter second title",
+    );
+
+    validation.errors.caption = AppValidator.required(
+      controller.vsCaptionController.text,
+      "Please enter caption",
+    );
+    validation.errors.duration = AppValidator.required(
+      controller.selectedDuration.value,
+      "Please select challenge duration",
+    );
+
+    if (validation.errors.image1 != null ||
+        validation.errors.image2 != null ||
+        validation.errors.title1 != null ||
+        validation.errors.title2 != null ||
+        validation.errors.caption != null ||
+        validation.errors.duration != null) {
+      isValid = false;
+    }
+
+    validation.update();
+
+    return isValid;
+  }
 
   Future<void> _submitVsChallenge() async {
 
     FocusScope.of(context).unfocus();
+    if (!_validateVsPost()) {
+      return;
+    }
 
     final request = CreateChallengeRequest(
 
@@ -2021,8 +1999,10 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     }
   }
   Future<void> _saveVsDraft() async {
-
     FocusScope.of(context).unfocus();
+    if (!_validateVsDraft()) {
+      return;
+    }
 
     final request = CreateChallengeRequest(
 
@@ -2081,7 +2061,6 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       Navigator.pop(context);
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -2156,60 +2135,82 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(height: 12.h),
+                  GetBuilder<ValidationController>(
+                    tag: "vs_challenge_validation",
+                    builder: (_) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          VsUploadCard(
+                            image:  controller.vsImage1.value,
+                            isUploading: controller.isUploadingVsImage1.value,
+                            title: "Upload image 1",
+                            onTap: () async {
+                              final source =
+                              await showImageSourceBottomSheet(context);
 
-                  Obx(() => VsUploadCard(
+                              if (source == null) return;
+                              await controller.pickVsImage(
+                                1,
+                                source == ChallengeImageSource.camera
+                                    ? ImageSource.camera
+                                    : ImageSource.gallery,
+                              );
 
-                    title: "Upload image 1",
+                              validation.clearImage1();
+                            },
 
-                    image: controller.vsImage1.value,
+                            onRemove: () {
 
-                    isUploading: controller.isUploadingVsImage1.value,
+                              controller.removeVsImage(1);
 
-                    onTap: () async {
+                              validation.clearImage1();
 
-                      final source = await showImageSourceBottomSheet(context);
-
-                      if (source == null) return;
-
-                      controller.pickVsImage(
-                        1,
-                        source == ChallengeImageSource.camera
-                            ? ImageSource.camera
-                            : ImageSource.gallery,
+                            },
+                          ),
+                          ValidationText(
+                            error: validation.errors.image1,
+                          ),
+                        ],
                       );
                     },
-
-                    onRemove: () {
-
-                      controller.removeVsImage(1);
-
-                    },
-                  )),
+                  ),
                   SizedBox(height: 15.h),
 
-                  Text(
-                    "Title",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 17.sp,
-                      fontWeight: FontWeight.w600,
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "Title",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+
+                        TextSpan(
+                          text: " *",
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontSize: 16.sp,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-
                   SizedBox(height: 8.h),
-
                   TextField(
-
                     controller: controller.vsTitle1Controller,
-
+                    onChanged: (_) {
+                      validation.clearTitle1();
+                    },
                     style: const TextStyle(
                       color: Colors.white,
                     ),
 
                     decoration: InputDecoration(
-
                       hintText: "Enter 1st image title",
-
                       hintStyle: const TextStyle(
                         color: Color(0xff808080),
                       ),
@@ -2240,44 +2241,81 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                       ),
                     ),
                   ),
-                  SizedBox(height: 15.h),
-
-                  Obx(() => VsUploadCard(
-
-                    title: "Upload image 2",
-
-                    image: controller.vsImage2.value,
-
-                    isUploading: controller.isUploadingVsImage2.value,
-
-                    onTap: () async {
-
-                      final source = await showImageSourceBottomSheet(context);
-
-                      if (source == null) return;
-
-                      controller.pickVsImage(
-                        2,
-                        source == ChallengeImageSource.camera
-                            ? ImageSource.camera
-                            : ImageSource.gallery,
+                  GetBuilder<ValidationController>(
+                    tag: "vs_challenge_validation",
+                    builder: (_) {
+                      return ValidationText(
+                        error: validation.errors.title1,
                       );
                     },
+                  ),
+                  SizedBox(height: 15.h),
 
-                    onRemove: () {
 
-                      controller.removeVsImage(2);
+                  GetBuilder<ValidationController>(
+                    tag: "vs_challenge_validation",
+                    builder: (_) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          VsUploadCard(
+                            image: controller.vsImage2.value,
+                            isUploading: controller.isUploadingVsImage2.value,
+                            title: "Upload image 2",
+                            onTap: () async {
 
+                              final source =
+                              await showImageSourceBottomSheet(context);
+
+                              if (source == null) return;
+
+                              await controller.pickVsImage(
+                                2,
+                                source == ChallengeImageSource.camera
+                                    ? ImageSource.camera
+                                    : ImageSource.gallery,
+                              );
+
+                              validation.clearImage2();
+                            },
+
+                            onRemove: () {
+
+                              controller.removeVsImage(2);
+
+                              validation.clearImage2();
+
+                            },
+                          ),
+
+                          ValidationText(
+                            error: validation.errors.image2,
+                          ),
+                        ],
+                      );
                     },
-                  )),
+                  ),
                   SizedBox(height: 12.h),
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "Title",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
 
-                  Text(
-                    "Title",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 17.sp,
-                      fontWeight: FontWeight.w600,
+                        TextSpan(
+                          text: " *",
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontSize: 16.sp,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
 
@@ -2285,6 +2323,9 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
                   TextField(
                     controller: controller.vsTitle2Controller,
+                    onChanged: (_) {
+                      validation.clearTitle2();
+                    },
 
                     style: const TextStyle(
                       color: Colors.white,
@@ -2293,7 +2334,6 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                     decoration: InputDecoration(
                       hintText:
                       "Enter 2nd image title",
-
                       hintStyle: const TextStyle(
                         color: Color(0xff808080),
                       ),
@@ -2323,6 +2363,14 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                         ),
                       ),
                     ),
+                  ),
+                  GetBuilder<ValidationController>(
+                    tag: "vs_challenge_validation",
+                    builder: (_) {
+                      return ValidationText(
+                        error: validation.errors.title2,
+                      );
+                    },
                   ),
                   SizedBox(height: 15.h),
 

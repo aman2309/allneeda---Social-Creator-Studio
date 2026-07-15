@@ -7,10 +7,12 @@ import 'reward_card.dart';
 
 class RewardSection extends StatelessWidget {
   final ChallengeController controller;
+  final VoidCallback? onRewardChanged;
 
   const RewardSection({
     super.key,
     required this.controller,
+    this.onRewardChanged
   });
 
   @override
@@ -74,6 +76,7 @@ class RewardSection extends StatelessWidget {
                       usage: controller
                           .rewardUsageController.text,
                     );
+                    onRewardChanged?.call();
                   },
                 );
               },
@@ -137,6 +140,7 @@ class RewardSection extends StatelessWidget {
                       usage: controller
                           .rewardUsageController.text,
                     );
+                    onRewardChanged?.call();
                   },
                 );
               },

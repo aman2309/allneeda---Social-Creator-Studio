@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_text.dart';
 
 class CaptionSection extends StatelessWidget {
   const CaptionSection({
     super.key,
     required this.captionController,
     required this.hashtagController,
+    this.onCaptionChanged,
+    this.onHashtagChanged,
+    this.captionError,
   });
 
   final TextEditingController captionController;
   final TextEditingController hashtagController;
+  final VoidCallback? onCaptionChanged;
+  final VoidCallback? onHashtagChanged;
+  final String? captionError;
 
   InputDecoration _decoration({
     required String hint,
@@ -49,7 +56,6 @@ class CaptionSection extends StatelessWidget {
       children: [
 
 
-
         RichText(
           text: TextSpan(
             children: [
@@ -76,10 +82,16 @@ class CaptionSection extends StatelessWidget {
 
         TextField(
           controller: captionController,
+          onChanged: (_) {
+            onCaptionChanged?.call();
+          },
           style: const TextStyle(color: Colors.white),
           decoration: _decoration(
             hint: "Enter your caption",
           ),
+        ),
+        ValidationText(
+          error: captionError,
         ),
 
         SizedBox(height: 22.h),
@@ -97,6 +109,9 @@ class CaptionSection extends StatelessWidget {
 
         TextField(
           controller: hashtagController,
+          onChanged: (_) {
+            onCaptionChanged?.call();
+          },
           style: const TextStyle(color: Colors.white),
           decoration: _decoration(
             hint: "Enter hashtag",

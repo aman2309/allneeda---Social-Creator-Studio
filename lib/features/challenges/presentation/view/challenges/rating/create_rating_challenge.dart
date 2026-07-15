@@ -8,15 +8,20 @@ import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/utils/app_dropdown.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
+import 'package:mr_amani_customer_app/core/validation/app_validator.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_controller.dart';
+import 'package:mr_amani_customer_app/core/validation/validation_text.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/create_challenge_request.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_preview_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/challenge_preview_model.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/preview/challenge_preview_screen.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/caption_section.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/image_source_bottomsheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/quick_vote_header.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -86,6 +91,20 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
 
   List<String> _hashtags = [];
   List<String> _links = [];
+
+  final ChallengeController controller =
+  Get.put(ChallengeController());
+
+  final previewController = Get.put(
+    ChallengePreviewController(),
+    permanent: true,
+  );
+
+
+  final ValidationController validation = Get.put(
+    ValidationController(),
+    tag: "rating_challenge_validation",
+  );
 
   static const String _appCallbackScheme = 'allneeda';
 
@@ -1286,163 +1305,25 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
             }).toList(),
           ),
 
-        RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: "Caption",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              TextSpan(
-                text: " *",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
 
-        SizedBox(height: 10.h),
+        GetBuilder<ValidationController>(
+          tag: "rating_challenge_validation",
+          builder: (_) {
+            return CaptionSection(
+              captionController:
+              controller.ratingCaptionController,
+              hashtagController:
+              controller.ratingHashtagController,
+              captionError:
+              validation.errors.caption,
 
-        TextFormField(
-          controller: controller.ratingCaptionController,
+              onCaptionChanged:
+              validation.clearCaption,
 
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
+              onHashtagChanged: () {},
 
-
-          decoration: InputDecoration(
-            hintText: "Enter your caption",
-
-            hintStyle: TextStyle(
-              color: Colors.white38,
-              fontSize: 16.sp,
-            ),
-
-            filled: true,
-            fillColor: const Color(0xff151515),
-
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 18.w,
-              vertical: 16.h,
-            ),
-
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
-            ),
-
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: Colors.white24,
-              ),
-            ),
-          ),
-        ),
-        SizedBox(height: 24.h),
-
-        RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: "Hashtag",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              TextSpan(
-                text: " *",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 18.sp,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        SizedBox(height: 10.h),
-
-        TextFormField(
-          controller: controller.ratingHashtagController,
-
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
-
-          decoration: InputDecoration(
-            hintText: "#food #fashion",
-
-            hintStyle: TextStyle(
-              color: Colors.white38,
-              fontSize: 16.sp,
-            ),
-
-            prefixIcon: Padding(
-              padding: const EdgeInsets.only(left: 16),
-              child: Icon(
-                Icons.tag,
-                color: Colors.white70,
-                size: 20.sp,
-              ),
-            ),
-
-            prefixIconConstraints: const BoxConstraints(
-              minWidth: 50,
-            ),
-
-            filled: true,
-
-            fillColor: const Color(0xff151515),
-
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 18.w,
-              vertical: 18.h,
-            ),
-
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
-            ),
-
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: Colors.white24,
-              ),
-            ),
-          ),
+            );
+          },
         ),
 
         SizedBox(height: 16.h),
@@ -1505,7 +1386,16 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
 
               onChanged: (item) {
                 controller.selectDuration(item);
+                validation.clearDuration();
               },
+            );
+          },
+        ),
+        GetBuilder<ValidationController>(
+          tag: "rating_challenge_validation",
+          builder: (_) {
+            return ValidationText(
+              error: validation.errors.duration,
             );
           },
         ),
@@ -1976,17 +1866,61 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     if (selected != null) setState(() => _taggedFriends = selected);
   }
 
-  final ChallengeController controller =
-  Get.put(ChallengeController());
+  bool _validateRatingDraft() {
+    validation.clearAll();
 
-  final previewController = Get.put(
-    ChallengePreviewController(),
-    permanent: true,
-  );
+    bool isValid = true;
+
+    validation.errors.image = AppValidator.requiredImage(
+      controller.coverImage.value,
+      "Please upload image",
+    );
+
+    if (validation.errors.image != null) {
+      isValid = false;
+    }
+
+    validation.update();
+
+    return isValid;
+  }
+  bool _validateRatingPost() {
+    validation.clearAll();
+
+    bool isValid = true;
+
+    validation.errors.image = AppValidator.requiredImage(
+      controller.coverImage.value,
+      "Please upload image",
+    );
+
+    validation.errors.caption = AppValidator.required(
+      controller.ratingCaptionController.text,
+      "Please enter caption",
+    );
+
+    validation.errors.duration = AppValidator.required(
+      controller.selectedDuration.value,
+      "Please select challenge duration",
+    );
+
+    if (validation.errors.image != null ||
+        validation.errors.caption != null ||
+        validation.errors.duration != null) {
+      isValid = false;
+    }
+
+    validation.update();
+
+    return isValid;
+  }
 
   Future<void> _postRatingChallenge() async {
 
     FocusScope.of(context).unfocus();
+    if (!_validateRatingPost()) {
+      return;
+    }
 
     final request = CreateChallengeRequest(
 
@@ -2031,6 +1965,9 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
   Future<void> _saveVsDraft() async {
 
     FocusScope.of(context).unfocus();
+    if (!_validateRatingDraft()) {
+      return;
+    }
 
     final request = CreateChallengeRequest(
 
@@ -2082,7 +2019,6 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     }
   }
 
-
   Future<void> _selectImage() async {
 
     final source =
@@ -2099,6 +2035,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
       controller.pickImage(ImageSource.gallery);
 
     }
+    validation.clearImage();
   }
 
   @override
@@ -2179,16 +2116,22 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
                       isUploading:
                       controller.isUploadingImage.value,
                       onTap: _selectImage,
-
                       onRemove: () {
-
                         controller.selectedImage.value =
                         null;
-
                         controller.coverImage.value = "";
-
+                        validation.clearImage();
                       },
                     ),
+                    GetBuilder<ValidationController>(
+                      tag: "rating_challenge_validation",
+                      builder: (_) {
+                        return ValidationText(
+                          error: validation.errors.image,
+                        );
+                      },
+                    ),
+
 
                     SizedBox(height: 15.h),
 
