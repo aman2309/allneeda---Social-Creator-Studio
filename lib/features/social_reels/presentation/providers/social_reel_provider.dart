@@ -1137,6 +1137,101 @@ class SocialReelProvider extends ChangeNotifier {
     removeOptimisticReel(pendingReelId);
   }
 
+  // Future<void> loadReels({
+  //   int page = 1,
+  //   int limit = 10,
+  //   String search = '',
+  //   bool status = true,
+  //   String sortBy = 'created_at',
+  //   String sortOrder = 'desc',
+  // }) async {
+  //   debugPrint("######## LOAD REELS CALLED ########");
+  //
+  //   // If loading page 1, replace the list. Otherwise, append to it.
+  //   final isFirstPage = page == 1;
+  //
+  //   // Use _isLoading for first page, _isLoadingMore for subsequent pages
+  //   if (isFirstPage) {
+  //     _isLoading = true;
+  //   } else {
+  //     _isLoadingMore = true;
+  //   }
+  //   _error = null;
+  //   notifyListeners();
+  //
+  //   await BusinessTagLookup.instance.ensureLoaded();
+  //
+  //   final params = GetAllReelsParams(
+  //     page: page,
+  //     limit: limit,
+  //     search: search,
+  //     status: status,
+  //     sortBy: sortBy,
+  //     sortOrder: sortOrder,
+  //   );
+  //
+  //   final result = await _getAllReels(params);
+  //
+  //   await result.fold(
+  //     (failure) {
+  //       _error = failure;
+  //       if (isFirstPage) {
+  //         _isLoading = false;
+  //       } else {
+  //         _isLoadingMore = false;
+  //       }
+  //     },
+  //
+  //     // (response) async {
+  //     //   await BusinessTagLookup.instance.ensureLoaded();
+  //     //   final merged = _mergeReelFeedSettings(response.data);
+  //     //   if (isFirstPage) {
+  //     //     debugPrint("API Response Count = ${response.data.length}");
+  //     //     _reels = _mergeApiReelsPreservingPending(merged);
+  //     //     _isLoading = false;
+  //     //     await ReelAllowCommentsLookup.instance.syncPersistedDisabledIds();
+  //     //     await _cacheReels();
+  //     //   } else {
+  //     //     // Append new items for pagination
+  //     //     _reels.addAll(merged);
+  //     //     _isLoadingMore = false;
+  //     //   }
+  //     //   _pagination = response.pagination;
+  //     // },
+  //         (response) async {
+  //       await BusinessTagLookup.instance.ensureLoaded();
+  //
+  //       debugPrint("API Response Count = ${response.data.length}");
+  //
+  //       final merged = _mergeReelFeedSettings(response.data);
+  //       debugPrint("After merge = ${merged.length}");
+  //
+  //       final finalList = _mergeApiReelsPreservingPending(merged);
+  //       debugPrint("After pending merge = ${finalList.length}");
+  //
+  //       if (isFirstPage) {
+  //         _reels = finalList;
+  //         debugPrint("Assigned reels = ${_reels.length}");
+  //
+  //         _isLoading = false;
+  //         await ReelAllowCommentsLookup.instance.syncPersistedDisabledIds();
+  //         await _cacheReels();
+  //       } else {
+  //         _reels.addAll(merged);
+  //         debugPrint("Pagination reels = ${_reels.length}");
+  //
+  //         _isLoadingMore = false;
+  //       }
+  //
+  //       _pagination = response.pagination;
+  //     },
+  //   );
+  //
+  //   _lastLoadMode = 'reels';
+  //   notifyListeners();
+  // }
+  //
+
   Future<void> loadReels({
     int page = 1,
     int limit = 10,
@@ -1145,10 +1240,12 @@ class SocialReelProvider extends ChangeNotifier {
     String sortBy = 'created_at',
     String sortOrder = 'desc',
   }) async {
-    // If loading page 1, replace the list. Otherwise, append to it.
+    debugPrint("========== LOAD REELS START ==========");
+    debugPrint("Provider Hash : ${identityHashCode(this)}");
+    debugPrint("Current Reels : ${_reels.length}");
+
     final isFirstPage = page == 1;
 
-    // Use _isLoading for first page, _isLoadingMore for subsequent pages
     if (isFirstPage) {
       _isLoading = true;
     } else {
@@ -1168,10 +1265,14 @@ class SocialReelProvider extends ChangeNotifier {
       sortOrder: sortOrder,
     );
 
+
     final result = await _getAllReels(params);
 
     await result.fold(
-      (failure) {
+          (failure) async {
+        debugPrint("LOAD REELS FAILED");
+        debugPrint(failure.message);
+
         _error = failure;
         if (isFirstPage) {
           _isLoading = false;
@@ -1179,24 +1280,72 @@ class SocialReelProvider extends ChangeNotifier {
           _isLoadingMore = false;
         }
       },
-      (response) async {
+          (response) async {
+        debugPrint("API Response Count = ${response.data.length}");
+
+        if (response.data.isNotEmpty) {
+          final first = response.data.first;
+
+          debugPrint(
+            "FIRST ITEM => "
+                "id=${first.realPostId} "
+                "title=${first.title} "
+                "postType=${first.postType} "
+                "reelType=${first.reelType}",
+          );
+        }
+
         await BusinessTagLookup.instance.ensureLoaded();
         final merged = _mergeReelFeedSettings(response.data);
+
+        debugPrint("After merge = ${merged.length}");
+
+        final finalList = _mergeApiReelsPreservingPending(merged);
+
+        debugPrint("After pending merge = ${finalList.length}");
+
         if (isFirstPage) {
-          _reels = _mergeApiReelsPreservingPending(merged);
+          _reels = List<Reel>.from(finalList);
+
+          debugPrint("Assigned reels = ${_reels.length}");
+
+          for (final e in _reels) {
+            debugPrint(
+              "LOCAL => "
+                  "id=${e.realPostId} "
+                  "title=${e.title} "
+                  "postType=${e.postType} "
+                  "reelType=${e.reelType}",
+            );
+          }
+
           _isLoading = false;
+
           await ReelAllowCommentsLookup.instance.syncPersistedDisabledIds();
+
           await _cacheReels();
         } else {
-          // Append new items for pagination
           _reels.addAll(merged);
+
+          debugPrint("Pagination reels = ${_reels.length}");
+
           _isLoadingMore = false;
         }
+
         _pagination = response.pagination;
+
+        debugPrint(
+          "FINAL PROVIDER REELS = ${_reels.length}",
+        );
       },
     );
 
     _lastLoadMode = 'reels';
+
+    debugPrint(
+      "========== LOAD REELS END ==========",
+    );
+
     notifyListeners();
   }
 

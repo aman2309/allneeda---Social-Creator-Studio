@@ -127,10 +127,8 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
 
     if (success) {
       _clearForm();
-      // AppSnackbar.showSuccess("Challenge created successfully");
       await Future.delayed(const Duration(milliseconds: 400));
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-
       if (mounted) {
         context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
       }

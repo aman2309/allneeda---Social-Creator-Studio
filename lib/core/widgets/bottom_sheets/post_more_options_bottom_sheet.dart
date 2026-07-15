@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -95,8 +96,8 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
   void _dismiss() => Navigator.of(context).pop();
 
   @override
+  @override
   Widget build(BuildContext context) {
-    // Always return the latest toggles when the sheet closes (drag, tap outside, or X).
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -105,390 +106,310 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
         }
       },
       child: Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.85,
-      ),
-      decoration: BoxDecoration(
-        color: const Color(0xFF111111),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(20.r),
-          topRight: Radius.circular(20.r),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * .82,
+        ),
+        decoration: BoxDecoration(
+          color: const Color(0xFF000000),
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(28.r),
+            topRight: Radius.circular(28.r),
+          ),
+        ),
+        child: Column(
+          children: [
+
+            /// Header
+            _buildHeader(),
+
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  18.w,
+                  8.h,
+                  18.w,
+                  MediaQuery.of(context).padding.bottom + 20.h,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+
+                    /// Video Settings
+                    _buildVideoSettings(),
+
+                    SizedBox(height: 12.h),
+
+                    /// Advanced Settings
+                    _buildAdvancedSettings(),
+
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(height: 12.h),
-          Container(
-            width: 40.w,
-            height: 4.h,
-            decoration: BoxDecoration(
-              color: Colors.white24,
-              borderRadius: BorderRadius.circular(2.r),
-            ),
+    );
+  }
+  Widget _buildHeader() {
+    return Column(
+      children: [
+        SizedBox(height: 12.h),
+        Container(
+          width: 42.w,
+          height: 5.h,
+          decoration: BoxDecoration(
+            color: const Color(0xFF3A3A3C),
+            borderRadius: BorderRadius.circular(100.r),
           ),
-          SizedBox(height: 16.h),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Text(
-                  'More options',
-                  style: GoogleFonts.poppins(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w600,
+        ),
+
+        SizedBox(height: 18.h),
+
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
+          child: Row(
+            children: [
+
+              // const Spacer(),
+
+              Text(
+                "More options",
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+
+              const Spacer(),
+
+              InkWell(
+                borderRadius: BorderRadius.circular(100.r),
+                onTap: _dismiss,
+                child: Container(
+                  width: 34.w,
+                  height: 34.w,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF1A1A1A),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.close,
                     color: Colors.white,
+                    size: 18.sp,
                   ),
                 ),
-                Positioned(
-                  right: 0,
-                  child: GestureDetector(
-                    onTap: _dismiss,
-                    child: Container(
-                      width: 32.w,
-                      height: 32.w,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(Icons.close, color: Colors.white, size: 18.w),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: 20.h),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.only(
-                left: 16.w,
-                right: 16.w,
-                bottom: MediaQuery.of(context).padding.bottom + 16.h,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildSectionLabel('Privacy settings'),
-                  SizedBox(height: 8.h),
-                  _buildCard([
-                    _buildToggleItem(
-                      icon: Icons.chat_bubble_outline,
-                      label: 'Allow comments',
-                      value: _options.allowComments,
-                      onChanged: (v) => setState(
-                        () => _options = _options.copyWith(allowComments: v),
-                      ),
-                    ),
-                    _divider(),
-                    _buildToggleItem(
-                      icon: Icons.repeat_rounded,
-                      label: 'Allow reuse of content',
-                      subtitle: 'Duet, Stitch, Stickers, and add to Story',
-                      value: _options.allowReuse,
-                      onChanged: (v) => setState(
-                        () => _options = _options.copyWith(allowReuse: v),
-                      ),
-                    ),
-                  ]),
-                  SizedBox(height: 20.h),
-                  _buildSectionLabel('Advanced settings'),
-                  SizedBox(height: 8.h),
-                  _buildCard([
-                    _buildToggleItem(
-                      icon: Icons.campaign_outlined,
-                      label: 'Content disclosure and ads',
-                      value: _options.contentDisclosureAds,
-                      onChanged: (v) => setState(
-                        () => _options = _options.copyWith(contentDisclosureAds: v),
-                      ),
-                    ),
-                    _divider(),
-                    _buildAlternativeTextItem(),
-                    _divider(),
-                    _buildToggleItem(
-                      icon: Icons.auto_awesome_outlined,
-                      label: 'AI-generated content',
-                      subtitle: 'Label content made with AI',
-                      value: _options.aiGeneratedContent,
-                      onChanged: (v) => setState(
-                        () => _options = _options.copyWith(aiGeneratedContent: v),
-                      ),
-                    ),
-                    _divider(),
-                    _buildToggleItem(
-                      icon: Icons.shopping_bag_outlined,
-                      label: 'Identify similar products',
-                      subtitle: 'Tag products that appear in your post',
-                      value: _options.identifySimilarProducts,
-                      onChanged: (v) => setState(
-                        () => _options = _options.copyWith(identifySimilarProducts: v),
-                      ),
-                    ),
-                    _divider(),
-                    _buildToggleItem(
-                      icon: Icons.image_search_outlined,
-                      label: 'Allow visual search',
-                      subtitle: 'Let people search using your content',
-                      value: _options.allowVisualSearch,
-                      onChanged: (v) => setState(
-                        () => _options = _options.copyWith(allowVisualSearch: v),
-                      ),
-                    ),
-                    _divider(),
-                    _buildToggleItem(
-                      icon: Icons.save_alt_rounded,
-                      label: 'Save to device',
-                      subtitle: 'Save a copy after posting',
-                      value: _options.saveToDevice,
-                      onChanged: (v) => setState(
-                        () => _options = _options.copyWith(saveToDevice: v),
-                      ),
-                    ),
-                    _divider(),
-                    _buildToggleItem(
-                      icon: Icons.branding_watermark_outlined,
-                      label: 'Save posts with watermark',
-                      subtitle: 'Include watermark when saving',
-                      value: _options.saveWithWatermark,
-                      onChanged: (v) => setState(
-                        () => _options = _options.copyWith(saveWithWatermark: v),
-                      ),
-                    ),
-                    _divider(),
-                    _buildToggleItem(
-                      icon: Icons.people_outline,
-                      label: 'Audience controls',
-                      subtitle: 'Restrict to viewers aged 18+',
-                      value: _options.audienceControls,
-                      onChanged: (v) => setState(
-                        () => _options = _options.copyWith(audienceControls: v),
-                      ),
-                    ),
-                  ]),
-                ],
-              ),
-            ),
+            ],
           ),
-        ],
+        ),
+
+        SizedBox(height: 18.h),
+
+        Divider(
+          color: Colors.white.withOpacity(.08),
+          height: 1,
+        ),
+      ],
+    );
+  }
+  Widget _buildVideoSettings() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+
+        _buildSectionTitle("Video settings"),
+
+        SizedBox(height: 8.h),
+
+        _buildOptionCard(
+          icon: Icons.chat_bubble_outline_rounded,
+          title: "Allow comments",
+          value: _options.allowComments,
+          onChanged: (v) {
+            setState(() {
+              _options = _options.copyWith(
+                allowComments: v,
+              );
+            });
+          },
+        ),
+
+        SizedBox(height: 12.h),
+
+        _buildOptionCard(
+          icon: Icons.repeat_rounded,
+          title: "Allow reuse of content",
+          subtitle: "Remake, add to Story, stickers.",
+          value: _options.allowReuse,
+          onChanged: (v) {
+            setState(() {
+              _options = _options.copyWith(
+                allowReuse: v,
+              );
+            });
+          },
+        ),
+      ],
+    );
+  }
+  Widget _buildAdvancedSettings() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle("Advanced settings"),
+
+        SizedBox(height: 6.h),
+        _buildOptionCard(
+          icon: Icons.auto_awesome_outlined,
+          title: "AI-generated content",
+          subtitle:
+          "Add this label to tell your viewers\n"
+              "that this content is generated or\n"
+              "edited with AI.",
+          value: _options.aiGeneratedContent,
+          onChanged: (v) {
+            setState(() {
+              _options = _options.copyWith(
+                aiGeneratedContent: v,
+              );
+            });
+          },
+        ),
+
+        SizedBox(height: 12.h),
+
+        _buildOptionCard(
+          icon: Icons.download_outlined,
+          title: "Save to device",
+          subtitle:
+          "Your post will be saved to your\n"
+              "device unless a violation of\n"
+              "community guidelines is found.",
+          value: _options.saveToDevice,
+          onChanged: (v) {
+            setState(() {
+              _options = _options.copyWith(
+                saveToDevice: v,
+              );
+            });
+          },
+        ),
+
+        SizedBox(height: 12.h),
+
+        _buildOptionCard(
+          icon: Icons.branding_watermark_outlined,
+          title: "Save posts with watermark",
+          subtitle:
+          "This only affects photos and\n"
+              "videos posted by you.",
+          value: _options.saveWithWatermark,
+          onChanged: (v) {
+            setState(() {
+              _options = _options.copyWith(
+                saveWithWatermark: v,
+              );
+            });
+          },
+        ),
+      ],
+    );
+  }
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: EdgeInsets.only(left: 2.w, bottom: 12.h),
+      child: Text(
+        title,
+        style: GoogleFonts.poppins(
+          color: const Color(0xFF8E8E93),
+          fontSize: 13.sp,
+          fontWeight: FontWeight.w500,
+        ),
       ),
-    ),
     );
   }
 
-  Widget _buildSectionLabel(String text) {
-    return Text(
-      text,
-      style: GoogleFonts.poppins(
-        fontSize: 12.sp,
-        fontWeight: FontWeight.w400,
-        color: Colors.white.withOpacity(0.8),
-      ),
-    );
-  }
-
-  Widget _buildCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF353536),
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 4.h),
-      child: Column(mainAxisSize: MainAxisSize.min, children: children),
-    );
-  }
-
-  Widget _divider() {
-    return Divider(color: Colors.white.withOpacity(0.08), height: 1);
-  }
-
-  Widget _buildToggleItem({
+  Widget _buildOptionCard({
     required IconData icon,
-    required String label,
+    required String title,
     String? subtitle,
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 12.h),
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: 8.w,
+        vertical: 12.h,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF171717),
+        borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(
+          color: const Color(0xFF262626),
+          width: 1,
+        ),
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.white70, size: 22.w),
-          SizedBox(width: 12.w),
+          Container(
+            width: 28.w,
+            height: 28.w,
+            decoration: BoxDecoration(
+              color: const Color(0xFF232323),
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: Icon(
+              icon,
+              color: Colors.white,
+              size: 20.sp,
+            ),
+          ),
+
+          SizedBox(width: 8.w),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  label,
+                  title,
                   style: GoogleFonts.poppins(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w400,
                     color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15.sp,
                   ),
                 ),
                 if (subtitle != null) ...[
-                  SizedBox(height: 2.h),
+                  SizedBox(height: 3.h),
                   Text(
                     subtitle,
                     style: GoogleFonts.poppins(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white.withOpacity(0.5),
+                      color: const Color(0xFF8E8E93),
+                      fontSize: 12.sp,
+                      height: 1.45,
                     ),
                   ),
                 ],
               ],
             ),
           ),
-          SizedBox(width: 8.w),
-          SizedBox(
-            height: 24.h,
-            width: 42.w,
-            child: Switch.adaptive(
+
+          SizedBox(width: 12.w),
+
+          Transform.scale(
+            scale: .90,
+            child: CupertinoSwitch(
               value: value,
               onChanged: onChanged,
-              activeColor: const Color(0xFFFF467E),
-              activeTrackColor: const Color(0xFFFF467E).withOpacity(0.4),
-              inactiveThumbColor: Colors.white54,
-              inactiveTrackColor: Colors.white.withOpacity(0.15),
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              activeTrackColor: const Color(0xFF34C759),
+              inactiveTrackColor: const Color(0xFF3A3A3C),
+              thumbColor: Colors.white,
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildAlternativeTextItem() {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () async {
-        final controller = TextEditingController(text: _options.alternativeText ?? '');
-        final result = await showDialog<String>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            backgroundColor: const Color(0xFF2A2A2A),
-            title: Text(
-              'Alternative text',
-              style: GoogleFonts.poppins(color: Colors.white),
-            ),
-            content: TextField(
-              controller: controller,
-              style: GoogleFonts.poppins(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'Describe your content for accessibility',
-                hintStyle: GoogleFonts.poppins(color: Colors.white54),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-              ),
-              maxLines: 3,
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text('Cancel', style: GoogleFonts.poppins(color: Colors.white70)),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-                child: Text('Save', style: GoogleFonts.poppins(color: const Color(0xFFFF467E))),
-              ),
-            ],
-          ),
-        );
-        if (result != null && mounted) {
-          setState(() => _options = _options.copyWith(alternativeText: result.isEmpty ? null : result));
-        }
-      },
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 12.h),
-        child: Row(
-          children: [
-            Icon(Icons.text_fields, color: Colors.white70, size: 22.w),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Add alternative text',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white,
-                    ),
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    _options.alternativeText?.isNotEmpty == true
-                        ? _options.alternativeText!
-                        : 'Describe your content for accessibility',
-                    style: GoogleFonts.poppins(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w400,
-                      color: _options.alternativeText?.isNotEmpty == true
-                          ? const Color(0xFFFF467E)
-                          : Colors.white.withOpacity(0.5),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right, color: Colors.white54, size: 22.w),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildChevronItem({
-    required IconData icon,
-    required String label,
-    String? subtitle,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 12.h),
-        child: Row(
-          children: [
-            Icon(icon, color: Colors.white70, size: 22.w),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: GoogleFonts.poppins(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white,
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    SizedBox(height: 2.h),
-                    Text(
-                      subtitle,
-                      style: GoogleFonts.poppins(
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.white.withOpacity(0.5),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right, color: Colors.white54, size: 22.w),
-          ],
-        ),
       ),
     );
   }

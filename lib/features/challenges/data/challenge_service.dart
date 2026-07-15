@@ -114,4 +114,33 @@ class ChallengeService {
       return null;
     }
   }
+
+  Future<Response> getMyChallenges({
+    required int page,
+    required int limit,
+    required String? token,
+  }) async {
+    try {
+      final url =
+          "${ChallengeApiConstants.baseUrl}"
+          "${ChallengeApiConstants.getMyChallenges}"
+          "?page=$page&limit=$limit";
+
+      final response = await dio.get(
+        url,
+        options: Options(
+          headers: {
+            "Authorization": "Bearer $token",
+            "Content-Type": "application/json",
+          },
+        ),
+      );
+
+      return response;
+    } on DioException {
+      rethrow;
+    } catch (_) {
+      rethrow;
+    }
+  }
 }

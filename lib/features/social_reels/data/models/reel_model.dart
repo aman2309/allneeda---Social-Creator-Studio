@@ -496,22 +496,60 @@ class ReelModel extends Reel {
           ? DateTime.parse(json['updated_at'] as String)
           : DateTime.now(),
       reelType: json['ReelType'] as String?,
-      songs: (json['Songs'] ?? json['songs'] ?? json['song']) as String?,
+      // songs: (json['Songs'] ?? json['songs'] ?? json['song']) as String?,
+      songs: (() {
+        final value = json['Songs'] ?? json['songs'] ?? json['song'];
+
+        if (value == null) return null;
+
+        if (value is String) return value;
+
+        if (value is Map<String, dynamic>) {
+          return value['title']?.toString() ??
+              value['name']?.toString() ??
+              value['song']?.toString();
+        }
+
+        return value.toString();
+      })(),
       trackId: (json['trackId'] ?? json['TrackId'] ?? json['track_id'])
           as String?,
       songImage: AudioPostUtils.resolveSongImageFromJson(json),
-      caption: json['capiton'] as String?,
+      // caption: json['capiton'] as String?,
+      caption: (json['caption'] ??
+          json['capiton'] ??
+          json['Caption'])
+          ?.toString(),
       hashtag: _parseHashtag(json['hashtag'] ?? json['Hashtag']),
       businessTags: _parseBusinessTags(
         json['businessTag'] ?? json['businessTags'] ?? json['BusinessTag'],
       ),
       createdBy: createdByValue,
       qrCode: json['qrCode'] as String? ?? json['QrCode'] ?? json['qr_code'],
-      updatedBy: json['updated_by'] != null
-          ? (json['updated_by'] is Map<String, dynamic>
-                ? json['updated_by']['user_id'] as int?
-                : json['updated_by'] as int?)
-          : null,
+      // updatedBy: json['updated_by'] != null
+      //     ? (json['updated_by'] is Map<String, dynamic>
+      //           ? json['updated_by']['user_id'] as int?
+      //           : json['updated_by'] as int?)
+      //     : null,
+
+      updatedBy: (() {
+        final value = json['updated_by'];
+
+        if (value == null) return null;
+
+        if (value is Map<String, dynamic>) {
+          final id = value['user_id'];
+          if (id is int) return id;
+          if (id is String) return int.tryParse(id);
+          return null;
+        }
+
+        if (value is int) return value;
+
+        if (value is String) return int.tryParse(value);
+
+        return null;
+      })(),
       realPostId: json['Real_Post_id'] as int?,
       totalRemix: _parseInt(
         json['TotalRemix'] ?? json['totalRemix'] ?? json['total_remix'],
@@ -578,7 +616,11 @@ class ReelModel extends Reel {
               as String?,
       textPostContent:
           (json['textPostContent'] ?? json['text_post_content']) as String?,
-      location: json['location'] as Map<String, dynamic>?,
+      // location: json['location'] as Map<String, dynamic>?,
+      location: json['location'] is Map<String, dynamic>
+          ? json['location'] as Map<String, dynamic>
+          : null,
+
       locationAddress: _parseLocationAddress(json),
       isVisibility:
           json['isVisibility'] as bool? ??

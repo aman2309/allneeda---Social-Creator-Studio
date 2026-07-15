@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/manage/manage_challenge_screen.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/reward_challenges_section.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/trending_challenge_section.dart';
 
@@ -45,12 +46,12 @@ class ChallengeHomeView extends StatelessWidget {
       backgroundColor: Colors.white,
     ),
 
-    _ChallengeItemData(
-      type: ChallengeType.group,
-      title: "Group",
-      image: "assets/images/social/challenge/group.png",
-      backgroundColor: Color(0xFF7115E2),
-    ),
+    // _ChallengeItemData(
+    //   type: ChallengeType.group,
+    //   title: "Group",
+    //   image: "assets/images/social/challenge/group.png",
+    //   backgroundColor: Color(0xFF7115E2),
+    // ),
 
     _ChallengeItemData(
       type: ChallengeType.local,
@@ -269,9 +270,8 @@ class _ManageChallengeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(12.r),
-
       onTap: () {
-        debugPrint("Manage Challenge");
+        Navigator.push(context, MaterialPageRoute(builder: (context) => ManageChallengeScreen(),));
       },
       child: Container(
         height: 50.h,

@@ -1989,13 +1989,14 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       isDraft: false,
     );
 
-    debugPrint("========== VS REQUEST ==========");
-    debugPrint(request.toJson().toString());
-
     final success = await controller.createChallenge(request);
 
     if (success && mounted) {
-      Navigator.pop(context);
+      await Future.delayed(const Duration(milliseconds: 400));
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      if (mounted) {
+        context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
+      }
     }
   }
   Future<void> _saveVsDraft() async {

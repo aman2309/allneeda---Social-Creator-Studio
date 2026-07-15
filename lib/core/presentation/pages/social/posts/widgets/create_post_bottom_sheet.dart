@@ -537,33 +537,16 @@ class CreatePostBottomSheet extends StatelessWidget {
               child: Container(
                 height: 48.h,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14.r),
-                  gradient: isVoteMode && !(isPosting || isSaving)
-                      ? const LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          // colors: [
-                          //   Color(0xFF8A2BE2), // BlueViolet
-                          //   Color(0xFF0077B6), // Blue
-                          // ],
-                    colors: [
-                      Color(0xFF668EFF), // ✅ Blue (same as Post)
-                      Color(0xFF8A2BE2), // ✅ Purple
-                    ],
-                        )
-                      : null,
                   color: (isPosting || isSaving)
                       ? const Color(0xFF555555)
-                      : (isVoteMode ? null : const Color(0xFF2A2A2A)),
-                  border: !isVoteMode || (isPosting || isSaving)
-                      ? Border.all(
-                          color: (isPosting || isSaving)
-                              ? const Color(0xFF555555)
-                              // : const Color(0xFF4FC3F7),
-                              : const Color(0xFF668EFF),
-                          width: 1.5,
-                        )
-                      : null,
+                      : const Color(0xFF121212), // Same as image
+                  borderRadius: BorderRadius.circular(14.r),
+                  border: Border.all(
+                    color: (isPosting || isSaving)
+                        ? const Color(0xFF555555)
+                        : const Color(0xFF2F2F2F), // Border from image
+                    width: 1,
+                  ),
                 ),
                 child: (isVoteMode && !(isPosting || isSaving)
                     ? Container(
@@ -577,10 +560,8 @@ class CreatePostBottomSheet extends StatelessWidget {
                               ? SizedBox(
                                   width: 22.w,
                                   height: 22.w,
-                                  child: const ThemedLoader(
-                                    color: const Color(0xFF668EFF), // ✅ blue
-
-                                    // color: Color(0xFF4FC3F7),
+                                  child: ThemedLoader(
+                                    color: Colors.white,
                                     strokeWidth: 2.5,
                                   ),
                                 )
@@ -589,7 +570,7 @@ class CreatePostBottomSheet extends StatelessWidget {
                                   style: GoogleFonts.poppins(
                                     fontSize: 14.sp,
                                     fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF8A2BE2),
+                                    color: Colors.white
                                   ),
                                 ),
                         ),
@@ -600,8 +581,7 @@ class CreatePostBottomSheet extends StatelessWidget {
                                 width: 22.w,
                                 height: 22.w,
                                 child: const ThemedLoader(
-                                  // color: Color(0xFF4FC3F7),
-                                  color: Color(0xFF668EFF),
+                                 color: Colors.white,
                                   strokeWidth: 2.5,
                                 ),
                               )
@@ -610,8 +590,7 @@ class CreatePostBottomSheet extends StatelessWidget {
                                 style: GoogleFonts.poppins(
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.w600,
-                                  // color: const Color(0xFF4FC3F7),
-                                  color: const Color(0xFF668EFF),
+                                  color: Colors.white
                                 ),
                               ),
                       )),
@@ -628,22 +607,24 @@ class CreatePostBottomSheet extends StatelessWidget {
             child: Container(
               height: 48.h,
               decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14.r),
                 gradient: (isPosting || isSaving)
                     ? const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [Color(0xFF555555), Color(0xFF555555)],
-                      )
-                    : const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        // colors: [Color(0xFFFF467E), Color(0xFFFF9557)],
                   colors: [
-                    Color(0xFF668EFF), // ✅ NEW BLUE (from your image)
-                    Color(0xFF8A2BE2), // ✅ PURPLE (match UI)
+                    Color(0xFF555555),
+                    Color(0xFF555555),
                   ],
-                      ),
-                borderRadius: BorderRadius.circular(10.r),
+                )
+                    : const LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Color(0xFF52B8FF),
+                    Color(0xFF8A59FF),
+                    Color(0xFFE64689),
+                  ],
+                  stops: [0.0, 0.56, 1.0],
+                )
               ),
               child: Center(
                 child: Text(

@@ -9,6 +9,7 @@ import 'package:mr_amani_customer_app/features/challenges/models/create_challeng
 import 'package:mr_amani_customer_app/features/challenges/models/challenge_model.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/create_group_request.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/group_response.dart';
+import 'package:mr_amani_customer_app/features/challenges/models/my_challenge_model.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/privacy_bottom_sheet.dart';
 
 import '../view/challenges/widgets/more_options_bottom_sheet.dart';
@@ -149,6 +150,13 @@ class ChallengeController extends GetxController {
   final Rx<PostPrivacy> postPrivacy =
       PostPrivacy.everyone.obs;
 
+  /// Manage Challenges
+  final RxBool isManageLoading = false.obs;
+
+  final RxList<MyChallengeModel> myChallenges =
+      <MyChallengeModel>[].obs;
+
+  final RxString manageError = "".obs;
   /// Duration List
   final List<Map<String, String>> durationItems = [
     {
@@ -247,7 +255,6 @@ class ChallengeController extends GetxController {
       );
 
       if (picked == null) return;
-
       final file = File(picked.path);
 
       if (index == 1) {
@@ -266,70 +273,42 @@ class ChallengeController extends GetxController {
   Future<void> uploadVsImage(
       int index,
       ) async {
-
     try {
-
       File? file;
-
       if (index == 1) {
-
         file = vsImage1.value;
-
         isUploadingVsImage1.value = true;
-
       } else {
-
         file = vsImage2.value;
-
         isUploadingVsImage2.value = true;
       }
-
       if (file == null) return;
-
       final token = await TokenStorage.getAccessToken();
-
       final url = await service.uploadImage(
         file: file,
         token: token,
       );
 
       if (url != null) {
-
         if (index == 1) {
-
           vsImage1Url.value = url;
-
         } else {
-
           vsImage2Url.value = url;
         }
-
-        print("");
-        print("════════════════════════════════════");
-        print("VS IMAGE $index");
-        print(url);
-        print("════════════════════════════════════");
 
       }
 
     } catch (e) {
-
       print(e);
-
     } finally {
-
       if (index == 1) {
-
         isUploadingVsImage1.value = false;
-
       } else {
-
         isUploadingVsImage2.value = false;
       }
     }
   }
   void removeVsImage(int index) {
-
     if (index == 1) {
 
       vsImage1.value = null;
@@ -451,6 +430,39 @@ class ChallengeController extends GetxController {
       return false;
     } finally {
       isCreatingGroup.value = false;
+    }
+  }
+
+  Future<void> fetchMyChallenges({
+    int page = 1,
+    int limit = 20,
+  }) async {
+    try {
+      isManageLoading.value = true;
+      manageError.value = "";
+
+      final token = await TokenStorage.getAccessToken();
+
+      final response = await service.getMyChallenges(
+        page: page,
+        limit: limit,
+        token: token,
+      );
+
+      final result =
+      MyChallengeResponse.fromJson(response.data);
+
+      if (!result.success) {
+        manageError.value =
+            result.message ?? "Something went wrong";
+        return;
+      }
+
+      myChallenges.assignAll(result.data);
+    } catch (e) {
+      manageError.value = e.toString();
+    } finally {
+      isManageLoading.value = false;
     }
   }
   void clearGroup() {

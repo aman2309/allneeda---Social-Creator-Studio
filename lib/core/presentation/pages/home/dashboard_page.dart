@@ -1064,6 +1064,17 @@ class _DashboardPageState extends State<DashboardPage>
 
         // Map reels to feed items if available
         final currentUserIdInt = profileProvider.userProfile?.userId;
+        debugPrint("=========== DASHBOARD ===========");
+        debugPrint("Provider reels = ${reelProvider.reels.length}");
+
+        for (final e in reelProvider.reels) {
+          debugPrint(
+            "id=${e.realPostId} "
+                "title=${e.title} "
+                "postType=${e.postType} "
+                "reelType=${e.reelType}",
+          );
+        }
         final apiFeedItems = reelProvider.reels.isNotEmpty
             ? reelProvider.reels
                   .map(
@@ -6296,7 +6307,7 @@ class _CreatorChipState extends State<_CreatorChip> {
                                 );
 
                             final success = await friendRequestProvider
-                                .sendRequest(widget.creatorId!);
+                                .sendRequest(widget.creatorId ??'');
 
                             if (!mounted) return;
                             final alreadySent = friendRequestProvider

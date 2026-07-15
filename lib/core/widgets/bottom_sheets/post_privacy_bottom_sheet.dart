@@ -63,149 +63,252 @@ class _PostPrivacyBottomSheetState extends State<PostPrivacyBottomSheet> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: const Color(0xFF090909),
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(20.r),
-          topRight: Radius.circular(20.r),
+          topLeft: Radius.circular(28.r),
+          topRight: Radius.circular(28.r),
         ),
       ),
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).padding.bottom + 16.h,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(height: 12.h),
-          Container(
-            width: 40.w,
-            height: 4.h,
-            decoration: BoxDecoration(
-              color: Colors.white24,
-              borderRadius: BorderRadius.circular(2.r),
-            ),
-          ),
-          SizedBox(height: 16.h),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Text(
-                  'Privacy settings',
-                  style: GoogleFonts.poppins(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-                Positioned(
-                  right: 0,
-                  child: GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 32.w,
-                      height: 32.w,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(Icons.close, color: Colors.white, size: 18.w),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: 24.h),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFF353536),
-                borderRadius: BorderRadius.circular(16.r),
-              ),
-              padding: EdgeInsets.all(16.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Who can view this post',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white,
-                    ),
-                  ),
-                  SizedBox(height: 16.h),
-                  ...PostVisibility.values.map((v) => _buildOption(v)),
-                ],
-              ),
-            ),
-          ),
-          SizedBox(height: 16.h),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOption(PostVisibility visibility) {
-    final isSelected = _selected == visibility;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        setState(() => _selected = visibility);
-        Navigator.pop(context, visibility);
-      },
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 10.h),
-        child: Row(
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    visibility.label,
-                    style: GoogleFonts.poppins(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white,
-                    ),
-                  ),
-                  if (visibility.subtitle != null) ...[
-                    SizedBox(height: 2.h),
-                    Text(
-                      visibility.subtitle!,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.white.withOpacity(0.5),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+
+            /// Header
+            _buildHeader(),
+
+            Divider(
+              height: 1,
+              thickness: .6,
+              color: Colors.white.withOpacity(.08),
             ),
-            Container(
-              width: 22.w,
-              height: 22.w,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isSelected
-                      ? const Color(0xFFFF467E)
-                      : Colors.white.withOpacity(0.3),
-                  width: isSelected ? 6.w : 1.5.w,
+
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  22.w,
+                  20.h,
+                  22.w,
+                  MediaQuery.of(context).padding.bottom + 20.h,
                 ),
-                color: isSelected ? Colors.transparent : Colors.transparent,
+                child: _buildBody(),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+  Widget _buildHeader() {
+    return Column(
+      children: [
+        SizedBox(height: 10.h),
+
+        /// Drag Handle
+        Container(
+          width: 52.w,
+          height: 5.h,
+          decoration: BoxDecoration(
+            color: const Color(0xFF303030),
+            borderRadius: BorderRadius.circular(100.r),
+          ),
+        ),
+
+        SizedBox(height: 22.h),
+
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 22.w),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  "Privacy settings",
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+
+              GestureDetector(
+                onTap: () => Navigator.pop(context),
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  width: 34.w,
+                  height: 34.w,
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.close_rounded,
+                    color: Colors.white,
+                    size: 28.sp,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        SizedBox(height: 18.h),
+      ],
+    );
+  }
+  Widget _buildBody() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Select who can see your post",
+          style: GoogleFonts.poppins(
+            color: Colors.white,
+            fontSize: 15.sp,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+
+        SizedBox(height: 26.h),
+
+        _buildPrivacyOption(
+          icon: Icons.public,
+          visibility: PostVisibility.everyone,
+        ),
+
+        SizedBox(height: 24.h),
+
+        _buildPrivacyOption(
+          icon: Icons.group_outlined,
+          visibility: PostVisibility.friends,
+        ),
+
+        SizedBox(height: 24.h),
+
+        _buildPrivacyOption(
+          icon: Icons.lock_outline_rounded,
+          visibility: PostVisibility.onlyYou,
+        ),
+      ],
+    );
+  }
+  Widget _buildPrivacyOption({
+    required IconData icon,
+    required PostVisibility visibility,
+  }) {
+    final bool isSelected = _selected == visibility;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        setState(() => _selected = visibility);
+
+        Future.delayed(const Duration(milliseconds: 120), () {
+          if (mounted) {
+            Navigator.pop(context, visibility);
+          }
+        });
+      },
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+
+          /// Left Icon
+          SizedBox(
+            width: 34.w,
+            child: Icon(
+              icon,
+              color: Colors.white,
+              size: 26.sp,
+            ),
+          ),
+
+          SizedBox(width: 14.w),
+
+          /// Title + Subtitle
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+
+                Text(
+                  visibility.label,
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+
+                if (visibility.subtitle != null) ...[
+                  SizedBox(height: 3.h),
+
+                  Text(
+                    visibility.subtitle!,
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFF8E8E93),
+                      fontSize: 13.sp,
+                      height: 1.25,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+
+          SizedBox(width: 12.w),
+
+          _buildRadio(isSelected),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRadio(bool selected) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      width: 28.w,
+      height: 28.w,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: const Color(0xFF6D6D6D),
+          width: 1.5,
+        ),
+      ),
+      child: selected
+          ? Center(
+        child: Container(
+          width: 22.w,
+          height: 22.w,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFF56B9FF),
+                Color(0xFF8A5BFF),
+                Color(0xFFE63F8D),
+              ],
+            ),
+          ),
+          child: Center(
+            child: Container(
+              width: 8.w,
+              height: 8.w,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+        ),
+      )
+          : null,
     );
   }
 }

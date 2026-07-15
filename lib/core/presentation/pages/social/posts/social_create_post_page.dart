@@ -164,7 +164,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   double? _locationLng;
 
   /// Visibility: "Everyone can view this post", "Followers only", etc.
-  String _visibility = 'Everyone can view this post';
+  String _visibility = 'Privacy setting';
 
   PostVisibility _postVisibility = PostVisibility.everyone;
   PostMoreOptions _moreOptions = const PostMoreOptions();
@@ -3239,6 +3239,23 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                 onTap: _pickLocation,
               ),
             _buildActionChip(
+              icon: Icons.tag,
+              label: _hashtags.isEmpty
+                  ? 'Hashtag'
+                  : '${_hashtags.length} hashtags',
+              onTap: () {
+                FocusScope.of(context).requestFocus(FocusNode());
+
+                _captionController.text =
+                "${_captionController.text.trim()} #";
+
+                _captionController.selection = TextSelection.collapsed(
+                  offset: _captionController.text.length,
+                );
+              },
+            ),
+
+            _buildActionChip(
               icon: Icons.alternate_email,
               label: _taggedFriends.isEmpty
                   ? 'Mention'
@@ -3253,74 +3270,11 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
           ],
         ),
         SizedBox(height: 16.h),
-        SizedBox(height: 16.h),
-        // // Add a catchy title
-        // Text(
-        //   'Add a catchy title',
-        //   style: AppTypography.bodySmall.copyWith(
-        //     color: const Color(0xFFA4A4A4),
-        //     fontSize: 12.sp,
-        //   ),
-        // ),
-        // SizedBox(height: 6.h),
-        // Container(
-        //   height: 48.h,
-        //   padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
-        //   decoration: BoxDecoration(
-        //     color: const Color(0xFF2A2A2A),
-        //     borderRadius: BorderRadius.circular(14.r),
-        //   ),
-        //   child: TextField(
-        //     controller: _titleController,
-        //     maxLength: 50,
-        //     inputFormatters: [
-        //       LengthLimitingTextInputFormatter(50),
-        //     ],
-        //     onChanged: (value) {
-        //       if (value.length > 50) {
-        //         setState(() => _titleError = "Max 50 characters allowed");
-        //       } else {
-        //         setState(() => _titleError = null);
-        //       }
-        //     },
-        //     style: AppTypography.bodyMedium.copyWith(
-        //       color: Colors.white,
-        //       fontSize: 13.sp,
-        //     ),
-        //     decoration: const InputDecoration(
-        //       hintText: 'enter your title',
-        //       hintStyle: TextStyle(color: Color(0xFFA4A4A4)),
-        //       border: InputBorder.none,
-        //       enabledBorder: InputBorder.none,
-        //       focusedBorder: InputBorder.none,
-        //       errorBorder: InputBorder.none,
-        //       focusedErrorBorder: InputBorder.none,
-        //       disabledBorder: InputBorder.none,
-        //       contentPadding: EdgeInsets.zero,
-        //       isDense: true,
-        //       counterStyle: TextStyle(
-        //         color: Colors.white, // ✅ WHITE COUNTER
-        //         fontSize: 11,
-        //       ),
-        //     ),
-        //   ),
-        // ),
-        // if (_titleError != null)
-        //   Padding(
-        //     padding: EdgeInsets.only(top: 4.h, left: 4.w),
-        //     child: Text(
-        //       _titleError!,
-        //       style: TextStyle(color: Colors.red, fontSize: 11.sp),
-        //     ),
-        //   ),
-        // SizedBox(height: 16.h),
-        // Add caption
-        // Add a catchy title
         Text(
-          'Add a catchy title',
+          'Title',
           style: AppTypography.bodySmall.copyWith(
-            color: const Color(0xFFA4A4A4),
-            fontSize: 12.sp,
+            color: Colors.white,
+            fontSize: 14.sp,
           ),
         ),
         SizedBox(height: 6.h),
@@ -3332,8 +3286,10 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
               height: 48.h,
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
               decoration: BoxDecoration(
-                color: const Color(0xFF2A2A2A),
+                color: const Color(0xff181818),
                 borderRadius: BorderRadius.circular(14.r),
+                border:Border.all(color: Color(0xff2C2C2C))
+
               ),
               child: TextField(
                 controller: _titleController,
@@ -3396,172 +3352,31 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
           ],
         ),
 
-        // SizedBox(height: 8.h),
-        //   Text(
-        //     'Add caption',
-        //     style: AppTypography.bodySmall.copyWith(
-        //       color: const Color(0xFFA4A4A4),
-        //       fontSize: 12.sp,
-        //     ),
-        //   ),
-        // SizedBox(height: 6.h),
-        // Container(
-        //   height: 132.h,
-        //   padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
-        //   decoration: BoxDecoration(
-        //     color: const Color(0xFF2A2A2A),
-        //     borderRadius: BorderRadius.circular(14.r),
-        //   ),
-        //   child: TextField(
-        //     controller: _captionController,
-        //     maxLength: 200,
-        //     inputFormatters: [
-        //       LengthLimitingTextInputFormatter(200),
-        //     ],
-        //     onChanged: (value) {
-        //       if (value.length > 200) {
-        //         setState(() => _captionError = "Max 200 characters allowed");
-        //       } else {
-        //         setState(() => _captionError = null);
-        //       }
-        //     },
-        //
-        //     maxLines: null,
-        //     style: AppTypography.bodyMedium.copyWith(
-        //       color: const Color(0xFFA4A4A4),
-        //       fontSize: 13.sp,
-        //     ),
-        //     decoration: const InputDecoration(
-        //       hintText: 'enter your caption',
-        //       hintStyle: TextStyle(color: Color(0xFFA4A4A4)),
-        //       border: InputBorder.none,
-        //       enabledBorder: InputBorder.none,
-        //       focusedBorder: InputBorder.none,
-        //       errorBorder: InputBorder.none,
-        //       focusedErrorBorder: InputBorder.none,
-        //       disabledBorder: InputBorder.none,
-        //       contentPadding: EdgeInsets.zero,
-        //       isDense: true,
-        //       counterStyle: TextStyle(
-        //         color: Colors.white, // ✅ WHITE COUNTER
-        //         fontSize: 11,
-        //       ),
-        //     ),
-        //   ),
-        // ),
-        // if (_captionError != null)
-        //   Padding(
-        //     padding: EdgeInsets.only(top: 4.h, left: 4.w),
-        //     child: Text(
-        //       _captionError!,
-        //       style: TextStyle(color: Colors.red, fontSize: 11.sp),
-        //     ),
-        //   ),
-        // Add caption
         Text(
-          'Add caption',
+          'Caption',
           style: AppTypography.bodySmall.copyWith(
-            color: const Color(0xFFA4A4A4),
-            fontSize: 12.sp,
+            color: Colors.white,
+            fontSize: 14.sp,
           ),
         ),
         SizedBox(height: 6.h),
 
-        // Column(
-        //   crossAxisAlignment: CrossAxisAlignment.start,
-        //   children: [
-        //     // Container(
-        //     //   height: 112.h,
-        //     //   padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-        //     //   decoration: BoxDecoration(
-        //     //     color: const Color(0xFF2A2A2A),
-        //     //     borderRadius: BorderRadius.circular(14.r),
-        //     //   ),
-        //     //   child: TextField(
-        //     //     controller: _captionController,
-        //     //     maxLength: 200,
-        //     //     maxLines: null,
-        //     //     keyboardType: TextInputType.multiline,
-        //     //     inputFormatters: [
-        //     //       LengthLimitingTextInputFormatter(200),
-        //     //     ],
-        //     //     onChanged: (value) {
-        //     //       if (value.length > 200) {
-        //     //         setState(() => _captionError = "Max 200 characters allowed");
-        //     //       } else {
-        //     //         setState(() => _captionError = null);
-        //     //       }
-        //     //     },
-        //     //     style: AppTypography.bodyMedium.copyWith(
-        //     //       color: const Color(0xFFA4A4A4),
-        //     //       fontSize: 13.sp,
-        //     //     ),
-        //     //     decoration: const InputDecoration(
-        //     //       hintText: 'enter your caption',
-        //     //       hintStyle: TextStyle(color: Color(0xFFA4A4A4)),
-        //     //
-        //     //       border: InputBorder.none,
-        //     //       enabledBorder: InputBorder.none,
-        //     //       focusedBorder: InputBorder.none,
-        //     //       errorBorder: InputBorder.none,
-        //     //       focusedErrorBorder: InputBorder.none,
-        //     //       disabledBorder: InputBorder.none,
-        //     //
-        //     //       counterText: "", // remove default counter
-        //     //       contentPadding: EdgeInsets.zero,
-        //     //       isDense: true,
-        //     //     ),
-        //     //   ),
-        //     // ),
-        //
-        //     // ✅ Custom counter
-        //     CompositedTransformTarget(
-        //       link: _layerLink,
-        //       child: TextField(
-        //         controller: _captionController,
-        //         maxLines: null,
-        //         style: TextStyle(color: Colors.white),
-        //         onChanged: (value) {
-        //           _handleHashtagDetection(value);
-        //           setState(() {});
-        //         },
-        //         decoration: InputDecoration(
-        //           hintText: "enter your caption",
-        //           hintStyle: TextStyle(color: Color(0xFFA4A4A4)),
-        //           border: InputBorder.none,
-        //         ),
-        //       ),
-        //     ),
-        //     Padding(
-        //       padding: EdgeInsets.only(top: 4.h, right: 6.w),
-        //       child: Align(
-        //         alignment: Alignment.centerRight,
-        //         child: Text(
-        //           "${_captionController.text.length}/200",
-        //           style: TextStyle(color: Colors.white, fontSize: 11.sp),
-        //         ),
-        //       ),
-        //     ),
-        //
-        //     if (_captionError != null)
-        //       Padding(
-        //         padding: EdgeInsets.only(top: 4.h, left: 4.w),
-        //         child: Text(
-        //           _captionError!,
-        //           style: TextStyle(color: Colors.red, fontSize: 11.sp),
-        //         ),
-        //       ),
-        //   ],
-        // ),
+
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              height: 112.h,
+              height: 80.h,
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+              // decoration: BoxDecoration(
+              //   color: const Color(0xFF2A2A2A),
+              //   borderRadius: BorderRadius.circular(14.r),
+              // ),
               decoration: BoxDecoration(
-                color: const Color(0xFF2A2A2A),
-                borderRadius: BorderRadius.circular(14.r),
+                  color: const Color(0xff181818),
+                  borderRadius: BorderRadius.circular(14.r),
+                  border:Border.all(color: Color(0xff2C2C2C))
+
               ),
               child: CompositedTransformTarget(
                 link: _layerLink,
@@ -3766,32 +3581,80 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         //     ],
         //   ),
         // ),
-        SizedBox(height: 6.h),
+        SizedBox(height: 12.h),
+        GestureDetector(
+          onTap: _openBusinessSheet,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _selectedBusiness ?? 'Tag a business',
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: _selectedBusiness == null
+                          ? Colors.white
+                          : Colors.white,
+                      fontSize: 16.sp,
+                    ),
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: Colors.white, size: 27.sp),
+              ],
+            ),
+          ),
+        ),
+        // More options
+        GestureDetector(
+          onTap: () async {
+            final result = await PostMoreOptionsBottomSheet.show(
+              context,
+              initial: _moreOptions,
+            );
+            if (result != null && mounted) {
+              setState(() => _moreOptions = result);
+            }
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+
+            child: Row(
+              children: [
+                Text(
+                  'More options',
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: Colors.white,
+                    fontSize: 16.sp,
+                  ),
+                ),
+                const Spacer(),
+                Icon(Icons.chevron_right, color: Colors.white, size: 27.w),
+              ],
+            ),
+          ),
+        ),
+
         ///New Cross Posting
         GestureDetector(
           onTap: openCrossPostingSheet,
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2A2A2A),
-              borderRadius: BorderRadius.circular(14.r),
-            ),
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+
             child: Row(
               children: [
                 Text(
                   'Cross-posting',
                   style: AppTypography.bodyMedium.copyWith(
                     color: Colors.white,
-                    fontSize: 13.sp,
+                    fontSize: 16.sp,
                   ),
                 ),
                 const Spacer(),
-                Icon(Icons.chevron_right, color: Colors.white54, size: 24.w),
+                Icon(Icons.chevron_right, color: Colors.white, size: 27.w),
               ],
             ),
           ),
         ),
-        SizedBox(height: 8.h),
 
         if (selectedNames.isNotEmpty)
           Container(
@@ -3934,69 +3797,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
               ],
             ),
           ),
-        SizedBox(height: 6.h),
-
-
-        GestureDetector(
-          onTap: _openBusinessSheet,
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2A2A2A),
-              borderRadius: BorderRadius.circular(14.r),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _selectedBusiness ?? 'Tag a business',
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: _selectedBusiness == null
-                          ? Colors.white
-                          : Colors.white,
-                      fontSize: 14.sp,
-                    ),
-                  ),
-                ),
-                Icon(Icons.chevron_right, color: Colors.white, size: 20.sp),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(height: 12.h),
-        // More options
-        GestureDetector(
-          onTap: () async {
-            final result = await PostMoreOptionsBottomSheet.show(
-              context,
-              initial: _moreOptions,
-            );
-            if (result != null && mounted) {
-              setState(() => _moreOptions = result);
-            }
-          },
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2A2A2A),
-              borderRadius: BorderRadius.circular(14.r),
-            ),
-            child: Row(
-              children: [
-                Text(
-                  'More options',
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: Colors.white,
-                    fontSize: 13.sp,
-                  ),
-                ),
-                const Spacer(),
-                Icon(Icons.chevron_right, color: Colors.white54, size: 24.w),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(height: 12.h),
 
         // Everyone can view this post (privacy)
         GestureDetector(
@@ -4017,11 +3817,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
             }
           },
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2A2A2A),
-              borderRadius: BorderRadius.circular(14.r),
-            ),
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+
             child: Row(
               children: [
                 Expanded(
@@ -4029,16 +3826,15 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                     _visibility,
                     style: AppTypography.bodyMedium.copyWith(
                       color: Colors.white,
-                      fontSize: 13.sp,
+                      fontSize: 16.sp,
                     ),
                   ),
                 ),
-                Icon(Icons.chevron_right, color: Colors.white54, size: 24.w),
+                Icon(Icons.chevron_right, color: Colors.white, size: 27.w),
               ],
             ),
           ),
         ),
-
 
       ],
     );
@@ -4252,33 +4048,74 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     setState(() {});
   }
 
+  // Widget _buildActionChip({
+  //   required IconData icon,
+  //   required String label,
+  //   required VoidCallback onTap,
+  // }) {
+  //   return GestureDetector(
+  //     onTap: onTap,
+  //     child: Container(
+  //       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+  //       decoration: BoxDecoration(
+  //         color: const Color(0xFF2A2A2A),
+  //         borderRadius: BorderRadius.circular(12.r),
+  //       ),
+  //       child: Row(
+  //         mainAxisSize: MainAxisSize.min,
+  //         children: [
+  //           Icon(icon, color: const Color(0xFFB388FF), size: 18.w),
+  //           SizedBox(width: 4.w),
+  //           Flexible(
+  //             child: Text(
+  //               label,
+  //               maxLines: 1,
+  //               overflow: TextOverflow.ellipsis,
+  //               style: TextStyle(
+  //                 color: const Color(0xFFBDBDBD),
+  //                 fontSize: 11.sp,
+  //               ),
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
   Widget _buildActionChip({
     required IconData icon,
     required String label,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return InkWell(
+      borderRadius: BorderRadius.circular(12.r),
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+        height: 42.h,
+        padding: EdgeInsets.symmetric(horizontal: 6.w),
         decoration: BoxDecoration(
-          color: const Color(0xFF2A2A2A),
+          color: const Color(0xFF151515),
           borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(
+            color: const Color(0xFF303030),
+            width: 1,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: const Color(0xFFB388FF), size: 18.w),
+            Icon(
+              icon,
+              color: Colors.white,
+              size: 14.sp,
+            ),
             SizedBox(width: 4.w),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: const Color(0xFFBDBDBD),
-                  fontSize: 11.sp,
-                ),
+            Text(
+              label,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ],
@@ -5199,14 +5036,15 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                 _buildOptionTile(
                   iconPath: story,
                   title: "Create Story",
-                  // onTap: () {
-                  //   Navigator.pop(bottomSheetContext); // ✅ safe pop
-                  //   _submitStory();
-                  // },
                   onTap: () {
-                    Navigator.pop(bottomSheetContext);
-                    _showStoryDownloadConfirmation(); // ✅ UPDATED
+                    Navigator.pop(bottomSheetContext); // ✅ safe pop
+                    _submitStory();
                   },
+
+                  // onTap: () {
+                  //   Navigator.pop(bottomSheetContext);
+                  //   _showStoryDownloadConfirmation(); // ✅ UPDATED
+                  // },
                 ),
 
                 SizedBox(height: 10.h),
