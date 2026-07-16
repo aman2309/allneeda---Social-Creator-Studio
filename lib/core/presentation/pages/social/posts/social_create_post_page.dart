@@ -5601,68 +5601,16 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       return;
     }
 
-    // ✅ Instant navigation
-    // final timestamp = DateTime.now().millisecondsSinceEpoch;
-    // context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
+    // navigation
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    context.go(
+      '${AppRoutes.socialNavigation}'
+          '?index=0'
+          '&tab=4'
+          '&refresh=true'
+          '&t=$timestamp',
+    );
 
-    // ✅ Background upload (same pattern as preview screen)
-    // Future(() async {
-    //   try {
-    //     final videosForUpload = await _prepareVideosWithTextOverlays();
-    //
-    //     final isVoteMode =
-    //         _selectedEffect?.id == 'vote' || widget.postMode == SocialPostMode.vote;
-    //
-    //     final isEmotionMode =
-    //         widget.postMode == SocialPostMode.emotions ||
-    //             _selectedEffect?.id == 'emotions';
-    //
-    //     await CreatePostService.submitStory(
-    //       context: context,
-    //       images: _images,
-    //       videos: videosForUpload,
-    //       title: isVoteMode
-    //           ? _voteQuestionController.text.trim()
-    //           : _titleController.text.trim(),
-    //       caption: _captionController.text.trim(),
-    //       hashtags: _hashtagController.text.trim(),
-    //       location: _location,
-    //       locationLat: _locationLat,
-    //       locationLng: _locationLng,
-    //       link: _linkController.text.trim().isNotEmpty
-    //           ? _linkController.text.trim()
-    //           : null,
-    //       isVisibility: _visibility == 'Everyone can view this post',
-    //       selectedMusic: _selectedSong?.title,
-    //       trackId: _selectedSong?.trackId,
-    //       songImage: _selectedSong?.albumArtUrl,
-    //       effectImage: _selectedEffect?.imagePath,
-    //       effectName: _selectedEffect?.name,
-    //       taggedUserIds: _taggedFriends.map((f) => f.id).toList(),
-    //       isPostingNotifier: _isPostingNotifier,
-    //       voteEnabled: isVoteMode,
-    //       voteOptions: isVoteMode
-    //           ? _voteOptionControllers.map((c) => c.text).toList()
-    //           : null,
-    //       voteExpiry: isVoteMode
-    //           ? DateTime.now()
-    //           .add(const Duration(hours: 24))
-    //           .toIso8601String()
-    //           : null,
-    //       contentType: isVoteMode
-    //           ? reel.ContentType.vote
-    //           : isEmotionMode
-    //           ? reel.ContentType.emotions
-    //           : reel.ContentType.none,
-    //       emotionTag: widget.emotionTag,
-    //       moodBackground: isEmotionMode ? widget.emotionTag : null,
-    //       audioPath: widget.audioPath,
-    //       audioBg: widget.audioBg,
-    //     );
-    //   } catch (e) {
-    //     debugPrint("Story upload error: $e");
-    //   }
-    // });
     Future(() async {
       try {
         final videosForUpload = await _prepareVideosWithTextOverlays();
@@ -5725,12 +5673,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
           allowDownload: allowDownload,
         );
 
-        // ✅🔥 ADD THIS (MAIN FIX)
-        if (context.mounted) {
-          final timestamp = DateTime.now().millisecondsSinceEpoch;
-
-          context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
-        }
       } catch (e) {
         debugPrint("Story upload error: $e");
       }

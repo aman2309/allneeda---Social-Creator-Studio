@@ -1,3 +1,5 @@
+import 'package:flutter/cupertino.dart';
+
 import '../../domain/entities/role.dart';
 import '../../domain/entities/user_profile.dart';
 import 'role_model.dart';
@@ -287,6 +289,68 @@ class UserProfileResponseModel extends UserProfileResponse {
 }
 
 /// Paginated users response model
+// class UsersResponseModel {
+//   const UsersResponseModel({
+//     required this.success,
+//     required this.message,
+//     required this.data,
+//     required this.pagination,
+//     required this.timestamp,
+//   });
+//
+//   final bool success;
+//   final String message;
+//   final List<UserProfileModel> data;
+//   final PaginationModel pagination;
+//   final DateTime timestamp;
+//
+//   factory UsersResponseModel.fromJson(Map<String, dynamic> json) {
+//     // Support both 'data' and 'Data' (Pascal case) for API response
+//     final dataList =
+//         json['data'] as List<dynamic>? ?? json['Data'] as List<dynamic>? ?? [];
+//     final parsedData = <UserProfileModel>[];
+//     for (final e in dataList) {
+//       if (e is! Map<String, dynamic>) continue;
+//       try {
+//         parsedData.add(UserProfileModel.fromJson(e));
+//       // } catch (_) {
+//       //   // Skip items that fail to parse - avoids losing entire list for one bad item
+//       // }
+//       } catch (e, s) {
+//         debugPrint("================================");
+//         debugPrint("USER PARSE FAILED");
+//         debugPrint("Error : $e");
+//         debugPrint("Stack : $s");
+//         debugPrint("User Json : $e");
+//         debugPrint("================================");
+//
+//         rethrow;
+//       }
+//     }
+//     return UsersResponseModel(
+//       success: json['success'] as bool? ?? false,
+//       message: json['message'] as String? ?? '',
+//       data: parsedData,
+//       pagination: json['pagination'] != null
+//           ? PaginationModel.fromJson(json['pagination'] as Map<String, dynamic>)
+//           : const PaginationModel(),
+//       timestamp: json['timestamp'] != null
+//           ? DateTime.parse(json['timestamp'] as String)
+//           : DateTime.now(),
+//     );
+//   }
+//
+//   Map<String, dynamic> toJson() {
+//     return {
+//       'success': success,
+//       'message': message,
+//       'data': data.map((e) => e.toJson()).toList(),
+//       'pagination': pagination.toJson(),
+//       'timestamp': timestamp.toIso8601String(),
+//     };
+//   }
+// }
+
 class UsersResponseModel {
   const UsersResponseModel({
     required this.success,
@@ -303,24 +367,60 @@ class UsersResponseModel {
   final DateTime timestamp;
 
   factory UsersResponseModel.fromJson(Map<String, dynamic> json) {
-    // Support both 'data' and 'Data' (Pascal case) for API response
     final dataList =
-        json['data'] as List<dynamic>? ?? json['Data'] as List<dynamic>? ?? [];
+        (json['data'] as List<dynamic>?) ??
+            (json['Data'] as List<dynamic>?) ??
+            const [];
+
     final parsedData = <UserProfileModel>[];
-    for (final e in dataList) {
-      if (e is! Map<String, dynamic>) continue;
+
+    debugPrint("========================================");
+    debugPrint("UsersResponseModel.fromJson()");
+    debugPrint("Total API Users : ${dataList.length}");
+    debugPrint("========================================");
+
+    for (int i = 0; i < dataList.length; i++) {
+      final item = dataList[i];
+
+      if (item is! Map<String, dynamic>) {
+        debugPrint("Skip Index $i -> Invalid Item");
+        continue;
+      }
+
       try {
-        parsedData.add(UserProfileModel.fromJson(e));
-      } catch (_) {
-        // Skip items that fail to parse - avoids losing entire list for one bad item
+        final user = UserProfileModel.fromJson(item);
+
+        parsedData.add(user);
+
+        debugPrint(
+          "✅ Parsed : ${user.firstName} ${user.lastName} | userId=${user.userId} | mongoId=${user.id}",
+        );
+      } catch (error, stack) {
+        debugPrint("========================================");
+        debugPrint("❌ USER PARSE FAILED");
+        debugPrint("Index : $i");
+        debugPrint("Error : $error");
+        debugPrint("JSON : $item");
+        debugPrint(stack.toString());
+        debugPrint("========================================");
+
+        /// Skip only this invalid user.
+        continue;
       }
     }
+
+    debugPrint("========================================");
+    debugPrint("Successfully Parsed : ${parsedData.length}");
+    debugPrint("========================================");
+
     return UsersResponseModel(
       success: json['success'] as bool? ?? false,
       message: json['message'] as String? ?? '',
       data: parsedData,
       pagination: json['pagination'] != null
-          ? PaginationModel.fromJson(json['pagination'] as Map<String, dynamic>)
+          ? PaginationModel.fromJson(
+        json['pagination'] as Map<String, dynamic>,
+      )
           : const PaginationModel(),
       timestamp: json['timestamp'] != null
           ? DateTime.parse(json['timestamp'] as String)
@@ -338,7 +438,6 @@ class UsersResponseModel {
     };
   }
 }
-
 /// Pagination model
 class PaginationModel {
   const PaginationModel({

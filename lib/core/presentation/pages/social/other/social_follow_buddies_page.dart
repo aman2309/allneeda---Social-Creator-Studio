@@ -89,6 +89,56 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
+
+  /// Users removed from list
+  final Set<String> _removedUsers = {};
+
+  /// Users currently followed (UI State)
+  final Set<String> _followedUsers = {};
+
+  /// Expanded friend section
+  final Set<String> _expandedUsers = {};
+
+
+  bool _isRemoved(String id) => _removedUsers.contains(id);
+
+  bool _isFollowed(String id) => _followedUsers.contains(id);
+
+  bool _isExpanded(String id) => _expandedUsers.contains(id);
+
+  void _removeSuggestion(String id) {
+    print("====================================");
+    print("REMOVE USER");
+    print("UserId : $id");
+    print("====================================");
+
+    setState(() {
+      _removedUsers.add(id);
+    });
+  }
+
+  void _followSuggestion(String id) {
+    print("====================================");
+    print("FOLLOW USER");
+    print("UserId : $id");
+    print("====================================");
+
+    setState(() {
+      _followedUsers.add(id);
+      _expandedUsers.add(id);
+    });
+  }
+  void _unfollowSuggestion(String id) {
+    print("====================================");
+    print("UNFOLLOW USER");
+    print("UserId : $id");
+    print("====================================");
+
+    setState(() {
+      _followedUsers.remove(id);
+      _expandedUsers.remove(id);
+    });
+  }
   @override
   void initState() {
     super.initState();
@@ -241,60 +291,16 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Text(
-              'Follow your buddies to watch their videos',
+              'Follow your buddies to\nwatch their videos',
               style: AppTypography.bodyLarge.copyWith(
-                fontSize: 19.sp,
+                fontSize: 22.sp,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
               ),
             ),
           ),
           SizedBox(height: 12.h),
-          // Search bar
-          // Padding(
-          //   padding: EdgeInsets.symmetric(horizontal: 16.w),
-          //   child: TextField(
-          //     controller: _searchController,
-          //     style: AppTypography.bodyMedium.copyWith(
-          //       fontSize: 14.sp,
-          //       color: Colors.white,
-          //     ),
-          //     decoration: InputDecoration(
-          //       hintText: 'Search friends...',
-          //       hintStyle: AppTypography.bodyMedium.copyWith(
-          //         fontSize: 14.sp,
-          //         color: Colors.white.withOpacity(0.5),
-          //       ),
-          //       prefixIcon: Icon(
-          //         Icons.search,
-          //         color: Colors.white.withOpacity(0.6),
-          //         size: 22.w,
-          //       ),
-          //       suffixIcon: _searchQuery.isNotEmpty
-          //           ? IconButton(
-          //               icon: Icon(
-          //                 Icons.clear,
-          //                 color: Colors.white.withOpacity(0.6),
-          //                 size: 20.w,
-          //               ),
-          //               onPressed: () {
-          //                 _searchController.clear();
-          //               },
-          //             )
-          //           : null,
-          //       filled: true,
-          //       fillColor: Colors.white.withOpacity(0.08),
-          //       border: OutlineInputBorder(
-          //         borderRadius: BorderRadius.circular(12.r),
-          //         borderSide: BorderSide.none,
-          //       ),
-          //       contentPadding: EdgeInsets.symmetric(
-          //         horizontal: 16.w,
-          //         vertical: 12.h,
-          //       ),
-          //     ),
-          //   ),
-          // ),
+
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Container(
@@ -351,16 +357,6 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
           ),
           SizedBox(height: 16.h),
           // Friends of [Name] section (after follow/follow back)
-          // if (peopleYouMayKnowProvider.hasFriendsOfUser) ...[
-          //   _buildSectionTitle(
-          //     'Friends of ${peopleYouMayKnowProvider.sourceUserName ?? 'user'}',
-          //   ),
-          //   SizedBox(height: 12.h),
-          //   _buildFriendsOfUserList(peopleYouMayKnowProvider),
-          //   SizedBox(height: 24.h),
-          // ],
-          // Facebook Friends Section
-          _buildFacebookFriendsSection(),
           if (peopleYouMayKnowProvider.hasFriendsOfUser) ...[
             _buildSectionTitle(
               'Friends of ${peopleYouMayKnowProvider.sourceUserName ?? 'user'}',
@@ -369,8 +365,17 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
             _buildFriendsOfUserList(peopleYouMayKnowProvider),
             SizedBox(height: 24.h),
           ],
+          // Facebook Friends Section
+          _buildFacebookFriendsSection(),
+          // if (peopleYouMayKnowProvider.hasFriendsOfUser) ...[
+          //   _buildSectionTitle(
+          //     'Friends of ${peopleYouMayKnowProvider.sourceUserName ?? 'user'}',
+          //   ),
+          //   SizedBox(height: 12.h),
+          //   _buildFriendsOfUserList(peopleYouMayKnowProvider),
+          //   SizedBox(height: 24.h),
+          // ],
 
-          SizedBox(height: 10.h),
           // My Friend Requests Section
           if (filteredFriendRequests.isNotEmpty) ...[
             _buildSectionTitle('Friend Requests'),
@@ -384,8 +389,8 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
           ],
           // Other Profiles Section
           if (filteredOtherUsers.isNotEmpty) ...[
-            _buildSectionTitle('May Know'),
-            SizedBox(height: 12.h),
+            // _buildSectionTitle('May Know'),
+            // SizedBox(height: 12.h),
             _buildOtherUsersList(
               otherUsersProvider,
               filteredOtherUsers,
@@ -421,7 +426,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
 
   Widget _buildFacebookFriendsSection() {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
+      margin: EdgeInsets.symmetric(horizontal: 0.w),
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(8.r)),
       child: Row(
@@ -462,27 +467,37 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
                 // Find button
                 SizedBox(
                   width: double.infinity,
+                  height: 36.h,
                   child: ElevatedButton(
                     onPressed: () {
                       // Handle Facebook find friends
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
+                      backgroundColor: const Color(0xFFF9246B),
                       foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: 8.h),
+                      elevation: 0,
+                      shadowColor: Colors.transparent,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 8.h,
+                      ),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20.r),
+                        borderRadius: BorderRadius.circular(30.r),
                       ),
                     ),
                     child: Text(
                       'Find',
                       style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
+                        height: 1,
+                        color: Colors.white,
                       ),
                     ),
                   ),
-                ),
+                )
               ],
             ),
           ),
@@ -562,7 +577,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
             userId: userToShow.userId.toString(),
             userName: userName,
             userAvatar: userToShow.userImage ?? '',
-          ),
+          ), userId: '', isFollowed: true, isExpanded: true,
         );
       },
     );
@@ -594,8 +609,9 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
   Widget _buildOtherUsersList(
     OtherUsersProvider provider,
     List otherUsers,
-    PeopleYouMayKnowProvider _,
+    PeopleYouMayKnowProvider peopleYouMayKnowProvider,
   ) {
+
     return ListView.builder(
       shrinkWrap: true,
       physics: const ClampingScrollPhysics(),
@@ -604,68 +620,216 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
         final user = otherUsers[index];
         final userName = '${user.firstName} ${user.lastName}';
 
+        if (_removedUsers.contains(user.id)) {
+          return const SizedBox.shrink();
+        }
+        // return _FriendSuggestionItem(
+        //   name: userName,
+        //   userImage: user.userImage,
+        //
+        //   // ✅ MAIN FIX (DON'T MISS THIS)
+        //   onProfileTap: () {
+        //     print("✅ CALLING NAVIGATION FROM OTHER USERS");
+        //     print("✅ Mongo ID ========>${user.id.toString()}");
+        //     print("✅  ID ========>${user.userId.toString()}");
+        //
+        //     _navigateToUserProfile(
+        //       context,
+        //       userId: user.userId.toString(),
+        //       userName: userName,
+        //       userAvatar: user.userImage ?? '',
+        //     );
+        //   },
+        //
+        //   onFollow: () => _handleFollow(provider, user.id),
+        //   showRemoveButton: false,
+        // );
         return _FriendSuggestionItem(
+          userId: user.id,
           name: userName,
           userImage: user.userImage,
 
-          // ✅ MAIN FIX (DON'T MISS THIS)
+          isFollowed: _isFollowed(user.id),
+          // isExpanded: _isExpanded(user.id),
+
+          isExpanded:
+          _isExpanded(user.id) &&
+              peopleYouMayKnowProvider.sourceUserId ==
+                  user.userId.toString(),
+          onRemove: () {
+            _removeSuggestion(user.id);
+          },
+
+          // onFollow: () {
+          //   _followSuggestion(user.id);
+          // },
+          onFollow: () async {
+
+            print("============= FOLLOW =============");
+            print("User : $userName");
+            print("Mongo Id : ${user.id}");
+            print("User Id : ${user.userId}");
+            print("==================================");
+
+            await _handleFollow(
+              provider,
+              user.id,
+              peopleYouMayKnowProvider,
+              user.userId.toString(),
+              userName,
+            );
+
+          },
+
+          onUnfollow: () {
+            _unfollowSuggestion(user.id);
+          },
+
           onProfileTap: () {
-            print("✅ CALLING NAVIGATION FROM OTHER USERS");
-            print("✅ Mongo ID ========>${user.id.toString()}");
-            print("✅  ID ========>${user.userId.toString()}");
+            print("OPEN PROFILE ${user.id}");
 
             _navigateToUserProfile(
               context,
               userId: user.userId.toString(),
               userName: userName,
-              userAvatar: user.userImage ?? '',
+              userAvatar: user.userImage ?? "",
             );
           },
 
-          onFollow: () => _handleFollow(provider, user.id),
-          showRemoveButton: false,
+          // friendsWidget: _isExpanded(user.id)
+          //     ? _buildFriendsOfUserList(peopleYouMayKnowProvider)
+          //     : null,
+
+          // friendsWidget:
+          // _isExpanded(user.id) &&
+          //     peopleYouMayKnowProvider.sourceUserId ==
+          //         user.userId.toString()
+          //     ? _buildFriendsOfUserList(peopleYouMayKnowProvider)
+          //     : null,
+          friendsWidget:
+          _isExpanded(user.id) &&
+              peopleYouMayKnowProvider.sourceUserId ==
+                  user.userId.toString()
+              ? Consumer<PeopleYouMayKnowProvider>(
+            builder: (context, provider, child) {
+              print(
+                  "FRIENDS REBUILD -> ${provider.friendsOfUser.length}");
+
+              return _buildFriendsOfUserList(provider);
+            },
+          )
+              : null,
+
         );
       },
     );
   }
 
+  // Widget _buildFriendsOfUserList(PeopleYouMayKnowProvider provider) {
+  //   if (provider.isLoading) {
+  //     // return const Padding(
+  //     //   padding: EdgeInsets.all(24.0),
+  //     //   child: Center(
+  //     //     child: ThemedLoader(useLightColor: true),
+  //     //   ),
+  //     // );
+  //     return const FollowBuddiesShimmer();
+  //   }
+  //   final friends = provider.friendsOfUser;
+  //   return SizedBox(
+  //     height: 130.h,
+  //     child: ListView.builder(
+  //       scrollDirection: Axis.horizontal,
+  //       padding: EdgeInsets.symmetric(horizontal: 16.w),
+  //       itemCount: friends.length,
+  //       itemBuilder: (context, index) {
+  //         final user = friends[index];
+  //         final userName = '${user.firstName} ${user.lastName}';
+  //         return _FriendsOfUserHorizontalItem(
+  //           name: userName,
+  //           userImage: user.userImage,
+  //           onFollow: () =>
+  //               _handleFollowFriendOfUser(provider, user.id, userName),
+  //           onProfileTap: () => _navigateToUserProfile(
+  //             context,
+  //             userId: user.userId.toString(),
+  //             userName: userName,
+  //             userAvatar: user.userImage ?? '',
+  //           ),
+  //         );
+  //       },
+  //     ),
+  //   );
+  // }
+
   Widget _buildFriendsOfUserList(PeopleYouMayKnowProvider provider) {
+    print("================================");
+    print("BUILD FRIEND LIST");
+    print("Loading : ${provider.isLoading}");
+    print("Friends : ${provider.friendsOfUser.length}");
+    print("================================");
     if (provider.isLoading) {
-      // return const Padding(
-      //   padding: EdgeInsets.all(24.0),
-      //   child: Center(
-      //     child: ThemedLoader(useLightColor: true),
-      //   ),
-      // );
       return const FollowBuddiesShimmer();
     }
+
     final friends = provider.friendsOfUser;
+
+    if (friends.isEmpty) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+        child: Text(
+          "No friends found",
+          style: AppTypography.bodyMedium.copyWith(
+            color: Colors.white54,
+            fontSize: 13.sp,
+          ),
+        ),
+      );
+    }
+
     return SizedBox(
-      height: 130.h,
-      child: ListView.builder(
+      height: 125.h,
+      child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: 16.w),
         itemCount: friends.length,
+        separatorBuilder: (_, __) => SizedBox(width: 14.w),
         itemBuilder: (context, index) {
-          final user = friends[index];
-          final userName = '${user.firstName} ${user.lastName}';
+          final friend = friends[index];
+          final friendName =
+          "${friend.firstName ?? ""} ${friend.lastName ?? ""}".trim();
+
+          print("========== FRIEND ==========");
+          print("Name : $friendName");
+          print("Id   : ${friend.id}");
+          print("============================");
+
           return _FriendsOfUserHorizontalItem(
-            name: userName,
-            userImage: user.userImage,
-            onFollow: () =>
-                _handleFollowFriendOfUser(provider, user.id, userName),
-            onProfileTap: () => _navigateToUserProfile(
-              context,
-              userId: user.userId.toString(),
-              userName: userName,
-              userAvatar: user.userImage ?? '',
-            ),
+            name: friendName,
+            userImage: friend.userImage,
+            onFollow: () {
+              print("FOLLOW FRIEND -> ${friend.id}");
+              _handleFollowFriendOfUser(
+                provider,
+                friend.id,
+                friendName,
+              );
+            },
+            onProfileTap: () {
+              print("OPEN FRIEND PROFILE -> ${friend.userId}");
+
+              _navigateToUserProfile(
+                context,
+                userId: friend.userId.toString(),
+                userName: friendName,
+                userAvatar: friend.userImage ?? "",
+              );
+            },
           );
         },
       ),
     );
   }
-
   Future<void> _handleFollowFriendOfUser(
     PeopleYouMayKnowProvider peopleYouMayKnowProvider,
     String userId,
@@ -775,30 +939,92 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
     }
   }
 
-  Future<void> _handleFollow(OtherUsersProvider provider, String userId) async {
-    final friendRequestProvider = context.read<FriendRequestProvider>();
-    final success = await friendRequestProvider.sendRequest(userId);
-    if (!mounted) return;
-    final alreadySent = friendRequestProvider.isFriendRequestAlreadySent;
+  // Future<void> _handleFollow(OtherUsersProvider provider, String userId) async {
+  //   final friendRequestProvider = context.read<FriendRequestProvider>();
+  //   final success = await friendRequestProvider.sendRequest(userId);
+  //   if (!mounted) return;
+  //   final alreadySent = friendRequestProvider.isFriendRequestAlreadySent;
+  //
+  //   if (success || alreadySent) {
+  //     // Remove user from suggestions list after successful friend request
+  //     provider.removeUser(userId);
+  //     if (alreadySent) {
+  //       AppSnackbar.showInfo(
+  //         friendRequestProvider.sendRequestFailureMessage,
+  //         context: context,
+  //       );
+  //     }
+  //     // AppSnackbar.showSuccess('Friend request sent', context: context);
+  //   } else {
+  //     AppSnackbar.showError(
+  //       friendRequestProvider.sendRequestFailureMessage,
+  //       context: context,
+  //     );
+  //   }
+  // }
 
-    if (success || alreadySent) {
-      // Remove user from suggestions list after successful friend request
-      provider.removeUser(userId);
-      if (alreadySent) {
-        AppSnackbar.showInfo(
-          friendRequestProvider.sendRequestFailureMessage,
-          context: context,
-        );
+  Future<void> _handleFollow(
+      OtherUsersProvider provider,
+      String mongoId,
+      PeopleYouMayKnowProvider peopleProvider,
+      String userId,
+      String userName,
+      ) async {
+
+    final friendRequestProvider =
+    context.read<FriendRequestProvider>();
+
+    print("=========== SEND REQUEST ==========");
+    print(userId);
+
+    final success =
+    await friendRequestProvider.sendRequest(mongoId);
+
+    if (!mounted) return;
+
+    final already =
+        friendRequestProvider.isFriendRequestAlreadySent;
+
+    if (success || already) {
+
+      print("Friend Request Success");
+
+      setState(() {
+        _followedUsers.add(mongoId);
+        _expandedUsers.add(mongoId);
+      });
+
+      await peopleProvider.loadFriendsOfUser(
+        userId,
+        userName: userName,
+      );
+      print("============= AFTER LOAD =============");
+      print("Source User : ${peopleProvider.sourceUserId}");
+      print("Friends : ${peopleProvider.friendsOfUser.length}");
+
+      for (final friend in peopleProvider.friendsOfUser) {
+        print("${friend.firstName} ${friend.lastName}");
       }
-      // AppSnackbar.showSuccess('Friend request sent', context: context);
+
+      print("======================================");
+
+      print(
+        "Friends Loaded : ${peopleProvider.friendsOfUser.length}",
+      );
+      print(_expandedUsers);
+      print(mongoId);
+      print(userId);
+      print(peopleProvider.sourceUserId);
+
     } else {
+
       AppSnackbar.showError(
         friendRequestProvider.sendRequestFailureMessage,
         context: context,
       );
+
     }
   }
-
   void _navigateToUserProfile(
     BuildContext context, {
     required String userId,
@@ -908,8 +1134,14 @@ class _FriendSuggestionItem extends StatelessWidget {
     required this.onFollow,
     this.showRemoveButton = true,
     this.acceptLabel = 'Follow',
-    this.rejectLabel = 'Reject',
+    this.rejectLabel = 'Remove',
     this.onProfileTap,
+
+    required this.userId,
+    this.onUnfollow,
+    required this.isFollowed,
+    required this.isExpanded,
+    this.friendsWidget,
   });
 
   final String name;
@@ -920,6 +1152,13 @@ class _FriendSuggestionItem extends StatelessWidget {
   final String acceptLabel;
   final String rejectLabel;
   final VoidCallback? onProfileTap;
+
+
+  final String userId;
+  final bool isFollowed;
+  final bool isExpanded;
+  final Widget? friendsWidget;
+  final VoidCallback? onUnfollow;
 
   @override
   Widget build(BuildContext context) {
@@ -974,7 +1213,7 @@ class _FriendSuggestionItem extends StatelessWidget {
                       ),
                       SizedBox(height: 2.h),
                       Text(
-                        'You may know this person',
+                        'PeopleYou may know',
                         style: AppTypography.bodySmall.copyWith(
                           fontSize: 12.sp,
                           color: Colors.white.withOpacity(0.5),
@@ -984,79 +1223,178 @@ class _FriendSuggestionItem extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 8.h),
-                // Buttons row
-                showRemoveButton && onRemove != null
-                    ? Row(
-                        children: [
-                          // Reject button
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: onRemove,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(vertical: 8.h),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF2A2623),
-                                  borderRadius: BorderRadius.circular(20.r),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    rejectLabel,
-                                    style: AppTypography.bodyMedium.copyWith(
-                                      fontSize: 13.sp,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
+                // // Buttons row
+                // showRemoveButton && onRemove != null
+                //     ? Row(
+                //   children: [
+                //     // Remove Button
+                //     Expanded(
+                //       child: GestureDetector(
+                //         onTap: onRemove,
+                //         child: Container(
+                //           height: 36.h,
+                //           alignment: Alignment.center,
+                //           decoration: BoxDecoration(
+                //             color: const Color(0xFF141414),
+                //             borderRadius: BorderRadius.circular(24.r),
+                //             border: Border.all(
+                //               color: const Color(0xFF2D2D2D),
+                //               width: 1,
+                //             ),
+                //           ),
+                //           child: Text(
+                //             rejectLabel,
+                //             style: AppTypography.bodyMedium.copyWith(
+                //               fontSize: 16.sp,
+                //               fontWeight: FontWeight.w600,
+                //               color: Colors.white,
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                //     ),
+                //
+                //     SizedBox(width: 12.w),
+                //
+                //     // Follow Button
+                //     Expanded(
+                //       child: GestureDetector(
+                //         onTap: onFollow,
+                //         child: Container(
+                //           height: 36.h,
+                //           alignment: Alignment.center,
+                //           decoration: BoxDecoration(
+                //             color: const Color(0xFFFF2D73), // Pink like design
+                //             borderRadius: BorderRadius.circular(24.r),
+                //           ),
+                //           child: Text(
+                //             acceptLabel,
+                //             style: AppTypography.bodyMedium.copyWith(
+                //               fontSize: 16.sp,
+                //               fontWeight: FontWeight.w600,
+                //               color: Colors.white,
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                //     ),
+                //   ],
+                // )
+                //     : GestureDetector(
+                //         onTap: onFollow,
+                //         child: Container(
+                //           padding: EdgeInsets.symmetric(vertical: 8.h),
+                //           decoration: BoxDecoration(
+                //             color: const Color(0xFFE53935),
+                //             borderRadius: BorderRadius.circular(20.r),
+                //           ),
+                //           child: Center(
+                //             child: Text(
+                //               acceptLabel,
+                //               style: AppTypography.bodyMedium.copyWith(
+                //                 fontSize: 13.sp,
+                //                 fontWeight: FontWeight.w500,
+                //                 color: Colors.white,
+                //               ),
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                // Buttons
+                if (isFollowed) ...[
+                  GestureDetector(
+                    onTap: onUnfollow,
+                    child: Container(
+                      height: 36.h,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF141414),
+                        borderRadius: BorderRadius.circular(24.r),
+                        border: Border.all(
+                          color: const Color(0xFF2D2D2D),
+                          width: 1,
+                        ),
+                      ),
+                      child: Text(
+                        "Unfollow",
+                        style: AppTypography.bodyMedium.copyWith(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: 14.h),
+
+                  Text(
+                    "Friends of $name",
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+
+                  SizedBox(height: 12.h),
+
+                  if (friendsWidget != null) friendsWidget!,
+                ] else ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: onRemove,
+                          child: Container(
+                            height: 36.h,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF141414),
+                              borderRadius: BorderRadius.circular(24.r),
+                              border: Border.all(
+                                color: const Color(0xFF2D2D2D),
+                                width: 1,
                               ),
                             ),
-                          ),
-                          SizedBox(width: 8.w),
-                          // Accept button
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: onFollow,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(vertical: 8.h),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFE53935),
-                                  borderRadius: BorderRadius.circular(20.r),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    acceptLabel,
-                                    style: AppTypography.bodyMedium.copyWith(
-                                      fontSize: 13.sp,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    : GestureDetector(
-                        onTap: onFollow,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8.h),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE53935),
-                            borderRadius: BorderRadius.circular(20.r),
-                          ),
-                          child: Center(
                             child: Text(
-                              acceptLabel,
+                              rejectLabel,
                               style: AppTypography.bodyMedium.copyWith(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w500,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
                                 color: Colors.white,
                               ),
                             ),
                           ),
                         ),
                       ),
+
+                      SizedBox(width: 12.w),
+
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: onFollow,
+                          child: Container(
+                            height: 36.h,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFF2D73),
+                              borderRadius: BorderRadius.circular(24.r),
+                            ),
+                            child: Text(
+                              "Follow",
+                              style: AppTypography.bodyMedium.copyWith(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ]
               ],
             ),
           ),

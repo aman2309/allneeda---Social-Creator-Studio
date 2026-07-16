@@ -69,6 +69,13 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
         _displayedPageIndex == 0;
   }
 
+  void _rebuildDashboardPage() {
+    _pages[0] = DashboardPage(
+      key: GlobalKey(), // <-- IMPORTANT
+      shouldRefresh: widget.shouldRefresh,
+      initialTabIndex: widget.dashboardInitialTabIndex,
+    );
+  }
   @override
   void initState() {
     super.initState();
@@ -187,6 +194,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
   void didUpdateWidget(covariant SocialMainNavigationPage oldWidget) {
     super.didUpdateWidget(oldWidget);
 
+    _rebuildDashboardPage();
     // Handle refresh parameter change - switch to dashboard and trigger full reel refresh
     // (e.g. after posting a reel so the new post appears at the top)
     if (widget.shouldRefresh) {

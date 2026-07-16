@@ -184,24 +184,18 @@ LineTouchData _touchData(
     ){
   return LineTouchData(
     enabled: true,
-
     handleBuiltInTouches: true,
-
     touchTooltipData: LineTouchTooltipData(
       fitInsideHorizontally: true,
       fitInsideVertically: true,
-
       tooltipBorderRadius:
       BorderRadius.circular(12.r),
       tooltipPadding: EdgeInsets.symmetric(
         horizontal: 12.w,
         vertical: 8.h,
       ),
-
       tooltipMargin: 10,
-
       getTooltipColor: (_) => const Color(0xff242424),
-
       getTooltipItems: (spots) {
         return spots.map((spot) {
           final index = spot.x.toInt();

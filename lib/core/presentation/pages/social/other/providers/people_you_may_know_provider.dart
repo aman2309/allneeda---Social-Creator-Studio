@@ -23,7 +23,35 @@ class PeopleYouMayKnowProvider extends ChangeNotifier {
   bool get hasFriendsOfUser => _friendsOfUser.isNotEmpty;
 
   /// Load friends of a specific user (to show after follow/follow back)
-  Future<void> loadFriendsOfUser(String userId, {String? userName}) async {
+  // Future<void> loadFriendsOfUser(String userId, {String? userName}) async {
+  //   _sourceUserId = userId;
+  //   _sourceUserName = userName;
+  //   _isLoading = true;
+  //   _error = null;
+  //   notifyListeners();
+  //
+  //   try {
+  //     final response = await _dataSource.getPeopleYouMayKnow(userId);
+  //     _friendsOfUser = response.data;
+  //   } catch (e) {
+  //     _error = e.toString();
+  //     _friendsOfUser = [];
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+
+  Future<void> loadFriendsOfUser(
+      String userId, {
+        String? userName,
+      }) async {
+    print("==========================================");
+    print("LOAD FRIENDS API");
+    print("User Id : $userId");
+    print("User Name : $userName");
+    print("==========================================");
+
     _sourceUserId = userId;
     _sourceUserName = userName;
     _isLoading = true;
@@ -32,16 +60,36 @@ class PeopleYouMayKnowProvider extends ChangeNotifier {
 
     try {
       final response = await _dataSource.getPeopleYouMayKnow(userId);
-      _friendsOfUser = response.data;
-    } catch (e) {
+
+      print("=========== API RESPONSE ===========");
+      print("Friends Count : ${response.data.length}");
+
+      for (final friend in response.data) {
+        print(
+          "Friend -> ${friend.firstName} ${friend.lastName} | "
+              "mongo=${friend.id} | userId=${friend.userId}",
+        );
+      }
+
+      _friendsOfUser = List<UserProfile>.from(response.data);
+
+      print("Stored Friends : ${_friendsOfUser.length}");
+    } catch (e, s) {
+      print("=========== API ERROR ===========");
+      print(e);
+      print(s);
+
       _error = e.toString();
       _friendsOfUser = [];
     } finally {
       _isLoading = false;
+
+      print("notifyListeners()");
+      print("==========================================");
+
       notifyListeners();
     }
   }
-
   /// Clear the friends of user list
   void clear() {
     _friendsOfUser = [];

@@ -1418,22 +1418,9 @@ class CreatePostService {
             message =
                 failure.message ?? 'Failed to create story. Please try again.';
           }
-          AppSnackbar.showError(message);
+          // AppSnackbar.showError(message);
         },
-        (_) {
-          if (context.mounted) {
-            UploadNotificationService.dismissSuccess(
-              message: ToastMessages.storyCreated,
-            );
-          }
-          if (context.mounted) {
-            // Clear all pages and go to dashboard with refresh
-            final timestamp = DateTime.now().millisecondsSinceEpoch;
-            context.go(
-              '${AppRoutes.socialNavigation}?refresh=true&t=$timestamp',
-            );
-          }
-        },
+        (_) {},
       );
     } finally {
       // if (context.mounted) {

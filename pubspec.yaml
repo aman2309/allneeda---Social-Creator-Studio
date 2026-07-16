@@ -183,8 +183,8 @@ dev_dependencies:
 
 
   # graph fl_chart for statistics
-#  fl_chart: ^1.2.0
-  fl_chart: ^0.69.0
+  fl_chart: ^1.2.0
+#  fl_chart: ^0.69.0
 
 
 
