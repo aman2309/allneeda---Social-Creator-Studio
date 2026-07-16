@@ -108,6 +108,9 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
     _hostCommentController = TextEditingController();
     _liveStreamingService.addListener(_onLiveStreamingServiceChanged);
 
+    // Clear comments when entering audio live
+    widget.commentManager.clearComments();
+
     // Initial check for comment manager
     _checkInitializeCommentManager();
 
@@ -173,7 +176,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
   void _freezeLiveTimer() {
     _durationTimer?.cancel();
     _durationTimer = null;
-    if (_liveStartTime != null) {
+    if (_liveStartTime != null && _liveFrozenAt == null) {
       _liveFrozenAt = DateTime.now();
     }
   }
@@ -182,6 +185,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     WakelockPlus.disable();
+    _durationTimer?.cancel();
     _hostCommentController.dispose();
     _hostCommentFocusNode.dispose();
     _liveStreamingService.removeListener(_onLiveStreamingServiceChanged);
@@ -192,8 +196,14 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
     if (mounted) {
       if (_liveStreamingService.isStreaming && _liveStartTime == null) {
         _liveStartTime = DateTime.now();
+        _liveFrozenAt = null;
+        // Clear comments when audio live starts
+        widget.commentManager.clearComments();
+        _durationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+          if (mounted) setState(() {});
+        });
       } else if (!_liveStreamingService.isStreaming && _liveStartTime != null) {
-        _liveStartTime = null;
+        _freezeLiveTimer();
       }
       setState(() {});
     }
@@ -326,6 +336,11 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
   }
 
   Future<void> _handleCloseOrEndLive() async {
+    if (mounted) {
+      setState(() {
+        _freezeLiveTimer();
+      });
+    }
     await widget.onClose();
   }
 
@@ -518,7 +533,7 @@ class _LiveAudioCommentInput extends StatelessWidget {
       children: [
         if (comments.isNotEmpty)
           Container(
-            margin: EdgeInsets.only(bottom: 8.h),
+            margin: EdgeInsets.only(bottom: 14.h),
             constraints: BoxConstraints(maxHeight: 200.h),
             child: SocialLiveCommentList(comments: comments),
           ),

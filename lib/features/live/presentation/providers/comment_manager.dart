@@ -17,6 +17,8 @@ class CommentManager extends ChangeNotifier {
   String? _currentLiveId;
   int? _socialMediaLiveId;
   bool _isSending = false;
+  bool _isLoadingPreviousComments = false;
+  String? _commentError;
 
   StreamSubscription? _commentSub;
   StreamSubscription? _likeSub;
@@ -27,6 +29,8 @@ class CommentManager extends ChangeNotifier {
       _comments.where((c) => c.type == LiveInteractionType.comment).length;
   bool get isInitialized => _isInitialized;
   bool get isSending => _isSending;
+  bool get isLoadingPreviousComments => _isLoadingPreviousComments;
+  String? get commentError => _commentError;
   int? get socialMediaLiveId => _socialMediaLiveId;
 
   /// Count of hearts (derived from comments where type is heart)
@@ -73,6 +77,24 @@ class CommentManager extends ChangeNotifier {
 
     _currentLiveId = liveId;
     _socialMediaLiveId = socialMediaLiveId;
+    _commentError = null;
+
+    // Fetch previous comments
+    if (socialMediaLiveId != 0) {
+      _isLoadingPreviousComments = true;
+      notifyListeners();
+      try {
+        final previousComments = await _socialMediaLiveRepository.getLiveComments(socialMediaLiveId);
+        // API returns latest first, so reverse to show oldest first (top to bottom)
+        _comments.addAll(previousComments.reversed);
+      } catch (e) {
+        debugPrint('[LIVE_COMMENT_MANAGER][FETCH_ERROR] error=$e');
+        _commentError = e.toString();
+      } finally {
+        _isLoadingPreviousComments = false;
+        notifyListeners();
+      }
+    }
 
     _commentSub = _socketService.comments.listen((event) {
       debugPrint('[LIVE_COMMENT_MANAGER][RECEIVE] manager=${identityHashCode(this)} currentSocialMediaLiveId=$_socialMediaLiveId commentId=${event.commentId}');
@@ -89,14 +111,14 @@ class CommentManager extends ChangeNotifier {
           userName: '${event.firstName} ${event.lastName}'.trim(),
           message: event.commentText,
           userAvatarUrl: event.userImage,
+          userId: event.userId,
           type: LiveInteractionType.comment,
         );
         
-        // Remove any optimistic temp comment with same text from same user if it exists
+        // Remove any optimistic temp comment from same user if it exists
         _comments.removeWhere((c) => 
           c.id.startsWith('temp_') && 
-          c.message == event.commentText && 
-          c.userName == comment.userName
+          (c.userId == event.userId || (c.userName == comment.userName && c.message == event.commentText))
         );
 
         _comments.add(comment);
@@ -110,15 +132,27 @@ class CommentManager extends ChangeNotifier {
     _likeSub = _socketService.likes.listen((event) {
       debugPrint('[LIVE_LIKE_MANAGER][RECEIVE] manager=${identityHashCode(this)} likeId=${event.likeId}');
       // Deduplicate likes
-      final exists = _comments.any((c) => c.id == 'like_${event.likeId}');
+      final likeIdStr = 'like_${event.likeId}';
+      final exists = _comments.any((c) => c.id == likeIdStr);
       if (!exists) {
         final heart = LiveComment(
-          id: 'like_${event.likeId}',
-          userName: event.firstName + ' ' + event.lastName,
+          id: likeIdStr,
+          userName: '${event.firstName} ${event.lastName}'.trim(),
           message: 'sent a heart ❤️',
           userAvatarUrl: event.userImage,
+          userId: event.userId,
           type: LiveInteractionType.heart,
         );
+        
+        // Remove only ONE optimistic temp heart from same user
+        final index = _comments.indexWhere((c) => 
+          c.id.startsWith('temp_heart_') && 
+          (c.userId == event.userId || c.userName == heart.userName)
+        );
+        if (index != -1) {
+          _comments.removeAt(index);
+        }
+
         _comments.add(heart);
         notifyListeners();
       }
@@ -135,9 +169,18 @@ class CommentManager extends ChangeNotifier {
           userName: event.senderName,
           message: 'sent a ${event.giftName} ${event.emoji}',
           userAvatarUrl: null,
+          userId: event.senderId,
           type: LiveInteractionType.gift,
           giftType: event.giftName,
         );
+
+        // Remove any optimistic temp gift from same user
+        _comments.removeWhere((c) => 
+          c.id.startsWith('temp_gift_') && 
+          (c.userId == event.senderId || c.userName == gift.userName) &&
+          c.giftType == gift.giftType
+        );
+
         _comments.add(gift);
         notifyListeners();
       }
@@ -176,6 +219,7 @@ class CommentManager extends ChangeNotifier {
       userName: userName,
       message: trimmed,
       userAvatarUrl: userAvatarUrl,
+      userId: userId,
       type: LiveInteractionType.comment,
     );
 
@@ -215,24 +259,29 @@ class CommentManager extends ChangeNotifier {
       throw Exception('Comment manager not initialized');
     }
 
+    final tempId = 'temp_heart_${DateTime.now().microsecondsSinceEpoch}';
+    final localHeart = LiveComment(
+      id: tempId,
+      userName: userName,
+      message: 'sent a heart ❤️',
+      userAvatarUrl: userAvatarUrl,
+      userId: userId,
+      type: LiveInteractionType.heart,
+    );
+
     try {
+      // Optimistic update BEFORE the network call
+      _comments.add(localHeart);
+      notifyListeners();
+
       await _socialMediaLiveRepository.sendLiveLike(
         liveId: _socialMediaLiveId!,
         status: true,
       );
-
-      // Local post-success update
-      final localHeart = LiveComment(
-        id: 'temp_heart_${DateTime.now().millisecondsSinceEpoch}',
-        userName: userName,
-        message: 'sent a heart ❤️',
-        userAvatarUrl: userAvatarUrl,
-        type: LiveInteractionType.heart,
-      );
-      _comments.add(localHeart);
-      notifyListeners();
     } catch (e) {
       debugPrint('Failed to send heart: $e');
+      _comments.removeWhere((c) => c.id == tempId);
+      notifyListeners();
     }
   }
 
@@ -247,22 +296,35 @@ class CommentManager extends ChangeNotifier {
       throw Exception('Comment manager not initialized');
     }
 
-    // Gift logic uses SocialMediaLiveRepository too
-    final success = await _socialMediaLiveRepository.giveVirtualCoin(
-      liveId: _socialMediaLiveId!,
-      virtualCoin: 1, // Default to 1 for now or pass real cost if available
+    final tempId = 'temp_gift_${DateTime.now().millisecondsSinceEpoch}';
+    final localGift = LiveComment(
+      id: tempId,
+      userName: userName,
+      message: 'sent a $giftType 🎁',
+      userAvatarUrl: userAvatarUrl,
+      userId: userId,
+      type: LiveInteractionType.gift,
+      giftType: giftType,
     );
 
-    if (success) {
-      final localGift = LiveComment(
-        id: 'temp_gift_${DateTime.now().millisecondsSinceEpoch}',
-        userName: userName,
-        message: 'sent a $giftType 🎁',
-        userAvatarUrl: userAvatarUrl,
-        type: LiveInteractionType.gift,
-        giftType: giftType,
-      );
+    try {
+      // Optimistic update BEFORE the network call
       _comments.add(localGift);
+      notifyListeners();
+
+      // Gift logic uses SocialMediaLiveRepository too
+      final success = await _socialMediaLiveRepository.giveVirtualCoin(
+        liveId: _socialMediaLiveId!,
+        virtualCoin: 1, // Default to 1 for now or pass real cost if available
+      );
+
+      if (!success) {
+        _comments.removeWhere((c) => c.id == tempId);
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('Failed to send gift: $e');
+      _comments.removeWhere((c) => c.id == tempId);
       notifyListeners();
     }
   }
@@ -274,9 +336,8 @@ class CommentManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Clear all comments (when live ends)
-  Future<void> clearComments() async {
-    if (!_isInitialized) return;
+  /// Clear all comments
+  void clearComments() {
     _comments.clear();
     notifyListeners();
   }
@@ -287,6 +348,8 @@ class CommentManager extends ChangeNotifier {
     _isInitialized = false;
     _currentLiveId = null;
     _socialMediaLiveId = null;
+    _isLoadingPreviousComments = false;
+    _commentError = null;
     await _commentSub?.cancel();
     await _likeSub?.cancel();
     await _giftSub?.cancel();

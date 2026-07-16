@@ -142,7 +142,13 @@ class ApiInterceptors {
         final isSilentShareTracking =
             requestPath.contains('Reel_share/create');
 
-        if (!isSilentShareTracking) {
+        final isUserNotFoundInLive =
+            requestPath.contains('SocialMedia_Live/removeUser') &&
+                errorMessage?.toLowerCase().contains(
+                      "user not found in this live session",
+                    ) == true;
+
+        if (!isSilentShareTracking && !isUserNotFoundInLive) {
           final statusCode = error.response?.statusCode;
           final isHttpSuccess = statusCode != null &&
               statusCode >= 200 &&

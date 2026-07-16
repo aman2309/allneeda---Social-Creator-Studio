@@ -6,6 +6,7 @@ import '../entities/live_stats.dart';
 import '../entities/live_viewer.dart';
 import '../entities/social_media_live.dart';
 import '../entities/live_settings.dart';
+import '../entities/live_comment.dart';
 
 abstract class SocialMediaLiveRepository {
   Future<({List<SocialMediaLive> data, int currentPage, bool hasMore})>
@@ -24,6 +25,8 @@ abstract class SocialMediaLiveRepository {
   });
 
   Future<LiveStats> getLiveStats(String liveId);
+
+  Future<SocialMediaLive> getSocialMediaLive(String liveId);
 
   Future<List<InviteGuest>> getInviteGuestList({required String liveId});
 
@@ -75,6 +78,8 @@ abstract class SocialMediaLiveRepository {
     required int commentId,
     required String commentText,
   });
+
+  Future<List<LiveComment>> getLiveComments(int liveId);
 
   Future<bool> giveVirtualCoin({required int liveId, required int virtualCoin});
 }

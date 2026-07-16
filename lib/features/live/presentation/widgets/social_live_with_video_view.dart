@@ -170,9 +170,12 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
     if (oldWidget.isRecording && !widget.isRecording) {
       _freezeLiveTimer();
       WakelockPlus.disable();
+      _showCommentInput = false;
+      _hostCommentController.clear();
     } else if (!oldWidget.isRecording && widget.isRecording) {
       _liveFrozenAt = null;
       WakelockPlus.enable();
+      _showCommentInput = true;
     }
 
     if (widget.socialMediaLiveId != oldWidget.socialMediaLiveId) {
@@ -183,12 +186,17 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
   void _freezeLiveTimer() {
     _durationTimer?.cancel();
     _durationTimer = null;
-    if (_liveStartTime != null) {
+    if (_liveStartTime != null && _liveFrozenAt == null) {
       _liveFrozenAt = DateTime.now();
     }
   }
 
   Future<void> _handleCloseOrEndLive() async {
+    if (mounted) {
+      setState(() {
+        _freezeLiveTimer();
+      });
+    }
     final handler = widget.onEndLive ?? widget.onClose;
     await handler();
   }
@@ -252,13 +260,14 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
       if (_liveStreamingService.isStreaming && _liveStartTime == null) {
         _liveStartTime = DateTime.now();
         _liveFrozenAt = null;
+        _showCommentInput = true;
         _durationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
           if (mounted) setState(() {});
         });
       } else if (!_liveStreamingService.isStreaming && _liveStartTime != null) {
         _freezeLiveTimer();
-        _liveStartTime = null;
-        _liveFrozenAt = null;
+        _showCommentInput = false;
+        _hostCommentController.clear();
       }
       setState(() {});
     }

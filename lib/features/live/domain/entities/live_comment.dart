@@ -8,6 +8,7 @@ class LiveComment {
     required this.userName,
     required this.message,
     this.userAvatarUrl,
+    this.userId,
     this.type = LiveInteractionType.comment,
     this.giftType,
   });
@@ -16,6 +17,7 @@ class LiveComment {
   final String userName;
   final String message;
   final String? userAvatarUrl;
+  final String? userId;
 
   /// Interaction type: comment (text), heart (like), gift
   final LiveInteractionType type;

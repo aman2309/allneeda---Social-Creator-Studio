@@ -276,6 +276,9 @@ class ApiEndpoints {
   static String deleteSocialMediaLive(int liveId) =>
       '/social/api/v2/SocialMedia_Live/delete/$liveId';
 
+  static String getAllLiveComments(int liveId) =>
+      '/social/api/v2/SocialMedia_Live_Comment/getAll?sortBy=created_at&SocialMedia_Live_id=$liveId';
+
   static String inviteLiveGuests(String liveId) =>
       '/social/api/v2/SocialMedia_Live/guests/invite/$liveId';
 

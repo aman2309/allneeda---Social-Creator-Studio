@@ -65,6 +65,60 @@ class SocialMediaLive extends Equatable {
   /// Check if this is an audio-only live stream
   bool get isAudioLive => typeOfCall == 'audio' || isAudioOnly;
 
+  SocialMediaLive copyWith({
+    String? id,
+    String? liveSubject,
+    String? liveDescription,
+    LivePlatforms? platforms,
+    int? reelId,
+    bool? status,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? socialMediaLiveId,
+    String? token,
+    String? channelName,
+    int? uid,
+    String? appId,
+    DateTime? expiresAt,
+    LiveCreator? createdBy,
+    LiveCreator? updatedBy,
+    bool? isAudioOnly,
+    String? typeOfCall,
+    String? profilePic,
+    int? audienceCount,
+    bool? isFollowedByMe,
+    String? platform,
+    String? antmediaStreamId,
+    String? antmediaRoomId,
+  }) {
+    return SocialMediaLive(
+      id: id ?? this.id,
+      liveSubject: liveSubject ?? this.liveSubject,
+      liveDescription: liveDescription ?? this.liveDescription,
+      platforms: platforms ?? this.platforms,
+      reelId: reelId ?? this.reelId,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      socialMediaLiveId: socialMediaLiveId ?? this.socialMediaLiveId,
+      token: token ?? this.token,
+      channelName: channelName ?? this.channelName,
+      uid: uid ?? this.uid,
+      appId: appId ?? this.appId,
+      expiresAt: expiresAt ?? this.expiresAt,
+      createdBy: createdBy ?? this.createdBy,
+      updatedBy: updatedBy ?? this.updatedBy,
+      isAudioOnly: isAudioOnly ?? this.isAudioOnly,
+      typeOfCall: typeOfCall ?? this.typeOfCall,
+      profilePic: profilePic ?? this.profilePic,
+      audienceCount: audienceCount ?? this.audienceCount,
+      isFollowedByMe: isFollowedByMe ?? this.isFollowedByMe,
+      platform: platform ?? this.platform,
+      antmediaStreamId: antmediaStreamId ?? this.antmediaStreamId,
+      antmediaRoomId: antmediaRoomId ?? this.antmediaRoomId,
+    );
+  }
+
   @override
   List<Object?> get props => [
     id,

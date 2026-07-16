@@ -17,9 +17,11 @@ import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/emoji_picker_widget.dart';
 import '../../../../core/utils/app_snackbar.dart';
 import '../../../../core/widgets/app_cached_network_image.dart';
 import 'social_live_comment_list.dart';
+import 'live_reaction_effects_overlay.dart';
 
 /// Live viewer widget for users watching live streams
 class LiveViewerWidget extends StatefulWidget {
@@ -111,6 +113,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     with WidgetsBindingObserver {
   final TextEditingController _commentController = TextEditingController();
   late final CommentManager _commentManager;
+  SocialMediaLiveProvider? _liveProvider;
+  bool _isSoundEnabled = true;
+  final FocusNode _commentFocusNode = FocusNode();
 
   RtcEngine? _engine;
   bool _isJoined = false;
@@ -131,7 +136,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   Timer? _durationTimer;
   int _secondsElapsed = 0;
 
-  bool _hasLiked = false;
   bool _isTyping = false;
 
   /// Normalizes DigitalOcean Spaces URLs coming back from the API, which show
@@ -181,6 +185,14 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
 
     _initializeComments();
     _initSocket();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _liveProvider = context.read<SocialMediaLiveProvider>();
+        _liveProvider?.addListener(_onLiveProviderUpdate);
+      }
+    });
+
     if (!widget.isEnded) {
       WakelockPlus.enable();
       if (!widget.useAntMediaStream) {
@@ -229,11 +241,16 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   }
 
   void _startDurationTimer() {
+    _durationTimer?.cancel();
     _durationTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (mounted) {
-        setState(() {
-          _secondsElapsed++;
-        });
+        if (_hostOnline && !_isHostPaused && !widget.isEnded) {
+          setState(() {
+            _secondsElapsed++;
+          });
+        }
+      } else {
+        timer.cancel();
       }
     });
   }
@@ -250,6 +267,18 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       return '${(count / 1000).toStringAsFixed(1)}k';
     }
     return count.toString();
+  }
+
+  void _onLiveProviderUpdate() {
+    if (_liveProvider?.error == "Live has ended" && _hostOnline) {
+      if (mounted) {
+        setState(() {
+          _hostOnline = false;
+          _isHostPaused = false;
+        });
+        _commentManager.clearComments();
+      }
+    }
   }
 
   Future<void> _initSocket() async {
@@ -354,8 +383,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   }
 
   Future<void> _initializeAgoraViewer() async {
-    if (widget.channelName.isEmpty) {
-      debugPrint('LiveViewerWidget: channelName is empty');
+    if (widget.channelName.isEmpty || widget.isEnded || !_hostOnline) {
+      debugPrint('LiveViewerWidget: Channel empty or live already ended');
       return;
     }
 
@@ -543,6 +572,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                 _hostOnline = false;
                 _isHostPaused = false;
               });
+              _commentManager.clearComments();
               widget.onHostOffline?.call();
             }
           },
@@ -687,6 +717,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     _registerViewerLeave();
     WakelockPlus.disable();
 
+    _liveProvider?.removeListener(_onLiveProviderUpdate);
+
     // Also leave the socket room
     try {
       context.read<SocialMediaLiveProvider>().leaveLiveRoom();
@@ -696,6 +728,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
 
     _commentController.dispose();
     _commentManager.dispose();
+    _commentFocusNode.dispose();
     try {
       if (_engine != null) {
         _engine!.leaveChannel();
@@ -710,6 +743,17 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   @override
   void didUpdateWidget(covariant LiveViewerWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.isEnded != oldWidget.isEnded) {
+      setState(() {
+        _hostOnline = !widget.isEnded;
+      });
+      if (widget.isEnded) {
+        _durationTimer?.cancel();
+        _durationTimer = null;
+      } else {
+        _startDurationTimer();
+      }
+    }
     if (widget.externalIsPaused != oldWidget.externalIsPaused) {
       if (widget.externalIsPaused != null) {
         _applyPauseState(widget.externalIsPaused!);
@@ -739,6 +783,37 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       await _engine!.muteAllRemoteAudioStreams(value);
       await _engine!.muteAllRemoteVideoStreams(value);
     } catch (_) {}
+  }
+
+  void _showEmojiBottomSheet() {
+    _commentFocusNode.unfocus();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setBottomSheetState) {
+          return EmojiPickerWidget(
+            onEmojiSelected: (emoji) {
+              _commentController.text += emoji;
+              _commentController.selection = TextSelection.fromPosition(
+                TextPosition(offset: _commentController.text.length),
+              );
+              Navigator.pop(ctx);
+            },
+            onSoundToggle: () {
+              if (mounted) {
+                setState(() {
+                  _isSoundEnabled = !_isSoundEnabled;
+                });
+                setBottomSheetState(() {});
+              }
+            },
+            isSoundEnabled: _isSoundEnabled,
+          );
+        },
+      ),
+    );
   }
 
   Future<void> _sendComment(String message, BuildContext context) async {
@@ -772,7 +847,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         userAvatarUrl: profileProvider?.profileImagePath.isNotEmpty == true
             ? profileProvider!.profileImagePath
             : null,
-        userId: profileProvider?.userProfile?.userId.toString(),
+        userId: profileProvider?.userProfile?.id,
       );
     } catch (e) {
       debugPrint('Failed to send comment: $e');
@@ -780,7 +855,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   }
 
   Future<void> _sendHeart(BuildContext context) async {
-    if (_hasLiked) return;
     try {
       final profileProvider = context.mounted
           ? Provider.of<ProfileProvider?>(context, listen: false)
@@ -799,13 +873,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         userAvatarUrl: profileProvider?.profileImagePath.isNotEmpty == true
             ? profileProvider!.profileImagePath
             : null,
-        userId: profileProvider?.userProfile?.userId.toString(),
+        userId: profileProvider?.userProfile?.id,
       );
-      if (mounted) {
-        setState(() {
-          _hasLiked = true;
-        });
-      }
     } catch (e) {
       debugPrint('Failed to send heart: $e');
     }
@@ -853,9 +922,29 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       builder: (ctx) => _RequestJoinBottomSheet(
         hostAvatar: widget.hostAvatarUrl,
         userAvatar: userAvatar,
-        onTapRequest: () {
-          Navigator.pop(ctx);
-          AppSnackbar.showSuccess('Request sent!', context: context);
+        onTapRequest: () async {
+          final provider = context.read<SocialMediaLiveProvider>();
+          final selfUserId = profileProvider?.userProfile?.id;
+          if (selfUserId != null) {
+            final success = await provider.inviteLiveGuests(
+              liveId: widget.liveMongoId,
+              userIds: [selfUserId],
+            );
+
+            if (success) {
+              if (ctx.mounted) {
+                Navigator.pop(ctx);
+                AppSnackbar.showSuccess('Request sent!', context: ctx);
+              }
+            } else {
+              if (ctx.mounted) {
+                AppSnackbar.showError(
+                  provider.error ?? 'Failed to send request. Please try again.',
+                  context: ctx,
+                );
+              }
+            }
+          }
         },
       ),
     );
@@ -908,6 +997,11 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
           children: [
             Positioned.fill(child: _buildLiveContent()),
 
+            // Floating reactions overlay
+            Positioned.fill(
+              child: LiveReactionEffectsOverlay(commentManager: _commentManager),
+            ),
+
             if (widget.showUI) ...[
               // Top Bar Overlay
               Positioned(
@@ -955,13 +1049,16 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                     SizedBox(width: 12.w),
                     // Host Name
                     Expanded(
-                      child: Text(
-                        widget.hostName,
-                        style: GoogleFonts.inter(
-                          color: Colors.white,
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w700,
-                          height: 1.1,
+                      child: GestureDetector(
+                        onTap: () => widget.onAvatarTap?.call(widget.hostId),
+                        child: Text(
+                          widget.hostName,
+                          style: GoogleFonts.inter(
+                            color: Colors.white,
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w700,
+                            height: 1.1,
+                          ),
                         ),
                       ),
                     ),
@@ -1053,7 +1150,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
               ),
 
               // 2. Comments & Viewers Overlay
-              if (!widget.isEnded)
+              if (!widget.isEnded && _hostOnline)
                 Positioned(
                   left: 12.w,
                   bottom: 84.h, // Higher to match design
@@ -1073,6 +1170,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                               comments: _commentManager.comments,
                               compact: true,
                               visibleItemCount: 6,
+                              isLoading: _commentManager.isLoadingPreviousComments,
+                              error: _commentManager.commentError,
                             );
                           },
                         ),
@@ -1082,7 +1181,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                 ),
 
               // 3. Bottom Action Bar
-              if (!widget.isEnded)
+              if (!widget.isEnded && _hostOnline)
                 Positioned(
                   left: 0,
                   right: 0,
@@ -1111,37 +1210,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                           physics: const BouncingScrollPhysics(),
                           child: Row(
                             children: [
-                              // User Avatar — tappable, navigates to own profile
-                              // GestureDetector(
-                              //   onTap: () =>
-                              //       widget.onAvatarTap?.call(selfUserId),
-                              //   child: Container(
-                              //     width: 44.w,
-                              //     height: 44.w,
-                              //     margin: EdgeInsets.only(bottom: 6.h),
-                              //     decoration: BoxDecoration(
-                              //       shape: BoxShape.circle,
-                              //       border: Border.all(
-                              //         color: Colors.white24,
-                              //         width: 1.w,
-                              //       ),
-                              //     ),
-                              //     child:
-                              //         userAvatar != null &&
-                              //             userAvatar.isNotEmpty
-                              //         ? ClipOval(
-                              //             child: AppCachedNetworkImage(
-                              //               imageUrl: _fixUrl(userAvatar),
-                              //               fit: BoxFit.cover,
-                              //               errorWidget:
-                              //                   (context, url, error) =>
-                              //                       _buildAvatarPlaceholder(),
-                              //             ),
-                              //           )
-                              //         : _buildAvatarPlaceholder(),
-                              //   ),
-                              // ),
-                              // SizedBox(width: 10.w),
                               // Comment Input Container
                               Container(
                                 width: 154.w, // Match design proportions
@@ -1160,6 +1228,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                     Expanded(
                                       child: TextField(
                                         controller: _commentController,
+                                        focusNode: _commentFocusNode,
                                         style: AppTypography.bodySmall.copyWith(
                                           color: Colors.white,
                                           fontSize: 14.sp,
@@ -1184,16 +1253,14 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                             _sendComment(val, context),
                                       ),
                                     ),
-                                    // Icon(
-                                    //   Icons.mic_none,
-                                    //   color: Colors.white.withOpacity(0.8),
-                                    //   size: 20.w,
-                                    // ),
                                     SizedBox(width: 10.w),
-                                    Icon(
-                                      Icons.sentiment_satisfied_alt,
-                                      color: Colors.white.withOpacity(0.8),
-                                      size: 20.w,
+                                    GestureDetector(
+                                      onTap: _showEmojiBottomSheet,
+                                      child: Icon(
+                                        Icons.sentiment_satisfied_alt,
+                                        color: Colors.white.withOpacity(0.8),
+                                        size: 20.w,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -1234,12 +1301,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
 
                               // Action buttons stack with labels
                               _ActionColumn(
-                                icon: _hasLiked
-                                    ? Icons.favorite
-                                    : Icons.favorite_border,
-                                iconColor: _hasLiked
-                                    ? Colors.red
-                                    : Colors.white,
+                                icon: Icons.favorite,
+                                iconColor: Colors.red,
                                 label: _formatCount(
                                   _commentManager.heartCount > 0
                                       ? _commentManager.heartCount
@@ -1673,26 +1736,43 @@ class _RequestJoinBottomSheet extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             SizedBox(height: 32.h),
-            GestureDetector(
-              onTap: onTapRequest,
-              child: Container(
-                width: double.infinity,
-                height: 50.h,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(25.r),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF27A7FF), Color(0xFFFF2F7B)],
+            Consumer<SocialMediaLiveProvider>(
+              builder: (context, provider, child) {
+                final isLoading = provider.isInviting;
+                return GestureDetector(
+                  onTap: isLoading ? null : onTapRequest,
+                  child: Container(
+                    width: double.infinity,
+                    height: 50.h,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(25.r),
+                      gradient: isLoading
+                          ? null
+                          : const LinearGradient(
+                              colors: [Color(0xFF27A7FF), Color(0xFFFF2F7B)],
+                            ),
+                      color: isLoading ? Colors.grey.withOpacity(0.3) : null,
+                    ),
+                    alignment: Alignment.center,
+                    child: isLoading
+                        ? SizedBox(
+                            height: 20.h,
+                            width: 20.h,
+                            child: const CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text(
+                            'Request',
+                            style: AppTypography.h6.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                   ),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  'Request',
-                  style: AppTypography.h6.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+                );
+              },
             ),
             SizedBox(height: 20.h),
           ],

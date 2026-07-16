@@ -160,7 +160,7 @@ class SocialLiveStreamingManager {
       await _liveStreamingService.stopStreaming();
 
       // Clear comments for host
-      await _commentManager.clearComments();
+      // await _commentManager.clearComments();
 
       debugPrint('Live streaming stopped successfully');
     } catch (e) {

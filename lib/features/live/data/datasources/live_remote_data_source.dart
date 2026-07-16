@@ -2,6 +2,7 @@ import '../models/send_live_like_request.dart';
 import '../models/send_live_like_response.dart';
 import '../models/send_live_comment_request.dart';
 import '../models/send_live_comment_response.dart';
+import '../models/get_live_comments_response.dart';
 import '../models/invite_live_guest_request.dart';
 import '../models/invite_live_guest_response.dart';
 import '../models/live_comment_settings_request_model.dart';
@@ -96,6 +97,8 @@ abstract class SocialMediaLiveRemoteDataSource {
   });
   Future<LiveStatsResponseModel> getLiveStats(String liveId);
 
+  Future<SocialMediaLiveModel> getSocialMediaLive(String liveId);
+
   // =========================
   // INVITE GUEST LIST
   // =========================
@@ -166,6 +169,8 @@ abstract class SocialMediaLiveRemoteDataSource {
   Future<SendLiveCommentResponse> sendLiveComment(
     SendLiveCommentRequest request,
   );
+
+  Future<GetLiveCommentsResponse> getAllLiveComments(int liveId);
 
   Future<void> giveVirtualCoin({required int liveId, required int virtualCoin});
 }

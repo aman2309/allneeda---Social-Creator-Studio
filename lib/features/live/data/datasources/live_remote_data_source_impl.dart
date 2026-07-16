@@ -4,6 +4,7 @@ import '../models/send_live_like_request.dart';
 import '../models/send_live_like_response.dart';
 import '../models/send_live_comment_request.dart';
 import '../models/send_live_comment_response.dart';
+import '../models/get_live_comments_response.dart';
 import '../models/guest_request_model.dart';
 import '../models/invite_guest_model.dart';
 import '../models/invite_live_guest_request.dart';
@@ -18,6 +19,7 @@ import '../models/live_viewer_model.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/dio_client.dart';
+import '../models/social_media_live_model.dart';
 import 'live_remote_data_source.dart';
 
 /// Remote data source implementation for social media live
@@ -102,8 +104,15 @@ class SocialMediaLiveRemoteDataSourceImpl
         data: request.toJson(),
       );
 
-      if (response.statusCode == 200) {
-        return InviteLiveGuestResponseModel.fromJson(response.data);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final model = InviteLiveGuestResponseModel.fromJson(response.data);
+        if (!model.success) {
+          throw ServerException(
+            model.message.isNotEmpty ? model.message : 'Failed to invite guests',
+            statusCode: response.statusCode,
+          );
+        }
+        return model;
       }
 
       throw ServerException(
@@ -188,7 +197,9 @@ class SocialMediaLiveRemoteDataSourceImpl
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
-        throw const NotFoundException('Remove viewer endpoint not found');
+        final message = e.response?.data?['message'] as String? ??
+            'Remove viewer endpoint not found';
+        throw NotFoundException(message);
       } else if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.receiveTimeout ||
           e.type == DioExceptionType.sendTimeout ||
@@ -250,6 +261,39 @@ class SocialMediaLiveRemoteDataSourceImpl
       }
 
       throw ServerException('Unexpected error: ${e.toString()}');
+    }
+  }
+
+  @override
+  Future<SocialMediaLiveModel> getSocialMediaLive(String liveId) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.getSocialMediaLiveByMongoId(liveId),
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data is Map<String, dynamic> && data['success'] == true) {
+          return SocialMediaLiveModel.fromJson(data['data']);
+        }
+        throw const ServerException('Invalid response format');
+      }
+
+      throw ServerException(
+        'Failed to fetch live info',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw const NotFoundException('Live not found');
+      }
+      throw ServerException(
+        e.response?.data?['message'] ?? e.message ?? 'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) rethrow;
+      throw ServerException(e.toString());
     }
   }
 
@@ -336,7 +380,7 @@ class SocialMediaLiveRemoteDataSourceImpl
         data: {"userId": userId},
       );
 
-      if (response.statusCode != 200) {
+      if (response.statusCode != 200 && response.statusCode != 201) {
         throw ServerException("Accept failed", statusCode: response.statusCode);
       }
     } on DioException catch (e) {
@@ -358,7 +402,7 @@ class SocialMediaLiveRemoteDataSourceImpl
         data: {"userId": userId},
       );
 
-      if (response.statusCode != 200) {
+      if (response.statusCode != 200 && response.statusCode != 201) {
         throw ServerException("Reject failed", statusCode: response.statusCode);
       }
     } on DioException catch (e) {
@@ -680,6 +724,47 @@ class SocialMediaLiveRemoteDataSourceImpl
       }
     } catch (e) {
       debugPrint('[LIVE_COMMENT_REST][EXCEPTION] error=$e');
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<GetLiveCommentsResponse> getAllLiveComments(int liveId) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.getAllLiveComments(liveId),
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          return GetLiveCommentsResponse.fromJson(data);
+        }
+        throw const ServerException('Invalid response format');
+      } else {
+        throw ServerException(
+          'Failed to fetch live comments',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      } else {
+        throw ServerException(
+          e.response?.data?['message'] as String? ??
+              e.message ??
+              'Server error occurred',
+          statusCode: e.response?.statusCode,
+        );
+      }
+    } catch (e) {
       if (e is ServerException || e is NetworkException) {
         rethrow;
       }

@@ -13,6 +13,7 @@ import '../../domain/entities/live_viewer.dart';
 import '../../domain/entities/social_media_live.dart';
 import '../../domain/entities/live_settings.dart';
 import '../../data/models/live_comment_settings_request_model.dart';
+import '../../../../core/error/exceptions.dart';
 
 /// Provider for social media live streams
 class SocialMediaLiveProvider extends ChangeNotifier {
@@ -188,14 +189,61 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     }
 
     _activeLiveId = liveId;
+    _error = null;
     debugPrint('[LIVE_PROVIDER] Joining live room: $liveId');
 
     // Subscribe to events (only once per join request)
     _cancelSocketSubscriptions();
     _setupSocketSubscriptions(liveId);
 
+    // Verify live status with REST API to keep list in sync
+    try {
+      final latestLive = await _repository.getSocialMediaLive(liveId);
+      final index = _liveStreams.indexWhere(
+        (s) => s.id == liveId || s.socialMediaLiveId.toString() == liveId,
+      );
+      if (index != -1) {
+        _liveStreams[index] = latestLive;
+        notifyListeners();
+      }
+
+      if (!latestLive.status) {
+        _error = "Live has ended";
+        notifyListeners();
+        return; // Don't even try to join socket if it's already ended
+      }
+    } catch (e) {
+      debugPrint('[LIVE_PROVIDER] Failed to verify live status: $e');
+      // If we get a 404 or similar, it means the live is definitely gone
+      if (e.toString().toLowerCase().contains('not found') ||
+          e.toString().toLowerCase().contains('404')) {
+        final index = _liveStreams.indexWhere(
+          (s) => s.id == liveId || s.socialMediaLiveId.toString() == liveId,
+        );
+        if (index != -1) {
+          _liveStreams[index] = _liveStreams[index].copyWith(status: false);
+          notifyListeners();
+        }
+        _error = "Live has ended";
+        notifyListeners();
+        return;
+      }
+    }
+
     final ack = await _socketService.joinLive(liveId: liveId);
     debugPrint('[LIVE_PROVIDER] Join result: success=${ack.success} message=${ack.message}');
+    
+    if (!ack.success && ack.message.toLowerCase().contains('end')) {
+      _error = "Live has ended";
+      // Update status in list as well
+      final index = _liveStreams.indexWhere(
+        (s) => s.id == liveId || s.socialMediaLiveId.toString() == liveId,
+      );
+      if (index != -1) {
+        _liveStreams[index] = _liveStreams[index].copyWith(status: false);
+      }
+      notifyListeners();
+    }
   }
 
   void _setupSocketSubscriptions(String liveId) {
@@ -256,8 +304,22 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     });
 
     _liveEndedSub = _socketService.liveEnded.listen((event) {
+      // 1. Update the stream status in the cached list if it exists
+      bool updated = false;
+      final index = _liveStreams.indexWhere(
+        (s) => s.id == event.liveId || s.socialMediaLiveId.toString() == event.liveId,
+      );
+      if (index != -1) {
+        _liveStreams[index] = _liveStreams[index].copyWith(status: false);
+        updated = true;
+      }
+
       if (event.liveId == _activeLiveId) {
         _error = "Live has ended";
+        updated = true;
+      }
+
+      if (updated) {
         notifyListeners();
       }
     });
@@ -372,7 +434,13 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
       return success;
     } catch (e) {
-      _error = e.toString();
+      if (e is ServerException) {
+        _error = e.message;
+      } else if (e is NetworkException) {
+        _error = e.message;
+      } else {
+        _error = e.toString();
+      }
       _isInviting = false;
       notifyListeners();
 
@@ -417,10 +485,19 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     required String userId,
   }) async {
     _isRemovingViewer = true;
+    _error = null; // Clear any previous error
     notifyListeners();
 
     try {
-      await _repository.removeLiveAudience(liveId: liveId, userId: userId);
+      try {
+        await _repository.removeLiveAudience(liveId: liveId, userId: userId);
+      } catch (e) {
+        // If the user is already not in the live session, we ignore the error
+        // to avoid showing a confusing error snackbar to the host.
+        if (!e.toString().toLowerCase().contains("user not found in this live session")) {
+          rethrow;
+        }
+      }
 
       _viewers.removeWhere((e) => e.userId == userId);
 
@@ -474,6 +551,17 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       _error = e.toString();
+      // If we get an error fetching stats (like 404 or specific message), 
+      // it's highly likely the live has ended.
+      if (e.toString().toLowerCase().contains('not found') || 
+          e.toString().toLowerCase().contains('end')) {
+        final index = _liveStreams.indexWhere(
+          (s) => s.id == liveId || s.socialMediaLiveId.toString() == liveId,
+        );
+        if (index != -1) {
+          _liveStreams[index] = _liveStreams[index].copyWith(status: false);
+        }
+      }
     }
 
     _isStatsLoading = false;
@@ -612,26 +700,25 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     try {
       await _repository.acceptGuestRequest(liveId: liveId, userId: userId);
 
-      await Future.wait([
-        getGuestRequests(liveId: liveId),
-
-        getLiveAudience(liveId),
-
-        getLiveStats(liveId),
-      ]);
-
+      // 1. Optimistically remove from local list
+      _guestRequests.removeWhere((req) => req.userId == userId);
       _processingRequestUserId = null;
       notifyListeners();
+
+      // 2. Refresh other data in background without waiting (to allow UI to close/update immediately)
+      unawaited(getLiveAudience(liveId));
+      unawaited(getLiveStats(liveId));
+      
+      // We don't call getGuestRequests here to avoid fetching stale data from server
+      // which often causes the "reappearing" issue due to backend processing lag.
 
       return true;
     } catch (e) {
       _error = e.toString();
+      _processingRequestUserId = null;
+      notifyListeners();
+      return false;
     }
-
-    _processingRequestUserId = null;
-    notifyListeners();
-
-    return false;
   }
 
   Future<bool> rejectGuestRequest({
@@ -644,26 +731,22 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     try {
       await _repository.rejectGuestRequest(liveId: liveId, userId: userId);
 
-      await Future.wait([
-        getGuestRequests(liveId: liveId),
-
-        getLiveAudience(liveId),
-
-        getLiveStats(liveId),
-      ]);
-
+      // 1. Optimistically remove from local list
+      _guestRequests.removeWhere((req) => req.userId == userId);
       _processingRequestUserId = null;
       notifyListeners();
+
+      // 2. Refresh other data in background
+      unawaited(getLiveAudience(liveId));
+      unawaited(getLiveStats(liveId));
 
       return true;
     } catch (e) {
       _error = e.toString();
+      _processingRequestUserId = null;
+      notifyListeners();
+      return false;
     }
-
-    _processingRequestUserId = null;
-    notifyListeners();
-
-    return false;
   }
 
   Future<void> getModerators({required String liveId, String? search}) async {

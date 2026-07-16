@@ -13,8 +13,8 @@ class InviteLiveGuestResponseModel {
 
   factory InviteLiveGuestResponseModel.fromJson(Map<String, dynamic> json) {
     return InviteLiveGuestResponseModel(
-      success: json["success"] ?? false,
-      message: json["message"] ?? "",
+      success: json["success"] == true || json["status"] == "success",
+      message: json["message"] ?? json["msg"] ?? "",
       invited: json["data"]?["invited"] ?? 0,
       newlyInvited: json["data"]?["new"] ?? 0,
     );

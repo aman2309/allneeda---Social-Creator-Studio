@@ -273,7 +273,7 @@ class _ActiveLiveBroadcastOverlayState
         if (!widget.isAudioLive)
           Positioned(
             left: 12.w,
-            bottom: 110.h,
+            bottom: 140.h,
             width: 0.58.sw,
             top: 130.h,
             child: Column(
@@ -323,53 +323,6 @@ class _ActiveLiveBroadcastOverlayState
                             color: Colors.white,
                             size: 28.w,
                           ),
-                          SizedBox(width: 12.w),
-                          Text(
-                            'Live Paused',
-                            style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    Text(
-                      'Your stream is currently hidden from viewers',
-                      style: GoogleFonts.poppins(
-                        color: Colors.white70,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-        // Live Paused Overlay
-        if (widget.isLivePaused)
-          Positioned.fill(
-            child: Container(
-              color: Colors.black.withOpacity(0.6),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(30.r),
-                        border: Border.all(color: Colors.white30, width: 1.5),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.pause_circle_filled, color: Colors.white, size: 28.w),
                           SizedBox(width: 12.w),
                           Text(
                             'Live Paused',

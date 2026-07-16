@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/live_viewer_widget.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../../features/live/data/models/social_media_live_model.dart';
 import '../../../../../features/live/presentation/widgets/live_viewer_widget.dart';
@@ -70,6 +72,27 @@ class SocialLiveViewingPage extends StatelessWidget {
           startTime: liveStream.createdAt,
           endTime: liveStream.status ? null : liveStream.updatedAt,
           isEnded: !liveStream.status,
+          onAvatarTap: (userId) {
+            if (userId == null || userId.isEmpty) return;
+
+            final profileProvider = context.read<ProfileProvider>();
+            final myId = profileProvider.userProfile?.id ??
+                profileProvider.userProfile?.userId?.toString();
+            final isOwnProfile = myId == userId;
+
+            context.push(
+              AppRoutes.socialUserProfile,
+              extra: {
+                'userId': userId,
+                'userName': liveStream.createdBy != null
+                    ? '${liveStream.createdBy!.firstName} ${liveStream.createdBy!.lastName}'
+                    : 'Host',
+                'userAvatar': liveStream.createdBy?.userImage ?? '',
+                'isFollowed': isFollowed,
+                'isOwnProfile': isOwnProfile,
+              },
+            );
+          },
         ),
       ),
     );

@@ -1522,13 +1522,17 @@ class _BringFriendsV2BottomSheetState
 
                                   onTap: () async {
 
-                                    await provider.rejectGuestRequest(
+                                    final success = await provider.rejectGuestRequest(
 
                                       liveId: widget.liveId,
 
                                       userId: request.userId,
 
                                     );
+
+                                    if (success && context.mounted) {
+                                      Navigator.pop(context);
+                                    }
 
                                   },
 
@@ -1585,13 +1589,17 @@ class _BringFriendsV2BottomSheetState
 
                                   onTap: () async {
 
-                                    await provider.acceptGuestRequest(
+                                    final success = await provider.acceptGuestRequest(
 
                                       liveId: widget.liveId,
 
                                       userId: request.userId,
 
                                     );
+
+                                    if (success && context.mounted) {
+                                      Navigator.pop(context);
+                                    }
 
                                   },
 

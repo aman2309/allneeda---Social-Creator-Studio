@@ -13,6 +13,7 @@ import '../models/live_comment_settings_request_model.dart';
 import '../models/moderator_control_model.dart';
 import '../models/send_live_like_request.dart';
 import '../models/send_live_comment_request.dart';
+import '../../domain/entities/live_comment.dart';
 
 class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
   SocialMediaLiveRepositoryImpl(this._remoteDataSource);
@@ -63,6 +64,11 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
   Future<LiveStats> getLiveStats(String liveId) async {
     final response = await _remoteDataSource.getLiveStats(liveId);
     return response.data;
+  }
+
+  @override
+  Future<SocialMediaLive> getSocialMediaLive(String liveId) async {
+    return await _remoteDataSource.getSocialMediaLive(liveId);
   }
 
   @override
@@ -196,6 +202,22 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
       ),
     );
     return response.success;
+  }
+
+  @override
+  Future<List<LiveComment>> getLiveComments(int liveId) async {
+    final response = await _remoteDataSource.getAllLiveComments(liveId);
+    return response.data.map((e) {
+      final user = e.commentBy ?? e.createdBy;
+      return LiveComment(
+        id: e.id,
+        userName: user?.fullName ?? 'User',
+        userAvatarUrl: user?.userImage,
+        message: e.commentText,
+        userId: user?.id ?? '',
+        type: LiveInteractionType.comment,
+      );
+    }).toList();
   }
 
   @override
