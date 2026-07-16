@@ -5,7 +5,11 @@ import '../../../../../../features/user_profile/data/datasources/user_profile_re
 
 /// Provider for loading "people you may know" (friends of a specific user)
 class PeopleYouMayKnowProvider extends ChangeNotifier {
-  PeopleYouMayKnowProvider(this._dataSource);
+  PeopleYouMayKnowProvider(this._dataSource) {
+    print(
+      "PeopleYouMayKnowProvider CREATED => ${identityHashCode(this)}",
+    );
+  }
 
   final UserProfileRemoteDataSource _dataSource;
 
@@ -23,29 +27,13 @@ class PeopleYouMayKnowProvider extends ChangeNotifier {
   bool get hasFriendsOfUser => _friendsOfUser.isNotEmpty;
 
   /// Load friends of a specific user (to show after follow/follow back)
-  // Future<void> loadFriendsOfUser(String userId, {String? userName}) async {
-  //   _sourceUserId = userId;
-  //   _sourceUserName = userName;
-  //   _isLoading = true;
-  //   _error = null;
-  //   notifyListeners();
-  //
-  //   try {
-  //     final response = await _dataSource.getPeopleYouMayKnow(userId);
-  //     _friendsOfUser = response.data;
-  //   } catch (e) {
-  //     _error = e.toString();
-  //     _friendsOfUser = [];
-  //   } finally {
-  //     _isLoading = false;
-  //     notifyListeners();
-  //   }
-  // }
+
 
   Future<void> loadFriendsOfUser(
       String userId, {
         String? userName,
       }) async {
+    print("LOAD Provider => ${identityHashCode(this)}");
     print("==========================================");
     print("LOAD FRIENDS API");
     print("User Id : $userId");

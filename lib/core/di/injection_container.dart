@@ -808,8 +808,10 @@ Future<void> init() async {
   sl.registerLazySingleton(() => HobbyProvider(sl<HobbyRemoteDataSource>()));
 
   // People You May Know - Providers
-  sl.registerFactory(
-    () => PeopleYouMayKnowProvider(sl<UserProfileRemoteDataSource>()),
+  sl.registerLazySingleton<PeopleYouMayKnowProvider>(
+        () => PeopleYouMayKnowProvider(
+      sl<UserProfileRemoteDataSource>(),
+    ),
   );
 
   // Social Media Live feature - Data sources
