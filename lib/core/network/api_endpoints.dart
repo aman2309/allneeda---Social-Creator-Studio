@@ -318,6 +318,9 @@ class ApiEndpoints {
   static String giveVirtualCoinToSocialMediaLive(int socialMediaLiveId) =>
       '/social/api/v2/SocialMedia_Live/giveVirtualCoin/$socialMediaLiveId';
 
+  static String sendLiveGift(String liveId) =>
+      "/social/api/v2/LiveGift/send/$liveId";
+
 // ===============================
 // LIVE GUESTS
 // ===============================

@@ -800,4 +800,34 @@ class SocialMediaLiveRemoteDataSourceImpl
       throw ServerException(e.toString());
     }
   }
+
+  @override
+  Future<void> sendLiveGift({
+    required String liveId,
+    required String giftId,
+    required int quantity,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.sendLiveGift(liveId),
+        data: {'giftId': giftId, 'quantity': quantity},
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          'Failed to send live gift',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
 }

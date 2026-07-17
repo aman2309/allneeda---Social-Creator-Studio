@@ -235,4 +235,17 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
       return false;
     }
   }
+
+  @override
+  Future<void> sendLiveGift({
+    required String liveId,
+    required String giftId,
+    required int quantity,
+  }) async {
+    await _remoteDataSource.sendLiveGift(
+      liveId: liveId,
+      giftId: giftId,
+      quantity: quantity,
+    );
+  }
 }

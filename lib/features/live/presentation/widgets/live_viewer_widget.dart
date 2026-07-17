@@ -890,6 +890,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       context,
       reelId: widget.reelId,
       socialMediaLiveId: widget.socialMediaLiveId,
+      liveMongoId: widget.liveMongoId,
       userBalance: balance,
       onGiftSent: (gift) {
         if (!context.mounted) return;

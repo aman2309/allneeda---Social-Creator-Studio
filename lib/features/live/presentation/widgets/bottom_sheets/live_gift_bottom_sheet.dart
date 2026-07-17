@@ -19,6 +19,7 @@ class LiveGiftBottomSheet extends StatefulWidget {
     super.key,
     this.reelId,
     this.socialMediaLiveId,
+    this.liveMongoId,
     this.userBalance = 0,
     this.onGiftSent,
   });
@@ -28,6 +29,10 @@ class LiveGiftBottomSheet extends StatefulWidget {
 
   /// SocialMedia_Live ID for live audience gift (uses giveVirtualCoin API)
   final int? socialMediaLiveId;
+
+  /// SocialMedia_Live MongoDB ObjectId for new Send Gift API
+  final String? liveMongoId;
+
   final int userBalance;
   final void Function(dynamic gift)? onGiftSent;
 
@@ -35,6 +40,7 @@ class LiveGiftBottomSheet extends StatefulWidget {
     BuildContext context, {
     int? reelId,
     int? socialMediaLiveId,
+    String? liveMongoId,
     int userBalance = 0,
     void Function(dynamic gift)? onGiftSent,
   }) {
@@ -45,6 +51,7 @@ class LiveGiftBottomSheet extends StatefulWidget {
       builder: (context) => LiveGiftBottomSheet(
         reelId: reelId,
         socialMediaLiveId: socialMediaLiveId,
+        liveMongoId: liveMongoId,
         userBalance: userBalance,
         onGiftSent: onGiftSent,
       ),
@@ -90,7 +97,8 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
       _error = null;
     });
     try {
-      final isLive = widget.socialMediaLiveId != null;
+      final isLive =
+          widget.socialMediaLiveId != null || widget.liveMongoId != null;
       final endpoint = isLive
           ? ApiEndpoints.getAllLiveGifts
           : ApiEndpoints.getAllGiftCardsVirtualCoin;
@@ -153,7 +161,8 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
       return;
     }
 
-    final isLive = widget.socialMediaLiveId != null;
+    final isLive =
+        widget.socialMediaLiveId != null || widget.liveMongoId != null;
     if (!isLive && widget.reelId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -167,12 +176,22 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
     setState(() => _isSending = true);
     try {
       if (isLive) {
-        await ApiClient.instance.post(
-          ApiEndpoints.giveVirtualCoinToSocialMediaLive(
-            widget.socialMediaLiveId!,
-          ),
-          data: {'virtualCoin': coinCost},
-        );
+        if (widget.liveMongoId != null && gift is LiveGiftModel) {
+          await ApiClient.instance.post(
+            ApiEndpoints.sendLiveGift(widget.liveMongoId!),
+            data: {
+              'giftId': gift.id,
+              'quantity': 1,
+            },
+          );
+        } else if (widget.socialMediaLiveId != null) {
+          await ApiClient.instance.post(
+            ApiEndpoints.giveVirtualCoinToSocialMediaLive(
+              widget.socialMediaLiveId!,
+            ),
+            data: {'virtualCoin': coinCost},
+          );
+        }
       } else {
         await ApiClient.instance.put(
           ApiEndpoints.giveVirtualCoinToReel(widget.reelId!),

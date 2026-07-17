@@ -173,4 +173,10 @@ abstract class SocialMediaLiveRemoteDataSource {
   Future<GetLiveCommentsResponse> getAllLiveComments(int liveId);
 
   Future<void> giveVirtualCoin({required int liveId, required int virtualCoin});
+
+  Future<void> sendLiveGift({
+    required String liveId,
+    required String giftId,
+    required int quantity,
+  });
 }

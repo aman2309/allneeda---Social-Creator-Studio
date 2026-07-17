@@ -1,9 +1,10 @@
 class Moderator {
   final String id;
-  final int userId;
+  final String userId;
   final String firstName;
   final String lastName;
   final String? email;
+  final String? userImage;
   final String moderatorStatus;
 
   Moderator({
@@ -12,6 +13,7 @@ class Moderator {
     required this.firstName,
     required this.lastName,
     this.email,
+    this.userImage,
     required this.moderatorStatus,
   });
 

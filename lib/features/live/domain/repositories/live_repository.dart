@@ -82,4 +82,10 @@ abstract class SocialMediaLiveRepository {
   Future<List<LiveComment>> getLiveComments(int liveId);
 
   Future<bool> giveVirtualCoin({required int liveId, required int virtualCoin});
+
+  Future<void> sendLiveGift({
+    required String liveId,
+    required String giftId,
+    required int quantity,
+  });
 }

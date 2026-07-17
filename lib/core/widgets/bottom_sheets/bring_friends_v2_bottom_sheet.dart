@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,6 +14,9 @@ import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
+
+import '../../../features/live/presentation/providers/social_media_live_provider.dart';
 import 'bring_friends_bottom_sheet.dart';
 class BringFriendsV2BottomSheet extends StatefulWidget {
 
@@ -1242,38 +1247,19 @@ class _BringFriendsV2BottomSheetState
   Widget _buildAvatar({
     String? imageUrl,
   }) {
-
-    if (imageUrl != null &&
-        imageUrl.trim().isNotEmpty) {
-
+    if (imageUrl != null && imageUrl.trim().isNotEmpty) {
       return ClipRRect(
-
         borderRadius: BorderRadius.circular(100.r),
-
-        child: Image.network(
-
-          imageUrl,
-
+        child: AppCachedNetworkImage(
+          imageUrl: imageUrl,
           width: 58.w,
-
           height: 58.w,
-
           fit: BoxFit.cover,
-
-          errorBuilder: (_, __, ___) {
-
-            return _avatarPlaceholder();
-
-          },
-
+          errorWidget: (_, __, ___) => _avatarPlaceholder(),
         ),
-
       );
-
     }
-
     return _avatarPlaceholder();
-
   }
 
   Widget _avatarPlaceholder() {
@@ -1667,447 +1653,272 @@ class _BringFriendsV2BottomSheetState
 
   }
   Widget _buildModeratorTab() {
-
-    return Consumer<SocialMediaLiveProvider>(
-      builder: (context, provider, _) {
-
-        if (provider.moderatorLoading) {
-          return const Center(
-            child: ThemedLoader(
-              useLightColor: true,
-            ),
-          );
-        }
-
-        final moderators = provider.moderators;
-        final addMore = provider.addMoreModerators;
-
-        return Column(
-          children: [
-
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                18.w,
-                18.h,
-                18.w,
-                16.h,
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 16.h),
+          child: Container(
+            height: 52.h,
+            decoration: BoxDecoration(
+              color: const Color(0xff1D1D1D),
+              borderRadius: BorderRadius.circular(26.r),
+              border: Border.all(
+                color: Colors.white12,
               ),
-              child: Container(
-                height: 52.h,
-                decoration: BoxDecoration(
-                  color: const Color(0xff1D1D1D),
-                  borderRadius: BorderRadius.circular(16.r),
-                  border: Border.all(
-                    color: Colors.white10,
-                  ),
-                ),
-                child: TextField(
-                  controller: _searchController,
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: 14.sp,
-                  ),
-                  cursorColor: Colors.white,
-                  textInputAction: TextInputAction.search,
-                  // onChanged: (value) {
-                  //   provider.searchModerator(
-                  //     liveId: widget.liveId,
-                  //     keyword: value,
-                  //   );
-                  // },
-                  onChanged: (value) {
-
-                    setState(() {});
-
-                    provider.searchModerator(
+            ),
+            child: TextField(
+              controller: _searchController,
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontSize: 14.sp,
+              ),
+              cursorColor: Colors.white,
+              textInputAction: TextInputAction.search,
+              onChanged: (value) {
+                setState(() {});
+                context.read<SocialMediaLiveProvider>().searchModerator(
                       liveId: widget.liveId,
                       keyword: value,
                     );
+              },
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.symmetric(vertical: 15.h),
+                prefixIcon: Icon(
+                  Icons.search,
+                  color: Colors.white54,
+                  size: 22.w,
+                ),
+                suffixIcon: _searchController.text.isEmpty
+                    ? null
+                    : GestureDetector(
+                        onTap: () {
+                          _searchController.clear();
+                          context
+                              .read<SocialMediaLiveProvider>()
+                              .searchModerator(
+                                liveId: widget.liveId,
+                                keyword: "",
+                              );
+                          setState(() {});
+                        },
+                        child: Icon(
+                          Icons.close,
+                          color: Colors.white54,
+                          size: 20.w,
+                        ),
+                      ),
+                hintText: "Search account",
+                hintStyle: GoogleFonts.poppins(
+                  color: Colors.white38,
+                  fontSize: 14.sp,
+                ),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Consumer<SocialMediaLiveProvider>(
+            builder: (context, provider, _) {
+              if (provider.moderatorLoading &&
+                  provider.moderators.isEmpty &&
+                  provider.addMoreModerators.isEmpty) {
+                return const Center(
+                  child: ThemedLoader(
+                    useLightColor: true,
+                  ),
+                );
+              }
 
-                  },
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
+              final moderators = provider.moderators;
+              final addMore = provider.addMoreModerators;
 
-                    enabledBorder: InputBorder.none,
-
-                    focusedBorder: InputBorder.none,
-
-                    disabledBorder: InputBorder.none,
-
-                    errorBorder: InputBorder.none,
-
-                    focusedErrorBorder: InputBorder.none,
-
-                    isDense: true,
-
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: 15.h,
-                    ),
-
-                    prefixIcon: Icon(
-                      Icons.search,
-                      color: Colors.white54,
-                      size: 22.w,
-                    ),
-
-                    suffixIcon: _searchController.text.isEmpty
-                        ? null
-                        : GestureDetector(
-                      onTap: () {
-
-                        _searchController.clear();
-
-                        provider.searchModerator(
-                          liveId: widget.liveId,
-                          keyword: "",
-                        );
-
-                        setState(() {});
-
-                      },
-                      child: Icon(
-                        Icons.close,
-                        color: Colors.white54,
-                        size: 20.w,
+              return ListView(
+                padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 30.h),
+                children: [
+                  if (moderators.isNotEmpty) ...[
+                    _sectionHeader("Moderators"),
+                    SizedBox(height: 16.h),
+                    ...moderators
+                        .map((m) => _buildModeratorListItem(m, true)),
+                    SizedBox(height: 24.h),
+                  ],
+                  if (addMore.isNotEmpty) ...[
+                    _sectionHeader("Add more moderator"),
+                    SizedBox(height: 16.h),
+                    ...addMore
+                        .map((m) => _buildModeratorListItem(m, false)),
+                  ],
+                  if (moderators.isEmpty && addMore.isEmpty)
+                    Center(
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 40.h),
+                        child: Text(
+                          "No accounts found",
+                          style: GoogleFonts.poppins(
+                            color: Colors.white54,
+                            fontSize: 14.sp,
+                          ),
+                        ),
                       ),
                     ),
-
-                    hintText: "Search account",
-
-                    hintStyle: GoogleFonts.poppins(
-                      color: Colors.white38,
-                      fontSize: 14.sp,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 18.w,
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  "Moderators",
-                  style: GoogleFonts.poppins(
-                    color: Colors.white70,
-                    fontSize: 15.sp,
-                  ),
-                ),
-              ),
-            ),
-
-            SizedBox(height: 16.h),
-
-            Expanded(
-              child: ListView.separated(
-                padding: EdgeInsets.fromLTRB(
-                  20.w,
-                  20.h,
-                  20.w,
-                  30.h,
-                ),
-                itemCount: moderators.length + addMore.length,
-                separatorBuilder: (_, __) => Divider(
-                  color: Colors.white10,
-                  height: 24.h,
-                ),
-                itemBuilder: (context, index) {
-
-                  final bool isModerator =
-                      index < moderators.length;
-
-                  final moderator = isModerator
-                      ? moderators[index]
-                      : addMore[index - moderators.length];
-
-
-                  final isInvited =
-                      moderator.moderatorStatus == "pending" ||
-                          moderator.moderatorStatus == "invited";
-
-                  final isLoading =
-                      provider.moderatorActionUserId ==
-                          moderator.id;
-                  return Row(
-
-                    children: [
-
-                      _buildAvatar(),
-
-                      SizedBox(width: 14.w),
-
-                      Expanded(
-
-                        child: Column(
-
-                          crossAxisAlignment:
-                          CrossAxisAlignment.start,
-
-                          children: [
-
-                            Text(
-
-                              moderator.fullName,
-
-                              style: GoogleFonts.poppins(
-
-                                color: Colors.white,
-
-                                fontWeight: FontWeight.w600,
-
-                                fontSize: 16.sp,
-
-                              ),
-
-                            ),
-                            //
-                            // SizedBox(height: 4.h),
-                            //
-                            // Text(
-                            //
-                            //   moderator.email ?? "",
-                            //
-                            //   maxLines: 1,
-                            //
-                            //   overflow: TextOverflow.ellipsis,
-                            //
-                            //   style: GoogleFonts.poppins(
-                            //
-                            //     color: Colors.white54,
-                            //
-                            //     fontSize: 12.sp,
-                            //
-                            //   ),
-                            //
-                            // ),
-
-                          ],
-
-                        ),
-
-                      ),
-
-                      SizedBox(width: 10.w),
-
-                      if (!isModerator)
-
-                        GestureDetector(
-
-                          onTap: isInvited || isLoading
-                              ? null
-                              : () async {
-
-                            await provider.inviteModerator(
-                              liveId: widget.liveId,
-                              userId: moderator.id,
-                            );
-
-                          },
-
-                          child: AnimatedContainer(
-
-                            duration: const Duration(
-                              milliseconds: 250,
-                            ),
-
-                            width: 98.w,
-
-                            height: 40.h,
-
-                            decoration: BoxDecoration(
-
-                              borderRadius:
-                              BorderRadius.circular(20.r),
-
-                              color: isInvited
-                                  ? const Color(0xffFF2F7B)
-                                  : const Color(0xff2A2A2A),
-
-                            ),
-
-                            child: Center(
-
-                              child: provider.isLoading
-
-                                  ? SizedBox(
-
-                                width: 18.w,
-
-                                height: 18.w,
-
-                                child:
-                                const CircularProgressIndicator(
-
-                                  strokeWidth: 2,
-
-                                  color: Colors.white,
-
-                                ),
-
-                              )
-                                  : Text(
-                                isInvited
-                                    ? "Invited"
-                                    : "Invite",
-
-                                style:
-                                GoogleFonts.poppins(
-
-                                  color: Colors.white,
-
-                                  fontWeight:
-                                  FontWeight.w600,
-
-                                  fontSize: 13.sp,
-
-                                ),
-
-                              ),
-
-                            ),
-
-                          ),
-
-                        ),
-
-                      // if (isModerator) ...[
-
-                        PopupMenuButton<String>(
-
-                          color: const Color(0xff2A2A2A),
-
-                          icon: const Icon(
-
-                            Icons.more_vert,
-
-                            color: Colors.white,
-
-                          ),
-
-                          onSelected: (value) {
-
-                            if (value == "controls") {
-
-                              _showModeratorControls(
-                                moderator,
-                              );
-
-                              return;
-
-                            }
-
-                            if (value == "remove") {
-
-                              _showRemoveModeratorDialog(
-                                moderator,
-                              );
-
-                            }
-
-                          },
-
-                          itemBuilder: (_) => [
-
-                            PopupMenuItem(
-
-                              value: "remove",
-
-                              child: Row(
-
-                                children: const [
-
-                                  Icon(
-
-                                    Icons.delete_outline,
-
-                                    color: Colors.red,
-
-                                  ),
-
-                                  SizedBox(width: 10),
-
-                                  Text(
-
-                                    "Remove Moderator",
-
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                    ),
-
-                                  ),
-
-                                ],
-
-                              ),
-
-                            ),
-
-                            PopupMenuItem(
-
-                              value: "controls",
-
-                              child: Row(
-
-                                children: [
-
-                                  Icon(
-
-                                    Icons.settings,
-
-                                    color: Colors.white,
-
-                                    size: 18.w,
-
-                                  ),
-
-                                  SizedBox(width: 10.w),
-
-                                  Text(
-
-                                    "Controls",
-
-                                    style:
-                                    GoogleFonts.poppins(
-
-                                      color: Colors.white,
-
-                                    ),
-
-                                  ),
-
-                                ],
-
-                              ),
-
-                            ),
-
-                          ],
-
-                        ),
-
-                      // ],
-
-                    ],
-
-                  );
-
-                },
-
-              ),
-
-            ),
-
-          ],
-
-        );
-
-      },
-
+                ],
+              );
+            },
+          ),
+        ),
+      ],
     );
+  }
 
+  Widget _sectionHeader(String title) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        title,
+        style: GoogleFonts.poppins(
+          color: Colors.white.withOpacity(0.9),
+          fontSize: 15.sp,
+          fontWeight: FontWeight.w400,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModeratorListItem(Moderator moderator, bool isModerator) {
+    return Selector<SocialMediaLiveProvider, String?>(
+      selector: (_, p) => p.moderatorActionUserId,
+      builder: (context, actionUserId, _) {
+        final isInvited = moderator.moderatorStatus == "pending" ||
+            moderator.moderatorStatus == "invited";
+        final isLoading = actionUserId == moderator.userId;
+
+        return Padding(
+          padding: EdgeInsets.only(bottom: 20.h),
+          child: Row(
+            children: [
+              _buildAvatar(imageUrl: moderator.userImage),
+              SizedBox(width: 14.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      moderator.fullName.isNotEmpty
+                          ? moderator.fullName
+                          : "User",
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16.sp,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 10.w),
+              if (!isModerator)
+                GestureDetector(
+                  onTap: isInvited || isLoading
+                      ? null
+                      : () async {
+                          await context
+                              .read<SocialMediaLiveProvider>()
+                              .inviteModerator(
+                                liveId: widget.liveId,
+                                userId: moderator.userId,
+                              );
+                        },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    width: 90.w,
+                    height: 38.h,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20.r),
+                      color: isInvited
+                          ? const Color(0xffFF2F7B)
+                          : Colors.transparent,
+                      border: isInvited
+                          ? null
+                          : Border.all(
+                              color: const Color(0xffFF2F7B), width: 1.5),
+                    ),
+                    child: Center(
+                      child: isLoading
+                          ? SizedBox(
+                              width: 18.w,
+                              height: 18.w,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(
+                              isInvited ? "Invited" : "Invite",
+                              style: GoogleFonts.poppins(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13.sp,
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              if (isModerator)
+                PopupMenuButton<String>(
+                  color: const Color(0xff2A2A2A),
+                  icon: Container(
+                    width: 38.w,
+                    height: 38.w,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: const Icon(
+                      Icons.more_horiz,
+                      color: Colors.white,
+                    ),
+                  ),
+                  onSelected: (value) {
+                    if (value == "controls") {
+                      _showModeratorControls(moderator);
+                    } else if (value == "remove") {
+                      _showRemoveModeratorDialog(moderator);
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: "remove",
+                      child: Row(
+                        children: [
+                          const Icon(Icons.delete_outline, color: Colors.red),
+                          SizedBox(width: 10.w),
+                          const Text("Remove Moderator",
+                              style: TextStyle(color: Colors.white)),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: "controls",
+                      child: Row(
+                        children: [
+                          Icon(Icons.settings, color: Colors.white, size: 18.w),
+                          SizedBox(width: 10.w),
+                          Text("Controls",
+                              style: GoogleFonts.poppins(color: Colors.white)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _showModeratorControls(
@@ -2118,7 +1929,7 @@ class _BringFriendsV2BottomSheetState
 
     await provider.getModeratorControls(
       liveId: widget.liveId,
-      userId: moderator.id,
+      userId: moderator.userId,
     );
 
     if (!mounted) return;
@@ -2160,327 +1971,16 @@ class _BringFriendsV2BottomSheetState
               );
             }
 
-            return StatefulBuilder(
-              builder: (context, setSheetState) {
-                ModeratorControl current = controls;
-
-                return SafeArea(
-                  child: SizedBox(
-                    height: .78.sh,
-                    child: Column(
-                      children: [
-
-                        SizedBox(height: 12.h),
-
-                        Container(
-                          width: 58.w,
-                          height: 5.h,
-                          decoration: BoxDecoration(
-                            color: Colors.white24,
-                            borderRadius:
-                            BorderRadius.circular(20.r),
-                          ),
-                        ),
-
-                        SizedBox(height: 24.h),
-
-                        Text(
-                          "Moderator controls",
-                          style: GoogleFonts.poppins(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 22.sp,
-                          ),
-                        ),
-
-                        SizedBox(height: 26.h),
-
-                        Expanded(
-                          child: ListView(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 8.w,
-                            ),
-                            children: [
-
-                              _controlTile(
-                                title: "Can remove viewers",
-                                value: current.canRemoveViewers,
-                                loading: provider.updatingControls,
-                                onChanged: (value) async {
-
-                                  final previous = current;
-
-                                  final updated = current.copyWith(
-                                    canRemoveViewers: value,
-                                  );
-
-                                  setSheetState(() {
-                                    current = updated;
-                                  });
-
-                                  final success =
-                                  await provider.updateModeratorControls(
-                                    liveId: widget.liveId,
-                                    userId: moderator.id,
-                                    controls: updated,
-                                  );
-
-                                  if (!success) {
-                                    setSheetState(() {
-                                      current = previous;
-                                    });
-                                  }
-                                },
-                              ),
-
-                              _controlTile(
-                                title: "Can add moderator",
-                                value: current.canAddModerator,
-                                loading: provider.updatingControls,
-                                onChanged: (value) async {
-
-                                  final previous = current;
-
-                                  final updated = current.copyWith(
-                                    canAddModerator: value,
-                                  );
-
-                                  setSheetState(() {
-                                    current = updated;
-                                  });
-
-                                  final success =
-                                  await provider.updateModeratorControls(
-                                    liveId: widget.liveId,
-                                    userId: moderator.id,
-                                    controls: updated,
-                                  );
-
-                                  if (!success) {
-                                    setSheetState(() {
-                                      current = previous;
-                                    });
-                                  }
-                                },
-                              ),
-
-                              _controlTile(
-                                title: "Can invite guests",
-                                value: current.canInviteGuests,
-                                loading: provider.updatingControls,
-                                onChanged: (value) async {
-
-                                  final previous = current;
-
-                                  final updated = current.copyWith(
-                                    canInviteGuests: value,
-                                  );
-
-                                  setSheetState(() {
-                                    current = updated;
-                                  });
-
-                                  final success =
-                                  await provider.updateModeratorControls(
-                                    liveId: widget.liveId,
-                                    userId: moderator.id,
-                                    controls: updated,
-                                  );
-
-                                  if (!success) {
-                                    setSheetState(() {
-                                      current = previous;
-                                    });
-                                  }
-                                },
-                              ),
-
-                              _controlTile(
-                                title: "Can accept guest requests",
-                                value: current.canAcceptGuestRequests,
-                                loading: provider.updatingControls,
-                                onChanged: (value) async {
-
-                                  final previous = current;
-
-                                  final updated = current.copyWith(
-                                    canAcceptGuestRequests: value,
-                                  );
-
-                                  setSheetState(() {
-                                    current = updated;
-                                  });
-
-                                  final success =
-                                  await provider.updateModeratorControls(
-                                    liveId: widget.liveId,
-                                    userId: moderator.id,
-                                    controls: updated,
-                                  );
-
-                                  if (!success) {
-                                    setSheetState(() {
-                                      current = previous;
-                                    });
-                                  }
-                                },
-                              ),
-
-                              _controlTile(
-                                title: "Can add effects",
-                                value: current.canAddEffects,
-                                loading: provider.updatingControls,
-                                onChanged: (value) async {
-
-                                  final previous = current;
-
-                                  final updated = current.copyWith(
-                                    canAddEffects: value,
-                                  );
-
-                                  setSheetState(() {
-                                    current = updated;
-                                  });
-
-                                  final success =
-                                  await provider.updateModeratorControls(
-                                    liveId: widget.liveId,
-                                    userId: moderator.id,
-                                    controls: updated,
-                                  );
-
-                                  if (!success) {
-                                    setSheetState(() {
-                                      current = previous;
-                                    });
-                                  }
-                                },
-                              ),
-
-                              _controlTile(
-                                title: "Can share LIVE",
-                                value: current.canShareLive,
-                                loading: provider.updatingControls,
-                                onChanged: (value) async {
-
-                                  final previous = current;
-
-                                  final updated = current.copyWith(
-                                    canShareLive: value,
-                                  );
-
-                                  setSheetState(() {
-                                    current = updated;
-                                  });
-
-                                  final success =
-                                  await provider.updateModeratorControls(
-                                    liveId: widget.liveId,
-                                    userId: moderator.id,
-                                    controls: updated,
-                                  );
-
-                                  if (!success) {
-                                    setSheetState(() {
-                                      current = previous;
-                                    });
-                                  }
-                                },
-                              ),
-
-                              SizedBox(height: 24.h),
-
-
-                            ],
-                          ),
-                        ),
-
-                      ],
-                    ),
-                  ),
-                );
-              },
+            return _ModeratorControlsSheetContent(
+              liveId: widget.liveId,
+              moderator: moderator,
+              initialControls: controls,
             );
           },
         );
       },
     );
   }
-
-  Future<void> updateControl({
-    required Moderator moderator,
-    required ModeratorControl updated,
-  }) async {
-
-    await _provider.updateModeratorControls(
-      liveId: widget.liveId,
-      userId: moderator.id,
-      controls: updated,
-    );
-
-  }
-
-  Widget _controlTile({
-    required String title,
-    required bool value,
-    required bool loading,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      height: 66.h,
-      margin: EdgeInsets.only(bottom: 18.h),
-      padding: EdgeInsets.symmetric(
-        horizontal: 12.w,
-      ),
-      decoration: BoxDecoration(
-        color: const Color(0xff1B1B1B),
-        borderRadius: BorderRadius.circular(12.r),
-      ),
-      child: Row(
-        children: [
-
-          Expanded(
-            child: Text(
-              title,
-              style: GoogleFonts.poppins(
-                color: Colors.white,
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-
-          if (loading)
-
-            SizedBox(
-              width: 24.w,
-              height: 24.w,
-              child: const CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            )
-
-          else
-
-            Transform.scale(
-              scale: .92,
-              child: Switch(
-                value: value,
-                onChanged: onChanged,
-                activeColor: const Color(0xff56D364),
-                activeTrackColor: const Color(0xff3D7D43),
-                inactiveThumbColor: Colors.white,
-                inactiveTrackColor: Colors.grey,
-              ),
-            ),
-
-        ],
-      ),
-    );
-  }
-
 
   void _showRemoveModeratorDialog(
       Moderator moderator,
@@ -2638,7 +2138,7 @@ class _BringFriendsV2BottomSheetState
 
                                 liveId: widget.liveId,
 
-                                userId: moderator.id,
+                                userId: moderator.userId,
 
                               );
 
@@ -2734,3 +2234,198 @@ class _BringFriendsV2BottomSheetState
   }
 }
 
+
+class _ModeratorControlsSheetContent extends StatefulWidget {
+  final String liveId;
+  final Moderator moderator;
+  final ModeratorControl initialControls;
+
+  const _ModeratorControlsSheetContent({
+    required this.liveId,
+    required this.moderator,
+    required this.initialControls,
+  });
+
+  @override
+  State<_ModeratorControlsSheetContent> createState() => _ModeratorControlsSheetContentState();
+}
+
+class _ModeratorControlsSheetContentState extends State<_ModeratorControlsSheetContent> {
+  late ModeratorControl _current;
+
+  @override
+  void initState() {
+    super.initState();
+    _current = widget.initialControls;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<SocialMediaLiveProvider>(
+      builder: (context, provider, child) {
+        // If provider updated while we are open, sync if needed
+        if (provider.moderatorControls != null && !provider.updatingControls) {
+           _current = provider.moderatorControls!;
+        }
+
+        return SafeArea(
+          child: SizedBox(
+            height: .78.sh,
+            child: Column(
+              children: [
+                SizedBox(height: 12.h),
+                Container(
+                  width: 58.w,
+                  height: 5.h,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                ),
+                SizedBox(height: 12.h),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: IconButton(
+                          icon: Icon(
+                            Icons.arrow_back,
+                            color: Colors.white,
+                            size: 24.sp,
+                          ),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ),
+                      Text(
+                        "Moderator controls",
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 18.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    children: [
+                      _buildControlTile(
+                        title: "Can remove viewers",
+                        value: _current.canRemoveViewers,
+                        loading: provider.updatingControls,
+                        onChanged: (val) => _updateControl(_current.copyWith(canRemoveViewers: val)),
+                      ),
+                      _buildControlTile(
+                        title: "Can add another moderator",
+                        value: _current.canAddModerator,
+                        loading: provider.updatingControls,
+                        onChanged: (val) => _updateControl(_current.copyWith(canAddModerator: val)),
+                      ),
+                      _buildControlTile(
+                        title: "Can invite guests",
+                        value: _current.canInviteGuests,
+                        loading: provider.updatingControls,
+                        onChanged: (val) => _updateControl(_current.copyWith(canInviteGuests: val)),
+                      ),
+                      _buildControlTile(
+                        title: "Can accept guest requests",
+                        value: _current.canAcceptGuestRequests,
+                        loading: provider.updatingControls,
+                        onChanged: (val) => _updateControl(_current.copyWith(canAcceptGuestRequests: val)),
+                      ),
+                      _buildControlTile(
+                        title: "Can add effects",
+                        value: _current.canAddEffects,
+                        loading: provider.updatingControls,
+                        onChanged: (val) => _updateControl(_current.copyWith(canAddEffects: val)),
+                      ),
+                      _buildControlTile(
+                        title: "Can share the LIVE",
+                        value: _current.canShareLive,
+                        loading: provider.updatingControls,
+                        onChanged: (val) => _updateControl(_current.copyWith(canShareLive: val)),
+                      ),
+                      SizedBox(height: 24.h),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _updateControl(ModeratorControl updated) async {
+    final provider = context.read<SocialMediaLiveProvider>();
+    final previous = _current;
+
+    setState(() {
+      _current = updated;
+    });
+
+    debugPrint('[mod_data]-> ${widget.moderator.fullName}');
+
+    final success = await provider.updateModeratorControls(
+      liveId: widget.liveId,
+      userId: widget.moderator.userId,
+      controls: updated,
+    );
+
+    if (!success && mounted) {
+      setState(() {
+        _current = previous;
+      });
+    }
+  }
+
+  Widget _buildControlTile({
+    required String title,
+    required bool value,
+    required bool loading,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      height: 66.h,
+      margin: EdgeInsets.only(bottom: 18.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      decoration: BoxDecoration(
+        color: const Color(0xff1B1B1B),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          Transform.scale(
+            scale: .92,
+            child: Switch(
+              value: value,
+              onChanged: loading ? null : onChanged,
+              activeColor: const Color(0xff56D364),
+              activeTrackColor: const Color(0xff3D7D43),
+              inactiveThumbColor: Colors.white,
+              inactiveTrackColor: const Color(0xFF333333),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

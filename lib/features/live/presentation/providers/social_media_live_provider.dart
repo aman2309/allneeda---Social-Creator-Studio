@@ -529,6 +529,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _filteredInviteGuests.clear();
 
     _selectedGuestIds.clear();
+    _moderatorControls = null;
 
     notifyListeners();
   }
@@ -594,6 +595,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
   void clearGuestSelection() {
     _selectedGuestIds.clear();
+    _moderatorControls = null;
 
     notifyListeners();
   }
@@ -749,9 +751,12 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> getModerators({required String liveId, String? search}) async {
-    _moderatorLoading = true;
-    notifyListeners();
+  Future<void> getModerators(
+      {required String liveId, String? search, bool showLoading = true}) async {
+    if (showLoading) {
+      _moderatorLoading = true;
+      notifyListeners();
+    }
 
     try {
       final response = await _repository.getModerators(
@@ -779,7 +784,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     try {
       await _repository.inviteModerator(liveId: liveId, userId: userId);
 
-      await getModerators(liveId: liveId);
+      await getModerators(liveId: liveId, showLoading: false);
 
       _moderatorActionUserId = null;
       notifyListeners();
@@ -805,7 +810,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     try {
       await _repository.removeModerator(liveId: liveId, userId: userId);
 
-      await getModerators(liveId: liveId);
+      await getModerators(liveId: liveId, showLoading: false);
 
       _moderatorActionUserId = null;
       notifyListeners();
