@@ -105,8 +105,6 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
   final Set<String> _expandedUsers = {};
 
 
-  bool _isRemoved(String id) => _removedUsers.contains(id);
-
   bool _isFollowed(String id) => _followedUsers.contains(id);
 
   bool _isExpanded(String id) => _expandedUsers.contains(id);
@@ -128,6 +126,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
       _expandedUsers.remove(id);
     });
   }
+
 
   @override
   void initState() {
@@ -564,16 +563,6 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
             );
           },
 
-          // friendsWidget: _isExpanded(user.id)
-          //     ? _buildFriendsOfUserList(peopleYouMayKnowProvider)
-          //     : null,
-
-          // friendsWidget:
-          // _isExpanded(user.id) &&
-          //     peopleYouMayKnowProvider.sourceUserId ==
-          //         user.userId.toString()
-          //     ? _buildFriendsOfUserList(peopleYouMayKnowProvider)
-          //     : null,
 
           friendsWidget: AnimatedSize(
             duration: const Duration(milliseconds: 250),
@@ -670,7 +659,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
     if (success || alreadySent) {
       peopleYouMayKnowProvider.removeUser(userId);
       if (success) {
-        AppSnackbar.showSuccess('Friend request sent', context: context);
+        // AppSnackbar.showSuccess('Friend request sent', context: context);
       } else {
         AppSnackbar.showInfo(
           friendRequestProvider.sendRequestFailureMessage,
@@ -845,18 +834,167 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
   }
 }
 
-class _FriendsOfUserHorizontalItem extends StatelessWidget {
+// class _FriendsOfUserHorizontalItem extends StatefulWidget {
+//   const _FriendsOfUserHorizontalItem({
+//     required this.name,
+//     this.userImage,
+//     required this.onFollow,
+//     this.onProfileTap,
+//     this.isRequestSent = false,
+//   });
+//
+//   final String name;
+//   final String? userImage;
+//   final VoidCallback onFollow;
+//   final VoidCallback? onProfileTap;
+//   final bool isRequestSent;
+//
+//   @override
+//   State<_FriendsOfUserHorizontalItem> createState() => _FriendsOfUserHorizontalItemState();
+// }
+//
+// class _FriendsOfUserHorizontalItemState extends State<_FriendsOfUserHorizontalItem> {
+//   @override
+//   Widget build(BuildContext context) {
+//     return SizedBox(
+//       width: 76.w,
+//       child: Column(
+//         children: [
+//           SizedBox(
+//             width: 62.w,
+//             height: 62.w,
+//             child: Stack(
+//               clipBehavior: Clip.none,
+//               children: [
+//                 /// Avatar
+//                 GestureDetector(
+//                   onTap: widget.onProfileTap,
+//                   child: Container(
+//                     width: 56.w,
+//                     height: 56.w,
+//                     decoration: const BoxDecoration(
+//                       shape: BoxShape.circle,
+//                       color: Color(0xFF5A5A5A),
+//                     ),
+//                     child: ClipOval(
+//                       child: widget.userImage != null && widget.userImage!.isNotEmpty
+//                           ? Image.network(
+//                         widget.userImage!,
+//                         fit: BoxFit.cover,
+//                         errorBuilder: (_, __, ___) =>
+//                             _buildPlaceholderAvatar(),
+//                       )
+//                           : _buildPlaceholderAvatar(),
+//                     ),
+//                   ),
+//                 ),
+//
+//                 /// Follow Button (same as Figma)
+//                 Positioned(
+//                   left: 0,
+//                   right: 0,
+//                   bottom: -2,
+//                   child: Center(
+//                     child: GestureDetector(
+//                       onTap: widget.onFollow,
+//                       child: Container(
+//                         width: 26.w,
+//                         height: 26.w,
+//                         decoration: BoxDecoration(
+//                           color: const Color(0xFFFF2D73),
+//                           shape: BoxShape.circle,
+//                           border: Border.all(
+//                             color: Colors.black,
+//                             width: 2,
+//                           ),
+//                         ),
+//                         child: Icon(
+//                           Icons.add,
+//                           color: Colors.white,
+//                           size: 16.sp,
+//                         ),
+//                       ),
+//                     ),
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ),
+//
+//           SizedBox(height: 4.h),
+//
+//           SizedBox(
+//             height: 34.h,
+//             child: Text(
+//               widget.name,
+//               textAlign: TextAlign.center,
+//               maxLines: 2,
+//               overflow: TextOverflow.ellipsis,
+//               style: AppTypography.bodyMedium.copyWith(
+//                 color: Colors.white,
+//                 fontSize: 12.sp,
+//                 fontWeight: FontWeight.w500,
+//                 height: 1.2,
+//               ),
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+//
+//   Widget _buildPlaceholderAvatar() {
+//     return Container(
+//       color: const Color(0xFF5A5A5A),
+//       child: Icon(
+//         Icons.person,
+//         color: Colors.white54,
+//         size: 26.sp,
+//       ),
+//     );
+//   }
+// }
+
+class _FriendsOfUserHorizontalItem extends StatefulWidget {
   const _FriendsOfUserHorizontalItem({
     required this.name,
     this.userImage,
     required this.onFollow,
     this.onProfileTap,
+    this.isRequestSent = false,
   });
 
   final String name;
   final String? userImage;
   final VoidCallback onFollow;
   final VoidCallback? onProfileTap;
+  final bool isRequestSent;
+
+  @override
+  State<_FriendsOfUserHorizontalItem> createState() =>
+      _FriendsOfUserHorizontalItemState();
+}
+
+class _FriendsOfUserHorizontalItemState
+    extends State<_FriendsOfUserHorizontalItem> {
+
+  late bool _requestSent;
+
+  @override
+  void initState() {
+    super.initState();
+    _requestSent = widget.isRequestSent;
+  }
+
+  void _onFollowTap() {
+    if (_requestSent) return;
+
+    setState(() {
+      _requestSent = true;
+    });
+
+    widget.onFollow();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -870,9 +1008,9 @@ class _FriendsOfUserHorizontalItem extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                /// Avatar
+
                 GestureDetector(
-                  onTap: onProfileTap,
+                  onTap: widget.onProfileTap,
                   child: Container(
                     width: 56.w,
                     height: 56.w,
@@ -881,9 +1019,10 @@ class _FriendsOfUserHorizontalItem extends StatelessWidget {
                       color: Color(0xFF5A5A5A),
                     ),
                     child: ClipOval(
-                      child: userImage != null && userImage!.isNotEmpty
+                      child: widget.userImage != null &&
+                          widget.userImage!.isNotEmpty
                           ? Image.network(
-                        userImage!,
+                        widget.userImage!,
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) =>
                             _buildPlaceholderAvatar(),
@@ -893,19 +1032,21 @@ class _FriendsOfUserHorizontalItem extends StatelessWidget {
                   ),
                 ),
 
-                /// Follow Button (same as Figma)
                 Positioned(
                   left: 0,
                   right: 0,
                   bottom: -2,
                   child: Center(
                     child: GestureDetector(
-                      onTap: onFollow,
-                      child: Container(
+                      onTap: _onFollowTap,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
                         width: 26.w,
                         height: 26.w,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF2D73),
+                          color: _requestSent
+                              ? const Color(0xFF4CAF50)
+                              : const Color(0xFFFF2D73),
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: Colors.black,
@@ -913,7 +1054,9 @@ class _FriendsOfUserHorizontalItem extends StatelessWidget {
                           ),
                         ),
                         child: Icon(
-                          Icons.add,
+                          _requestSent
+                              ? Icons.check
+                              : Icons.add,
                           color: Colors.white,
                           size: 16.sp,
                         ),
@@ -930,7 +1073,7 @@ class _FriendsOfUserHorizontalItem extends StatelessWidget {
           SizedBox(
             height: 34.h,
             child: Text(
-              name,
+              widget.name,
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

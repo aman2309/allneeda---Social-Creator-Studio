@@ -14,6 +14,7 @@ import 'package:mr_amani_customer_app/core/constants/toast_messages.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/utils/watermark_util.dart';
 import 'package:mr_amani_customer_app/core/widgets/download_progress_overlay.dart';
+import 'package:mr_amani_customer_app/features/social_reel_analytics/presentation/view/reel_analytics_screen.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/create_stripe_payment_intent.dart';
 import 'package:mr_amani_customer_app/features/offline_media/data/services/offline_media_storage_service.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
@@ -701,592 +702,7 @@ class _SocialMoreOptionsBottomSheetState
       ),
     );
   }
-  // @override
-  // Widget build(BuildContext context) {
-  //   return Container(
-  //     decoration: BoxDecoration(
-  //       color: const Color(0xFF111111),
-  //       borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-  //     ),
-  //     child: Column(
-  //       mainAxisSize: MainAxisSize.min,
-  //       children: [
-  //         // Drag handle
-  //         Container(
-  //           margin: EdgeInsets.only(top: 6.5.h),
-  //           width: 40.w,
-  //           height: 4.h,
-  //           decoration: BoxDecoration(
-  //             color: const Color(0xFF9B9B9B),
-  //             borderRadius: BorderRadius.circular(4.r),
-  //           ),
-  //         ),
-  //
-  //         // Top section container
-  //         Container(
-  //           margin: EdgeInsets.only(top: 15.h, left: 10.w, right: 10.w),
-  //           decoration: BoxDecoration(
-  //             color: const Color(0xFF353536),
-  //             borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-  //           ),
-  //           padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 15.h),
-  //           child: Column(
-  //             children: [
-  //               // _OptionItem(
-  //               //   icon: Icons.download_outlined,
-  //               //   label: 'Download',
-  //               //   onTap: () async {
-  //               //     // Get provider reference BEFORE popping
-  //               //     SocialReelProvider? reelProvider;
-  //               //     if (widget.realPostId != null) {
-  //               //       try {
-  //               //         reelProvider = Provider.of<SocialReelProvider>(
-  //               //           context,
-  //               //           listen: false,
-  //               //         );
-  //               //       } catch (e) {
-  //               //         debugPrint('Error getting provider: $e');
-  //               //       }
-  //               //     }
-  //               //
-  //               //     Navigator.of(context).pop();
-  //               //
-  //               //     // Download media if realPostId is provided
-  //               //     if (widget.realPostId != null && reelProvider != null) {
-  //               //       try {
-  //               //         // await _downloadMedia(
-  //               //         //   context: context,
-  //               //         //   reelProvider: reelProvider,
-  //               //         //   realPostId: widget.realPostId!,
-  //               //         // );
-  //               //         bool hasPermission = await checkAndRequestPermission();
-  //               //
-  //               //         if (!hasPermission) {
-  //               //           AppSnackbar.showError("Storage permission required");
-  //               //           return;
-  //               //         }
-  //               //
-  //               //         await _downloadMedia(
-  //               //           context: context,
-  //               //           reelProvider: reelProvider,
-  //               //           realPostId: widget.realPostId!,
-  //               //         );
-  //               //
-  //               //       } catch (e) {
-  //               //         debugPrint('Error downloading media: $e');
-  //               //         if (context.mounted) {
-  //               //           AppSnackbar.showError(
-  //               //             'Failed to download media: ${e.toString()}',
-  //               //           );
-  //               //         }
-  //               //       }
-  //               //     } else {
-  //               //       if (context.mounted) {
-  //               //         AppSnackbar.showError(ToastMessages.downloadError);
-  //               //       }
-  //               //     }
-  //               //   },
-  //               // ),
-  //               _OptionItem(
-  //                 icon: Icons.download_outlined,
-  //                 label: 'Download',
-  //                 onTap: () async {
-  //                   SocialReelProvider? reelProvider;
-  //
-  //                   if (widget.realPostId != null) {
-  //                     try {
-  //                       reelProvider = Provider.of<SocialReelProvider>(
-  //                         context,
-  //                         listen: false,
-  //                       );
-  //                     } catch (e) {
-  //                       debugPrint('Error getting provider: $e');
-  //                     }
-  //                   }
-  //
-  //                   Navigator.of(context).pop();
-  //
-  //                   if (widget.realPostId != null && reelProvider != null) {
-  //                     try {
-  //                       // ✅ ANDROID 13+ SAFE PERMISSION (NO HELPER IMPACT)
-  //                       final status = await Permission.photos.request();
-  //
-  //                       if (!(status.isGranted ||
-  //                           status.isLimited ||
-  //                           status.isProvisional ||
-  //                           status.isRestricted)) {
-  //
-  //                         if (status.isPermanentlyDenied) {
-  //                           openAppSettings();
-  //                         } else {
-  //                           AppSnackbar.showError("Storage permission required");
-  //                         }
-  //                         return;
-  //                       }
-  //                       print("Name For download >>>>>>>>>>>${widget}");
-  //
-  //                       // // ✅ DOWNLOAD
-  //                       await _downloadMedia(
-  //                         context: context,
-  //                         reelProvider: reelProvider,
-  //                         realPostId: widget.realPostId!,
-  //
-  //                       );
-  //
-  //                     } catch (e) {
-  //                       debugPrint('Error downloading media: $e');
-  //                       if (context.mounted) {
-  //                         AppSnackbar.showError(
-  //                           'Failed to download media: ${e.toString()}',
-  //                         );
-  //                       }
-  //                     }
-  //                   } else {
-  //                     if (context.mounted) {
-  //                       AppSnackbar.showError(ToastMessages.downloadError);
-  //                     }
-  //                   }
-  //                 },
-  //               ),
-  //
-  //               SizedBox(height: 13.h),
-  //               _OptionItem(
-  //                 icon: Icons.refresh,
-  //                 label: 'Remix',
-  //                 onTap: () {
-  //                   Navigator.of(context).pop();
-  //                   context.push(AppRoutes.socialRemix);
-  //                 },
-  //               ),
-  //
-  //               SizedBox(height: 13.h),
-  //               _OptionItem(
-  //                 icon: Icons.heart_broken,
-  //                 label: 'Not interested',
-  //                 onTap: () async {
-  //                   // Get provider reference BEFORE popping
-  //                   SocialReelProvider? reelProvider;
-  //                   if (widget.realPostId != null) {
-  //                     try {
-  //                       reelProvider = Provider.of<SocialReelProvider>(
-  //                         context,
-  //                         listen: false,
-  //                       );
-  //                     } catch (e) {
-  //                       debugPrint('Error getting provider: $e');
-  //                     }
-  //                   }
-  //
-  //                   Navigator.of(context).pop();
-  //
-  //                   // Call API if realPostId is provided
-  //                   if (widget.realPostId != null && reelProvider != null) {
-  //                     try {
-  //                       await reelProvider.markNotInterestedPost(
-  //                         realPostId: widget.realPostId!,
-  //                       );
-  //                     } catch (e) {
-  //                       // Error handling is done in the provider
-  //                       debugPrint('Error marking post as not interested: $e');
-  //                     }
-  //                   }
-  //                 },
-  //               ),
-  //
-  //               SizedBox(height: 13.h),
-  //               // Show delete option only if current user owns the post
-  //               if (_isCurrentUserOwner) ...[
-  //                 _OptionItem(
-  //                   icon: Icons.delete_outline,
-  //                   label: 'Delete',
-  //                   onTap: () async {
-  //                     // Show confirmation dialog
-  //                     final shouldDelete = await showDialog<bool>(
-  //                       context: context,
-  //                       builder: (dialogContext) => AlertDialog(
-  //                         backgroundColor: const Color(0xFF1A1A1A),
-  //                         title: Text(
-  //                           'Delete Post',
-  //                           style: AppTypography.bodyLarge.copyWith(
-  //                             color: Colors.white,
-  //                             fontWeight: FontWeight.w600,
-  //                           ),
-  //                         ),
-  //                         content: Text(
-  //                           'Are you sure you want to delete this post? This action cannot be undone.',
-  //                           style: AppTypography.bodyMedium.copyWith(
-  //                             color: Colors.white70,
-  //                           ),
-  //                         ),
-  //                         actions: [
-  //                           TextButton(
-  //                             onPressed: () =>
-  //                                 Navigator.of(dialogContext).pop(false),
-  //                             child: Text(
-  //                               'Cancel',
-  //                               style: AppTypography.bodyMedium.copyWith(
-  //                                 color: Colors.white70,
-  //                               ),
-  //                             ),
-  //                           ),
-  //                           TextButton(
-  //                             onPressed: () =>
-  //                                 Navigator.of(dialogContext).pop(true),
-  //                             child: Text(
-  //                               'Delete',
-  //                               style: AppTypography.bodyMedium.copyWith(
-  //                                 color: Colors.red,
-  //                                 fontWeight: FontWeight.w600,
-  //                               ),
-  //                             ),
-  //                           ),
-  //                         ],
-  //                       ),
-  //                     );
-  //
-  //                     if (shouldDelete == true && widget.realPostId != null) {
-  //                       // Get provider reference
-  //                       SocialReelProvider? reelProvider;
-  //                       try {
-  //                         reelProvider = Provider.of<SocialReelProvider>(
-  //                           context,
-  //                           listen: false,
-  //                         );
-  //                       } catch (e) {
-  //                         debugPrint('Error getting provider: $e');
-  //                       }
-  //
-  //                       Navigator.of(context).pop(); // Close bottom sheet
-  //
-  //                       // Call delete API with optimistic update
-  //                       if (reelProvider != null) {
-  //                         try {
-  //                           // Find the reel to get its ID for deletion
-  //                           final reel = reelProvider.reels.firstWhere(
-  //                             (r) => r.realPostId == widget.realPostId,
-  //                           );
-  //
-  //                           // Optimistic update: remove from local list immediately
-  //                           reelProvider.removeReelLocally(reel.id);
-  //                           debugPrint(
-  //                             'Optimistically removed reel ${reel.id} from local list',
-  //                           );
-  //
-  //                           // Call API in background
-  //                           final success = await reelProvider.deleteReel(
-  //                             reelId: reel.id,
-  //                             isVideo: reel.videoUrl.isNotEmpty,
-  //                           );
-  //
-  //                           if (!success) {
-  //                             debugPrint(
-  //                               'Delete API failed, but reel was already removed optimistically',
-  //                             );
-  //                             // Note: Since we removed it optimistically, we can't easily rollback
-  //                             // The UI will show the updated state, and user can refresh if needed
-  //                           }
-  //                         } catch (e) {
-  //                           debugPrint('Error deleting reel: $e');
-  //                           if (context.mounted) {
-  //                             AppSnackbar.showError(ToastMessages.genericError);
-  //                           }
-  //                           // Note: Since we removed it optimistically, we can't easily rollback
-  //                           // The UI will show the updated state, and user can refresh if needed
-  //                         }
-  //                       }
-  //                     }
-  //                   },
-  //                 ),
-  //                 SizedBox(height: 13.h),
-  //               ],
-  //               // Show report option only for other users' posts (not own post)
-  //               if (!_isCurrentUserOwner) ...[
-  //                 _OptionItem(
-  //                   icon: Icons.flag_outlined,
-  //                   label: 'Report',
-  //                   onTap: () async {
-  //                     // Get provider reference BEFORE popping
-  //                     SocialReelProvider? reelProvider;
-  //                     if (widget.realPostId != null) {
-  //                       try {
-  //                         reelProvider = Provider.of<SocialReelProvider>(
-  //                           context,
-  //                           listen: false,
-  //                         );
-  //                       } catch (e) {
-  //                         debugPrint('Error getting provider: $e');
-  //                       }
-  //                     }
-  //
-  //                     Navigator.of(context).pop();
-  //
-  //                     // Show report bottom sheet if realPostId is provided
-  //                     if (widget.realPostId != null && reelProvider != null) {
-  //                       final description = await _showReportBottomSheet(
-  //                         context,
-  //                       );
-  //                       if (description != null && description.isNotEmpty) {
-  //                         try {
-  //                           await reelProvider.createReelReport(
-  //                             realPostId: widget.realPostId!,
-  //                             description: description,
-  //                           );
-  //                         } catch (e) {
-  //                           // Error handling is done in the provider
-  //                           debugPrint('Error creating reel report: $e');
-  //                         }
-  //                       }
-  //                     }
-  //                   },
-  //                 ),
-  //                 SizedBox(height: 13.h),
-  //               ],
-  //             ],
-  //           ),
-  //         ),
-  //
-  //         // Divider
-  //         Container(
-  //           margin: EdgeInsets.symmetric(vertical: 15.h),
-  //           height: 1.h,
-  //           color: const Color(0xFF353536),
-  //         ),
-  //
-  //         // Bottom section container
-  //         Container(
-  //           margin: EdgeInsets.only(
-  //             top: 15.h,
-  //             left: 10.w,
-  //             right: 10.w,
-  //             bottom: 10.h,
-  //           ),
-  //           decoration: BoxDecoration(
-  //             color: const Color(0xFF353536),
-  //             borderRadius: BorderRadius.vertical(
-  //               bottom: Radius.circular(20.r),
-  //               top: Radius.circular(20.r),
-  //             ),
-  //           ),
-  //           padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 15.h),
-  //           child: Column(
-  //             children: [
-  //               // Speed option with selector - show for video and/or music posts
-  //               if (_hasVideo || _hasMusic) ...[
-  //                 _SpeedOption(
-  //                   selectedSpeed: _selectedSpeed,
-  //                   onSpeedChanged: (speed) {
-  //                     setState(() {
-  //                       _selectedSpeed = speed;
-  //                       // Convert speed string to double and notify parent
-  //                       final speedValue = double.parse(
-  //                         speed.replaceAll('x', ''),
-  //                       );
-  //                       widget.onSpeedChanged?.call(speedValue);
-  //                     });
-  //                   },
-  //                 ),
-  //                 SizedBox(height: 13.h),
-  //               ],
-  //               _OptionItem(
-  //                 icon: Icons.aspect_ratio_outlined,
-  //                 label: 'Clear display',
-  //                 onTap: () {
-  //                   final reelProvider = Provider.of<SocialReelProvider>(
-  //                     context,
-  //                     listen: false,
-  //                   );
-  //                   Navigator.of(context).pop();
-  //                   reelProvider.setClearDisplayMode(true);
-  //                 },
-  //               ),
-  //               SizedBox(height: 13.h),
-  //               _OptionItem(
-  //                 icon: Icons.cloud_off_outlined,
-  //                 label: 'Offline watching',
-  //                 onTap: () async {
-  //                   SocialReelProvider? reelProvider;
-  //                   if (widget.realPostId != null) {
-  //                     try {
-  //                       reelProvider = Provider.of<SocialReelProvider>(
-  //                         context,
-  //                         listen: false,
-  //                       );
-  //                     } catch (e) {
-  //                       debugPrint('Error getting provider: $e');
-  //                     }
-  //                   }
-  //
-  //                   Navigator.of(context).pop();
-  //
-  //                   if (widget.realPostId == null || reelProvider == null) {
-  //                     if (context.mounted) {
-  //                       AppSnackbar.showError(ToastMessages.genericError);
-  //                     }
-  //                     return;
-  //                   }
-  //
-  //                   await _saveForOffline(context, reelProvider);
-  //                 },
-  //               ),
-  //               SizedBox(height: 13.h),
-  //               _OptionItem(
-  //                 icon: Icons.closed_caption_outlined,
-  //                 label: 'Captions and translation',
-  //                 onTap: () {
-  //                   Navigator.of(context).pop();
-  //                   // Handle captions
-  //                 },
-  //               ),
-  //               SizedBox(height: 13.h),
-  //               _OptionItem(
-  //                 icon: Icons.picture_in_picture_outlined,
-  //                 label: 'Picture-in-Picture',
-  //                 onTap: () async {
-  //                   // Get provider reference BEFORE popping
-  //                   SocialReelProvider? reelProvider;
-  //                   if (widget.realPostId != null) {
-  //                     try {
-  //                       reelProvider = Provider.of<SocialReelProvider>(
-  //                         context,
-  //                         listen: false,
-  //                       );
-  //                     } catch (e) {
-  //                       debugPrint('Error getting provider: $e');
-  //                     }
-  //                   }
-  //
-  //                   Navigator.of(context).pop();
-  //
-  //                   if (!context.mounted) return;
-  //
-  //                   if (widget.realPostId == null || reelProvider == null) {
-  //                     AppSnackbar.showError(
-  //                       'Unable to start Picture-in-Picture for this post',
-  //                     );
-  //                     return;
-  //                   }
-  //
-  //                   final success = reelProvider.startPictureInPicture(
-  //                     realPostId: widget.realPostId!,
-  //                   );
-  //
-  //                   if (!success) {
-  //                     AppSnackbar.showError(
-  //                       'Unable to start Picture-in-Picture. Please try again.',
-  //                     );
-  //                   } else {
-  //                     AppSnackbar.showSuccess(
-  //                       'Picture-in-Picture started',
-  //                     );
-  //                   }
-  //                 },
-  //               ),
-  //               SizedBox(height: 13.h),
-  //               _OptionItem(
-  //                 icon: Icons.help_outline,
-  //                 label: 'Why this post',
-  //                 onTap: () async {
-  //                   // Get provider reference BEFORE popping
-  //                   SocialReelProvider? reelProvider;
-  //                   if (widget.realPostId != null) {
-  //                     try {
-  //                       reelProvider = Provider.of<SocialReelProvider>(
-  //                         context,
-  //                         listen: false,
-  //                       );
-  //                     } catch (e) {
-  //                       debugPrint('Error getting provider: $e');
-  //                     }
-  //                   }
-  //
-  //                   Navigator.of(context).pop();
-  //
-  //                   // Show why post bottom sheet if realPostId is provided
-  //                   if (widget.realPostId != null && reelProvider != null) {
-  //                     final description = await _showWhyPostBottomSheet(
-  //                       context,
-  //                     );
-  //                     if (description != null && description.isNotEmpty) {
-  //                       try {
-  //                         await reelProvider.createReelWhyPost(
-  //                           realPostId: widget.realPostId!,
-  //                           description: description,
-  //                         );
-  //                       } catch (e) {
-  //                         // Error handling is done in the provider
-  //                         debugPrint('Error creating reel why post: $e');
-  //                       }
-  //                     }
-  //                   }
-  //                 },
-  //               ),
-  //               SizedBox(height: 13.h),
-  //               _OptionItem(
-  //                 icon: Icons.trending_up,
-  //                 label: 'Promote',
-  //                 onTap: () async {
-  //                   SocialReelProvider? reelProvider;
-  //                   if (widget.realPostId != null) {
-  //                     try {
-  //                       reelProvider = Provider.of<SocialReelProvider>(
-  //                         context,
-  //                         listen: false,
-  //                       );
-  //                     } catch (e) {
-  //                       debugPrint('Error getting provider: $e');
-  //                     }
-  //                   }
-  //
-  //                   // Show promote sheet first (don't pop - context must stay valid for payment + API)
-  //                   if (widget.realPostId != null && reelProvider != null) {
-  //                     final result = await _showPromoteBottomSheet(context);
-  //                     if (result != null && context.mounted) {
-  //                       try {
-  //                         final paymentId = await _runPromotePaymentFlow(
-  //                           context,
-  //                           amount: result.amount.toDouble(),
-  //                           reelId: widget.realPostId!,
-  //                           promotionDays: result.days,
-  //                         );
-  //                         if (paymentId != null && context.mounted) {
-  //                           await reelProvider.createPostToPromote(
-  //                             reelId: widget.realPostId!,
-  //                             promotionDays: result.days,
-  //                             promotionAmount: result.amount,
-  //                             referenceNumber:
-  //                                 'REF${DateTime.now().millisecondsSinceEpoch}',
-  //                             paymentMethodId: paymentId,
-  //                           );
-  //                         }
-  //                       } catch (e) {
-  //                         debugPrint('Error promoting reel: $e');
-  //                         if (context.mounted) {
-  //                           AppSnackbar.showError(
-  //                             'Failed to promote reel: ${e.toString()}',
-  //                           );
-  //                         }
-  //                       }
-  //                     }
-  //                     // Close more options only after payment + promote flow completes
-  //                     if (context.mounted) {
-  //                       Navigator.of(context).pop();
-  //                     }
-  //                   } else {
-  //                     Navigator.of(context).pop();
-  //                     AppSnackbar.showError(
-  //                       'Unable to promote - reel not found',
-  //                     );
-  //                   }
-  //                 },
-  //               ),
-  //               SizedBox(height: 10.h),
-  //             ],
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
+
   Future<void> _handleDeleteTap() async {
     final shouldDelete = await showDialog<bool>(
       context: context,
@@ -1419,6 +835,32 @@ class _SocialMoreOptionsBottomSheetState
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (!_isCurrentUserOwner) ...[
+            _OptionItem(
+              icon: Icons.analytics,
+              label: "Analytics",
+                onTap: () {
+                  Navigator.pop(context);
+
+                  if (widget.realPostId == null) {
+                    debugPrint("Real Post Id is null");
+                    return;
+                  }
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ReelAnalyticsScreen(
+                        realPostId: widget.realPostId!,
+                      ),
+                    ),
+                  );
+                }
+            ),
+            SizedBox(height: 13.h),
+
+          ],
+
           _OptionItem(
             icon: Icons.download_outlined,
             label: 'Download',
@@ -1455,8 +897,15 @@ class _SocialMoreOptionsBottomSheetState
               }
             },
           ),
-          if (!_isCurrentUserOwner) ...[
-            SizedBox(height: 13.h),
+
+          SizedBox(height: 13.h),
+          if (_isCurrentUserOwner) ...[
+            _OptionItem(
+              icon: Icons.delete_outline,
+              label: 'Delete',
+              onTap: _handleDeleteTap,
+            ),
+          ] else...[
             _OptionItem(
               icon: isNotInterested ? Icons.favorite : Icons.heart_broken,
               label: isNotInterested ? 'Interested' : 'Not interested',
@@ -1487,15 +936,8 @@ class _SocialMoreOptionsBottomSheetState
                 }
               },
             ),
-          ],
-          SizedBox(height: 13.h),
-          if (_isCurrentUserOwner) ...[
-            _OptionItem(
-              icon: Icons.delete_outline,
-              label: 'Delete',
-              onTap: _handleDeleteTap,
-            ),
-          ] else
+            SizedBox(height: 13.h),
+
             _OptionItem(
               icon: Icons.flag_outlined,
               label: 'Report',
@@ -1509,6 +951,8 @@ class _SocialMoreOptionsBottomSheetState
                 );
               },
             ),
+          ],
+
           Container(
             margin: EdgeInsets.symmetric(vertical: 15.h),
             height: 1.h,

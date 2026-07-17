@@ -6,28 +6,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/share_reel_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/widgets/create_post_music_player_bar.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/story/story_content.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/story/story_progress_bar.dart';
 import 'package:mr_amani_customer_app/core/services/audius_service.dart';
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
-import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
 import 'package:mr_amani_customer_app/core/utils/location_address_formatter.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/story_model.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/story_provider.dart';
-import 'package:open_file/open_file.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:video_player/video_player.dart';
-import 'package:dio/dio.dart';
-import 'dart:io';
-import 'package:flutter/services.dart';
-import 'package:mr_amani_customer_app/core/utils/watermark_util.dart';
-import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/core/widgets/user_initials_avatar.dart';
 import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
-import 'package:mr_amani_customer_app/core/widgets/download_progress_overlay.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Data class to hold a user's stories
@@ -107,7 +97,23 @@ class _StoryViewPageState extends State<StoryViewPage>
   bool _isMediaLoaded = false;
   bool _isMusicReady = false;
 
-  // final List<String> reactions = ["❤️", "😂", "😮", "😢", "👏"];
+
+  List<StoryModel> get _currentUserStories {
+    if (_currentUserIndex >= _allUserStories.length) return [];
+    return _allUserStories[_currentUserIndex].stories;
+  }
+
+  UserStoryGroup? get _currentUser {
+    if (_currentUserIndex >= _allUserStories.length) return null;
+    return _allUserStories[_currentUserIndex];
+  }
+
+  StoryModel? get _currentStory {
+    final stories = _currentUserStories;
+    if (_currentStoryIndex >= stories.length) return null;
+    return stories[_currentStoryIndex];
+  }
+
 
   final List<String> reactions = [
     "❤️", // love
@@ -122,6 +128,7 @@ class _StoryViewPageState extends State<StoryViewPage>
   @override
   void initState() {
     super.initState();
+
     unawaited(GlobalFeedPlayback.suspendHomeFeed());
 
     debugPrint(
@@ -222,11 +229,6 @@ class _StoryViewPageState extends State<StoryViewPage>
     }
   }
 
-  bool _canDownloadStory(StoryModel story) {
-    if (story.allowUserToDownload) return true;
-    final userId = _currentUserId;
-    return userId != null && story.isOwnedBy(userId);
-  }
 
   @override
   void deactivate() {
@@ -285,24 +287,6 @@ class _StoryViewPageState extends State<StoryViewPage>
       }
     });
   }
-
-  List<StoryModel> get _currentUserStories {
-    if (_currentUserIndex >= _allUserStories.length) return [];
-    return _allUserStories[_currentUserIndex].stories;
-  }
-
-  UserStoryGroup? get _currentUser {
-    if (_currentUserIndex >= _allUserStories.length) return null;
-    return _allUserStories[_currentUserIndex];
-  }
-
-  StoryModel? get _currentStory {
-    final stories = _currentUserStories;
-    if (_currentStoryIndex >= stories.length) return null;
-    return stories[_currentStoryIndex];
-  }
-
-  bool get _isCurrentStoryVideo => _currentStory?.hasVideo ?? false;
 
   /// Initialize music playback for current story
   Future<void> _initializeMusic() async {
@@ -681,64 +665,6 @@ class _StoryViewPageState extends State<StoryViewPage>
     }
   }
 
-  void _onTapDown(TapDownDetails details) {
-    _progressController.stop();
-    if (_isMusicInitialized) {
-      _audioPlayer.pause();
-    }
-    setState(() {
-      _isPaused = true;
-    });
-  }
-
-  void _onTapUp(TapUpDetails details) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final tapX = details.globalPosition.dx;
-
-    if (tapX < screenWidth / 3) {
-      // Tap on left third - go to previous
-      setState(() {
-        _isPaused = false;
-      });
-      _goToPreviousStory();
-    } else if (tapX > screenWidth * 2 / 3) {
-      // Tap on right third - go to next
-      setState(() {
-        _isPaused = false;
-      });
-      _goToNextStory();
-    } else {
-      // Tap in middle - resume
-      setState(() {
-        _isPaused = false;
-      });
-      _progressController.forward();
-      if (_isMusicInitialized) {
-        _audioPlayer.play();
-      }
-    }
-  }
-
-  void _onLongPressStart(LongPressStartDetails details) {
-    _progressController.stop();
-    if (_isMusicInitialized) {
-      _audioPlayer.pause();
-    }
-    setState(() {
-      _isPaused = true;
-    });
-  }
-
-  void _onLongPressEnd(LongPressEndDetails details) {
-    setState(() {
-      _isPaused = false;
-    });
-    _progressController.forward();
-    if (_isMusicInitialized) {
-      _audioPlayer.play();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (_allUserStories.isEmpty) {
@@ -775,46 +701,6 @@ class _StoryViewPageState extends State<StoryViewPage>
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
 
-        // onTapDown: _onTapDown,
-        // onTapUp: _onTapUp,
-        // onLongPressStart: _onLongPressStart,
-        // onLongPressEnd: _onLongPressEnd,
-        // onTapUp: (details) {
-        //   final screenWidth = MediaQuery.of(context).size.width;
-        //   final tapX = details.globalPosition.dx;
-        //
-        //   if (tapX < screenWidth / 3) {
-        //     _goToPreviousStory();
-        //   } else if (tapX > screenWidth * 2 / 3) {
-        //     _goToNextStory();
-        //   }
-        // },
-        //
-        // onLongPressStart: (_) {
-        //   print("⏸ HOLD → PAUSE");
-        //
-        //   _progressController.stop();
-        //   if (_isMusicInitialized) {
-        //     _audioPlayer.pause();
-        //   }
-        //   setState(() {
-        //     _isPaused = true;
-        //   });
-        // },
-        //
-        // onLongPressEnd: (_) {
-        //   print("▶ RELEASE → RESUME");
-        //
-        //   setState(() {
-        //     _isPaused = false;
-        //   });
-        //
-        //   _progressController.forward();
-        //   if (_isMusicInitialized) {
-        //     _audioPlayer.play();
-        //   }
-        // },
-        // ✅ IMMEDIATE PAUSE (finger down)
         onTapDown: (details) {
           print("⏸ TAP DOWN → PAUSE");
 
@@ -828,10 +714,6 @@ class _StoryViewPageState extends State<StoryViewPage>
           });
         },
 
-        // ❌ DON'T navigate here
-        // onTap: null,
-
-        // ✅ HANDLE TAP RELEASE (navigate OR resume)
         onTapUp: (details) {
           print("▶ TAP UP");
 
@@ -856,7 +738,6 @@ class _StoryViewPageState extends State<StoryViewPage>
           }
         },
 
-        // ✅ HANDLE CANCEL (finger slide out)
         onTapCancel: () {
           print("▶ TAP CANCEL → RESUME");
 
@@ -874,7 +755,7 @@ class _StoryViewPageState extends State<StoryViewPage>
           fit: StackFit.expand,
           children: [
             // Story content
-            _StoryContent(
+            StoryContent(
               story: currentStory,
               isPaused: _isPaused,
               onVideoInitialized: _onVideoInitialized,
@@ -930,7 +811,7 @@ class _StoryViewPageState extends State<StoryViewPage>
                       (index) => Expanded(
                         child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: 2.w),
-                          child: _StoryProgressBar(
+                          child: StoryProgressBar(
                             isActive: index == _currentStoryIndex,
                             isCompleted: index < _currentStoryIndex,
                             progress: index == _currentStoryIndex
@@ -991,52 +872,6 @@ class _StoryViewPageState extends State<StoryViewPage>
                         ),
                       ),
 
-                      // Share button
-                      // IconButton(
-                      //   onPressed: () => _shareStory(currentStory),
-                      //   icon: Icon(
-                      //     Icons.share_outlined,
-                      //     color: Colors.white,
-                      //     size: 28.w,
-                      //   ),
-                      // ),
-                      IconButton(
-                        onPressed: () {
-                          final currentStory = _currentStory;
-                          if (currentStory != null) {
-                            _shareStory(currentStory);
-                          }
-                        },
-                        icon: Icon(
-                          Icons.share_outlined,
-                          color: Colors.white,
-                          size: 28.w,
-                        ),
-                      ),
-
-                      if (_canDownloadStory(currentStory))
-                        IconButton(
-                          onPressed: () => _downloadStory(currentStory),
-                          icon: Icon(
-                            Icons.download_outlined,
-                            color: Colors.white,
-                            size: 28.w,
-                          ),
-                        ),
-
-                      // Delete button (only for user's own stories)
-                      if (_currentUserId != null &&
-                          currentStory.creator?.userId == _currentUserId)
-                        IconButton(
-                          onPressed: () => _showDeleteConfirmation(context),
-                          icon: Icon(
-                            Icons.delete_outline,
-                            color: Colors.white,
-                            size: 28.w,
-                          ),
-                        ),
-
-                      // Close button
                       IconButton(
                         onPressed: _exitStories,
                         icon: Icon(
@@ -1221,423 +1056,6 @@ class _StoryViewPageState extends State<StoryViewPage>
     }
   }
 
-  /// Share the current story (uses deep link API when story has realPostId, like reel share)
-  // Future<void> _shareStory(StoryModel story) async {
-  //   try {
-  //     String shareText;
-  //     String subject = story.title.isNotEmpty ? story.title : 'Check out this story';
-  //
-  //     // Use deep link API when story is linked to a reel (realPostId)
-  //     if (story.realPostId != null) {
-  //       try {
-  //         final reelProvider = di.sl<SocialReelProvider>();
-  //         await reelProvider.shareReel(realPostId: story.realPostId!, status: true);
-  //       } catch (e) {
-  //         debugPrint('Story share API call failed: $e');
-  //       }
-  //       shareText = AppConstants.buildReelShareText(story.realPostId!, title: story.title.isNotEmpty ? story.title : null);
-  //     } else {
-  //       // Fallback: share with media URL when no realPostId
-  //       final shareBuffer = StringBuffer();
-  //       if (story.title.isNotEmpty) shareBuffer.writeln(story.title);
-  //       if (story.description.isNotEmpty) shareBuffer.writeln(story.description);
-  //       final storyUrl = story.hasVideo
-  //           ? (story.videoUrl ?? story.displayImage)
-  //           : story.displayImage;
-  //       if (storyUrl.isNotEmpty) shareBuffer.writeln('\n$storyUrl');
-  //       shareText = shareBuffer.toString().trim();
-  //     }
-  //
-  //     await Share.share(shareText, subject: subject);
-  //   } catch (e) {
-  //     debugPrint('Error sharing story: $e');
-  //     if (mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(
-  //           content: Text('Failed to share story'),
-  //           backgroundColor: Colors.red,
-  //           duration: Duration(seconds: 2),
-  //         ),
-  //       );
-  //     }
-  //   }
-  // }
-
-  // Future<void> _shareStory(StoryModel story) async {
-  //   try {
-  //     _progressController.stop();
-  //     await _audioPlayer.pause();
-  //
-  //     String shareText;
-  //
-  //     if (story.id != null) {
-  //       shareText = AppConstants.buildReelShareText(
-  //         story.id!,
-  //         title: story.caption?.isNotEmpty == true ? story.caption : null,
-  //       );
-  //     } else if (story.image != null && story.image!.isNotEmpty) {
-  //       shareText = story.image!;
-  //     } else if (story.video != null && story.video!.isNotEmpty) {
-  //       shareText = story.video!;
-  //     } else {
-  //       shareText = 'Check out this story';
-  //     }
-  //
-  //     await ShareReelBottomSheet.show(
-  //       context,
-  //       shareText: shareText,
-  //       realPostId: story.id,
-  //       thumbnailUrl: story.image ?? '',
-  //       title: story.caption?.isNotEmpty == true
-  //           ? story.caption!
-  //           : 'Story',
-  //     );
-  //
-  //     _progressController.forward();
-  //     await _audioPlayer.play();
-  //   } catch (e) {
-  //     debugPrint("Story Share Error: $e");
-  //   }
-  // }
-  Future<void> _shareStory(StoryModel story) async {
-    try {
-      _progressController.stop();
-      await _audioPlayer.pause();
-
-      String shareText;
-
-      final int? storyIdInt = int.tryParse(story.id);
-
-      if (storyIdInt != null) {
-        shareText = AppConstants.buildReelShareText(
-          storyIdInt,
-          title: story.title.isNotEmpty ? story.title : null,
-        );
-      } else if (story.displayImage.isNotEmpty) {
-        shareText = story.displayImage;
-      } else if (story.videoUrl != null && story.videoUrl!.isNotEmpty) {
-        shareText = story.videoUrl!;
-      } else {
-        shareText = 'Check out this story';
-      }
-
-      await ShareReelBottomSheet.show(
-        context,
-        shareText: shareText,
-        realPostId: storyIdInt, // ✅ fixed
-        thumbnailUrl: story.displayImage.isNotEmpty ? story.displayImage : null,
-        title: story.title.isNotEmpty ? story.title : 'Story',
-      );
-
-      _progressController.forward();
-      await _audioPlayer.play();
-    } catch (e) {
-      debugPrint("Story Share Error: $e");
-    }
-  }
-
-  /// Download the current story
-  Future<void> _downloadStory(StoryModel story) async {
-    try {
-      // Determine if it's a video or image
-      final bool isVideo = story.hasVideo;
-      final String? mediaUrl = isVideo ? story.videoUrl : story.displayImage;
-
-      if (mediaUrl == null || mediaUrl.isEmpty) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No media available to download')),
-          );
-        }
-        return;
-      }
-
-      if (mounted) {
-        final hasStorage = await PermissionHelper.instance
-            .requestStorageForDownload(context, featureName: 'downloading');
-        if (!hasStorage) return;
-      }
-
-      // Create cancel token for download
-      final cancelToken = CancelToken();
-
-      // Show download progress overlay with cancel button
-      if (mounted) {
-        DownloadProgressOverlay.show(context, cancelToken: cancelToken);
-      }
-
-      // Get download directory – mirror post download flow (gallery-visible)
-      Directory? downloadDir;
-      String? mediaType; // 'image' or 'video'
-
-      if (Platform.isAndroid) {
-        try {
-          // Prefer DCIM so media shows up in gallery
-          const dcimPath = '/storage/emulated/0/DCIM';
-          final dcimDir = Directory(dcimPath);
-
-          if (await dcimDir.exists()) {
-            final appFolder = isVideo ? 'MrAmani_Videos' : 'MrAmani_Photos';
-            downloadDir = Directory('$dcimPath/$appFolder');
-            mediaType = isVideo ? 'video' : 'image';
-
-            if (!await downloadDir.exists()) {
-              downloadDir = await downloadDir.create(recursive: true);
-            }
-          } else {
-            // Fallback: Pictures / Movies with app subfolder
-            if (isVideo) {
-              const moviesPath = '/storage/emulated/0/Movies';
-              final moviesDir = Directory(moviesPath);
-              if (await moviesDir.exists()) {
-                downloadDir = Directory('$moviesPath/MrAmani');
-                if (!await downloadDir.exists()) {
-                  downloadDir = await downloadDir.create(recursive: true);
-                }
-              }
-            } else {
-              const picturesPath = '/storage/emulated/0/Pictures';
-              final picturesDir = Directory(picturesPath);
-              if (await picturesDir.exists()) {
-                downloadDir = Directory('$picturesPath/MrAmani');
-                if (!await downloadDir.exists()) {
-                  downloadDir = await downloadDir.create(recursive: true);
-                }
-              }
-            }
-
-            mediaType = isVideo ? 'video' : 'image';
-          }
-
-          // Last fallback: app external storage
-          if (downloadDir == null) {
-            final externalDir = await getExternalStorageDirectory();
-            if (externalDir != null) {
-              downloadDir = Directory(
-                '${externalDir.path}/${isVideo ? "Videos" : "Pictures"}',
-              );
-              if (!await downloadDir.exists()) {
-                downloadDir = await downloadDir.create(recursive: true);
-              }
-            }
-          }
-        } catch (e) {
-          debugPrint(
-            'StoryViewPage._downloadStory: Error accessing gallery directories, using app storage: $e',
-          );
-          final externalDir = await getExternalStorageDirectory();
-          if (externalDir != null) {
-            downloadDir = Directory(
-              '${externalDir.path}/${isVideo ? "Videos" : "Pictures"}',
-            );
-            if (!await downloadDir.exists()) {
-              downloadDir = await downloadDir.create(recursive: true);
-            }
-          }
-        }
-      } else {
-        // iOS – save into app documents; user can access via Files
-        final appDocDir = await getApplicationDocumentsDirectory();
-        downloadDir = Directory('${appDocDir.path}/Downloads');
-        if (!await downloadDir.exists()) {
-          downloadDir = await downloadDir.create(recursive: true);
-        }
-      }
-
-      if (downloadDir == null) {
-        if (mounted) {
-          DownloadProgressOverlay.dismiss();
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Unable to access download directory'),
-            ),
-          );
-        }
-        return;
-      }
-
-      // Create file name – infer extension from URL
-      final extension = isVideo
-          ? (mediaUrl.contains('.mp4')
-                ? '.mp4'
-                : (mediaUrl.contains('.mov') ? '.mov' : '.mp4'))
-          : (mediaUrl.contains('.jpg') || mediaUrl.contains('.jpeg')
-                ? '.jpg'
-                : (mediaUrl.contains('.png') ? '.png' : '.jpg'));
-
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final fileName = 'story_${story.id}_$timestamp$extension';
-      final filePath = '${downloadDir.path}/$fileName';
-
-      // Download the file using Dio for progress
-      final dio = Dio();
-      try {
-        await dio.download(
-          mediaUrl,
-          filePath,
-          cancelToken: cancelToken,
-          onReceiveProgress: (received, total) {
-            if (total != -1) {
-              final progress = (received / total * 100).round();
-              DownloadProgressOverlay.updateProgress(progress);
-            }
-          },
-        );
-      } on DioException catch (e) {
-        if (e.type == DioExceptionType.cancel) {
-          if (mounted) DownloadProgressOverlay.dismiss();
-          return;
-        }
-        rethrow;
-      }
-
-      // Ensure overlay shows complete and will auto-dismiss (before watermarking)
-      DownloadProgressOverlay.updateProgress(100);
-
-      final file = File(filePath);
-      if (!await file.exists()) {
-        if (mounted) {
-          DownloadProgressOverlay.dismiss();
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to download story')),
-          );
-        }
-        return;
-      }
-
-      // Apply watermark to the downloaded story media
-      final File? watermarkedFile = await WatermarkUtil.applyWatermark(
-        file,
-        isVideo,
-      );
-
-      // Use watermarked file if available, otherwise use original
-      final File finalFile = watermarkedFile ?? file;
-      final String finalFilePath = finalFile.path;
-
-      // Clean up the original file if watermarking created a new file
-      if (watermarkedFile != null && watermarkedFile.path != filePath) {
-        try {
-          await file.delete();
-          debugPrint(
-            'StoryViewPage: Cleaned up original file after watermarking',
-          );
-        } catch (e) {
-          debugPrint('StoryViewPage: Failed to clean up original file: $e');
-        }
-      }
-
-      // Notify Android media scanner so file appears in gallery
-      if (Platform.isAndroid) {
-        try {
-          // Standard media scanner broadcast
-          await Process.run('am', [
-            'broadcast',
-            '-a',
-            'android.intent.action.MEDIA_SCANNER_SCAN_FILE',
-            '-d',
-            'file://$finalFilePath',
-          ]);
-
-          // Also try user 0 (common on multi-user devices)
-          await Process.run('am', [
-            'broadcast',
-            '-a',
-            'android.intent.action.MEDIA_SCANNER_SCAN_FILE',
-            '-d',
-            'file://$finalFilePath',
-            '--user',
-            '0',
-          ]);
-
-          // As a final fallback, try a general media mount broadcast
-          try {
-            await Process.run('am', [
-              'broadcast',
-              '-a',
-              'android.intent.action.MEDIA_MOUNTED',
-              '-d',
-              'file:///storage/emulated/0',
-            ]);
-          } catch (e) {
-            debugPrint(
-              'StoryViewPage._downloadStory: General media scan failed (likely expected on newer Android): $e',
-            );
-          }
-
-          debugPrint(
-            'StoryViewPage._downloadStory: Media scanner notified for file: $finalFilePath (type: $mediaType)',
-          );
-        } catch (e) {
-          debugPrint(
-            'StoryViewPage._downloadStory: Could not refresh media scanner: $e',
-          );
-        }
-      }
-
-      // Dismiss overlay and show success message with option to open
-      if (mounted) {
-        DownloadProgressOverlay.dismiss();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isVideo
-                  ? 'Video saved to gallery successfully'
-                  : 'Photo saved to gallery successfully',
-            ),
-            action: SnackBarAction(
-              label: 'Open',
-              onPressed: () => OpenFile.open(finalFilePath),
-            ),
-          ),
-        );
-      }
-    } catch (e) {
-      debugPrint('Error downloading story: $e');
-      if (mounted) {
-        DownloadProgressOverlay.dismiss();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Unable to download. Please try again.'),
-          ),
-        );
-      }
-    }
-  }
-
-  /// Show delete confirmation dialog
-  Future<void> _showDeleteConfirmation(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.grey[900],
-        title: const Text(
-          'Delete Story',
-          style: TextStyle(color: Colors.white),
-        ),
-        content: const Text(
-          'Are you sure you want to delete this story? This action cannot be undone.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && mounted) {
-      await _deleteCurrentStory(context);
-    }
-  }
-
   /// Delete the current story
   Future<void> _deleteCurrentStory(BuildContext context) async {
     final currentStory = _currentStory;
@@ -1721,438 +1139,7 @@ class _StoryViewPageState extends State<StoryViewPage>
   }
 }
 
-class _StoryProgressBar extends StatelessWidget {
-  const _StoryProgressBar({
-    required this.isActive,
-    required this.isCompleted,
-    this.progress,
-  });
 
-  final bool isActive;
-  final bool isCompleted;
-  final AnimationController? progress;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 3.h,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(2.r),
-        color: Colors.white.withOpacity(0.3),
-      ),
-      child: isCompleted
-          ? Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(2.r),
-                color: Colors.white,
-              ),
-            )
-          : isActive && progress != null
-          ? AnimatedBuilder(
-              animation: progress!,
-              builder: (context, child) {
-                return FractionallySizedBox(
-                  alignment: Alignment.centerLeft,
-                  widthFactor: progress!.value,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(2.r),
-                      color: Colors.white,
-                    ),
-                  ),
-                );
-              },
-            )
-          : null,
-    );
-  }
-}
-
-class _StoryContent extends StatefulWidget {
-  const _StoryContent({
-    required this.story,
-    this.onVideoInitialized,
-    this.onVideoComplete,
-    this.onMediaLoaded,
-    this.isPaused = false,
-  });
-
-  final StoryModel story;
-  final void Function(Duration duration)? onVideoInitialized;
-  final VoidCallback? onVideoComplete;
-  final VoidCallback? onMediaLoaded;
-  final bool isPaused;
-
-  @override
-  State<_StoryContent> createState() => _StoryContentState();
-}
-
-class _StoryContentState extends State<_StoryContent> {
-  VideoPlayerController? _videoController;
-  bool _isVideoInitialized = false;
-  bool _hasCalledComplete = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _initializeMedia();
-  }
-
-  @override
-  void didUpdateWidget(_StoryContent oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    debugPrint(
-      '_StoryContent.didUpdateWidget: isPaused=${widget.isPaused}, _isVideoInitialized=$_isVideoInitialized',
-    );
-
-    // Handle pause/resume
-    if (widget.isPaused != oldWidget.isPaused && _videoController != null) {
-      debugPrint('_StoryContent.didUpdateWidget: Pause state changed');
-      if (widget.isPaused) {
-        _videoController!.pause();
-      } else {
-        _videoController!.play();
-      }
-    }
-
-    // Ensure video is muted if music is present
-    if (_videoController != null && _isVideoInitialized) {
-      if (widget.story.trackId != null && widget.story.trackId!.isNotEmpty) {
-        _videoController!.setVolume(0.0);
-      }
-      // Ensure video is playing if it should be (audio session changes from music might pause it)
-      final isPlaying = _videoController!.value.isPlaying;
-      debugPrint(
-        '_StoryContent.didUpdateWidget: Video isPlaying=$isPlaying, isPaused=${widget.isPaused}',
-      );
-      if (!widget.isPaused && !isPlaying) {
-        debugPrint('_StoryContent.didUpdateWidget: Starting video playback');
-        _videoController!.play();
-      }
-    }
-
-    // Handle story change
-    if (widget.story.id != oldWidget.story.id) {
-      debugPrint(
-        '_StoryContent.didUpdateWidget: Story changed, reinitializing',
-      );
-      _disposeVideo();
-      _hasCalledComplete = false;
-      _initializeMedia();
-    }
-  }
-
-  void _initializeMedia() {
-    if (_showAsAudioStory) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        widget.onMediaLoaded?.call();
-      });
-      return;
-    }
-    if (widget.story.hasVideo && widget.story.videoUrl != null) {
-      _initializeVideo();
-    } else if (widget.story.displayImage.isNotEmpty) {
-      // Image-only story — timer starts when image loads in build.
-    } else {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        widget.onMediaLoaded?.call();
-      });
-    }
-  }
-
-  Future<void> _initializeVideo() async {
-    final videoUrl = widget.story.videoUrl;
-    if (videoUrl == null) return;
-
-    // Check if music is present - if so, use mixWithOthers to prevent audio focus conflicts
-    final hasMusic =
-        widget.story.trackId != null && widget.story.trackId!.isNotEmpty;
-    debugPrint(
-      '_StoryContent: Initializing video: $videoUrl, hasMusic=$hasMusic',
-    );
-
-    _videoController = VideoPlayerController.networkUrl(
-      Uri.parse(videoUrl),
-      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: hasMusic),
-    );
-
-    try {
-      await _videoController!.initialize();
-
-      if (!mounted) return;
-
-      setState(() {
-        _isVideoInitialized = true;
-      });
-
-      // Notify parent about video duration
-      final duration = _videoController!.value.duration;
-      debugPrint('_StoryContent: Video initialized, duration: $duration');
-      widget.onVideoInitialized?.call(duration);
-
-      // Mute video audio if music is present
-      if (hasMusic) {
-        _videoController!.setVolume(0.0);
-      }
-
-      // Notify that media is loaded
-      widget.onMediaLoaded?.call();
-
-      // Add listener for video completion
-      _videoController!.addListener(_onVideoProgress);
-
-      // Start playing if not paused
-      // With mixWithOthers, video won't be paused by audio focus changes
-      debugPrint(
-        '_StoryContent: isPaused=${widget.isPaused}, hasMusic=$hasMusic',
-      );
-      if (!widget.isPaused) {
-        _videoController!.play();
-      }
-    } catch (e) {
-      debugPrint('_StoryContent: Error initializing video: $e');
-      // Notify that media loading is complete (even on error) so timer can start
-      if (mounted) {
-        widget.onMediaLoaded?.call();
-      }
-    }
-  }
-
-  void _onVideoProgress() {
-    if (_videoController == null || _hasCalledComplete) return;
-
-    final position = _videoController!.value.position;
-    final duration = _videoController!.value.duration;
-
-    // Check if video has finished - but don't auto-advance since we use 5-second timer for all stories
-    if (position >= duration && duration.inMilliseconds > 0) {
-      _hasCalledComplete = true;
-      debugPrint(
-        '_StoryContent: Video completed, but letting 5-second timer control story progression',
-      );
-      // widget.onVideoComplete?.call(); // Commented out to let timer control progression
-    }
-  }
-
-  void _disposeVideo() {
-    _videoController?.removeListener(_onVideoProgress);
-    _videoController?.dispose();
-    _videoController = null;
-    _isVideoInitialized = false;
-  }
-
-  @override
-  void deactivate() {
-    _videoController?.pause();
-    super.deactivate();
-  }
-
-  @override
-  void dispose() {
-    _disposeVideo();
-    super.dispose();
-  }
-
-  Color? _parseHexColor(String? hex) {
-    if (hex == null || !hex.startsWith('#') || hex.length < 7) return null;
-    try {
-      final h = hex.substring(1);
-      final value = h.length == 8
-          ? int.parse(h, radix: 16)
-          : int.parse('FF$h', radix: 16);
-      return Color(value);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  bool get _showAsAudioStory =>
-      widget.story.isAudioStory ||
-      AudioPostUtils.isAudioPost(
-        songImage: widget.story.songImage,
-        postType: widget.story.postType,
-        songs: widget.story.songs,
-        videoUrls: widget.story.videoUrls,
-        imageUrls: widget.story.images,
-      ) ||
-      (widget.story.audioPlaybackUrl != null && !widget.story.hasVideo);
-
-  @override
-  Widget build(BuildContext context) {
-    if (_showAsAudioStory) {
-      return _buildAudioStoryContent();
-    }
-
-    // Check if this is a video story
-    if (widget.story.hasVideo && widget.story.videoUrl != null) {
-      return _buildVideoContent();
-    }
-
-    // Otherwise show image
-    return _buildImageContent();
-  }
-
-  Widget _buildAudioStoryContent() {
-    final bgColor = AudioPostUtils.parseBackgroundColor(widget.story.songImage);
-    final textOverlayUrl = widget.story.images.isNotEmpty
-        ? widget.story.images.first
-        : null;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      widget.onMediaLoaded?.call();
-    });
-
-    return Container(
-      color: bgColor,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (textOverlayUrl != null && textOverlayUrl.isNotEmpty)
-            Image.network(
-              textOverlayUrl,
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-            ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: EdgeInsets.all(24.w),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.25),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.mic_rounded,
-                  size: 64.sp,
-                  color: Colors.white,
-                ),
-              ),
-              SizedBox(height: 24.h),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 32.w),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(14, (index) {
-                    final heights = [
-                      12.0,
-                      18.0,
-                      10.0,
-                      22.0,
-                      14.0,
-                      20.0,
-                      16.0,
-                      24.0,
-                      12.0,
-                      18.0,
-                      10.0,
-                      20.0,
-                      14.0,
-                      16.0,
-                    ];
-                    return Padding(
-                      padding: EdgeInsets.only(right: index < 13 ? 4.w : 0),
-                      child: Container(
-                        width: 12.w,
-                        height: heights[index].h,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(3.r),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildVideoContent() {
-    if (!_isVideoInitialized || _videoController == null) {
-      return Container(
-        color: Colors.black,
-        child: const Center(child: ThemedLoader(useLightColor: true)),
-      );
-    }
-
-    return Container(
-      color: Colors.black,
-      child: Center(
-        child: AspectRatio(
-          aspectRatio: _videoController!.value.aspectRatio,
-          child: VideoPlayer(_videoController!),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildImageContent() {
-    final imageUrl = widget.story.displayImage;
-
-    if (imageUrl.isEmpty) {
-      if (_showAsAudioStory) {
-        return _buildAudioStoryContent();
-      }
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        widget.onMediaLoaded?.call();
-      });
-      return Container(
-        color: Colors.grey[900],
-        child: Center(
-          child: Icon(
-            Icons.image_not_supported,
-            color: Colors.grey[600],
-            size: 64.w,
-          ),
-        ),
-      );
-    }
-
-    return Image.network(
-      imageUrl,
-      fit: BoxFit.contain,
-      width: double.infinity,
-      height: double.infinity,
-      loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) {
-          // Image loaded - notify parent
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            widget.onMediaLoaded?.call();
-          });
-          return child;
-        }
-        return Container(
-          color: Colors.grey[900],
-          child: const Center(child: ThemedLoader(useLightColor: true)),
-        );
-      },
-      errorBuilder: (context, error, stackTrace) {
-        if (_showAsAudioStory || widget.story.audioPlaybackUrl != null) {
-          return _buildAudioStoryContent();
-        }
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          widget.onMediaLoaded?.call();
-        });
-        return Container(
-          color: Colors.grey[900],
-          child: Center(
-            child: Icon(
-              Icons.error_outline,
-              color: Colors.grey[600],
-              size: 64.w,
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
 
 /// Location chip for story view - opens Google Maps on tap
 class _StoryLocationChip extends StatelessWidget {

@@ -3,6 +3,7 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/core/utils/onboarding_interest_storage.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
+import 'package:mr_amani_customer_app/features/social_reel_analytics/data/reel_analytics_provider.dart';
 
 import 'core/utils/ant_media_platform.dart'
     if (dart.library.io) 'core/utils/ant_media_platform_io.dart' as ant_media_platform;
@@ -201,6 +202,9 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => di.sl<ReferralProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<OtherUsersProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<SocialReelProvider>()),
+            ChangeNotifierProvider(
+              create: (_) => ReelAnalyticsProvider(),
+            ),
             ChangeNotifierProvider(create: (_) => di.sl<StoryProvider>()),
 
             /// 👇 ADD THIS

@@ -5972,7 +5972,6 @@ class _CreatorChip extends StatefulWidget {
 
 class _CreatorChipState extends State<_CreatorChip> {
   late bool _isFollowed;
-  bool _isLoading = false;
 
   bool _isFollowRequestInProgress = false;
   bool _showFollowedText = false;

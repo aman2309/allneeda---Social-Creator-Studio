@@ -143,6 +143,13 @@ class ApiEndpoints {
   static String giveVirtualCoinToReel(int reelId) =>
       '/social/api/v2/Reel/giveVirtualCoinToReel/$reelId';
 
+  /// Reel Analytics
+  static String getReelAnalytics(
+      int realPostId,
+      int period,
+      ) =>
+      '/social/api/v2/reel/getAnalytics/$realPostId?period=$period';
+  
   // Gift Cards / Virtual Coins
   static const String getAllGiftCardsVirtualCoin =
       'user/api/v2/GiftCardsVirtualCoin/getAll';
