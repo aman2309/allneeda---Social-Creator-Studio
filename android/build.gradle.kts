@@ -21,6 +21,41 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Align Java/Kotlin JVM targets for all plugins (fixes flutter_facebook_auth 1.8 vs 17).
+// Do NOT use afterEvaluate here — evaluationDependsOn(":app") already evaluates projects.
+subprojects {
+    tasks.withType<JavaCompile>().configureEach {
+        sourceCompatibility = JavaVersion.VERSION_17.toString()
+        targetCompatibility = JavaVersion.VERSION_17.toString()
+    }
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+        kotlinOptions {
+            jvmTarget = JavaVersion.VERSION_17.toString()
+        }
+    }
+
+    fun configureAndroidCompileOptions(androidExt: Any) {
+        try {
+            val compileOptions = androidExt.javaClass.getMethod("getCompileOptions").invoke(androidExt)
+            compileOptions.javaClass
+                .getMethod("setSourceCompatibility", JavaVersion::class.java)
+                .invoke(compileOptions, JavaVersion.VERSION_17)
+            compileOptions.javaClass
+                .getMethod("setTargetCompatibility", JavaVersion::class.java)
+                .invoke(compileOptions, JavaVersion.VERSION_17)
+        } catch (_: Exception) {
+            // ignore
+        }
+    }
+
+    plugins.withId("com.android.library") {
+        extensions.findByName("android")?.let(::configureAndroidCompileOptions)
+    }
+    plugins.withId("com.android.application") {
+        extensions.findByName("android")?.let(::configureAndroidCompileOptions)
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }

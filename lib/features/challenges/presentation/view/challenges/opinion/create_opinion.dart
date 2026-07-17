@@ -111,7 +111,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
   static const String _updateProfileUrl =
       'https://api-dev.allneeda.com/api/api/v2/user/updateProfile';
 
-  static const String _connectionsApi = ApiEndpoints.crossPostingConnections;
+  static String get _connectionsApi => ApiEndpoints.crossPostingConnections;
 
 
   Future<void> loadConnectedPlatforms() async {

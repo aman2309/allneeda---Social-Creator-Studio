@@ -5,6 +5,7 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../constants/app_constants.dart';
 import 'api_interceptors.dart';
 import 'auth_interceptor.dart';
+import 'local_api_router_interceptor.dart';
 
 /// Centralized API client using Dio
 class ApiClient {
@@ -32,6 +33,9 @@ class ApiClient {
 
     // Add interceptors
     final interceptors = <Interceptor>[];
+
+    // Route /auth and /social to local service ports before auth/logging.
+    interceptors.add(LocalApiRouterInterceptor());
 
     // Pretty Dio Logger for request/response logging (only in debug mode)
     if (kDebugMode) {

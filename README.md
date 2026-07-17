@@ -55,8 +55,11 @@ lib/
    flutter pub get
    ```
 
-3. Configure environment:
-   - Set `BASE_URL` environment variable for API endpoint
+3. Configure API (one place):
+   - Edit `lib/core/constants/app_constants.dart`
+   - Set `useServerApi = true` for remote (`api-dev.allneeda.com`), or `false` for local
+   - When local, set `localHost` to your PC LAN IP (or `10.0.2.2` on Android emulator)
+   - Local routes `/auth/*` → `:3001`, `/social/*` → `:3003` (auth + social must be running)
 
 5. Run the app:
    ```bash
@@ -74,6 +77,15 @@ lib/
 - **Testing**: Unit and widget tests structure
 
 ## Daily Change Log
+
+2026-07-18
+- API: local mode routes `/auth`→:3001 and `/social`→:3003 via interceptor
+- API: set `localHost` + `useServerApi=false` for local microservices
+- API: centralized `useServerApi` true/false toggle in `app_constants.dart`
+
+2026-07-17
+- Android: force JVM 17 for all plugins without afterEvaluate (fix Gradle evaluate error)
+- Android: force JVM 17 for all plugins (fix flutter_facebook_auth Java/Kotlin mismatch)
 
 2026-06-04
 - Become influencer: per-field validation under bank, identity, tax, business docs

@@ -290,7 +290,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   static const String _updateProfileUrl =
       'https://api-dev.allneeda.com/api/api/v2/user/updateProfile';
 
-  static const String _connectionsApi = ApiEndpoints.crossPostingConnections;
+  static String get _connectionsApi => ApiEndpoints.crossPostingConnections;
 
 
 
