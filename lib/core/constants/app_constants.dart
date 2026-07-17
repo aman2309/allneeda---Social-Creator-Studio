@@ -1,46 +1,140 @@
-/// App-wide constants
 class AppConstants {
   AppConstants._();
 
-  // API Configuration
-  /// When true, uses [https://api-dev.allneeda.com/](https://api-dev.allneeda.com/).
-  /// Pass at build/run time: `--dart-define=IS_PROD=true`
-  static const bool isProd = bool.fromEnvironment('IS_PROD', defaultValue: false);
+  static const bool useServerApi = false;
 
-  // static const String _legacyBaseUrl = 'https://api-dev.allneeda.com/api/';
-  static const String _legacyBaseUrl = 'https://api-dev.allneeda.com/';
-  static const String _prodBaseUrl = 'https://api-dev.allneeda.com/';
+  static const String _serverBaseUrl = 'https://api-dev.allneeda.com/';
 
-  static const String baseUrl = isProd
-      ? _prodBaseUrl
-      : String.fromEnvironment(
-          'BASE_URL',
-          defaultValue: _legacyBaseUrl,
-        );
+  static const String localHost = '10.10.10.181';
 
-  /// Base for `/api/v2/...` routes.
-  /// Legacy base already includes `/api`, so append one more `/api` -> `/api/api`.
-  /// Prod base does not include `/api`, so append once -> `/api`.
-  static String get apiV2BaseUrl {
-    final normalized = baseUrl.endsWith('/')
-        ? baseUrl.substring(0, baseUrl.length - 1)
-        : baseUrl;
-    return '$normalized/auth/api';
+  static const int localAuthPort = 3001;
+  static const int localSocialPort = 3003;
+  static const int localUserPort = 3002;
+  static const int localChatPort = 3004;
+
+  static String get localAuthOrigin => 'http://$localHost:$localAuthPort';
+  static String get localSocialOrigin => 'http://$localHost:$localSocialPort';
+  static String get localUserOrigin => 'http://$localHost:$localUserPort';
+  static String get localChatOrigin => 'http://$localHost:$localChatPort';
+
+  static String get baseUrl =>
+      useServerApi ? _serverBaseUrl : '$localAuthOrigin/';
+
+  static String get normalizedBaseUrl {
+    final url = baseUrl.trim();
+    return url.endsWith('/') ? url.substring(0, url.length - 1) : url;
   }
 
-  /// Dedicated socket origin for live streaming.
-  /// Strips any trailing slashes or path segments from [baseUrl].
+  static String get apiV2BaseUrl =>
+      useServerApi ? '$normalizedBaseUrl/auth/api' : '$localAuthOrigin/api';
+
+  static String get socialApiBaseUrl => useServerApi
+      ? '$normalizedBaseUrl/social/api/'
+      : '$localSocialOrigin/api/';
+
   static String get liveSocketOrigin {
+    if (!useServerApi) return localSocialOrigin;
+
     final uri = Uri.parse(baseUrl.trim());
     if (uri.scheme.isEmpty || uri.host.isEmpty) return baseUrl.trim();
-    
-    // For standard ports, return origin without explicit port to avoid library handshake mangling.
-    // If a custom port is explicitly provided in baseUrl (like :3003), preserve it.
+
     if (uri.hasPort && uri.port != 443 && uri.port != 80) {
       return '${uri.scheme}://${uri.host}:${uri.port}';
     }
-    
+
     return '${uri.scheme}://${uri.host}';
+  }
+
+  static Uri? rewriteLocalUri(Uri uri) {
+    if (useServerApi) return null;
+
+    var path = uri.path;
+    if (path.isEmpty) path = '/';
+
+    late final String origin;
+    if (path == '/auth' || path.startsWith('/auth/')) {
+      origin = localAuthOrigin;
+      path = path.substring('/auth'.length);
+      if (path.isEmpty) path = '/';
+    } else if (path == '/social' || path.startsWith('/social/')) {
+      origin = localSocialOrigin;
+      path = path.substring('/social'.length);
+      if (path.isEmpty) path = '/';
+    } else if (path.startsWith('/api/v2/chat') ||
+        path.startsWith('/socket.io/chat')) {
+      origin = localChatOrigin;
+    } else if (path.startsWith('/api/v2/user') && !_isAuthOwnedUserPath(path)) {
+      origin = localUserOrigin;
+    } else if (_isSocialApiPath(path)) {
+      origin = localSocialOrigin;
+    } else if (path.startsWith('/api/')) {
+      origin = localAuthOrigin;
+    } else if (uri.hasPort &&
+        (uri.port == localAuthPort ||
+            uri.port == localSocialPort ||
+            uri.port == localUserPort ||
+            uri.port == localChatPort)) {
+      return null;
+    } else {
+      origin = localAuthOrigin;
+    }
+
+    return Uri(
+      scheme: 'http',
+      host: localHost,
+      port: Uri.parse(origin).port,
+      path: path,
+      query: uri.hasQuery ? uri.query : null,
+    );
+  }
+
+  static bool _isAuthOwnedUserPath(String path) {
+    const authUserMarkers = [
+      '/api/v2/user/create',
+      '/api/v2/user/getbyAuthProfile',
+      '/api/v2/user/getById',
+      '/api/v2/user/updateProfile',
+      '/api/v2/user/update/',
+      '/api/v2/user/delete/',
+      '/api/v2/user/updateLocation',
+      '/api/v2/user/getAllUsersOtherThanFriends',
+      '/api/v2/user/blockUser',
+      '/api/v2/user/unblockUser',
+      '/api/v2/user/deactivate',
+    ];
+    return authUserMarkers.any(path.startsWith);
+  }
+
+  static bool _isSocialApiPath(String path) {
+    const socialPrefixes = [
+      '/api/v2/reel',
+      '/api/v2/Reel',
+      '/api/v2/story',
+      '/api/v2/Story',
+      '/api/v2/SocialMedia',
+      '/api/v2/LiveGift',
+      '/api/v2/challenge',
+      '/api/v2/challengeGroup',
+      '/api/v2/friendRequest',
+      '/api/v2/profilePage',
+      '/api/v2/ProfilePage',
+      '/api/v2/BusinessTag',
+      '/api/v2/faq',
+      '/api/v2/Template',
+      '/api/v2/Interest',
+      '/api/v2/Agora',
+      '/api/v2/ar',
+      '/api/v2/arCategory',
+      '/api/v2/effect',
+      '/api/v2/Effects',
+      '/api/v2/influencer',
+      '/api/v2/Influencer',
+      '/api/v2/follow',
+      '/socket.io/social-media',
+    ];
+    return socialPrefixes.any(
+      (p) => path == p || path.startsWith('$p/') || path.startsWith(p),
+    );
   }
 
   // Google Maps API Key
@@ -86,7 +180,8 @@ class AppConstants {
   static const int maxPageSize = 100;
 
   /// Base URL for sharing reels (deep link). Used to build share links like https://api-dev.allneeda.com/api/post/123
-  static const String shareReelBaseUrl = 'https://api-dev.allneeda.com/api/post';
+  static const String shareReelBaseUrl =
+      'https://api-dev.allneeda.com/api/post';
 
   /// Profile link encoded in user QR codes, e.g. https://api-dev.allneeda.com/profile/410
   static const String shareUserProfileBaseUrl =
@@ -100,7 +195,9 @@ class AppConstants {
   static String buildReelShareText(int postId, {String? title}) {
     final httpsLink = '$shareReelBaseUrl/$postId';
     final appSchemeLink = 'allneeda://post/$postId';
-    final parts = <String>['Hey your friend shared you this post from Allneeda'];
+    final parts = <String>[
+      'Hey your friend shared you this post from Allneeda',
+    ];
     if (title != null && title.trim().isNotEmpty) {
       parts.add(title.trim());
     }

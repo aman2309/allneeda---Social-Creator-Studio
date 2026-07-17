@@ -1,11 +1,9 @@
+import '../../../core/constants/app_constants.dart';
 
 class ChallengeApiConstants {
-  // static String get baseUrl => AppConstants.apiV2BaseUrl;
-  static String get baseUrl =>
-      "https://api-dev.allneeda.com/social/api/";
+  static String get baseUrl => AppConstants.socialApiBaseUrl;
 
-  static String get uploadBaseUrl =>
-      "https://api-dev.allneeda.com/auth/api/";
+  static String get uploadBaseUrl => '${AppConstants.apiV2BaseUrl}/';
 
   static const String createChallenge =
       "/v2/challenge/create";

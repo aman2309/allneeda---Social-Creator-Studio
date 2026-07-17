@@ -1,8 +1,7 @@
 import '../constants/app_constants.dart';
 
 class TemplateApiConstants {
-  // static String get baseUrl => AppConstants.apiV2BaseUrl;
-  static String get baseUrl => "https://api-dev.allneeda.com/social/api/";
+  static String get baseUrl => AppConstants.socialApiBaseUrl;
 
   static const String getTemplates = "/v2/Template/getAll";
   static const String saveTemplate = "/v2/Template/unSavedAndSavedTemplate/";

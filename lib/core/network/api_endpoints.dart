@@ -1,5 +1,7 @@
 // API endpoint definitions
 
+import '../constants/app_constants.dart';
+
 class ApiEndpoints {
   ApiEndpoints._();
 
@@ -418,43 +420,43 @@ class ApiEndpoints {
       'social/api/v2/ar/getAll?page=1&limit=10&ar_Categorys_id=$categoryId';
   static const String getAllArObjects = 'social/api/v2/ar/getAll';
 
-  // Cross-posting (X, YouTube, etc.) — full URLs (separate service path)
-  static const String crossPostingSocialBase =
-      'https://api-dev.allneeda.com/api/cross-posting/api/social';
-  static const String crossPostingConnections =
+  // Cross-posting (X, YouTube, etc.) — full URLs follow [AppConstants.baseUrl]
+  static String get crossPostingSocialBase =>
+      '${AppConstants.normalizedBaseUrl}/api/cross-posting/api/social';
+  static String get crossPostingConnections =>
       '$crossPostingSocialBase/connections';
 
   /// `DELETE .../social/connections/:connectionId` — remove a linked platform.
   static String crossPostingConnectionById(String connectionId) =>
       '$crossPostingConnections/$connectionId';
-  static const String crossPostingConnectX =
+  static String get crossPostingConnectX =>
       '$crossPostingSocialBase/connect/x';
-  static const String crossPostingConnectYoutube =
+  static String get crossPostingConnectYoutube =>
       '$crossPostingSocialBase/connect/youtube';
-  static const String crossPostingConnectTiktok =
+  static String get crossPostingConnectTiktok =>
       '$crossPostingSocialBase/connect/tiktok';
-  static const String crossPostingPublish =
+  static String get crossPostingPublish =>
       '$crossPostingSocialBase/publish';
 
   /// Legacy main-API YouTube OAuth (v2 crossPosting).
-  static const String crossPostingV2GenerateYoutubeAuthUrl =
-      'https://api-dev.allneeda.com/api/api/v2/crossPosting/generateYoutubeAuthUrl';
-  static const String crossPostingV2VerifyYoutubeToken =
-      'https://api-dev.allneeda.com/api/api/v2/crossPosting/verifyYoutubeToken';
+  static String get crossPostingV2GenerateYoutubeAuthUrl =>
+      '${AppConstants.normalizedBaseUrl}/api/api/v2/crossPosting/generateYoutubeAuthUrl';
+  static String get crossPostingV2VerifyYoutubeToken =>
+      '${AppConstants.normalizedBaseUrl}/api/api/v2/crossPosting/verifyYoutubeToken';
 
   /// X / Twitter OAuth (v2 crossPosting).
-  static const String crossPostingV2GenerateTwitterAuthUrl =
-      'https://api-dev.allneeda.com/api/api/v2/crossPosting/generateTwitterAuthUrl';
-  static const String crossPostingV2VerifyTwitterToken =
-      'https://api-dev.allneeda.com/api/api/v2/crossPosting/verifyTwitterToken';
+  static String get crossPostingV2GenerateTwitterAuthUrl =>
+      '${AppConstants.normalizedBaseUrl}/api/api/v2/crossPosting/generateTwitterAuthUrl';
+  static String get crossPostingV2VerifyTwitterToken =>
+      '${AppConstants.normalizedBaseUrl}/api/api/v2/crossPosting/verifyTwitterToken';
 
   /// TikTok OAuth + publish (v2 crossPosting, bundle.social on backend).
-  static const String crossPostingV2GenerateTiktokAuthUrl =
-      'https://api-dev.allneeda.com/api/api/v2/crossPosting/generateTiktokAuthUrl';
-  static const String crossPostingV2VerifyTiktokToken =
-      'https://api-dev.allneeda.com/api/api/v2/crossPosting/verifyTiktokToken';
-  static const String crossPostingV2PostToTiktok =
-      'https://api-dev.allneeda.com/api/api/v2/crossPosting/postToTiktok';
+  static String get crossPostingV2GenerateTiktokAuthUrl =>
+      '${AppConstants.normalizedBaseUrl}/api/api/v2/crossPosting/generateTiktokAuthUrl';
+  static String get crossPostingV2VerifyTiktokToken =>
+      '${AppConstants.normalizedBaseUrl}/api/api/v2/crossPosting/verifyTiktokToken';
+  static String get crossPostingV2PostToTiktok =>
+      '${AppConstants.normalizedBaseUrl}/api/api/v2/crossPosting/postToTiktok';
 
   /// Default TikTok options for bundle.social publish / Reel `shareTo`.
   static Map<String, dynamic> defaultTiktokOptions() => {

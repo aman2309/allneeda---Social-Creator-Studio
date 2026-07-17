@@ -61,7 +61,7 @@ class SocialConnectPage extends StatefulWidget {
 }
 
 class _SocialConnectPageState extends State<SocialConnectPage> {
-  static const String _connectionsApi = ApiEndpoints.crossPostingConnections;
+  static String get _connectionsApi => ApiEndpoints.crossPostingConnections;
 
   final Dio _dio = Dio();
 
