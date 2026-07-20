@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -18,8 +18,7 @@ class ChangePasswordSuccessPage extends StatefulWidget {
       _ChangePasswordSuccessPageState();
 }
 
-class _ChangePasswordSuccessPageState
-    extends State<ChangePasswordSuccessPage> {
+class _ChangePasswordSuccessPageState extends State<ChangePasswordSuccessPage> {
   Timer? _redirectTimer;
   static const _redirectDelay = Duration(seconds: 5);
 
@@ -96,5 +95,3 @@ class _ChangePasswordSuccessPageState
     );
   }
 }
-
-

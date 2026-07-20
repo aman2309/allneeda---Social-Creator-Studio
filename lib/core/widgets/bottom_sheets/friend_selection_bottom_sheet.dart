@@ -5,10 +5,7 @@ import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
 class FriendSelectionBottomSheet extends StatefulWidget {
-  const FriendSelectionBottomSheet({
-    super.key,
-    required this.onUserSelected,
-  });
+  const FriendSelectionBottomSheet({super.key, required this.onUserSelected});
 
   final void Function(String?) onUserSelected;
 
@@ -133,11 +130,7 @@ class _FriendSelectionBottomSheetState
 }
 
 class FriendItem extends StatelessWidget {
-  const FriendItem({
-    super.key,
-    required this.data,
-    required this.onTap,
-  });
+  const FriendItem({super.key, required this.data, required this.onTap});
 
   final FriendData data;
   final VoidCallback onTap;
@@ -194,10 +187,7 @@ class FriendItem extends StatelessWidget {
 }
 
 class FriendData {
-  const FriendData({
-    required this.name,
-    required this.avatarPath,
-  });
+  const FriendData({required this.name, required this.avatarPath});
 
   final String name;
   final String avatarPath;

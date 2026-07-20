@@ -219,7 +219,10 @@ class SocialReelCommentProvider extends ChangeNotifier {
     );
   }
 
-  Future<void> likeComment(int realPostCommentId, {String? currentUserId}) async {
+  Future<void> likeComment(
+    int realPostCommentId, {
+    String? currentUserId,
+  }) async {
     final result = await _likeReelComment(realPostCommentId);
 
     result.fold(
@@ -247,7 +250,10 @@ class SocialReelCommentProvider extends ChangeNotifier {
     );
   }
 
-  Future<void> dislikeComment(int realPostCommentId, {String? currentUserId}) async {
+  Future<void> dislikeComment(
+    int realPostCommentId, {
+    String? currentUserId,
+  }) async {
     final result = await _dislikeReelComment(realPostCommentId);
 
     result.fold(
@@ -312,11 +318,11 @@ class SocialReelCommentProvider extends ChangeNotifier {
             _replyToParentMap.remove(reply.realPostCommentId);
           }
         }
-        
+
         // Store fresh replies data
         _repliesMap[commentId] = response.data;
         _repliesLoadingMap[commentId] = false;
-        
+
         // Track which comments are replies (store reply comment ID -> parent comment ID mapping)
         for (final reply in response.data) {
           if (reply.realPostCommentId != null && reply.commentId != null) {
@@ -334,14 +340,14 @@ class SocialReelCommentProvider extends ChangeNotifier {
     final oldReplies = _repliesMap[commentId] ?? [];
     _repliesMap.remove(commentId);
     _repliesLoadingMap.remove(commentId);
-    
+
     // Clear reply-to-parent mappings for all replies of this comment
     for (final reply in oldReplies) {
       if (reply.realPostCommentId != null) {
         _replyToParentMap.remove(reply.realPostCommentId);
       }
     }
-    
+
     // Load replies again with force reload (this will fetch fresh data and rebuild the mappings)
     await loadReplies(commentId, forceReload: true);
   }
@@ -429,8 +435,9 @@ class SocialReelCommentProvider extends ChangeNotifier {
   void removeOptimisticReply(int parentCommentId, String tempId) {
     final replies = _repliesMap[parentCommentId];
     if (replies != null) {
-      _repliesMap[parentCommentId] =
-          replies.where((r) => r.id != tempId).toList();
+      _repliesMap[parentCommentId] = replies
+          .where((r) => r.id != tempId)
+          .toList();
       notifyListeners();
     }
   }

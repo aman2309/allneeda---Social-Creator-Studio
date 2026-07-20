@@ -44,4 +44,3 @@ class SecondaryButton extends StatelessWidget {
     );
   }
 }
-

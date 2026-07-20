@@ -18,4 +18,3 @@ class InfluencerStorage {
     await prefs.setBool(AppConstants.isInfluencerKey, isInfluencer);
   }
 }
-

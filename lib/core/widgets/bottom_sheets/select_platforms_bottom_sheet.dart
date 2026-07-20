@@ -55,7 +55,8 @@ class SelectPlatformsBottomSheet extends StatefulWidget {
       _SelectPlatformsBottomSheetState();
 }
 
-class _SelectPlatformsBottomSheetState extends State<SelectPlatformsBottomSheet> {
+class _SelectPlatformsBottomSheetState
+    extends State<SelectPlatformsBottomSheet> {
   final Set<LivePlatform> _selected = {LivePlatform.allneeda};
 
   void _toggle(LivePlatform platform) {
@@ -73,9 +74,9 @@ class _SelectPlatformsBottomSheetState extends State<SelectPlatformsBottomSheet>
   }
 
   void _onGoLive() {
-    Navigator.of(context).pop(SelectPlatformsResult(
-      selectedPlatforms: Set.from(_selected),
-    ));
+    Navigator.of(
+      context,
+    ).pop(SelectPlatformsResult(selectedPlatforms: Set.from(_selected)));
   }
 
   void _onConnectTelegram() {
@@ -135,11 +136,7 @@ class _SelectPlatformsBottomSheetState extends State<SelectPlatformsBottomSheet>
                   ),
                   GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
-                    child: Icon(
-                      Icons.close,
-                      color: Colors.white,
-                      size: 24.w,
-                    ),
+                    child: Icon(Icons.close, color: Colors.white, size: 24.w),
                   ),
                 ],
               ),
@@ -170,35 +167,55 @@ class _SelectPlatformsBottomSheetState extends State<SelectPlatformsBottomSheet>
                     _PlatformTile(
                       platform: LivePlatform.facebook,
                       label: 'Facebook',
-                      icon: Icon(Icons.facebook, color: const Color(0xFF1877F2), size: 24.w),
+                      icon: Icon(
+                        Icons.facebook,
+                        color: const Color(0xFF1877F2),
+                        size: 24.w,
+                      ),
                       isSelected: _selected.contains(LivePlatform.facebook),
                       onTap: () => _toggle(LivePlatform.facebook),
                     ),
                     _PlatformTile(
                       platform: LivePlatform.instagram,
                       label: 'Instagram',
-                      icon: Icon(Icons.camera_alt, color: const Color(0xFFE4405F), size: 24.w),
+                      icon: Icon(
+                        Icons.camera_alt,
+                        color: const Color(0xFFE4405F),
+                        size: 24.w,
+                      ),
                       isSelected: _selected.contains(LivePlatform.instagram),
                       onTap: () => _toggle(LivePlatform.instagram),
                     ),
                     _PlatformTile(
                       platform: LivePlatform.tiktok,
                       label: 'TikTok',
-                      icon: Icon(Icons.music_note, color: Colors.white, size: 24.w),
+                      icon: Icon(
+                        Icons.music_note,
+                        color: Colors.white,
+                        size: 24.w,
+                      ),
                       isSelected: _selected.contains(LivePlatform.tiktok),
                       onTap: () => _toggle(LivePlatform.tiktok),
                     ),
                     _PlatformTile(
                       platform: LivePlatform.x,
                       label: 'X',
-                      icon: Icon(Icons.alternate_email, color: Colors.white, size: 24.w),
+                      icon: Icon(
+                        Icons.alternate_email,
+                        color: Colors.white,
+                        size: 24.w,
+                      ),
                       isSelected: _selected.contains(LivePlatform.x),
                       onTap: () => _toggle(LivePlatform.x),
                     ),
                     _PlatformTile(
                       platform: LivePlatform.snapchat,
                       label: 'Snapchat',
-                      icon: Icon(Icons.photo_camera, color: const Color(0xFFFFFC00), size: 24.w),
+                      icon: Icon(
+                        Icons.photo_camera,
+                        color: const Color(0xFFFFFC00),
+                        size: 24.w,
+                      ),
                       isSelected: _selected.contains(LivePlatform.snapchat),
                       onTap: () => _toggle(LivePlatform.snapchat),
                     ),
@@ -336,7 +353,9 @@ class _PlatformTile extends StatelessWidget {
                           : Colors.white.withOpacity(0.5),
                       width: 2,
                     ),
-                    color: isSelected ? const Color(0xFFFF467E) : Colors.transparent,
+                    color: isSelected
+                        ? const Color(0xFFFF467E)
+                        : Colors.transparent,
                   ),
                   child: isSelected
                       ? Icon(Icons.check, color: Colors.white, size: 16.w)
@@ -368,11 +387,7 @@ class _TelegramTile extends StatelessWidget {
               color: const Color(0xFF0088CC).withOpacity(0.3),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              Icons.send,
-              color: const Color(0xFF0088CC),
-              size: 20.w,
-            ),
+            child: Icon(Icons.send, color: const Color(0xFF0088CC), size: 20.w),
           ),
           SizedBox(width: 16.w),
           Expanded(

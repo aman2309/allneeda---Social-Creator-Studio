@@ -42,4 +42,3 @@ class StripeConfirmPaymentIntentResponse {
   final String message;
   final Map<String, dynamic>? data;
 }
-

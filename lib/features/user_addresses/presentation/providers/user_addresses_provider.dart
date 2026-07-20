@@ -88,10 +88,7 @@ class UserAddressesProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
 
-    final result = await _updateUserAddress(
-      addressId: addressId,
-      data: data,
-    );
+    final result = await _updateUserAddress(addressId: addressId, data: data);
 
     bool success = false;
     result.fold(
@@ -131,9 +128,7 @@ class UserAddressesProvider extends ChangeNotifier {
       },
       (_) {
         // Remove the address from the list
-        _userAddresses.removeWhere(
-          (addr) => addr.userAddressId == addressId,
-        );
+        _userAddresses.removeWhere((addr) => addr.userAddressId == addressId);
         _isDeleting = false;
         success = true;
       },
@@ -162,6 +157,3 @@ class UserAddressesProvider extends ChangeNotifier {
     );
   }
 }
-
-
-

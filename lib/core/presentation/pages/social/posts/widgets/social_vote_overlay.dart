@@ -306,7 +306,10 @@ class _SocialVoteOverlayState extends State<SocialVoteOverlay> {
                         SizedBox(
                           width: 14.w,
                           height: 14.w,
-                          child: const ThemedLoader(useLightColor: true, strokeWidth: 1.5),
+                          child: const ThemedLoader(
+                            useLightColor: true,
+                            strokeWidth: 1.5,
+                          ),
                         ),
                       ],
                     ],

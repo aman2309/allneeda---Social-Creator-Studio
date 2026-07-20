@@ -86,8 +86,6 @@ class _SocialProfessionalProfileCustomisePageState
     await _showUploadBottomSheet(context, isCoverPhoto: true);
   }
 
-
-
   Future<void> _openDefaultCoverSheet() async {
     final selected = await showModalBottomSheet<String>(
       context: context,
@@ -165,8 +163,9 @@ class _SocialProfessionalProfileCustomisePageState
                                   if (isSelected)
                                     Container(
                                       decoration: BoxDecoration(
-                                        borderRadius:
-                                        BorderRadius.circular(10.r),
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
+                                        ),
                                         color: Colors.black.withOpacity(0.4),
                                       ),
                                     ),
@@ -180,16 +179,17 @@ class _SocialProfessionalProfileCustomisePageState
                                       height: 20,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        border: Border.all(
-                                            color: Colors.white),
+                                        border: Border.all(color: Colors.white),
                                         color: isSelected
                                             ? const Color(0xFFFF467E)
                                             : Colors.transparent,
                                       ),
                                       child: isSelected
-                                          ? const Icon(Icons.check,
-                                          size: 14,
-                                          color: Colors.white)
+                                          ? const Icon(
+                                              Icons.check,
+                                              size: 14,
+                                              color: Colors.white,
+                                            )
                                           : null,
                                     ),
                                   ),
@@ -210,8 +210,8 @@ class _SocialProfessionalProfileCustomisePageState
                         onPressed: selectedImage == null
                             ? null
                             : () {
-                          Navigator.pop(context, selectedImage);
-                        },
+                                Navigator.pop(context, selectedImage);
+                              },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFFF467E),
                           padding: EdgeInsets.symmetric(vertical: 14.h),
@@ -219,10 +219,7 @@ class _SocialProfessionalProfileCustomisePageState
                             borderRadius: BorderRadius.circular(10.r),
                           ),
                         ),
-                        child: Text(
-                          "Apply",
-                          style: TextStyle(fontSize: 16.sp),
-                        ),
+                        child: Text("Apply", style: TextStyle(fontSize: 16.sp)),
                       ),
                     ),
 
@@ -244,19 +241,18 @@ class _SocialProfessionalProfileCustomisePageState
     }
   }
 
-
   Future<void> _showUploadBottomSheet(
-      BuildContext context, {
-        required bool isCoverPhoto,
-      }) async {
-    final result = await showModalBottomSheet<dynamic>( // ✅ FIX
+    BuildContext context, {
+    required bool isCoverPhoto,
+  }) async {
+    final result = await showModalBottomSheet<dynamic>(
+      // ✅ FIX
       context: context,
       backgroundColor: Colors.transparent,
       // builder: (ctx) => const _UploadFromBottomSheet(),
       builder: (ctx) => _UploadFromBottomSheet(
         isCoverPhoto: isCoverPhoto, // ✅ PASS HERE
       ),
-
     );
 
     if (result == null) return;
@@ -292,15 +288,17 @@ class _SocialProfessionalProfileCustomisePageState
                     : 'Crop Profile Picture',
                 toolbarColor: const Color(0xFF353536),
                 toolbarWidgetColor: Colors.white,
-                cropStyle:
-                isCoverPhoto ? CropStyle.rectangle : CropStyle.circle,
+                cropStyle: isCoverPhoto
+                    ? CropStyle.rectangle
+                    : CropStyle.circle,
               ),
               IOSUiSettings(
                 title: isCoverPhoto
                     ? 'Crop Cover Photo'
                     : 'Crop Profile Picture',
-                cropStyle:
-                isCoverPhoto ? CropStyle.rectangle : CropStyle.circle,
+                cropStyle: isCoverPhoto
+                    ? CropStyle.rectangle
+                    : CropStyle.circle,
               ),
             ],
           );
@@ -327,6 +325,7 @@ class _SocialProfessionalProfileCustomisePageState
       }
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
@@ -433,14 +432,16 @@ class _SocialProfessionalProfileCustomisePageState
                                       ),
                                       image: _coverImage != null
                                           ? DecorationImage(
-                                        image: FileImage(_coverImage!),
-                                        fit: BoxFit.cover,
-                                      )
+                                              image: FileImage(_coverImage!),
+                                              fit: BoxFit.cover,
+                                            )
                                           : _selectedAssetCover != null
                                           ? DecorationImage(
-                                        image: AssetImage(_selectedAssetCover!),
-                                        fit: BoxFit.cover,
-                                      )
+                                              image: AssetImage(
+                                                _selectedAssetCover!,
+                                              ),
+                                              fit: BoxFit.cover,
+                                            )
                                           : null,
                                     ),
                                   ),
@@ -817,7 +818,11 @@ class _UploadFromBottomSheet extends StatelessWidget {
                             width: 56.w,
                             height: 56.w,
                             alignment: Alignment.center,
-                            child: Icon(Icons.image, size: 40.w, color: Colors.white),
+                            child: Icon(
+                              Icons.image,
+                              size: 40.w,
+                              color: Colors.white,
+                            ),
                           ),
                           SizedBox(height: 4.h),
                           Text(

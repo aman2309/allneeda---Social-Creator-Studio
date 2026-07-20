@@ -17,7 +17,8 @@ class GetLiveCommentsResponse {
     return GetLiveCommentsResponse(
       success: json['success'] ?? false,
       message: json['message'] ?? '',
-      data: (json['data'] as List<dynamic>?)
+      data:
+          (json['data'] as List<dynamic>?)
               ?.map((e) => LiveCommentData.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],

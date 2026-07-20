@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/features/live/data/models/live_socket_events.dart';
 import 'package:mr_amani_customer_app/features/live/data/services/live_socket_service.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_clock.dart';
 import '../../domain/repositories/live_repository.dart';
 import '../../domain/entities/guest_request.dart';
 import '../../domain/entities/invite_guest.dart';
@@ -15,22 +18,105 @@ import '../../domain/entities/live_settings.dart';
 import '../../data/models/live_comment_settings_request_model.dart';
 import '../../../../core/error/exceptions.dart';
 
+import '../../domain/usecases/publish_live_replay_use_case.dart';
+import '../../domain/usecases/discard_live_recording_use_case.dart';
+
 /// Provider for social media live streams
 class SocialMediaLiveProvider extends ChangeNotifier {
-  SocialMediaLiveProvider(this._repository, this._socketService);
+  SocialMediaLiveProvider(
+    this._repository,
+    this._socketService,
+    this._publishLiveReplay,
+    this._discardLiveRecording,
+  );
 
   final SocialMediaLiveRepository _repository;
   final LiveSocketService _socketService;
+  final PublishLiveReplayUseCase _publishLiveReplay;
+  final DiscardLiveRecordingUseCase _discardLiveRecording;
 
   StreamSubscription? _statsSub;
   StreamSubscription? _viewerJoinedSub;
   StreamSubscription? _viewerLeftSub;
   StreamSubscription? _liveEndedSub;
+  StreamSubscription? _liveStateChangedSub;
+  StreamSubscription? _sessionSnapshotSub;
   StreamSubscription? _connectionSub;
+  Timer? _sessionReconciliationTimer;
+  bool _isReconcilingSession = false;
+
+  // New co-host subscriptions
+  StreamSubscription? _guestRequestReceivedSub;
+  StreamSubscription? _guestRequestAcceptedSub;
+  StreamSubscription? _guestRequestRejectedSub;
+  StreamSubscription? _coHostJoinedSub;
+  StreamSubscription? _coHostLeftSub;
+  StreamSubscription? _coHostRemovedSub;
+  StreamSubscription? _coHostMediaStateSub;
+  StreamSubscription? _participantsSnapshotSub;
 
   String? _activeLiveId;
-  LiveSocketConnectionState _connectionState = LiveSocketConnectionState.disconnected;
+  final Set<String> _activeLiveAliases = <String>{};
+
+  bool _matchesActiveLiveId(
+    String candidate, {
+    String? alternateId,
+    bool allowWhenNoActiveLive = false,
+  }) {
+    final active = _activeLiveId;
+    if (active == null) return allowWhenNoActiveLive;
+    if (candidate == active || _activeLiveAliases.contains(candidate)) {
+      return true;
+    }
+    if (alternateId != null &&
+        (alternateId == active || _activeLiveAliases.contains(alternateId))) {
+      return true;
+    }
+
+    return _liveStreams.any((live) {
+      final identifiers = <String>{live.id, live.socialMediaLiveId.toString()};
+      return identifiers.contains(active) && identifiers.contains(candidate);
+    });
+  }
+
+  LiveSessionStatus _statusFromSocket(String status) {
+    return switch (status.trim().toLowerCase()) {
+      'preparing' => LiveSessionStatus.preparing,
+      'starting' => LiveSessionStatus.starting,
+      'active' => LiveSessionStatus.active,
+      'paused' => LiveSessionStatus.paused,
+      'reconnecting' => LiveSessionStatus.reconnecting,
+      'ending' => LiveSessionStatus.ending,
+      'ended' => LiveSessionStatus.ended,
+      'failed' => LiveSessionStatus.failed,
+      'recording_finalizing' ||
+      'recordingfinalizing' => LiveSessionStatus.recordingFinalizing,
+      'recording_uploading' ||
+      'recordinguploading' => LiveSessionStatus.recordingUploading,
+      'recording_processing' ||
+      'recordingprocessing' => LiveSessionStatus.recordingProcessing,
+      'replay_published' ||
+      'replaypublished' => LiveSessionStatus.replayPublished,
+      'recording_failed' ||
+      'recordingfailed' => LiveSessionStatus.recordingFailed,
+      'discarded' => LiveSessionStatus.discarded,
+      _ => LiveSessionStatus.reconnecting,
+    };
+  }
+
+  LiveSocketConnectionState _connectionState =
+      LiveSocketConnectionState.disconnected;
   LiveSocketConnectionState get connectionState => _connectionState;
+
+  LiveSessionStatus _sessionStatus = LiveSessionStatus.preparing;
+  LiveSessionStatus get sessionStatus => _sessionStatus;
+
+  LiveSessionClock? _sessionClock;
+  LiveSessionClock? get sessionClock => _sessionClock;
+
+  // Local media state preserved during session pause
+  bool _cameraEnabledBeforeSessionPause = true;
+  bool _microphoneEnabledBeforeSessionPause = false;
 
   bool _isLoading = false;
   bool _isInviting = false;
@@ -40,6 +126,132 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   List<SocialMediaLive> _liveStreams = [];
   int _currentPage = 1;
   bool _hasMore = true;
+
+  // Participant registry
+  final Map<int, LiveParticipant> _participants = {};
+  List<LiveParticipant> get participants =>
+      _participants.values.toList()
+        ..sort((a, b) => a.seatIndex.compareTo(b.seatIndex));
+
+  void onAgoraUserJoined(
+    int uid, {
+    LiveParticipantRole role = LiveParticipantRole.coHost,
+  }) {
+    debugPrint('[LIVE_PARTICIPANT][JOINED_CALLBACK] uid=$uid role=$role');
+    if (uid == 0) return;
+    if (!_participants.containsKey(uid)) {
+      debugPrint('[LIVE_PARTICIPANT][ADDING_PLACEHOLDER] uid=$uid');
+      _participants[uid] = LiveParticipant(
+        appUserId: '',
+        agoraUid: uid,
+        liveId: _activeLiveId ?? '',
+        role: role,
+        seatIndex: _participants.length,
+        displayName:
+            'User ${uid.toString().substring(0, uid.toString().length > 4 ? 4 : uid.toString().length)}',
+        connectionState: LiveParticipantConnectionState.connected,
+        joinedAt: DateTime.now(),
+      );
+      notifyListeners();
+    } else {
+      // Update existing participant to connected state
+      final existing = _participants[uid]!;
+      if (existing.connectionState !=
+              LiveParticipantConnectionState.connected ||
+          existing.role != role) {
+        _participants[uid] = existing.copyWith(
+          connectionState: LiveParticipantConnectionState.connected,
+          role: role,
+        );
+        notifyListeners();
+      }
+    }
+  }
+
+  void onParticipantMediaChanged(
+    int uid, {
+    bool? isVideoAvailable,
+    bool? isCameraEnabled,
+    bool? isMicrophoneMuted,
+  }) {
+    if (_participants.containsKey(uid)) {
+      var p = _participants[uid]!;
+      bool changed = false;
+      if (isVideoAvailable != null && p.isVideoAvailable != isVideoAvailable) {
+        p = p.copyWith(isVideoAvailable: isVideoAvailable);
+        changed = true;
+      }
+      if (isCameraEnabled != null && p.isCameraEnabled != isCameraEnabled) {
+        p = p.copyWith(isCameraEnabled: isCameraEnabled);
+        changed = true;
+      }
+      if (isMicrophoneMuted != null &&
+          p.isMicrophoneMuted != isMicrophoneMuted) {
+        p = p.copyWith(isMicrophoneMuted: isMicrophoneMuted);
+        changed = true;
+      }
+      if (changed) {
+        _participants[uid] = p;
+        notifyListeners();
+      }
+    }
+  }
+
+  void onAgoraUserOffline(int uid) {
+    if (_participants.containsKey(uid)) {
+      final p = _participants[uid]!;
+      if (p.role == LiveParticipantRole.host) {
+        // Handle host offline with grace period
+        _participants[uid] = p.copyWith(
+          connectionState: LiveParticipantConnectionState.reconnecting,
+        );
+        notifyListeners();
+
+        // Start grace period
+        Timer(const Duration(seconds: 10), () {
+          if (_participants.containsKey(uid) &&
+              _participants[uid]!.connectionState ==
+                  LiveParticipantConnectionState.reconnecting) {
+            _participants.remove(uid);
+            notifyListeners();
+          }
+        });
+      } else {
+        _participants.remove(uid);
+        notifyListeners();
+      }
+    }
+  }
+
+  void onLocalParticipantJoined(LiveParticipant participant) {
+    _participants[participant.agoraUid] = participant;
+    notifyListeners();
+  }
+
+  void setHostParticipant({
+    required String userId,
+    required int agoraUid,
+    required String displayName,
+    String? avatarUrl,
+  }) {
+    if (_participants.values.any((p) => p.role == LiveParticipantRole.host))
+      return;
+
+    _participants[agoraUid] = LiveParticipant(
+      appUserId: userId,
+      agoraUid: agoraUid,
+      liveId: _activeLiveId ?? '',
+      role: LiveParticipantRole.host,
+      seatIndex: 0,
+      displayName: displayName,
+      avatarUrl: avatarUrl,
+      isLocal: true,
+      connectionState: LiveParticipantConnectionState.connected,
+      joinedAt: DateTime.now(),
+      source: LiveParticipantSource.hostLocal,
+    );
+    notifyListeners();
+  }
 
   List<LiveViewer> _viewers = [];
   List<LiveViewer> _filteredViewers = [];
@@ -61,7 +273,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
   bool get isStatsLoading => _isStatsLoading;
 
-  int get viewerCount => _liveStats?.viewerCount ?? 0;
+  int? _viewerCount;
+  int get viewerCount => _viewerCount ?? _liveStats?.viewerCount ?? 0;
+  bool get hasRealtimeStats => _viewerCount != null;
 
   String get liveDuration => _liveStats?.duration ?? "00:00:00";
 
@@ -109,6 +323,10 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   String? _processingRequestUserId;
 
   String? get processingRequestUserId => _processingRequestUserId;
+
+  final Set<String> _acceptedWaitingForGuest = {};
+  bool isWaitingForGuest(String userId) =>
+      _acceptedWaitingForGuest.contains(userId);
 
   //=====================================================
   // MODERATOR
@@ -160,6 +378,20 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
   Timer? _searchDebounce;
 
+  // Observable for acceptance
+  final _onAcceptedController =
+      StreamController<LiveGuestAcceptedEvent>.broadcast();
+  Stream<LiveGuestAcceptedEvent> get onAccepted => _onAcceptedController.stream;
+
+  // Observable for rejection
+  final _onRejectedController =
+      StreamController<LiveGuestRejectedEvent>.broadcast();
+  Stream<LiveGuestRejectedEvent> get onRejected => _onRejectedController.stream;
+
+  // Observable for co-host removal (self)
+  final _onRemovedController = StreamController<void>.broadcast();
+  Stream<void> get onRemoved => _onRemovedController.stream;
+
   //=====================================================
   // SOCKET INTEGRATION
   //=====================================================
@@ -172,15 +404,59 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _connectionSub?.cancel();
     _connectionSub = _socketService.connectionStatus.listen((status) {
       _connectionState = status;
+      if (status == LiveSocketConnectionState.connected &&
+          _activeLiveId != null) {
+        // Re-join room on reconnect
+        unawaited(_rejoinLiveRoom());
+      }
       notifyListeners();
     });
+  }
+
+  Future<void> _rejoinLiveRoom() async {
+    final liveId = _activeLiveId;
+    if (liveId == null) return;
+
+    _sessionStatus = LiveSessionStatus.reconnecting;
+    notifyListeners();
+    final ack = await _socketService.joinLive(liveId: liveId);
+    debugPrint(
+      '[LIVE_PROVIDER][REJOIN_ACK] success=${ack.success} code=${ack.code} '
+      'data=${ack.data}',
+    );
+    if (ack.liveId != null) _activeLiveAliases.add(ack.liveId!);
+    if (ack.socialMediaLiveId != null) {
+      _activeLiveAliases.add(ack.socialMediaLiveId.toString());
+    }
+    if (!ack.success && (ack.code == 'LIVE_ENDED' || ack.status == 'ended')) {
+      await handleLiveEnded(liveId: ack.liveId ?? liveId);
+      return;
+    }
+    if (!ack.success) {
+      _sessionStatus = LiveSessionStatus.failed;
+      _error = ack.message.isEmpty
+          ? 'Unable to reconnect to live'
+          : ack.message;
+      notifyListeners();
+      return;
+    }
+
+    // The following session snapshot remains authoritative, but applying the
+    // ack immediately prevents the UI staying in reconnecting if delivery is
+    // delayed.
+    _sessionStatus = _statusFromSocket(ack.status ?? 'active');
+    notifyListeners();
   }
 
   StreamSubscription? _viewerMutedSub;
 
   Future<void> joinLiveRoom(String liveId) async {
-    if (_activeLiveId == liveId && _connectionState == LiveSocketConnectionState.connected) {
-      debugPrint('[LIVE_PROVIDER] Already joined and connected to live room: $liveId');
+    debugPrint('[LIVE_PROVIDER] joinLiveRoom request: $liveId');
+    if (_activeLiveId == liveId &&
+        _connectionState == LiveSocketConnectionState.connected) {
+      debugPrint(
+        '[LIVE_PROVIDER] Already joined and connected to live room: $liveId',
+      );
       return;
     }
 
@@ -189,7 +465,13 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     }
 
     _activeLiveId = liveId;
+    _activeLiveAliases
+      ..clear()
+      ..add(liveId);
     _error = null;
+    _sessionStatus = LiveSessionStatus.starting;
+    _viewerCount = null; // Reset to uninitialized state
+    _sessionClock = LiveSessionClock(startedAt: DateTime.now());
     debugPrint('[LIVE_PROVIDER] Joining live room: $liveId');
 
     // Subscribe to events (only once per join request)
@@ -208,6 +490,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       }
 
       if (!latestLive.status) {
+        _sessionStatus = LiveSessionStatus.ended;
         _error = "Live has ended";
         notifyListeners();
         return; // Don't even try to join socket if it's already ended
@@ -231,9 +514,21 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     }
 
     final ack = await _socketService.joinLive(liveId: liveId);
-    debugPrint('[LIVE_PROVIDER] Join result: success=${ack.success} message=${ack.message}');
-    
-    if (!ack.success && ack.message.toLowerCase().contains('end')) {
+    debugPrint(
+      '[LIVE_PROVIDER] Join result: success=${ack.success} code=${ack.code} '
+      'message=${ack.message} data=${ack.data}',
+    );
+
+    if (ack.liveId != null) _activeLiveAliases.add(ack.liveId!);
+    if (ack.socialMediaLiveId != null) {
+      _activeLiveAliases.add(ack.socialMediaLiveId.toString());
+    }
+
+    if (!ack.success &&
+        (ack.code == 'LIVE_ENDED' ||
+            ack.status == 'ended' ||
+            ack.message.toLowerCase().contains('end'))) {
+      _sessionStatus = LiveSessionStatus.ended;
       _error = "Live has ended";
       // Update status in list as well
       final index = _liveStreams.indexWhere(
@@ -242,6 +537,14 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       if (index != -1) {
         _liveStreams[index] = _liveStreams[index].copyWith(status: false);
       }
+      notifyListeners();
+    } else if (!ack.success) {
+      _sessionStatus = LiveSessionStatus.failed;
+      _error = ack.message.isEmpty ? 'Unable to join live' : ack.message;
+      notifyListeners();
+    } else {
+      _sessionStatus = _statusFromSocket(ack.status ?? 'active');
+      _startSessionReconciliation();
       notifyListeners();
     }
   }
@@ -253,10 +556,42 @@ class SocialMediaLiveProvider extends ChangeNotifier {
         duration: event.duration,
         giftGoal: event.giftGoal,
       );
+      _viewerCount = event.viewerCount;
+
+      // Reconcile clock with server duration if needed
+      // parse duration HH:mm:ss
+      final parts = event.duration.split(RegExp(r'[:.]'));
+      if (parts.length == 3) {
+        final hours = int.tryParse(parts[0]) ?? 0;
+        final minutes = int.tryParse(parts[1]) ?? 0;
+        final seconds = int.tryParse(parts[2]) ?? 0;
+        final duration = Duration(
+          hours: hours,
+          minutes: minutes,
+          seconds: seconds,
+        );
+
+        if (_sessionClock != null &&
+            _sessionStatus != LiveSessionStatus.paused) {
+          _sessionClock = _sessionClock!.copyWith(
+            serverDuration: duration,
+            synchronizedAt: DateTime.now(),
+          );
+        } else if (_sessionClock == null) {
+          _sessionClock = LiveSessionClock(
+            startedAt: DateTime.now().subtract(duration),
+            serverDuration: duration,
+            synchronizedAt: DateTime.now(),
+            isRunning: _sessionStatus == LiveSessionStatus.active,
+          );
+        }
+      }
+
       notifyListeners();
     });
 
     _viewerJoinedSub = _socketService.viewerJoined.listen((event) {
+      if (_viewerCount != null) _viewerCount = _viewerCount! + 1;
       final exists = _viewers.any((v) => v.userId == event.userId);
       if (!exists) {
         final newViewer = LiveViewer(
@@ -280,6 +615,8 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     });
 
     _viewerLeftSub = _socketService.viewerLeft.listen((userId) {
+      if (_viewerCount != null && _viewerCount! > 0)
+        _viewerCount = _viewerCount! - 1;
       _viewers.removeWhere((v) => v.userId == userId);
       _filteredViewers = List.from(_viewers);
       notifyListeners();
@@ -304,25 +641,325 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     });
 
     _liveEndedSub = _socketService.liveEnded.listen((event) {
-      // 1. Update the stream status in the cached list if it exists
-      bool updated = false;
-      final index = _liveStreams.indexWhere(
-        (s) => s.id == event.liveId || s.socialMediaLiveId.toString() == event.liveId,
+      debugPrint(
+        '[LIVE_SESSION][END_RECEIVED] liveId=${event.liveId} '
+        'socialMediaLiveId=${event.socialMediaLiveId} active=$_activeLiveId',
       );
-      if (index != -1) {
-        _liveStreams[index] = _liveStreams[index].copyWith(status: false);
-        updated = true;
+      final numericId = event.socialMediaLiveId?.toString();
+      if (!_matchesActiveLiveId(event.liveId, alternateId: numericId)) {
+        debugPrint('[LIVE_SESSION][END_IGNORED] liveId mismatch');
+        return;
+      }
+      _activeLiveAliases.add(event.liveId);
+      if (numericId != null) _activeLiveAliases.add(numericId);
+      unawaited(
+        handleLiveEnded(
+          liveId: event.liveId,
+          endedBy: event.endedBy,
+          endedAt: event.endedAt,
+          recording: event.recording,
+        ),
+      );
+    });
+
+    _liveStateChangedSub = _socketService.liveStateChanged.listen((event) {
+      if (!_matchesActiveLiveId(event.liveId)) {
+        debugPrint(
+          '[LIVE_PROVIDER][STATE_CHANGED_IGNORED] liveId mismatch: event=${event.liveId} active=$_activeLiveId',
+        );
+        return;
+      }
+      debugPrint('[LIVE_PROVIDER][STATE_CHANGED] status=${event.status}');
+
+      final socketStatus = _statusFromSocket(event.status);
+      if (socketStatus.isTerminal) {
+        unawaited(handleLiveEnded(liveId: event.liveId));
+        return;
       }
 
-      if (event.liveId == _activeLiveId) {
-        _error = "Live has ended";
-        updated = true;
-      }
+      if (event.status == 'paused') {
+        if (_sessionStatus == LiveSessionStatus.paused) return;
 
-      if (updated) {
-        notifyListeners();
+        _sessionStatus = LiveSessionStatus.paused;
+
+        // Save local media state if we are a broadcaster
+        final localParticipants = _participants.values
+            .where((p) => p.isLocal)
+            .toList();
+        if (localParticipants.isNotEmpty) {
+          _cameraEnabledBeforeSessionPause =
+              localParticipants.first.isCameraEnabled;
+          _microphoneEnabledBeforeSessionPause =
+              localParticipants.first.isMicrophoneMuted;
+        }
+
+        if (_sessionClock != null) {
+          Duration duration = _sessionClock!.serverDuration;
+          if (event.duration != null) {
+            duration = _parseDuration(event.duration!);
+          }
+          _sessionClock = _sessionClock!.copyWith(
+            pausedAt: event.pausedAt ?? DateTime.now(),
+            isRunning: false,
+            serverDuration: duration,
+            synchronizedAt: DateTime.now(),
+          );
+        }
+      } else if (event.status == 'active') {
+        if (_sessionStatus == LiveSessionStatus.active) return;
+
+        _sessionStatus = LiveSessionStatus.active;
+        if (_sessionClock != null && _sessionClock!.pausedAt != null) {
+          final resumeTime = event.resumedAt ?? DateTime.now();
+          final pauseDuration = resumeTime.difference(_sessionClock!.pausedAt!);
+
+          Duration duration = _sessionClock!.serverDuration;
+          if (event.duration != null) {
+            duration = _parseDuration(event.duration!);
+          }
+
+          _sessionClock = _sessionClock!.copyWith(
+            clearPausedAt: true,
+            accumulatedPausedDuration:
+                _sessionClock!.accumulatedPausedDuration + pauseDuration,
+            isRunning: true,
+            serverDuration: duration,
+            synchronizedAt: DateTime.now(),
+          );
+        }
+
+        // Restore local media state in registry
+        for (var uid in _participants.keys) {
+          final p = _participants[uid]!;
+          if (p.isLocal) {
+            _participants[uid] = p.copyWith(
+              isCameraEnabled: _cameraEnabledBeforeSessionPause,
+              isMicrophoneMuted: _microphoneEnabledBeforeSessionPause,
+            );
+          }
+        }
+      }
+      notifyListeners();
+    });
+
+    _sessionSnapshotSub = _socketService.sessionSnapshot.listen((event) {
+      final numericId = event.socialMediaLiveId?.toString();
+      if (!_matchesActiveLiveId(event.liveId, alternateId: numericId)) return;
+      _activeLiveAliases.add(event.liveId);
+      if (numericId != null) _activeLiveAliases.add(numericId);
+      debugPrint('[LIVE_PROVIDER][SESSION_SNAPSHOT] status=${event.status}');
+
+      final snapshotStatus = _statusFromSocket(event.status);
+      if (snapshotStatus.isTerminal) {
+        unawaited(handleLiveEnded(liveId: event.liveId));
+        return;
+      }
+      _sessionStatus = snapshotStatus;
+
+      final duration = _parseDuration(event.duration);
+
+      _sessionClock = LiveSessionClock(
+        startedAt: event.startedAt,
+        pausedAt: event.pausedAt,
+        serverDuration: duration,
+        synchronizedAt: DateTime.now(),
+        isRunning: _sessionStatus == LiveSessionStatus.active,
+      );
+
+      _reconcileParticipants(event.participants);
+      notifyListeners();
+    });
+
+    _guestRequestReceivedSub = _socketService.guestRequestReceived.listen((
+      event,
+    ) {
+      if (!_matchesActiveLiveId(event.liveId)) {
+        debugPrint(
+          '[LIVE_PROVIDER][GUEST_REQUEST_IGNORED] liveId mismatch: event=${event.liveId} active=$_activeLiveId',
+        );
+        return;
+      }
+      debugPrint(
+        '[LIVE_PROVIDER][GUEST_REQUEST_RECEIVED] from=${event.firstName} (${event.userId})',
+      );
+      getGuestRequests(liveId: event.liveId);
+    });
+
+    _guestRequestAcceptedSub = _socketService.guestRequestAccepted.listen((
+      event,
+    ) {
+      debugPrint(
+        '[LIVE_PROVIDER][GUEST_ACCEPTED_SOCKET] liveId=${event.liveId} userId=${event.userId} seat=${event.seatIndex}',
+      );
+
+      // Be flexible with ID matching - check numeric ID too if applicable
+      final bool liveIdMatch =
+          event.liveId == _activeLiveId ||
+          event.socialMediaLiveId.toString() == _activeLiveId;
+
+      if (liveIdMatch) {
+        debugPrint(
+          '[LIVE_PROVIDER][GUEST_ACCEPTED_DISPATCH] Dispatching to listeners',
+        );
+        _onAcceptedController.add(event);
+      } else {
+        debugPrint(
+          '[LIVE_PROVIDER][GUEST_ACCEPTED_IGNORED] liveId mismatch: event=${event.liveId} active=$_activeLiveId',
+        );
       }
     });
+
+    _guestRequestRejectedSub = _socketService.guestRequestRejected.listen((
+      event,
+    ) {
+      debugPrint(
+        '[LIVE_PROVIDER][GUEST_REJECTED_SOCKET] liveId=${event.liveId} userId=${event.userId}',
+      );
+      final bool liveIdMatch =
+          event.liveId == _activeLiveId || event.userId == _activeLiveId;
+
+      if (liveIdMatch || _activeLiveId != null) {
+        debugPrint(
+          '[LIVE_PROVIDER][GUEST_REJECTED_DISPATCH] Dispatching to listeners',
+        );
+        _onRejectedController.add(event);
+      }
+    });
+
+    _coHostJoinedSub = _socketService.coHostJoined.listen((event) {
+      if (!_matchesActiveLiveId(event.liveId)) return;
+      debugPrint(
+        '[LIVE_PROVIDER][COHOST_JOINED] userId=${event.userId} uid=${event.agoraUid}',
+      );
+      _acceptedWaitingForGuest.remove(event.userId);
+      _guestRequests.removeWhere((req) => req.userId == event.userId);
+      _updateParticipantFromEvent(event);
+    });
+
+    _coHostLeftSub = _socketService.coHostLeft.listen((userId) {
+      debugPrint('[LIVE_PROVIDER][COHOST_LEFT] userId=$userId');
+      _removeParticipantByUserId(userId);
+    });
+
+    _coHostRemovedSub = _socketService.coHostRemoved.listen((userId) {
+      debugPrint('[LIVE_PROVIDER][COHOST_REMOVED] userId=$userId');
+      _removeParticipantByUserId(userId);
+      _onRemovedController.add(null);
+    });
+
+    _coHostMediaStateSub = _socketService.coHostMediaState.listen((event) {
+      if (!_matchesActiveLiveId(event.liveId)) return;
+      _updateParticipantMediaState(event);
+    });
+
+    _participantsSnapshotSub = _socketService.participantsSnapshot.listen((
+      snapshot,
+    ) {
+      debugPrint(
+        '[LIVE_PROVIDER][PARTICIPANTS_SNAPSHOT] size=${snapshot.length}',
+      );
+      _reconcileParticipants(snapshot);
+    });
+  }
+
+  void _updateParticipantFromEvent(LiveCoHostJoinedEvent event) {
+    debugPrint(
+      '[LIVE_PROVIDER][PARTICIPANT_UPDATE] userId=${event.userId} role=${event.role} seat=${event.seatIndex}',
+    );
+    _participants[event.agoraUid] = LiveParticipant(
+      appUserId: event.userId,
+      agoraUid: event.agoraUid,
+      liveId: event.liveId,
+      role: event.role == 'host'
+          ? LiveParticipantRole.host
+          : LiveParticipantRole.coHost,
+      seatIndex: event.seatIndex,
+      displayName: '${event.firstName} ${event.lastName}',
+      avatarUrl: event.userImage,
+      isMicrophoneMuted: event.microphoneMuted,
+      isCameraEnabled: event.cameraEnabled,
+      connectionState: LiveParticipantConnectionState.connected,
+      joinedAt: DateTime.now(),
+      source: LiveParticipantSource.socket,
+    );
+    notifyListeners();
+  }
+
+  void _removeParticipantByUserId(String userId) {
+    _participants.removeWhere((uid, p) => p.appUserId == userId);
+    notifyListeners();
+  }
+
+  void _updateParticipantMediaState(LiveCoHostMediaStateEvent event) {
+    final uid = _participants.keys.firstWhere(
+      (k) => _participants[k]?.appUserId == event.userId,
+      orElse: () => -1,
+    );
+    if (uid != -1) {
+      var p = _participants[uid]!;
+      if (event.microphoneMuted != null)
+        p = p.copyWith(isMicrophoneMuted: event.microphoneMuted);
+      if (event.cameraEnabled != null)
+        p = p.copyWith(isCameraEnabled: event.cameraEnabled);
+      _participants[uid] = p;
+      notifyListeners();
+    }
+  }
+
+  void _reconcileParticipants(List<LiveCoHostJoinedEvent> snapshot) {
+    bool changed = false;
+    final Set<int> snapshotUids = snapshot.map((e) => e.agoraUid).toSet();
+
+    // 1. Remove participants that are NOT in the snapshot and NOT local
+    final toRemove = _participants.keys
+        .where(
+          (uid) =>
+              !snapshotUids.contains(uid) &&
+              !(_participants[uid]?.isLocal ?? false) &&
+              _participants[uid]?.connectionState !=
+                  LiveParticipantConnectionState.connecting,
+        )
+        .toList();
+
+    if (toRemove.isNotEmpty) {
+      for (var uid in toRemove) {
+        _participants.remove(uid);
+      }
+      changed = true;
+    }
+
+    // 2. Add or update participants from snapshot
+    for (var event in snapshot) {
+      final existing = _participants[event.agoraUid];
+      final role = event.role == 'host'
+          ? LiveParticipantRole.host
+          : LiveParticipantRole.coHost;
+
+      final updated = LiveParticipant(
+        appUserId: event.userId,
+        agoraUid: event.agoraUid,
+        liveId: event.liveId,
+        role: role,
+        seatIndex: event.seatIndex,
+        displayName: '${event.firstName} ${event.lastName}',
+        avatarUrl: event.userImage,
+        isMicrophoneMuted: event.microphoneMuted,
+        isCameraEnabled: event.cameraEnabled,
+        connectionState: LiveParticipantConnectionState.connected,
+        joinedAt: existing?.joinedAt ?? DateTime.now(),
+        source: LiveParticipantSource.socket,
+        isLocal: existing?.isLocal ?? false,
+      );
+
+      if (existing != updated) {
+        _participants[event.agoraUid] = updated;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      notifyListeners();
+    }
   }
 
   void _cancelSocketSubscriptions() {
@@ -331,27 +968,338 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _viewerLeftSub?.cancel();
     _viewerMutedSub?.cancel();
     _liveEndedSub?.cancel();
+    _liveStateChangedSub?.cancel();
+    _sessionSnapshotSub?.cancel();
+
+    _guestRequestReceivedSub?.cancel();
+    _guestRequestAcceptedSub?.cancel();
+    _guestRequestRejectedSub?.cancel();
+    _coHostJoinedSub?.cancel();
+    _coHostLeftSub?.cancel();
+    _coHostRemovedSub?.cancel();
+    _coHostMediaStateSub?.cancel();
+    _participantsSnapshotSub?.cancel();
 
     _statsSub = null;
     _viewerJoinedSub = null;
     _viewerLeftSub = null;
     _viewerMutedSub = null;
     _liveEndedSub = null;
+    _liveStateChangedSub = null;
+
+    _guestRequestReceivedSub = null;
+    _guestRequestAcceptedSub = null;
+    _guestRequestRejectedSub = null;
+    _coHostJoinedSub = null;
+    _coHostLeftSub = null;
+    _coHostRemovedSub = null;
+    _coHostMediaStateSub = null;
+    _participantsSnapshotSub = null;
   }
 
-  Future<void> leaveLiveRoom() async {
+  Future<void> leaveLiveRoom({bool keepStatus = false}) async {
     debugPrint('[LIVE_PROVIDER] Leaving live room: $_activeLiveId');
+    _sessionReconciliationTimer?.cancel();
+    _sessionReconciliationTimer = null;
     await _socketService.leaveLive();
     _activeLiveId = null;
+    _activeLiveAliases.clear();
+    _participants.clear();
+    _acceptedWaitingForGuest.clear();
     _cancelSocketSubscriptions();
+    if (!keepStatus) {
+      _sessionStatus = LiveSessionStatus.preparing;
+    }
+    notifyListeners();
   }
 
   @override
   void dispose() {
     _searchDebounce?.cancel();
+    _sessionReconciliationTimer?.cancel();
     leaveLiveRoom();
     _connectionSub?.cancel();
     super.dispose();
+  }
+
+  Future<bool> pauseLive() async {
+    if (_activeLiveId == null) return false;
+    try {
+      debugPrint('[LIVE_SESSION][PAUSE_REQUEST] liveId=$_activeLiveId');
+
+      // Optimistic update
+      _sessionStatus = LiveSessionStatus.paused;
+      final now = DateTime.now();
+      final currentDuration = _sessionClock?.currentDuration ?? Duration.zero;
+      if (_sessionClock != null) {
+        _sessionClock = _sessionClock!.copyWith(
+          pausedAt: now,
+          serverDuration: currentDuration,
+          synchronizedAt: now,
+          isRunning: false,
+        );
+      }
+      notifyListeners();
+
+      await _socketService.toggleLivePause(
+        liveId: _activeLiveId!,
+        isPaused: true,
+      );
+      debugPrint('[LIVE_SESSION][PAUSE_SUCCESS]');
+      return true;
+    } catch (e) {
+      debugPrint('[LIVE_SESSION][PAUSE_FAILED] error=$e');
+      // Rollback on error if needed, but usually socket events will correct it
+      return false;
+    }
+  }
+
+  Future<bool> resumeLive() async {
+    if (_activeLiveId == null) return false;
+    try {
+      debugPrint('[LIVE_SESSION][RESUME_REQUEST] liveId=$_activeLiveId');
+
+      // Optimistic update
+      _sessionStatus = LiveSessionStatus.active;
+      final now = DateTime.now();
+      final frozenDuration = _sessionClock?.currentDuration ?? Duration.zero;
+      if (_sessionClock != null) {
+        _sessionClock = _sessionClock!.copyWith(
+          clearPausedAt: true,
+          serverDuration: frozenDuration,
+          synchronizedAt: now,
+          isRunning: true,
+        );
+      }
+      notifyListeners();
+
+      await _socketService.toggleLivePause(
+        liveId: _activeLiveId!,
+        isPaused: false,
+      );
+      debugPrint('[LIVE_SESSION][RESUME_SUCCESS]');
+      return true;
+    } catch (e) {
+      debugPrint('[LIVE_SESSION][RESUME_FAILED] error=$e');
+      return false;
+    }
+  }
+
+  Future<bool> leaveCohost() async {
+    if (_activeLiveId == null) return false;
+    try {
+      debugPrint('[LIVE_SESSION][COHOST_LEAVE_REQUEST] liveId=$_activeLiveId');
+      await _repository.leaveCohost(liveId: _activeLiveId!);
+      return true;
+    } catch (e) {
+      debugPrint('[LIVE_SESSION][COHOST_LEAVE_FAILED] error=$e');
+      return false;
+    }
+  }
+
+  Future<bool> removeCohost(String userId) async {
+    if (_activeLiveId == null) return false;
+    try {
+      debugPrint(
+        '[LIVE_SESSION][COHOST_REMOVE_REQUEST] liveId=$_activeLiveId target=$userId',
+      );
+      await _repository.removeCohost(liveId: _activeLiveId!, userId: userId);
+      return true;
+    } catch (e) {
+      debugPrint('[LIVE_SESSION][COHOST_REMOVE_FAILED] error=$e');
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<void> handleLiveEnded({
+    required String liveId,
+    String? endedBy,
+    DateTime? endedAt,
+    Map<String, dynamic>? recording,
+  }) async {
+    debugPrint(
+      '[LIVE_SESSION][HANDLE_ENDED] liveId=$liveId endedBy=$endedBy currentActive=$_activeLiveId status=$_sessionStatus recording=$recording',
+    );
+
+    // 1. Update status in list if present
+    final index = _liveStreams.indexWhere(
+      (s) => s.id == liveId || s.socialMediaLiveId.toString() == liveId,
+    );
+    if (index != -1) {
+      _liveStreams[index] = _liveStreams[index].copyWith(status: false);
+    }
+
+    if (_matchesActiveLiveId(liveId, allowWhenNoActiveLive: true)) {
+      if (_sessionStatus.isTerminal) {
+        debugPrint('[LIVE_SESSION][END_DUPLICATE_IGNORED]');
+        return;
+      }
+
+      debugPrint('[LIVE_SESSION][END_HANDLED] Executing terminal cleanup');
+
+      // 1. Force authoritative terminal state for media teardown
+      _sessionStatus = LiveSessionStatus.ended;
+      debugPrint(
+        '[LIVE_SESSION][STATUS_TERMINAL] status=$_sessionStatus '
+        'recordingStatus=${recording?['status']}',
+      );
+
+      _error = "Live has ended";
+
+      if (_sessionClock != null) {
+        _sessionClock = _sessionClock!.copyWith(isRunning: false);
+      }
+
+      // Stop all participants media publication and mark disconnected
+      _participants.forEach((uid, p) {
+        _participants[uid] = p.copyWith(
+          isCameraEnabled: false,
+          isMicrophoneMuted: true,
+          connectionState: LiveParticipantConnectionState.disconnected,
+        );
+      });
+
+      // 2. Notify listeners immediately so RTC controllers and UI can react to "ended"
+      notifyListeners();
+
+      // 3. Post-teardown: transition to "recordingProcessing" if applicable for the UI overlay
+      if (recording != null && recording['status'] == 'processing') {
+        debugPrint(
+          '[LIVE_SESSION][RECORDING_DETECTED] Switching UI to processing',
+        );
+        _sessionStatus = LiveSessionStatus.recordingProcessing;
+        notifyListeners();
+      }
+
+      // 4. Cleanup socket and room
+      // We keep the activeLiveId briefly so matching works if more events arrive during cleanup
+      await leaveLiveRoom(keepStatus: true);
+      debugPrint('[LIVE_SESSION][END_COMPLETE]');
+    } else {
+      debugPrint('[LIVE_SESSION][END_IGNORED] liveId mismatch');
+    }
+  }
+
+  //=====================================================
+  // REPLAY / RECORDING METHODS
+  //=====================================================
+
+  Future<void> startRecordingFinalization() async {
+    _sessionStatus = LiveSessionStatus.recordingFinalizing;
+    notifyListeners();
+  }
+
+  Future<bool> publishReplay({
+    String? localFilePath,
+    String? title,
+    String? description,
+  }) async {
+    if (_activeLiveId == null) {
+      debugPrint('[LIVE_REPLAY][PUBLISH_SKIP] no active live ID');
+      return false;
+    }
+
+    debugPrint(
+      '[LIVE_REPLAY][PUBLISH_START] liveId=$_activeLiveId path=$localFilePath',
+    );
+    _sessionStatus = LiveSessionStatus.recordingUploading;
+    notifyListeners();
+
+    try {
+      final success = await _publishLiveReplay(
+        liveId: _activeLiveId!,
+        localFilePath: localFilePath,
+        title: title,
+        description: description,
+      );
+
+      debugPrint('[LIVE_REPLAY][PUBLISH_RESULT] success=$success');
+
+      if (success) {
+        _sessionStatus = LiveSessionStatus.replayPublished;
+      } else {
+        _sessionStatus = LiveSessionStatus.recordingFailed;
+      }
+      notifyListeners();
+      return success;
+    } catch (e) {
+      debugPrint('[LIVE_REPLAY][PUBLISH_ERROR] error=$e');
+      _sessionStatus = LiveSessionStatus.recordingFailed;
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Duration _parseDuration(String durationStr) {
+    final parts = durationStr.split(RegExp(r'[:.]'));
+    if (parts.length == 3) {
+      final hours = int.tryParse(parts[0]) ?? 0;
+      final minutes = int.tryParse(parts[1]) ?? 0;
+      final seconds = int.tryParse(parts[2]) ?? 0;
+      return Duration(hours: hours, minutes: minutes, seconds: seconds);
+    }
+    return Duration.zero;
+  }
+
+  void _startSessionReconciliation() {
+    _sessionReconciliationTimer?.cancel();
+    _sessionReconciliationTimer = Timer.periodic(
+      const Duration(seconds: 8),
+      (_) => unawaited(_reconcileActiveSession()),
+    );
+  }
+
+  Future<void> _reconcileActiveSession() async {
+    final liveId = _activeLiveId;
+    if (liveId == null || _sessionStatus.isTerminal || _isReconcilingSession) {
+      return;
+    }
+
+    _isReconcilingSession = true;
+    try {
+      final live = await _repository.getSocialMediaLive(liveId);
+      _activeLiveAliases
+        ..add(live.id)
+        ..add(live.socialMediaLiveId.toString());
+      if (!live.status) {
+        debugPrint('[LIVE_SESSION][REST_TERMINAL_FALLBACK] liveId=$liveId');
+        await handleLiveEnded(liveId: liveId);
+      }
+    } catch (e) {
+      final message = e.toString().toLowerCase();
+      if (message.contains('live_ended') ||
+          message.contains('has ended') ||
+          message.contains('not found') ||
+          message.contains('404')) {
+        debugPrint(
+          '[LIVE_SESSION][REST_TERMINAL_ERROR_FALLBACK] liveId=$liveId error=$e',
+        );
+        await handleLiveEnded(liveId: liveId);
+      } else {
+        debugPrint('[LIVE_SESSION][REST_RECONCILE_FAILED] error=$e');
+      }
+    } finally {
+      _isReconcilingSession = false;
+    }
+  }
+
+  Future<bool> discardRecording() async {
+    if (_activeLiveId == null) return false;
+
+    try {
+      final success = await _discardLiveRecording(liveId: _activeLiveId!);
+      if (success) {
+        _sessionStatus = LiveSessionStatus.discarded;
+      }
+      notifyListeners();
+      return success;
+    } catch (e) {
+      debugPrint('Error discarding recording: $e');
+      return false;
+    }
   }
 
   /// Load live streams from the API
@@ -494,7 +1442,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       } catch (e) {
         // If the user is already not in the live session, we ignore the error
         // to avoid showing a confusing error snackbar to the host.
-        if (!e.toString().toLowerCase().contains("user not found in this live session")) {
+        if (!e.toString().toLowerCase().contains(
+          "user not found in this live session",
+        )) {
           rethrow;
         }
       }
@@ -552,9 +1502,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       _error = e.toString();
-      // If we get an error fetching stats (like 404 or specific message), 
+      // If we get an error fetching stats (like 404 or specific message),
       // it's highly likely the live has ended.
-      if (e.toString().toLowerCase().contains('not found') || 
+      if (e.toString().toLowerCase().contains('not found') ||
           e.toString().toLowerCase().contains('end')) {
         final index = _liveStreams.indexWhere(
           (s) => s.id == liveId || s.socialMediaLiveId.toString() == liveId,
@@ -692,30 +1642,67 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _isRequestingToJoin = false;
+  bool get isRequestingToJoin => _isRequestingToJoin;
+
+  Future<bool> requestToJoinLive(String liveId) async {
+    if (_isRequestingToJoin) return false;
+    debugPrint(
+      '[LIVE_PROVIDER][REQUEST_JOIN] Starting request for liveId: $liveId',
+    );
+    _isRequestingToJoin = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _repository.requestToJoinLive(liveId: liveId);
+      debugPrint('[LIVE_PROVIDER][REQUEST_JOIN] SUCCESS for liveId: $liveId');
+      _isRequestingToJoin = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('[LIVE_PROVIDER][REQUEST_JOIN] ERROR for liveId: $liveId: $e');
+      _error = e.toString();
+      _isRequestingToJoin = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
   Future<bool> acceptGuestRequest({
     required String liveId,
     required String userId,
   }) async {
+    debugPrint('[LIVE_ACCEPT][TAP] liveId=$liveId targetUserId=$userId');
+
+    if (_participants.length >= 6) {
+      _error = "Maximum capacity of 6 broadcasters reached";
+      notifyListeners();
+      return false;
+    }
+
     _processingRequestUserId = userId;
     notifyListeners();
 
     try {
+      debugPrint('[LIVE_ACCEPT][API_START] liveId=$liveId userId=$userId');
       await _repository.acceptGuestRequest(liveId: liveId, userId: userId);
+      debugPrint(
+        '[LIVE_ACCEPT][API_RESPONSE] success=true liveId=$liveId userId=$userId',
+      );
 
-      // 1. Optimistically remove from local list
-      _guestRequests.removeWhere((req) => req.userId == userId);
+      _acceptedWaitingForGuest.add(userId);
       _processingRequestUserId = null;
-      notifyListeners();
 
-      // 2. Refresh other data in background without waiting (to allow UI to close/update immediately)
+      // Refresh other data in background
+      unawaited(getGuestRequests(liveId: liveId));
       unawaited(getLiveAudience(liveId));
       unawaited(getLiveStats(liveId));
-      
-      // We don't call getGuestRequests here to avoid fetching stale data from server
-      // which often causes the "reappearing" issue due to backend processing lag.
 
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('[LIVE_ACCEPT][API_ERROR] error=$e');
+      debugPrint('[LIVE_ACCEPT][API_ERROR_STACK] $stackTrace');
       _error = e.toString();
       _processingRequestUserId = null;
       notifyListeners();
@@ -751,8 +1738,11 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> getModerators(
-      {required String liveId, String? search, bool showLoading = true}) async {
+  Future<void> getModerators({
+    required String liveId,
+    String? search,
+    bool showLoading = true,
+  }) async {
     if (showLoading) {
       _moderatorLoading = true;
       notifyListeners();
@@ -960,6 +1950,8 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _currentPage = 1;
     _hasMore = true;
     _error = null;
+    _participants.clear();
+    _acceptedWaitingForGuest.clear();
     notifyListeners();
   }
 }

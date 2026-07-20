@@ -6,10 +6,7 @@ import '../../themes/app_typography.dart';
 
 /// Reason data model
 class DeactivationReason {
-  const DeactivationReason({
-    required this.id,
-    required this.text,
-  });
+  const DeactivationReason({required this.id, required this.text});
 
   final String id;
   final String text;
@@ -17,10 +14,7 @@ class DeactivationReason {
 
 /// Bottom sheet for deactivation reason selection
 class ReasonSelectionBottomSheet extends StatelessWidget {
-  const ReasonSelectionBottomSheet({
-    super.key,
-    this.selectedReasonId,
-  });
+  const ReasonSelectionBottomSheet({super.key, this.selectedReasonId});
 
   final String? selectedReasonId;
 
@@ -58,10 +52,7 @@ class ReasonSelectionBottomSheet extends StatelessWidget {
       id: 'not_working',
       text: 'This app is not working',
     ),
-    const DeactivationReason(
-      id: 'other',
-      text: 'Other reason',
-    ),
+    const DeactivationReason(id: 'other', text: 'Other reason'),
   ];
 
   @override
@@ -171,7 +162,10 @@ class _ReasonItem extends StatelessWidget {
               child: isSelected
                   ? ShaderMask(
                       shaderCallback: (bounds) => const LinearGradient(
-                        colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
+                        colors: [
+                          AppColors.dashboardPink,
+                          AppColors.dashboardOrange,
+                        ],
                       ).createShader(bounds),
                       child: Text(
                         reason.text,
@@ -199,4 +193,3 @@ class _ReasonItem extends StatelessWidget {
     );
   }
 }
-

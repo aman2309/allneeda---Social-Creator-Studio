@@ -6,11 +6,7 @@ class CustomGifLoader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Image.asset(
-        'assets/gif/loader.gif',
-        width: 80,
-        height: 80,
-      ),
+      child: Image.asset('assets/gif/loader.gif', width: 80, height: 80),
     );
   }
 }

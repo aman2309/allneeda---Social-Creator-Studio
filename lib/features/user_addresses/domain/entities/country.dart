@@ -22,6 +22,3 @@ class Country {
   final String? createdAt;
   final String? updatedAt;
 }
-
-
-

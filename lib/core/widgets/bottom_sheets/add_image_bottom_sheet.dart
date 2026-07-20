@@ -619,11 +619,7 @@ class _AddImageBottomSheetState extends State<AddImageBottomSheet>
 
   Widget _buildMediaContent(int totalItems) {
     if (_isLoading) {
-      return Center(
-        child: ThemedLoader(
-          strokeWidth: 2.w,
-        ),
-      );
+      return Center(child: ThemedLoader(strokeWidth: 2.w));
     }
 
     if (!_hasPermission) {

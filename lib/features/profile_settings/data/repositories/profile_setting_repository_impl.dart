@@ -10,10 +10,7 @@ import '../models/notification_setting_model.dart';
 
 /// Profile setting repository implementation
 class ProfileSettingRepositoryImpl implements ProfileSettingRepository {
-  ProfileSettingRepositoryImpl(
-    this._remoteDataSource,
-    this._networkInfo,
-  );
+  ProfileSettingRepositoryImpl(this._remoteDataSource, this._networkInfo);
 
   final ProfileSettingRemoteDataSource _remoteDataSource;
   final NetworkInfo _networkInfo;
@@ -27,19 +24,16 @@ class ProfileSettingRepositoryImpl implements ProfileSettingRepository {
       } on NotFoundException catch (e) {
         return Left(ServerFailure(message: e.message, statusCode: 404));
       } on ServerException catch (e) {
-        return Left(ServerFailure(
-          message: e.message,
-          statusCode: e.statusCode,
-        ));
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
       } on NetworkException catch (e) {
         return Left(NetworkFailure(message: e.message));
       } catch (e) {
         return Left(UnknownFailure(message: e.toString()));
       }
     } else {
-      return Left(const NetworkFailure(
-        message: 'No internet connection',
-      ));
+      return Left(const NetworkFailure(message: 'No internet connection'));
     }
   }
 
@@ -56,10 +50,9 @@ class ProfileSettingRepositoryImpl implements ProfileSettingRepository {
           termsCondition: profileSetting.termsCondition,
           privacyPolicy: profileSetting.privacyPolicy,
           notifications: profileSetting.notifications
-              .map((n) => NotificationSettingModel(
-                    type: n.type,
-                    status: n.status,
-                  ))
+              .map(
+                (n) => NotificationSettingModel(type: n.type, status: n.status),
+              )
               .toList(),
         );
         final result = await _remoteDataSource.createProfileSetting(model);
@@ -67,19 +60,16 @@ class ProfileSettingRepositoryImpl implements ProfileSettingRepository {
       } on NotFoundException catch (e) {
         return Left(ServerFailure(message: e.message, statusCode: 404));
       } on ServerException catch (e) {
-        return Left(ServerFailure(
-          message: e.message,
-          statusCode: e.statusCode,
-        ));
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
       } on NetworkException catch (e) {
         return Left(NetworkFailure(message: e.message));
       } catch (e) {
         return Left(UnknownFailure(message: e.toString()));
       }
     } else {
-      return Left(const NetworkFailure(
-        message: 'No internet connection',
-      ));
+      return Left(const NetworkFailure(message: 'No internet connection'));
     }
   }
 
@@ -97,32 +87,29 @@ class ProfileSettingRepositoryImpl implements ProfileSettingRepository {
           termsCondition: profileSetting.termsCondition,
           privacyPolicy: profileSetting.privacyPolicy,
           notifications: profileSetting.notifications
-              .map((n) => NotificationSettingModel(
-                    type: n.type,
-                    status: n.status,
-                  ))
+              .map(
+                (n) => NotificationSettingModel(type: n.type, status: n.status),
+              )
               .toList(),
         );
-        final result =
-            await _remoteDataSource.updateProfileSetting(userId, model);
+        final result = await _remoteDataSource.updateProfileSetting(
+          userId,
+          model,
+        );
         return Right(result);
       } on NotFoundException catch (e) {
         return Left(ServerFailure(message: e.message, statusCode: 404));
       } on ServerException catch (e) {
-        return Left(ServerFailure(
-          message: e.message,
-          statusCode: e.statusCode,
-        ));
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
       } on NetworkException catch (e) {
         return Left(NetworkFailure(message: e.message));
       } catch (e) {
         return Left(UnknownFailure(message: e.toString()));
       }
     } else {
-      return Left(const NetworkFailure(
-        message: 'No internet connection',
-      ));
+      return Left(const NetworkFailure(message: 'No internet connection'));
     }
   }
 }
-

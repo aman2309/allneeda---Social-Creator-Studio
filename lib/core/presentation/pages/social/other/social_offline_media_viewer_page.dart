@@ -10,10 +10,7 @@ import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 
 /// Full-screen viewer for offline saved media (image or video).
 class SocialOfflineMediaViewerPage extends StatefulWidget {
-  const SocialOfflineMediaViewerPage({
-    super.key,
-    required this.item,
-  });
+  const SocialOfflineMediaViewerPage({super.key, required this.item});
 
   final OfflineMediaItem item;
 
@@ -144,12 +141,7 @@ class _SocialOfflineMediaViewerPageState
       );
     }
     return Center(
-      child: InteractiveViewer(
-        child: Image.file(
-          file,
-          fit: BoxFit.contain,
-        ),
-      ),
+      child: InteractiveViewer(child: Image.file(file, fit: BoxFit.contain)),
     );
   }
 
@@ -171,9 +163,7 @@ class _SocialOfflineMediaViewerPageState
       );
     }
     if (!_initialized || _controller == null) {
-      return const Center(
-        child: ThemedLoader(useLightColor: true),
-      );
+      return const Center(child: ThemedLoader(useLightColor: true));
     }
     return Center(
       child: AspectRatio(

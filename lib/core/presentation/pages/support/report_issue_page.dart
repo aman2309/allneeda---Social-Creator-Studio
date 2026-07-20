@@ -76,9 +76,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
     if (_isReelReport) {
       return Scaffold(
         backgroundColor: Colors.black,
-        body: SafeArea(
-          child: _buildReelReportBody(context, l10n),
-        ),
+        body: SafeArea(child: _buildReelReportBody(context, l10n)),
       );
     }
 
@@ -176,10 +174,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
         SizedBox(height: 18.h),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 18.w),
-          child: Container(
-            height: 1.h,
-            color: const Color(0xFF2A2A2A),
-          ),
+          child: Container(height: 1.h, color: const Color(0xFF2A2A2A)),
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -440,10 +435,7 @@ class _ReportDropdown extends StatelessWidget {
             ),
           ),
           items: items.map((item) {
-            return DropdownMenuItem<String>(
-              value: item,
-              child: Text(item),
-            );
+            return DropdownMenuItem<String>(value: item, child: Text(item));
           }).toList(),
           onChanged: onChanged,
         ),
@@ -453,10 +445,7 @@ class _ReportDropdown extends StatelessWidget {
 }
 
 class _DescriptionField extends StatelessWidget {
-  const _DescriptionField({
-    required this.controller,
-    required this.label,
-  });
+  const _DescriptionField({required this.controller, required this.label});
 
   final TextEditingController controller;
   final String label;
@@ -556,11 +545,7 @@ class _ScreenshotUpload extends StatelessWidget {
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.image_outlined,
-                    size: 32.w,
-                    color: Colors.white,
-                  ),
+                  Icon(Icons.image_outlined, size: 32.w, color: Colors.white),
                   SizedBox(height: 10.h),
                   Text(
                     _attachTitle,

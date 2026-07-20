@@ -3,9 +3,7 @@ import '../models/social_profile_model.dart';
 /// Remote data source interface for social profile operations
 abstract class SocialProfileRemoteDataSource {
   /// Create a social profile
-  Future<SocialProfileResponseModel> createProfile(
-    SocialProfileModel profile,
-  );
+  Future<SocialProfileResponseModel> createProfile(SocialProfileModel profile);
 
   /// List profile pages for a user (personal and/or professional).
   Future<ProfilePageListResultModel> getAllProfilePages({
@@ -19,4 +17,3 @@ abstract class SocialProfileRemoteDataSource {
     String? pageType,
   });
 }
-

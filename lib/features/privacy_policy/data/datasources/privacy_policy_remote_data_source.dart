@@ -7,4 +7,3 @@ abstract class PrivacyPolicyRemoteDataSource {
     int limit = 10,
   });
 }
-

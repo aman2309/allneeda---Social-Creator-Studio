@@ -133,8 +133,8 @@ class SocialOverlays extends StatelessWidget {
                   selectedEffect!.id == 'vote'
                       ? 'assets/images/social/effect_vote_filter.png'
                       : selectedEffect!.id == 'puppy'
-                          ? 'assets/images/social/effect_puppy.png'
-                          : selectedEffect!.imagePath,
+                      ? 'assets/images/social/effect_puppy.png'
+                      : selectedEffect!.imagePath,
                   errorBuilder: (context, error, stackTrace) =>
                       Container(color: const Color(0xFF2A2A2A)),
                 ),
@@ -192,5 +192,3 @@ class _GridPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-
-

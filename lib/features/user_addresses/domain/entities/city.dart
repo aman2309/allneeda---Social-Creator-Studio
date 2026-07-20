@@ -30,6 +30,3 @@ class City {
   final String? createdAt;
   final String? updatedAt;
 }
-
-
-

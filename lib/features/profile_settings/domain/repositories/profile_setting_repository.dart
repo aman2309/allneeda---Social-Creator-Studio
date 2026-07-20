@@ -13,4 +13,3 @@ abstract class ProfileSettingRepository {
     ProfileSetting profileSetting,
   );
 }
-

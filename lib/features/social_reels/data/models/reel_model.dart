@@ -512,13 +512,11 @@ class ReelModel extends Reel {
 
         return value.toString();
       })(),
-      trackId: (json['trackId'] ?? json['TrackId'] ?? json['track_id'])
-          as String?,
+      trackId:
+          (json['trackId'] ?? json['TrackId'] ?? json['track_id']) as String?,
       songImage: AudioPostUtils.resolveSongImageFromJson(json),
       // caption: json['capiton'] as String?,
-      caption: (json['caption'] ??
-          json['capiton'] ??
-          json['Caption'])
+      caption: (json['caption'] ?? json['capiton'] ?? json['Caption'])
           ?.toString(),
       hashtag: _parseHashtag(json['hashtag'] ?? json['Hashtag']),
       businessTags: _parseBusinessTags(
@@ -526,12 +524,12 @@ class ReelModel extends Reel {
       ),
       createdBy: createdByValue,
       qrCode: json['qrCode'] as String? ?? json['QrCode'] ?? json['qr_code'],
+
       // updatedBy: json['updated_by'] != null
       //     ? (json['updated_by'] is Map<String, dynamic>
       //           ? json['updated_by']['user_id'] as int?
       //           : json['updated_by'] as int?)
       //     : null,
-
       updatedBy: (() {
         final value = json['updated_by'];
 

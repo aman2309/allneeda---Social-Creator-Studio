@@ -29,8 +29,8 @@ class SocialAuthService {
     _googleSignInInitFuture ??= GoogleSignIn.instance
         .initialize(serverClientId: AppConstants.googleWebClientId)
         .then((_) {
-      _googleSignInInitialized = true;
-    });
+          _googleSignInInitialized = true;
+        });
     return _googleSignInInitFuture!;
   }
 
@@ -150,7 +150,6 @@ class SocialAuthService {
 
         "loginType": "facebook",
       };
-
     } catch (e, stack) {
       print("❌ FACEBOOK FINAL ERROR => $e");
       print("❌ STACK => $stack");

@@ -24,10 +24,13 @@ class SocialTextPostComposePage extends StatefulWidget {
   /// When set, pre-fills the editor (e.g. returning from style select via Aa).
   final String? initialTextPostContent;
   final int? initialBgColor;
+
   /// Template index to preserve on [returnToStyleSelect].
   final int selectedStyleIndex;
+
   /// Pops with updated content instead of pushing style select again.
   final bool returnToStyleSelect;
+
   /// Opens the background color row immediately (palette from style select).
   final bool openColorOptionsOnStart;
 
@@ -37,12 +40,7 @@ class SocialTextPostComposePage extends StatefulWidget {
 }
 
 /// Text style preset (Figma: Aa row with different styles)
-enum _TextStylePreset {
-  regular,
-  bold,
-  italic,
-  uppercase,
-}
+enum _TextStylePreset { regular, bold, italic, uppercase }
 
 class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
   static const int _maxChars = 1000;
@@ -136,8 +134,9 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
     if (!hex.startsWith('#') || hex.length < 7) return null;
     try {
       final h = hex.substring(1);
-      final v =
-          h.length == 8 ? int.parse(h, radix: 16) : int.parse('FF$h', radix: 16);
+      final v = h.length == 8
+          ? int.parse(h, radix: 16)
+          : int.parse('FF$h', radix: 16);
       return Color(v);
     } catch (_) {
       return null;
@@ -201,8 +200,12 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
       hasBackground: _hasBackground,
       fontSize: _fontSize,
       backgroundColor: _hasBackground ? _textBgColor : null,
-      fontWeight: _textStylePreset == _TextStylePreset.bold ? FontWeight.w700 : FontWeight.w500,
-      fontStyle: _textStylePreset == _TextStylePreset.italic ? FontStyle.italic : FontStyle.normal,
+      fontWeight: _textStylePreset == _TextStylePreset.bold
+          ? FontWeight.w700
+          : FontWeight.w500,
+      fontStyle: _textStylePreset == _TextStylePreset.italic
+          ? FontStyle.italic
+          : FontStyle.normal,
       isUppercase: _textStylePreset == _TextStylePreset.uppercase,
       overlayFontFamily: _textStylePreset == _TextStylePreset.uppercase
           ? SocialOverlayFontFamily.oswald
@@ -210,7 +213,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
     );
 
     final textPostItems = [
-      {...item.toJson(), 'id': item.id}
+      {...item.toJson(), 'id': item.id},
     ];
     final textPostContent = jsonEncode(textPostItems);
 
@@ -251,16 +254,17 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
 
   Widget _styleIcon(IconData icon, TextAlign align) {
     return IconButton(
-      icon: Icon(icon, color: _textAlign == align ? Colors.white : Colors.white54, size: 22.sp),
+      icon: Icon(
+        icon,
+        color: _textAlign == align ? Colors.white : Colors.white54,
+        size: 22.sp,
+      ),
       onPressed: () => setState(() => _textAlign = align),
     );
   }
 
   TextStyle _getTextStyle() {
-    final base = GoogleFonts.poppins(
-      color: _textColor,
-      fontSize: _fontSize.sp,
-    );
+    final base = GoogleFonts.poppins(color: _textColor, fontSize: _fontSize.sp);
     switch (_textStylePreset) {
       case _TextStylePreset.bold:
         return base.copyWith(fontWeight: FontWeight.w700);
@@ -289,7 +293,10 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new,
+                      color: Colors.white,
+                    ),
                     onPressed: () => context.pop(),
                   ),
                   const Spacer(),
@@ -297,7 +304,9 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                     icon: Text(
                       'Aa',
                       style: TextStyle(
-                        color: _showStyleOptions ? Colors.white : Colors.white70,
+                        color: _showStyleOptions
+                            ? Colors.white
+                            : Colors.white70,
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w600,
                       ),
@@ -330,20 +339,25 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                         children: _TextStylePreset.values.map((preset) {
                           final isSelected = _textStylePreset == preset;
                           return GestureDetector(
-                            onTap: () => setState(() => _textStylePreset = preset),
+                            onTap: () =>
+                                setState(() => _textStylePreset = preset),
                             child: Container(
                               width: 48.w,
                               height: 48.w,
                               margin: EdgeInsets.only(right: 8.w),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: isSelected ? Colors.white : Colors.white24,
+                                color: isSelected
+                                    ? Colors.white
+                                    : Colors.white24,
                               ),
                               alignment: Alignment.center,
                               child: Text(
                                 'Aa',
                                 style: TextStyle(
-                                  color: isSelected ? Colors.black : Colors.white,
+                                  color: isSelected
+                                      ? Colors.black
+                                      : Colors.white,
                                   fontSize: 16.sp,
                                   fontWeight: preset == _TextStylePreset.bold
                                       ? FontWeight.w700
@@ -359,7 +373,10 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                       ),
                     ),
                     SizedBox(height: 12.h),
-                    Text('Text color', style: TextStyle(color: Colors.white70, fontSize: 12.sp)),
+                    Text(
+                      'Text color',
+                      style: TextStyle(color: Colors.white70, fontSize: 12.sp),
+                    ),
                     SizedBox(height: 8.h),
                     SizedBox(
                       height: 36.h,
@@ -378,7 +395,9 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                                 shape: BoxShape.circle,
                                 color: c,
                                 border: Border.all(
-                                  color: isSelected ? Colors.white : Colors.transparent,
+                                  color: isSelected
+                                      ? Colors.white
+                                      : Colors.transparent,
                                   width: 2,
                                 ),
                               ),
@@ -419,12 +438,18 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                           shape: BoxShape.circle,
                           color: c,
                           border: Border.all(
-                            color: isSelected ? Colors.white : Colors.transparent,
+                            color: isSelected
+                                ? Colors.white
+                                : Colors.transparent,
                             width: 2,
                           ),
                         ),
                         child: isSelected
-                            ? Icon(Icons.check, color: Colors.white, size: 20.sp)
+                            ? Icon(
+                                Icons.check,
+                                color: Colors.white,
+                                size: 20.sp,
+                              )
                             : null,
                       ),
                     );
@@ -439,15 +464,19 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                 child: Container(
                   width: double.infinity,
                   color: _bgColor,
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
-                    child: TextField(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 16.h,
+                  ),
+                  child: TextField(
                     controller: _textController,
                     onChanged: (_) => setState(() {}),
                     maxLength: _maxChars,
                     maxLines: null,
                     expands: true,
                     textAlign: _textAlign,
-                    textCapitalization: _textStylePreset == _TextStylePreset.uppercase
+                    textCapitalization:
+                        _textStylePreset == _TextStylePreset.uppercase
                         ? TextCapitalization.characters
                         : TextCapitalization.sentences,
                     style: _getTextStyle(),
@@ -475,10 +504,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                 children: [
                   Text(
                     'Message ($remaining excluded)',
-                    style: TextStyle(
-                      color: Colors.white54,
-                      fontSize: 12.sp,
-                    ),
+                    style: TextStyle(color: Colors.white54, fontSize: 12.sp),
                   ),
                   const Spacer(),
                   GestureDetector(

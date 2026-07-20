@@ -10,10 +10,7 @@ class GetAllRooms {
 
   final RoomRepository _repository;
 
-  Future<Either<Failure, RoomResponseModel>> call(
-    GetAllRoomsParams params,
-  ) {
+  Future<Either<Failure, RoomResponseModel>> call(GetAllRoomsParams params) {
     return _repository.getAllRooms(params);
   }
 }
-

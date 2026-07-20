@@ -6,9 +6,7 @@ class TokenStorage {
   TokenStorage._();
 
   static const _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(
-      encryptedSharedPreferences: true,
-    ),
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.first_unlock_this_device,
     ),
@@ -38,17 +36,15 @@ class TokenStorage {
   static Future<void> saveUserId(String userId) async {
     await _storage.write(key: AppConstants.userIdKey, value: userId);
   }
+
   static Future<void> saveMongoUserId(String mongoId) async {
-    await _storage.write(
-      key: AppConstants.mongoUserIdKey,
-      value: mongoId,
-    );
+    await _storage.write(key: AppConstants.mongoUserIdKey, value: mongoId);
   }
+
   static Future<String?> getMongoUserId() async {
-    return await _storage.read(
-      key: AppConstants.mongoUserIdKey,
-    );
+    return await _storage.read(key: AppConstants.mongoUserIdKey);
   }
+
   /// Get user ID
   static Future<String?> getUserId() async {
     return await _storage.read(key: AppConstants.userIdKey);
@@ -56,32 +52,22 @@ class TokenStorage {
 
   /// Save first name
   static Future<void> saveFirstName(String firstName) async {
-    await _storage.write(
-      key: AppConstants.firstNameKey,
-      value: firstName,
-    );
+    await _storage.write(key: AppConstants.firstNameKey, value: firstName);
   }
 
   /// Get first name
   static Future<String?> getFirstName() async {
-    return await _storage.read(
-      key: AppConstants.firstNameKey,
-    );
+    return await _storage.read(key: AppConstants.firstNameKey);
   }
 
   /// Save last name
   static Future<void> saveLastName(String lastName) async {
-    await _storage.write(
-      key: AppConstants.lastNameKey,
-      value: lastName,
-    );
+    await _storage.write(key: AppConstants.lastNameKey, value: lastName);
   }
 
   /// Get last name
   static Future<String?> getLastName() async {
-    return await _storage.read(
-      key: AppConstants.lastNameKey,
-    );
+    return await _storage.read(key: AppConstants.lastNameKey);
   }
 
   /// Save profile image
@@ -94,9 +80,7 @@ class TokenStorage {
 
   /// Get profile image
   static Future<String?> getProfileImage() async {
-    return await _storage.read(
-      key: AppConstants.profileImageKey,
-    );
+    return await _storage.read(key: AppConstants.profileImageKey);
   }
 
   /// Clear all tokens and any other data in secure storage
@@ -110,4 +94,3 @@ class TokenStorage {
     return token != null && token.isNotEmpty;
   }
 }
-

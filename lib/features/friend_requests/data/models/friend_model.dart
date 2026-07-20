@@ -28,7 +28,8 @@ class Friend {
     final userMongoId = (userObj?['_id'] ?? createdByObj?['_id'] ?? json['_id'])
         ?.toString()
         .trim();
-    final userId = _parseInt(json['user_id']) ??
+    final userId =
+        _parseInt(json['user_id']) ??
         _parseInt(userObj?['user_id']) ??
         _parseInt(createdByObj?['user_id']) ??
         _parseInt(userObj?['userId']) ??
@@ -65,6 +66,7 @@ class Friend {
   }
 
   final String id;
+
   /// User's MongoDB _id for API calls (addUser, etc). From user._id, created_by._id, or _id.
   final String userMongoId;
   final String firstName;

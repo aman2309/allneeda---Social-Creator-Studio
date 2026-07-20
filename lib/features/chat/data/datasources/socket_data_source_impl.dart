@@ -16,7 +16,8 @@ class SocketDataSourceImpl implements SocketDataSource {
 
   // Stream controllers for converting socket events to typed streams
   final _receiveMessageController = StreamController<ChatMessage>.broadcast();
-  final _chatHistoryController = StreamController<List<ChatMessage>>.broadcast();
+  final _chatHistoryController =
+      StreamController<List<ChatMessage>>.broadcast();
   final _onlineUsersController = StreamController<List<OnlineUser>>.broadcast();
   final _userOnlineStatusController = StreamController<bool>.broadcast();
 
@@ -46,7 +47,10 @@ class SocketDataSourceImpl implements SocketDataSource {
       try {
         if (data['success'] == true && data['data'] != null) {
           final messages = (data['data'] as List<dynamic>)
-              .map((item) => ChatMessageModel.fromJson(item as Map<String, dynamic>))
+              .map(
+                (item) =>
+                    ChatMessageModel.fromJson(item as Map<String, dynamic>),
+              )
               .toList();
           _chatHistoryController.add(messages);
         }
@@ -60,7 +64,10 @@ class SocketDataSourceImpl implements SocketDataSource {
       try {
         if (data['success'] == true && data['data'] != null) {
           final users = (data['data'] as List<dynamic>)
-              .map((item) => OnlineUserModel.fromJson(item as Map<String, dynamic>))
+              .map(
+                (item) =>
+                    OnlineUserModel.fromJson(item as Map<String, dynamic>),
+              )
               .toList();
           _onlineUsersController.add(users);
         }
@@ -86,7 +93,9 @@ class SocketDataSourceImpl implements SocketDataSource {
       await _socketService.connect();
       _initializeListeners();
     } catch (e) {
-      throw NetworkException('Failed to connect to chat server: ${e.toString()}');
+      throw NetworkException(
+        'Failed to connect to chat server: ${e.toString()}',
+      );
     }
   }
 
@@ -170,9 +179,7 @@ class SocketDataSourceImpl implements SocketDataSource {
       throw NetworkException('Not connected to chat server');
     }
 
-    _socketService.emit('check_user_online', {
-      'userId': userId,
-    });
+    _socketService.emit('check_user_online', {'userId': userId});
   }
 
   @override
@@ -224,4 +231,3 @@ class SocketDataSourceImpl implements SocketDataSource {
     return _userOnlineStatusController.stream;
   }
 }
-

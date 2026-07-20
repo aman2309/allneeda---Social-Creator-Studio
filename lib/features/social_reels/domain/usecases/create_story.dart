@@ -13,4 +13,3 @@ class CreateStory {
     return _repository.createStory(params);
   }
 }
-

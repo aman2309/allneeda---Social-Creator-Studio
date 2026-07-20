@@ -6,10 +6,7 @@ import '../repositories/user_profile_repository.dart';
 
 /// Use case parameters for getting users other than friends
 class GetAllUsersOtherThanFriendsParams {
-  const GetAllUsersOtherThanFriendsParams({
-    this.page = 1,
-    this.limit = 10,
-  });
+  const GetAllUsersOtherThanFriendsParams({this.page = 1, this.limit = 10});
 
   final int page;
   final int limit;

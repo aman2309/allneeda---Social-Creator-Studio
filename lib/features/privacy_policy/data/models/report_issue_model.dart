@@ -45,4 +45,3 @@ class ReportIssueResponseModel extends ReportIssueResponse {
     };
   }
 }
-

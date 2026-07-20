@@ -4,10 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class ValidationText extends StatelessWidget {
   final String? error;
 
-  const ValidationText({
-    super.key,
-    this.error,
-  });
+  const ValidationText({super.key, this.error});
 
   @override
   Widget build(BuildContext context) {
@@ -16,10 +13,7 @@ class ValidationText extends StatelessWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.only(
-        left: 6.w,
-        top: 6.h,
-      ),
+      padding: EdgeInsets.only(left: 6.w, top: 6.h),
       child: Text(
         error!,
         style: TextStyle(

@@ -53,6 +53,7 @@ class SocialRightToolbar extends StatelessWidget {
           icon: isTorchOn ? Icons.flash_on : Icons.flash_off,
           onTap: onFlashToggle,
         ),
+
         ///COMMENT THIS SECTION FOR NOW
         // SizedBox(height: 16.h),
         // SocialToolbarIconButton(

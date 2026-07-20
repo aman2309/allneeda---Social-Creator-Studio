@@ -35,14 +35,9 @@ class PaymentResult {
 
 /// Refund result model
 class RefundResult {
-  const RefundResult({
-    required this.success,
-    this.refundId,
-    this.errorMessage,
-  });
+  const RefundResult({required this.success, this.refundId, this.errorMessage});
 
   final bool success;
   final String? refundId;
   final String? errorMessage;
 }
-

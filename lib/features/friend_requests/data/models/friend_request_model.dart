@@ -45,10 +45,7 @@ class FriendRequestModel extends FriendRequest {
 
 /// Friend request response model
 class FriendRequestResponseModel {
-  const FriendRequestResponseModel({
-    required this.total,
-    required this.msg,
-  });
+  const FriendRequestResponseModel({required this.total, required this.msg});
 
   final int total;
   final List<FriendRequestModel> msg;
@@ -56,11 +53,11 @@ class FriendRequestResponseModel {
   factory FriendRequestResponseModel.fromJson(Map<String, dynamic> json) {
     return FriendRequestResponseModel(
       total: json['total'] as int? ?? 0,
-      msg: (json['msg'] as List<dynamic>?)
+      msg:
+          (json['msg'] as List<dynamic>?)
               ?.map(
-                (item) => FriendRequestModel.fromJson(
-                  item as Map<String, dynamic>,
-                ),
+                (item) =>
+                    FriendRequestModel.fromJson(item as Map<String, dynamic>),
               )
               .toList() ??
           [],

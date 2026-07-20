@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 
 /// Widget to display Agora camera preview
 class AgoraCameraPreview extends StatelessWidget {
-  const AgoraCameraPreview({
-    super.key,
-    required this.rtcEngine,
-  });
+  const AgoraCameraPreview({super.key, required this.rtcEngine});
 
   final RtcEngine? rtcEngine;
 

@@ -28,6 +28,3 @@ class State {
   final String? createdAt;
   final String? updatedAt;
 }
-
-
-

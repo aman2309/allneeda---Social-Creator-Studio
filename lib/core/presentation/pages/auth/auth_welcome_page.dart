@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -234,8 +234,7 @@ class _AuthWelcomePageState extends State<AuthWelcomePage> {
                           if (Platform.isIOS)
                             SocialLoginButton(
                               iconPath: 'assets/icons/apple_icon.svg',
-                              onPressed: () {
-                              },
+                              onPressed: () {},
                               // onPressed: controller.appleLogin,
                             ),
 

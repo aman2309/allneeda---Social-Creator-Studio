@@ -137,11 +137,8 @@ class _SocialDownloadsPageState extends State<SocialDownloadsPage> {
                             AppRoutes.socialOfflineMediaViewer,
                             extra: item,
                           ),
-                          onMoreTap: () => _showItemOptions(
-                            context,
-                            item,
-                            provider,
-                          ),
+                          onMoreTap: () =>
+                              _showItemOptions(context, item, provider),
                           formatViewCount: _formatViewCount,
                           formatDuration: _formatDuration,
                         );
@@ -186,7 +183,6 @@ class _SocialDownloadsPageState extends State<SocialDownloadsPage> {
 }
 
 class _Header extends StatelessWidget {
-
   Future<bool> isOnline() async {
     var result = await Connectivity().checkConnectivity();
     return result != ConnectivityResult.none;
@@ -308,11 +304,7 @@ class _DownloadItemCard extends StatelessWidget {
               onTap: onMoreTap,
               child: Padding(
                 padding: EdgeInsets.all(4.w),
-                child: Icon(
-                  Icons.more_vert,
-                  size: 24.w,
-                  color: Colors.white,
-                ),
+                child: Icon(Icons.more_vert, size: 24.w, color: Colors.white),
               ),
             ),
           ],
@@ -329,17 +321,15 @@ class _Thumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasDuration = item.mediaType == OfflineMediaType.video &&
+    final hasDuration =
+        item.mediaType == OfflineMediaType.video &&
         (item.durationSeconds != null && item.durationSeconds! > 0);
     final isVideo = item.mediaType == OfflineMediaType.video;
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (isVideo)
-          _buildVideoThumbnail()
-        else
-          _buildImageThumbnail(),
+        if (isVideo) _buildVideoThumbnail() else _buildImageThumbnail(),
         if (isVideo)
           Center(
             child: Icon(
@@ -380,11 +370,7 @@ class _Thumbnail extends StatelessWidget {
     }
     return Container(
       color: const Color(0xFF2A2A2A),
-      child: Icon(
-        Icons.videocam_outlined,
-        color: Colors.white54,
-        size: 40.w,
-      ),
+      child: Icon(Icons.videocam_outlined, color: Colors.white54, size: 40.w),
     );
   }
 
@@ -401,11 +387,7 @@ class _Thumbnail extends StatelessWidget {
     }
     return Container(
       color: const Color(0xFF2A2A2A),
-      child: Icon(
-        Icons.image_outlined,
-        color: Colors.white38,
-        size: 32.w,
-      ),
+      child: Icon(Icons.image_outlined, color: Colors.white38, size: 32.w),
     );
   }
 
@@ -419,10 +401,7 @@ class _Thumbnail extends StatelessWidget {
 
 /// Bottom sheet for delete from downloads - per Figma design.
 class _DownloadItemOptionsSheet extends StatelessWidget {
-  const _DownloadItemOptionsSheet({
-    required this.item,
-    required this.onDelete,
-  });
+  const _DownloadItemOptionsSheet({required this.item, required this.onDelete});
 
   final OfflineMediaItem item;
   final VoidCallback onDelete;
@@ -459,11 +438,7 @@ class _DownloadItemOptionsSheet extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.delete_outline,
-                      size: 24.w,
-                      color: Colors.red,
-                    ),
+                    Icon(Icons.delete_outline, size: 24.w, color: Colors.red),
                     SizedBox(width: 12.w),
                     Expanded(
                       child: Column(

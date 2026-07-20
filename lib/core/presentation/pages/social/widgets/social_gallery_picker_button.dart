@@ -6,10 +6,7 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_botto
 /// Gallery picker button for post creation - opens AddImageBottomSheet.
 /// Per Figma: shown in bottom row, right side (no recent items).
 class SocialGalleryPickerButton extends StatelessWidget {
-  const SocialGalleryPickerButton({
-    super.key,
-    this.size = 51,
-  });
+  const SocialGalleryPickerButton({super.key, this.size = 51});
 
   final double size;
 
@@ -19,10 +16,7 @@ class SocialGalleryPickerButton extends StatelessWidget {
     return GestureDetector(
       onTap: () async {
         try {
-          await AddImageBottomSheet.show(
-            context,
-            shouldNavigate: true,
-          );
+          await AddImageBottomSheet.show(context, shouldNavigate: true);
         } catch (e) {
           debugPrint('Error opening gallery bottom sheet: $e');
         }

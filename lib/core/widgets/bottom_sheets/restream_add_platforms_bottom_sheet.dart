@@ -44,7 +44,7 @@ class RestreamAddPlatformsBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final maxHeight = MediaQuery.of(context).size.height * 0.9;
-    
+
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: BoxDecoration(
@@ -62,94 +62,128 @@ class RestreamAddPlatformsBottomSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-              // Handle bar
-              Center(
-                child: Container(
-                  width: 40.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(2.r),
+                // Handle bar
+                Center(
+                  child: Container(
+                    width: 40.w,
+                    height: 4.h,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(2.r),
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(height: 20.h),
+                SizedBox(height: 20.h),
 
-              // Warning icon
-              Center(
-                child: Container(
-                  padding: EdgeInsets.all(16.w),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.warning_amber_rounded,
-                    color: Colors.orange,
-                    size: 48.w,
+                // Warning icon
+                Center(
+                  child: Container(
+                    padding: EdgeInsets.all(16.w),
+                    decoration: BoxDecoration(
+                      color: Colors.orange.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.warning_amber_rounded,
+                      color: Colors.orange,
+                      size: 48.w,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(height: 20.h),
+                SizedBox(height: 20.h),
 
-              // Title
-              Text(
-                'No Platforms Connected',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                // Title
+                Text(
+                  'No Platforms Connected',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
                 ),
-              ),
-              SizedBox(height: 12.h),
+                SizedBox(height: 12.h),
 
-              // Description
-              Text(
-                'You haven\'t connected any social media platforms to your Restream account yet. Add platforms like YouTube, Facebook, Twitch, or Instagram to broadcast simultaneously.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w400,
-                  color: Colors.white.withOpacity(0.7),
-                  height: 1.5,
+                // Description
+                Text(
+                  'You haven\'t connected any social media platforms to your Restream account yet. Add platforms like YouTube, Facebook, Twitch, or Instagram to broadcast simultaneously.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white.withOpacity(0.7),
+                    height: 1.5,
+                  ),
                 ),
-              ),
-              SizedBox(height: 24.h),
+                SizedBox(height: 24.h),
 
-              // Platform icons row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _PlatformIcon(
-                    icon: Icons.play_circle_fill,
-                    color: Colors.red,
-                    label: 'YouTube',
+                // Platform icons row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _PlatformIcon(
+                      icon: Icons.play_circle_fill,
+                      color: Colors.red,
+                      label: 'YouTube',
+                    ),
+                    SizedBox(width: 16.w),
+                    _PlatformIcon(
+                      icon: Icons.facebook,
+                      color: Colors.blue,
+                      label: 'Facebook',
+                    ),
+                    SizedBox(width: 16.w),
+                    _PlatformIcon(
+                      icon: Icons.live_tv,
+                      color: Colors.purple,
+                      label: 'Twitch',
+                    ),
+                    SizedBox(width: 16.w),
+                    _PlatformIcon(
+                      icon: Icons.camera_alt,
+                      color: Colors.pink,
+                      label: 'Instagram',
+                    ),
+                  ],
+                ),
+                SizedBox(height: 24.h),
+
+                // Stream Key Info
+                if (streamKey != null && streamKey!.isNotEmpty) ...[
+                  Container(
+                    padding: EdgeInsets.all(16.w),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2A2A2A),
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Your Stream Key',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(height: 8.h),
+                        if (rtmpUrl != null) ...[
+                          _CopyableField(label: 'RTMP URL', value: rtmpUrl!),
+                          SizedBox(height: 8.h),
+                        ],
+                        _CopyableField(
+                          label: 'Stream Key',
+                          value: streamKey!,
+                          isSecret: true,
+                        ),
+                      ],
+                    ),
                   ),
-                  SizedBox(width: 16.w),
-                  _PlatformIcon(
-                    icon: Icons.facebook,
-                    color: Colors.blue,
-                    label: 'Facebook',
-                  ),
-                  SizedBox(width: 16.w),
-                  _PlatformIcon(
-                    icon: Icons.live_tv,
-                    color: Colors.purple,
-                    label: 'Twitch',
-                  ),
-                  SizedBox(width: 16.w),
-                  _PlatformIcon(
-                    icon: Icons.camera_alt,
-                    color: Colors.pink,
-                    label: 'Instagram',
-                  ),
+                  SizedBox(height: 16.h),
                 ],
-              ),
-              SizedBox(height: 24.h),
 
-              // Stream Key Info
-              if (streamKey != null && streamKey!.isNotEmpty) ...[
+                // Steps
                 Container(
                   padding: EdgeInsets.all(16.w),
                   decoration: BoxDecoration(
@@ -160,99 +194,68 @@ class RestreamAddPlatformsBottomSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Your Stream Key',
+                        'How to add platforms:',
                         style: GoogleFonts.poppins(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
                         ),
                       ),
+                      SizedBox(height: 12.h),
+                      _StepItem(number: '1', text: 'Go to restream.io'),
                       SizedBox(height: 8.h),
-                      if (rtmpUrl != null) ...[
-                        _CopyableField(
-                          label: 'RTMP URL',
-                          value: rtmpUrl!,
-                        ),
-                        SizedBox(height: 8.h),
-                      ],
-                      _CopyableField(
-                        label: 'Stream Key',
-                        value: streamKey!,
-                        isSecret: true,
+                      _StepItem(
+                        number: '2',
+                        text: 'Click on "Channels" or "Destinations"',
                       ),
+                      SizedBox(height: 8.h),
+                      _StepItem(
+                        number: '3',
+                        text: 'Add your social media accounts',
+                      ),
+                      SizedBox(height: 8.h),
+                      _StepItem(number: '4', text: 'Come back and go live!'),
                     ],
                   ),
                 ),
-                SizedBox(height: 16.h),
-              ],
+                SizedBox(height: 24.h),
 
-              // Steps
-              Container(
-                padding: EdgeInsets.all(16.w),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2A2A2A),
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'How to add platforms:',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
+                // Open Restream button
+                ElevatedButton.icon(
+                  onPressed: _openRestreamChannels,
+                  icon: Icon(Icons.open_in_new, size: 20.w),
+                  label: Text(
+                    'Open Restream Channels',
+                    style: GoogleFonts.poppins(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
                     ),
-                    SizedBox(height: 12.h),
-                    _StepItem(number: '1', text: 'Go to restream.io'),
-                    SizedBox(height: 8.h),
-                    _StepItem(number: '2', text: 'Click on "Channels" or "Destinations"'),
-                    SizedBox(height: 8.h),
-                    _StepItem(number: '3', text: 'Add your social media accounts'),
-                    SizedBox(height: 8.h),
-                    _StepItem(number: '4', text: 'Come back and go live!'),
-                  ],
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    padding: EdgeInsets.symmetric(vertical: 16.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    elevation: 0,
+                  ),
                 ),
-              ),
-              SizedBox(height: 24.h),
+                SizedBox(height: 12.h),
 
-              // Open Restream button
-              ElevatedButton.icon(
-                onPressed: _openRestreamChannels,
-                icon: Icon(Icons.open_in_new, size: 20.w),
-                label: Text(
-                  'Open Restream Channels',
-                  style: GoogleFonts.poppins(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                // Continue anyway button
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: Text(
+                    'Continue Without Platforms',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white.withOpacity(0.6),
+                    ),
                   ),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  padding: EdgeInsets.symmetric(vertical: 16.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  elevation: 0,
-                ),
-              ),
-              SizedBox(height: 12.h),
-
-              // Continue anyway button
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: Text(
-                  'Continue Without Platforms',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white.withOpacity(0.6),
-                  ),
-                ),
-              ),
-            ],
+              ],
             ),
           ),
         ),
@@ -282,11 +285,7 @@ class _PlatformIcon extends StatelessWidget {
             color: color.withOpacity(0.1),
             shape: BoxShape.circle,
           ),
-          child: Icon(
-            icon,
-            color: color,
-            size: 24.w,
-          ),
+          child: Icon(icon, color: color, size: 24.w),
         ),
         SizedBox(height: 4.h),
         Text(
@@ -303,10 +302,7 @@ class _PlatformIcon extends StatelessWidget {
 }
 
 class _StepItem extends StatelessWidget {
-  const _StepItem({
-    required this.number,
-    required this.text,
-  });
+  const _StepItem({required this.number, required this.text});
 
   final String number;
   final String text;
@@ -417,9 +413,7 @@ class _CopyableFieldState extends State<_CopyableField> {
           decoration: BoxDecoration(
             color: const Color(0xFF1A1A1A),
             borderRadius: BorderRadius.circular(8.r),
-            border: Border.all(
-              color: Colors.white.withOpacity(0.1),
-            ),
+            border: Border.all(color: Colors.white.withOpacity(0.1)),
           ),
           child: Row(
             children: [

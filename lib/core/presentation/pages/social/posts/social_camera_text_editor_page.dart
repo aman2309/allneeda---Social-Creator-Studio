@@ -951,34 +951,37 @@ class _SocialCameraTextEditorPageState
     final position = existing == null
         ? computedPosition
         : existing.alignment != _textAlign
-            ? Offset(computedPosition.dx, existing.position.dy)
-            : existing.position;
+        ? Offset(computedPosition.dx, existing.position.dy)
+        : existing.position;
 
     final preview = widget.cameraController?.value.previewSize;
-    final contentSize = preview != null && preview.width > 0 && preview.height > 0
+    final contentSize =
+        preview != null && preview.width > 0 && preview.height > 0
         ? Size(preview.height.toDouble(), preview.width.toDouble())
         : MediaQuery.sizeOf(context);
 
-    final result = SocialTextOverlayItem(
-      id: widget.item?.id ??
-          DateTime.now().millisecondsSinceEpoch.toString(),
-      text: displayText,
-      position: position,
-      color: _textColor,
-      alignment: _textAlign,
-      hasBackground: _hasTextBackground,
-      fontSize: _fontSize,
-      backgroundColor: _hasTextBackground ? _textBgColor : null,
-      fontWeight: font.fontWeight,
-      fontStyle: font.fontStyle,
-      isUppercase: font.isUppercase,
-      overlayFontFamily: font.overlayFontFamily,
-      originalCanvasSize: widget.item?.originalCanvasSize ?? canvasSize,
-    ).withNormalizedPlacement(
-      context: context,
-      contentSize: contentSize,
-      topLeftInSafeArea: position,
-    );
+    final result =
+        SocialTextOverlayItem(
+          id:
+              widget.item?.id ??
+              DateTime.now().millisecondsSinceEpoch.toString(),
+          text: displayText,
+          position: position,
+          color: _textColor,
+          alignment: _textAlign,
+          hasBackground: _hasTextBackground,
+          fontSize: _fontSize,
+          backgroundColor: _hasTextBackground ? _textBgColor : null,
+          fontWeight: font.fontWeight,
+          fontStyle: font.fontStyle,
+          isUppercase: font.isUppercase,
+          overlayFontFamily: font.overlayFontFamily,
+          originalCanvasSize: widget.item?.originalCanvasSize ?? canvasSize,
+        ).withNormalizedPlacement(
+          context: context,
+          contentSize: contentSize,
+          topLeftInSafeArea: position,
+        );
 
     Navigator.of(context).pop(result);
   }
@@ -1159,10 +1162,7 @@ class _SocialCameraTextEditorPageState
 
     return IntrinsicHeight(
       child: Container(
-        constraints: BoxConstraints(
-          minWidth: 60.w,
-          maxWidth: maxTextWidth,
-        ),
+        constraints: BoxConstraints(minWidth: 60.w, maxWidth: maxTextWidth),
         padding: _hasTextBackground
             ? EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h)
             : EdgeInsets.zero,
@@ -1216,8 +1216,7 @@ class _SocialCameraTextEditorPageState
                 activeTrackColor: Colors.white,
                 inactiveTrackColor: Colors.white38,
                 overlayShape: SliderComponentShape.noOverlay,
-                thumbShape:
-                const RoundSliderThumbShape(enabledThumbRadius: 8),
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
               ),
               child: Slider(
                 value: _fontSize,
@@ -1238,9 +1237,7 @@ class _SocialCameraTextEditorPageState
         filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
         child: Container(
           width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.42),
-          ),
+          decoration: BoxDecoration(color: Colors.black.withOpacity(0.42)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1267,8 +1264,7 @@ class _SocialCameraTextEditorPageState
         children: [
           _buildFontSizeAaChip(),
           _ToolbarBtn(
-            onTap: () =>
-                setState(() => _showColorPalette = !_showColorPalette),
+            onTap: () => setState(() => _showColorPalette = !_showColorPalette),
             child: _ColorWheelIcon(size: 26.w),
           ),
           _ToolbarBtn(
@@ -1425,10 +1421,10 @@ class _SocialCameraTextEditorPageState
               ),
               child: isSelected
                   ? Icon(
-                Icons.check,
-                color: c == Colors.white ? Colors.black : Colors.white,
-                size: 16.sp,
-              )
+                      Icons.check,
+                      color: c == Colors.white ? Colors.black : Colors.white,
+                      size: 16.sp,
+                    )
                   : null,
             ),
           );
@@ -1511,10 +1507,7 @@ class _ColorWheelIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size(size, size),
-      painter: _ColorWheelPainter(),
-    );
+    return CustomPaint(size: Size(size, size), painter: _ColorWheelPainter());
   }
 }
 
@@ -1535,9 +1528,9 @@ class _ColorWheelPainter extends CustomPainter {
     ];
 
     final paint = Paint()
-      ..shader = SweepGradient(colors: colors).createShader(
-        Rect.fromCircle(center: center, radius: radius),
-      )
+      ..shader = SweepGradient(
+        colors: colors,
+      ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.fill;
 
     canvas.drawCircle(center, radius, paint);

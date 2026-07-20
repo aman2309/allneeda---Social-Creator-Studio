@@ -1623,12 +1623,12 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
   int _currentStep = 0;
   final TextEditingController _bankNameController = TextEditingController();
   final TextEditingController _accountNumberController =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController _accountTypeController = TextEditingController();
   final TextEditingController _accountHolderController =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController _routingNumberController =
-  TextEditingController();
+      TextEditingController();
   String? _selectedDocumentType;
   String? _selectedTaxDocumentType;
 
@@ -1693,55 +1693,55 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
     final steps = [
       _StepData(
         progressLabel:
-        localizations.translate('socialBecomeCreatorStepIdentity') ??
+            localizations.translate('socialBecomeCreatorStepIdentity') ??
             'Identity Verification',
         title:
-        localizations.translate('socialBecomeCreatorStepIdentity') ??
+            localizations.translate('socialBecomeCreatorStepIdentity') ??
             'Identity Verification',
         subtitle:
-        localizations.translate('socialBecomeCreatorIdentitySubtitle') ??
+            localizations.translate('socialBecomeCreatorIdentitySubtitle') ??
             'Upload any of the following documents',
         contentType: _StepContentType.upload,
       ),
       _StepData(
         progressLabel:
-        localizations.translate('socialBecomeCreatorStepTax') ??
+            localizations.translate('socialBecomeCreatorStepTax') ??
             'Tax Information',
         title:
-        localizations.translate('socialBecomeCreatorStepTax') ??
+            localizations.translate('socialBecomeCreatorStepTax') ??
             'Tax Information',
         subtitle:
-        localizations.translate('socialBecomeCreatorIdentitySubtitle') ??
+            localizations.translate('socialBecomeCreatorIdentitySubtitle') ??
             'Upload any of the following documents',
         badge:
-        localizations.translate('socialBecomeCreatorTaxBadge') ??
+            localizations.translate('socialBecomeCreatorTaxBadge') ??
             '(Required for earning)',
         contentType: _StepContentType.upload,
       ),
       _StepData(
         progressLabel:
-        localizations.translate('socialBecomeCreatorStepBank') ??
+            localizations.translate('socialBecomeCreatorStepBank') ??
             'Bank Account Details',
         title:
-        localizations.translate('socialBecomeCreatorBankSectionTitle') ??
+            localizations.translate('socialBecomeCreatorBankSectionTitle') ??
             'Add Your Bank Account Details',
         subtitle:
-        localizations.translate('socialBecomeCreatorBankSectionSubtitle') ??
+            localizations.translate('socialBecomeCreatorBankSectionSubtitle') ??
             'To receive payments, you’ll need to link your bank account.',
         contentType: _StepContentType.bankForm,
       ),
       _StepData(
         progressLabel:
-        localizations.translate('socialBecomeCreatorStepBusiness') ??
+            localizations.translate('socialBecomeCreatorStepBusiness') ??
             'Business Documents',
         title:
-        localizations.translate('socialBecomeCreatorStepBusiness') ??
+            localizations.translate('socialBecomeCreatorStepBusiness') ??
             'Business Documents',
         subtitle:
-        localizations.translate('socialBecomeCreatorBusinessSubtitle') ??
+            localizations.translate('socialBecomeCreatorBusinessSubtitle') ??
             'For brands or agencies managing creators.',
         badge:
-        localizations.translate('socialBecomeCreatorBusinessBadge') ??
+            localizations.translate('socialBecomeCreatorBusinessBadge') ??
             '(If applying as a company or agency)',
         contentType: _StepContentType.businessDocuments,
       ),
@@ -1752,16 +1752,16 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
 
     final title =
         localizations.translate('socialBecomeCreatorTitle') ??
-            'Become an influencer';
+        'Become an influencer';
     final selectPlaceholder =
         localizations.translate('socialBecomeCreatorSelectPlaceholder') ??
-            'Select....';
+        'Select....';
     final uploadLabel =
         localizations.translate('socialBecomeCreatorUploadLabel') ?? 'Upload';
     final nextLabel =
         localizations.translate('socialBecomeCreatorNext') ??
-            localizations.translate('commonNext') ??
-            'Next';
+        localizations.translate('commonNext') ??
+        'Next';
     final createLabel =
         localizations.translate('socialBecomeCreatorCreate') ?? 'Create';
     final cancelLabel =
@@ -1771,63 +1771,63 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
     final primaryButtonLabel = isLastStep ? createLabel : nextLabel;
 
     final bankFieldConfigs =
-    <
-        ({
-        TextEditingController controller,
-        String hint,
-        TextInputType keyboard,
-        String fieldKey,
-        })
-    >[
-      (
-      controller: _bankNameController,
-      hint:
-      localizations.translate('socialBecomeCreatorFieldBankName') ??
-          'Bank name',
-      keyboard: TextInputType.text,
-      fieldKey: 'bankName',
-      ),
-      (
-      controller: _accountNumberController,
-      hint:
-      localizations.translate(
-        'socialBecomeCreatorFieldAccountNumber',
-      ) ??
-          'Account number',
-      keyboard: TextInputType.number,
-      fieldKey: 'accountNumber',
-      ),
-      (
-      controller: _accountTypeController,
-      hint:
-      localizations.translate(
-        'socialBecomeCreatorFieldAccountType',
-      ) ??
-          'Account type (e.g., savings, current...)',
-      keyboard: TextInputType.text,
-      fieldKey: 'accountType',
-      ),
-      (
-      controller: _accountHolderController,
-      hint:
-      localizations.translate(
-        'socialBecomeCreatorFieldAccountHolder',
-      ) ??
-          'Account holder’s name',
-      keyboard: TextInputType.text,
-      fieldKey: 'accountHolder',
-      ),
-      (
-      controller: _routingNumberController,
-      hint:
-      localizations.translate(
-        'socialBecomeCreatorFieldRoutingNumber',
-      ) ??
-          'Routing number',
-      keyboard: TextInputType.number,
-      fieldKey: 'routingNumber',
-      ),
-    ];
+        <
+          ({
+            TextEditingController controller,
+            String hint,
+            TextInputType keyboard,
+            String fieldKey,
+          })
+        >[
+          (
+            controller: _bankNameController,
+            hint:
+                localizations.translate('socialBecomeCreatorFieldBankName') ??
+                'Bank name',
+            keyboard: TextInputType.text,
+            fieldKey: 'bankName',
+          ),
+          (
+            controller: _accountNumberController,
+            hint:
+                localizations.translate(
+                  'socialBecomeCreatorFieldAccountNumber',
+                ) ??
+                'Account number',
+            keyboard: TextInputType.number,
+            fieldKey: 'accountNumber',
+          ),
+          (
+            controller: _accountTypeController,
+            hint:
+                localizations.translate(
+                  'socialBecomeCreatorFieldAccountType',
+                ) ??
+                'Account type (e.g., savings, current...)',
+            keyboard: TextInputType.text,
+            fieldKey: 'accountType',
+          ),
+          (
+            controller: _accountHolderController,
+            hint:
+                localizations.translate(
+                  'socialBecomeCreatorFieldAccountHolder',
+                ) ??
+                'Account holder’s name',
+            keyboard: TextInputType.text,
+            fieldKey: 'accountHolder',
+          ),
+          (
+            controller: _routingNumberController,
+            hint:
+                localizations.translate(
+                  'socialBecomeCreatorFieldRoutingNumber',
+                ) ??
+                'Routing number',
+            keyboard: TextInputType.number,
+            fieldKey: 'routingNumber',
+          ),
+        ];
 
     return Scaffold(
       backgroundColor: Color(0xff111111),
@@ -1859,29 +1859,26 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
                           _StepContentType.bankForm)
                         Column(
                           children: [
-                            ...List.generate(
-                              bankFieldConfigs.length,
-                              (index) {
-                                final field = bankFieldConfigs[index];
-                                return Padding(
-                                  padding: EdgeInsets.only(
-                                    bottom: index == bankFieldConfigs.length - 1
-                                        ? 0
-                                        : 12.h,
-                                  ),
-                                  child: AppTextField(
-                                    controller: field.controller,
-                                    hintText: field.hint,
-                                    keyboardType: field.keyboard,
-                                    errorText: _bankFieldErrors[field.fieldKey],
-                                    fillColor: const Color(0xFF2A2A2A),
-                                    borderColor: const Color(0xFF3E3E3E),
-                                    focusedBorderColor: AppColors.dashboardPink,
-                                    textColor: Colors.white,
-                                  ),
-                                );
-                              },
-                            ),
+                            ...List.generate(bankFieldConfigs.length, (index) {
+                              final field = bankFieldConfigs[index];
+                              return Padding(
+                                padding: EdgeInsets.only(
+                                  bottom: index == bankFieldConfigs.length - 1
+                                      ? 0
+                                      : 12.h,
+                                ),
+                                child: AppTextField(
+                                  controller: field.controller,
+                                  hintText: field.hint,
+                                  keyboardType: field.keyboard,
+                                  errorText: _bankFieldErrors[field.fieldKey],
+                                  fillColor: const Color(0xFF2A2A2A),
+                                  borderColor: const Color(0xFF3E3E3E),
+                                  focusedBorderColor: AppColors.dashboardPink,
+                                  textColor: Colors.white,
+                                ),
+                              );
+                            }),
                           ],
                         )
                       else if (currentStepData.contentType ==
@@ -1891,7 +1888,8 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
                             _BusinessDocumentsUpload(
                               localizations: localizations,
                               businessDocuments: _businessDocuments,
-                              validationErrors: _businessDocumentValidationErrors,
+                              validationErrors:
+                                  _businessDocumentValidationErrors,
                               onDocumentPicked: (name, file) {
                                 setState(() {
                                   _businessDocuments.removeWhere(
@@ -1901,132 +1899,134 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
                                     name: name,
                                     file: file,
                                   ));
-                                  _businessDocumentValidationErrors.remove(name);
+                                  _businessDocumentValidationErrors.remove(
+                                    name,
+                                  );
                                 });
                               },
                             ),
                           ],
                         )
                       else ...[
-                          _SelectField(
-                            placeholder: selectPlaceholder,
-                            selectedValue: safeStepIndex == 0
-                                ? _selectedDocumentType
-                                : safeStepIndex == 1
-                                ? _selectedTaxDocumentType
-                                : null,
-                            hasError: safeStepIndex == 0
-                                ? _identityDocumentTypeError != null
-                                : safeStepIndex == 1
-                                ? _taxDocumentTypeError != null
-                                : false,
-                            onChanged: (value) {
-                              setState(() {
-                                if (safeStepIndex == 0) {
-                                  _selectedDocumentType = value;
-                                  _identityDocumentTypeError = null;
-                                } else if (safeStepIndex == 1) {
-                                  _selectedTaxDocumentType = value;
-                                  _taxDocumentTypeError = null;
-                                }
-                              });
-                            },
-                            documentTypes: safeStepIndex == 0
-                                ? [
-                              localizations.translate(
-                                'socialBecomeCreatorDocTypePassport',
-                              ) ??
-                                  'Passport',
-                              localizations.translate(
-                                'socialBecomeCreatorDocTypeDriversLicense',
-                              ) ??
-                                  'Driver\'s License',
-                              localizations.translate(
-                                'socialBecomeCreatorDocTypeNationalId',
-                              ) ??
-                                  'National ID',
-                            ]
-                                : safeStepIndex == 1
-                                ? [
-                              localizations.translate(
-                                'socialBecomeCreatorDocTypeTin',
-                              ) ??
-                                  'Tax Identification Number (TIN)',
-                              localizations.translate(
-                                'socialBecomeCreatorDocTypeSsn',
-                              ) ??
-                                  'Social Security Number (SSN)',
-                              'GST',
-                            ]
-                                : [
-                              localizations.translate(
-                                'socialBecomeCreatorDocTypeBusinessLicense',
-                              ) ??
-                                  'Business License',
-                            ],
-                          ),
-                          if (safeStepIndex == 0 &&
-                              _identityDocumentTypeError != null)
-                            Padding(
-                              padding: EdgeInsets.only(top: 6.h, left: 4.w),
-                              child: Text(
-                                _identityDocumentTypeError!,
-                                style: AppTypography.bodySmall.copyWith(
-                                  fontSize: 11.sp,
-                                  color: Colors.red.shade300,
-                                ),
-                              ),
-                            )
-                          else if (safeStepIndex == 1 &&
-                              _taxDocumentTypeError != null)
-                            Padding(
-                              padding: EdgeInsets.only(top: 6.h, left: 4.w),
-                              child: Text(
-                                _taxDocumentTypeError!,
-                                style: AppTypography.bodySmall.copyWith(
-                                  fontSize: 11.sp,
-                                  color: Colors.red.shade300,
-                                ),
+                        _SelectField(
+                          placeholder: selectPlaceholder,
+                          selectedValue: safeStepIndex == 0
+                              ? _selectedDocumentType
+                              : safeStepIndex == 1
+                              ? _selectedTaxDocumentType
+                              : null,
+                          hasError: safeStepIndex == 0
+                              ? _identityDocumentTypeError != null
+                              : safeStepIndex == 1
+                              ? _taxDocumentTypeError != null
+                              : false,
+                          onChanged: (value) {
+                            setState(() {
+                              if (safeStepIndex == 0) {
+                                _selectedDocumentType = value;
+                                _identityDocumentTypeError = null;
+                              } else if (safeStepIndex == 1) {
+                                _selectedTaxDocumentType = value;
+                                _taxDocumentTypeError = null;
+                              }
+                            });
+                          },
+                          documentTypes: safeStepIndex == 0
+                              ? [
+                                  localizations.translate(
+                                        'socialBecomeCreatorDocTypePassport',
+                                      ) ??
+                                      'Passport',
+                                  localizations.translate(
+                                        'socialBecomeCreatorDocTypeDriversLicense',
+                                      ) ??
+                                      'Driver\'s License',
+                                  localizations.translate(
+                                        'socialBecomeCreatorDocTypeNationalId',
+                                      ) ??
+                                      'National ID',
+                                ]
+                              : safeStepIndex == 1
+                              ? [
+                                  localizations.translate(
+                                        'socialBecomeCreatorDocTypeTin',
+                                      ) ??
+                                      'Tax Identification Number (TIN)',
+                                  localizations.translate(
+                                        'socialBecomeCreatorDocTypeSsn',
+                                      ) ??
+                                      'Social Security Number (SSN)',
+                                  'GST',
+                                ]
+                              : [
+                                  localizations.translate(
+                                        'socialBecomeCreatorDocTypeBusinessLicense',
+                                      ) ??
+                                      'Business License',
+                                ],
+                        ),
+                        if (safeStepIndex == 0 &&
+                            _identityDocumentTypeError != null)
+                          Padding(
+                            padding: EdgeInsets.only(top: 6.h, left: 4.w),
+                            child: Text(
+                              _identityDocumentTypeError!,
+                              style: AppTypography.bodySmall.copyWith(
+                                fontSize: 11.sp,
+                                color: Colors.red.shade300,
                               ),
                             ),
-                          SizedBox(height: 18.h),
-                          _UploadPlaceholder(
-                            label: uploadLabel,
-                            imageFile: safeStepIndex == 0
-                                ? _identityVerificationImage
-                                : safeStepIndex == 1
-                                ? _taxInformationImage
-                                : null,
-                            hasError: safeStepIndex == 0
-                                ? _identityUploadError != null
-                                : safeStepIndex == 1
-                                ? _taxUploadError != null
-                                : false,
-                            onTap: () => _pickImage(safeStepIndex),
-                          ),
-                          if (safeStepIndex == 0 && _identityUploadError != null)
-                            Padding(
-                              padding: EdgeInsets.only(top: 6.h, left: 4.w),
-                              child: Text(
-                                _identityUploadError!,
-                                style: AppTypography.bodySmall.copyWith(
-                                  fontSize: 11.sp,
-                                  color: Colors.red.shade300,
-                                ),
-                              ),
-                            )
-                          else if (safeStepIndex == 1 && _taxUploadError != null)
-                            Padding(
-                              padding: EdgeInsets.only(top: 6.h, left: 4.w),
-                              child: Text(
-                                _taxUploadError!,
-                                style: AppTypography.bodySmall.copyWith(
-                                  fontSize: 11.sp,
-                                  color: Colors.red.shade300,
-                                ),
+                          )
+                        else if (safeStepIndex == 1 &&
+                            _taxDocumentTypeError != null)
+                          Padding(
+                            padding: EdgeInsets.only(top: 6.h, left: 4.w),
+                            child: Text(
+                              _taxDocumentTypeError!,
+                              style: AppTypography.bodySmall.copyWith(
+                                fontSize: 11.sp,
+                                color: Colors.red.shade300,
                               ),
                             ),
-                        ],
+                          ),
+                        SizedBox(height: 18.h),
+                        _UploadPlaceholder(
+                          label: uploadLabel,
+                          imageFile: safeStepIndex == 0
+                              ? _identityVerificationImage
+                              : safeStepIndex == 1
+                              ? _taxInformationImage
+                              : null,
+                          hasError: safeStepIndex == 0
+                              ? _identityUploadError != null
+                              : safeStepIndex == 1
+                              ? _taxUploadError != null
+                              : false,
+                          onTap: () => _pickImage(safeStepIndex),
+                        ),
+                        if (safeStepIndex == 0 && _identityUploadError != null)
+                          Padding(
+                            padding: EdgeInsets.only(top: 6.h, left: 4.w),
+                            child: Text(
+                              _identityUploadError!,
+                              style: AppTypography.bodySmall.copyWith(
+                                fontSize: 11.sp,
+                                color: Colors.red.shade300,
+                              ),
+                            ),
+                          )
+                        else if (safeStepIndex == 1 && _taxUploadError != null)
+                          Padding(
+                            padding: EdgeInsets.only(top: 6.h, left: 4.w),
+                            child: Text(
+                              _taxUploadError!,
+                              style: AppTypography.bodySmall.copyWith(
+                                fontSize: 11.sp,
+                                color: Colors.red.shade300,
+                              ),
+                            ),
+                          ),
+                      ],
                       SizedBox(height: 30.h),
                     ],
                   ),
@@ -2148,14 +2148,11 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
         return true;
 
       case 3: // Business Documents
-        final requiredBusinessDocs =
-            _becomeInfluencerBusinessDocumentLabels(
+        final requiredBusinessDocs = _becomeInfluencerBusinessDocumentLabels(
           AppLocalizations.of(context)!,
         );
         final missingBusinessDocs = requiredBusinessDocs
-            .where(
-              (name) => !_businessDocuments.any((doc) => doc.name == name),
-            )
+            .where((name) => !_businessDocuments.any((doc) => doc.name == name))
             .toList();
 
         if (missingBusinessDocs.isNotEmpty) {
@@ -2265,13 +2262,15 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
       debugPrint("🔢 PARSED USER ID: $userId");
 
       /// ---------------- ID IMAGE UPLOAD ----------------
-      final identityUploadResult =
-      await _uploadFile(_identityVerificationImage!.path);
+      final identityUploadResult = await _uploadFile(
+        _identityVerificationImage!.path,
+      );
 
       final identityImageUrl = identityUploadResult.fold(
-            (failure) => null,
-            (uploadedFile) =>
-        uploadedFile.location.isNotEmpty ? uploadedFile.location : uploadedFile.url,
+        (failure) => null,
+        (uploadedFile) => uploadedFile.location.isNotEmpty
+            ? uploadedFile.location
+            : uploadedFile.url,
       );
 
       if (identityImageUrl == null) {
@@ -2288,9 +2287,10 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
       final taxUploadResult = await _uploadFile(_taxInformationImage!.path);
 
       final taxImageUrl = taxUploadResult.fold(
-            (failure) => null,
-            (uploadedFile) =>
-        uploadedFile.location.isNotEmpty ? uploadedFile.location : uploadedFile.url,
+        (failure) => null,
+        (uploadedFile) => uploadedFile.location.isNotEmpty
+            ? uploadedFile.location
+            : uploadedFile.url,
       );
 
       if (taxImageUrl == null) {
@@ -2309,18 +2309,14 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
       for (final doc in _businessDocuments) {
         final uploadResult = await _uploadFile(doc.file.path);
         final docUrl = uploadResult.fold(
-              (failure) => null,
-              (uploadedFile) =>
-          uploadedFile.location.isNotEmpty ? uploadedFile.location : uploadedFile.url,
+          (failure) => null,
+          (uploadedFile) => uploadedFile.location.isNotEmpty
+              ? uploadedFile.location
+              : uploadedFile.url,
         );
 
         if (docUrl != null) {
-          businessDocs.add(
-            BusinessDocument(
-              name: doc.name,
-              image: docUrl,
-            ),
-          );
+          businessDocs.add(BusinessDocument(name: doc.name, image: docUrl));
         }
       }
 
@@ -2356,10 +2352,10 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
       });
 
       result.fold(
-            (failure) {
+        (failure) {
           debugPrint("❌ Influencer API failed: ${failure.message}");
         },
-            (response) {
+        (response) {
           if (response.success) {
             debugPrint("✅ Influencer application submitted");
             _showCompletionDialog();
@@ -2384,7 +2380,7 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
 
     final message =
         localizations.translate('socialBecomeCreatorDoneMessage') ??
-            'You has been successfully created your Influencer account.';
+        'You has been successfully created your Influencer account.';
 
     showDialog<void>(
       context: context,
@@ -2566,7 +2562,7 @@ class _ProgressStepper extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: List.generate(
                       labels.length,
-                          (index) => Container(
+                      (index) => Container(
                         height: 6.w,
                         width: 6.w,
                         decoration: BoxDecoration(
@@ -2587,7 +2583,7 @@ class _ProgressStepper extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(
               labels.length,
-                  (index) => SizedBox(
+              (index) => SizedBox(
                 width: 70.w,
                 child: Text(
                   labels[index],
@@ -2637,15 +2633,15 @@ class _SectionHeader extends StatelessWidget {
             children: badge == null
                 ? null
                 : [
-              TextSpan(
-                text: ' ${badge!}',
-                style: AppTypography.bodySmall.copyWith(
-                  fontSize: 9.sp,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
+                    TextSpan(
+                      text: ' ${badge!}',
+                      style: AppTypography.bodySmall.copyWith(
+                        fontSize: 9.sp,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
           ),
         ),
         SizedBox(height: 4.h),
@@ -2792,7 +2788,7 @@ class _SelectFieldState extends State<_SelectField> {
                 Container(height: 1.w, color: Colors.white.withOpacity(0.1)),
                 // Options
                 ...widget.documentTypes!.map(
-                      (type) => GestureDetector(
+                  (type) => GestureDetector(
                     onTap: () => _selectOption(type),
                     child: Container(
                       width: double.infinity,
@@ -2850,32 +2846,32 @@ class _UploadPlaceholder extends StatelessWidget {
         ),
         child: imageFile != null
             ? ClipRRect(
-          borderRadius: BorderRadius.circular(14.r),
-          child: Image.file(
-            imageFile!,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: 150.h,
-          ),
-        )
+                borderRadius: BorderRadius.circular(14.r),
+                child: Image.file(
+                  imageFile!,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: 150.h,
+                ),
+              )
             : Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.image_outlined,
-              color: Colors.white.withOpacity(0.6),
-              size: 36.w,
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              label,
-              style: AppTypography.bodySmall.copyWith(
-                fontSize: 12.sp,
-                color: Colors.white.withOpacity(0.6),
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.image_outlined,
+                    color: Colors.white.withOpacity(0.6),
+                    size: 36.w,
+                  ),
+                  SizedBox(height: 8.h),
+                  Text(
+                    label,
+                    style: AppTypography.bodySmall.copyWith(
+                      fontSize: 12.sp,
+                      color: Colors.white.withOpacity(0.6),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -2902,29 +2898,29 @@ class _PrimaryActionButton extends StatelessWidget {
           gradient: isLoading
               ? null
               : const LinearGradient(
-            colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
-          ),
+                  colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
+                ),
           color: isLoading ? Colors.grey : null,
           borderRadius: BorderRadius.circular(14.r),
         ),
         alignment: Alignment.center,
         child: isLoading
             ? SizedBox(
-          width: 24.w,
-          height: 24.w,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-          ),
-        )
+                width: 24.w,
+                height: 24.w,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              )
             : Text(
-          label,
-          style: AppTypography.h1.copyWith(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
+                label,
+                style: AppTypography.h1.copyWith(
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
       ),
     );
   }
@@ -2977,7 +2973,7 @@ class _BusinessDocumentsUpload extends StatelessWidget {
       children: List.generate(documents.length, (index) {
         final docName = documents[index];
         final existingDoc = businessDocuments.firstWhere(
-              (doc) => doc.name == docName,
+          (doc) => doc.name == docName,
           orElse: () => (name: '', file: File('')),
         );
 
@@ -2992,8 +2988,9 @@ class _BusinessDocumentsUpload extends StatelessWidget {
             children: [
               _BusinessDocumentUploadPlaceholder(
                 label: docName,
-                imageFile:
-                    existingDoc.name.isNotEmpty ? existingDoc.file : null,
+                imageFile: existingDoc.name.isNotEmpty
+                    ? existingDoc.file
+                    : null,
                 hasError: hasError,
                 onTap: () => _pickBusinessDocument(context, docName),
               ),
@@ -3016,9 +3013,9 @@ class _BusinessDocumentsUpload extends StatelessWidget {
   }
 
   Future<void> _pickBusinessDocument(
-      BuildContext context,
-      String documentName,
-      ) async {
+    BuildContext context,
+    String documentName,
+  ) async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       backgroundColor: Colors.transparent,

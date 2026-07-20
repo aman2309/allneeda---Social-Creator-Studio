@@ -17,7 +17,10 @@ class FaqModel extends Faq {
     return FaqModel(
       id: json['_id'] as String? ?? json['id'] as String? ?? '',
       title: json['title'] as String? ?? '',
-      description: json['Description'] as String? ?? json['description'] as String? ?? '',
+      description:
+          json['Description'] as String? ??
+          json['description'] as String? ??
+          '',
       emoji: json['emozi'] as String? ?? json['emoji'] as String? ?? '',
       status: json['Status'] as bool? ?? json['status'] as bool? ?? false,
       faqId: json['faq_id'] as int? ?? json['faqId'] as int? ?? 0,
@@ -43,4 +46,3 @@ class FaqModel extends Faq {
     };
   }
 }
-

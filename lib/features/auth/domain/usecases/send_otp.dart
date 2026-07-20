@@ -32,4 +32,3 @@ class SendOtpParams extends Equatable {
   @override
   List<Object?> get props => [phoneNumber, deviceId, platform, appVersion];
 }
-

@@ -10,7 +10,9 @@ import '../usecases/update_user_profile.dart';
 /// User profile repository interface
 abstract class UserProfileRepository {
   Future<Either<Failure, UserProfileResponse>> getUserProfileByAuth();
-  Future<Either<Failure, UserProfileResponse>> getUserProfileById(String userId);
+  Future<Either<Failure, UserProfileResponse>> getUserProfileById(
+    String userId,
+  );
   Future<Either<Failure, UserProfileResponse>> updateUserProfile(
     UpdateUserProfileParams params,
   );

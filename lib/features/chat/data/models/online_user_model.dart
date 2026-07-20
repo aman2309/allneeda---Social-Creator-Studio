@@ -14,7 +14,8 @@ class OnlineUserModel extends OnlineUser {
       userId: json['user_id'] as int? ?? json['userId'] as int? ?? 0,
       firstName: json['firstName'] as String?,
       lastName: json['lastName'] as String?,
-      businessName: json['BusinessName'] as String? ?? json['businessName'] as String?,
+      businessName:
+          json['BusinessName'] as String? ?? json['businessName'] as String?,
     );
   }
 
@@ -27,4 +28,3 @@ class OnlineUserModel extends OnlineUser {
     };
   }
 }
-

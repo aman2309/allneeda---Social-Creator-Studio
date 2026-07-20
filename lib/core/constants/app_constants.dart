@@ -1,7 +1,7 @@
 class AppConstants {
   AppConstants._();
 
-  static const bool useServerApi = false;
+  static const bool useServerApi = true;
 
   static const String _serverBaseUrl = 'https://api-dev.allneeda.com/';
 

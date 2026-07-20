@@ -110,9 +110,7 @@ class SocialArCameraViewState extends State<SocialArCameraView> {
     super.initState();
     _initWatchdog = Timer(const Duration(seconds: 4), () {
       if (!mounted || _arSessionManager != null) return;
-      debugPrint(
-        'SocialArCameraView: AR session not ready — notifying parent',
-      );
+      debugPrint('SocialArCameraView: AR session not ready — notifying parent');
       widget.onInitFailed?.call();
     });
   }

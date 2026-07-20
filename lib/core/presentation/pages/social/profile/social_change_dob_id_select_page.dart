@@ -143,16 +143,17 @@ class _IdSelectionCard extends StatelessWidget {
                             height: 20.w,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 2,
-                              ),
+                              border: Border.all(color: Colors.white, width: 2),
                               color: isSelected
                                   ? AppColors.dashboardPink
                                   : Colors.transparent,
                             ),
                             child: isSelected
-                                ? Icon(Icons.check, size: 12.w, color: Colors.white)
+                                ? Icon(
+                                    Icons.check,
+                                    size: 12.w,
+                                    color: Colors.white,
+                                  )
                                 : null,
                           ),
                         ],
@@ -160,10 +161,7 @@ class _IdSelectionCard extends StatelessWidget {
                     ),
                   ),
                   if (type != DobIdType.usPassport)
-                    Divider(
-                      height: 1,
-                      color: Colors.white.withOpacity(0.3),
-                    ),
+                    Divider(height: 1, color: Colors.white.withOpacity(0.3)),
                 ],
               );
             }).toList(),

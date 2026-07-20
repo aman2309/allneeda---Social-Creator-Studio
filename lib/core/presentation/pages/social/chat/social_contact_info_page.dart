@@ -1521,8 +1521,7 @@ class CreateGroupBottomSheet extends StatefulWidget {
   const CreateGroupBottomSheet({super.key});
 
   @override
-  State<CreateGroupBottomSheet> createState() =>
-      _CreateGroupBottomSheetState();
+  State<CreateGroupBottomSheet> createState() => _CreateGroupBottomSheetState();
 }
 
 class _CreateGroupBottomSheetState extends State<CreateGroupBottomSheet> {

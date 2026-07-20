@@ -16,4 +16,3 @@ class GetFaqs {
     return await repository.getFaqs(page: page, limit: limit);
   }
 }
-

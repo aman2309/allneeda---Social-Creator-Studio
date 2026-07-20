@@ -1265,11 +1265,10 @@ class SocialReelProvider extends ChangeNotifier {
       sortOrder: sortOrder,
     );
 
-
     final result = await _getAllReels(params);
 
     await result.fold(
-          (failure) async {
+      (failure) async {
         debugPrint("LOAD REELS FAILED");
         debugPrint(failure.message);
 
@@ -1280,7 +1279,7 @@ class SocialReelProvider extends ChangeNotifier {
           _isLoadingMore = false;
         }
       },
-          (response) async {
+      (response) async {
         debugPrint("API Response Count = ${response.data.length}");
 
         if (response.data.isNotEmpty) {
@@ -1288,10 +1287,10 @@ class SocialReelProvider extends ChangeNotifier {
 
           debugPrint(
             "FIRST ITEM => "
-                "id=${first.realPostId} "
-                "title=${first.title} "
-                "postType=${first.postType} "
-                "reelType=${first.reelType}",
+            "id=${first.realPostId} "
+            "title=${first.title} "
+            "postType=${first.postType} "
+            "reelType=${first.reelType}",
           );
         }
 
@@ -1312,10 +1311,10 @@ class SocialReelProvider extends ChangeNotifier {
           for (final e in _reels) {
             debugPrint(
               "LOCAL => "
-                  "id=${e.realPostId} "
-                  "title=${e.title} "
-                  "postType=${e.postType} "
-                  "reelType=${e.reelType}",
+              "id=${e.realPostId} "
+              "title=${e.title} "
+              "postType=${e.postType} "
+              "reelType=${e.reelType}",
             );
           }
 
@@ -1334,17 +1333,13 @@ class SocialReelProvider extends ChangeNotifier {
 
         _pagination = response.pagination;
 
-        debugPrint(
-          "FINAL PROVIDER REELS = ${_reels.length}",
-        );
+        debugPrint("FINAL PROVIDER REELS = ${_reels.length}");
       },
     );
 
     _lastLoadMode = 'reels';
 
-    debugPrint(
-      "========== LOAD REELS END ==========",
-    );
+    debugPrint("========== LOAD REELS END ==========");
 
     notifyListeners();
   }

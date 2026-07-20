@@ -1,4 +1,4 @@
-﻿import 'dart:ui';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -70,7 +70,8 @@ class _InviteReferPageState extends State<InviteReferPage> {
                       Consumer<ReferralProvider>(
                         builder: (context, provider, _) {
                           return Text(
-                            provider.screenData?.screen.title ?? l10n.inviteTitle,
+                            provider.screenData?.screen.title ??
+                                l10n.inviteTitle,
                             style: AppTypography.h2.copyWith(
                               fontSize: 18.sp,
                               fontWeight: FontWeight.w600,
@@ -85,15 +86,18 @@ class _InviteReferPageState extends State<InviteReferPage> {
                 Expanded(
                   child: Consumer<ReferralProvider>(
                     builder: (context, provider, _) {
-                      if (provider.isLoadingScreen && provider.screenData == null) {
+                      if (provider.isLoadingScreen &&
+                          provider.screenData == null) {
                         return const Center(
                           child: CircularProgressIndicator(color: Colors.white),
                         );
                       }
-                      if (provider.error != null && provider.screenData == null) {
+                      if (provider.error != null &&
+                          provider.screenData == null) {
                         return AppErrorWidget(
                           failure: provider.error!,
-                          onRetry: () => provider.loadScreen(forceRefresh: true),
+                          onRetry: () =>
+                              provider.loadScreen(forceRefresh: true),
                         );
                       }
                       final card = provider.screenData?.screen.card;
@@ -227,4 +231,3 @@ class _InviteCard extends StatelessWidget {
     );
   }
 }
-

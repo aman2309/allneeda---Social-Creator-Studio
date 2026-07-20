@@ -26,7 +26,8 @@ class StudioAnalyticsSection extends StatelessWidget {
         children: [
           Expanded(
             child: _AnalyticsMetric(
-              label: l10n.translate('allneedaStudioAnalyticsMetricAnalytics') ??
+              label:
+                  l10n.translate('allneedaStudioAnalyticsMetricAnalytics') ??
                   'Analytics',
               value: '0',
               change: '100% 7d',
@@ -37,14 +38,15 @@ class StudioAnalyticsSection extends StatelessWidget {
             child: _AnalyticsMetric(
               label:
                   l10n.translate('allneedaStudioAnalyticsMetricNetFollowers') ??
-                      'Net followers',
+                  'Net followers',
               value: '0',
               change: '0% 7d',
             ),
           ),
           Expanded(
             child: _AnalyticsMetric(
-              label: l10n.translate('allneedaStudioAnalyticsMetricLikes') ??
+              label:
+                  l10n.translate('allneedaStudioAnalyticsMetricLikes') ??
                   'Likes',
               value: '0',
               change: '0% 7d',

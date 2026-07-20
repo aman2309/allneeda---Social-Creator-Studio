@@ -33,43 +33,15 @@ class SocialLiveCommentList extends StatefulWidget {
 class _SocialLiveCommentListState extends State<SocialLiveCommentList> {
   final ScrollController _scrollController = ScrollController();
 
-  /// Approx height per comment (avatar + 2-line text + padding)
+  /// Approximate height used only to size the scrollable viewport. Individual
+  /// comments can grow beyond this when their text wraps onto more lines.
   static const double _compactItemHeight = 48.0;
   static const double _normalItemHeight = 60.0;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.comments.isNotEmpty) {
-      _scrollToBottom();
-    }
-  }
 
   @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
-  }
-
-  @override
-  void didUpdateWidget(covariant SocialLiveCommentList oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.comments.length != oldWidget.comments.length) {
-      _scrollToBottom();
-    }
-  }
-
-  void _scrollToBottom() {
-    if (!widget.scrollable) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
-    });
   }
 
   @override
@@ -103,23 +75,38 @@ class _SocialLiveCommentListState extends State<SocialLiveCommentList> {
       return const SizedBox.shrink();
     }
 
-    final padding = widget.compact ? 6.0 : 12.0;
+    final padding = widget.compact ? 8.0 : 12.0;
     final itemHeight = widget.compact ? _compactItemHeight : _normalItemHeight;
-    final maxHeight = (widget.visibleItemCount * (itemHeight + padding) * 0.60).h;
+    final preferredHeight =
+        (widget.visibleItemCount * (itemHeight + padding)).h;
+    final availableScreenHeight = MediaQuery.sizeOf(context).height;
+    final maxHeight = preferredHeight
+        .clamp(120.h, availableScreenHeight * 0.45)
+        .toDouble();
+
+    // We use reverse: true so that the list starts from the bottom.
+    // To maintain chronological order (oldest at top, newest at bottom),
+    // we pass the comments list in reverse order because in a reverse ListView,
+    // index 0 is at the bottom.
+    final reversedComments = widget.comments.reversed.toList();
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: ListView.builder(
         controller: _scrollController,
+        reverse: true,
         padding: EdgeInsets.only(bottom: 16.h),
         physics: widget.scrollable
             ? const BouncingScrollPhysics()
             : const NeverScrollableScrollPhysics(),
-        itemCount: widget.comments.length,
+        itemCount: reversedComments.length,
         itemBuilder: (context, index) {
           return Padding(
             padding: EdgeInsets.only(bottom: padding.h),
-            child: _CommentItem(comment: widget.comments[index], compact: widget.compact),
+            child: _CommentItem(
+              comment: reversedComments[index],
+              compact: widget.compact,
+            ),
           );
         },
       ),
@@ -164,19 +151,18 @@ class _CommentItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final avatarSize = compact ? 24.w : 32.w;
-    final fontSize = compact ? 11.sp : 13.sp;
-    final subFontSize = compact ? 10.sp : 12.sp;
+    final avatarSize = compact ? 26.w : 36.w;
+    final fontSize = compact ? 13.sp : 15.sp;
+    final subFontSize = compact ? 12.sp : 14.sp;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: avatarSize,
           height: avatarSize,
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.3),
+            color: Colors.white.withValues(alpha: 0.3),
             shape: BoxShape.circle,
           ),
           child:
@@ -194,8 +180,8 @@ class _CommentItem extends StatelessWidget {
         SizedBox(width: compact ? 6.w : 8.w),
         Expanded(
           child: RichText(
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            softWrap: true,
+            overflow: TextOverflow.visible,
             text: TextSpan(
               children: [
                 TextSpan(
@@ -216,7 +202,7 @@ class _CommentItem extends StatelessWidget {
                   },
                   style: AppTypography.bodySmall.copyWith(
                     fontSize: subFontSize,
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withValues(alpha: 0.9),
                   ),
                 ),
               ],

@@ -11,4 +11,3 @@ abstract class ProfileSettingRemoteDataSource {
     ProfileSettingModel profileSetting,
   );
 }
-

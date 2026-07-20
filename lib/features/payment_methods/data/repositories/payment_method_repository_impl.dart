@@ -8,10 +8,7 @@ import '../datasources/payment_method_remote_data_source.dart';
 
 /// Payment method repository implementation
 class PaymentMethodRepositoryImpl implements PaymentMethodRepository {
-  PaymentMethodRepositoryImpl(
-    this._remoteDataSource,
-    this._networkInfo,
-  );
+  PaymentMethodRepositoryImpl(this._remoteDataSource, this._networkInfo);
 
   final PaymentMethodRemoteDataSource _remoteDataSource;
   final NetworkInfo _networkInfo;
@@ -23,8 +20,7 @@ class PaymentMethodRepositoryImpl implements PaymentMethodRepository {
   }) async {
     if (await _networkInfo.isConnected) {
       try {
-        final paymentMethods =
-            await _remoteDataSource.getPaymentMethodsByAuth(
+        final paymentMethods = await _remoteDataSource.getPaymentMethodsByAuth(
           page: page,
           limit: limit,
         );
@@ -32,20 +28,16 @@ class PaymentMethodRepositoryImpl implements PaymentMethodRepository {
       } on NotFoundException catch (e) {
         return Left(ServerFailure(message: e.message, statusCode: 404));
       } on ServerException catch (e) {
-        return Left(ServerFailure(
-          message: e.message,
-          statusCode: e.statusCode,
-        ));
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
       } on NetworkException catch (e) {
         return Left(NetworkFailure(message: e.message));
       } catch (e) {
         return Left(UnknownFailure(message: e.toString()));
       }
     } else {
-      return Left(const NetworkFailure(
-        message: 'No internet connection',
-      ));
+      return Left(const NetworkFailure(message: 'No internet connection'));
     }
   }
 }
-

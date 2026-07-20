@@ -8,15 +8,16 @@ import 'package:mr_amani_customer_app/features/file_upload/domain/usecases/uploa
 /// Publishes video to TikTok via `POST /api/v2/crossPosting/postToTiktok` (bundle.social).
 class CrossPostingTiktokPublishService {
   CrossPostingTiktokPublishService({Dio? dio})
-      : _dio = dio ??
-            Dio(
-              BaseOptions(
-                connectTimeout: const Duration(seconds: 30),
-                receiveTimeout: const Duration(seconds: 120),
-                sendTimeout: const Duration(seconds: 120),
-                headers: {'Content-Type': 'application/json'},
-              ),
-            );
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              connectTimeout: const Duration(seconds: 30),
+              receiveTimeout: const Duration(seconds: 120),
+              sendTimeout: const Duration(seconds: 120),
+              headers: {'Content-Type': 'application/json'},
+            ),
+          );
 
   final Dio _dio;
 
@@ -39,8 +40,9 @@ class CrossPostingTiktokPublishService {
       return false;
     }
 
-    final resolvedTitle =
-        title.trim().isEmpty ? 'Allneeda Video' : title.trim();
+    final resolvedTitle = title.trim().isEmpty
+        ? 'Allneeda Video'
+        : title.trim();
     final resolvedCaption = _truncate(
       caption.trim().isEmpty ? resolvedTitle : caption.trim(),
       _maxCaptionLength,

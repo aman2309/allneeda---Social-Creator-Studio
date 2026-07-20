@@ -179,10 +179,7 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
         if (widget.liveMongoId != null && gift is LiveGiftModel) {
           await ApiClient.instance.post(
             ApiEndpoints.sendLiveGift(widget.liveMongoId!),
-            data: {
-              'giftId': gift.id,
-              'quantity': 1,
-            },
+            data: {'giftId': gift.id, 'quantity': 1},
           );
         } else if (widget.socialMediaLiveId != null) {
           await ApiClient.instance.post(

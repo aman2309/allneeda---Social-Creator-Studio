@@ -10,11 +10,7 @@ import '../../domain/usecases/get_rooms_by_category_id.dart';
 
 /// Provider for rooms
 class RoomProvider extends ChangeNotifier {
-  RoomProvider(
-    this._getRoomsByCategoryId,
-    this._getAllRooms,
-    this._createRoom,
-  );
+  RoomProvider(this._getRoomsByCategoryId, this._getAllRooms, this._createRoom);
 
   final GetRoomsByCategoryId _getRoomsByCategoryId;
   final GetAllRooms _getAllRooms;

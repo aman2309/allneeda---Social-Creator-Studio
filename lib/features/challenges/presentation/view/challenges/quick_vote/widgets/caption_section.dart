@@ -18,33 +18,21 @@ class CaptionSection extends StatelessWidget {
   final VoidCallback? onHashtagChanged;
   final String? captionError;
 
-  InputDecoration _decoration({
-    required String hint,
-    Widget? suffix,
-  }) {
+  InputDecoration _decoration({required String hint, Widget? suffix}) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: Color(0xff7A7A7A),
-      ),
+      hintStyle: const TextStyle(color: Color(0xff7A7A7A)),
       filled: true,
       fillColor: const Color(0xff141414),
       suffixIcon: suffix,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 16.w,
-        vertical: 16.h,
-      ),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: const BorderSide(
-          color: Color(0xff2C2C2C),
-        ),
+        borderSide: const BorderSide(color: Color(0xff2C2C2C)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: const BorderSide(
-          color: Colors.white24,
-        ),
+        borderSide: const BorderSide(color: Colors.white24),
       ),
     );
   }
@@ -54,8 +42,6 @@ class CaptionSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
-
         RichText(
           text: TextSpan(
             children: [
@@ -70,10 +56,7 @@ class CaptionSection extends StatelessWidget {
 
               TextSpan(
                 text: " *",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 16.sp,
-                ),
+                style: TextStyle(color: Colors.red, fontSize: 16.sp),
               ),
             ],
           ),
@@ -86,13 +69,9 @@ class CaptionSection extends StatelessWidget {
             onCaptionChanged?.call();
           },
           style: const TextStyle(color: Colors.white),
-          decoration: _decoration(
-            hint: "Enter your caption",
-          ),
+          decoration: _decoration(hint: "Enter your caption"),
         ),
-        ValidationText(
-          error: captionError,
-        ),
+        ValidationText(error: captionError),
 
         SizedBox(height: 22.h),
 

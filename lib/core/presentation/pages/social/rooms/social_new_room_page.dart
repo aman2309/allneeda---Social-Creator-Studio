@@ -600,7 +600,10 @@ class _CoverPicker extends StatelessWidget {
                   child: SizedBox(
                     width: 20.w,
                     height: 20.w,
-                    child: const ThemedLoader(useLightColor: true, strokeWidth: 2),
+                    child: const ThemedLoader(
+                      useLightColor: true,
+                      strokeWidth: 2,
+                    ),
                   ),
                 ),
               ),

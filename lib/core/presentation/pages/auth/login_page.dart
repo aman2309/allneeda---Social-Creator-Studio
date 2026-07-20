@@ -101,63 +101,68 @@ class _LoginPageState extends State<LoginPage> {
     //     _isLoading = true;
     //   });
 
-      try {
-        // Call userLogin API (handles both user check and OTP sending)
-        final checkUserLogin = sl<CheckUserLogin>();
-        final userLoginResult = await checkUserLogin(
-          Params(phoneNo: phoneNumber, countryCode: _selectedCountryCode),
-        );
+    try {
+      // Call userLogin API (handles both user check and OTP sending)
+      final checkUserLogin = sl<CheckUserLogin>();
+      final userLoginResult = await checkUserLogin(
+        Params(phoneNo: phoneNumber, countryCode: _selectedCountryCode),
+      );
 
-        userLoginResult.fold(
-          (failure) {
-            // Error is already handled by error interceptor and shown via snackbar
-            debugPrint('User login failed: ${failure.message}');
-          },
-          (response) async {
-            // Show success message if available
-            if (mounted && response.message != null) {
-              AppSnackbar.showSuccess(response.message!);
-            }
+      userLoginResult.fold(
+        (failure) {
+          // Error is already handled by error interceptor and shown via snackbar
+          debugPrint('User login failed: ${failure.message}');
+        },
+        (response) async {
+          // Show success message if available
+          if (mounted && response.message != null) {
+            AppSnackbar.showSuccess(response.message!);
+          }
 
-            // Send OTP via Twilio SMS if OTP is available
-            if (response.otp != null && response.otp!.isNotEmpty) {
-              try {
-                final twilioPhoneNumber =
-                    PhoneFormatter.formatForTwilio(_selectedCountryCode, phoneNumber);
-                final smsBody = 'Your OTP code is: ${response.otp}';
-                final authRemoteDataSource = sl<AuthRemoteDataSource>();
-                await authRemoteDataSource.sendTwilioSMS(twilioPhoneNumber, smsBody);
-                debugPrint('Twilio SMS sent successfully to $twilioPhoneNumber');
-              } catch (e) {
-                // Log error but don't block the flow
-                debugPrint('Failed to send Twilio SMS: $e');
-              }
+          // Send OTP via Twilio SMS if OTP is available
+          if (response.otp != null && response.otp!.isNotEmpty) {
+            try {
+              final twilioPhoneNumber = PhoneFormatter.formatForTwilio(
+                _selectedCountryCode,
+                phoneNumber,
+              );
+              final smsBody = 'Your OTP code is: ${response.otp}';
+              final authRemoteDataSource = sl<AuthRemoteDataSource>();
+              await authRemoteDataSource.sendTwilioSMS(
+                twilioPhoneNumber,
+                smsBody,
+              );
+              debugPrint('Twilio SMS sent successfully to $twilioPhoneNumber');
+            } catch (e) {
+              // Log error but don't block the flow
+              debugPrint('Failed to send Twilio SMS: $e');
             }
+          }
 
-            // Navigate to OTP verification page with phone number and OTP
-            if (mounted) {
-              final formattedPhoneNumber = '$_selectedCountryCode $phoneNumber';
-              debugPrint('Login response OTP: ${response.otp}');
-              final otpParam = response.otp != null
-                  ? '&otp=${Uri.encodeComponent(response.otp!)}'
-                  : '';
-              final route =
-                  '${AppRoutes.otpVerification}?phoneNumber=${Uri.encodeComponent(formattedPhoneNumber)}$otpParam';
-              debugPrint('Navigating to OTP page with route: $route');
-              context.push(route);
-            }
-          },
-        );
-      } catch (e) {
-        // Error is already handled by error interceptor and shown via snackbar
-        debugPrint('Error in login flow: $e');
-      } finally {
-        // if (mounted) {
-        //   setState(() {
-        //     _isLoading = false;
-        //   });
-        // }
-      }
+          // Navigate to OTP verification page with phone number and OTP
+          if (mounted) {
+            final formattedPhoneNumber = '$_selectedCountryCode $phoneNumber';
+            debugPrint('Login response OTP: ${response.otp}');
+            final otpParam = response.otp != null
+                ? '&otp=${Uri.encodeComponent(response.otp!)}'
+                : '';
+            final route =
+                '${AppRoutes.otpVerification}?phoneNumber=${Uri.encodeComponent(formattedPhoneNumber)}$otpParam';
+            debugPrint('Navigating to OTP page with route: $route');
+            context.push(route);
+          }
+        },
+      );
+    } catch (e) {
+      // Error is already handled by error interceptor and shown via snackbar
+      debugPrint('Error in login flow: $e');
+    } finally {
+      // if (mounted) {
+      //   setState(() {
+      //     _isLoading = false;
+      //   });
+      // }
+    }
   }
 
   // Future<void> _handleEmailLogin() async {
@@ -312,18 +317,16 @@ class _LoginPageState extends State<LoginPage> {
 
       debugPrint('Calling API...');
 
-      final result = await checkUserEmailLogin(
-        EmailParams(email: email),
-      );
+      final result = await checkUserEmailLogin(EmailParams(email: email));
 
       debugPrint('API Response Received');
 
       result.fold(
-            (failure) {
+        (failure) {
           debugPrint('API FAILURE');
           debugPrint('Failure Message: ${failure.message}');
         },
-            (response) async {
+        (response) async {
           debugPrint('API SUCCESS');
           debugPrint('Message: ${response.message}');
           debugPrint('OTP: ${response.otp}');
@@ -353,6 +356,7 @@ class _LoginPageState extends State<LoginPage> {
       debugPrint(stackTrace.toString());
     }
   }
+
   final controller = Get.put(AuthController());
 
   @override
@@ -437,7 +441,8 @@ class _LoginPageState extends State<LoginPage> {
                             child: _LoginMethodTab(
                               label: localizations.loginPhoneNumber,
                               isSelected: _loginMethod == _LoginMethod.phone,
-                              onTap: () => _switchLoginMethod(_LoginMethod.phone),
+                              onTap: () =>
+                                  _switchLoginMethod(_LoginMethod.phone),
                             ),
                           ),
                           SizedBox(width: 20.w),
@@ -445,7 +450,8 @@ class _LoginPageState extends State<LoginPage> {
                             child: _LoginMethodTab(
                               label: localizations.loginEmail,
                               isSelected: _loginMethod == _LoginMethod.email,
-                              onTap: () => _switchLoginMethod(_LoginMethod.email),
+                              onTap: () =>
+                                  _switchLoginMethod(_LoginMethod.email),
                             ),
                           ),
                         ],
@@ -668,56 +674,56 @@ class _LoginPageState extends State<LoginPage> {
                         onTap: _isLoading
                             ? null
                             : () async {
-                          FocusScope.of(context).unfocus();
+                                FocusScope.of(context).unfocus();
 
-                          setState(() {
-                            _isLoading = true;
-                          });
+                                setState(() {
+                                  _isLoading = true;
+                                });
 
-                          try {
-                            if (_loginMethod == _LoginMethod.phone) {
-                              await _handlePhoneLogin();
-                            } else {
-                              print("tapped Email");
-                              await _handleEmailLogin();
-                            }
-                          } finally {
-                            if (mounted) {
-                              setState(() {
-                                _isLoading = false;
-                              });
-                            }
-                          }
-                        },
+                                try {
+                                  if (_loginMethod == _LoginMethod.phone) {
+                                    await _handlePhoneLogin();
+                                  } else {
+                                    print("tapped Email");
+                                    await _handleEmailLogin();
+                                  }
+                                } finally {
+                                  if (mounted) {
+                                    setState(() {
+                                      _isLoading = false;
+                                    });
+                                  }
+                                }
+                              },
                         child: Center(
                           child: _isLoading
                               ? SizedBox(
-                            width: 20.w,
-                            height: 20.h,
-                            child: ThemedLoader(
-                              useLightColor: true,
-                              strokeWidth: 2.w,
-                            ),
-                          )
+                                  width: 20.w,
+                                  height: 20.h,
+                                  child: ThemedLoader(
+                                    useLightColor: true,
+                                    strokeWidth: 2.w,
+                                  ),
+                                )
                               : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                localizations.loginContinue,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      localizations.loginContinue,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    SizedBox(width: 12.w),
+                                    Icon(
+                                      Icons.arrow_forward_rounded,
+                                      color: Colors.white,
+                                      size: 22.sp,
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Icon(
-                                Icons.arrow_forward_rounded,
-                                color: Colors.white,
-                                size: 22.sp,
-                              ),
-                            ],
-                          ),
                         ),
                       ),
                     ),
@@ -777,7 +783,6 @@ class _LoginPageState extends State<LoginPage> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-
                         /// GOOGLE
                         _SocialLoginButton(
                           iconPath: 'assets/icons/google_icon.svg',
@@ -804,8 +809,7 @@ class _LoginPageState extends State<LoginPage> {
                         if (Platform.isIOS)
                           _SocialLoginButton(
                             iconPath: 'assets/icons/apple_icon.svg',
-                            onPressed: () {
-                            },
+                            onPressed: () {},
                             // onPressed: controller.appleLogin,
                           ),
 
@@ -833,7 +837,7 @@ class _LoginPageState extends State<LoginPage> {
                           color: const Color(0xFFAFAFAF),
                         ),
                       ),
-                      SizedBox(width: 2,),
+                      SizedBox(width: 2),
                       TextButton(
                         onPressed: () {
                           context.push(AppRoutes.register);
@@ -919,8 +923,7 @@ class _LoginMethodTab extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  bool get isPhone =>
-      label.toLowerCase().contains('phone');
+  bool get isPhone => label.toLowerCase().contains('phone');
 
   @override
   Widget build(BuildContext context) {
@@ -934,13 +937,9 @@ class _LoginMethodTab extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              isPhone
-                  ? Icons.phone_outlined
-                  : Icons.mail_outline_rounded,
+              isPhone ? Icons.phone_outlined : Icons.mail_outline_rounded,
               size: 18.sp,
-              color: isSelected
-                  ? Colors.white
-                  : Colors.white.withOpacity(0.45),
+              color: isSelected ? Colors.white : Colors.white.withOpacity(0.45),
             ),
             SizedBox(width: 8.w),
             Flexible(
@@ -949,8 +948,7 @@ class _LoginMethodTab extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.poppins(
                   fontSize: 14.sp,
-                  fontWeight:
-                  isSelected ? FontWeight.w600 : FontWeight.w400,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                   color: isSelected
                       ? Colors.white
                       : Colors.white.withOpacity(0.45),

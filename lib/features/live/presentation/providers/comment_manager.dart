@@ -70,7 +70,9 @@ class CommentManager extends ChangeNotifier {
       return;
     }
 
-    debugPrint('[LIVE_COMMENT_MANAGER][SUBSCRIBE] manager=${identityHashCode(this)} liveId=$liveId socialMediaLiveId=$socialMediaLiveId');
+    debugPrint(
+      '[LIVE_COMMENT_MANAGER][SUBSCRIBE] manager=${identityHashCode(this)} liveId=$liveId socialMediaLiveId=$socialMediaLiveId',
+    );
 
     // Clean up previous session
     await _cleanup();
@@ -84,7 +86,8 @@ class CommentManager extends ChangeNotifier {
       _isLoadingPreviousComments = true;
       notifyListeners();
       try {
-        final previousComments = await _socialMediaLiveRepository.getLiveComments(socialMediaLiveId);
+        final previousComments = await _socialMediaLiveRepository
+            .getLiveComments(socialMediaLiveId);
         // API returns latest first, so reverse to show oldest first (top to bottom)
         _comments.addAll(previousComments.reversed);
       } catch (e) {
@@ -97,11 +100,13 @@ class CommentManager extends ChangeNotifier {
     }
 
     _commentSub = _socketService.comments.listen((event) {
-      debugPrint('[LIVE_COMMENT_MANAGER][RECEIVE] manager=${identityHashCode(this)} currentSocialMediaLiveId=$_socialMediaLiveId commentId=${event.commentId}');
-      
+      debugPrint(
+        '[LIVE_COMMENT_MANAGER][RECEIVE] manager=${identityHashCode(this)} currentSocialMediaLiveId=$_socialMediaLiveId commentId=${event.commentId}',
+      );
+
       // Since we don't have liveId in the event payload, we rely on the fact that
       // the socket is joined to exactly one room.
-      
+
       // Deduplicate comments
       final commentIdStr = event.commentId.toString();
       final exists = _comments.any((c) => c.id == commentIdStr);
@@ -114,23 +119,32 @@ class CommentManager extends ChangeNotifier {
           userId: event.userId,
           type: LiveInteractionType.comment,
         );
-        
+
         // Remove any optimistic temp comment from same user if it exists
-        _comments.removeWhere((c) => 
-          c.id.startsWith('temp_') && 
-          (c.userId == event.userId || (c.userName == comment.userName && c.message == event.commentText))
+        _comments.removeWhere(
+          (c) =>
+              c.id.startsWith('temp_') &&
+              (c.userId == event.userId ||
+                  (c.userName == comment.userName &&
+                      c.message == event.commentText)),
         );
 
         _comments.add(comment);
-        debugPrint('[LIVE_COMMENT_MANAGER][UPDATE] manager=${identityHashCode(this)} comments=${_comments.length}');
+        debugPrint(
+          '[LIVE_COMMENT_MANAGER][UPDATE] manager=${identityHashCode(this)} comments=${_comments.length}',
+        );
         notifyListeners();
       } else {
-        debugPrint('[LIVE_COMMENT_MANAGER][DEDUPLICATE] manager=${identityHashCode(this)} commentId=${event.commentId}');
+        debugPrint(
+          '[LIVE_COMMENT_MANAGER][DEDUPLICATE] manager=${identityHashCode(this)} commentId=${event.commentId}',
+        );
       }
     });
 
     _likeSub = _socketService.likes.listen((event) {
-      debugPrint('[LIVE_LIKE_MANAGER][RECEIVE] manager=${identityHashCode(this)} likeId=${event.likeId}');
+      debugPrint(
+        '[LIVE_LIKE_MANAGER][RECEIVE] manager=${identityHashCode(this)} likeId=${event.likeId}',
+      );
       // Deduplicate likes
       final likeIdStr = 'like_${event.likeId}';
       final exists = _comments.any((c) => c.id == likeIdStr);
@@ -143,11 +157,12 @@ class CommentManager extends ChangeNotifier {
           userId: event.userId,
           type: LiveInteractionType.heart,
         );
-        
+
         // Remove only ONE optimistic temp heart from same user
-        final index = _comments.indexWhere((c) => 
-          c.id.startsWith('temp_heart_') && 
-          (c.userId == event.userId || c.userName == heart.userName)
+        final index = _comments.indexWhere(
+          (c) =>
+              c.id.startsWith('temp_heart_') &&
+              (c.userId == event.userId || c.userName == heart.userName),
         );
         if (index != -1) {
           _comments.removeAt(index);
@@ -159,9 +174,13 @@ class CommentManager extends ChangeNotifier {
     });
 
     _giftSub = _socketService.gifts.listen((event) {
-      debugPrint('[LIVE_GIFT_MANAGER][RECEIVE] manager=${identityHashCode(this)} giftName=${event.giftName}');
+      debugPrint(
+        '[LIVE_GIFT_MANAGER][RECEIVE] manager=${identityHashCode(this)} giftName=${event.giftName}',
+      );
       // Deduplicate gifts
-      final id = event.transactionId ?? 'gift_${DateTime.now().millisecondsSinceEpoch}';
+      final id =
+          event.transactionId ??
+          'gift_${DateTime.now().millisecondsSinceEpoch}';
       final exists = _comments.any((c) => c.id == id);
       if (!exists) {
         final gift = LiveComment(
@@ -175,10 +194,11 @@ class CommentManager extends ChangeNotifier {
         );
 
         // Remove any optimistic temp gift from same user
-        _comments.removeWhere((c) => 
-          c.id.startsWith('temp_gift_') && 
-          (c.userId == event.senderId || c.userName == gift.userName) &&
-          c.giftType == gift.giftType
+        _comments.removeWhere(
+          (c) =>
+              c.id.startsWith('temp_gift_') &&
+              (c.userId == event.senderId || c.userName == gift.userName) &&
+              c.giftType == gift.giftType,
         );
 
         _comments.add(gift);
@@ -197,8 +217,10 @@ class CommentManager extends ChangeNotifier {
     String? userAvatarUrl,
     String? userId,
   }) async {
-    debugPrint('CommentManager: addComment called. '
-        'initialized=$_isInitialized, liveId=$_socialMediaLiveId');
+    debugPrint(
+      'CommentManager: addComment called. '
+      'initialized=$_isInitialized, liveId=$_socialMediaLiveId',
+    );
 
     if (!_isInitialized || _socialMediaLiveId == null) {
       debugPrint('CommentManager: Error - Not initialized');
@@ -234,7 +256,9 @@ class CommentManager extends ChangeNotifier {
       );
 
       if (!success) {
-        debugPrint('CommentManager: Failed to send comment (API returned false)');
+        debugPrint(
+          'CommentManager: Failed to send comment (API returned false)',
+        );
         _comments.removeWhere((c) => c.id == tempId);
         notifyListeners();
       }

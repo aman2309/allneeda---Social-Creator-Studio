@@ -41,6 +41,7 @@ import 'package:mr_amani_customer_app/core/services/deepar_service.dart';
 import 'package:mr_amani_customer_app/core/utils/ar_session_support.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/features/live/domain/repositories/live_streaming_repository.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/network/api_client.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
@@ -79,6 +80,7 @@ import '../../../../services/permission_helper.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_settings_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/core/download/live_recording_download_service.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_end_dialogs.dart';
@@ -257,6 +259,12 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   /// Prevents overlapping end-live / download flows from power or close taps.
   bool _isEndingLive = false;
 
+  /// Inbox invitations open co-hosts in this page, using the singleton live
+  /// streaming service rather than LiveViewerRtcController.
+  bool _isCohostSession = false;
+  bool _cohostTerminalCleanupStarted = false;
+  SocialMediaLiveProvider? _liveSessionProvider;
+
   // Visual selection for Live sub-tabs: 0 = video, 1 = audio.
   int _liveVisualSelectedIndex = 0;
 
@@ -388,6 +396,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       final cohostAntMediaRoomId = extra['antMediaRoomId'] as String?;
       final cohostAntMediaStreamId = extra['antMediaStreamId'] as String?;
       if (cohost) {
+        _isCohostSession = true;
         print(
           'Cohost mode: isAudioOnly=$isAudioOnly, isAntMedia=$isAntMediaCohost',
         );
@@ -401,8 +410,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           _provider.setLiveWithAudio(false);
         }
 
-          // Agora co-host: already in channel
-          _provider.setRecording(true);
+        // Agora co-host: already in channel
+        _provider.setRecording(true);
         _provider.setStartingLive(false);
       }
 
@@ -659,10 +668,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       debugPrint('🔐 Checking camera & microphone permissions...');
 
       final bool hasPermission = await PermissionHelper.instance
-          .checkCameraAndMicForFeature(
-        context,
-        featureName: 'live streaming',
-      );
+          .checkCameraAndMicForFeature(context, featureName: 'live streaming');
 
       debugPrint('🔐 Permission Result => $hasPermission');
 
@@ -684,8 +690,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
         debugPrint(
           '✅ Provider Updated => '
-              'Video: ${_provider.isLiveWithVideo}, '
-              'Audio: ${_provider.isLiveWithAudio}',
+          'Video: ${_provider.isLiveWithVideo}, '
+          'Audio: ${_provider.isLiveWithAudio}',
         );
 
         await _startLiveStreaming();
@@ -706,8 +712,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
         debugPrint(
           '✅ Provider Updated => '
-              'Video: ${_provider.isLiveWithVideo}, '
-              'Audio: ${_provider.isLiveWithAudio}',
+          'Video: ${_provider.isLiveWithVideo}, '
+          'Audio: ${_provider.isLiveWithAudio}',
         );
 
         await _startAudioLiveStreaming();
@@ -718,13 +724,14 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
       debugPrint(
         '⚠️ No valid live mode selected. '
-            'Video: $useVideo | Audio: $useAudio',
+        'Video: $useVideo | Audio: $useAudio',
       );
     } catch (e, stackTrace) {
       debugPrint('❌ Error while starting live stream: $e');
       debugPrint('📌 StackTrace: $stackTrace');
     }
   }
+
   void _onLiveStreamingUpdate() {
     if (_liveStreamingService.isStreaming) {
       WakelockPlus.enable();
@@ -827,7 +834,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               .where(
                 (f) =>
                     f.id != 'vote' && // vote quick-filter hidden
-                    f.id != 'ar', // AR / star quick-filter hidden (re-enable later)
+                    f.id !=
+                        'ar', // AR / star quick-filter hidden (re-enable later)
               )
               .toList();
           _isLoadingFilters = false;
@@ -911,7 +919,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     FilterItem filter, {
     bool fromScroll = false,
   }) async {
-
     if (filter.type == FilterType.arObject) {
       // Handle AR object selection - show loader, release camera, then show AR inline
       final objectUrl = filter.arObjectUrl ?? '';
@@ -976,17 +983,17 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         //   await _maybeReinitCameraAfterArMode();
         // }
         return; // ignore vote completely
-      // AR quick-filter (3rd star button) — re-enable when adding back to carousel.
-      // } else if (filter.id == 'ar') {
-      //   if (fromScroll) {
-      //     _provider.setSelectedEffect(effect);
-      //     _provider.setUseDeepARCamera(false);
-      //     _provider.setArModeActive(false);
-      //     await _disposeDeepARCamera();
-      //     await _maybeReinitCameraAfterArMode(force: true);
-      //   } else {
-      //     await _beginArObjectMode();
-      //   }
+        // AR quick-filter (3rd star button) — re-enable when adding back to carousel.
+        // } else if (filter.id == 'ar') {
+        //   if (fromScroll) {
+        //     _provider.setSelectedEffect(effect);
+        //     _provider.setUseDeepARCamera(false);
+        //     _provider.setArModeActive(false);
+        //     await _disposeDeepARCamera();
+        //     await _maybeReinitCameraAfterArMode(force: true);
+        //   } else {
+        //     await _beginArObjectMode();
+        //   }
       } else if (DeepAREffects.isSdkEffect(filter.id)) {
         if (_provider.useDeepARCamera &&
             _deepARService.isInitialized &&
@@ -1039,6 +1046,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       debugPrint(stackTrace.toString());
     }
   }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
@@ -1062,6 +1070,56 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     super.didChangeDependencies();
     // Process navigation extras when dependencies change (including initial setup)
     _processNavigationExtras();
+    _liveSessionProvider ??= context.read<SocialMediaLiveProvider>()
+      ..addListener(_onLiveSessionProviderUpdate);
+  }
+
+  void _onLiveSessionProviderUpdate() {
+    final status = _liveSessionProvider?.sessionStatus;
+    if (!_isCohostSession ||
+        status == null ||
+        !status.isTerminal ||
+        _cohostTerminalCleanupStarted) {
+      return;
+    }
+
+    _cohostTerminalCleanupStarted = true;
+    debugPrint(
+      '[LIVE_COHOST_PAGE][TERMINAL_RECEIVED] status=$status '
+      'rtcStreaming=${_liveStreamingService.isStreaming} '
+      'channelJoined=${_liveStreamingService.isChannelJoined}',
+    );
+    unawaited(_endInvitedCohostSession());
+  }
+
+  Future<void> _endInvitedCohostSession({bool notifyBackend = false}) async {
+    try {
+      if (notifyBackend) {
+        final leaveConfirmed = await _liveSessionProvider?.leaveCohost();
+        debugPrint(
+          '[LIVE_COHOST_PAGE][LEAVE_BACKEND] confirmed=$leaveConfirmed',
+        );
+      }
+      await _liveStreamingService.tearDownLiveRtcMedia();
+      debugPrint('[LIVE_COHOST_PAGE][RTC_TEARDOWN_COMPLETE]');
+
+      _stopRecording();
+      _provider.setLiveWithAudio(false);
+      _provider.setLiveWithVideo(false);
+
+      if (mounted && context.canPop()) {
+        context.pop();
+      }
+    } catch (e, stackTrace) {
+      debugPrint('[LIVE_COHOST_PAGE][RTC_TEARDOWN_ERROR] error=$e');
+      debugPrint('$stackTrace');
+      if (mounted) {
+        AppSnackbar.showError(
+          'Could not close the live camera cleanly. Please try again.',
+          context: context,
+        );
+      }
+    }
   }
 
   @override
@@ -1072,6 +1130,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     _provider.removeListener(_onProviderUpdate);
     _cameraManager.removeListener(_onCameraUpdate);
     _liveStreamingService.removeListener(_onLiveStreamingUpdate);
+    _liveSessionProvider?.removeListener(_onLiveSessionProviderUpdate);
 
     // Dispose managers
     _recordingManager.dispose();
@@ -1085,7 +1144,11 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     // Note: Don't dispose _liveStreamingService here as it's a singleton
     // that should persist across page navigations. Just stop streaming if active.
     if (_liveStreamingService.isStreaming) {
-      _liveStreamingService.stopStreaming();
+      if (_isCohostSession) {
+        unawaited(_liveStreamingService.tearDownLiveRtcMedia());
+      } else {
+        unawaited(_liveStreamingService.stopStreaming());
+      }
     }
     _filterPageDebounce?.cancel();
     _cameraSwitchingSafetyTimer?.cancel();
@@ -1829,14 +1892,14 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       _provider.setStartingLive(true);
 
       // Dispose camera controller to release camera resource before Agora takes over
-      // This prevents ERROR_CAMERA_IN_USE errors
+      // This prevents ERROR_CAMERA_IN_USE errors and CameraX assertion crashes
       if (_cameraManager.isCameraInitialized) {
         debugPrint(
-          'Stopping camera controller before starting Agora streaming...',
+          'SocialCreatePage: Releasing camera before Agora transition...',
         );
         await _cameraManager.disposeCamera();
-        // Add a small delay to ensure camera is fully released
-        await Future.delayed(const Duration(milliseconds: 300));
+        // Increased delay to ensure native hardware and observers are fully released
+        await Future.delayed(const Duration(milliseconds: 600));
       }
 
       // If DeepAR is selected for preview/effects, ensure it's initialized and effect loaded
@@ -1954,7 +2017,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     }
   }
 
-
   /// Invite a single friend to the current live (video or audio).
   /// Uses /api/v2/SocialMedia_Live/addUser/:id with body { "userId": "mongo_id" }.
   /// Path param and body userId must be MongoDB ObjectIds.
@@ -2006,19 +2068,15 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
   /// True while the host is in an active live session (recording or publishing).
   bool _isActiveLiveSession() {
-    return _provider.isRecording ||
-        _liveStreamingService.isStreaming;
+    return _provider.isRecording || _liveStreamingService.isStreaming;
   }
 
   /// Close (X) and power both use this: confirm first, then end live and offer download.
-  // Future<void> _handleLiveVideoCloseOrEnd() async {
-  //   if (_isActiveLiveSession()) {
-  //     await _confirmEndLiveAndDownload();
-  //   } else {
-  //     await _exitLiveVideoMode();
-  //   }
-  // }
   Future<void> _handleLiveVideoCloseOrEnd() async {
+    if (_isCohostSession) {
+      await _leaveInvitedCohostSession();
+      return;
+    }
     if (_isActiveLiveSession()) {
       await _confirmEndLiveAndDownload();
     } else {
@@ -2026,201 +2084,140 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     }
   }
 
+  Future<void> _handleLiveAudioCloseOrEnd() async {
+    if (_isCohostSession) {
+      await _leaveInvitedCohostSession();
+      return;
+    }
+    if (_isActiveLiveSession()) {
+      await _confirmEndLiveAndDownload();
+      return;
+    }
+    _provider.setLiveWithAudio(false);
+    _provider.setSelectedModeIndex(3);
+    _provider.setMicExpanded(false);
+    _provider.clearSelectedFriends();
+  }
+
+  Future<void> _leaveInvitedCohostSession() async {
+    if (_cohostTerminalCleanupStarted) return;
+    _cohostTerminalCleanupStarted = true;
+    await _endInvitedCohostSession(notifyBackend: true);
+  }
+
   /// Confirm end live, stop stream, then offer download of the saved recording.
   Future<void> _confirmEndLiveAndDownload() async {
     if (_isEndingLive || !_isActiveLiveSession()) return;
 
     _isEndingLive = true;
+    OverlayEntry? endingProgress;
+
+    void hideEndingProgress() {
+      endingProgress?.remove();
+      endingProgress = null;
+    }
 
     try {
       final confirmed = await LiveEndDialogs.showEndLiveConfirmation(context);
-
       if (!confirmed || !mounted) return;
 
-      // Stop host timer/UI immediately after "End now".
+      debugPrint('[LIVE_REPLAY][END_START]');
+      endingProgress = LiveEndDialogs.showEndingProgress(context);
+
+      // Stop new host interactions immediately while the authoritative backend
+      // end request is in flight.
       _userStoppedAntMedia = true;
+
+      final provider = context.read<SocialMediaLiveProvider>();
+      final liveId = _liveStreamingService.currentLiveMongoId;
+      final sessionEventId =
+          _liveStreamingService.currentLiveId?.toString() ?? liveId;
+
+      // End on the backend before leaving the socket room or asking about the
+      // replay. The backend DELETE is responsible for broadcasting live:ended
+      // to every co-host and viewer in the room.
+      debugPrint('[LIVE_REPLAY][BACKEND_END_START]');
+      final backendEnded = await _liveStreamingService.endLiveSession().timeout(
+        const Duration(seconds: 15),
+        onTimeout: () {
+          debugPrint('[LIVE_REPLAY][BACKEND_END_TIMEOUT]');
+          return false;
+        },
+      );
+      if (!backendEnded) {
+        throw StateError('Backend did not confirm that the live ended');
+      }
+      debugPrint('[LIVE_REPLAY][BACKEND_END_DONE]');
       _stopRecording();
 
-      debugPrint('🎥 Stopping local recording...');
-      await _liveStreamingService.stopLocalRecordingForDownload();
-
-      debugPrint(
-        '🎥 LOCAL RECORDING PATH => ${_liveStreamingService.localRecordingPath}',
+      // The backend has confirmed termination, so the host can now safely
+      // leave RTC without creating a room where co-hosts continue alone.
+      await _tearDownLiveMediaAfterHostEnd().timeout(
+        const Duration(seconds: 10),
+        onTimeout: () => debugPrint('[LIVE_REPLAY][RTC_TEARDOWN_TIMEOUT]'),
       );
 
-      debugPrint(
-        '🎥 LOCAL RECORDING ACTIVE => ${_liveStreamingService.isLocalRecording}',
-      );
+      // Apply terminal state locally as a fallback. The host may not receive
+      // its own broadcast, depending on backend socket semantics.
+      if (sessionEventId != null) {
+        await provider.handleLiveEnded(liveId: sessionEventId);
+      }
 
-      if (_liveStreamingService.localRecordingPath != null) {
-        final file = File(_liveStreamingService.localRecordingPath!);
+      hideEndingProgress();
 
-        debugPrint(
-          '🎥 FILE EXISTS => ${file.existsSync()}',
-        );
+      // The session is now terminal for all participants. Replay processing is
+      // a separate post-live decision and must never delay live termination.
+      bool shouldPublish = false;
+      if (mounted) {
+        final result = await LiveEndDialogs.showPublishReplayDialog(context);
+        shouldPublish = result == true;
+      }
 
-        if (file.existsSync()) {
-          debugPrint(
-            '🎥 FILE SIZE => ${file.lengthSync()} bytes',
-          );
+      // Handle publishing if chosen.
+      if (shouldPublish && liveId != null) {
+        debugPrint('[LIVE_REPLAY][PUBLISH_START]');
+        final success = await provider
+            .publishReplay(); // Calls recording/publish
+        if (success && mounted) {
+          AppSnackbar.showSuccess('Replay published successfully.');
         }
       }
 
-      await LiveEndDialogs.runAfterEndNowConfirmed(
-        context,
-        prepareDownload: () async {
-          debugPrint('🎥 Calling finalizeHostLiveEnd()');
-
-          final source = await _liveStreamingService.finalizeHostLiveEnd(
-            antMediaStreamId: _liveStreamingService.antMediaStreamId,
-          );
-
-          debugPrint(
-            '🎥 FINALIZE RESULT'
-                '\nlocalPath=${source.localPath}'
-                '\nremoteUrl=${source.remoteUrl}'
-                '\nmongoId=${source.liveMongoId}'
-                '\nready=${source.isDownloadReady}',
-          );
-
-          // unawaited(_tearDownLiveMediaAfterHostEnd());
-
-          return source;
-        },
-        onDownload: (source) async {
-          var remoteUrl = source.remoteUrl;
-          final mongoId = source.liveMongoId;
-
-          debugPrint(
-            '🎥 DOWNLOAD START'
-                '\nlocal=${source.localPath}'
-                '\nremote=$remoteUrl'
-                '\nmongoId=$mongoId',
-          );
-
-          // Only call backend if local file is unavailable
-          if ((source.localPath == null ||
-              !File(source.localPath!).existsSync()) &&
-              (remoteUrl == null || remoteUrl.isEmpty) &&
-              mongoId != null &&
-              mongoId.isNotEmpty) {
-            debugPrint(
-              '🌐 No local recording found. Trying backend download API...',
-            );
-
-            remoteUrl = await _liveStreamingService.fetchLiveDownloadUrl(
-              mongoId,
-              pollUntilReady: true,
-            );
-
-            debugPrint(
-              '🌐 Backend download URL => $remoteUrl',
-            );
-          }
-
-          await LiveRecordingDownloadService.download(
-            context: context,
-            remoteUrl: remoteUrl,
-            localPath: source.localPath,
-          );
-        },
-      );
-
-      // Clear only after download flow finishes
-      _liveStreamingService.clearRecordingCache();
-
+      await _exitLiveVideoMode();
+    } catch (e, s) {
+      debugPrint('[LIVE_REPLAY][END_ERROR] error=$e');
+      debugPrint('$s');
+      _userStoppedAntMedia = false;
+      hideEndingProgress();
       if (mounted) {
-        await _exitLiveVideoMode();
+        AppSnackbar.showError(
+          'Could not end the live session. Please check your connection and try again.',
+        );
       }
-    } catch (e, stackTrace) {
-      debugPrint('❌ End Live Error: $e');
-      debugPrint('$stackTrace');
     } finally {
-      _isEndingLive = false;
+      hideEndingProgress();
+      if (mounted) {
+        setState(() => _isEndingLive = false);
+      }
     }
   }
-  // Future<void> _confirmEndLiveAndDownload() async {
-  //   if (_isEndingLive || !_isActiveLiveSession()) return;
-  //
-  //   _isEndingLive = true;
-  //
-  //   try {
-  //     final confirmed =
-  //     await LiveEndDialogs.showEndLiveConfirmation(context);
-  //
-  //     if (!confirmed || !mounted) return;
-  //
-  //     // Stop timer
-  //     _stopRecording();
-  //
-  //     // Stop live completely
-  //     await _liveStreamingService.stopStreaming();
-  //
-  //     if (!mounted) return;
-  //
-  //     // Success popup
-  //     await showDialog(
-  //       context: context,
-  //       barrierDismissible: false,
-  //       builder: (_) => AlertDialog(
-  //         backgroundColor: Colors.black,
-  //         shape: RoundedRectangleBorder(
-  //           borderRadius: BorderRadius.circular(16),
-  //         ),
-  //         content: const Text(
-  //           'Live ended successfully',
-  //           textAlign: TextAlign.center,
-  //           style: TextStyle(
-  //             color: Colors.white,
-  //             fontSize: 16,
-  //             fontWeight: FontWeight.w500,
-  //           ),
-  //         ),
-  //         actions: [
-  //           TextButton(
-  //             onPressed: () => Navigator.pop(context),
-  //             child: const Text(
-  //               'Dismiss',
-  //               style: TextStyle(color: Colors.white),
-  //             ),
-  //           ),
-  //         ],
-  //       ),
-  //     );
-  //
-  //     // Cleanup
-  //     _provider.clearSelectedFriends();
-  //     _provider.setRecording(false);
-  //     _provider.setStartingLive(false);
-  //
-  //     _liveStreamingService.clearRecordingCache();
-  //
-  //     if (!_cameraManager.isCameraInitialized &&
-  //         _cameraManager.hasCameraPermission) {
-  //       await _cameraManager.initializeCamera();
-  //     }
-  //
-  //     if (!mounted) return;
-  //
-  //     // Back to Go Live screen
-  //     _provider.setLiveWithVideo(false);
-  //     _provider.setLiveWithAudio(false);
-  //
-  //     setState(() {});
-  //   } catch (e) {
-  //     debugPrint('End Live Error: $e');
-  //   } finally {
-  //     _isEndingLive = false;
-  //   }
-  // }
+
   Future<void> _exitLiveVideoMode() async {
+    debugPrint('[LIVE_REPLAY][EXIT_MODE]');
     _antMediaAutoStartScheduled = false;
     _antMediaConnectionFailed = false;
     _provider.setLiveWithVideo(false);
+    _provider.setLiveWithAudio(false);
     _provider.setSelectedModeIndex(3);
+    _provider.setMicExpanded(false);
     _provider.clearSelectedFriends();
     _liveStreamingService.clearRecordingCache();
-    // Navigator.pop(context);
+
+    // Ensure camera is reinitialized for regular mode
+    if (!_cameraManager.isCameraInitialized &&
+        _cameraManager.hasCameraPermission) {
+      await _cameraManager.initializeCamera();
+    }
   }
 
   /// Agora/Ant Media teardown after DELETE + download API (non-blocking for dialog).
@@ -2233,27 +2230,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         );
         _restreamService.setConnected(false);
       }
-
-      // if (_provider.useAntMedia) {
-      //   _userStoppedAntMedia = true;
-      //   _antMediaAutoStartScheduled = true;
-      //   await _antMediaService.stopPublishing();
-      //   _liveStreamingService.setAntMediaStreaming(false);
-      //   if (mounted) {
-      //     setState(() {
-      //       _antMediaLocalStream = null;
-      //       _antMediaRemoteStreams.clear();
-      //       _currentAntMediaRoomId = null;
-      //     });
-      //   }
-      // } else {
-        await _liveStreamingService.tearDownLiveRtcMedia();
-      // }
-
-      if (!_cameraManager.isCameraInitialized &&
-          _cameraManager.hasCameraPermission) {
-        await _cameraManager.initializeCamera();
-      }
+      await _liveStreamingService.tearDownLiveRtcMedia();
     } catch (e) {
       debugPrint('SocialCreatePage: tearDownLiveMediaAfterHostEnd failed - $e');
     }
@@ -2357,22 +2334,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     }
   }
 
-
-  /// Stop audio-only live streaming
-  Future<void> _stopAudioLiveStreaming() async {
-    try {
-      // Stop Agora streaming
-      await _liveStreamingService.stopStreaming();
-
-      // Stop UI recording state
-      _stopRecording();
-
-      debugPrint('Audio live streaming stopped successfully');
-    } catch (e) {
-      debugPrint('Failed to stop audio live streaming: $e');
-    }
-  }
-
   String _getBackgroundImage() {
     // Live with Video mode has its own background
     if (_provider.isLiveWithVideo) {
@@ -2420,43 +2381,36 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   //   );
   // }
   Widget _buildLiveSubTab(
-      String label,
-      IconData icon,
-      bool isSelected,
-      VoidCallback onTap,
-      ) {
+    String label,
+    IconData icon,
+    bool isSelected,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         height: double.infinity,
-        padding: EdgeInsets.symmetric(
-          horizontal: 8.w,
-          vertical: 10.h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 10.h),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30.r),
           gradient: isSelected
               ? const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [
-              Color(0xFF299FF1),
-              Color(0xFFB33BC2),
-              Color(0xFFF9246B),
-            ],
-          )
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Color(0xFF299FF1),
+                    Color(0xFFB33BC2),
+                    Color(0xFFF9246B),
+                  ],
+                )
               : null,
           color: isSelected ? null : Colors.transparent,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: 18.w,
-              color: Colors.white,
-            ),
+            Icon(icon, size: 18.w, color: Colors.white),
             SizedBox(width: 8.w),
             Flexible(
               child: Text(
@@ -3319,20 +3273,20 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
                   switch (index) {
                     case 0:
-                    // POST
+                      // POST
                       break;
 
                     case 1:
-                    // TEMPLATES
+                      // TEMPLATES
                       break;
 
                     case 2:
-                    // CHALLENGES
+                      // CHALLENGES
                       break;
 
                     case 3:
-                    // LIVE
-                    // Live tab - show sub-tabs for live with video/audio
+                      // LIVE
+                      // Live tab - show sub-tabs for live with video/audio
                       break;
                   }
                 },
@@ -3379,7 +3333,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
@@ -3419,13 +3372,10 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               if (value == ChallengeType.quickVote) {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => QuickVoteScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => QuickVoteScreen()),
                 );
               }
               if (value == ChallengeType.vsChallenge) {
-
                 final result = await showVsChallengeBottomSheet(context);
 
                 if (result == null) return;
@@ -3442,66 +3392,57 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                 return;
               }
               if (value == ChallengeType.rating) {
-
                 context.push(
                   AppRoutes.createRatingChallenge,
                   extra: {
                     "title": "Rating",
-                    "challengeType":ChallengeType.rating,
+                    "challengeType": ChallengeType.rating,
                   },
                 );
 
                 return;
               }
               if (value == ChallengeType.opinion) {
-
                 context.push(
                   AppRoutes.createOpinion,
                   extra: {
                     "title": "Opinion",
-                    "challengeType":ChallengeType.opinion,
+                    "challengeType": ChallengeType.opinion,
                   },
                 );
 
                 return;
               }
               if (value == ChallengeType.local) {
-
                 context.push(
                   AppRoutes.createLocal,
                   extra: {
                     "title": "Local",
-                    "challengeType":ChallengeType.local,
+                    "challengeType": ChallengeType.local,
                   },
                 );
 
                 return;
               }
               if (value == ChallengeType.business) {
-
                 context.push(
                   AppRoutes.createBusiness,
                   extra: {
                     "title": "Business",
-                    "challengeType":ChallengeType.business,
+                    "challengeType": ChallengeType.business,
                   },
                 );
 
                 return;
               }
               if (value == ChallengeType.group) {
-
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => GroupScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => GroupScreen()),
                 );
 
                 return;
               }
-
-
             },
             onClose: () {
               _provider.setMainTabIndex(0); // Reset to Post tab
@@ -3519,29 +3460,29 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       Widget? cameraPreview;
 
       if (_provider.useAntMedia) {
-          cameraPreview = Container(
-            color: Colors.black,
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (_provider.isStartingLive)
-                    const ThemedLoader(useLightColor: true)
-                  else
-                    Icon(Icons.live_tv, color: Colors.white54, size: 64.w),
-                  SizedBox(height: 16.h),
-                  Text(
-                    _provider.isStartingLive
-                        ? 'Connecting to Ant Media...'
-                        : _antMediaConnectionFailed
-                        ? 'Connection failed. Tap Go Live to retry.'
-                        : 'Tap Go Live to start streaming',
-                    style: TextStyle(color: Colors.white70, fontSize: 16.sp),
-                  ),
-                ],
-              ),
+        cameraPreview = Container(
+          color: Colors.black,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (_provider.isStartingLive)
+                  const ThemedLoader(useLightColor: true)
+                else
+                  Icon(Icons.live_tv, color: Colors.white54, size: 64.w),
+                SizedBox(height: 16.h),
+                Text(
+                  _provider.isStartingLive
+                      ? 'Connecting to Ant Media...'
+                      : _antMediaConnectionFailed
+                      ? 'Connection failed. Tap Go Live to retry.'
+                      : 'Tap Go Live to start streaming',
+                  style: TextStyle(color: Colors.white70, fontSize: 16.sp),
+                ),
+              ],
             ),
-          );
+          ),
+        );
       } else if (_liveStreamingService.isInitialized &&
           _liveStreamingService.engine != null) {
         // Agora is initialized - use Agora preview
@@ -3590,7 +3531,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         );
       }
 
-
       return ListenableBuilder(
         listenable: Listenable.merge([
           _liveStreamingService,
@@ -3632,9 +3572,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           },
           onMoreTap: () {
             LiveSettingsBottomSheet.show(
-                context,
-                provider: _provider,
-                liveId: _liveStreamingService.currentLiveMongoId.toString(),
+              context,
+              provider: _provider,
+              liveId: _liveStreamingService.currentLiveMongoId.toString(),
             );
           },
           onClose: _handleLiveVideoCloseOrEnd,
@@ -3670,31 +3610,26 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           //
           // },
           onBringFriendsTap: () async {
+            final liveProvider = context.read<SocialMediaLiveProvider>();
 
-            final invited =
-            await BringFriendsV2BottomSheet.show(
-                context,
-                liveId: _liveStreamingService.currentLiveMongoId??''
+            final invited = await BringFriendsV2BottomSheet.show(
+              context,
+              liveId: _liveStreamingService.currentLiveMongoId ?? '',
+              provider: liveProvider,
             );
 
             if (invited == true) {
-
-              context
-                  .read<SocialMediaLiveProvider>()
-                  .getInviteGuestList(
-                liveId: _liveStreamingService.currentLiveMongoId ??'',
+              liveProvider.getInviteGuestList(
+                liveId: _liveStreamingService.currentLiveMongoId ?? '',
               );
-
             }
-
           },
 
           onRecordTap: () async {
             if (_provider.isRecording) {
-              await _confirmEndLiveAndDownload();
+              await _handleLiveVideoCloseOrEnd();
             } else {
-                await _startLiveStreaming();
-
+              await _startLiveStreaming();
             }
           },
           isRecording: _provider.isRecording,
@@ -3805,7 +3740,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             }
           },
           onCameraSwitchTap: () async {
-           if (_liveStreamingService.isInitialized) {
+            if (_liveStreamingService.isInitialized) {
               await _liveStreamingService.switchCamera();
             } else if (_provider.useDeepARCamera) {
               await DeepARService.instance.switchCamera();
@@ -3863,33 +3798,29 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             //     cameraController: _cameraManager.cameraController,
             //     backgroundImagePath: _liveVideoBackgroundPath,
             //   ),
-
             Positioned.fill(
               child: _liveVisualSelectedIndex == 1
-                  ? const ColoredBox(
-                color: Colors.black,
-              )
+                  ? const ColoredBox(color: Colors.black)
                   : (_provider.useDeepARCamera &&
-                  _provider.selectedEffect != null)
+                        _provider.selectedEffect != null)
                   ? DeepARCameraWidget(
-                initialEffect: _provider.selectedEffect?.id,
-                onInitialized: () {
-                  debugPrint('DeepAR initialized in Live selection preview');
-                },
-                onError: (error) {
-                  debugPrint(error.toString());
-                },
-              )
+                      initialEffect: _provider.selectedEffect?.id,
+                      onInitialized: () {
+                        debugPrint(
+                          'DeepAR initialized in Live selection preview',
+                        );
+                      },
+                      onError: (error) {
+                        debugPrint(error.toString());
+                      },
+                    )
                   : SocialCameraBackground(
-                isPhotoMode: true,
-                isVideoMode: false,
-                hasCameraPermission:
-                _cameraManager.hasCameraPermission,
-                cameraController:
-                _cameraManager.cameraController,
-                backgroundImagePath:
-                _liveVideoBackgroundPath,
-              ),
+                      isPhotoMode: true,
+                      isVideoMode: false,
+                      hasCameraPermission: _cameraManager.hasCameraPermission,
+                      cameraController: _cameraManager.cameraController,
+                      backgroundImagePath: _liveVideoBackgroundPath,
+                    ),
             ),
             // Safe area content
             SafeArea(
@@ -3923,69 +3854,68 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
                   // Practice mode overlay near top (title + description + Practice now)
                   if (_liveVisualSelectedIndex == 0)
-                  Positioned(
-                    // left: 22.w,
-                    right: 10.w,
-                    top: 5.h,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Text(
-                        //   'Practice mode is available',
-                        //   style: AppTypography.bodyLarge.copyWith(
-                        //     color: Colors.white,
-                        //     fontWeight: FontWeight.w600,
-                        //     fontSize: 20.sp,
-                        //   ),
-                        // ),
-                        // SizedBox(height: 8.h),
-                        // Text(
-                        //   'This mode is only visible to you. You’ll have 30 seconds or more to explore LIVE features.',
-                        //   style: AppTypography.bodySmall.copyWith(
-                        //     color: Colors.white.withOpacity(0.85),
-                        //     fontSize: 12.sp,
-                        //   ),
-                        // ),
-                        SizedBox(height: 12.h),
-                        GestureDetector(
-                          onTap: () async {
-                            // Open practice video in an in-app WebView dialog
-                            const videoUrl =
-                                'https://www.youtube.com/shorts/PL1hVDIusE4';
-                            await showDialog(
-                              context: context,
-                              builder: (context) =>
-                                  PracticeVideoDialog(videoUrl: videoUrl),
-                            );
-                          },
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 20.w,
-                              vertical: 12.h,
-                            ),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 1.5,
+                    Positioned(
+                      // left: 22.w,
+                      right: 10.w,
+                      top: 5.h,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Text(
+                          //   'Practice mode is available',
+                          //   style: AppTypography.bodyLarge.copyWith(
+                          //     color: Colors.white,
+                          //     fontWeight: FontWeight.w600,
+                          //     fontSize: 20.sp,
+                          //   ),
+                          // ),
+                          // SizedBox(height: 8.h),
+                          // Text(
+                          //   'This mode is only visible to you. You’ll have 30 seconds or more to explore LIVE features.',
+                          //   style: AppTypography.bodySmall.copyWith(
+                          //     color: Colors.white.withOpacity(0.85),
+                          //     fontSize: 12.sp,
+                          //   ),
+                          // ),
+                          SizedBox(height: 12.h),
+                          GestureDetector(
+                            onTap: () async {
+                              // Open practice video in an in-app WebView dialog
+                              const videoUrl =
+                                  'https://www.youtube.com/shorts/PL1hVDIusE4';
+                              await showDialog(
+                                context: context,
+                                builder: (context) =>
+                                    PracticeVideoDialog(videoUrl: videoUrl),
+                              );
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 20.w,
+                                vertical: 12.h,
                               ),
-                              borderRadius: BorderRadius.circular(30.r),
-                              color: Colors.transparent,
-                            ),
-                            child: Text(
-                              'Practice now',
-                              style: AppTypography.bodyMedium.copyWith(
-                                color: Colors.white,
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.w600,
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 1.5,
+                                ),
+                                borderRadius: BorderRadius.circular(30.r),
+                                color: Colors.transparent,
                               ),
-                              textAlign: TextAlign.center,
+                              child: Text(
+                                'Practice now',
+                                style: AppTypography.bodyMedium.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-
 
                   // Row of icon buttons (Flip, Enhance, Effects, Settings, Share) above Go LIVE
                   // if (_liveVisualSelectedIndex == 0)
@@ -4135,22 +4065,18 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                   //     ),
                   //   ),
                   // ),
-
-
                   if (_liveVisualSelectedIndex == 1)
                     Positioned.fill(
                       child: SafeArea(
                         child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            0.w,
-                            0.h,
-                            0.w,
-                            220.h,
-                          ),
+                          padding: EdgeInsets.fromLTRB(0.w, 0.h, 0.w, 220.h),
                           child: Container(
                             decoration: BoxDecoration(
                               color: const Color(0xff1A1A1A),
-                              borderRadius: BorderRadius.only(bottomRight: Radius.circular(45),bottomLeft: Radius.circular(45)),
+                              borderRadius: BorderRadius.only(
+                                bottomRight: Radius.circular(45),
+                                bottomLeft: Radius.circular(45),
+                              ),
                             ),
                             child: Column(
                               children: [
@@ -4159,17 +4085,23 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                                   top: 10.h,
                                   child: GestureDetector(
                                     onTap: () {
-                                      _provider.setMainTabIndex(0); // Reset to Post tab
+                                      _provider.setMainTabIndex(
+                                        0,
+                                      ); // Reset to Post tab
                                     },
                                     child: Align(
                                       alignment: AlignmentGeometry.topLeft,
                                       child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 18.0,vertical: 20),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 18.0,
+                                          vertical: 20,
+                                        ),
                                         child: Container(
                                           width: 40.w,
                                           height: 40.h,
                                           decoration: BoxDecoration(
-                                            color: AppColors.cameraSemiTransparentWhite23,
+                                            color: AppColors
+                                                .cameraSemiTransparentWhite23,
                                             shape: BoxShape.circle,
                                           ),
                                           child: Center(
@@ -4185,13 +4117,11 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                                   ),
                                 ),
 
-
                                 SizedBox(height: 16.h),
 
                                 //----------------------------------
                                 // MIC
                                 //----------------------------------
-
                                 Container(
                                   width: 130.w,
                                   height: 130.w,
@@ -4233,7 +4163,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                                 //----------------------------------
                                 // TITLE
                                 //----------------------------------
-
                                 Text(
                                   "Go LIVE with audio",
                                   textAlign: TextAlign.center,
@@ -4251,9 +4180,10 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                                 //----------------------------------
                                 // DESCRIPTION
                                 //----------------------------------
-
                                 Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 16.w,
+                                  ),
                                   child: Text(
                                     "Listeners will only listen to your audio.No camera access required.",
                                     textAlign: TextAlign.center,
@@ -4456,7 +4386,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                               'Live with video',
                               Icons.videocam_outlined,
                               _liveVisualSelectedIndex == 0,
-                                  () {
+                              () {
                                 setState(() {
                                   _liveVisualSelectedIndex = 0;
                                 });
@@ -4469,7 +4399,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                               'Audio only',
                               Icons.mic_none_rounded,
                               _liveVisualSelectedIndex == 1,
-                                  () {
+                              () {
                                 setState(() {
                                   _liveVisualSelectedIndex = 1;
                                 });
@@ -4496,24 +4426,23 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
                         switch (index) {
                           case 0:
-                          // POST
+                            // POST
                             break;
 
                           case 1:
-                          // TEMPLATES
+                            // TEMPLATES
                             break;
 
                           case 2:
-                          // CHALLENGES
+                            // CHALLENGES
                             break;
 
                           case 3:
-                          // LIVE
-                          // Live tab - show sub-tabs for live with video/audio
+                            // LIVE
+                            // Live tab - show sub-tabs for live with video/audio
                             break;
                         }
                       },
-
                     ),
                   ),
                 ],
@@ -4566,16 +4495,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           },
 
           onClose: () async {
-
-            // Stop audio streaming if active (Agora or Ant Media)
-            if (_provider.isRecording) {
-
-                await _stopAudioLiveStreaming();
-            }
-            _provider.setLiveWithAudio(false);
-            _provider.setSelectedModeIndex(3); // Reset to Photo
-            _provider.setMicExpanded(false);
-            _provider.clearSelectedFriends();
+            await _handleLiveAudioCloseOrEnd();
           },
           // onBringFriendsTap: () async {
           //   // final selectedFriends = await BringFriendsBottomSheet.show(context);
@@ -4589,31 +4509,27 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           //   }
           // },
           onBringFriendsTap: () async {
+            final liveProvider = context.read<SocialMediaLiveProvider>();
 
-            final invited =
-            await BringFriendsV2BottomSheet.show(
-                context,
-                liveId: _liveStreamingService.currentLiveMongoId??''
+            final invited = await BringFriendsV2BottomSheet.show(
+              context,
+              liveId: _liveStreamingService.currentLiveMongoId ?? '',
+              provider: liveProvider,
             );
 
             if (invited == true) {
-
-              context
-                  .read<SocialMediaLiveProvider>()
-                  .getInviteGuestList(
-                liveId: _liveStreamingService.currentLiveMongoId ??'',
+              liveProvider.getInviteGuestList(
+                liveId: _liveStreamingService.currentLiveMongoId ?? '',
               );
-
             }
-
           },
 
           onRecordTap: () async {
             // Handle record action for live audio (Agora or Ant Media)
             if (_provider.isRecording) {
-                await _stopAudioLiveStreaming();
+              await _handleLiveAudioCloseOrEnd();
             } else {
-                await _startAudioLiveStreaming();
+              await _startAudioLiveStreaming();
             }
           },
           isRecording: _provider.isRecording,
@@ -4721,8 +4637,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               liveId: _liveStreamingService.currentLiveMongoId.toString(),
             );
           },
-
-
         ),
       );
     }

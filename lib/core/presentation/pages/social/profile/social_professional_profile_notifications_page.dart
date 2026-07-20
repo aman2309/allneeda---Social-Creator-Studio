@@ -239,7 +239,9 @@ class _SocialProfessionalProfileNotificationsPageState
             Padding(
               padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 40.h),
               child: GestureDetector(
-                onTap: _isSubmitting ? null : () => _createProfessionalProfile(context),
+                onTap: _isSubmitting
+                    ? null
+                    : () => _createProfessionalProfile(context),
                 child: Container(
                   width: double.infinity,
                   height: 48.h,

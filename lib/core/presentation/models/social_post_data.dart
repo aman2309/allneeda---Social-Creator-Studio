@@ -92,10 +92,7 @@ class SocialPostData {
 
 /// Helper class for media items
 class SocialPostMediaItem {
-  SocialPostMediaItem({
-    required this.url,
-    required this.isVideo,
-  });
+  SocialPostMediaItem({required this.url, required this.isVideo});
 
   final String url;
   final bool isVideo;

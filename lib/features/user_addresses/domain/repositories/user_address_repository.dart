@@ -20,6 +20,3 @@ abstract class UserAddressRepository {
 
   Future<Either<Failure, void>> deleteUserAddress(int addressId);
 }
-
-
-

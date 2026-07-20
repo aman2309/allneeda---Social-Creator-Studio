@@ -9,4 +9,3 @@ abstract class PrivacyPolicyRepository {
     int limit = 10,
   });
 }
-

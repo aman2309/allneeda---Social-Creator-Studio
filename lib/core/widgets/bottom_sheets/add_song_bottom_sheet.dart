@@ -35,7 +35,7 @@ class Song {
 }
 
 /// Bottom sheet for adding songs
-class AddSongBottomSheet extends StatefulWidget{
+class AddSongBottomSheet extends StatefulWidget {
   const AddSongBottomSheet({super.key, this.parentContext});
 
   final BuildContext? parentContext;
@@ -129,11 +129,12 @@ class _AddSongBottomSheetState extends State<AddSongBottomSheet> {
           _isPlaying = state.playing;
           _isLoadingAudio =
               state.processingState == ProcessingState.loading ||
-                  state.processingState == ProcessingState.buffering;
+              state.processingState == ProcessingState.buffering;
         });
       }
     });
   }
+
   @override
   void dispose() {
     _searchDebounceTimer?.cancel();
@@ -144,7 +145,7 @@ class _AddSongBottomSheetState extends State<AddSongBottomSheet> {
 
   void _onSearchChanged() {
     final query = _searchController.text.trim();
-    
+
     // Cancel previous timer
     _searchDebounceTimer?.cancel();
 
@@ -180,10 +181,7 @@ class _AddSongBottomSheetState extends State<AddSongBottomSheet> {
     });
 
     try {
-      final tracks = await _audiusService.searchTracks(
-        query: query,
-        limit: 50,
-      );
+      final tracks = await _audiusService.searchTracks(query: query, limit: 50);
 
       if (mounted) {
         setState(() {
@@ -234,7 +232,6 @@ class _AddSongBottomSheetState extends State<AddSongBottomSheet> {
   //     }
   //   }
   // }
-
 
   Future<void> _loadTrendingTracks({bool isFirstLoad = false}) async {
     // ✅ First time → shimmer
@@ -324,7 +321,8 @@ class _AddSongBottomSheetState extends State<AddSongBottomSheet> {
     // Stop any playing audio
     _stopPlayback();
     // Ensure song has streamUrl for playback (API may not always return it)
-    final songToReturn = (song.streamUrl == null || song.streamUrl!.isEmpty) &&
+    final songToReturn =
+        (song.streamUrl == null || song.streamUrl!.isEmpty) &&
             song.trackId != null &&
             song.trackId!.isNotEmpty
         ? Song(
@@ -440,9 +438,7 @@ class _AddSongBottomSheetState extends State<AddSongBottomSheet> {
 
     // ✅ Second time normal loader (optional)
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (_errorMessage != null) {
@@ -656,199 +652,206 @@ class _SongItem extends StatelessWidget {
         children: [
           // Album art
           SizedBox(
-          width: 54.w,
-          height: 42.h,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Main album art (circular, positioned on top)
-              Positioned(
-                left: 7.w,
-                top: 3.h,
-                child: Container(
-                  width: 39.w,
-                  height: 39.h,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: ClipOval(
-                    child:
-                        song.albumArtUrl != null && song.albumArtUrl!.isNotEmpty
-                        ? Image.network(
-                            song.albumArtUrl!,
-                            width: 39.w,
-                            height: 39.h,
-                            fit: BoxFit.cover,
-                            loadingBuilder: (context, child, loadingProgress) {
-                              if (loadingProgress == null) return child;
-                              return Container(
-                                width: 39.w,
-                                height: 39.h,
-                                color: Colors.grey[800],
-                                child: Center(
-                                  child: ThemedLoader(
-                                    value:
-                                        loadingProgress.expectedTotalBytes !=
-                                            null
-                                        ? loadingProgress
-                                                  .cumulativeBytesLoaded /
-                                              loadingProgress
-                                                  .expectedTotalBytes!
-                                        : null,
-                                    strokeWidth: 2,
-                                    useLightColor: true,
-                                  ),
-                                ),
-                              );
-                            },
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(
-                                  width: 39.w,
-                                  height: 39.h,
-                                  color: Colors.grey[800],
-                                  child: Icon(
-                                    Icons.music_note,
-                                    color: Colors.white,
-                                    size: 20.w,
-                                  ),
-                                ),
-                          )
-                        : song.albumArtPath.isNotEmpty
-                        ? Image.asset(
-                            song.albumArtPath,
-                            width: 39.w,
-                            height: 39.h,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(
-                                  width: 39.w,
-                                  height: 39.h,
-                                  color: Colors.grey[800],
-                                  child: Icon(
-                                    Icons.music_note,
-                                    color: Colors.white,
-                                    size: 20.w,
-                                  ),
-                                ),
-                          )
-                        : Container(
-                            width: 39.w,
-                            height: 39.h,
-                            color: Colors.grey[800],
-                            child: Icon(
-                              Icons.music_note,
-                              color: Colors.white,
-                              size: 20.w,
-                            ),
-                          ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(width: 10.w),
-        // Song title
-        Expanded(
-          child: Text(
-            song.title,
-            style: GoogleFonts.poppins(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-              height: 1.4,
-              letterSpacing: 0.2,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        SizedBox(width: 10.w),
-        // Play/Pause button
-        if (onPlayPause != null &&
-            song.streamUrl != null &&
-            song.streamUrl!.isNotEmpty)
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onPlayPause,
-            child: Container(
-              width: 36.w,
-              height: 36.h,
-              decoration: BoxDecoration(
-                color: isPlaying ? const Color(0xFFFF467E) : Colors.transparent,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isPlaying
-                      ? const Color(0xFFFF467E)
-                      : Colors.white.withOpacity(0.3),
-                  width: 1.5,
-                ),
-              ),
-              child: Center(
-                child: isLoading
-                    ? SizedBox(
-                        width: 16.w,
-                        height: 16.h,
-                        child: ThemedLoader(
-                          color: isPlaying ? Colors.white : AppColors.dashboardPink,
-                          size: 16.w,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Icon(
-                        isPlaying ? Icons.pause : Icons.play_arrow,
-                        color: isPlaying
-                            ? Colors.white
-                            : const Color(0xFFFF467E),
-                        size: 20.w,
-                      ),
-              ),
-            ),
-          ),
-        SizedBox(width: 10.w),
-        // Add button
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onAdd,
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 3.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2A2623),
-              borderRadius: BorderRadius.circular(100.r),
-              border: Border.all(color: const Color(0xFF2A2623), width: 1.w),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+            width: 54.w,
+            height: 42.h,
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                SvgPicture.asset(
-                  'assets/icons/social/add_song_add.svg',
-                  width: 24.w,
-                  height: 24.h,
-                  colorFilter: const ColorFilter.mode(
-                    Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                  errorBuilder: (context, error, stackTrace) =>
-                      Icon(Icons.add, color: Colors.white, size: 24.w),
-                ),
-                SizedBox(width: 5.w),
-                Text(
-                  'Add',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                    height: 1.4,
-                    letterSpacing: 0.2,
+                // Main album art (circular, positioned on top)
+                Positioned(
+                  left: 7.w,
+                  top: 3.h,
+                  child: Container(
+                    width: 39.w,
+                    height: 39.h,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: ClipOval(
+                      child:
+                          song.albumArtUrl != null &&
+                              song.albumArtUrl!.isNotEmpty
+                          ? Image.network(
+                              song.albumArtUrl!,
+                              width: 39.w,
+                              height: 39.h,
+                              fit: BoxFit.cover,
+                              loadingBuilder:
+                                  (context, child, loadingProgress) {
+                                    if (loadingProgress == null) return child;
+                                    return Container(
+                                      width: 39.w,
+                                      height: 39.h,
+                                      color: Colors.grey[800],
+                                      child: Center(
+                                        child: ThemedLoader(
+                                          value:
+                                              loadingProgress
+                                                      .expectedTotalBytes !=
+                                                  null
+                                              ? loadingProgress
+                                                        .cumulativeBytesLoaded /
+                                                    loadingProgress
+                                                        .expectedTotalBytes!
+                                              : null,
+                                          strokeWidth: 2,
+                                          useLightColor: true,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(
+                                    width: 39.w,
+                                    height: 39.h,
+                                    color: Colors.grey[800],
+                                    child: Icon(
+                                      Icons.music_note,
+                                      color: Colors.white,
+                                      size: 20.w,
+                                    ),
+                                  ),
+                            )
+                          : song.albumArtPath.isNotEmpty
+                          ? Image.asset(
+                              song.albumArtPath,
+                              width: 39.w,
+                              height: 39.h,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(
+                                    width: 39.w,
+                                    height: 39.h,
+                                    color: Colors.grey[800],
+                                    child: Icon(
+                                      Icons.music_note,
+                                      color: Colors.white,
+                                      size: 20.w,
+                                    ),
+                                  ),
+                            )
+                          : Container(
+                              width: 39.w,
+                              height: 39.h,
+                              color: Colors.grey[800],
+                              child: Icon(
+                                Icons.music_note,
+                                color: Colors.white,
+                                size: 20.w,
+                              ),
+                            ),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-        ),
-      ],
-    ),
+          SizedBox(width: 10.w),
+          // Song title
+          Expanded(
+            child: Text(
+              song.title,
+              style: GoogleFonts.poppins(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+                height: 1.4,
+                letterSpacing: 0.2,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          SizedBox(width: 10.w),
+          // Play/Pause button
+          if (onPlayPause != null &&
+              song.streamUrl != null &&
+              song.streamUrl!.isNotEmpty)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onPlayPause,
+              child: Container(
+                width: 36.w,
+                height: 36.h,
+                decoration: BoxDecoration(
+                  color: isPlaying
+                      ? const Color(0xFFFF467E)
+                      : Colors.transparent,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isPlaying
+                        ? const Color(0xFFFF467E)
+                        : Colors.white.withOpacity(0.3),
+                    width: 1.5,
+                  ),
+                ),
+                child: Center(
+                  child: isLoading
+                      ? SizedBox(
+                          width: 16.w,
+                          height: 16.h,
+                          child: ThemedLoader(
+                            color: isPlaying
+                                ? Colors.white
+                                : AppColors.dashboardPink,
+                            size: 16.w,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Icon(
+                          isPlaying ? Icons.pause : Icons.play_arrow,
+                          color: isPlaying
+                              ? Colors.white
+                              : const Color(0xFFFF467E),
+                          size: 20.w,
+                        ),
+                ),
+              ),
+            ),
+          SizedBox(width: 10.w),
+          // Add button
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onAdd,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 3.h),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2A2623),
+                borderRadius: BorderRadius.circular(100.r),
+                border: Border.all(color: const Color(0xFF2A2623), width: 1.w),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SvgPicture.asset(
+                    'assets/icons/social/add_song_add.svg',
+                    width: 24.w,
+                    height: 24.h,
+                    colorFilter: const ColorFilter.mode(
+                      Colors.white,
+                      BlendMode.srcIn,
+                    ),
+                    errorBuilder: (context, error, stackTrace) =>
+                        Icon(Icons.add, color: Colors.white, size: 24.w),
+                  ),
+                  SizedBox(width: 5.w),
+                  Text(
+                    'Add',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                      height: 1.4,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

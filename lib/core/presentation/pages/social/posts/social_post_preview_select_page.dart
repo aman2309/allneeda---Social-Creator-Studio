@@ -241,8 +241,9 @@ class _SocialPostPreviewSelectPageState
       extra.addAll(widget.createPostExtras!);
     }
     if (_overlayPerIndex.isNotEmpty) {
-      extra['textOverlaysPerIndex'] =
-          Map<int, SocialTextOverlayItem>.from(_overlayPerIndex);
+      extra['textOverlaysPerIndex'] = Map<int, SocialTextOverlayItem>.from(
+        _overlayPerIndex,
+      );
       extra['textOverlays'] = _overlayPerIndex.values.toList();
     } else if (fallbackVideoOverlays.isNotEmpty) {
       extra['textOverlays'] = fallbackVideoOverlays;
@@ -288,15 +289,11 @@ class _SocialPostPreviewSelectPageState
           fit: StackFit.expand,
           children: [
             videoWidget,
-            Center(
-              child: _buildOverlayPreview(videoOverlay),
-            ),
+            Center(child: _buildOverlayPreview(videoOverlay)),
           ],
         );
       }
-      return const Center(
-        child: ThemedLoader(useLightColor: true),
-      );
+      return const Center(child: ThemedLoader(useLightColor: true));
     }
     // For images, show the base image and, if present, a preview of the text
     // overlay that will be rendered onto the image when posting.
@@ -317,9 +314,7 @@ class _SocialPostPreviewSelectPageState
       fit: StackFit.expand,
       children: [
         imageWidget,
-        Center(
-          child: _buildOverlayPreview(overlay),
-        ),
+        Center(child: _buildOverlayPreview(overlay)),
       ],
     );
   }
@@ -371,11 +366,7 @@ class _SocialPostPreviewSelectPageState
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Container(
                   color: const Color(0xFF2A2A2A),
-                  child: Icon(
-                    Icons.image,
-                    color: Colors.white54,
-                    size: 24.w,
-                  ),
+                  child: Icon(Icons.image, color: Colors.white54, size: 24.w),
                 ),
               ),
       ),
@@ -397,7 +388,10 @@ class _SocialPostPreviewSelectPageState
                     controller: _thumbScrollController,
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 4.w,
+                      vertical: 4.h,
+                    ),
                     itemCount: items.length,
                     separatorBuilder: (_, __) => SizedBox(width: 8.w),
                     itemBuilder: (context, index) =>
@@ -484,7 +478,9 @@ class _SocialPostPreviewSelectPageState
         debugPrint("🎬 APPLYING TEXT ON VIDEO: ${file.path}");
         final newPath = await _renderTextOverlayOnVideo(file, overlay);
         if (newPath != null) {
-          final videoIndex = _videos.indexWhere((v) => v.path == mediaItem.path);
+          final videoIndex = _videos.indexWhere(
+            (v) => v.path == mediaItem.path,
+          );
           if (videoIndex != -1) {
             final updatedVideos = List<SelectedVideo>.from(_videos);
             updatedVideos[videoIndex] = SelectedVideo(
@@ -506,6 +502,7 @@ class _SocialPostPreviewSelectPageState
       _videos = List.from(_videos);
     });
   }
+
   /// Render a single text overlay onto the given image file.
   Future<void> _renderTextOverlayOnImage(
     File file,
@@ -528,8 +525,9 @@ class _SocialPostPreviewSelectPageState
       final paint = Paint();
       canvas.drawImage(uiImage, Offset.zero, paint);
 
-      final displayText =
-          overlay.isUppercase ? overlay.text.toUpperCase() : overlay.text;
+      final displayText = overlay.isUppercase
+          ? overlay.text.toUpperCase()
+          : overlay.text;
 
       // Scale font size relative to image width to keep proportions reasonable.
       // final baseFontSize = overlay.fontSize;
@@ -543,10 +541,7 @@ class _SocialPostPreviewSelectPageState
         textAlign: overlay.alignment,
         textDirection: TextDirection.ltr,
       );
-      textPainter.layout(
-        minWidth: 0,
-        maxWidth: imageWidth * 0.9,
-      );
+      textPainter.layout(minWidth: 0, maxWidth: imageWidth * 0.9);
 
       // Center horizontally and place slightly above the bottom.
       // final dx = (imageWidth - textPainter.width) / 2;
@@ -578,10 +573,13 @@ class _SocialPostPreviewSelectPageState
       textPainter.paint(canvas, Offset(dx, dy));
 
       final picture = recorder.endRecording();
-      final renderedImage =
-          await picture.toImage(imageWidth.toInt(), imageHeight.toInt());
-      final byteData =
-          await renderedImage.toByteData(format: ui.ImageByteFormat.png);
+      final renderedImage = await picture.toImage(
+        imageWidth.toInt(),
+        imageHeight.toInt(),
+      );
+      final byteData = await renderedImage.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
       if (byteData != null) {
         final pngBytes = byteData.buffer.asUint8List();
         final pngImage = img.decodeImage(pngBytes);
@@ -660,16 +658,28 @@ class _SocialPostPreviewSelectPageState
 
       final args = <String>[
         '-y',
-        '-i', file.path,
-        '-loop', '1', '-i', pngPath,
-        '-filter_complex', '[0:v][1:v]overlay=0:0:shortest=1',
-        '-map', '0:a?',
-        '-c:v', 'libx264',
-        '-preset', 'ultrafast',
-        '-crf', '23',
-        '-pix_fmt', 'yuv420p',
-        '-c:a', 'aac',
-        '-b:a', '128k',
+        '-i',
+        file.path,
+        '-loop',
+        '1',
+        '-i',
+        pngPath,
+        '-filter_complex',
+        '[0:v][1:v]overlay=0:0:shortest=1',
+        '-map',
+        '0:a?',
+        '-c:v',
+        'libx264',
+        '-preset',
+        'ultrafast',
+        '-crf',
+        '23',
+        '-pix_fmt',
+        'yuv420p',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '128k',
         outputPath,
       ];
 
@@ -677,7 +687,9 @@ class _SocialPostPreviewSelectPageState
       final returnCode = await session.getReturnCode();
 
       // Clean up temp PNG
-      try { await File(pngPath).delete(); } catch (_) {}
+      try {
+        await File(pngPath).delete();
+      } catch (_) {}
 
       debugPrint('FFmpeg return code: $returnCode');
 
@@ -716,11 +728,16 @@ class _SocialPostPreviewSelectPageState
       final safeScreenWidth = screenSize.width <= 0 ? 1.0 : screenSize.width;
 
       for (final overlay in overlays) {
-        final text = overlay.isUppercase ? overlay.text.toUpperCase() : overlay.text;
+        final text = overlay.isUppercase
+            ? overlay.text.toUpperCase()
+            : overlay.text;
         if (text.isEmpty) continue;
 
         final scaledFontSize =
-            ((overlay.fontSize / safeScreenWidth) * videoWidth).clamp(10.0, 400.0);
+            ((overlay.fontSize / safeScreenWidth) * videoWidth).clamp(
+              10.0,
+              400.0,
+            );
 
         final textPainter = TextPainter(
           text: TextSpan(
@@ -751,7 +768,8 @@ class _SocialPostPreviewSelectPageState
               const Radius.circular(12),
             ),
             Paint()
-              ..color = overlay.backgroundColor ?? Colors.black.withOpacity(0.5),
+              ..color =
+                  overlay.backgroundColor ?? Colors.black.withOpacity(0.5),
           );
         }
 
@@ -765,7 +783,8 @@ class _SocialPostPreviewSelectPageState
 
       if (byteData == null) return null;
 
-      final pngPath = '$outputDir/overlay_${DateTime.now().millisecondsSinceEpoch}.png';
+      final pngPath =
+          '$outputDir/overlay_${DateTime.now().millisecondsSinceEpoch}.png';
       await File(pngPath).writeAsBytes(byteData.buffer.asUint8List());
       return pngPath;
     } catch (e) {
@@ -819,14 +838,15 @@ class _SocialPostPreviewSelectPageState
 
                         final index = _currentIndex.clamp(0, items.length - 1);
 
-                        final result = await Navigator.push<SocialTextOverlayItem>(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => SocialCameraTextEditorPage(
-                              item: _overlayPerIndex[index],
-                            ),
-                          ),
-                        );
+                        final result =
+                            await Navigator.push<SocialTextOverlayItem>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => SocialCameraTextEditorPage(
+                                  item: _overlayPerIndex[index],
+                                ),
+                              ),
+                            );
 
                         if (result != null) {
                           setState(() {
@@ -901,8 +921,10 @@ class _SocialPostPreviewSelectPageState
                                       ? SizedBox(
                                           width: 24.w,
                                           height: 24.w,
-                                          child:
-                                              const ThemedLoader(useLightColor: true, strokeWidth: 2),
+                                          child: const ThemedLoader(
+                                            useLightColor: true,
+                                            strokeWidth: 2,
+                                          ),
                                         )
                                       : Text(
                                           'Your Story',

@@ -41,9 +41,7 @@ class AgoraTokenService {
     try {
       debugPrint('AgoraTokenService: Requesting access token...');
 
-      final response = await _dio.get(
-        ApiEndpoints.generateAgoraToken,
-      );
+      final response = await _dio.get(ApiEndpoints.generateAgoraToken);
 
       if (response.statusCode == 200 && response.data != null) {
         final tokenResponse = AgoraTokenResponse.fromJson(response.data);
@@ -53,7 +51,9 @@ class AgoraTokenService {
         debugPrint('  - AppId: ${tokenResponse.appId}');
         return tokenResponse;
       } else {
-        debugPrint('AgoraTokenService: Failed to get token - Status: ${response.statusCode}');
+        debugPrint(
+          'AgoraTokenService: Failed to get token - Status: ${response.statusCode}',
+        );
         return null;
       }
     } on DioException catch (e) {
@@ -77,9 +77,7 @@ class AgoraTokenService {
 
       final response = await _dio.post(
         ApiEndpoints.generateBroadcastToken,
-        data: {
-          if (channelName != null) 'channelName': channelName,
-        },
+        data: {if (channelName != null) 'channelName': channelName},
       );
 
       if (response.statusCode == 200 && response.data != null) {
@@ -90,7 +88,9 @@ class AgoraTokenService {
         debugPrint('  - AppId: ${tokenResponse.appId}');
         return tokenResponse;
       } else {
-        debugPrint('AgoraTokenService: Failed to get broadcast token - Status: ${response.statusCode}');
+        debugPrint(
+          'AgoraTokenService: Failed to get broadcast token - Status: ${response.statusCode}',
+        );
         return null;
       }
     } on DioException catch (e) {

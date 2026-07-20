@@ -39,10 +39,6 @@ class RoomJoinModel extends RoomJoin {
 
   /// Create a request JSON for creating a room join
   Map<String, dynamic> toCreateRequest() {
-    return {
-      'Room_id': roomId,
-      'join_by': joinBy,
-      'Status': status,
-    };
+    return {'Room_id': roomId, 'join_by': joinBy, 'Status': status};
   }
 }

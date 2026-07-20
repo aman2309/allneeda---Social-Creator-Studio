@@ -10,18 +10,13 @@ import '../../data/reel_analytics_provider.dart';
 class ReelAnalyticsScreen extends StatefulWidget {
   final int realPostId;
 
-  const ReelAnalyticsScreen({
-    super.key,
-    required this.realPostId,
-  });
+  const ReelAnalyticsScreen({super.key, required this.realPostId});
 
   @override
-  State<ReelAnalyticsScreen> createState() =>
-      _ReelAnalyticsScreenState();
+  State<ReelAnalyticsScreen> createState() => _ReelAnalyticsScreenState();
 }
 
-class _ReelAnalyticsScreenState
-    extends State<ReelAnalyticsScreen> {
+class _ReelAnalyticsScreenState extends State<ReelAnalyticsScreen> {
   @override
   void initState() {
     super.initState();
@@ -42,10 +37,8 @@ class _ReelAnalyticsScreenState
           body: SafeArea(
             child: provider.isLoading
                 ? const Center(
-              child: CircularProgressIndicator(
-                color: Color(0xFFFF2D73),
-              ),
-            )
+                    child: CircularProgressIndicator(color: Color(0xFFFF2D73)),
+                  )
                 : _buildContent(provider),
           ),
         );
@@ -58,10 +51,7 @@ class _ReelAnalyticsScreenState
       return Center(
         child: Text(
           provider.error ?? "Something went wrong",
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
+          style: TextStyle(color: Colors.white, fontSize: 16.sp),
         ),
       );
     }
@@ -70,10 +60,7 @@ class _ReelAnalyticsScreenState
       return Center(
         child: Text(
           "No analytics found",
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
+          style: TextStyle(color: Colors.white, fontSize: 16.sp),
         ),
       );
     }
@@ -84,20 +71,15 @@ class _ReelAnalyticsScreenState
       onRefresh: provider.refresh,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.symmetric(
-          horizontal: 18.w,
-          vertical: 8.h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 8.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             /// HEADER
             SizedBox(height: 4.h),
 
             Row(
               children: [
-
                 InkWell(
                   borderRadius: BorderRadius.circular(100.r),
                   onTap: () => Navigator.pop(context),
@@ -137,15 +119,13 @@ class _ReelAnalyticsScreenState
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: provider.periods.length,
-                separatorBuilder: (_, __) =>
-                    SizedBox(width: 8.w),
+                separatorBuilder: (_, __) => SizedBox(width: 8.w),
                 itemBuilder: (_, index) {
                   final period = provider.periods[index];
 
                   return PeriodChip(
                     title: "$period days",
-                    selected:
-                    provider.selectedPeriod == period,
+                    selected: provider.selectedPeriod == period,
                     onTap: () {
                       provider.changePeriod(period);
                     },

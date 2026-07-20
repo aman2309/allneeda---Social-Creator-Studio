@@ -75,7 +75,8 @@ class RestreamChoiceBottomSheet extends StatelessWidget {
                 title: '3rd party live (Ant Media)',
                 description: 'Stream via Ant Media',
                 color: Colors.blue,
-                onTap: () => Navigator.of(context).pop(LiveStreamChoice.antMedia),
+                onTap: () =>
+                    Navigator.of(context).pop(LiveStreamChoice.antMedia),
               ),
 
               SizedBox(height: 12.h),
@@ -127,10 +128,7 @@ class _OptionCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xFF2A2A2A),
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(
-              color: color.withOpacity(0.3),
-              width: 1,
-            ),
+            border: Border.all(color: color.withOpacity(0.3), width: 1),
           ),
           child: Row(
             children: [
@@ -141,11 +139,7 @@ class _OptionCard extends StatelessWidget {
                   color: color.withOpacity(0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  icon,
-                  color: color,
-                  size: 24.w,
-                ),
+                child: Icon(icon, color: color, size: 24.w),
               ),
               SizedBox(width: 16.w),
               Expanded(

@@ -1,10 +1,7 @@
 class AppValidator {
   const AppValidator._();
 
-  static String? required(
-      String value,
-      String message,
-      ) {
+  static String? required(String value, String message) {
     if (value.trim().isEmpty) {
       return message;
     }
@@ -12,10 +9,7 @@ class AppValidator {
     return null;
   }
 
-  static String? requiredImage(
-      String image,
-      String message,
-      ) {
+  static String? requiredImage(String image, String message) {
     if (image.trim().isEmpty) {
       return message;
     }
@@ -23,10 +17,7 @@ class AppValidator {
     return null;
   }
 
-  static String? requiredBool(
-      bool value,
-      String message,
-      ) {
+  static String? requiredBool(bool value, String message) {
     if (!value) {
       return message;
     }
@@ -34,14 +25,9 @@ class AppValidator {
     return null;
   }
 
-  static String? minimumOptions(
-      int count, {
-        int minimum = 2,
-        String? message,
-      }) {
+  static String? minimumOptions(int count, {int minimum = 2, String? message}) {
     if (count < minimum) {
-      return message ??
-          "Minimum $minimum options required";
+      return message ?? "Minimum $minimum options required";
     }
 
     return null;

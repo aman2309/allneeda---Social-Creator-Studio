@@ -73,8 +73,7 @@ class _CreatePostAudioPreviewState extends State<CreatePostAudioPreview> {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor =
-        AudioPostUtils.parseBackgroundColor(widget.audioBgHex);
+    final bgColor = AudioPostUtils.parseBackgroundColor(widget.audioBgHex);
 
     return Container(
       width: double.infinity,

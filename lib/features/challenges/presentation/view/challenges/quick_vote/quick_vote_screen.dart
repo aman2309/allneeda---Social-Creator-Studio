@@ -28,8 +28,7 @@ class QuickVoteScreen extends StatefulWidget {
 }
 
 class _QuickVoteScreenState extends State<QuickVoteScreen> {
-  final ChallengeController controller =
-  Get.put(ChallengeController());
+  final ChallengeController controller = Get.put(ChallengeController());
 
   final previewController = Get.put(
     ChallengePreviewController(),
@@ -41,19 +40,14 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
   final captionController = TextEditingController();
   final hashtagController = TextEditingController();
 
-  final ValidationController validation =
-  Get.put(
+  final ValidationController validation = Get.put(
     ValidationController(),
     tag: "quick_vote_validation",
   );
 
-
   @override
   void initState() {
-    optionControllers = [
-      TextEditingController(),
-      TextEditingController(),
-    ];
+    optionControllers = [TextEditingController(), TextEditingController()];
     super.initState();
   }
 
@@ -69,9 +63,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
   }
 
   Future<void> _selectImage() async {
-
-    final source =
-    await showImageSourceBottomSheet(context);
+    final source = await showImageSourceBottomSheet(context);
     if (source == null) return;
     if (source == ChallengeImageSource.camera) {
       controller.pickImage(ImageSource.camera);
@@ -94,16 +86,13 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
         .toList();
 
     final request = CreateChallengeRequest(
-
       challengeType: "QuickVote",
 
       question: questionController.text.trim(),
 
       coverImage: controller.coverImage.value,
 
-      options: options
-          .map((e) => OptionRequest(text: e))
-          .toList(),
+      options: options.map((e) => OptionRequest(text: e)).toList(),
 
       allowMultipleAnswers: false,
 
@@ -119,11 +108,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
       isDraft: false,
     );
 
-    final success = await controller.createChallenge(
-        request,
-        isDraft: false,
-    );
-
+    final success = await controller.createChallenge(request, isDraft: false);
 
     if (success) {
       _clearForm();
@@ -144,10 +129,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
       controller.dispose();
     }
 
-    optionControllers = [
-      TextEditingController(),
-      TextEditingController(),
-    ];
+    optionControllers = [TextEditingController(), TextEditingController()];
 
     controller.selectedImage.value = null;
     controller.coverImage.value = "";
@@ -194,9 +176,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
         .where((e) => e.text.trim().isNotEmpty)
         .length;
 
-    validation.errors.option = AppValidator.minimumOptions(
-      optionCount,
-    );
+    validation.errors.option = AppValidator.minimumOptions(optionCount);
 
     validation.errors.caption = AppValidator.required(
       captionController.text,
@@ -222,22 +202,18 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
       body: SafeArea(
         child: Obx(() {
           return SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: 18.w,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: 18.w),
 
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(height: 18.h),
 
-                 // QuickVoteHeader(),
+                // QuickVoteHeader(),
                 QuickVoteHeader(
                   title: "Quick Vote",
 
                   onPreview: () {
-
                     final model = ChallengePreviewModel(
                       type: ChallengeType.quickVote,
                       title: "Quick Vote",
@@ -257,8 +233,12 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                     );
 
                     previewController.setPreview(model);
-                    Navigator.push(context,MaterialPageRoute(builder: (context) =>  ChallengePreviewScreen(),));
-
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ChallengePreviewScreen(),
+                      ),
+                    );
                   },
 
                   onMusicTap: () {
@@ -269,14 +249,11 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                 SizedBox(height: 24.h),
 
                 UploadImageCard(
-                  imageFile:
-                  controller.selectedImage.value,
-                  isUploading:
-                  controller.isUploadingImage.value,
+                  imageFile: controller.selectedImage.value,
+                  isUploading: controller.isUploadingImage.value,
                   onTap: _selectImage,
                   onRemove: () {
-                    controller.selectedImage.value =
-                    null;
+                    controller.selectedImage.value = null;
                     controller.coverImage.value = "";
                     validation.clearImage();
                   },
@@ -284,9 +261,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                 GetBuilder<ValidationController>(
                   tag: "quick_vote_validation",
                   builder: (_) {
-                    return ValidationText(
-                      error: validation.errors.image,
-                    );
+                    return ValidationText(error: validation.errors.image);
                   },
                 ),
 
@@ -306,10 +281,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
 
                       TextSpan(
                         text: " *",
-                        style: TextStyle(
-                          color: Colors.red,
-                          fontSize: 16.sp,
-                        ),
+                        style: TextStyle(color: Colors.red, fontSize: 16.sp),
                       ),
                     ],
                   ),
@@ -321,57 +293,36 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                     validation.clearQuestion();
                   },
 
-                  style: const TextStyle(
-                    color: Colors.white,
-                  ),
+                  style: const TextStyle(color: Colors.white),
 
                   decoration: InputDecoration(
                     // errorText: validation.errors.question,
-                    hintText:
-                    "Enter your question here",
-                    hintStyle: const TextStyle(
-                      color: Color(0xff7A7A7A),
-                    ),
+                    hintText: "Enter your question here",
+                    hintStyle: const TextStyle(color: Color(0xff7A7A7A)),
                     filled: true,
-                    fillColor:
-                    const Color(0xff181818),
-                    contentPadding:
-                    EdgeInsets.symmetric(
+                    fillColor: const Color(0xff181818),
+                    contentPadding: EdgeInsets.symmetric(
                       horizontal: 16.w,
                       vertical: 16.h,
                     ),
 
-                    enabledBorder:
-                    OutlineInputBorder(
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14.r),
 
-                      borderRadius:
-                      BorderRadius.circular(14.r),
-
-                      borderSide:
-                      const BorderSide(
-                        color: Color(0xff2C2C2C),
-                      ),
+                      borderSide: const BorderSide(color: Color(0xff2C2C2C)),
                     ),
 
-                    focusedBorder:
-                    OutlineInputBorder(
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14.r),
 
-                      borderRadius:
-                      BorderRadius.circular(14.r),
-
-                      borderSide:
-                      const BorderSide(
-                        color: Colors.white24,
-                      ),
+                      borderSide: const BorderSide(color: Colors.white24),
                     ),
                   ),
                 ),
                 GetBuilder<ValidationController>(
                   tag: "quick_vote_validation",
                   builder: (_) {
-                    return ValidationText(
-                      error: validation.errors.question,
-                    );
+                    return ValidationText(error: validation.errors.question);
                   },
                 ),
 
@@ -391,10 +342,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
 
                       TextSpan(
                         text: " *",
-                        style: TextStyle(
-                          color: Colors.red,
-                          fontSize: 16.sp,
-                        ),
+                        style: TextStyle(color: Colors.red, fontSize: 16.sp),
                       ),
                     ],
                   ),
@@ -409,9 +357,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                       onOptionChanged: validation.clearOption,
                       onAdd: () {
                         setState(() {
-                          optionControllers.add(
-                            TextEditingController(),
-                          );
+                          optionControllers.add(TextEditingController());
                         });
 
                         validation.clearOption();
@@ -431,9 +377,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                 GetBuilder<ValidationController>(
                   tag: "quick_vote_validation",
                   builder: (_) {
-                    return ValidationText(
-                      error: validation.errors.option,
-                    );
+                    return ValidationText(error: validation.errors.option);
                   },
                 ),
                 SizedBox(height: 26.h),
@@ -453,49 +397,51 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
 
                 SizedBox(height: 34.h),
 
-                Obx(() => QuickVoteBottomButtons(
-                  isDraftLoading: controller.isDraftLoading.value,
-                  isPostLoading: controller.isPostLoading.value,
-                  onDraft: () async {
-                    FocusScope.of(context).unfocus();
+                Obx(
+                  () => QuickVoteBottomButtons(
+                    isDraftLoading: controller.isDraftLoading.value,
+                    isPostLoading: controller.isPostLoading.value,
+                    onDraft: () async {
+                      FocusScope.of(context).unfocus();
 
-                    if (!_validateDraft()) {
-                      return;
-                    }
+                      if (!_validateDraft()) {
+                        return;
+                      }
 
-                    final options = optionControllers
-                        .where((e) => e.text.trim().isNotEmpty)
-                        .map((e) => OptionRequest(text: e.text.trim()))
-                        .toList();
+                      final options = optionControllers
+                          .where((e) => e.text.trim().isNotEmpty)
+                          .map((e) => OptionRequest(text: e.text.trim()))
+                          .toList();
 
-                    final request = CreateChallengeRequest(
-                      challengeType: "QuickVote",
-                      question: questionController.text.trim(),
-                      coverImage: controller.coverImage.value,
-                      options: options,
-                      allowMultipleAnswers: false,
-                      caption: captionController.text.trim(),
-                      hashtag: hashtagController.text.trim(),
-                      privacy: "everyone",
-                      allowComments: true,
-                      allowReuse: true,
-                      aiGeneratedContent: false,
-                      challengeCategory: "trending",
+                      final request = CreateChallengeRequest(
+                        challengeType: "QuickVote",
+                        question: questionController.text.trim(),
+                        coverImage: controller.coverImage.value,
+                        options: options,
+                        allowMultipleAnswers: false,
+                        caption: captionController.text.trim(),
+                        hashtag: hashtagController.text.trim(),
+                        privacy: "everyone",
+                        allowComments: true,
+                        allowReuse: true,
+                        aiGeneratedContent: false,
+                        challengeCategory: "trending",
 
-                      isDraft: true,
-                    );
+                        isDraft: true,
+                      );
 
-                    final success = await controller.createChallenge(
-                      request,
-                      isDraft: true,
-                    );
+                      final success = await controller.createChallenge(
+                        request,
+                        isDraft: true,
+                      );
 
-                    if (success) {
-                      Navigator.pop(context);
-                    }
-                  },
-                  onPost: _submitQuickVote,
-                  ),),
+                      if (success) {
+                        Navigator.pop(context);
+                      }
+                    },
+                    onPost: _submitQuickVote,
+                  ),
+                ),
 
                 SizedBox(height: 30.h),
               ],

@@ -4,11 +4,7 @@ import '../../error/failures.dart';
 
 /// Error widget for displaying failures
 class AppErrorWidget extends StatelessWidget {
-  const AppErrorWidget({
-    super.key,
-    required this.failure,
-    this.onRetry,
-  });
+  const AppErrorWidget({super.key, required this.failure, this.onRetry});
 
   final Failure failure;
   final VoidCallback? onRetry;
@@ -34,10 +30,7 @@ class AppErrorWidget extends StatelessWidget {
             ),
             if (onRetry != null) ...[
               SizedBox(height: 24.h),
-              ElevatedButton(
-                onPressed: onRetry,
-                child: const Text('Retry'),
-              ),
+              ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
             ],
           ],
         ),
@@ -45,4 +38,3 @@ class AppErrorWidget extends StatelessWidget {
     );
   }
 }
-

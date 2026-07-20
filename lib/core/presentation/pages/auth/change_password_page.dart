@@ -160,8 +160,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                                 borderRadius: BorderRadius.circular(15.r),
                               ),
                               elevation: 4,
-                              shadowColor:
-                                  const Color(0xFF000000).withOpacity(0.25),
+                              shadowColor: const Color(
+                                0xFF000000,
+                              ).withOpacity(0.25),
                             ),
                             child: Text(
                               'Update Password',
@@ -218,5 +219,3 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     );
   }
 }
-
-

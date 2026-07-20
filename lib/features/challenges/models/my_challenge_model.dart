@@ -82,32 +82,22 @@ class MyChallengeModel {
       caption: json["caption"],
       question: json["question"],
 
-      coverImage: json["Coverimage"] ??
-          json["coverImage"],
+      coverImage: json["Coverimage"] ?? json["coverImage"],
 
       createdAt: json["created_at"],
       expiresAt: json["expiresAt"],
 
-      totalVotes: json["TotalVotes"] ??
-          json["totalVotes"] ??
-          0,
+      totalVotes: json["TotalVotes"] ?? json["totalVotes"] ?? 0,
 
-      participantCount: json["ParticipantCount"] ??
-          json["participantCount"] ??
-          0,
+      participantCount:
+          json["ParticipantCount"] ?? json["participantCount"] ?? 0,
 
-      averageRating: (json["AverageRating"] ??
-          json["averageRating"] ??
-          0)
+      averageRating: (json["AverageRating"] ?? json["averageRating"] ?? 0)
           .toDouble(),
 
-      totalRatings: json["TotalRatings"] ??
-          json["totalRatings"] ??
-          0,
+      totalRatings: json["TotalRatings"] ?? json["totalRatings"] ?? 0,
 
-      images: (json["image"] as List? ?? [])
-          .map((e) => e.toString())
-          .toList(),
+      images: (json["image"] as List? ?? []).map((e) => e.toString()).toList(),
 
       options: (json["options"] as List? ?? [])
           .map((e) => ChallengeOption.fromJson(e))
@@ -135,8 +125,7 @@ class ChallengeOption {
     required this.voteCount,
   });
 
-  factory ChallengeOption.fromJson(
-      Map<String, dynamic> json) {
+  factory ChallengeOption.fromJson(Map<String, dynamic> json) {
     return ChallengeOption(
       id: json["_id"] ?? "",
       text: json["text"] ?? "",
@@ -150,14 +139,9 @@ class VsItem {
   final String? title;
   final int voteCount;
 
-  VsItem({
-    required this.image,
-    required this.title,
-    required this.voteCount,
-  });
+  VsItem({required this.image, required this.title, required this.voteCount});
 
-  factory VsItem.fromJson(
-      Map<String, dynamic> json) {
+  factory VsItem.fromJson(Map<String, dynamic> json) {
     return VsItem(
       image: json["image"],
       title: json["title"],

@@ -209,7 +209,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   OverlayEntry? _hashtagOverlay;
   final LayerLink _layerLink = LayerLink();
 
-
   List<String> _hashtagSuggestions = [
     "trending",
     "love",
@@ -279,7 +278,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     );
   }
 
-
   static const String _appCallbackScheme = 'allneeda';
 
   // static const String _instagramClientId = '919512547716019';
@@ -291,8 +289,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       'https://api-dev.allneeda.com/api/api/v2/user/updateProfile';
 
   static String get _connectionsApi => ApiEndpoints.crossPostingConnections;
-
-
 
   Future<void> loadConnectedPlatforms() async {
     try {
@@ -539,11 +535,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         await connectX(context: context, item: item, refreshUi: refreshUi);
         break;
       case 'tiktok':
-        await connectTikTok(
-          context: context,
-          item: item,
-          refreshUi: refreshUi,
-        );
+        await connectTikTok(context: context, item: item, refreshUi: refreshUi);
         break;
       // case 'snapchat':
       //   await connectSnapchat(
@@ -586,7 +578,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       final synced = _platforms.firstWhere((e) => e.id == 'youtube');
       item.isConnected = synced.isConnected;
       item.isSelected = synced.isSelected;
-      item.meta = synced.meta != null ? Map<String, dynamic>.from(synced.meta!) : null;
+      item.meta = synced.meta != null
+          ? Map<String, dynamic>.from(synced.meta!)
+          : null;
       if (synced.isSelected && !selectedPlatformIds.contains(item.id)) {
         selectedPlatformIds.add(item.id);
       }
@@ -827,7 +821,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       final synced = _platforms.firstWhere((e) => e.id == 'tiktok');
       item.isConnected = synced.isConnected;
       item.isSelected = synced.isSelected;
-      item.meta = synced.meta != null ? Map<String, dynamic>.from(synced.meta!) : null;
+      item.meta = synced.meta != null
+          ? Map<String, dynamic>.from(synced.meta!)
+          : null;
       if (synced.isSelected && !selectedPlatformIds.contains(item.id)) {
         selectedPlatformIds.add(item.id);
       }
@@ -926,7 +922,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       final synced = _platforms.firstWhere((e) => e.id == 'x');
       item.isConnected = synced.isConnected;
       item.isSelected = synced.isSelected;
-      item.meta = synced.meta != null ? Map<String, dynamic>.from(synced.meta!) : null;
+      item.meta = synced.meta != null
+          ? Map<String, dynamic>.from(synced.meta!)
+          : null;
       if (synced.isSelected && !selectedPlatformIds.contains(item.id)) {
         selectedPlatformIds.add(item.id);
       }
@@ -1371,10 +1369,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       if (!platform.isSelected || !platform.isConnected) continue;
       final connectionId = platform.meta?['connectionId']?.toString();
       if (connectionId == null || connectionId.isEmpty) continue;
-      targets.add({
-        'platform': platform.id,
-        'connectionId': connectionId,
-      });
+      targets.add({'platform': platform.id, 'connectionId': connectionId});
     }
     return targets;
   }
@@ -1429,8 +1424,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   }
 
   List<Object>? _buildBusinessTagPayload() {
-    if (_selectedBusinessTagId != null &&
-        _selectedBusinessTagId! > 0) {
+    if (_selectedBusinessTagId != null && _selectedBusinessTagId! > 0) {
       return <Object>[_selectedBusinessTagId!];
     }
 
@@ -1442,6 +1436,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
     return null;
   }
+
   Future<void> _openBusinessSheet() async {
     final result = await TagBusinessBottomSheet.show(
       context,
@@ -1451,30 +1446,24 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     );
 
     if (result != null && mounted) {
-      final tag = result.selected.isNotEmpty
-          ? result.selected.first
-          : null;
+      final tag = result.selected.isNotEmpty ? result.selected.first : null;
 
       setState(() {
-        _selectedBusinessTagId =
-        tag != null && tag.id > 0
-            ? tag.id
-            : null;
+        _selectedBusinessTagId = tag != null && tag.id > 0 ? tag.id : null;
 
         _selectedBusinessName = tag?.name.trim();
 
-        _selectedBusiness =
-        result.displayLabel.isNotEmpty
+        _selectedBusiness = result.displayLabel.isNotEmpty
             ? result.displayLabel
             : null;
       });
     }
   }
+
   @override
   void initState() {
     super.initState();
     loadConnectedPlatforms();
-
 
     _voteQuestionController = TextEditingController(
       text: widget.voteState?.question ?? '',
@@ -1937,9 +1926,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         return SocialTextOverlayItem.fromJson(first);
       }
       if (first is Map) {
-        return SocialTextOverlayItem.fromJson(
-          Map<String, dynamic>.from(first),
-        );
+        return SocialTextOverlayItem.fromJson(Map<String, dynamic>.from(first));
       }
     } catch (_) {}
     return null;
@@ -1956,8 +1943,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       templateIndex: _textPostTemplateIndex,
       initialBgColor: _textPostBgColor,
     );
-    final backgroundPath = bgFile?.path ??
-        (_images.isNotEmpty ? _images.first.path : null);
+    final backgroundPath =
+        bgFile?.path ?? (_images.isNotEmpty ? _images.first.path : null);
 
     final result = await Navigator.push<SocialTextOverlayItem>(
       context,
@@ -1987,10 +1974,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       _textPostContent = updatedContent;
       _textOverlays = [];
       if (coverFile != null && _images.isNotEmpty) {
-        _images[0] = SelectedImage(
-          id: _images[0].id,
-          path: coverFile.path,
-        );
+        _images[0] = SelectedImage(id: _images[0].id, path: coverFile.path);
       }
     });
   }
@@ -3246,8 +3230,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
               onTap: () {
                 FocusScope.of(context).requestFocus(FocusNode());
 
-                _captionController.text =
-                "${_captionController.text.trim()} #";
+                _captionController.text = "${_captionController.text.trim()} #";
 
                 _captionController.selection = TextSelection.collapsed(
                   offset: _captionController.text.length,
@@ -3288,8 +3271,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
               decoration: BoxDecoration(
                 color: const Color(0xff181818),
                 borderRadius: BorderRadius.circular(14.r),
-                border:Border.all(color: Color(0xff2C2C2C))
-
+                border: Border.all(color: Color(0xff2C2C2C)),
               ),
               child: TextField(
                 controller: _titleController,
@@ -3361,7 +3343,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         ),
         SizedBox(height: 6.h),
 
-
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -3373,10 +3354,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
               //   borderRadius: BorderRadius.circular(14.r),
               // ),
               decoration: BoxDecoration(
-                  color: const Color(0xff181818),
-                  borderRadius: BorderRadius.circular(14.r),
-                  border:Border.all(color: Color(0xff2C2C2C))
-
+                color: const Color(0xff181818),
+                borderRadius: BorderRadius.circular(14.r),
+                border: Border.all(color: Color(0xff2C2C2C)),
               ),
               child: CompositedTransformTarget(
                 link: _layerLink,
@@ -3733,65 +3713,65 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                       .where((e) => e.isSelected)
                       .map(
                         (e) => Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 8.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.06),
-                        borderRadius: BorderRadius.circular(40.r),
-                        border: Border.all(
-                          color: Colors.white.withOpacity(0.08),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 8.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.06),
+                            borderRadius: BorderRadius.circular(40.r),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.08),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.15),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              /// SOCIAL ICON
+                              Container(
+                                width: 26.w,
+                                height: 26.w,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white.withOpacity(0.05),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(100.r),
+                                  child: Image.asset(e.icon, fit: BoxFit.cover),
+                                ),
+                              ),
+
+                              SizedBox(width: 8.w),
+
+                              /// SOCIAL NAME
+                              Text(
+                                e.name,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+
+                              SizedBox(width: 6.w),
+
+                              /// CHECK ICON
+                              Icon(
+                                Icons.check_circle,
+                                color: const Color(0xFF7B61FF),
+                                size: 16.w,
+                              ),
+                            ],
+                          ),
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.15),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          /// SOCIAL ICON
-                          Container(
-                            width: 26.w,
-                            height: 26.w,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white.withOpacity(0.05),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(100.r),
-                              child: Image.asset(e.icon, fit: BoxFit.cover),
-                            ),
-                          ),
-
-                          SizedBox(width: 8.w),
-
-                          /// SOCIAL NAME
-                          Text(
-                            e.name,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-
-                          SizedBox(width: 6.w),
-
-                          /// CHECK ICON
-                          Icon(
-                            Icons.check_circle,
-                            color: const Color(0xFF7B61FF),
-                            size: 16.w,
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
+                      )
                       .toList(),
                 ),
               ],
@@ -3835,7 +3815,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
             ),
           ),
         ),
-
       ],
     );
   }
@@ -4096,19 +4075,12 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         decoration: BoxDecoration(
           color: const Color(0xFF151515),
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(
-            color: const Color(0xFF303030),
-            width: 1,
-          ),
+          border: Border.all(color: const Color(0xFF303030), width: 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              color: Colors.white,
-              size: 14.sp,
-            ),
+            Icon(icon, color: Colors.white, size: 14.sp),
             SizedBox(width: 4.w),
             Text(
               label,
@@ -4714,9 +4686,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     } catch (e, stackTrace) {
       debugPrint('Background post failed: $e\n$stackTrace');
       reelProvider.onPostUploadFailed(pendingReelId);
-      AppSnackbar.showError(
-        'Could not publish your post. Please try again.',
-      );
+      AppSnackbar.showError('Could not publish your post. Please try again.');
     }
   }
 
@@ -4748,17 +4718,18 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       imagesForUpload = images;
       videosForUpload = videos;
     } else {
-      imagesForUpload = await _burnTextOverlaysOnImages(
-        images: images,
-        textOverlays: textOverlays,
-        fallbackCanvas: viewportSize,
-        updateState: false,
-      ).timeout(
-        const Duration(seconds: 90),
-        onTimeout: () {
-          throw TimeoutException('Image processing timed out');
-        },
-      );
+      imagesForUpload =
+          await _burnTextOverlaysOnImages(
+            images: images,
+            textOverlays: textOverlays,
+            fallbackCanvas: viewportSize,
+            updateState: false,
+          ).timeout(
+            const Duration(seconds: 90),
+            onTimeout: () {
+              throw TimeoutException('Image processing timed out');
+            },
+          );
       imagesForUpload = await _burnTextOverlaysOnAudioCoverImage(
         images: imagesForUpload,
         textOverlays: textOverlays,
@@ -4766,81 +4737,82 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         updateState: false,
       );
 
-      videosForUpload = await _prepareVideosWithTextOverlays(
-        videos: videos,
-        textOverlays: textOverlays,
-        viewportSize: viewportSize,
-        screenSize: screenSize,
-        screenPadding: screenPadding,
-      ).timeout(
-        const Duration(minutes: 3),
-        onTimeout: () {
-          throw TimeoutException('Video processing timed out');
-        },
-      );
+      videosForUpload =
+          await _prepareVideosWithTextOverlays(
+            videos: videos,
+            textOverlays: textOverlays,
+            viewportSize: viewportSize,
+            screenSize: screenSize,
+            screenPadding: screenPadding,
+          ).timeout(
+            const Duration(minutes: 3),
+            onTimeout: () {
+              throw TimeoutException('Video processing timed out');
+            },
+          );
     }
 
     await SubmitHelper.submitPostInBackground(
-        reelProvider: reelProvider,
-        pendingReelId: pendingReelId,
-        images: imagesForUpload,
-        videos: videosForUpload,
-        title: isVoteMode
-            ? _voteQuestionController.text.trim()
-            : _titleController.text.trim(),
-        caption: _captionController.text.trim(),
-        hashtags: _hashtagController.text.trim(),
-        shareTo: shareTo,
-        location: _location,
-        locationLat: _locationLat,
-        locationLng: _locationLng,
-        link: _linkController.text.trim().isNotEmpty
-            ? _linkController.text.trim()
-            : null,
-        isVisibility: _visibility == 'Everyone can view this post',
-        selectedMusic: _selectedSong?.title,
-        trackId: _selectedSong?.trackId,
-        songImage: _selectedSong?.albumArtUrl,
-        effectImage: _effectImageForUpload(),
-        effectName: _selectedEffect?.name,
-        taggedUserIds: _taggedFriends.map((f) => f.id).toList(),
-        businessTags: _buildBusinessTagPayload(),
-        voteEnabled: isVoteMode,
-        voteOptions: isVoteMode
-            ? _voteOptionControllers.map((c) => c.text).toList()
-            : null,
-        voteExpiry: isVoteMode
-            ? DateTime.now().add(const Duration(hours: 24)).toIso8601String()
-            : null,
-        contentType: isVoteMode
-            ? reel.ContentType.vote
-            : isEmotionMode
-            ? reel.ContentType.emotions
-            : widget.isTextPost
-            ? reel.ContentType.text
-            : reel.ContentType.none,
-        emotionTag: widget.emotionTag,
-        moodBackground: isEmotionMode ? widget.emotionTag : null,
-        emotionVisibility: widget.emotionVisibility,
-        audioPath: widget.audioPath,
-        audioBg: widget.audioBg,
-        textPostContent: _activeTextPostContent,
-        policies: _postVisibility == PostVisibility.everyone
-            ? 'Everyone'
-            : _postVisibility == PostVisibility.friends
-            ? 'Friends'
-            : 'Only Me',
-        allowComments: moreOptions.allowComments,
-        allowReuseOfContent: moreOptions.allowReuse,
-        contentDisclosureAds: moreOptions.contentDisclosureAds,
-        alternativeText: moreOptions.alternativeText,
-        aiGeneratedContent: moreOptions.aiGeneratedContent,
-        identifySimilarProducts: moreOptions.identifySimilarProducts,
-        allowVisualSearch: moreOptions.allowVisualSearch,
-        saveToDevice: moreOptions.saveToDevice,
-        saveWithWatermark: moreOptions.saveWithWatermark,
-        audienceControl: moreOptions.audienceControls ? '18_plus' : 'public',
-      );
+      reelProvider: reelProvider,
+      pendingReelId: pendingReelId,
+      images: imagesForUpload,
+      videos: videosForUpload,
+      title: isVoteMode
+          ? _voteQuestionController.text.trim()
+          : _titleController.text.trim(),
+      caption: _captionController.text.trim(),
+      hashtags: _hashtagController.text.trim(),
+      shareTo: shareTo,
+      location: _location,
+      locationLat: _locationLat,
+      locationLng: _locationLng,
+      link: _linkController.text.trim().isNotEmpty
+          ? _linkController.text.trim()
+          : null,
+      isVisibility: _visibility == 'Everyone can view this post',
+      selectedMusic: _selectedSong?.title,
+      trackId: _selectedSong?.trackId,
+      songImage: _selectedSong?.albumArtUrl,
+      effectImage: _effectImageForUpload(),
+      effectName: _selectedEffect?.name,
+      taggedUserIds: _taggedFriends.map((f) => f.id).toList(),
+      businessTags: _buildBusinessTagPayload(),
+      voteEnabled: isVoteMode,
+      voteOptions: isVoteMode
+          ? _voteOptionControllers.map((c) => c.text).toList()
+          : null,
+      voteExpiry: isVoteMode
+          ? DateTime.now().add(const Duration(hours: 24)).toIso8601String()
+          : null,
+      contentType: isVoteMode
+          ? reel.ContentType.vote
+          : isEmotionMode
+          ? reel.ContentType.emotions
+          : widget.isTextPost
+          ? reel.ContentType.text
+          : reel.ContentType.none,
+      emotionTag: widget.emotionTag,
+      moodBackground: isEmotionMode ? widget.emotionTag : null,
+      emotionVisibility: widget.emotionVisibility,
+      audioPath: widget.audioPath,
+      audioBg: widget.audioBg,
+      textPostContent: _activeTextPostContent,
+      policies: _postVisibility == PostVisibility.everyone
+          ? 'Everyone'
+          : _postVisibility == PostVisibility.friends
+          ? 'Friends'
+          : 'Only Me',
+      allowComments: moreOptions.allowComments,
+      allowReuseOfContent: moreOptions.allowReuse,
+      contentDisclosureAds: moreOptions.contentDisclosureAds,
+      alternativeText: moreOptions.alternativeText,
+      aiGeneratedContent: moreOptions.aiGeneratedContent,
+      identifySimilarProducts: moreOptions.identifySimilarProducts,
+      allowVisualSearch: moreOptions.allowVisualSearch,
+      saveToDevice: moreOptions.saveToDevice,
+      saveWithWatermark: moreOptions.saveWithWatermark,
+      audienceControl: moreOptions.audienceControls ? '18_plus' : 'public',
+    );
 
     if (crossPostTargets.isNotEmpty) {
       try {
@@ -5376,9 +5348,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
     print('======== SHARE TO DEBUG ========');
     for (final p in _platforms) {
-      print(
-        '  ${p.id}: connected=${p.isConnected}, selected=${p.isSelected}',
-      );
+      print('  ${p.id}: connected=${p.isConnected}, selected=${p.isSelected}');
     }
     print('shareTo for Reel/create => $shareTo');
     print('================================');
@@ -5605,10 +5575,10 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     context.go(
       '${AppRoutes.socialNavigation}'
-          '?index=0'
-          '&tab=4'
-          '&refresh=true'
-          '&t=$timestamp',
+      '?index=0'
+      '&tab=4'
+      '&refresh=true'
+      '&t=$timestamp',
     );
 
     Future(() async {
@@ -5672,7 +5642,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
           audioBg: widget.audioBg,
           allowDownload: allowDownload,
         );
-
       } catch (e) {
         debugPrint("Story upload error: $e");
       }

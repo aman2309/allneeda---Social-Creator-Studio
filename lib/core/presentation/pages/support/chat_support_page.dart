@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -89,7 +89,10 @@ class _ChatSupportPageState extends State<ChatSupportPage> {
 
   Future<void> _pickAndSendImage(ImageSource source) async {
     if (_messagesRef == null) return;
-    final picked = await _imagePicker.pickImage(source: source, imageQuality: 80);
+    final picked = await _imagePicker.pickImage(
+      source: source,
+      imageQuality: 80,
+    );
     if (picked == null) return;
     final bytes = await File(picked.path).readAsBytes();
     final base64 = base64Encode(bytes);
@@ -178,17 +181,17 @@ class _ChatSupportPageState extends State<ChatSupportPage> {
                       ? const Center(child: CircularProgressIndicator())
                       : ListView.separated(
                           controller: _scrollController,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 27.w,
-                      vertical: 8.h,
-                    ),
-                    physics: const BouncingScrollPhysics(),
-                    itemBuilder: (context, index) {
-                      final message = _messages[index];
-                      return _ChatBubble(message: message);
-                    },
-                    separatorBuilder: (_, __) => SizedBox(height: 8.h),
-                    itemCount: _messages.length,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 27.w,
+                            vertical: 8.h,
+                          ),
+                          physics: const BouncingScrollPhysics(),
+                          itemBuilder: (context, index) {
+                            final message = _messages[index];
+                            return _ChatBubble(message: message);
+                          },
+                          separatorBuilder: (_, __) => SizedBox(height: 8.h),
+                          itemCount: _messages.length,
                         ),
                 ),
                 // Bottom input bar
@@ -565,7 +568,6 @@ class _ChatSupportPageState extends State<ChatSupportPage> {
       builder: (context) => _ScheduleCallBottomSheet(isVideoCall: isVideoCall),
     );
   }
-
 }
 
 class _CallMenu extends StatelessWidget {
@@ -713,7 +715,9 @@ class _ChatBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final isUser = message.isUser;
     return Row(
-      mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+      mainAxisAlignment: isUser
+          ? MainAxisAlignment.end
+          : MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         // Message bubble
@@ -723,7 +727,10 @@ class _ChatBubble extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: isUser
                 ? const LinearGradient(
-                    colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
+                    colors: [
+                      AppColors.dashboardPink,
+                      AppColors.dashboardOrange,
+                    ],
                   )
                 : null,
             color: isUser ? null : const Color(0xFFE5E5E5),
@@ -747,7 +754,8 @@ class _ChatBubble extends StatelessWidget {
                     fit: BoxFit.cover,
                   ),
                 ),
-              if (message.hasImage && message.text.isNotEmpty) SizedBox(height: 8.h),
+              if (message.hasImage && message.text.isNotEmpty)
+                SizedBox(height: 8.h),
               if (message.text.isNotEmpty)
                 Text(
                   message.text,

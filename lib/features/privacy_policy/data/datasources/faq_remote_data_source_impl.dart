@@ -12,17 +12,11 @@ class FaqRemoteDataSourceImpl implements FaqRemoteDataSource {
   final DioClient _dioClient;
 
   @override
-  Future<List<FaqModel>> getFaqs({
-    int page = 1,
-    int limit = 10,
-  }) async {
+  Future<List<FaqModel>> getFaqs({int page = 1, int limit = 10}) async {
     try {
       final response = await _dioClient.get(
         ApiEndpoints.faqs,
-        queryParameters: {
-          'page': page,
-          'limit': limit,
-        },
+        queryParameters: {'page': page, 'limit': limit},
       );
 
       if (response.statusCode == 200) {
@@ -30,19 +24,19 @@ class FaqRemoteDataSourceImpl implements FaqRemoteDataSource {
         if (data is Map<String, dynamic> && data['success'] == true) {
           final items = data['data'] as List<dynamic>? ?? [];
           return items
-              .map((item) =>
-                  FaqModel.fromJson(item as Map<String, dynamic>))
+              .map((item) => FaqModel.fromJson(item as Map<String, dynamic>))
               .toList();
         } else if (data is List) {
           return data
-              .map((item) =>
-                  FaqModel.fromJson(item as Map<String, dynamic>))
+              .map((item) => FaqModel.fromJson(item as Map<String, dynamic>))
               .toList();
         }
         throw const ServerException('Invalid response format');
       } else {
-        throw ServerException('Failed to fetch FAQs',
-            statusCode: response.statusCode);
+        throw ServerException(
+          'Failed to fetch FAQs',
+          statusCode: response.statusCode,
+        );
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
@@ -70,4 +64,3 @@ class FaqRemoteDataSourceImpl implements FaqRemoteDataSource {
     }
   }
 }
-

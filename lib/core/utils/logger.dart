@@ -11,11 +11,7 @@ class AppLogger {
     }
   }
 
-  static void logError(
-    dynamic error, {
-    StackTrace? stackTrace,
-    String? tag,
-  }) {
+  static void logError(dynamic error, {StackTrace? stackTrace, String? tag}) {
     if (kDebugMode) {
       final tagStr = tag != null ? '[$tag] ERROR: ' : 'ERROR: ';
       debugPrint('$tagStr$error');
@@ -33,4 +29,3 @@ class AppLogger {
     log('WARNING: $message', tag: tag);
   }
 }
-

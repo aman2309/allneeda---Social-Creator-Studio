@@ -41,7 +41,8 @@ class ReelComment {
   final List<String> likeUser; // Array of user IDs who liked
   final List<String> disLikeUser; // Array of user IDs who disliked
   final int? commentId; // For replies - ID of parent comment (Comment_id)
-  final List<int> reelCommentIds; // Array of reply comment IDs (Reel_Comments) - IDs to fetch separately
+  final List<int>
+  reelCommentIds; // Array of reply comment IDs (Reel_Comments) - IDs to fetch separately
   final int commentCount; // Total count of replies
   final String url; // Audio/image URL for media comments
   final String emozi; // GIF URL for GIF comments

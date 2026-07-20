@@ -38,10 +38,7 @@ class QrScanNavigation {
     final extra = await _buildProfileExtra(context, routeUserId: userId);
     if (!context.mounted) return;
 
-    context.pushReplacement(
-      AppRoutes.socialUserProfile,
-      extra: extra,
-    );
+    context.pushReplacement(AppRoutes.socialUserProfile, extra: extra);
   }
 
   static Future<Map<String, dynamic>> _buildProfileExtra(

@@ -15,9 +15,7 @@ class GroupResponse {
     return GroupResponse(
       success: json["success"] ?? false,
       message: json["message"] ?? "",
-      data: json["data"] != null
-          ? GroupData.fromJson(json["data"])
-          : null,
+      data: json["data"] != null ? GroupData.fromJson(json["data"]) : null,
       timestamp: json["timestamp"],
     );
   }

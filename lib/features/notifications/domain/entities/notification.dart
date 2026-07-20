@@ -41,12 +41,16 @@ class Notification extends Equatable {
   final String? friendRequestId;
   final String? socialMediaLiveId;
   final int? realPostId;
+
   /// Mongo `_id` of the reel/post when API sends `Reel_id` without `Real_Post_id`.
   final String? reelMongoId;
+
   /// Numeric user id of the actor (liker, sharer, commenter).
   final int? senderUserId;
+
   /// Live host numeric user id when [SocialMedia_Live_id] is populated.
   final int? liveHostUserId;
+
   /// Live host Mongo user id when [SocialMedia_Live_id] is populated.
   final String? liveHostMongoUserId;
 
@@ -56,25 +60,25 @@ class Notification extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        notificationTypeId,
-        userId,
-        mainUserId,
-        notification,
-        routes,
-        isRead,
-        status,
-        createdBy,
-        updatedBy,
-        createdAt,
-        updatedAt,
-        notificationId,
-        friendRequestId,
-        socialMediaLiveId,
-        realPostId,
-        reelMongoId,
-        senderUserId,
-        liveHostUserId,
-        liveHostMongoUserId,
-      ];
+    id,
+    notificationTypeId,
+    userId,
+    mainUserId,
+    notification,
+    routes,
+    isRead,
+    status,
+    createdBy,
+    updatedBy,
+    createdAt,
+    updatedAt,
+    notificationId,
+    friendRequestId,
+    socialMediaLiveId,
+    realPostId,
+    reelMongoId,
+    senderUserId,
+    liveHostUserId,
+    liveHostMongoUserId,
+  ];
 }

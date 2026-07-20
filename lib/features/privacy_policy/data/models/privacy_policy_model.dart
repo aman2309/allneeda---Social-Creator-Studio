@@ -17,10 +17,16 @@ class PrivacyPolicyModel extends PrivacyPolicy {
     return PrivacyPolicyModel(
       id: json['_id'] as String? ?? json['id'] as String? ?? '',
       title: json['title'] as String? ?? '',
-      description: json['Description'] as String? ?? json['description'] as String? ?? '',
+      description:
+          json['Description'] as String? ??
+          json['description'] as String? ??
+          '',
       emoji: json['emozi'] as String? ?? json['emoji'] as String? ?? '',
       status: json['Status'] as bool? ?? json['status'] as bool? ?? false,
-      privacyPolicyId: json['Privacy_Policy_id'] as int? ?? json['privacyPolicyId'] as int? ?? 0,
+      privacyPolicyId:
+          json['Privacy_Policy_id'] as int? ??
+          json['privacyPolicyId'] as int? ??
+          0,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,
@@ -43,4 +49,3 @@ class PrivacyPolicyModel extends PrivacyPolicy {
     };
   }
 }
-

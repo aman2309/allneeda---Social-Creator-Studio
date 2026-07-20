@@ -614,15 +614,14 @@ import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 // }
 
 class WatermarkUtil {
-
   // =========================
   // ✅ IMAGE WATERMARK (FINAL)
   // =========================
   static Future<File?> addWatermarkToImage(
-      File imageFile, {
-        String? userName,
-        String? displayName,
-      }) async {
+    File imageFile, {
+    String? userName,
+    String? displayName,
+  }) async {
     try {
       final Uint8List imageBytes = await imageFile.readAsBytes();
       img.Image? image = img.decodeImage(imageBytes);
@@ -653,8 +652,9 @@ class WatermarkUtil {
         img.compositeImage(image, logo, dstX: logoX, dstY: logoY);
       }
 
-      final String username =
-      (userName != null && userName.isNotEmpty) ? '@$userName' : '';
+      final String username = (userName != null && userName.isNotEmpty)
+          ? '@$userName'
+          : '';
 
       if (username.isNotEmpty) {
         img.drawString(
@@ -686,15 +686,17 @@ class WatermarkUtil {
   // ✅ VIDEO WATERMARK (FINAL)
   // =========================
   static Future<File?> addWatermarkToVideo(
-      File videoFile, {
-        String? userName,
-      }) async {
+    File videoFile, {
+    String? userName,
+  }) async {
     File? tempLogoFile;
 
     try {
       final String videoPath = videoFile.path.replaceAll(r'\', '/');
-      final String outputPath = videoPath
-          .replaceAll('.mp4', '_watermarked.mp4');
+      final String outputPath = videoPath.replaceAll(
+        '.mp4',
+        '_watermarked.mp4',
+      );
 
       ByteData? logoData;
       try {
@@ -712,10 +714,12 @@ class WatermarkUtil {
 
       final logoPath = tempLogoFile.path.replaceAll(r'\', '/');
 
-      final String safeUser =
-      (userName != null && userName.isNotEmpty) ? '@$userName' : '';
+      final String safeUser = (userName != null && userName.isNotEmpty)
+          ? '@$userName'
+          : '';
 
-      final String filterComplex = '''
+      final String filterComplex =
+          '''
 [1:v]scale=140:140,colorchannelmixer=aa=0.8[logo];
 [0:v][logo]overlay=W-w-20:H-h-60[base];
 [base]drawtext=text='$safeUser':x=W-w-20:y=H-h-10:fontsize=24:fontcolor=white[v]
@@ -723,15 +727,24 @@ class WatermarkUtil {
 
       final args = [
         '-y',
-        '-i', videoPath,
-        '-i', logoPath,
-        '-filter_complex', filterComplex,
-        '-map', '[v]',
-        '-map', '0:a?',
-        '-c:v', 'libx264',
-        '-c:a', 'aac',
-        '-b:a', '128k',
-        '-preset', 'ultrafast',
+        '-i',
+        videoPath,
+        '-i',
+        logoPath,
+        '-filter_complex',
+        filterComplex,
+        '-map',
+        '[v]',
+        '-map',
+        '0:a?',
+        '-c:v',
+        'libx264',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '128k',
+        '-preset',
+        'ultrafast',
         outputPath,
       ];
 
@@ -760,16 +773,13 @@ class WatermarkUtil {
   // ✅ MAIN APPLY FUNCTION
   // =========================
   static Future<File?> applyWatermark(
-      File mediaFile,
-      bool isVideo, {
-        String? userName,
-        String? displayName,
-      }) async {
+    File mediaFile,
+    bool isVideo, {
+    String? userName,
+    String? displayName,
+  }) async {
     if (isVideo) {
-      return await addWatermarkToVideo(
-        mediaFile,
-        userName: userName,
-      );
+      return await addWatermarkToVideo(mediaFile, userName: userName);
     } else {
       return await addWatermarkToImage(
         mediaFile,

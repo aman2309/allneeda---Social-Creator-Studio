@@ -26,5 +26,3 @@ class UploadedFileModel extends UploadedFile {
     );
   }
 }
-
-

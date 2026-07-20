@@ -12,8 +12,8 @@ class CreateUser {
   final AuthRepository _repository;
 
   Future<Either<Failure, UserRegistrationResponse>> call(
-      CreateUserParams params,
-      ) async {
+    CreateUserParams params,
+  ) async {
     // return _repository.createUser(
     //   firstName: params.firstName,
     //   lastName: params.lastName,

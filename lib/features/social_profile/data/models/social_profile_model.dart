@@ -168,9 +168,9 @@ class ProfilePageListResultModel extends ProfilePageListResult {
     final data = json['data'];
     final list = data is List
         ? data
-            .whereType<Map<String, dynamic>>()
-            .map(ProfilePageItemModel.fromJson)
-            .toList()
+              .whereType<Map<String, dynamic>>()
+              .map(ProfilePageItemModel.fromJson)
+              .toList()
         : <ProfilePageItemModel>[];
 
     final pagination = json['pagination'];

@@ -11,38 +11,29 @@ class CreateGroupBottomSheet extends StatelessWidget {
   const CreateGroupBottomSheet({super.key});
 
   Future<void> _selectImage(
-      BuildContext context,
-      ChallengeController controller,
-      ) async {
-
+    BuildContext context,
+    ChallengeController controller,
+  ) async {
     final source = await showImageSourceBottomSheet(context);
 
     if (source == null) return;
 
     if (source == ChallengeImageSource.camera) {
-
       controller.pickGroupImage(ImageSource.camera);
-
     } else {
-
       controller.pickGroupImage(ImageSource.gallery);
-
     }
   }
 
   @override
   Widget build(BuildContext context) {
-
     final controller = Get.find<ChallengeController>();
 
     return Container(
-
       decoration: BoxDecoration(
-
         color: const Color(0xff171717),
 
         borderRadius: BorderRadius.only(
-
           topLeft: Radius.circular(30.r),
 
           topRight: Radius.circular(30.r),
@@ -50,13 +41,10 @@ class CreateGroupBottomSheet extends StatelessWidget {
       ),
 
       child: SafeArea(
-
         top: false,
 
         child: Padding(
-
           padding: EdgeInsets.only(
-
             left: 20.w,
 
             right: 20.w,
@@ -67,26 +55,19 @@ class CreateGroupBottomSheet extends StatelessWidget {
           ),
 
           child: Obx(() {
-
             return SingleChildScrollView(
-
               child: Column(
-
                 crossAxisAlignment: CrossAxisAlignment.start,
 
                 mainAxisSize: MainAxisSize.min,
 
                 children: [
-
                   /// Header
-
                   Row(
-
                     children: [
                       Text(
                         "Create Team",
                         style: TextStyle(
-
                           color: Colors.white,
 
                           fontWeight: FontWeight.w700,
@@ -104,16 +85,11 @@ class CreateGroupBottomSheet extends StatelessWidget {
                           height: 36.w,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white10,
-                            ),
+                            border: Border.all(color: Colors.white10),
                           ),
-                          child: const Icon(
-                            Icons.close,
-                            color: Colors.white,
-                          ),
+                          child: const Icon(Icons.close, color: Colors.white),
                         ),
-                      )
+                      ),
                     ],
                   ),
 
@@ -121,8 +97,7 @@ class CreateGroupBottomSheet extends StatelessWidget {
 
                   UploadImageCard(
                     imageFile: controller.selectedGroupImage.value,
-                    isUploading:
-                    controller.isUploadingGroupImage.value,
+                    isUploading: controller.isUploadingGroupImage.value,
                     onTap: () => _selectImage(context, controller),
                     onRemove: () {
                       controller.selectedGroupImage.value = null;
@@ -134,11 +109,9 @@ class CreateGroupBottomSheet extends StatelessWidget {
                   SizedBox(height: 28.h),
 
                   Text(
-
                     "Group Name",
 
                     style: TextStyle(
-
                       color: Colors.white,
 
                       fontWeight: FontWeight.w600,
@@ -155,13 +128,9 @@ class CreateGroupBottomSheet extends StatelessWidget {
                     style: const TextStyle(color: Colors.white),
 
                     decoration: InputDecoration(
-
                       hintText: "Enter group name",
 
-                      hintStyle: const TextStyle(
-
-                        color: Color(0xff8A8A8A),
-                      ),
+                      hintStyle: const TextStyle(color: Color(0xff8A8A8A)),
 
                       filled: true,
 
@@ -173,27 +142,20 @@ class CreateGroupBottomSheet extends StatelessWidget {
                       ),
 
                       border: OutlineInputBorder(
-                        borderRadius:
-                        BorderRadius.circular(14.r),
+                        borderRadius: BorderRadius.circular(14.r),
                         borderSide: BorderSide.none,
                       ),
 
                       enabledBorder: OutlineInputBorder(
-                        borderRadius:
-                        BorderRadius.circular(14.r),
+                        borderRadius: BorderRadius.circular(14.r),
 
                         borderSide: BorderSide.none,
                       ),
 
                       focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14.r),
 
-                        borderRadius:
-                        BorderRadius.circular(14.r),
-
-                        borderSide: const BorderSide(
-
-                          color: Colors.white24,
-                        ),
+                        borderSide: const BorderSide(color: Colors.white24),
                       ),
                     ),
                   ),
@@ -205,9 +167,7 @@ class CreateGroupBottomSheet extends StatelessWidget {
                     height: 50.h,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-
-                        borderRadius:
-                        BorderRadius.circular(16.r),
+                        borderRadius: BorderRadius.circular(16.r),
                         gradient: const LinearGradient(
                           colors: [
                             Color(0xff38B6FF),
@@ -222,61 +182,51 @@ class CreateGroupBottomSheet extends StatelessWidget {
                           shadowColor: Colors.transparent,
                           backgroundColor: Colors.transparent,
                           shape: RoundedRectangleBorder(
-                            borderRadius:
-                            BorderRadius.circular(16.r),
+                            borderRadius: BorderRadius.circular(16.r),
                           ),
                         ),
 
                         onPressed: controller.isCreatingGroup.value
                             ? null
                             : () async {
+                                FocusScope.of(context).unfocus();
 
-                          FocusScope.of(context).unfocus();
+                                if (controller.groupCoverImage.value.isEmpty) {
+                                  return;
+                                }
 
-                          if (controller.groupCoverImage.value.isEmpty) {
+                                if (controller.groupNameController.text
+                                    .trim()
+                                    .isEmpty) {
+                                  return;
+                                }
 
-                            return;
-                          }
+                                final success = await controller.createGroup();
 
-                          if (controller
-                              .groupNameController.text
-                              .trim()
-                              .isEmpty) {
+                                if (success) {
+                                  print("Success =>Group created successfully");
 
-
-                            return;
-                          }
-
-                          final success =
-                          await controller.createGroup();
-
-                          if (success) {
-                            print("Success =>Group created successfully");
-
-                            Navigator.pop(context);
-
-                          }
-                        },
+                                  Navigator.pop(context);
+                                }
+                              },
 
                         child: controller.isCreatingGroup.value
                             ? const SizedBox(
-
-                          width: 24,
-                          height: 24,
-                          child:
-                          CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
                             : Text(
-                          "Create Group",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 17.sp,
-                          ),
-                        ),
+                                "Create Group",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 17.sp,
+                                ),
+                              ),
                       ),
                     ),
                   ),

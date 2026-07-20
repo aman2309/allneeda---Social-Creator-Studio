@@ -27,6 +27,7 @@ class SocialTextPostStyleSelectPage extends StatefulWidget {
 
   final String textPostContent;
   final int? initialBgColor;
+
   /// Restores carousel selection when returning from text/color edit (Aa / palette).
   final int initialSelectedStyleIndex;
 
@@ -134,11 +135,7 @@ class _SocialTextPostStyleSelectPageState
         LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF151515),
-            Color(0xFF2E2E2E),
-            Color(0xFF222222),
-          ],
+          colors: [Color(0xFF151515), Color(0xFF2E2E2E), Color(0xFF222222)],
           stops: [0.0, 0.5, 1.0],
         ),
       ),
@@ -185,11 +182,7 @@ class _SocialTextPostStyleSelectPageState
         LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF1A3328),
-            Color(0xFF244236),
-            Color(0xFF1E382E),
-          ],
+          colors: [Color(0xFF1A3328), Color(0xFF244236), Color(0xFF1E382E)],
         ),
       ),
       art: _StoryArtLayer.leather,
@@ -217,11 +210,7 @@ class _SocialTextPostStyleSelectPageState
         LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFFE8F2FA),
-            Color(0xFFD0E4F4),
-            Color(0xFFB8D4EC),
-          ],
+          colors: [Color(0xFFE8F2FA), Color(0xFFD0E4F4), Color(0xFFB8D4EC)],
         ),
       ),
       art: _StoryArtLayer.blueAbstract,
@@ -264,11 +253,7 @@ class _SocialTextPostStyleSelectPageState
         LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF151515),
-            Color(0xFF2E2E2E),
-            Color(0xFF222222),
-          ],
+          colors: [Color(0xFF151515), Color(0xFF2E2E2E), Color(0xFF222222)],
           stops: [0.0, 0.5, 1.0],
         ),
       ),
@@ -351,7 +336,10 @@ class _SocialTextPostStyleSelectPageState
     if (emoji == null) return;
     final fs = rect.shortestSide * 0.13;
     final tp = TextPainter(
-      text: TextSpan(text: emoji, style: TextStyle(fontSize: fs)),
+      text: TextSpan(
+        text: emoji,
+        style: TextStyle(fontSize: fs),
+      ),
       textDirection: TextDirection.ltr,
     )..layout();
     final o = _emojiTopLeft(rect, template.emojiAlignment, tp.size);
@@ -441,8 +429,7 @@ class _SocialTextPostStyleSelectPageState
         _composeBgColor = bg;
       }
       final templates = _templates;
-      _selectedStyleIndex =
-          _selectedStyleIndex.clamp(0, templates.length - 1);
+      _selectedStyleIndex = _selectedStyleIndex.clamp(0, templates.length - 1);
     });
   }
 
@@ -477,8 +464,9 @@ class _SocialTextPostStyleSelectPageState
     if (hex == null || !hex.startsWith('#') || hex.length < 7) return null;
     try {
       final h = hex.substring(1);
-      final v =
-          h.length == 8 ? int.parse(h, radix: 16) : int.parse('FF$h', radix: 16);
+      final v = h.length == 8
+          ? int.parse(h, radix: 16)
+          : int.parse('FF$h', radix: 16);
       return Color(v);
     } catch (_) {
       return null;
@@ -637,9 +625,11 @@ class _SocialTextPostStyleSelectPageState
                               child: Text(
                                 isPosting
                                     ? (loc.translate('socialTextPostPosting') ??
-                                        'Posting...')
-                                    : (loc.translate('socialTextPostYourStory') ??
-                                        'Your Story'),
+                                          'Posting...')
+                                    : (loc.translate(
+                                            'socialTextPostYourStory',
+                                          ) ??
+                                          'Your Story'),
                                 style: TextStyle(
                                   color: Colors.black87,
                                   fontSize: 16.sp,
@@ -695,10 +685,9 @@ class _SocialTextPostStyleSelectPageState
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        customBorder:
-            circular ? const CircleBorder() : RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14.r),
-            ),
+        customBorder: circular
+            ? const CircleBorder()
+            : RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
         child: Ink(
           width: size,
           height: size,
@@ -741,7 +730,8 @@ class _SocialTextPostStyleSelectPageState
                   padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
                   child: Text(
                     _selectedSong?.title ??
-                        (loc.translate('socialTextPostAddMusic') ?? 'Add music'),
+                        (loc.translate('socialTextPostAddMusic') ??
+                            'Add music'),
                     style: TextStyle(
                       color: _selectedSong != null
                           ? Colors.white
@@ -783,17 +773,11 @@ class _SocialTextPostStyleSelectPageState
       child: Stack(
         fit: StackFit.expand,
         children: [
-          DecoratedBox(
-            decoration: template.boxDecoration(),
-          ),
+          DecoratedBox(decoration: template.boxDecoration()),
           if (template.art != _StoryArtLayer.none)
-            CustomPaint(
-              painter: _StoryArtLayerPainter(layer: template.art),
-            ),
+            CustomPaint(painter: _StoryArtLayerPainter(layer: template.art)),
           if (template.showDamask)
-            const CustomPaint(
-              painter: _DamaskPatternPainter(),
-            ),
+            const CustomPaint(painter: _DamaskPatternPainter()),
           if (template.emoji != null)
             Align(
               alignment: template.emojiAlignment,
@@ -802,10 +786,7 @@ class _SocialTextPostStyleSelectPageState
                   top: template.emojiAlignment.y < 0 ? 8.h : 0,
                   bottom: template.emojiAlignment.y > 0 ? 8.h : 0,
                 ),
-                child: Text(
-                  template.emoji!,
-                  style: TextStyle(fontSize: 36.sp),
-                ),
+                child: Text(template.emoji!, style: TextStyle(fontSize: 36.sp)),
               ),
             ),
           Padding(
@@ -928,14 +909,17 @@ class _SocialTextPostStyleSelectPageState
     final hasBg = item['hasBackground'] as bool? ?? false;
     final itemBg = hasBg
         ? (_parseHex(item['backgroundColor'] as String?) ??
-            Colors.black.withOpacity(0.5))
+              Colors.black.withOpacity(0.5))
         : null;
-    final fontWeight =
-        item['fontWeight'] == 'bold' ? FontWeight.w700 : FontWeight.w500;
-    final fontStyle =
-        item['fontStyle'] == 'italic' ? FontStyle.italic : FontStyle.normal;
-    final displayText =
-        (item['isUppercase'] as bool? ?? false) ? text.toUpperCase() : text;
+    final fontWeight = item['fontWeight'] == 'bold'
+        ? FontWeight.w700
+        : FontWeight.w500;
+    final fontStyle = item['fontStyle'] == 'italic'
+        ? FontStyle.italic
+        : FontStyle.normal;
+    final displayText = (item['isUppercase'] as bool? ?? false)
+        ? text.toUpperCase()
+        : text;
 
     final rawSize = (fontSize * 1.2 * fontScale).clamp(10.0, 48.0);
     final displaySize = useScreenUtil ? rawSize.sp : rawSize;
@@ -983,13 +967,11 @@ class _SocialTextPostStyleSelectPageState
         decoration: t.boxDecoration(),
         child: Center(
           child: Text(
-            AppLocalizations.of(context)
-                    ?.translate('socialTextPostPreviewPlaceholder') ??
+            AppLocalizations.of(
+                  context,
+                )?.translate('socialTextPostPreviewPlaceholder') ??
                 'Preview',
-            style: TextStyle(
-              color: Colors.white54,
-              fontSize: 18.sp,
-            ),
+            style: TextStyle(color: Colors.white54, fontSize: 18.sp),
           ),
         ),
       ),
@@ -1034,7 +1016,10 @@ class _StoryArtPatterns {
     final m = Paint()..style = PaintingStyle.fill;
     for (var i = 0; i < 16; i++) {
       final t = i / 16.0;
-      final cx = r.left + r.width * (0.12 + 0.76 * (0.5 + 0.5 * math.sin(t * math.pi * 2.3 + 0.4)));
+      final cx =
+          r.left +
+          r.width *
+              (0.12 + 0.76 * (0.5 + 0.5 * math.sin(t * math.pi * 2.3 + 0.4)));
       final cy = r.top + r.height * (0.18 + 0.5 * t);
       final rad = r.shortestSide * (0.28 + 0.06 * math.sin(i * 1.9));
       m.shader = ui.Gradient.radial(
@@ -1044,7 +1029,11 @@ class _StoryArtPatterns {
         const [0.0, 1.0],
       );
       canvas.drawOval(
-        Rect.fromCenter(center: Offset(cx, cy), width: rad * 2.4, height: rad * 1.5),
+        Rect.fromCenter(
+          center: Offset(cx, cy),
+          width: rad * 2.4,
+          height: rad * 1.5,
+        ),
         m,
       );
     }
@@ -1147,7 +1136,8 @@ class _StoryArtPatterns {
       final t = i / 48.0;
       final baseX = r.left + r.width * (0.08 + 0.84 * (t * 1.07 % 1.0));
       final baseY = r.top + r.height * (0.05 + (t * 19.3 % 1.0) * 0.92);
-      final len = r.shortestSide * (0.12 + 0.08 * (0.5 + 0.5 * math.sin(i * 2.1)));
+      final len =
+          r.shortestSide * (0.12 + 0.08 * (0.5 + 0.5 * math.sin(i * 2.1)));
       final ang = -math.pi * 0.35 + (i % 5) * 0.18;
       leaf.color = Color.lerp(
         const Color(0xFF1A3D22),
@@ -1189,12 +1179,15 @@ class _StoryArtPatterns {
       }
     }
     final smudge = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          const Color(0xFF4A7AB0).withOpacity(0.18),
-          Colors.transparent,
-        ],
-      ).createShader(Rect.fromCenter(center: r.center, width: r.width, height: r.height));
+      ..shader =
+          RadialGradient(
+            colors: [
+              const Color(0xFF4A7AB0).withOpacity(0.18),
+              Colors.transparent,
+            ],
+          ).createShader(
+            Rect.fromCenter(center: r.center, width: r.width, height: r.height),
+          );
     canvas.drawRect(r, smudge);
   }
 
@@ -1252,12 +1245,12 @@ class _StoryArtPatterns {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [
-          const Color(0xFF7EB8E8),
-          const Color(0xFFB9DDF5),
-        ],
+        colors: [const Color(0xFF7EB8E8), const Color(0xFFB9DDF5)],
       ).createShader(Rect.fromLTWH(r.left, r.top, r.width, r.height * 0.52));
-    canvas.drawRect(Rect.fromLTWH(r.left, r.top, r.width, r.height * 0.52), sky);
+    canvas.drawRect(
+      Rect.fromLTWH(r.left, r.top, r.width, r.height * 0.52),
+      sky,
+    );
     final rock = Paint()..color = const Color(0xFFC4A574);
     final rockDark = Paint()..color = const Color(0xFF8D6E46);
     final arch = Path()
@@ -1292,7 +1285,9 @@ class _StoryArtPatterns {
       math.pi * 1.05,
       math.pi * 0.9,
       false,
-      rockDark..style = PaintingStyle.stroke..strokeWidth = r.shortestSide * 0.02,
+      rockDark
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r.shortestSide * 0.02,
     );
     canvas.drawRect(
       Rect.fromLTWH(r.left, r.top + r.height * 0.52, r.width, r.height * 0.48),
@@ -1301,7 +1296,9 @@ class _StoryArtPatterns {
     canvas.drawLine(
       Offset(r.left, r.top + r.height * 0.52),
       Offset(r.right, r.top + r.height * 0.52),
-      Paint()..color = const Color(0xFFB8956E)..strokeWidth = 2,
+      Paint()
+        ..color = const Color(0xFFB8956E)
+        ..strokeWidth = 2,
     );
   }
 }
@@ -1392,15 +1389,11 @@ class TextPostCoverGenerator {
   }) async {
     try {
       final templates = templatesFor(initialBgColor: initialBgColor);
-      final template =
-          templates[templateIndex.clamp(0, templates.length - 1)];
+      final template = templates[templateIndex.clamp(0, templates.length - 1)];
 
       const size = 1080.0;
       final recorder = ui.PictureRecorder();
-      final canvas = Canvas(
-        recorder,
-        Rect.fromLTWH(0, 0, size, size),
-      );
+      final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, size, size));
 
       final bgRect = Rect.fromLTWH(0, 0, size, size);
       template.paintLayers(canvas, bgRect);
@@ -1427,15 +1420,11 @@ class TextPostCoverGenerator {
       if (list.isEmpty) return null;
 
       final templates = templatesFor(initialBgColor: initialBgColor);
-      final template =
-          templates[templateIndex.clamp(0, templates.length - 1)];
+      final template = templates[templateIndex.clamp(0, templates.length - 1)];
 
       const size = 1080.0;
       final recorder = ui.PictureRecorder();
-      final canvas = Canvas(
-        recorder,
-        Rect.fromLTWH(0, 0, size, size),
-      );
+      final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, size, size));
 
       final bgRect = Rect.fromLTWH(0, 0, size, size);
       template.paintLayers(canvas, bgRect);
@@ -1461,15 +1450,18 @@ class TextPostCoverGenerator {
         final hasBg = item['hasBackground'] as bool? ?? false;
         final itemBg = hasBg
             ? (_parseHex(item['backgroundColor'] as String?) ??
-                Colors.black.withOpacity(0.5))
+                  Colors.black.withOpacity(0.5))
             : null;
 
-        final fontWeight =
-            item['fontWeight'] == 'bold' ? FontWeight.w700 : FontWeight.w500;
-        final fontStyle =
-            item['fontStyle'] == 'italic' ? FontStyle.italic : FontStyle.normal;
-        final displayText =
-            (item['isUppercase'] as bool? ?? false) ? text.toUpperCase() : text;
+        final fontWeight = item['fontWeight'] == 'bold'
+            ? FontWeight.w700
+            : FontWeight.w500;
+        final fontStyle = item['fontStyle'] == 'italic'
+            ? FontStyle.italic
+            : FontStyle.normal;
+        final displayText = (item['isUppercase'] as bool? ?? false)
+            ? text.toUpperCase()
+            : text;
         final fs = (fontSize * 2.5).clamp(24.0, 72.0);
         final style = TextStyle(
           color: textColor,
@@ -1531,7 +1523,10 @@ class TextPostCoverGenerator {
     }
   }
 
-  static Future<File?> _encodePng(ui.PictureRecorder recorder, double size) async {
+  static Future<File?> _encodePng(
+    ui.PictureRecorder recorder,
+    double size,
+  ) async {
     final picture = recorder.endRecording();
     final image = await picture.toImage(size.toInt(), size.toInt());
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -1551,8 +1546,9 @@ class TextPostCoverGenerator {
     if (hex == null || !hex.startsWith('#') || hex.length < 7) return null;
     try {
       final h = hex.substring(1);
-      final v =
-          h.length == 8 ? int.parse(h, radix: 16) : int.parse('FF$h', radix: 16);
+      final v = h.length == 8
+          ? int.parse(h, radix: 16)
+          : int.parse('FF$h', radix: 16);
       return Color(v);
     } catch (_) {
       return null;

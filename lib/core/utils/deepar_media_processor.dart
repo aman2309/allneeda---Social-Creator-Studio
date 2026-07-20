@@ -47,7 +47,9 @@ class DeepARMediaProcessor {
   static Future<File> _copyToStableTemp(File source) async {
     try {
       final dir = await getTemporaryDirectory();
-      final ext = source.path.contains('.') ? source.path.split('.').last : 'jpg';
+      final ext = source.path.contains('.')
+          ? source.path.split('.').last
+          : 'jpg';
       final out = File(
         '${dir.path}/deepar_post_${DateTime.now().millisecondsSinceEpoch}.$ext',
       );

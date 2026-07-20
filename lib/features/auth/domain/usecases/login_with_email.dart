@@ -18,10 +18,7 @@ class LoginWithEmail {
 
 /// Parameters for [LoginWithEmail]
 class LoginWithEmailParams extends Equatable {
-  const LoginWithEmailParams({
-    required this.email,
-    required this.password,
-  });
+  const LoginWithEmailParams({required this.email, required this.password});
 
   final String email;
   final String password;

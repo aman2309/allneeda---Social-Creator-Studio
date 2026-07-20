@@ -4,4 +4,3 @@ import '../models/report_issue_model.dart';
 abstract class ReportIssueRemoteDataSource {
   Future<ReportIssueResponseModel> reportIssue(ReportIssueModel reportIssue);
 }
-

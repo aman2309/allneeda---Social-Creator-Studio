@@ -32,39 +32,37 @@ class ChatDetailPage extends StatelessWidget {
                       width: 6,
                       height: 6,
                       decoration: const BoxDecoration(
-                          color: Colors.green, shape: BoxShape.circle),
+                        color: Colors.green,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                     const SizedBox(width: 5),
-                    const Text("ONLINE",
-                        style:
-                        TextStyle(fontSize: 10, color: Colors.white54))
+                    const Text(
+                      "ONLINE",
+                      style: TextStyle(fontSize: 10, color: Colors.white54),
+                    ),
                   ],
-                )
+                ),
               ],
-            )
+            ),
           ],
         ),
       ),
 
       body: Column(
         children: [
-
           /// CHAT AREA
           Expanded(
             child: ListView(
               padding: EdgeInsets.all(16.w),
               children: [
-
                 /// SENT
-                _bubble(
-                  text: "Hello",
-                  isMe: true,
-                ),
+                _bubble(text: "Hello", isMe: true),
 
                 /// BIG MESSAGE
                 _bubble(
                   text:
-                  "Brand Name & Logo\nCampaign Title & Type\nBudget\nDuration\nDeliverables\nGuidelines\nPayment Terms",
+                      "Brand Name & Logo\nCampaign Title & Type\nBudget\nDuration\nDeliverables\nGuidelines\nPayment Terms",
                   isMe: true,
                   large: true,
                 ),
@@ -73,25 +71,25 @@ class ChatDetailPage extends StatelessWidget {
 
                 Center(
                   child: Container(
-                    padding:
-                    EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 4.h,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white24,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text("14 Jan, 2026",
-                        style: TextStyle(
-                            color: Colors.white, fontSize: 11.sp)),
+                    child: Text(
+                      "14 Jan, 2026",
+                      style: TextStyle(color: Colors.white, fontSize: 11.sp),
+                    ),
                   ),
                 ),
 
                 SizedBox(height: 10.h),
 
                 /// RECEIVED
-                _bubble(
-                  text: "Lorem Ipsum is simply dummy",
-                  isMe: false,
-                ),
+                _bubble(text: "Lorem Ipsum is simply dummy", isMe: false),
               ],
             ),
           ),
@@ -115,8 +113,10 @@ class ChatDetailPage extends StatelessWidget {
                     ),
                     child: const Align(
                       alignment: Alignment.centerLeft,
-                      child: Text("Type here...",
-                          style: TextStyle(color: Colors.white54)),
+                      child: Text(
+                        "Type here...",
+                        style: TextStyle(color: Colors.white54),
+                      ),
                     ),
                   ),
                 ),
@@ -129,14 +129,17 @@ class ChatDetailPage extends StatelessWidget {
                 Icon(Icons.mic, color: Colors.white54),
               ],
             ),
-          )
+          ),
         ],
       ),
     );
   }
 
-  Widget _bubble(
-      {required String text, required bool isMe, bool large = false}) {
+  Widget _bubble({
+    required String text,
+    required bool isMe,
+    bool large = false,
+  }) {
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -146,15 +149,19 @@ class ChatDetailPage extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: isMe
               ? const LinearGradient(
-              colors: [Color(0xFFFF5F6D), Color(0xFFFF9966)])
+                  colors: [Color(0xFFFF5F6D), Color(0xFFFF9966)],
+                )
               : null,
           color: isMe ? null : Colors.white,
           borderRadius: BorderRadius.circular(14),
         ),
-        child: Text(text,
-            style: TextStyle(
-                color: isMe ? Colors.white : Colors.black,
-                fontSize: large ? 12.sp : 13.sp)),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: isMe ? Colors.white : Colors.black,
+            fontSize: large ? 12.sp : 13.sp,
+          ),
+        ),
       ),
     );
   }

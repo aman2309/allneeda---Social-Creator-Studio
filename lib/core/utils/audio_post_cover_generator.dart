@@ -32,8 +32,8 @@ class AudioPostCoverGenerator {
       Paint()..color = bgColor,
     );
 
-    final overlayCanvas = fallbackCanvas ??
-        Size(coverWidth.toDouble(), coverHeight.toDouble());
+    final overlayCanvas =
+        fallbackCanvas ?? Size(coverWidth.toDouble(), coverHeight.toDouble());
     for (final overlay in textOverlays) {
       final sourceCanvas = overlay.originalCanvasSize ?? overlayCanvas;
       final scaleX = coverWidth / sourceCanvas.width;
@@ -41,8 +41,9 @@ class AudioPostCoverGenerator {
       final x = overlay.position.dx * scaleX;
       final y = overlay.position.dy * scaleY;
       final fontSize = overlay.fontSize * scaleX;
-      final displayText =
-          overlay.isUppercase ? overlay.text.toUpperCase() : overlay.text;
+      final displayText = overlay.isUppercase
+          ? overlay.text.toUpperCase()
+          : overlay.text;
 
       final textPainter = TextPainter(
         text: TextSpan(
@@ -65,7 +66,8 @@ class AudioPostCoverGenerator {
           textPainter.height + paddingY * 2,
         );
         final bgPaint = Paint()
-          ..color = overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5);
+          ..color =
+              overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5);
         canvas.drawRRect(
           RRect.fromRectAndRadius(bgRect, Radius.circular(12 * scaleX)),
           bgPaint,
@@ -77,8 +79,9 @@ class AudioPostCoverGenerator {
 
     final picture = recorder.endRecording();
     final finalImage = await picture.toImage(coverWidth, coverHeight);
-    final byteData =
-        await finalImage.toByteData(format: ui.ImageByteFormat.png);
+    final byteData = await finalImage.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
     finalImage.dispose();
     picture.dispose();
     if (byteData == null) return null;

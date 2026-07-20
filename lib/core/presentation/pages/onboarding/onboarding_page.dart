@@ -30,9 +30,7 @@ class OnboardingPage extends StatelessWidget {
         child: Consumer<OnboardingProvider>(
           builder: (context, provider, _) {
             if (provider.isLoading) {
-              return Center(
-                child: ThemedLoader(),
-              );
+              return Center(child: ThemedLoader());
             }
 
             if (provider.error != null) {
@@ -65,7 +63,10 @@ class OnboardingPage extends StatelessWidget {
                       SizedBox(height: 24.h),
                       TextButton(
                         onPressed: () => provider.loadSliders(),
-                        child: Text('Retry', style: GoogleFonts.poppins(color: AppColors.brandRed)),
+                        child: Text(
+                          'Retry',
+                          style: GoogleFonts.poppins(color: AppColors.brandRed),
+                        ),
                       ),
                     ],
                   ),
@@ -85,7 +86,10 @@ class OnboardingPage extends StatelessWidget {
                     SizedBox(height: 16.h),
                     TextButton(
                       onPressed: () => context.go(AppRoutes.interestSelection),
-                      child: Text('Continue', style: GoogleFonts.poppins(color: AppColors.brandRed)),
+                      child: Text(
+                        'Continue',
+                        style: GoogleFonts.poppins(color: AppColors.brandRed),
+                      ),
                     ),
                   ],
                 ),

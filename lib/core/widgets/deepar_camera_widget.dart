@@ -162,10 +162,7 @@ class _DeepARCameraWidgetState extends State<DeepARCameraWidget> {
             SizedBox(
               width: 50.w,
               height: 50.h,
-              child: const ThemedLoader(
-                useLightColor: true,
-                strokeWidth: 3,
-              ),
+              child: const ThemedLoader(useLightColor: true, strokeWidth: 3),
             ),
             SizedBox(height: 20.h),
             Text(
@@ -191,11 +188,7 @@ class _DeepARCameraWidgetState extends State<DeepARCameraWidget> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.error_outline,
-                color: Colors.red,
-                size: 60.w,
-              ),
+              Icon(Icons.error_outline, color: Colors.red, size: 60.w),
               SizedBox(height: 20.h),
               Text(
                 'Camera Error',
@@ -209,25 +202,21 @@ class _DeepARCameraWidgetState extends State<DeepARCameraWidget> {
               Text(
                 error,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 14.sp,
-                ),
+                style: TextStyle(color: Colors.white70, fontSize: 14.sp),
               ),
               SizedBox(height: 30.h),
               ElevatedButton(
                 onPressed: _initializeCamera,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF2A2A2A),
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 30.w, vertical: 12.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 30.w,
+                    vertical: 12.h,
+                  ),
                 ),
                 child: Text(
                   'Retry',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16.sp,
-                  ),
+                  style: TextStyle(color: Colors.white, fontSize: 16.sp),
                 ),
               ),
             ],

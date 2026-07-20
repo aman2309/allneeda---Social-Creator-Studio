@@ -104,18 +104,15 @@ class _FeedAdaptiveImageState extends State<FeedAdaptiveImage> {
     _clearImageStream();
     final stream = provider.resolve(const ImageConfiguration());
     _imageStream = stream;
-    _imageListener = ImageStreamListener(
-      (ImageInfo info, bool _) {
-        if (!mounted) return;
-        setState(() {
-          _imageSize = Size(
-            info.image.width.toDouble(),
-            info.image.height.toDouble(),
-          );
-        });
-      },
-      onError: (_, __) {},
-    );
+    _imageListener = ImageStreamListener((ImageInfo info, bool _) {
+      if (!mounted) return;
+      setState(() {
+        _imageSize = Size(
+          info.image.width.toDouble(),
+          info.image.height.toDouble(),
+        );
+      });
+    }, onError: (_, __) {});
     stream.addListener(_imageListener!);
   }
 
@@ -249,11 +246,7 @@ class _FeedAdaptiveImageState extends State<FeedAdaptiveImage> {
     return Container(
       color: Colors.grey[900],
       child: const Center(
-        child: Icon(
-          Icons.image_not_supported,
-          color: Colors.white54,
-          size: 48,
-        ),
+        child: Icon(Icons.image_not_supported, color: Colors.white54, size: 48),
       ),
     );
   }

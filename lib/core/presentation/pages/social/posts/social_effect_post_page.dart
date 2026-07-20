@@ -176,7 +176,6 @@ class _SocialEffectPostPageState extends State<SocialEffectPostPage> {
                   '${AppRoutes.socialNavigation}?refresh=true&t=$timestamp',
                 );
               }
-
             },
           );
 
@@ -547,11 +546,9 @@ class _SocialEffectPostPageState extends State<SocialEffectPostPage> {
                                       onTap: () {
                                         if (_isCreatingStory) return;
                                         // Navigate directly to create post page (Post/Story choice is on that screen)
-                                        final caption = _captionController
-                                            .text
+                                        final caption = _captionController.text
                                             .trim();
-                                        final hashtag = _hashtagController
-                                            .text
+                                        final hashtag = _hashtagController.text
                                             .trim();
 
                                         final selectedImages = [

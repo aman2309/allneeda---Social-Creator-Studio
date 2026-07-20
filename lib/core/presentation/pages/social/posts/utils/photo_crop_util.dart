@@ -8,15 +8,12 @@ class PhotoCropUtil {
   PhotoCropUtil._();
 
   /// Apply cropping to a captured photo based on camera type and configuration
-  /// 
+  ///
   /// [image] - The image to crop
   /// [isFrontCamera] - Whether the photo was taken with front camera
-  /// 
+  ///
   /// Returns the cropped image, or original if cropping is disabled
-  static img.Image applyCrop(
-    img.Image image,
-    bool isFrontCamera,
-  ) {
+  static img.Image applyCrop(img.Image image, bool isFrontCamera) {
     if (!PhotoCropConfig.enableCropping) {
       return image;
     }
@@ -29,10 +26,7 @@ class PhotoCropUtil {
   }
 
   /// Apply crop from a crop configuration
-  static img.Image _applyCropFromConfig(
-    img.Image image,
-    dynamic cropConfig,
-  ) {
+  static img.Image _applyCropFromConfig(img.Image image, dynamic cropConfig) {
     if (!cropConfig.enabled) {
       return image;
     }
@@ -74,15 +68,12 @@ class PhotoCropUtil {
   }
 
   /// Apply cropping to a photo file and save it
-  /// 
+  ///
   /// [file] - The file to crop
   /// [isFrontCamera] - Whether the photo was taken with front camera
-  /// 
+  ///
   /// Returns the processed file
-  static Future<File> applyCropToFile(
-    File file,
-    bool isFrontCamera,
-  ) async {
+  static Future<File> applyCropToFile(File file, bool isFrontCamera) async {
     if (!PhotoCropConfig.enableCropping) {
       return file;
     }

@@ -1,9 +1,7 @@
 import 'package:get/get.dart';
 import 'package:mr_amani_customer_app/core/validation/validation_model.dart';
 
-
 class ValidationController extends GetxController {
-
   final ValidationModel errors = ValidationModel();
 
   void clearAll() {

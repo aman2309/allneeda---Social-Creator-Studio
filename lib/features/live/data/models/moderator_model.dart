@@ -14,19 +14,22 @@ class ModeratorModel extends Moderator {
   factory ModeratorModel.fromJson(Map<String, dynamic> json) {
     final user = json['user'] is Map<String, dynamic> ? json['user'] : null;
 
-    String firstName = json["firstName"] ??
+    String firstName =
+        json["firstName"] ??
         json["first_name"] ??
         user?["firstName"] ??
         user?["first_name"] ??
         "";
-    String lastName = json["lastName"] ??
+    String lastName =
+        json["lastName"] ??
         json["last_name"] ??
         user?["lastName"] ??
         user?["last_name"] ??
         "";
 
     if (firstName.isEmpty && lastName.isEmpty) {
-      final name = json["fullName"] ??
+      final name =
+          json["fullName"] ??
           json["name"] ??
           user?["fullName"] ??
           user?["name"] ??
@@ -46,11 +49,13 @@ class ModeratorModel extends Moderator {
       firstName: firstName,
       lastName: lastName,
       email: json["Email"] ?? json["email"] ?? user?["Email"] ?? user?["email"],
-      userImage: json["user_image"] ??
+      userImage:
+          json["user_image"] ??
           json["userImage"] ??
           user?["user_image"] ??
           user?["userImage"],
-      moderatorStatus: json["status"] ?? json["moderatorStatus"] ?? "not_invited",
+      moderatorStatus:
+          json["status"] ?? json["moderatorStatus"] ?? "not_invited",
     );
   }
 }
@@ -88,9 +93,7 @@ class GetModeratorModel {
         json['permissions'] as Map<String, dynamic>? ?? {},
       ),
       user: json['user'] is Map<String, dynamic>
-          ? ModeratorUserModel.fromJson(
-        json['user'] as Map<String, dynamic>,
-      )
+          ? ModeratorUserModel.fromJson(json['user'] as Map<String, dynamic>)
           : null,
     );
   }
@@ -137,8 +140,7 @@ class ModeratorPermissionsModel {
       canRemoveViewers: json['canRemoveViewers'] as bool? ?? false,
       canAddModerator: json['canAddModerator'] as bool? ?? false,
       canInviteGuests: json['canInviteGuests'] as bool? ?? false,
-      canAcceptGuestRequests:
-      json['canAcceptGuestRequests'] as bool? ?? false,
+      canAcceptGuestRequests: json['canAcceptGuestRequests'] as bool? ?? false,
       canAddEffects: json['canAddEffects'] as bool? ?? false,
       canShareLive: json['canShareLive'] as bool? ?? false,
     );

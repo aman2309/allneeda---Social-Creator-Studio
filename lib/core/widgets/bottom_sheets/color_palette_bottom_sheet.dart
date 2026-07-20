@@ -3,10 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Bottom sheet for selecting background colors
 class ColorPaletteBottomSheet extends StatefulWidget {
-  const ColorPaletteBottomSheet({
-    super.key,
-    this.initialColor,
-  });
+  const ColorPaletteBottomSheet({super.key, this.initialColor});
 
   final Color? initialColor;
 
@@ -35,7 +32,9 @@ class _ColorPaletteBottomSheetState extends State<ColorPaletteBottomSheet> {
 
   // Color palette based on Figma design (14 colors)
   static const List<Color> _colors = [
-    Color(0xFFFF7F7F), // Coral/light red (initially selected based on screenshot)
+    Color(
+      0xFFFF7F7F,
+    ), // Coral/light red (initially selected based on screenshot)
     Color(0xFFFF69B4), // Pink
     Color(0xFF00FF00), // Green
     Color(0xFFFFFF00), // Yellow
@@ -112,10 +111,7 @@ class _ColorPaletteBottomSheetState extends State<ColorPaletteBottomSheet> {
                           color: color,
                           shape: BoxShape.circle,
                           border: isSelected
-                              ? Border.all(
-                                  color: Colors.white,
-                                  width: 2.w,
-                                )
+                              ? Border.all(color: Colors.white, width: 2.w)
                               : null,
                         ),
                         child: isSelected
@@ -139,4 +135,3 @@ class _ColorPaletteBottomSheetState extends State<ColorPaletteBottomSheet> {
     );
   }
 }
-

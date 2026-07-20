@@ -21,10 +21,10 @@ class RoomSubCategoryResponseModel {
     return RoomSubCategoryResponseModel(
       success: json['success'] as bool? ?? false,
       message: json['message'] as String? ?? '',
-      data: (json['data'] as List<dynamic>?)
+      data:
+          (json['data'] as List<dynamic>?)
               ?.map(
-                (e) =>
-                    RoomSubCategoryModel.fromJson(e as Map<String, dynamic>),
+                (e) => RoomSubCategoryModel.fromJson(e as Map<String, dynamic>),
               )
               .toList() ??
           [],

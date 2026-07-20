@@ -153,10 +153,7 @@ class NotificationProvider extends ChangeNotifier {
   /// Mark notification as read
   Future<bool> markAsRead(int notificationId) async {
     final result = await _updateNotification(
-      UpdateNotificationParams(
-        notificationId: notificationId,
-        isRead: true,
-      ),
+      UpdateNotificationParams(notificationId: notificationId, isRead: true),
     );
 
     return result.fold(

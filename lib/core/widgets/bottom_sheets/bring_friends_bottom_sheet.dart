@@ -100,8 +100,7 @@ class _BringFriendsBottomSheetState extends State<BringFriendsBottomSheet> {
                   onTap: () {
                     final selectedFriends = _friends
                         .where(
-                          (friend) =>
-                              _selectedUserIds.contains(friend.userId),
+                          (friend) => _selectedUserIds.contains(friend.userId),
                         )
                         .map(FriendItem.fromFriend)
                         .toList();
@@ -137,11 +136,10 @@ class _BringFriendsBottomSheetState extends State<BringFriendsBottomSheet> {
       ),
     );
   }
+
   Widget _buildFriendsContent() {
     if (_isLoading) {
-      return const Center(
-        child: ThemedLoader(useLightColor: true),
-      );
+      return const Center(child: ThemedLoader(useLightColor: true));
     }
 
     if (_errorMessage != null) {
@@ -221,7 +219,8 @@ class _BringFriendsBottomSheetState extends State<BringFriendsBottomSheet> {
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(1000.r),
-                        child: friend.userImage != null &&
+                        child:
+                            friend.userImage != null &&
                                 friend.userImage!.isNotEmpty
                             ? Image.network(
                                 friend.userImage!,
@@ -321,11 +320,7 @@ class _BringFriendsBottomSheetState extends State<BringFriendsBottomSheet> {
         color: const Color(0xFF2A2A2A),
         borderRadius: BorderRadius.circular(1000.r),
       ),
-      child: Icon(
-        Icons.person,
-        color: Colors.white,
-        size: 30.w,
-      ),
+      child: Icon(Icons.person, color: Colors.white, size: 30.w),
     );
   }
 }

@@ -230,9 +230,15 @@ import '../network/dio_client.dart';
 import '../network/network_info.dart';
 import '../network/socket_service.dart';
 
-
 import 'package:mr_amani_customer_app/features/live/data/datasources/live_gift_remote_datasource.dart';
 import 'package:mr_amani_customer_app/features/live/domain/repositories/live_gift_repository.dart';
+
+import '../../features/live/domain/usecases/start_live_composite_recording_use_case.dart';
+import '../../features/live/domain/usecases/update_live_composite_layout_use_case.dart';
+import '../../features/live/domain/usecases/stop_live_composite_recording_use_case.dart';
+
+import '../../features/live/domain/usecases/publish_live_replay_use_case.dart';
+import '../../features/live/domain/usecases/discard_live_recording_use_case.dart';
 
 /// Dependency injection container
 final GetIt sl = GetIt.instance;
@@ -259,8 +265,6 @@ Future<void> init() async {
   // File Upload feature - Use cases
   sl.registerLazySingleton(() => UploadFile(sl()));
 
-
-
   // Auth feature - Data sources
   sl.registerLazySingleton<AuthRemoteDataSource>(
     () => AuthRemoteDataSourceImpl(sl<DioClient>()),
@@ -273,9 +277,7 @@ Future<void> init() async {
 
   // Auth feature - Use cases
   sl.registerLazySingleton(() => CheckUserLogin(sl()));
-  sl.registerLazySingleton(
-        () => CheckUserEmailLogin(sl()),
-  );
+  sl.registerLazySingleton(() => CheckUserEmailLogin(sl()));
   sl.registerLazySingleton(() => LoginWithEmail(sl()));
   sl.registerLazySingleton(() => SendOTP(sl()));
   sl.registerLazySingleton(() => ResendOTP(sl()));
@@ -348,7 +350,6 @@ Future<void> init() async {
   sl.registerLazySingleton<ReportIssueRepository>(
     () => ReportIssueRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
   );
-
 
   // Report Issue feature - Use cases
   sl.registerLazySingleton(() => ReportIssue(sl()));
@@ -627,9 +628,6 @@ Future<void> init() async {
     ),
   );
 
-
-
-
   // Stripe Payment feature - Use cases
   sl.registerLazySingleton(() => CreateStripePaymentIntent(sl()));
   sl.registerLazySingleton(() => ConfirmStripePaymentIntent(sl()));
@@ -809,9 +807,7 @@ Future<void> init() async {
 
   // People You May Know - Providers
   sl.registerLazySingleton<PeopleYouMayKnowProvider>(
-        () => PeopleYouMayKnowProvider(
-      sl<UserProfileRemoteDataSource>(),
-    ),
+    () => PeopleYouMayKnowProvider(sl<UserProfileRemoteDataSource>()),
   );
 
   // Social Media Live feature - Data sources
@@ -824,43 +820,40 @@ Future<void> init() async {
     () => SocialMediaLiveRepositoryImpl(sl()),
   );
 
+  // Social Media Live feature - Use cases
+  sl.registerLazySingleton(() => PublishLiveReplayUseCase(sl()));
+  sl.registerLazySingleton(() => DiscardLiveRecordingUseCase(sl()));
+  sl.registerLazySingleton(() => StartLiveCompositeRecordingUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateLiveCompositeLayoutUseCase(sl()));
+  sl.registerLazySingleton(() => StopLiveCompositeRecordingUseCase(sl()));
+
   // Social Media Live feature - Providers
-  sl.registerFactory(
-    () => SocialMediaLiveProvider(sl(), sl()),
-  );
+  sl.registerFactory(() => SocialMediaLiveProvider(sl(), sl(), sl(), sl()));
 
   // Live Comment feature
-  sl.registerFactory(
-    () => CommentManager(sl(), sl()),
-  );
+  sl.registerFactory(() => CommentManager(sl(), sl()));
 
   // Live Streaming service
   sl.registerLazySingleton<LiveStreamingRepository>(
     () => LiveStreamingService.instance,
   );
 
-
   /// ================= Live Goal =================
 
-// Remote Data Source
+  // Remote Data Source
   sl.registerLazySingleton<LiveGiftRemoteDataSource>(
-        () => LiveGiftRemoteDataSource.instance,
+    () => LiveGiftRemoteDataSource.instance,
   );
 
-// Repository
+  // Repository
   sl.registerLazySingleton<LiveGiftRepository>(
-        () => LiveGiftRepositoryImpl(
-      sl<LiveGiftRemoteDataSource>(),
-    ),
+    () => LiveGiftRepositoryImpl(sl<LiveGiftRemoteDataSource>()),
   );
 
-// Provider
+  // Provider
   sl.registerFactory<LiveGoalProvider>(
-        () => LiveGoalProvider(
-      sl<LiveGiftRepository>(),
-    ),
+    () => LiveGoalProvider(sl<LiveGiftRepository>()),
   );
-
 
   // TODO: Register other feature data sources here
   // Example:

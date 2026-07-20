@@ -28,4 +28,3 @@ class ChatConversation {
   final bool isGroup;
   final bool muted;
 }
-

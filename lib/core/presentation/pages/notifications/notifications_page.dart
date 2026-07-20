@@ -47,9 +47,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 child: Consumer<NotificationProvider>(
                   builder: (context, provider, _) {
                     if (provider.isLoading) {
-                      return const Center(
-                        child: ThemedLoader(),
-                      );
+                      return const Center(child: ThemedLoader());
                     }
 
                     if (provider.error != null) {
@@ -118,11 +116,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
     groupedNotifications.forEach((dayLabel, notifications) {
       widgets.add(
-        _buildSection(
-          context,
-          title: dayLabel,
-          notifications: notifications,
-        ),
+        _buildSection(context, title: dayLabel, notifications: notifications),
       );
       widgets.add(SizedBox(height: 40.h));
     });
@@ -202,10 +196,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
           ),
         ),
         SizedBox(height: 16.h),
-        ...notifications.map((notification) => Padding(
-              padding: EdgeInsets.only(bottom: 16.h),
-              child: _NotificationCard(notification: notification),
-            )),
+        ...notifications.map(
+          (notification) => Padding(
+            padding: EdgeInsets.only(bottom: 16.h),
+            child: _NotificationCard(notification: notification),
+          ),
+        ),
       ],
     );
   }
@@ -251,11 +247,7 @@ class _NotificationCard extends StatelessWidget {
           color: Colors.red,
           borderRadius: BorderRadius.circular(8.r),
         ),
-        child: Icon(
-          Icons.delete,
-          color: Colors.white,
-          size: 24.w,
-        ),
+        child: Icon(Icons.delete, color: Colors.white, size: 24.w),
       ),
       onDismissed: (direction) {
         provider.deleteNotificationById(notification.notificationId);
@@ -320,8 +312,9 @@ class _NotificationCard extends StatelessWidget {
                             notification.notification,
                             style: AppTypography.h6.copyWith(
                               fontSize: 14.sp,
-                              fontWeight:
-                                  notification.isRead ? FontWeight.normal : FontWeight.bold,
+                              fontWeight: notification.isRead
+                                  ? FontWeight.normal
+                                  : FontWeight.bold,
                               color: const Color(0xFF1C0D0D),
                               height: 24 / 14,
                             ),

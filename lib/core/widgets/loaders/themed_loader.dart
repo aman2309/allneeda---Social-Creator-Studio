@@ -32,18 +32,15 @@ class ThemedLoader extends StatelessWidget {
   final double? value;
 
   /// Small loader for buttons (white on primary, primary on secondary).
-  const ThemedLoader.small({
-    super.key,
-    this.color,
-    this.strokeWidth = 2,
-  })  : size = 20,
-        useLightColor = false,
-        value = null;
+  const ThemedLoader.small({super.key, this.color, this.strokeWidth = 2})
+    : size = 20,
+      useLightColor = false,
+      value = null;
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = color ??
-        (useLightColor ? Colors.white : AppColors.dashboardPink);
+    final effectiveColor =
+        color ?? (useLightColor ? Colors.white : AppColors.dashboardPink);
     final indicatorSize = size ?? 40.w;
     final effectiveStrokeWidth = strokeWidth ?? 3.w;
 

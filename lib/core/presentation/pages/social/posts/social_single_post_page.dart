@@ -792,8 +792,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
 
   bool get _isTextPost {
     final type = _post?.contentType?.toLowerCase();
-    return type == 'text' ||
-        (_post?.textPostContent?.isNotEmpty ?? false);
+    return type == 'text' || (_post?.textPostContent?.isNotEmpty ?? false);
   }
 
   bool get _isImagePost {
@@ -807,10 +806,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
 
   Widget _buildImageWidget(String imagePath) {
     if (_isImagePost || _isTextPost) {
-      return FeedAdaptiveImage(
-        imagePath: imagePath,
-        isTextPost: _isTextPost,
-      );
+      return FeedAdaptiveImage(imagePath: imagePath, isTextPost: _isTextPost);
     }
 
     if (imagePath.isEmpty) {
@@ -2118,11 +2114,7 @@ class _BackButton extends StatelessWidget {
           color: Colors.black.withOpacity(0.4),
           shape: BoxShape.circle,
         ),
-        child: Icon(
-          Icons.arrow_back,
-          color: Colors.white,
-          size: 20.sp,
-        ),
+        child: Icon(Icons.arrow_back, color: Colors.white, size: 20.sp),
       ),
     );
   }

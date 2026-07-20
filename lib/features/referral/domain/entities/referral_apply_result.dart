@@ -14,6 +14,10 @@ class ReferralApplyResult extends Equatable {
   final int referredUserId;
 
   @override
-  List<Object?> get props =>
-      [referralId, status, referrerUserId, referredUserId];
+  List<Object?> get props => [
+    referralId,
+    status,
+    referrerUserId,
+    referredUserId,
+  ];
 }

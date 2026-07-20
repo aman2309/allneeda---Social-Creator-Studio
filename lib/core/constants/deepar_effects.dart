@@ -66,12 +66,7 @@ class DeepAREffects {
   }
 
   /// IDs that map to navigation/special flows, not in-camera DeepAR SDK effects.
-  static const Set<String> nonSdkEffectIds = {
-    'none',
-    'emotions',
-    'vote',
-    'ar',
-  };
+  static const Set<String> nonSdkEffectIds = {'none', 'emotions', 'vote', 'ar'};
 
   /// True when this filter should use the DeepAR camera (not Try-AR / emotions).
   static bool isSdkEffect(String effectId) {
@@ -96,7 +91,15 @@ class DeepAREffects {
 
   /// Get effects by category
   static List<String> getMaskEffects() {
-    return ['ar', 'vendetta', 'neon_horns', 'puppy', 'snail', 'humanoid', 'stallone'];
+    return [
+      'ar',
+      'vendetta',
+      'neon_horns',
+      'puppy',
+      'snail',
+      'humanoid',
+      'stallone',
+    ];
   }
 
   static List<String> getBeautyEffects() {
@@ -115,5 +118,3 @@ class DeepAREffects {
     return ['hearts', 'hope', 'pingpong'];
   }
 }
-
-

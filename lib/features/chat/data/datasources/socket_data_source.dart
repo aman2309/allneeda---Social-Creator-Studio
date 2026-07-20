@@ -65,4 +65,3 @@ abstract class SocketDataSource {
   /// Stream of user online status responses
   Stream<bool> userOnlineStatus();
 }
-

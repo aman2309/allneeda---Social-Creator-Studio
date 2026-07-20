@@ -39,23 +39,28 @@ class _StudioSettingsPageState extends State<StudioSettingsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildSettingToggle(
-                      title: l10n
-                              .translate('allneedaStudioSettingsAdTitle') ??
+                      title:
+                          l10n.translate('allneedaStudioSettingsAdTitle') ??
                           'Ad Settings',
-                      description: l10n.translate(
-                              'allneedaStudioSettingsAdDescription') ??
+                      description:
+                          l10n.translate(
+                            'allneedaStudioSettingsAdDescription',
+                          ) ??
                           'With this settings on, you\'ll be able to allow advertisers to use your post in their ads. You can manage how advertisers can use your content under "..." > "Ad settings" on each of your posts.',
                       value: _adSettingsEnabled,
-                      onChanged: (v) =>
-                          setState(() => _adSettingsEnabled = v),
+                      onChanged: (v) => setState(() => _adSettingsEnabled = v),
                     ),
                     SizedBox(height: 24.h),
                     _buildSettingToggle(
-                      title: l10n.translate(
-                              'allneedaStudioSettingsCopyrightTitle') ??
+                      title:
+                          l10n.translate(
+                            'allneedaStudioSettingsCopyrightTitle',
+                          ) ??
                           'Video sound copyright check',
-                      description: l10n.translate(
-                              'allneedaStudioSettingsCopyrightDescription') ??
+                      description:
+                          l10n.translate(
+                            'allneedaStudioSettingsCopyrightDescription',
+                          ) ??
                           'Your posts will be checked for copyright infringement. This can help prevent your posts from being muted.',
                       value: _videoCopyrightCheckEnabled,
                       onChanged: (v) =>
@@ -63,11 +68,15 @@ class _StudioSettingsPageState extends State<StudioSettingsPage> {
                     ),
                     SizedBox(height: 24.h),
                     _buildSettingToggle(
-                      title: l10n.translate(
-                              'allneedaStudioSettingsInspirationTitle') ??
+                      title:
+                          l10n.translate(
+                            'allneedaStudioSettingsInspirationTitle',
+                          ) ??
                           'Creation Inspiration settings',
-                      description: l10n.translate(
-                              'allneedaStudioSettingsInspirationDescription') ??
+                      description:
+                          l10n.translate(
+                            'allneedaStudioSettingsInspirationDescription',
+                          ) ??
                           'When this is turned on, your videos may appear in the Creation Inspiration section of Allneeda Studio.',
                       value: _creationInspirationEnabled,
                       onChanged: (v) =>
@@ -75,11 +84,15 @@ class _StudioSettingsPageState extends State<StudioSettingsPage> {
                     ),
                     SizedBox(height: 24.h),
                     _buildSettingToggle(
-                      title: l10n.translate(
-                              'allneedaStudioSettingsAnnouncementsTitle') ??
+                      title:
+                          l10n.translate(
+                            'allneedaStudioSettingsAnnouncementsTitle',
+                          ) ??
                           'Announcement settings',
-                      description: l10n.translate(
-                              'allneedaStudioSettingsAnnouncementsDescription') ??
+                      description:
+                          l10n.translate(
+                            'allneedaStudioSettingsAnnouncementsDescription',
+                          ) ??
                           'With this settings on, you\'ll see key announcements and updates within Allneeda Studio.',
                       value: _announcementSettingsEnabled,
                       onChanged: (v) =>
@@ -87,7 +100,9 @@ class _StudioSettingsPageState extends State<StudioSettingsPage> {
                     ),
                     SizedBox(height: 32.h),
                     Text(
-                      l10n.translate('allneedaStudioSettingsMonetizationSection') ??
+                      l10n.translate(
+                            'allneedaStudioSettingsMonetizationSection',
+                          ) ??
                           'Monetization',
                       style: AppTypography.h6.copyWith(
                         color: Colors.white,
@@ -96,16 +111,18 @@ class _StudioSettingsPageState extends State<StudioSettingsPage> {
                     ),
                     SizedBox(height: 20.h),
                     _buildSettingRow(
-                      title: l10n
-                              .translate('allneedaStudioSettingsCurrencyTitle') ??
+                      title:
+                          l10n.translate(
+                            'allneedaStudioSettingsCurrencyTitle',
+                          ) ??
                           'Currency',
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            l10n
-                                    .translate(
-                                        'allneedaStudioSettingsCurrencyValueUsd') ??
+                            l10n.translate(
+                                  'allneedaStudioSettingsCurrencyValueUsd',
+                                ) ??
                                 'USD',
                             style: AppTypography.bodyMedium.copyWith(
                               color: AppColors.textSecondaryDark,
@@ -128,11 +145,15 @@ class _StudioSettingsPageState extends State<StudioSettingsPage> {
                     ),
                     SizedBox(height: 24.h),
                     _buildSettingToggle(
-                      title: l10n.translate(
-                              'allneedaStudioSettingsDisplaySpotlightTitle') ??
+                      title:
+                          l10n.translate(
+                            'allneedaStudioSettingsDisplaySpotlightTitle',
+                          ) ??
                           'Display in creator spotlight',
-                      description: l10n.translate(
-                              'allneedaStudioSettingsDisplaySpotlightDescription') ??
+                      description:
+                          l10n.translate(
+                            'allneedaStudioSettingsDisplaySpotlightDescription',
+                          ) ??
                           'Allow Allneeda to feature you and the monetization programs you\'ve joined in the "Monetization" > "Creator spotlight" section.',
                       value: _displayInCreatorSpotlightEnabled,
                       onChanged: (v) =>
@@ -140,8 +161,8 @@ class _StudioSettingsPageState extends State<StudioSettingsPage> {
                     ),
                     SizedBox(height: 24.h),
                     _buildSettingRow(
-                      title: l10n
-                              .translate('allneedaStudioSettingsSubmit') ??
+                      title:
+                          l10n.translate('allneedaStudioSettingsSubmit') ??
                           'Submit',
                       trailing: SvgPicture.asset(
                         'assets/icons/social/studio/chevron_right.svg',
@@ -197,8 +218,9 @@ class _StudioSettingsPageState extends State<StudioSettingsPage> {
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
-              AppLocalizations.of(context)!
-                      .translate('allneedaStudioSettingsTitle') ??
+              AppLocalizations.of(
+                    context,
+                  )!.translate('allneedaStudioSettingsTitle') ??
                   'Settings',
               style: AppTypography.h5.copyWith(
                 color: Colors.white,
@@ -249,10 +271,7 @@ class _StudioSettingsPageState extends State<StudioSettingsPage> {
                   }),
                 ),
               ),
-              child: Switch.adaptive(
-                value: value,
-                onChanged: onChanged,
-              ),
+              child: Switch.adaptive(value: value, onChanged: onChanged),
             ),
           ],
         ),

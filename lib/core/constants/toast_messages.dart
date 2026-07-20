@@ -20,16 +20,13 @@ class ToastMessages {
   static const String feedbackSubmitted = 'Feedback submitted successfully';
 
   // Errors - user-friendly, avoid technical jargon
-  static const String genericError =
-      'Something went wrong. Please try again.';
+  static const String genericError = 'Something went wrong. Please try again.';
   static const String networkError =
       'Connection issue. Please check your network and try again.';
   static const String imageSelectError =
       'Unable to select image. Please try again.';
-  static const String uploadError =
-      'Unable to upload. Please try again.';
-  static const String downloadError =
-      'Unable to download. Please try again.';
+  static const String uploadError = 'Unable to upload. Please try again.';
+  static const String downloadError = 'Unable to download. Please try again.';
   static const String storagePermissionError =
       'Storage permission is required. Please enable it in app settings.';
   static const String downloadDirectoryError =

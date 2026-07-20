@@ -836,7 +836,6 @@ import 'app_snackbar.dart';
 //   }
 // }
 
-
 // class UploadNotificationService {
 //   UploadNotificationService._();
 //
@@ -1061,7 +1060,6 @@ class UploadController {
     isCancelled = true;
   }
 
-
   static void reset() {
     isPaused = false;
     isCancelled = false;
@@ -1131,6 +1129,7 @@ void notificationTapBackground(NotificationResponse response) {
     UploadNotificationService.cancel();
   }
 }
+
 class UploadNotificationService {
   UploadNotificationService._();
 
@@ -1201,6 +1200,7 @@ class UploadNotificationService {
 
     dismiss();
   }
+
   static Future<void> checkPauseCancel() async {
     while (UploadController.isPaused) {
       await Future.delayed(const Duration(milliseconds: 300));
@@ -1210,6 +1210,7 @@ class UploadNotificationService {
       throw Exception("Upload Cancelled");
     }
   }
+
   static void resetCancelled() => _isCancelled = false;
 
   /// INIT
@@ -1242,7 +1243,8 @@ class UploadNotificationService {
     if (Platform.isAndroid) {
       await _plugin!
           .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()
+            AndroidFlutterLocalNotificationsPlugin
+          >()
           ?.requestNotificationsPermission();
     }
 
@@ -1257,7 +1259,8 @@ class UploadNotificationService {
 
     await _plugin!
         .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.createNotificationChannel(androidChannel);
   }
 
@@ -1314,6 +1317,7 @@ class UploadNotificationService {
       cancel();
     }
   }
+
   /// SHOW NOTIFICATION
   static Future<void> show({
     String? message,
@@ -1330,6 +1334,7 @@ class UploadNotificationService {
     final plugin = _plugin;
     if (plugin == null) return;
     final safeProgress = (progress ?? 0).clamp(0, 100);
+
     /// 🔥 DEBUG
     print("📢 SHOW NOTIFICATION");
     print("Progress: $safeProgress");
@@ -1457,7 +1462,6 @@ class UploadNotificationService {
 
     if (isPaused) return;
 
-
     final plugin = _plugin;
     if (plugin == null) return;
 
@@ -1534,6 +1538,7 @@ class UploadNotificationService {
 
     await plugin.show(_uploadNotificationId, title, body, details);
   }
+
   /// DISMISS
   // static Future<void> dismiss() async {
   //   await _plugin?.cancel(_uploadNotificationId);
@@ -1557,6 +1562,7 @@ class UploadNotificationService {
     _isCancelled = false;
     UploadController.reset();
   }
+
   /// SUCCESS
   static Future<void> dismissSuccess({String? message}) async {
     await dismiss();

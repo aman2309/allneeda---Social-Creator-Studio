@@ -99,15 +99,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<UserLoginResponse> checkUserEmailLogin(
-      String email,
-      ) async {
+  Future<UserLoginResponse> checkUserEmailLogin(String email) async {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.userLogin,
-        data: {
-          'email': email,
-        },
+        data: {'email': email},
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -139,7 +135,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<VerifyOtpResponse> loginWithEmail(String email, String password) async {
+  Future<VerifyOtpResponse> loginWithEmail(
+    String email,
+    String password,
+  ) async {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.userLogin,
@@ -211,11 +210,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<OtpResponse> sendOTP(
-      String phoneNumber, {
-        String? deviceId,
-        String? platform,
-        String? appVersion,
-      }) async {
+    String phoneNumber, {
+    String? deviceId,
+    String? platform,
+    String? appVersion,
+  }) async {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.sendOTP,
@@ -303,11 +302,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.resendOtp,
-        data: {
-          'phoneNo': phoneNo,
-          'countryCode': countryCode,
-          'role': role,
-        },
+        data: {'phoneNo': phoneNo, 'countryCode': countryCode, 'role': role},
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -462,13 +457,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<VerifyOtpResponse> verifyOTP(
-      String phoneNo,
-      String countryCode,
-      String otp, {
-        String? email,
-        String role = 'User',
-        List<String> hobby = const [],
-      }) async {
+    String phoneNo,
+    String countryCode,
+    String otp, {
+    String? email,
+    String role = 'User',
+    List<String> hobby = const [],
+  }) async {
     try {
       final Map<String, dynamic> requestData = {
         'otp': otp,
@@ -673,8 +668,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<UpdateLocationResponse> updateLocation(
-      List<double> coordinates,
-      ) async {
+    List<double> coordinates,
+  ) async {
     try {
       final response = await _dioClient.put(
         ApiEndpoints.updateLocation,
@@ -721,10 +716,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.sendTwilioSMS,
-        data: {
-          'to': to,
-          'body': body,
-        },
+        data: {'to': to, 'body': body},
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -769,9 +761,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<Map<String, dynamic>> getDeactivateInfo() async {
     try {
-      final response = await _dioClient.get(
-        ApiEndpoints.deactivateAccountInfo,
-      );
+      final response = await _dioClient.get(ApiEndpoints.deactivateAccountInfo);
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         final raw = response.data;
@@ -932,7 +922,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<OtpResponse> forgotPasswordMobileVerify({required String email}) async {
+  Future<OtpResponse> forgotPasswordMobileVerify({
+    required String email,
+  }) async {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.forgotPasswordMobileVerify,
@@ -1021,8 +1013,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
       if (response.statusCode != 200 && response.statusCode != 201) {
         throw ServerException(
-          response.data?['message'] as String? ??
-              'Failed to reset password',
+          response.data?['message'] as String? ?? 'Failed to reset password',
           statusCode: response.statusCode,
         );
       }

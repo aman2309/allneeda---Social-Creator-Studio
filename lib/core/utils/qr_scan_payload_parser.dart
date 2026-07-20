@@ -52,12 +52,15 @@ class QrScanPayloadParser {
         if (q != null && q.trim().isNotEmpty) return q.trim();
       }
 
-      final segments =
-          uri.pathSegments.map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+      final segments = uri.pathSegments
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty)
+          .toList();
 
       // https://api-dev.allneeda.com/profile/410
-      final profileIndex =
-          segments.indexWhere((s) => s.toLowerCase() == 'profile');
+      final profileIndex = segments.indexWhere(
+        (s) => s.toLowerCase() == 'profile',
+      );
       if (profileIndex >= 0 && profileIndex + 1 < segments.length) {
         final candidate = segments[profileIndex + 1];
         if (_isValidId(candidate)) return candidate;

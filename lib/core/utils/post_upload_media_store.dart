@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart';
+
 /// Copies local capture files into a stable temp folder so background upload
 /// and the optimistic feed preview still find them after navigation.
 class PostUploadMediaStore {

@@ -10,7 +10,8 @@ import '../models/offline_media_item.dart';
 /// Media files are stored in app documents directory.
 class OfflineMediaStorageService {
   OfflineMediaStorageService._();
-  static final OfflineMediaStorageService instance = OfflineMediaStorageService._();
+  static final OfflineMediaStorageService instance =
+      OfflineMediaStorageService._();
 
   static const String _metadataFileName = 'offline_media_metadata.json';
   static const String _offlineMediaDir = 'offline_media';
@@ -86,7 +87,8 @@ class OfflineMediaStorageService {
           : (mediaUrl.contains('.jpg') || mediaUrl.contains('.jpeg')
                 ? '.jpg'
                 : (mediaUrl.contains('.png') ? '.png' : '.jpg'));
-      final fileName = 'offline_${realPostId}_${DateTime.now().millisecondsSinceEpoch}$extension';
+      final fileName =
+          'offline_${realPostId}_${DateTime.now().millisecondsSinceEpoch}$extension';
       final filePath = '${dir.path}/$fileName';
 
       final dio = Dio();

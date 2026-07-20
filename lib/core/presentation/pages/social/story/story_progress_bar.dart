@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class StoryProgressBar extends StatelessWidget {
-  const StoryProgressBar({super.key,
+  const StoryProgressBar({
+    super.key,
     required this.isActive,
     required this.isCompleted,
     this.progress,
@@ -22,27 +23,27 @@ class StoryProgressBar extends StatelessWidget {
       ),
       child: isCompleted
           ? Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(2.r),
-          color: Colors.white,
-        ),
-      )
-          : isActive && progress != null
-          ? AnimatedBuilder(
-        animation: progress!,
-        builder: (context, child) {
-          return FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: progress!.value,
-            child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(2.r),
                 color: Colors.white,
               ),
-            ),
-          );
-        },
-      )
+            )
+          : isActive && progress != null
+          ? AnimatedBuilder(
+              animation: progress!,
+              builder: (context, child) {
+                return FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: progress!.value,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(2.r),
+                      color: Colors.white,
+                    ),
+                  ),
+                );
+              },
+            )
           : null,
     );
   }

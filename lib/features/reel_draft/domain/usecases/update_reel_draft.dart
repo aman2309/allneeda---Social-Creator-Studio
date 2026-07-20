@@ -17,4 +17,3 @@ class UpdateReelDraft {
     return _repository.updateReelDraft(reelDraftPostId, params);
   }
 }
-

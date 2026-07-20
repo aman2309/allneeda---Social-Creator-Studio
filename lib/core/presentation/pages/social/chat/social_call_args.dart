@@ -11,4 +11,3 @@ class SocialCallPageArgs {
   final String? avatarAsset;
   final String? backgroundAsset;
 }
-

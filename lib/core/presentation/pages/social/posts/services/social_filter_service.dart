@@ -45,7 +45,7 @@ class SocialFilterService {
       // allEffectIds.add('ar'); // Re-enable for 3rd capture-row AR / Try-AR button
       // Add DeepAR effects
       allEffectIds.addAll(DeepAREffects.getAllEffectIds());
-      
+
       for (final effectId in allEffectIds) {
         final effect = _createEffectItem(effectId);
         allFilters.add(FilterItem.fromEffect(effect));

@@ -269,4 +269,3 @@ class _ExploreCard extends StatelessWidget {
     );
   }
 }
-

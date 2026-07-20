@@ -22,7 +22,8 @@ class StudioCreatorAcademySection extends StatelessWidget {
     _CourseItem(
       title: 'Creator Spotlight',
       lessonCount: 6,
-      imagePath: 'assets/images/social/studio/creator_academy_creator_spotlight.png',
+      imagePath:
+          'assets/images/social/studio/creator_academy_creator_spotlight.png',
     ),
     _CourseItem(
       title: 'Monetization on Allneeda',
@@ -36,7 +37,8 @@ class StudioCreatorAcademySection extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return StudioSectionCard(
-      title: l10n.translate('allneedaStudioSectionCreatorAcademy') ??
+      title:
+          l10n.translate('allneedaStudioSectionCreatorAcademy') ??
           'Creator Academy',
       onTap: () {
         // TODO: Navigate to Creator Academy
@@ -104,7 +106,10 @@ class _CourseCard extends StatelessWidget {
                     top: 8.h,
                     right: 8.w,
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 6.w,
+                        vertical: 4.h,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(4.r),
@@ -170,8 +175,7 @@ class _CourseCard extends StatelessWidget {
       case 'Creator Spotlight':
         return l10n.translate('allneedaStudioCourseSpotlight') ?? item.title;
       case 'Monetization on Allneeda':
-        return l10n.translate('allneedaStudioCourseMonetization') ??
-            item.title;
+        return l10n.translate('allneedaStudioCourseMonetization') ?? item.title;
       default:
         return item.title;
     }

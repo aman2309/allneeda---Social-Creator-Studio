@@ -13,9 +13,7 @@ abstract class AuthRepository {
     String phoneNo,
     String countryCode,
   );
-  Future<Either<Failure, UserLoginResponse>> checkUserEmailLogin(
-    String email,
-  );
+  Future<Either<Failure, UserLoginResponse>> checkUserEmailLogin(String email);
   Future<Either<Failure, VerifyOtpResponse>> loginWithEmail(
     String email,
     String password,
@@ -27,13 +25,13 @@ abstract class AuthRepository {
     String role,
   );
   Future<Either<Failure, VerifyOtpResponse>> verifyOTP(
-      String phoneNo,
-      String countryCode,
-      String otp, {
-        String? email,
-        String role = 'User',
-        List<String> hobby = const [],
-      });
+    String phoneNo,
+    String countryCode,
+    String otp, {
+    String? email,
+    String role = 'User',
+    List<String> hobby = const [],
+  });
   Future<Either<Failure, UserRegistrationResponse>> createUser({
     required String firstName,
     required String lastName,
@@ -49,8 +47,8 @@ abstract class AuthRepository {
     List<String> hobby = const [],
   });
   Future<Either<Failure, UpdateLocationResponse>> updateLocation(
-      List<double> coordinates,
-      );
+    List<double> coordinates,
+  );
 
   /// Send OTP to initiate forgot password flow
   Future<Either<Failure, OtpResponse>> forgotPasswordMobileVerify({

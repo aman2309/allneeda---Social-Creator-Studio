@@ -97,7 +97,6 @@ class _StoryViewPageState extends State<StoryViewPage>
   bool _isMediaLoaded = false;
   bool _isMusicReady = false;
 
-
   List<StoryModel> get _currentUserStories {
     if (_currentUserIndex >= _allUserStories.length) return [];
     return _allUserStories[_currentUserIndex].stories;
@@ -113,7 +112,6 @@ class _StoryViewPageState extends State<StoryViewPage>
     if (_currentStoryIndex >= stories.length) return null;
     return stories[_currentStoryIndex];
   }
-
 
   final List<String> reactions = [
     "❤️", // love
@@ -228,7 +226,6 @@ class _StoryViewPageState extends State<StoryViewPage>
       debugPrint('Error loading user ID: $e');
     }
   }
-
 
   @override
   void deactivate() {
@@ -1138,8 +1135,6 @@ class _StoryViewPageState extends State<StoryViewPage>
     }
   }
 }
-
-
 
 /// Location chip for story view - opens Google Maps on tap
 class _StoryLocationChip extends StatelessWidget {

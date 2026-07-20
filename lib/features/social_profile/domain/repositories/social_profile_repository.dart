@@ -22,4 +22,3 @@ abstract class SocialProfileRepository {
     String? pageType,
   });
 }
-

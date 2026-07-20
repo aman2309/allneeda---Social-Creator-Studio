@@ -31,7 +31,12 @@ final GlobalKey<OtpInputWidgetState> _otpKey = GlobalKey<OtpInputWidgetState>();
 
 /// OTP verification page
 class OtpVerificationPage extends StatefulWidget {
-  const OtpVerificationPage({super.key, this.phoneNumber, this.email,this.otp});
+  const OtpVerificationPage({
+    super.key,
+    this.phoneNumber,
+    this.email,
+    this.otp,
+  });
 
   final String? phoneNumber;
   final String? email;
@@ -426,7 +431,6 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
           final verifyOTP = sl<VerifyOTP>();
 
-
           final verifyResult = await verifyOTP(
             VerifyOtpParams(
               phoneNo: '',
@@ -437,7 +441,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
           );
 
           verifyResult.fold(
-                (failure) {
+            (failure) {
               debugPrint('❌ Email OTP verification failed: ${failure.message}');
               if (mounted) {
                 setState(() {
@@ -445,7 +449,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                 });
               }
             },
-                (response) {
+            (response) {
               verifyResponse = response;
             },
           );
@@ -471,7 +475,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
           );
 
           verifyResult.fold(
-                (failure) {
+            (failure) {
               debugPrint('❌ Phone OTP verification failed: ${failure.message}');
               if (mounted) {
                 setState(() {
@@ -479,13 +483,13 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                 });
               }
             },
-                (response) {
+            (response) {
               verifyResponse = response;
             },
           );
         }
 
-// Verification failed
+        // Verification failed
         if (verifyResponse == null) {
           debugPrint('❌ verifyResponse is null');
           return;
@@ -522,7 +526,6 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
         final savedUserId = await TokenStorage.getUserId();
         final savedMongoId = await TokenStorage.getMongoUserId();
-
 
         await TokenStorage.saveFirstName(verifyResponse!.firstName ?? "");
         await TokenStorage.saveLastName(verifyResponse!.lastName ?? "");
@@ -803,9 +806,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                     width: 48.w,
                     height: 48.w,
                     decoration: BoxDecoration(
-                      border: Border.all(
-                        color: const Color(0xFF2B2B2B),
-                      ),
+                      border: Border.all(color: const Color(0xFF2B2B2B)),
                       borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: IconButton(
@@ -828,9 +829,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                     borderRadius: BorderRadius.circular(24.r),
                   ),
                   child: Center(
-                    child: Image.asset(
-                      'assets/images/logo_ellipse.png',
-                    ),
+                    child: Image.asset('assets/images/logo_ellipse.png'),
                   ),
                 ),
                 SizedBox(height: 18.h),
@@ -996,25 +995,24 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                           /// Disabled State
                           gradient: _otp.length != 4
                               ? const LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            colors: [
-                              Color(0xFF315D88),
-                              Color(0xFF6A3F7A),
-                              Color(0xFF7A234A),
-                            ],
-                          )
-
-                          /// Enabled State
+                                  begin: Alignment.centerLeft,
+                                  end: Alignment.centerRight,
+                                  colors: [
+                                    Color(0xFF315D88),
+                                    Color(0xFF6A3F7A),
+                                    Color(0xFF7A234A),
+                                  ],
+                                )
+                              /// Enabled State
                               : const LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            colors: [
-                              Color(0xFF299FF1),
-                              Color(0xFFB33BC2),
-                              Color(0xFFF9246B),
-                            ],
-                          ),
+                                  begin: Alignment.centerLeft,
+                                  end: Alignment.centerRight,
+                                  colors: [
+                                    Color(0xFF299FF1),
+                                    Color(0xFFB33BC2),
+                                    Color(0xFFF9246B),
+                                  ],
+                                ),
                         ),
                         child: Material(
                           color: Colors.transparent,
@@ -1023,42 +1021,42 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                             onTap: (_otp.length != 4 || _isVerifying)
                                 ? null
                                 : () async {
-                              FocusScope.of(context).unfocus();
-                              await _verifyOtp(_otp);
-                            },
+                                    FocusScope.of(context).unfocus();
+                                    await _verifyOtp(_otp);
+                                  },
                             child: Center(
                               child: AnimatedSwitcher(
                                 duration: const Duration(milliseconds: 220),
                                 child: _isVerifying
                                     ? SizedBox(
-                                  key: const ValueKey('loader'),
-                                  width: 20.w,
-                                  height: 20.h,
-                                  child: ThemedLoader(
-                                    useLightColor: true,
-                                    strokeWidth: 2.w,
-                                  ),
-                                )
+                                        key: const ValueKey('loader'),
+                                        width: 20.w,
+                                        height: 20.h,
+                                        child: ThemedLoader(
+                                          useLightColor: true,
+                                          strokeWidth: 2.w,
+                                        ),
+                                      )
                                     : Row(
-                                  key: const ValueKey('text'),
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      localizations.otpVerifyAndContinue,
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
+                                        key: const ValueKey('text'),
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            localizations.otpVerifyAndContinue,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 16.sp,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                          SizedBox(width: 12.w),
+                                          Icon(
+                                            Icons.arrow_forward_rounded,
+                                            color: Colors.white,
+                                            size: 22.sp,
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                    SizedBox(width: 12.w),
-                                    Icon(
-                                      Icons.arrow_forward_rounded,
-                                      color: Colors.white,
-                                      size: 22.sp,
-                                    ),
-                                  ],
-                                ),
                               ),
                             ),
                           ),
@@ -1100,8 +1098,8 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                         onTap: _isResending
                             ? null
                             : () async {
-                          await _resendCode();
-                        },
+                                await _resendCode();
+                              },
                         borderRadius: BorderRadius.circular(20.r),
                         child: Padding(
                           padding: EdgeInsets.symmetric(
@@ -1110,38 +1108,37 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                           ),
                           child: _isResending
                               ? SizedBox(
-                            width: 20.w,
-                            height: 20.w,
-                            child: ThemedLoader(
-                              strokeWidth: 2.w,
-                              useLightColor: true,
-                            ),
-                          )
+                                  width: 20.w,
+                                  height: 20.w,
+                                  child: ThemedLoader(
+                                    strokeWidth: 2.w,
+                                    useLightColor: true,
+                                  ),
+                                )
                               : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.refresh_rounded,
-                                color: Colors.white,
-                                size: 22.sp,
-                              ),
-                              SizedBox(width: 8.w),
-                              Text(
-                                localizations.otpResendCode,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.refresh_rounded,
+                                      color: Colors.white,
+                                      size: 22.sp,
+                                    ),
+                                    SizedBox(width: 8.w),
+                                    Text(
+                                      localizations.otpResendCode,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ],
-                          ),
                         ),
                       ),
                     ],
                   ],
                 ),
-
               ],
             ),
           ),

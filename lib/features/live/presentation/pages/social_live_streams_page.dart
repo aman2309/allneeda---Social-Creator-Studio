@@ -9,10 +9,12 @@ import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_recording.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/social_media_live.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import '../widgets/live_viewer_widget.dart';
+import '../widgets/recorded_live_player.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Live Discovery & Viewing — single screen, TikTok-style vertical feed.
@@ -122,18 +124,22 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
           final selectedProfilePageId = profileProvider.selectedProfilePageId;
           final selectedProfileMongoId = selectedProfilePageId != null
               ? profileProvider.profilePages
-                  .where((p) => p.profilePageId == selectedProfilePageId)
-                  .firstOrNull?.mongoId
+                    .where((p) => p.profilePageId == selectedProfilePageId)
+                    .firstOrNull
+                    ?.mongoId
               : null;
 
           final activeStreams = provider.liveStreams.where((live) {
             final hostId = live.createdBy?.id;
             final hostNumericId = live.createdBy?.userId;
 
-            final isSameMongoId = (currentUserId != null && hostId == currentUserId) ||
-                (selectedProfileMongoId != null && hostId == selectedProfileMongoId);
+            final isSameMongoId =
+                (currentUserId != null && hostId == currentUserId) ||
+                (selectedProfileMongoId != null &&
+                    hostId == selectedProfileMongoId);
 
-            final isSameNumericId = currentNumericUserId != null &&
+            final isSameNumericId =
+                currentNumericUserId != null &&
                 hostNumericId == currentNumericUserId;
 
             return !(isSameMongoId || isSameNumericId);
@@ -339,6 +345,7 @@ class _LiveDiscoveryPageViewState extends State<LiveDiscoveryPageView> {
       child: PageView.builder(
         controller: _pageController,
         scrollDirection: Axis.vertical,
+        allowImplicitScrolling: true,
         itemCount: widget.liveStreams.length,
         onPageChanged: (index) => setState(() => _currentIndex = index),
         physics: const AlwaysScrollableScrollPhysics(),
@@ -402,11 +409,18 @@ class LiveStreamCard extends StatelessWidget {
         ? '${liveStream.createdBy!.firstName} ${liveStream.createdBy!.lastName}'
         : 'Host';
 
+    if (liveStream.contentType == LiveContentType.recordedReplay) {
+      return RecordedLivePlayer(
+        liveStream: liveStream,
+        isActive: isActive,
+      );
+    }
+
     return Stack(
       children: [
         Positioned.fill(
           child: LiveViewerWidget(
-            key: ValueKey('viewer_${liveStream.id}_${fetchKey}'),
+            key: ValueKey('viewer_${liveStream.id}_$fetchKey'),
             liveId: liveStream.socialMediaLiveId.toString(),
             liveMongoId: liveStream.id,
             socialMediaLiveId: liveStream.socialMediaLiveId,
@@ -439,7 +453,8 @@ class LiveStreamCard extends StatelessWidget {
               if (userId == null || userId.isEmpty) return;
 
               final profileProvider = context.read<ProfileProvider>();
-              final myId = profileProvider.userProfile?.id ??
+              final myId =
+                  profileProvider.userProfile?.id ??
                   profileProvider.userProfile?.userId?.toString();
               final isOwnProfile = myId == userId;
 
@@ -457,71 +472,6 @@ class LiveStreamCard extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _HostAvatar extends StatelessWidget {
-  final String? imageUrl;
-  const _HostAvatar({this.imageUrl});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 40.w,
-      height: 40.w,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white24,
-        border: Border.all(color: Colors.white, width: 1.5),
-      ),
-      child: (imageUrl != null && imageUrl!.isNotEmpty)
-          ? ClipOval(
-              child: Image.network(
-                imageUrl!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
-                    const Icon(Icons.person, color: Colors.white, size: 18),
-              ),
-            )
-          : const Icon(Icons.person, color: Colors.white, size: 18),
-    );
-  }
-}
-
-/// The rounded translucent pill used for duration & viewer count,
-/// matching the target design.
-class _InfoPill extends StatelessWidget {
-  final String text;
-  final IconData? icon;
-
-  const _InfoPill({required this.text, this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.35),
-        borderRadius: BorderRadius.circular(30.r),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, color: Colors.white, size: 14.sp),
-            SizedBox(width: 4.w),
-          ],
-          Text(
-            text,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -7,8 +7,10 @@ import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 enum InboxActionStyle {
   /// Filled purple primary CTA (Follow Back, Remix, Become an influencer).
   primary,
+
   /// Outlined white border (Decline, Re-Echo).
   outline,
+
   /// Filled darker purple for "Following" state.
   following,
 }
@@ -44,18 +46,25 @@ class InboxNotificationCard extends StatelessWidget {
 
   /// Two-letter initials for the avatar (e.g. "AB").
   final String avatarInitials;
+
   /// Main notification text (e.g. "Ashwin Bose follow you").
   final String message;
+
   /// Elapsed time label (e.g. "2m").
   final String timeAgo;
+
   /// Optional list of action buttons below the message.
   final List<InboxNotificationAction> actions;
+
   /// Optional callback for the kebab (three dots) menu.
   final VoidCallback? onKebabTap;
+
   /// When set, the message area is tappable (opens post, comments, etc.).
   final VoidCallback? onCardTap;
+
   /// When set, tapping the avatar circle opens the sender profile.
   final VoidCallback? onAvatarTap;
+
   /// Shows overlay and blocks repeat taps while navigation resolves.
   final bool isLoading;
 
@@ -283,10 +292,7 @@ class _FilledButton extends StatelessWidget {
 }
 
 class _OutlineButton extends StatelessWidget {
-  const _OutlineButton({
-    required this.label,
-    this.onPressed,
-  });
+  const _OutlineButton({required this.label, this.onPressed});
 
   final String label;
   final VoidCallback? onPressed;
@@ -303,10 +309,7 @@ class _OutlineButton extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8.r),
-            border: Border.all(
-              color: Colors.white,
-              width: 1.5,
-            ),
+            border: Border.all(color: Colors.white, width: 1.5),
           ),
           child: Text(
             label,

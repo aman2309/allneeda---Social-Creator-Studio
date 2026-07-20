@@ -17,5 +17,3 @@ class UploadFile {
     return _repository.uploadFile(filePath, onProgress: onProgress);
   }
 }
-
-

@@ -25,15 +25,21 @@ class _SocialChangeDobPageState extends State<SocialChangeDobPage> {
   @override
   void initState() {
     super.initState();
-    final profile = Provider.of<ProfileProvider>(context, listen: false).userProfile;
-    _selectedDob = profile?.dob ?? DateTime.now().subtract(const Duration(days: 365 * 18));
+    final profile = Provider.of<ProfileProvider>(
+      context,
+      listen: false,
+    ).userProfile;
+    _selectedDob =
+        profile?.dob ?? DateTime.now().subtract(const Duration(days: 365 * 18));
   }
 
   Future<void> _onNext() async {
     if (mounted) {
       // Store selected DOB for API update when user captures verification image
-      Provider.of<ProfileProvider>(context, listen: false)
-          .setPendingDobForVerification(_selectedDob);
+      Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      ).setPendingDobForVerification(_selectedDob);
       await context.push(AppRoutes.socialChangeDobChooseMethod);
     }
   }
@@ -109,7 +115,8 @@ class _SocialChangeDobPageState extends State<SocialChangeDobPage> {
                           firstDate: DateTime(1900),
                           lastDate: DateTime.now(),
                         );
-                        if (picked != null) setState(() => _selectedDob = picked);
+                        if (picked != null)
+                          setState(() => _selectedDob = picked);
                       },
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,7 +184,8 @@ class _SocialChangeDobPageState extends State<SocialChangeDobPage> {
                   initialDateTime: _selectedDob,
                   minimumDate: DateTime(1900),
                   maximumDate: DateTime.now(),
-                  onDateTimeChanged: (date) => setState(() => _selectedDob = date),
+                  onDateTimeChanged: (date) =>
+                      setState(() => _selectedDob = date),
                 ),
               ),
             ),

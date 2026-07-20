@@ -201,8 +201,8 @@ class StoryModel {
           ? DateTime.parse(json['updated_at'] as String)
           : DateTime.now(),
       songs: (json['Songs'] ?? json['songs'] ?? json['song']) as String?,
-      trackId: (json['trackId'] ?? json['TrackId'] ?? json['track_id'])
-          as String?,
+      trackId:
+          (json['trackId'] ?? json['TrackId'] ?? json['track_id']) as String?,
       songImage: AudioPostUtils.resolveSongImageFromJson(json),
       reelType: json['ReelType'] as String?,
       postType: json['PostType'] as String?,

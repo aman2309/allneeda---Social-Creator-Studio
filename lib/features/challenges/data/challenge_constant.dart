@@ -5,15 +5,11 @@ class ChallengeApiConstants {
 
   static String get uploadBaseUrl => '${AppConstants.apiV2BaseUrl}/';
 
-  static const String createChallenge =
-      "/v2/challenge/create";
+  static const String createChallenge = "/v2/challenge/create";
 
-  static const createGroup =
-      "/v2/challengeGroup/create";
+  static const createGroup = "/v2/challengeGroup/create";
 
-  static const String uploadImage =
-      "/v2/upload/loadfile";
+  static const String uploadImage = "/v2/upload/loadfile";
 
-  static const String getMyChallenges =
-      "/v2/challenge/getByAuth";
+  static const String getMyChallenges = "/v2/challenge/getByAuth";
 }

@@ -3,25 +3,17 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class RewardChallengesSection extends StatelessWidget {
-  const RewardChallengesSection({
-    super.key,
-    required this.onTap,
-  });
+  const RewardChallengesSection({super.key, required this.onTap});
 
   final ValueChanged<RewardChallengeModel> onTap;
 
   static final List<RewardChallengeModel> _items = [
-
     RewardChallengeModel(
       title: "Vote & win \$5",
       subtitle: "Top 100 voters will get \$5 reward.",
       users: "223k users",
       icon: "assets/images/social/challenge/gift.png",
-      gradient: const [
-        Color(0xff2DA8FF),
-        Color(0xff6B45F5),
-        Color(0xffF52F87),
-      ],
+      gradient: const [Color(0xff2DA8FF), Color(0xff6B45F5), Color(0xffF52F87)],
     ),
 
     RewardChallengeModel(
@@ -29,12 +21,8 @@ class RewardChallengesSection extends StatelessWidget {
       subtitle: "Get Extra Reward",
       users: "223k users",
       icon: "assets/images/social/challenge/gift.png",
-      gradient: const [
-        Color(0xff44A300),
-        Color(0xff375DFF),
-      ],
+      gradient: const [Color(0xff44A300), Color(0xff375DFF)],
     ),
-
   ];
 
   @override
@@ -42,7 +30,6 @@ class RewardChallengesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         Text(
           "Reward Challenges",
           style: GoogleFonts.poppins(
@@ -63,21 +50,16 @@ class RewardChallengesSection extends StatelessWidget {
             separatorBuilder: (_, __) => SizedBox(width: 12.w),
             itemBuilder: (_, index) {
               final item = _items[index];
-              return RewardChallengeCard(
-                item: item,
-                onTap: () => onTap(item),
-              );
+              return RewardChallengeCard(item: item, onTap: () => onTap(item));
             },
           ),
         ),
-
       ],
     );
   }
 }
 
 class RewardChallengeModel {
-
   final String title;
   final String subtitle;
   final String users;
@@ -91,11 +73,9 @@ class RewardChallengeModel {
     required this.icon,
     required this.gradient,
   });
-
 }
 
 class RewardChallengeCard extends StatelessWidget {
-
   final RewardChallengeModel item;
   final VoidCallback onTap;
 
@@ -111,10 +91,7 @@ class RewardChallengeCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: 258.w,
-        padding: EdgeInsets.symmetric(
-          horizontal: 18.w,
-          vertical: 12.h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 12.h),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
           gradient: LinearGradient(
@@ -122,16 +99,11 @@ class RewardChallengeCard extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: item.gradient,
           ),
-
         ),
 
         child: Row(
           children: [
-            Image.asset(
-              item.icon,
-              width: 42.w,
-              height: 42.w,
-            ),
+            Image.asset(item.icon, width: 42.w, height: 42.w),
             SizedBox(width: 14.w),
             Expanded(
               child: Column(

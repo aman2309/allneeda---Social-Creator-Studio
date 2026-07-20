@@ -113,19 +113,17 @@ class ReferralSendToSheetConfigModel extends ReferralSendToSheetConfig {
           json['frequentlyContactedTitle'] as String? ?? '',
       allContactsTitle: json['allContactsTitle'] as String? ?? '',
       sendButtonText: json['sendButtonText'] as String? ?? '',
-      frequentlyContacted: (contacts['frequentlyContacted'] as List<dynamic>?)
+      frequentlyContacted:
+          (contacts['frequentlyContacted'] as List<dynamic>?)
               ?.map(
-                (e) => ReferralContactModel.fromJson(
-                  e as Map<String, dynamic>,
-                ),
+                (e) => ReferralContactModel.fromJson(e as Map<String, dynamic>),
               )
               .toList() ??
           [],
-      allContacts: (contacts['allContacts'] as List<dynamic>?)
+      allContacts:
+          (contacts['allContacts'] as List<dynamic>?)
               ?.map(
-                (e) => ReferralContactModel.fromJson(
-                  e as Map<String, dynamic>,
-                ),
+                (e) => ReferralContactModel.fromJson(e as Map<String, dynamic>),
               )
               .toList() ??
           [],
@@ -162,7 +160,8 @@ class ReferralShareSheetConfigModel extends ReferralShareSheetConfig {
     return ReferralShareSheetConfigModel(
       title: json['title'] as String? ?? '',
       subtitle: json['subtitle'] as String? ?? '',
-      actions: (json['actions'] as List<dynamic>?)
+      actions:
+          (json['actions'] as List<dynamic>?)
               ?.map(
                 (e) => ReferralShareSheetActionModel.fromJson(
                   e as Map<String, dynamic>,
@@ -267,11 +266,10 @@ class ReferralSendInviteResultModel extends ReferralSendInviteResult {
 
   factory ReferralSendInviteResultModel.fromJson(Map<String, dynamic> json) {
     return ReferralSendInviteResultModel(
-      recipients: (json['recipients'] as List<dynamic>?)
+      recipients:
+          (json['recipients'] as List<dynamic>?)
               ?.map(
-                (e) => ReferralContactModel.fromJson(
-                  e as Map<String, dynamic>,
-                ),
+                (e) => ReferralContactModel.fromJson(e as Map<String, dynamic>),
               )
               .toList() ??
           [],

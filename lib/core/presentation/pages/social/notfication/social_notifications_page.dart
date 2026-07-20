@@ -51,9 +51,7 @@ class _SocialNotificationPageState extends State<SocialNotificationPage> {
                 child: Consumer<NotificationProvider>(
                   builder: (context, provider, _) {
                     if (provider.isLoading) {
-                      return const Center(
-                        child: ThemedLoader(),
-                      );
+                      return const Center(child: ThemedLoader());
                     }
 
                     if (provider.error != null) {
@@ -319,9 +317,8 @@ class _NotificationRow extends StatelessWidget {
                   ? null
                   : () async {
                       if (notification.friendRequestId != null) {
-                        final success = await friendRequestProvider.acceptRequest(
-                          notification.friendRequestId!,
-                        );
+                        final success = await friendRequestProvider
+                            .acceptRequest(notification.friendRequestId!);
                         if (success && context.mounted) {
                           notificationProvider.removeNotificationLocally(
                             notification.notificationId,
@@ -339,9 +336,8 @@ class _NotificationRow extends StatelessWidget {
                   ? null
                   : () async {
                       if (notification.friendRequestId != null) {
-                        final success = await friendRequestProvider.rejectRequest(
-                          notification.friendRequestId!,
-                        );
+                        final success = await friendRequestProvider
+                            .rejectRequest(notification.friendRequestId!);
                         if (success && context.mounted) {
                           notificationProvider.removeNotificationLocally(
                             notification.notificationId,

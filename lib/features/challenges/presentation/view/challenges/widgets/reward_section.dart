@@ -12,7 +12,7 @@ class RewardSection extends StatelessWidget {
   const RewardSection({
     super.key,
     required this.controller,
-    this.onRewardChanged
+    this.onRewardChanged,
   });
 
   @override
@@ -21,14 +21,9 @@ class RewardSection extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           Row(
             children: [
-              const Icon(
-                Icons.card_giftcard,
-                color: Colors.white,
-                size: 20,
-              ),
+              const Icon(Icons.card_giftcard, color: Colors.white, size: 20),
 
               SizedBox(width: 10.w),
 
@@ -45,10 +40,8 @@ class RewardSection extends StatelessWidget {
                     ),
                     const TextSpan(
                       text: " *",
-                      style: TextStyle(
-                        color: Colors.red,
-                      ),
-                    )
+                      style: TextStyle(color: Colors.red),
+                    ),
                   ],
                 ),
               ),
@@ -61,20 +54,14 @@ class RewardSection extends StatelessWidget {
             InkWell(
               borderRadius: BorderRadius.circular(18.r),
               onTap: () {
-
                 RewardBottomSheet.show(
                   context,
-                  titleController:
-                  controller.rewardTitleController,
-                  usageController:
-                  controller.rewardUsageController,
+                  titleController: controller.rewardTitleController,
+                  usageController: controller.rewardUsageController,
                   onSave: () {
-
                     controller.saveReward(
-                      title: controller
-                          .rewardTitleController.text,
-                      usage: controller
-                          .rewardUsageController.text,
+                      title: controller.rewardTitleController.text,
+                      usage: controller.rewardUsageController.text,
                     );
                     onRewardChanged?.call();
                   },
@@ -84,31 +71,19 @@ class RewardSection extends StatelessWidget {
                 height: 72.h,
                 decoration: BoxDecoration(
                   color: const Color(0xff111111),
-                  borderRadius:
-                  BorderRadius.circular(18.r),
-                  border: Border.all(
-                    color: Colors.white12,
-                  ),
+                  borderRadius: BorderRadius.circular(18.r),
+                  border: Border.all(color: Colors.white12),
                 ),
                 child: Row(
-                  mainAxisAlignment:
-                  MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-
-                    Icon(
-                      Icons.add,
-                      color: Colors.white,
-                      size: 26.sp,
-                    ),
+                    Icon(Icons.add, color: Colors.white, size: 26.sp),
 
                     SizedBox(width: 10.w),
 
                     Text(
                       "Add reward",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18.sp,
-                      ),
+                      style: TextStyle(color: Colors.white, fontSize: 18.sp),
                     ),
                   ],
                 ),
@@ -125,20 +100,14 @@ class RewardSection extends StatelessWidget {
               },
 
               onEdit: () {
-
                 RewardBottomSheet.show(
                   context,
-                  titleController:
-                  controller.rewardTitleController,
-                  usageController:
-                  controller.rewardUsageController,
+                  titleController: controller.rewardTitleController,
+                  usageController: controller.rewardUsageController,
                   onSave: () {
-
                     controller.editReward(
-                      title: controller
-                          .rewardTitleController.text,
-                      usage: controller
-                          .rewardUsageController.text,
+                      title: controller.rewardTitleController.text,
+                      usage: controller.rewardUsageController.text,
                     );
                     onRewardChanged?.call();
                   },

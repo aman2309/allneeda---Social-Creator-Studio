@@ -24,7 +24,8 @@ class SocialChangeDobIdSelfiePage extends StatefulWidget {
       _SocialChangeDobIdSelfiePageState();
 }
 
-class _SocialChangeDobIdSelfiePageState extends State<SocialChangeDobIdSelfiePage> {
+class _SocialChangeDobIdSelfiePageState
+    extends State<SocialChangeDobIdSelfiePage> {
   CameraController? _controller;
   bool _isCapturing = false;
   String? _errorMessage;
@@ -43,7 +44,8 @@ class _SocialChangeDobIdSelfiePageState extends State<SocialChangeDobIdSelfiePag
       featureName: 'camera',
     );
     if (!hasCam) {
-      if (mounted) setState(() => _errorMessage = 'Camera permission is required');
+      if (mounted)
+        setState(() => _errorMessage = 'Camera permission is required');
       return;
     }
 
@@ -90,7 +92,8 @@ class _SocialChangeDobIdSelfiePageState extends State<SocialChangeDobIdSelfiePag
   Future<void> _capturePhoto() async {
     if (_isCapturing ||
         _controller == null ||
-        !_controller!.value.isInitialized) return;
+        !_controller!.value.isInitialized)
+      return;
 
     setState(() => _isCapturing = true);
 
@@ -98,8 +101,10 @@ class _SocialChangeDobIdSelfiePageState extends State<SocialChangeDobIdSelfiePag
       final photo = await _controller!.takePicture();
       if (photo.path.isEmpty || !mounted) return;
 
-      final idFlowProvider =
-          Provider.of<ChangeDobIdFlowProvider>(context, listen: false);
+      final idFlowProvider = Provider.of<ChangeDobIdFlowProvider>(
+        context,
+        listen: false,
+      );
       final idFrontPath = idFlowProvider.idFrontPath;
       final idBackPath = idFlowProvider.idBackPath;
 
@@ -108,8 +113,10 @@ class _SocialChangeDobIdSelfiePageState extends State<SocialChangeDobIdSelfiePag
         return;
       }
 
-      final idProvider =
-          Provider.of<IdVerificationProvider>(context, listen: false);
+      final idProvider = Provider.of<IdVerificationProvider>(
+        context,
+        listen: false,
+      );
       idProvider.setFrontImage(idFrontPath);
       idProvider.setBackImage(idBackPath);
       idProvider.setName(idFlowProvider.selectedIdType?.label ?? '');
@@ -127,8 +134,10 @@ class _SocialChangeDobIdSelfiePageState extends State<SocialChangeDobIdSelfiePag
 
       idFlowProvider.reset();
       idProvider.reset();
-      Provider.of<ProfileProvider>(context, listen: false)
-          .setPendingDobForVerification(null);
+      Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      ).setPendingDobForVerification(null);
 
       if (mounted) {
         context.go(AppRoutes.socialChangeDobSuccess);
@@ -167,8 +176,11 @@ class _SocialChangeDobIdSelfiePageState extends State<SocialChangeDobIdSelfiePag
                         color: Colors.white.withOpacity(0.25),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white, size: 18.w),
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: Colors.white,
+                        size: 18.w,
+                      ),
                     ),
                   ),
                   SizedBox(width: 10.w),
@@ -260,8 +272,11 @@ class _SocialChangeDobIdSelfiePageState extends State<SocialChangeDobIdSelfiePag
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.camera_alt_outlined,
-                size: 80.w, color: Colors.white.withOpacity(0.5)),
+            Icon(
+              Icons.camera_alt_outlined,
+              size: 80.w,
+              color: Colors.white.withOpacity(0.5),
+            ),
             SizedBox(height: 16.h),
             Text(
               _errorMessage!,

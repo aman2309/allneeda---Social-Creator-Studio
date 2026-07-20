@@ -10,5 +10,3 @@ abstract class FileUploadRepository {
     void Function(int percent)? onProgress,
   });
 }
-
-

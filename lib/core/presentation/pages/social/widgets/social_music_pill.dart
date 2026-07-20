@@ -5,11 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 /// Music pill with semi-transparent background
 class SocialMusicPill extends StatelessWidget {
-  const SocialMusicPill({
-    super.key,
-    required this.title,
-    this.onRemove,
-  });
+  const SocialMusicPill({super.key, required this.title, this.onRemove});
 
   final String title;
   final VoidCallback? onRemove;

@@ -162,10 +162,7 @@ class _ContactCard extends StatelessWidget {
               ),
             ),
             SizedBox(height: 12.h),
-            Container(
-              height: 1,
-              color: Colors.white.withOpacity(0.3),
-            ),
+            Container(height: 1, color: Colors.white.withOpacity(0.3)),
             SizedBox(height: 12.h),
             Row(
               children: [

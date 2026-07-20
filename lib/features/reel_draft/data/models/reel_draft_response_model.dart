@@ -20,18 +20,13 @@ class ReelDraftResponseModel {
     return ReelDraftResponseModel(
       success: json['success'] as bool? ?? false,
       message: json['message'] as String? ?? '',
-      data: (json['data'] as List<dynamic>?)
-              ?.map(
-                (e) => ReelDraftModel.fromJson(
-                  e as Map<String, dynamic>,
-                ),
-              )
+      data:
+          (json['data'] as List<dynamic>?)
+              ?.map((e) => ReelDraftModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
       pagination: json['pagination'] != null
-          ? PaginationModel.fromJson(
-              json['pagination'] as Map<String, dynamic>,
-            )
+          ? PaginationModel.fromJson(json['pagination'] as Map<String, dynamic>)
           : const PaginationModel(),
       timestamp: json['timestamp'] != null
           ? DateTime.parse(json['timestamp'] as String)
@@ -90,4 +85,3 @@ class PaginationModel {
     };
   }
 }
-

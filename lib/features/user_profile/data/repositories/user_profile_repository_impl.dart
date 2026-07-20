@@ -28,8 +28,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   ) async {
     if (await networkInfo.isConnected) {
       try {
-        final response =
-            await remoteDataSource.getUserProfileById(userId);
+        final response = await remoteDataSource.getUserProfileById(userId);
         return Right(response);
       } on NotFoundException catch (e) {
         return Left(ServerFailure(message: e.message, statusCode: 404));

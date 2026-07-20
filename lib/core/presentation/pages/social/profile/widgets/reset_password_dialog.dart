@@ -8,15 +8,13 @@ import '../../../../../utils/app_snackbar.dart';
 
 /// Dialog for resetting/changing password
 class ResetPasswordDialog extends StatefulWidget {
-  const ResetPasswordDialog({
-    super.key,
-    required this.onChangePassword,
-  });
+  const ResetPasswordDialog({super.key, required this.onChangePassword});
 
   final Future<bool> Function({
     required String currentPassword,
     required String newPassword,
-  }) onChangePassword;
+  })
+  onChangePassword;
 
   @override
   State<ResetPasswordDialog> createState() => _ResetPasswordDialogState();
@@ -45,7 +43,10 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
     final confirm = _confirmPasswordController.text.trim();
 
     if (current.isEmpty) {
-      AppSnackbar.showError('Please enter your current password', context: context);
+      AppSnackbar.showError(
+        'Please enter your current password',
+        context: context,
+      );
       return;
     }
     if (newPass.isEmpty) {
@@ -53,7 +54,10 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
       return;
     }
     if (newPass.length < 6) {
-      AppSnackbar.showError('New password must be at least 6 characters', context: context);
+      AppSnackbar.showError(
+        'New password must be at least 6 characters',
+        context: context,
+      );
       return;
     }
     if (newPass != confirm) {
@@ -73,10 +77,16 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
     setState(() => _isLoading = false);
 
     if (success) {
-      AppSnackbar.showSuccess('Password changed successfully', context: context);
+      AppSnackbar.showSuccess(
+        'Password changed successfully',
+        context: context,
+      );
       Navigator.of(context).pop(true);
     } else {
-      AppSnackbar.showError('Failed to change password. Check your current password.', context: context);
+      AppSnackbar.showError(
+        'Failed to change password. Check your current password.',
+        context: context,
+      );
     }
   }
 
@@ -104,7 +114,8 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
                 controller: _currentPasswordController,
                 label: 'Current Password',
                 obscure: _obscureCurrent,
-                onToggle: () => setState(() => _obscureCurrent = !_obscureCurrent),
+                onToggle: () =>
+                    setState(() => _obscureCurrent = !_obscureCurrent),
               ),
               SizedBox(height: 16.h),
               _buildPasswordField(
@@ -118,14 +129,17 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
                 controller: _confirmPasswordController,
                 label: 'Confirm New Password',
                 obscure: _obscureConfirm,
-                onToggle: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                onToggle: () =>
+                    setState(() => _obscureConfirm = !_obscureConfirm),
               ),
               SizedBox(height: 24.h),
               Row(
                 children: [
                   Expanded(
                     child: TextButton(
-                      onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                      onPressed: _isLoading
+                          ? null
+                          : () => Navigator.of(context).pop(),
                       child: Text(
                         'Cancel',
                         style: AppTypography.bodyMedium.copyWith(

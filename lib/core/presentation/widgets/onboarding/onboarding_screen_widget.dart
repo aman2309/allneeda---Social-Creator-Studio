@@ -16,6 +16,7 @@ class OnboardingScreenWidget extends StatelessWidget {
 
   final String title;
   final String description;
+
   /// Network image URL from API
   final String imageUrl;
   final VoidCallback onNext;

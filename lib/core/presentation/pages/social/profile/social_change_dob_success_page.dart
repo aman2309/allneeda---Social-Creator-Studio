@@ -96,9 +96,7 @@ class SocialChangeDobSuccessPage extends StatelessWidget {
               left: 16.w,
               child: GestureDetector(
                 onTap: () {
-                  context.go(
-                    '${AppRoutes.socialNavigation}?index=4',
-                  );
+                  context.go('${AppRoutes.socialNavigation}?index=4');
                 },
                 child: Container(
                   width: 41.w,
@@ -107,11 +105,7 @@ class SocialChangeDobSuccessPage extends StatelessWidget {
                     color: Colors.white.withOpacity(0.25),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    Icons.close,
-                    size: 24.w,
-                    color: Colors.white,
-                  ),
+                  child: Icon(Icons.close, size: 24.w, color: Colors.white),
                 ),
               ),
             ),

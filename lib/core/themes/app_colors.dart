@@ -59,18 +59,32 @@ class AppColors {
 
   // Social Create/Camera Screen Colors
   static const Color cameraBackground = Color(0xFF111111);
-  static const Color cameraSemiTransparentWhite = Color(0x33FFFFFF); // #FFFFFF20
-  static const Color cameraSemiTransparentWhite23 = Color(0x3BFFFFFF); // rgba(255,255,255,0.23)
+  static const Color cameraSemiTransparentWhite = Color(
+    0x33FFFFFF,
+  ); // #FFFFFF20
+  static const Color cameraSemiTransparentWhite23 = Color(
+    0x3BFFFFFF,
+  ); // rgba(255,255,255,0.23)
   static const Color cameraRecordGradientStart = Color(0xFFFF6B6B); // Coral
   static const Color cameraRecordGradientEnd = Color(0xFFFF8A80); // Pink
-  static const Color cameraGridLine = Color(0x80FFFFFF); // White with 0.5 opacity
-  static const Color cameraModeSelected = Color(0xD4696969); // rgba(105,105,105,0.83)
+  static const Color cameraGridLine = Color(
+    0x80FFFFFF,
+  ); // White with 0.5 opacity
+  static const Color cameraModeSelected = Color(
+    0xD4696969,
+  ); // rgba(105,105,105,0.83)
   static const Color cameraModeUnselected = Color(0xFF2A2623);
-  static const Color cameraMusicPillBg = Color(0xDB2A2623); // rgba(42,38,35,0.86)
+  static const Color cameraMusicPillBg = Color(
+    0xDB2A2623,
+  ); // rgba(42,38,35,0.86)
 
   // Inbox / Social notifications (Figma Social-Media-With-Changes)
   static const Color inboxCardBackground = Color(0xFF262626);
-  static const Color inboxPrimaryAction = Color(0xFF8A2BE2); // BlueViolet - Follow Back, Remix, CTA
-  static const Color inboxFollowingBg = Color(0xFF6A1A9A); // Darker purple - Following state
+  static const Color inboxPrimaryAction = Color(
+    0xFF8A2BE2,
+  ); // BlueViolet - Follow Back, Remix, CTA
+  static const Color inboxFollowingBg = Color(
+    0xFF6A1A9A,
+  ); // Darker purple - Following state
   static const Color inboxAvatarBackground = Color(0xFFE0E0E0);
 }

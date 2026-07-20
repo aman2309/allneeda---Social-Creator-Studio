@@ -30,8 +30,10 @@ class CreatePostMediaSection extends StatelessWidget {
   final void Function(String) onRemoveVideo; // CHANGED: Callback takes ID
   final VoidCallback onAddMore;
   final int maxMedia;
+
   /// Index in combined list (videos first, then images). Used to highlight and sync with main preview.
   final int selectedMediaIndex;
+
   /// Called when user taps a thumbnail (before opening full preview).
   final void Function(int index, bool isVideo)? onMediaSelected;
 
@@ -184,10 +186,9 @@ class CreatePostMediaSection extends StatelessWidget {
         break;
       }
     }
-    final overlayForDialog =
-        (matched?.shouldSkipAppTextOverlay ?? false)
-            ? const <SocialTextOverlayItem>[]
-            : textOverlays;
+    final overlayForDialog = (matched?.shouldSkipAppTextOverlay ?? false)
+        ? const <SocialTextOverlayItem>[]
+        : textOverlays;
 
     Navigator.of(context).push(
       PageRouteBuilder(
@@ -483,35 +484,30 @@ class CreatePostImageThumbnail extends StatelessWidget {
                 width: double.infinity,
                 height: double.infinity,
                 child: imagePath.startsWith('assets/')
-                    ? Image.asset(
-                  imagePath,
-                  fit: BoxFit.cover,
-                )
+                    ? Image.asset(imagePath, fit: BoxFit.cover)
                     : imagePath.startsWith('http')
                     ? Image.network(
-                  imagePath,
-                  fit: BoxFit.cover,
-                  loadingBuilder: (context, child, progress) {
-                    if (progress == null) return child;
-                    return Center(
-                      child: ThemedLoader(strokeWidth: 2),
-                    );
-                  },
-                  errorBuilder: (_, __, ___) => Icon(
-                    Icons.image_outlined,
-                    size: 30.w,
-                    color: Colors.grey[600],
-                  ),
-                )
+                        imagePath,
+                        fit: BoxFit.cover,
+                        loadingBuilder: (context, child, progress) {
+                          if (progress == null) return child;
+                          return Center(child: ThemedLoader(strokeWidth: 2));
+                        },
+                        errorBuilder: (_, __, ___) => Icon(
+                          Icons.image_outlined,
+                          size: 30.w,
+                          color: Colors.grey[600],
+                        ),
+                      )
                     : Image.file(
-                  File(imagePath),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Icon(
-                    Icons.image_outlined,
-                    size: 30.w,
-                    color: Colors.grey[600],
-                  ),
-                ),
+                        File(imagePath),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Icon(
+                          Icons.image_outlined,
+                          size: 30.w,
+                          color: Colors.grey[600],
+                        ),
+                      ),
               ),
             ),
 
@@ -770,9 +766,7 @@ class _VideoPreviewDialogState extends State<_VideoPreviewDialog> {
                         ),
                       ),
                     )
-                  : Center(
-                      child: ThemedLoader(strokeWidth: 2.w),
-                    ),
+                  : Center(child: ThemedLoader(strokeWidth: 2.w)),
             ),
             if (widget.textOverlays.isNotEmpty && _isInitialized)
               Positioned.fill(
@@ -790,8 +784,8 @@ class _VideoPreviewDialogState extends State<_VideoPreviewDialog> {
                       videoPixelSize: _controller.value.size,
                       mirrorHorizontal:
                           SocialTextOverlayItem.isHorizontallyFlippedVideoPath(
-                        widget.videoPath,
-                      ),
+                            widget.videoPath,
+                          ),
                       mediaFit: BoxFit.cover,
                     );
                   },

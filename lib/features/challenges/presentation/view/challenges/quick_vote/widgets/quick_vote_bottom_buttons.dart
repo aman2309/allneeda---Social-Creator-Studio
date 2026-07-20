@@ -19,14 +19,11 @@ class QuickVoteBottomButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-
         Expanded(
           child: SizedBox(
             height: 52.h,
             child: OutlinedButton(
-              onPressed: (isDraftLoading || isPostLoading)
-                  ? null
-                  : onDraft,
+              onPressed: (isDraftLoading || isPostLoading) ? null : onDraft,
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: Color(0xff303030)),
                 shape: RoundedRectangleBorder(
@@ -35,17 +32,17 @@ class QuickVoteBottomButtons extends StatelessWidget {
               ),
               child: isDraftLoading
                   ? const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : const Text(
-                "Save draft",
-                style: TextStyle(color: Colors.white),
-              ),
+                      "Save draft",
+                      style: TextStyle(color: Colors.white),
+                    ),
             ),
           ),
         ),
@@ -56,9 +53,7 @@ class QuickVoteBottomButtons extends StatelessWidget {
           child: SizedBox(
             height: 52.h,
             child: InkWell(
-              onTap: (isDraftLoading || isPostLoading)
-                  ? null
-                  : onPost,
+              onTap: (isDraftLoading || isPostLoading) ? null : onPost,
               borderRadius: BorderRadius.circular(16.r),
               child: Ink(
                 decoration: BoxDecoration(
@@ -73,21 +68,21 @@ class QuickVoteBottomButtons extends StatelessWidget {
                 ),
                 child: Center(
                   child: isPostLoading
-                      ?  SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
-                  )
+                      ? SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
                       : const Text(
-                    "Post",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                          "Post",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                 ),
               ),
             ),

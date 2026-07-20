@@ -18,7 +18,8 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/model
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/effects_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/entities/uploaded_file.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/usecases/upload_file.dart';
-import 'package:mr_amani_customer_app/features/social_reels/data/models/create_reel_request_model.dart' as reel;
+import 'package:mr_amani_customer_app/features/social_reels/data/models/create_reel_request_model.dart'
+    as reel;
 import 'package:mr_amani_customer_app/features/social_reels/domain/repositories/social_reel_repository.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/create_story.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart';
@@ -46,7 +47,8 @@ class SocialArEffectPostPage extends StatefulWidget {
   @override
   State<SocialArEffectPostPage> createState() => _SocialArEffectPostPageState();
 }
-  String? _selectedLocation;
+
+String? _selectedLocation;
 
 class _SocialArEffectPostPageState extends State<SocialArEffectPostPage> {
   final TextEditingController _captionController = TextEditingController();
@@ -165,10 +167,7 @@ class _SocialArEffectPostPageState extends State<SocialArEffectPostPage> {
           child: SizedBox(
             width: 32.w,
             height: 32.w,
-            child: ThemedLoader(
-              color: Colors.white54,
-              strokeWidth: 2,
-            ),
+            child: ThemedLoader(color: Colors.white54, strokeWidth: 2),
           ),
         ),
       );
@@ -474,15 +473,14 @@ class _SocialArEffectPostPageState extends State<SocialArEffectPostPage> {
 
                                     if (widget.imagePath != null &&
                                         widget.imagePath!.isNotEmpty) {
-                                      final selectedImages =
-                                          <SelectedImage>[
-                                            SelectedImage(
-                                              id: DateTime.now()
-                                                  .millisecondsSinceEpoch
-                                                  .toString(),
-                                              path: widget.imagePath!,
-                                            ),
-                                          ];
+                                      final selectedImages = <SelectedImage>[
+                                        SelectedImage(
+                                          id: DateTime.now()
+                                              .millisecondsSinceEpoch
+                                              .toString(),
+                                          path: widget.imagePath!,
+                                        ),
+                                      ];
 
                                       context.push(
                                         AppRoutes.socialCreatePost,
@@ -496,8 +494,7 @@ class _SocialArEffectPostPageState extends State<SocialArEffectPostPage> {
                                               : caption,
                                           'postMode': widget.postMode,
                                           'voteState': widget.voteState,
-                                          'selectedSong':
-                                              widget.selectedSong,
+                                          'selectedSong': widget.selectedSong,
                                         },
                                       );
                                     } else if (widget.videoPath != null &&
@@ -521,8 +518,7 @@ class _SocialArEffectPostPageState extends State<SocialArEffectPostPage> {
                                               : caption,
                                           'postMode': widget.postMode,
                                           'voteState': widget.voteState,
-                                          'selectedSong':
-                                              widget.selectedSong,
+                                          'selectedSong': widget.selectedSong,
                                         },
                                       );
                                     } else {

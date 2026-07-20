@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
@@ -89,7 +89,10 @@ class _FaqDetailPageState extends State<FaqDetailPage> {
                     color: const Color(0xFFF0F0F0),
                     borderRadius: BorderRadius.circular(20.r),
                   ),
-                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 18.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 18.h,
+                  ),
                   child: ListView.separated(
                     itemCount: items.length,
                     padding: EdgeInsets.zero,
@@ -185,23 +188,15 @@ class _FaqCard extends StatelessWidget {
 }
 
 class FaqDetailPageData {
-  const FaqDetailPageData({
-    required this.title,
-    required this.items,
-  });
+  const FaqDetailPageData({required this.title, required this.items});
 
   final String title;
   final List<FaqDetailItem> items;
 }
 
 class FaqDetailItem {
-  const FaqDetailItem({
-    required this.question,
-    required this.answer,
-  });
+  const FaqDetailItem({required this.question, required this.answer});
 
   final String question;
   final String answer;
 }
-
-

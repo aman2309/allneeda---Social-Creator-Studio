@@ -4,7 +4,6 @@ import 'package:mr_amani_customer_app/core/template_api/template_model.dart';
 import 'package:mr_amani_customer_app/core/template_api/template_service.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 
-
 // class TemplateController extends GetxController {
 //   final TemplateService service = TemplateService();
 //
@@ -205,14 +204,14 @@ class TemplateController extends GetxController {
 
       print("🔖 TOGGLE SAVE ID: ${model.templateId}");
 
-      final success =
-      await service.toggleSave(model.templateId, token);
+      final success = await service.toggleSave(model.templateId, token);
 
       print("✅ API RESPONSE: $success");
 
       if (success) {
-        int index =
-        templates.indexWhere((e) => e.templateId == model.templateId);
+        int index = templates.indexWhere(
+          (e) => e.templateId == model.templateId,
+        );
 
         if (index != -1) {
           final updatedModel = templates[index];

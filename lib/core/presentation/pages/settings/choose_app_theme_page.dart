@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
@@ -151,8 +151,9 @@ class _ThemeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.circular(12.r);
-    final highlightColor =
-        isSelected ? option.backgroundColor : const Color(0xFFF5F5F5);
+    final highlightColor = isSelected
+        ? option.backgroundColor
+        : const Color(0xFFF5F5F5);
 
     return InkWell(
       onTap: onTap,
@@ -247,5 +248,3 @@ class _ThemeOption {
   final Color accentColor;
   final Color backgroundColor;
 }
-
-

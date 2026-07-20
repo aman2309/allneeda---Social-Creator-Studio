@@ -8,10 +8,7 @@ import '../datasources/user_address_remote_data_source.dart';
 
 /// User address repository implementation
 class UserAddressRepositoryImpl implements UserAddressRepository {
-  UserAddressRepositoryImpl(
-    this._remoteDataSource,
-    this._networkInfo,
-  );
+  UserAddressRepositoryImpl(this._remoteDataSource, this._networkInfo);
 
   final UserAddressRemoteDataSource _remoteDataSource;
   final NetworkInfo _networkInfo;
@@ -31,19 +28,16 @@ class UserAddressRepositoryImpl implements UserAddressRepository {
       } on NotFoundException catch (e) {
         return Left(ServerFailure(message: e.message, statusCode: 404));
       } on ServerException catch (e) {
-        return Left(ServerFailure(
-          message: e.message,
-          statusCode: e.statusCode,
-        ));
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
       } on NetworkException catch (e) {
         return Left(NetworkFailure(message: e.message));
       } catch (e) {
         return Left(UnknownFailure(message: e.toString()));
       }
     } else {
-      return Left(const NetworkFailure(
-        message: 'No internet connection',
-      ));
+      return Left(const NetworkFailure(message: 'No internet connection'));
     }
   }
 
@@ -58,19 +52,16 @@ class UserAddressRepositoryImpl implements UserAddressRepository {
       } on NotFoundException catch (e) {
         return Left(ServerFailure(message: e.message, statusCode: 404));
       } on ServerException catch (e) {
-        return Left(ServerFailure(
-          message: e.message,
-          statusCode: e.statusCode,
-        ));
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
       } on NetworkException catch (e) {
         return Left(NetworkFailure(message: e.message));
       } catch (e) {
         return Left(UnknownFailure(message: e.toString()));
       }
     } else {
-      return Left(const NetworkFailure(
-        message: 'No internet connection',
-      ));
+      return Left(const NetworkFailure(message: 'No internet connection'));
     }
   }
 
@@ -89,19 +80,16 @@ class UserAddressRepositoryImpl implements UserAddressRepository {
       } on NotFoundException catch (e) {
         return Left(ServerFailure(message: e.message, statusCode: 404));
       } on ServerException catch (e) {
-        return Left(ServerFailure(
-          message: e.message,
-          statusCode: e.statusCode,
-        ));
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
       } on NetworkException catch (e) {
         return Left(NetworkFailure(message: e.message));
       } catch (e) {
         return Left(UnknownFailure(message: e.toString()));
       }
     } else {
-      return Left(const NetworkFailure(
-        message: 'No internet connection',
-      ));
+      return Left(const NetworkFailure(message: 'No internet connection'));
     }
   }
 
@@ -114,22 +102,16 @@ class UserAddressRepositoryImpl implements UserAddressRepository {
       } on NotFoundException catch (e) {
         return Left(ServerFailure(message: e.message, statusCode: 404));
       } on ServerException catch (e) {
-        return Left(ServerFailure(
-          message: e.message,
-          statusCode: e.statusCode,
-        ));
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
       } on NetworkException catch (e) {
         return Left(NetworkFailure(message: e.message));
       } catch (e) {
         return Left(UnknownFailure(message: e.toString()));
       }
     } else {
-      return Left(const NetworkFailure(
-        message: 'No internet connection',
-      ));
+      return Left(const NetworkFailure(message: 'No internet connection'));
     }
   }
 }
-
-
-

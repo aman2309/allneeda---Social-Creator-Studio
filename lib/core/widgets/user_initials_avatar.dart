@@ -19,12 +19,14 @@ class UserInitialsAvatar extends StatelessWidget {
   final String? lastName;
   final double size;
   final String? imageUrl;
+
   /// When set, wraps the avatar in a [Hero]. Must be unique in the subtree.
   final String? heroTag;
 
   @override
   Widget build(BuildContext context) {
-    final hasValidImage = imageUrl != null &&
+    final hasValidImage =
+        imageUrl != null &&
         imageUrl!.isNotEmpty &&
         imageUrl!.toLowerCase().startsWith('http');
 
@@ -66,10 +68,7 @@ class UserInitialsAvatar extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(size * 0.05),
           child: ClipOval(
-            child: CachedNetworkImage(
-              imageUrl: imageUrl!,
-              fit: BoxFit.cover,
-            ),
+            child: CachedNetworkImage(imageUrl: imageUrl!, fit: BoxFit.cover),
           ),
         ),
       );

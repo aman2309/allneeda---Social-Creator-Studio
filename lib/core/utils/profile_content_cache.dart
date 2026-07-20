@@ -41,8 +41,9 @@ class ProfileContentCache {
       ProfileContentCache.drafts = List<ReelDraftModel>.from(drafts);
     }
     if (savedTemplates != null) {
-      ProfileContentCache.savedTemplates =
-          List<TemplateModel>.from(savedTemplates);
+      ProfileContentCache.savedTemplates = List<TemplateModel>.from(
+        savedTemplates,
+      );
     }
     _cachedAt = DateTime.now();
   }

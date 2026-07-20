@@ -16,4 +16,3 @@ class GetAboutApps {
     return await repository.getAboutApps(page: page, limit: limit);
   }
 }
-

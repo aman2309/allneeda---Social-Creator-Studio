@@ -130,10 +130,7 @@ class SocialReelCommentRemoteDataSourceImpl
       if (realPostId != null) {
         // Use new endpoint: /api/v2/Reel_Comment/getByReelId/{reelId}
         endpoint = ApiEndpoints.getReelCommentsByReelId(realPostId);
-        queryParams = {
-          'page': page,
-          'limit': limit,
-        };
+        queryParams = {'page': page, 'limit': limit};
       } else {
         // Use old endpoint: /api/v2/Reel_Comment/getAll
         endpoint = ApiEndpoints.getAllReelComments;
@@ -299,7 +296,9 @@ class SocialReelCommentRemoteDataSourceImpl
   }
 
   @override
-  Future<ReelCommentsListResponseModel> getRepliesByCommentId(int commentId) async {
+  Future<ReelCommentsListResponseModel> getRepliesByCommentId(
+    int commentId,
+  ) async {
     try {
       final response = await _dioClient.get(
         ApiEndpoints.getRepliesByCommentId(commentId),

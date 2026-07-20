@@ -40,23 +40,21 @@ class Promotion extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        subtitle,
-        address,
-        rating,
-        ratingCount,
-        originalPrice,
-        salePrice,
-        fromPrice,
-        promoPrice,
-        endsText,
-        offerDetails,
-        badgeLabel,
-        imageAsset,
-        description,
-        termsAndConditions,
-      ];
+    id,
+    title,
+    subtitle,
+    address,
+    rating,
+    ratingCount,
+    originalPrice,
+    salePrice,
+    fromPrice,
+    promoPrice,
+    endsText,
+    offerDetails,
+    badgeLabel,
+    imageAsset,
+    description,
+    termsAndConditions,
+  ];
 }
-
-

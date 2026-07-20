@@ -16,7 +16,8 @@ class BranchModel extends Branch {
       firstName: json['firstName'] as String? ?? '',
       lastName: json['lastName'] as String? ?? '',
       address: json['Address'] as String? ?? json['address'] as String? ?? '',
-      businessBranchId: json['business_Branch_id'] as int? ??
+      businessBranchId:
+          json['business_Branch_id'] as int? ??
           json['businessBranchId'] as int? ??
           0,
     );
@@ -94,7 +95,8 @@ class AboutAppModel extends AboutApp {
       logo: json['logo'] as String? ?? '',
       aboutUs: json['aboutus'] as String? ?? json['aboutUs'] as String? ?? '',
       status: json['Status'] as bool? ?? json['status'] as bool? ?? false,
-      aboutAppId: json['Help_Support_AboutApp_id'] as int? ??
+      aboutAppId:
+          json['Help_Support_AboutApp_id'] as int? ??
           json['aboutAppId'] as int? ??
           0,
       createdBy: json['created_by'] != null
@@ -127,4 +129,3 @@ class AboutAppModel extends AboutApp {
     };
   }
 }
-

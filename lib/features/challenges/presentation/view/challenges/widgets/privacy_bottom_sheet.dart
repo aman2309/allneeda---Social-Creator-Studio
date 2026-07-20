@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-enum PostPrivacy {
-  everyone,
-  friends,
-  onlyMe,
-}
+enum PostPrivacy { everyone, friends, onlyMe }
 
 extension PostPrivacyApi on PostPrivacy {
   String get apiValue {
@@ -63,9 +59,9 @@ extension PostPrivacyApi on PostPrivacy {
 
 class PrivacyBottomSheet {
   static Future<PostPrivacy?> show(
-      BuildContext context, {
-        required PostPrivacy initial,
-      }) {
+    BuildContext context, {
+    required PostPrivacy initial,
+  }) {
     PostPrivacy selected = initial;
 
     return showModalBottomSheet<PostPrivacy>(
@@ -80,14 +76,11 @@ class PrivacyBottomSheet {
               child: Container(
                 decoration: const BoxDecoration(
                   color: Color(0xff111111),
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(30),
-                  ),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-
                     SizedBox(height: 12.h),
 
                     Container(
@@ -105,7 +98,6 @@ class PrivacyBottomSheet {
                       padding: EdgeInsets.symmetric(horizontal: 22.w),
                       child: Row(
                         children: [
-
                           Text(
                             "Privacy settings",
                             style: TextStyle(
@@ -118,12 +110,8 @@ class PrivacyBottomSheet {
                           const Spacer(),
 
                           InkWell(
-                            onTap: () =>
-                                Navigator.pop(context, selected),
-                            child: const Icon(
-                              Icons.close,
-                              color: Colors.white,
-                            ),
+                            onTap: () => Navigator.pop(context, selected),
+                            child: const Icon(Icons.close, color: Colors.white),
                           ),
                         ],
                       ),
@@ -148,15 +136,15 @@ class PrivacyBottomSheet {
                     ),
 
                     ...PostPrivacy.values.map(
-                          (e) => InkWell(
+                      (e) => InkWell(
                         // onTap: () {
                         //   setState(() {
                         //     selected = e;
                         //   });
                         // },
-                            onTap: () {
-                              Navigator.pop(context, e);
-                            },
+                        onTap: () {
+                          Navigator.pop(context, e);
+                        },
                         child: Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: 22.w,
@@ -164,35 +152,26 @@ class PrivacyBottomSheet {
                           ),
                           child: Row(
                             children: [
-
-                              Icon(
-                                e.icon,
-                                color: Colors.white,
-                                size: 22.sp,
-                              ),
+                              Icon(e.icon, color: Colors.white, size: 22.sp),
 
                               SizedBox(width: 16.w),
 
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-
                                     Text(
                                       e.title,
                                       style: TextStyle(
                                         color: Colors.white,
-                                        fontWeight:
-                                        FontWeight.w600,
+                                        fontWeight: FontWeight.w600,
                                         fontSize: 15.sp,
                                       ),
                                     ),
 
                                     if (e.subtitle != null)
                                       Padding(
-                                        padding:
-                                        EdgeInsets.only(top: 4.h),
+                                        padding: EdgeInsets.only(top: 4.h),
                                         child: Text(
                                           e.subtitle!,
                                           style: TextStyle(
@@ -205,9 +184,7 @@ class PrivacyBottomSheet {
                                 ),
                               ),
 
-                              _RadioCircle(
-                                selected: selected == e,
-                              ),
+                              _RadioCircle(selected: selected == e),
                             ],
                           ),
                         ),
@@ -246,7 +223,6 @@ class PrivacyBottomSheet {
                     //     ),
                     //   ),
                     // ),
-
                   ],
                 ),
               ),
@@ -261,9 +237,7 @@ class PrivacyBottomSheet {
 class _RadioCircle extends StatelessWidget {
   final bool selected;
 
-  const _RadioCircle({
-    required this.selected,
-  });
+  const _RadioCircle({required this.selected});
 
   @override
   Widget build(BuildContext context) {
@@ -273,9 +247,7 @@ class _RadioCircle extends StatelessWidget {
         height: 24,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(
-            color: Colors.white24,
-          ),
+          border: Border.all(color: Colors.white24),
         ),
       );
     }
@@ -287,11 +259,7 @@ class _RadioCircle extends StatelessWidget {
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
-          colors: [
-            Color(0xff3AA0FF),
-            Color(0xff8F49FF),
-            Color(0xffFF2D8D),
-          ],
+          colors: [Color(0xff3AA0FF), Color(0xff8F49FF), Color(0xffFF2D8D)],
         ),
       ),
       child: Container(

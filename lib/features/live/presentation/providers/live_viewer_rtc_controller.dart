@@ -1,0 +1,587 @@
+import 'dart:async';
+import 'package:agora_rtc_engine/agora_rtc_engine.dart';
+import 'package:flutter/foundation.dart';
+import 'package:mr_amani_customer_app/core/network/api_client.dart';
+import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
+import 'package:mr_amani_customer_app/core/di/injection_container.dart';
+import 'package:mr_amani_customer_app/features/live/data/services/live_socket_service.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
+import 'package:mr_amani_customer_app/features/live/domain/repositories/live_repository.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/guest_join_state.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+class LiveViewerRtcController extends ChangeNotifier {
+  final LiveSocketService _socketService;
+  late final String debugInstanceId;
+
+  LiveViewerRtcController(this._socketService) {
+    debugInstanceId = '${identityHashCode(this)}';
+    debugPrint('[LIVE_RTC][CREATED] instance=$debugInstanceId');
+  }
+
+  RtcEngine? _engine;
+  bool _isJoined = false;
+  GuestJoinState _joinState = GuestJoinState.audience;
+  LiveParticipantRole _currentRole = LiveParticipantRole.audience;
+
+  final Map<int, LiveParticipant> _participants = {};
+  int? _localAgoraUid;
+  String? _currentChannelName;
+  int? _hostAgoraUid;
+
+  bool _isMicrophoneMuted = false;
+  bool _isCameraEnabled = true;
+
+  // Store pre-pause state
+  bool? _prePauseMicMuted;
+  bool? _prePauseCameraEnabled;
+
+  bool _isHostOffline = false;
+  bool _terminalCleanupStarted = false;
+
+  RtcEngine? get engine => _engine;
+  bool get isJoined => _isJoined;
+  GuestJoinState get joinState => _joinState;
+  LiveParticipantRole get currentRole => _currentRole;
+  List<LiveParticipant> get participants =>
+      _participants.values.toList()
+        ..sort((a, b) => a.seatIndex.compareTo(b.seatIndex));
+  int? get localAgoraUid => _localAgoraUid;
+  bool get isMicrophoneMuted => _isMicrophoneMuted;
+  bool get isCameraEnabled => _isCameraEnabled;
+  bool get isHostOnline => !_isHostOffline;
+
+  void onSessionStatusChanged(LiveSessionStatus status) {
+    if (status == LiveSessionStatus.paused) {
+      _prePauseMicMuted = _isMicrophoneMuted;
+      _prePauseCameraEnabled = _isCameraEnabled;
+
+      _engine?.muteLocalAudioStream(true);
+      _engine?.enableLocalVideo(false);
+    } else if (status == LiveSessionStatus.active) {
+      if (_prePauseMicMuted != null) {
+        _isMicrophoneMuted = _prePauseMicMuted!;
+        _engine?.muteLocalAudioStream(_isMicrophoneMuted);
+      }
+      if (_prePauseCameraEnabled != null) {
+        _isCameraEnabled = _prePauseCameraEnabled!;
+        _engine?.enableLocalVideo(_isCameraEnabled);
+      }
+      _prePauseMicMuted = null;
+      _prePauseCameraEnabled = null;
+    } else if (status.isTerminal) {
+      if (_terminalCleanupStarted) return;
+      _terminalCleanupStarted = true;
+      debugPrint(
+        '[LIVE_RTC][TERMINAL_END] Stopping all media and leaving channel '
+        'enginePresent=${_engine != null} role=$_currentRole joined=$_isJoined',
+      );
+      _engine?.stopPreview();
+      _engine?.muteLocalAudioStream(true);
+      _engine?.enableLocalVideo(false);
+      _engine?.muteAllRemoteAudioStreams(true);
+      _engine?.muteAllRemoteVideoStreams(true);
+      unawaited(leaveSession());
+    }
+    notifyListeners();
+  }
+
+  static const String agoraAppId = '1c6504cd50c3409abd842038110c344c';
+
+  Future<void> initializeAsAudience({
+    required String appId,
+    required String channelName,
+    required String token,
+    required int uid,
+    required int hostAgoraUid,
+    required SocialMediaLiveProvider provider,
+    bool isAudioOnly = false,
+  }) async {
+    debugPrint(
+      '[LIVE_RTC][INIT_AUDIENCE] instance=$debugInstanceId channel=$channelName',
+    );
+    if (_engine != null) {
+      await leaveSession();
+    }
+    _terminalCleanupStarted = false;
+
+    _currentChannelName = channelName;
+    _localAgoraUid = uid;
+    _hostAgoraUid = hostAgoraUid;
+
+    _engine = createAgoraRtcEngine();
+    notifyListeners(); // Notify that engine is available for rendering placeholders if needed
+
+    await _engine!.initialize(
+      RtcEngineContext(
+        appId: appId,
+        channelProfile: ChannelProfileType.channelProfileLiveBroadcasting,
+      ),
+    );
+
+    _engine!.registerEventHandler(
+      RtcEngineEventHandler(
+        onJoinChannelSuccess: (connection, elapsed) {
+          debugPrint('[LIVE_RTC][JOIN_SUCCESS] uid=${connection.localUid}');
+          _isJoined = true;
+          _localAgoraUid = connection.localUid;
+          notifyListeners();
+        },
+        onRejoinChannelSuccess: (connection, elapsed) {
+          debugPrint('[LIVE_RTC][REJOIN_SUCCESS] uid=${connection.localUid}');
+          _isJoined = true;
+          notifyListeners();
+        },
+        onUserJoined: (connection, remoteUid, elapsed) {
+          debugPrint(
+            '[LIVE_RTC][USER_JOINED] uid=$remoteUid hostUid=$_hostAgoraUid',
+          );
+          _isJoined = true; // If we see others, we are definitely joined
+          _addParticipant(remoteUid);
+          final role = remoteUid == _hostAgoraUid
+              ? LiveParticipantRole.host
+              : LiveParticipantRole.coHost;
+          provider.onAgoraUserJoined(remoteUid, role: role);
+          notifyListeners();
+        },
+        onUserOffline: (connection, remoteUid, reason) {
+          debugPrint('[LIVE_RTC][USER_OFFLINE] uid=$remoteUid reason=$reason');
+          if (remoteUid == _hostAgoraUid) {
+            _isHostOffline = true;
+          }
+          _removeParticipant(remoteUid);
+          provider.onAgoraUserOffline(remoteUid);
+        },
+        onRemoteVideoStateChanged: (connection, remoteUid, state, reason, elapsed) {
+          debugPrint(
+            '[LIVE_RTC][REMOTE_VIDEO_STATE] uid=$remoteUid state=$state reason=$reason',
+          );
+          final isVideoAvailable =
+              state == RemoteVideoState.remoteVideoStateDecoding;
+          final isCameraEnabled =
+              state != RemoteVideoState.remoteVideoStateStopped &&
+              state != RemoteVideoState.remoteVideoStateFailed &&
+              reason !=
+                  RemoteVideoStateReason.remoteVideoStateReasonRemoteMuted;
+
+          _updateParticipantMediaState(
+            remoteUid,
+            videoState: state,
+            videoReason: reason,
+          );
+          provider.onParticipantMediaChanged(
+            remoteUid,
+            isVideoAvailable: isVideoAvailable,
+            isCameraEnabled: isCameraEnabled,
+          );
+        },
+        onRemoteAudioStateChanged: (connection, remoteUid, state, reason, elapsed) {
+          debugPrint(
+            '[LIVE_RTC][REMOTE_AUDIO_STATE] uid=$remoteUid state=$state reason=$reason',
+          );
+          final isMicrophoneMuted =
+              state == RemoteAudioState.remoteAudioStateStopped;
+
+          _updateParticipantMediaState(remoteUid, audioState: state);
+          provider.onParticipantMediaChanged(
+            remoteUid,
+            isMicrophoneMuted: isMicrophoneMuted,
+          );
+        },
+        onTokenPrivilegeWillExpire: (connection, token) {
+          debugPrint('[LIVE_RTC][TOKEN_EXPIRE_SOON]');
+          _renewToken();
+        },
+        onRequestToken: (connection) {
+          debugPrint('[LIVE_RTC][TOKEN_REQUIRED]');
+          _renewToken();
+        },
+        onError: (err, msg) {
+          debugPrint('[LIVE_RTC][ERROR] err=$err msg=$msg');
+        },
+      ),
+    );
+
+    await _engine!.setClientRole(role: ClientRoleType.clientRoleAudience);
+
+    if (isAudioOnly) {
+      await _engine!.enableAudio();
+      await _engine!.disableVideo();
+    } else {
+      await _engine!.enableVideo();
+      await _engine!.enableAudio();
+    }
+
+    await _engine!.joinChannel(
+      token: token,
+      channelId: channelName,
+      uid: uid,
+      options: ChannelMediaOptions(
+        clientRoleType: ClientRoleType.clientRoleAudience,
+        autoSubscribeAudio: true,
+        autoSubscribeVideo: !isAudioOnly,
+        publishCameraTrack: false,
+        publishMicrophoneTrack: false,
+      ),
+    );
+  }
+
+  void _addParticipant(int uid) {
+    if (!_participants.containsKey(uid)) {
+      _participants[uid] = LiveParticipant(
+        appUserId: '', // Will be updated via socket/REST reconciliation
+        agoraUid: uid,
+        liveId: '',
+        role: uid == _hostAgoraUid
+            ? LiveParticipantRole.host
+            : LiveParticipantRole.coHost,
+        seatIndex: _participants.length,
+        displayName: 'User $uid',
+        connectionState: LiveParticipantConnectionState.connected,
+        joinedAt: DateTime.now(),
+      );
+      notifyListeners();
+    }
+  }
+
+  void _removeParticipant(int uid) {
+    if (_participants.containsKey(uid)) {
+      _participants.remove(uid);
+      notifyListeners();
+    }
+  }
+
+  void _updateParticipantMediaState(
+    int uid, {
+    RemoteVideoState? videoState,
+    RemoteAudioState? audioState,
+    RemoteVideoStateReason? videoReason,
+  }) {
+    if (_participants.containsKey(uid)) {
+      var p = _participants[uid]!;
+      if (videoState != null) {
+        p = p.copyWith(
+          isVideoAvailable:
+              videoState == RemoteVideoState.remoteVideoStateDecoding,
+          isCameraEnabled:
+              videoState != RemoteVideoState.remoteVideoStateStopped &&
+              videoState != RemoteVideoState.remoteVideoStateFailed &&
+              videoReason !=
+                  RemoteVideoStateReason.remoteVideoStateReasonRemoteMuted,
+        );
+      }
+      if (audioState != null) {
+        p = p.copyWith(
+          isAudioAvailable:
+              audioState == RemoteAudioState.remoteAudioStateDecoding,
+          isMicrophoneMuted:
+              audioState == RemoteAudioState.remoteAudioStateStopped,
+        );
+      }
+      _participants[uid] = p;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _renewToken() async {
+    if (_currentChannelName == null || _engine == null) return;
+
+    try {
+      debugPrint('[LIVE_RTC][TOKEN_RENEW_START] channel=$_currentChannelName');
+
+      // Stop if session ended during async gap
+      if (_engine == null) {
+        debugPrint('[LIVE_RTC][TOKEN_RENEW_ABORT] engine is null');
+        return;
+      }
+
+      final repo = sl<SocialMediaLiveRepository>();
+
+      String? newToken;
+      if (_currentRole == LiveParticipantRole.coHost &&
+          _localAgoraUid != null) {
+        // Use liveId (Mongo) for co-host token if we have it
+        final coHostData = await repo.getCoHostToken(
+          liveId:
+              _participants[_localAgoraUid!]?.liveId ?? _currentChannelName!,
+          userId: _participants[_localAgoraUid!]?.appUserId ?? '',
+        );
+        newToken = coHostData.token;
+      } else {
+        final tokenResponse = await ApiClient.instance.get(
+          ApiEndpoints.generateAgoraToken,
+          queryParameters: {'channelName': _currentChannelName},
+        );
+        if (tokenResponse.statusCode == 200 && tokenResponse.data != null) {
+          newToken = tokenResponse.data['token']?.toString();
+        }
+      }
+
+      if (newToken != null && newToken.isNotEmpty) {
+        await _engine!.renewToken(newToken);
+        debugPrint('[LIVE_RTC][TOKEN_RENEW_SUCCESS]');
+      }
+    } catch (e) {
+      debugPrint('[LIVE_RTC][TOKEN_RENEW_ERROR] error=$e');
+    }
+  }
+
+  Future<void> promoteToCoHost({
+    required String liveId,
+    required String userId,
+    required String userName,
+    required int seatIndex,
+    required SocialMediaLiveProvider provider,
+    String? userAvatar,
+  }) async {
+    debugPrint(
+      '[LIVE_COHOST][PROMOTION_ENTERED] instance=$debugInstanceId liveId=$liveId userId=$userId userName=$userName seatIndex=$seatIndex',
+    );
+    if (_engine == null || _joinState == GuestJoinState.promoting) {
+      debugPrint(
+        '[LIVE_COHOST][PROMOTION_ABORTED] engineNull=${_engine == null} joinState=$_joinState',
+      );
+      return;
+    }
+
+    _joinState = GuestJoinState.requestingPermissions;
+    notifyListeners();
+
+    debugPrint('[LIVE_COHOST][PERMISSION_START]');
+    final status = await [Permission.camera, Permission.microphone].request();
+    debugPrint(
+      '[LIVE_COHOST][PERMISSION_RESULT] camera=${status[Permission.camera]} mic=${status[Permission.microphone]}',
+    );
+    if (status[Permission.camera] != PermissionStatus.granted ||
+        status[Permission.microphone] != PermissionStatus.granted) {
+      _joinState = GuestJoinState.failed;
+      notifyListeners();
+      return;
+    }
+
+    _joinState = GuestJoinState.promoting;
+    notifyListeners();
+
+    try {
+      debugPrint('[LIVE_COHOST][TOKEN_API_START]');
+      // 1. Get broadcaster token from backend
+      final repo = sl<SocialMediaLiveRepository>();
+      final coHostData = await repo.getCoHostToken(
+        liveId: liveId,
+        userId: userId,
+      );
+      debugPrint(
+        '[LIVE_COHOST][TOKEN_API_SUCCESS] tokenLength=${coHostData.token.length} uid=${coHostData.uid}',
+      );
+
+      // 2. Renew/Join with broadcaster token
+      bool uidChanged = _localAgoraUid != coHostData.uid;
+      debugPrint(
+        '[LIVE_COHOST][UID_CHECK] localUid=$_localAgoraUid newUid=${coHostData.uid} uidChanged=$uidChanged',
+      );
+
+      if (uidChanged) {
+        debugPrint('[LIVE_COHOST][REJOIN_START]');
+        await _engine!.leaveChannel();
+        _isJoined = false;
+        _localAgoraUid = coHostData.uid;
+      }
+
+      // 3. Change role in Agora
+      debugPrint('[LIVE_COHOST][SET_ROLE_START] broadcaster');
+      await _engine!.setClientRole(role: ClientRoleType.clientRoleBroadcaster);
+
+      if (uidChanged) {
+        await _engine!.joinChannel(
+          token: coHostData.token,
+          channelId: _currentChannelName!,
+          uid: coHostData.uid,
+          options: const ChannelMediaOptions(
+            clientRoleType: ClientRoleType.clientRoleBroadcaster,
+            publishCameraTrack: true,
+            publishMicrophoneTrack: true,
+            autoSubscribeAudio: true,
+            autoSubscribeVideo: true,
+          ),
+        );
+        debugPrint('[LIVE_COHOST][REJOIN_COMPLETE]');
+      } else {
+        debugPrint('[LIVE_COHOST][TOKEN_APPLY_START]');
+        await _engine!.renewToken(coHostData.token);
+        await _engine!.updateChannelMediaOptions(
+          const ChannelMediaOptions(
+            publishCameraTrack: true,
+            publishMicrophoneTrack: true,
+            clientRoleType: ClientRoleType.clientRoleBroadcaster,
+          ),
+        );
+        debugPrint('[LIVE_COHOST][TOKEN_APPLIED]');
+      }
+
+      await _engine!.enableLocalVideo(true);
+      await _engine!.enableLocalAudio(true);
+      await _engine!.muteLocalVideoStream(false);
+      await _engine!.muteLocalAudioStream(false);
+      await _engine!.startPreview();
+      debugPrint('[LIVE_COHOST][LOCAL_MEDIA_READY]');
+
+      _currentRole = LiveParticipantRole.coHost;
+      _joinState = GuestJoinState.coHost;
+
+      // Add local participant to registry
+      final localParticipant = LiveParticipant(
+        appUserId: userId,
+        agoraUid: coHostData.uid,
+        liveId: liveId,
+        role: LiveParticipantRole.coHost,
+        seatIndex: seatIndex,
+        displayName: userName,
+        avatarUrl: userAvatar,
+        isLocal: true,
+        isCameraEnabled: true,
+        isVideoAvailable: true,
+        isMicrophoneMuted: false,
+        isAudioAvailable: true,
+        connectionState: LiveParticipantConnectionState.connected,
+        joinedAt: DateTime.now(),
+      );
+      _participants[coHostData.uid] = localParticipant;
+      provider.onLocalParticipantJoined(localParticipant);
+      debugPrint('[LIVE_COHOST][REGISTRY_UPDATED]');
+
+      // 4. Notify backend
+      debugPrint('[LIVE_COHOST][NOTIFY_BACKEND_START]');
+      final joinedAck = await _socketService.notifyCoHostJoined(
+        liveId: liveId,
+        userId: userId,
+        agoraUid: coHostData.uid,
+        seatIndex: seatIndex,
+        role: 'coHost',
+        firstName: userName.split(' ').first,
+        lastName: userName.contains(' ') ? userName.split(' ').last : '',
+        userImage: userAvatar,
+      );
+      if (!joinedAck.success) {
+        if (joinedAck.code == 'LIVE_ENDED') {
+          await provider.handleLiveEnded(liveId: joinedAck.liveId ?? liveId);
+        }
+        throw StateError(
+          'Co-host join was not confirmed: '
+          '${joinedAck.code ?? joinedAck.message}',
+        );
+      }
+      debugPrint('[LIVE_COHOST][PROMOTION_SUCCESS]');
+
+      notifyListeners();
+    } catch (e, stackTrace) {
+      debugPrint('[LIVE_COHOST][PROMOTION_ERROR] error=$e');
+      debugPrint('[LIVE_COHOST][PROMOTION_ERROR_STACK] $stackTrace');
+      _joinState = GuestJoinState.failed;
+      await demoteToAudience();
+      notifyListeners();
+    }
+  }
+
+  Future<void> demoteToAudience() async {
+    if (_engine == null) return;
+
+    _joinState = GuestJoinState.demoting;
+    notifyListeners();
+
+    await _engine!.stopPreview();
+    await _engine!.setClientRole(role: ClientRoleType.clientRoleAudience);
+    await _engine!.updateChannelMediaOptions(
+      const ChannelMediaOptions(
+        publishCameraTrack: false,
+        publishMicrophoneTrack: false,
+        clientRoleType: ClientRoleType.clientRoleAudience,
+      ),
+    );
+
+    // Notify backend
+    if (_localAgoraUid != null && _participants.containsKey(_localAgoraUid)) {
+      final p = _participants[_localAgoraUid!]!;
+      final repo = sl<SocialMediaLiveRepository>();
+      await repo.leaveCohost(liveId: p.liveId);
+      await _socketService.notifyCoHostLeft(
+        liveId: p.liveId,
+        userId: p.appUserId,
+      );
+    }
+
+    _currentRole = LiveParticipantRole.audience;
+    _joinState = GuestJoinState.audience;
+
+    if (_localAgoraUid != null) {
+      _participants.remove(_localAgoraUid);
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> toggleLocalMicrophone() async {
+    _isMicrophoneMuted = !_isMicrophoneMuted;
+    await _engine?.muteLocalAudioStream(_isMicrophoneMuted);
+    if (_localAgoraUid != null && _participants.containsKey(_localAgoraUid)) {
+      final p = _participants[_localAgoraUid!]!;
+      _participants[_localAgoraUid!] = p.copyWith(
+        isMicrophoneMuted: _isMicrophoneMuted,
+      );
+
+      await _socketService.updateCoHostMediaState(
+        liveId: p.liveId,
+        userId: p.appUserId,
+        microphoneMuted: _isMicrophoneMuted,
+      );
+    }
+    notifyListeners();
+  }
+
+  Future<void> toggleLocalCamera() async {
+    _isCameraEnabled = !_isCameraEnabled;
+    await _engine?.enableLocalVideo(_isCameraEnabled);
+    if (_localAgoraUid != null && _participants.containsKey(_localAgoraUid)) {
+      final p = _participants[_localAgoraUid!]!;
+      _participants[_localAgoraUid!] = p.copyWith(
+        isCameraEnabled: _isCameraEnabled,
+      );
+
+      await _socketService.updateCoHostMediaState(
+        liveId: p.liveId,
+        userId: p.appUserId,
+        cameraEnabled: _isCameraEnabled,
+      );
+    }
+    notifyListeners();
+  }
+
+  Future<void> switchCamera() async {
+    await _engine?.switchCamera();
+  }
+
+  Future<void> leaveSession() async {
+    debugPrint(
+      '[LIVE_RTC][LEAVE_START] enginePresent=${_engine != null} '
+      'role=$_currentRole joined=$_isJoined',
+    );
+    if (_engine != null) {
+      await _engine!.leaveChannel();
+      await _engine!.release();
+      _engine = null;
+    }
+    _isJoined = false;
+    _participants.clear();
+    _currentRole = LiveParticipantRole.audience;
+    _joinState = GuestJoinState.audience;
+    debugPrint('[LIVE_RTC][LEAVE_COMPLETE]');
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    leaveSession();
+    super.dispose();
+  }
+}

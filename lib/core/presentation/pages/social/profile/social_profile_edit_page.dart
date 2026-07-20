@@ -124,7 +124,9 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
         _bioPolicy = policyToProfileVisibility(userProfile.bioPolicies);
       }
       if (userProfile.firstNamePolicies != null) {
-        _firstNamePolicy = policyToProfileVisibility(userProfile.firstNamePolicies);
+        _firstNamePolicy = policyToProfileVisibility(
+          userProfile.firstNamePolicies,
+        );
       }
       if (userProfile.phoneNoPolicies != null) {
         _phoneNoPolicy = policyToProfileVisibility(userProfile.phoneNoPolicies);
@@ -182,10 +184,7 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
   }) async {
     try {
       final uploadResult = await _uploadFile(filePath);
-      final uploadedFile = uploadResult.fold(
-        (failure) => null,
-        (file) => file,
-      );
+      final uploadedFile = uploadResult.fold((failure) => null, (file) => file);
 
       if (!mounted) return;
       UploadNotificationService.dismiss();
@@ -206,10 +205,7 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
             _profileImageUrl = imageUrl;
             _selectedImageFile = null;
           });
-          AppSnackbar.showSuccess(
-            'Profile picture updated',
-            context: context,
-          );
+          AppSnackbar.showSuccess('Profile picture updated', context: context);
         } else {
           AppSnackbar.showError(ToastMessages.uploadError, context: context);
         }
@@ -263,9 +259,7 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
             _Header(title: title),
             Expanded(
               child: _isLoading
-                  ? const Center(
-                      child: ThemedLoader(),
-                    )
+                  ? const Center(child: ThemedLoader())
                   : SingleChildScrollView(
                       padding: EdgeInsets.symmetric(
                         horizontal: 20.w,
@@ -294,24 +288,41 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                 label: 'Name',
                                 controller: _nameController,
                                 readOnly: true,
-                                suffixIcon: Icon(Icons.lock, size: 20.w, color: Colors.white),
+                                suffixIcon: Icon(
+                                  Icons.lock,
+                                  size: 20.w,
+                                  color: Colors.white,
+                                ),
                                 policyVisibility: _firstNamePolicy,
-                                onPolicyTap: () => _showPolicySheet('Name', (v) => setState(() => _firstNamePolicy = v), _firstNamePolicy),
+                                onPolicyTap: () => _showPolicySheet(
+                                  'Name',
+                                  (v) => setState(() => _firstNamePolicy = v),
+                                  _firstNamePolicy,
+                                ),
                               ),
                               SizedBox(height: 24.h),
                               _FormFieldWithPolicy(
                                 label: 'DOB',
                                 controller: _dobController,
                                 readOnly: true,
-                                suffixIcon: Icon(Icons.lock, size: 20.w, color: Colors.white),
+                                suffixIcon: Icon(
+                                  Icons.lock,
+                                  size: 20.w,
+                                  color: Colors.white,
+                                ),
                                 policyVisibility: _dobPolicy,
-                                onPolicyTap: () => _showPolicySheet('Date of birth', (v) => setState(() => _dobPolicy = v), _dobPolicy),
+                                onPolicyTap: () => _showPolicySheet(
+                                  'Date of birth',
+                                  (v) => setState(() => _dobPolicy = v),
+                                  _dobPolicy,
+                                ),
                               ),
                               SizedBox(height: 6.h),
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: GestureDetector(
-                                  onTap: () => context.push(AppRoutes.socialChangeDob),
+                                  onTap: () =>
+                                      context.push(AppRoutes.socialChangeDob),
                                   child: Text(
                                     'Change date of birth',
                                     style: AppTypography.bodyMedium.copyWith(
@@ -329,7 +340,11 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                 controller: _bioController,
                                 maxLength: 80,
                                 policyVisibility: _bioPolicy,
-                                onPolicyTap: () => _showPolicySheet('Bio', (v) => setState(() => _bioPolicy = v), _bioPolicy),
+                                onPolicyTap: () => _showPolicySheet(
+                                  'Bio',
+                                  (v) => setState(() => _bioPolicy = v),
+                                  _bioPolicy,
+                                ),
                               ),
                               SizedBox(height: 24.h),
                               _FormFieldWithPolicy(
@@ -337,7 +352,11 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
                                 policyVisibility: _emailPolicy,
-                                onPolicyTap: () => _showPolicySheet('Email', (v) => setState(() => _emailPolicy = v), _emailPolicy),
+                                onPolicyTap: () => _showPolicySheet(
+                                  'Email',
+                                  (v) => setState(() => _emailPolicy = v),
+                                  _emailPolicy,
+                                ),
                               ),
                               SizedBox(height: 24.h),
                               _FormFieldWithPolicy(
@@ -345,14 +364,22 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                 controller: _phoneController,
                                 keyboardType: TextInputType.phone,
                                 policyVisibility: _phoneNoPolicy,
-                                onPolicyTap: () => _showPolicySheet('Phone number', (v) => setState(() => _phoneNoPolicy = v), _phoneNoPolicy),
+                                onPolicyTap: () => _showPolicySheet(
+                                  'Phone number',
+                                  (v) => setState(() => _phoneNoPolicy = v),
+                                  _phoneNoPolicy,
+                                ),
                               ),
                               SizedBox(height: 24.h),
                               _FormFieldWithPolicy(
                                 label: 'Address',
                                 controller: _addressController,
                                 policyVisibility: _addressPolicy,
-                                onPolicyTap: () => _showPolicySheet('Address', (v) => setState(() => _addressPolicy = v), _addressPolicy),
+                                onPolicyTap: () => _showPolicySheet(
+                                  'Address',
+                                  (v) => setState(() => _addressPolicy = v),
+                                  _addressPolicy,
+                                ),
                               ),
                               SizedBox(height: 24.h),
                               _PersonTypeSearchField(
@@ -371,7 +398,11 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                 searchController: _hobbySearchController,
                                 selectedHobbies: _selectedHobbies,
                                 policyVisibility: _hobbyPolicy,
-                                onPolicyTap: () => _showPolicySheet('Hobby', (v) => setState(() => _hobbyPolicy = v), _hobbyPolicy),
+                                onPolicyTap: () => _showPolicySheet(
+                                  'Hobby',
+                                  (v) => setState(() => _hobbyPolicy = v),
+                                  _hobbyPolicy,
+                                ),
                                 onAddHobby: (hobby) {
                                   setState(() {
                                     if (!_selectedHobbies.contains(hobby)) {
@@ -395,11 +426,16 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                         if (!mounted) return;
 
                                         // Validate before save
-                                        final email = _emailController.text.trim();
+                                        final email = _emailController.text
+                                            .trim();
                                         if (email.isNotEmpty) {
-                                          final emailError = Validators.validateEmail(email);
+                                          final emailError =
+                                              Validators.validateEmail(email);
                                           if (emailError != null) {
-                                            AppSnackbar.showError(emailError, context: context);
+                                            AppSnackbar.showError(
+                                              emailError,
+                                              context: context,
+                                            );
                                             return;
                                           }
                                         }
@@ -410,9 +446,15 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                             .replaceAll('(', '')
                                             .replaceAll(')', '');
                                         if (phone.isNotEmpty) {
-                                          final phoneError = Validators.validateOptionalPhone(phone);
+                                          final phoneError =
+                                              Validators.validateOptionalPhone(
+                                                phone,
+                                              );
                                           if (phoneError != null) {
-                                            AppSnackbar.showError(phoneError, context: context);
+                                            AppSnackbar.showError(
+                                              phoneError,
+                                              context: context,
+                                            );
                                             return;
                                           }
                                         }
@@ -426,33 +468,62 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                               context,
                                               listen: false,
                                             );
-                                        final selectedImageFile = _selectedImageFile;
+                                        final selectedImageFile =
+                                            _selectedImageFile;
 
                                         try {
                                           if (selectedImageFile != null) {
                                             UploadNotificationService.show(
-                                              message: 'Uploading profile picture...',
+                                              message:
+                                                  'Uploading profile picture...',
                                             );
                                             final dobToSend = _parseDob();
                                             final success = await profileProvider
                                                 .updateProfile(
                                                   dob: dobToSend,
-                                                  bio: _bioController.text.trim(),
+                                                  bio: _bioController.text
+                                                      .trim(),
                                                   email: _emailController.text
                                                       .trim(),
-                                                  address: _addressController.text
+                                                  address: _addressController
+                                                      .text
                                                       .trim(),
                                                   hobbies: _selectedHobbies,
-                                                  personType: _selectedPersonType,
+                                                  personType:
+                                                      _selectedPersonType,
                                                   userImage: _profileImageUrl,
-                                                  firstNamePolicies: profileVisibilityToPolicy(_firstNamePolicy),
-                                                  lastNamePolicies: profileVisibilityToPolicy(_firstNamePolicy),
-                                                  phoneNoPolicies: profileVisibilityToPolicy(_phoneNoPolicy),
-                                                  dobPolicies: profileVisibilityToPolicy(_dobPolicy),
-                                                  emailPolicies: profileVisibilityToPolicy(_emailPolicy),
-                                                  addressPolicies: profileVisibilityToPolicy(_addressPolicy),
-                                                  hobbyPolicies: profileVisibilityToPolicy(_hobbyPolicy),
-                                                  bioPolicies: profileVisibilityToPolicy(_bioPolicy),
+                                                  firstNamePolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _firstNamePolicy,
+                                                      ),
+                                                  lastNamePolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _firstNamePolicy,
+                                                      ),
+                                                  phoneNoPolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _phoneNoPolicy,
+                                                      ),
+                                                  dobPolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _dobPolicy,
+                                                      ),
+                                                  emailPolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _emailPolicy,
+                                                      ),
+                                                  addressPolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _addressPolicy,
+                                                      ),
+                                                  hobbyPolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _hobbyPolicy,
+                                                      ),
+                                                  bioPolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _bioPolicy,
+                                                      ),
                                                 );
 
                                             if (mounted) {
@@ -485,14 +556,38 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                                 hobbies: _selectedHobbies,
                                                 personType: _selectedPersonType,
                                                 userImage: _profileImageUrl,
-                                                firstNamePolicies: profileVisibilityToPolicy(_firstNamePolicy),
-                                                lastNamePolicies: profileVisibilityToPolicy(_firstNamePolicy),
-                                                phoneNoPolicies: profileVisibilityToPolicy(_phoneNoPolicy),
-                                                dobPolicies: profileVisibilityToPolicy(_dobPolicy),
-                                                emailPolicies: profileVisibilityToPolicy(_emailPolicy),
-                                                addressPolicies: profileVisibilityToPolicy(_addressPolicy),
-                                                hobbyPolicies: profileVisibilityToPolicy(_hobbyPolicy),
-                                                bioPolicies: profileVisibilityToPolicy(_bioPolicy),
+                                                firstNamePolicies:
+                                                    profileVisibilityToPolicy(
+                                                      _firstNamePolicy,
+                                                    ),
+                                                lastNamePolicies:
+                                                    profileVisibilityToPolicy(
+                                                      _firstNamePolicy,
+                                                    ),
+                                                phoneNoPolicies:
+                                                    profileVisibilityToPolicy(
+                                                      _phoneNoPolicy,
+                                                    ),
+                                                dobPolicies:
+                                                    profileVisibilityToPolicy(
+                                                      _dobPolicy,
+                                                    ),
+                                                emailPolicies:
+                                                    profileVisibilityToPolicy(
+                                                      _emailPolicy,
+                                                    ),
+                                                addressPolicies:
+                                                    profileVisibilityToPolicy(
+                                                      _addressPolicy,
+                                                    ),
+                                                hobbyPolicies:
+                                                    profileVisibilityToPolicy(
+                                                      _hobbyPolicy,
+                                                    ),
+                                                bioPolicies:
+                                                    profileVisibilityToPolicy(
+                                                      _bioPolicy,
+                                                    ),
                                               );
 
                                           if (mounted) {
@@ -514,7 +609,8 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                               _isSaving = false;
                                             });
                                             AppSnackbar.showError(
-                                                ToastMessages.genericError);
+                                              ToastMessages.genericError,
+                                            );
                                           }
                                         }
                                       },
@@ -681,28 +777,26 @@ class _ProfilePictureSection extends StatelessWidget {
                       },
                     )
                   : _isNetworkImage
-                      ? Image.network(
-                          profileImageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return _buildPlaceholderIcon();
-                          },
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return const Center(
-                              child: ThemedLoader(),
-                            );
-                          },
-                        )
-                      : imagePath != null && imagePath!.isNotEmpty
-                          ? Image.asset(
-                              imagePath!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return _buildPlaceholderIcon();
-                              },
-                            )
-                          : _buildPlaceholderIcon(),
+                  ? Image.network(
+                      profileImageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return _buildPlaceholderIcon();
+                      },
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return const Center(child: ThemedLoader());
+                      },
+                    )
+                  : imagePath != null && imagePath!.isNotEmpty
+                  ? Image.asset(
+                      imagePath!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return _buildPlaceholderIcon();
+                      },
+                    )
+                  : _buildPlaceholderIcon(),
             ),
           ),
           Positioned(
@@ -797,35 +891,35 @@ class _FormFieldWithPolicy extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14.r),
                 ),
                 child: TextField(
-            enabled: !readOnly,
-            controller: controller,
-            readOnly: readOnly,
-            keyboardType: keyboardType,
-            maxLines: 1,
-            textAlign: TextAlign.start,
-            style: AppTypography.bodyMedium.copyWith(
-              fontSize: 12.sp,
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
-            decoration: InputDecoration(
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 17.w,
-                vertical: 12.h,
+                  enabled: !readOnly,
+                  controller: controller,
+                  readOnly: readOnly,
+                  keyboardType: keyboardType,
+                  maxLines: 1,
+                  textAlign: TextAlign.start,
+                  style: AppTypography.bodyMedium.copyWith(
+                    fontSize: 12.sp,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  decoration: InputDecoration(
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 17.w,
+                      vertical: 12.h,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    suffixIcon: suffixIcon != null
+                        ? Padding(
+                            padding: EdgeInsets.only(right: 12.w),
+                            child: suffixIcon,
+                          )
+                        : null,
+                  ),
+                ),
               ),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              disabledBorder: InputBorder.none,
-              suffixIcon: suffixIcon != null
-                  ? Padding(
-                      padding: EdgeInsets.only(right: 12.w),
-                      child: suffixIcon,
-                    )
-                  : null,
-            ),
-          ),
-        ),
             ),
             SizedBox(width: 8.w),
             GestureDetector(
@@ -889,28 +983,28 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
                   controller: controller,
                   maxLines: 3,
                   maxLength: maxLength,
-            textAlign: TextAlign.start,
-            style: AppTypography.bodyMedium.copyWith(
-              fontSize: 12.sp,
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
-            decoration: InputDecoration(
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 17.w,
-                vertical: 12.h,
+                  textAlign: TextAlign.start,
+                  style: AppTypography.bodyMedium.copyWith(
+                    fontSize: 12.sp,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  decoration: InputDecoration(
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 17.w,
+                      vertical: 12.h,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    counterStyle: AppTypography.bodySmall.copyWith(
+                      fontSize: 11.sp,
+                      color: Colors.white.withOpacity(0.6),
+                    ),
+                  ),
+                ),
               ),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              disabledBorder: InputBorder.none,
-              counterStyle: AppTypography.bodySmall.copyWith(
-                fontSize: 11.sp,
-                color: Colors.white.withOpacity(0.6),
-              ),
-            ),
-          ),
-        ),
             ),
             SizedBox(width: 8.w),
             GestureDetector(
@@ -1105,11 +1199,11 @@ class _HobbySectionWithPolicy extends StatelessWidget {
           children: [
             Expanded(
               child: _HobbySection(
-          searchController: searchController,
-          selectedHobbies: selectedHobbies,
-          onAddHobby: onAddHobby,
-          onRemoveHobby: onRemoveHobby,
-        ),
+                searchController: searchController,
+                selectedHobbies: selectedHobbies,
+                onAddHobby: onAddHobby,
+                onRemoveHobby: onRemoveHobby,
+              ),
             ),
             SizedBox(width: 8.w),
             GestureDetector(
@@ -1195,11 +1289,7 @@ class _HobbySection extends StatelessWidget {
                     ),
                   ),
                 ),
-                Icon(
-                  Icons.search,
-                  size: 24.w,
-                  color: const Color(0xFF696969),
-                ),
+                Icon(Icons.search, size: 24.w, color: const Color(0xFF696969)),
               ],
             ),
           ),
@@ -1207,7 +1297,8 @@ class _HobbySection extends StatelessWidget {
             listenable: Listenable.merge([searchController, hobbyProvider]),
             builder: (context, _) {
               final query = searchController.text.trim();
-              final suggestions = hobbyProvider.getHobbiesMatching(query)
+              final suggestions = hobbyProvider
+                  .getHobbiesMatching(query)
                   .where((h) => !selectedHobbies.contains(h.name))
                   .take(8)
                   .toList();
@@ -1219,19 +1310,21 @@ class _HobbySection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: suggestions
-                      .map((h) => InkWell(
-                            onTap: () => onAddHobby(h.name),
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 8.h),
-                              child: Text(
-                                h.name,
-                                style: AppTypography.bodyMedium.copyWith(
-                                  color: Colors.white70,
-                                  fontSize: 14.sp,
-                                ),
+                      .map(
+                        (h) => InkWell(
+                          onTap: () => onAddHobby(h.name),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 8.h),
+                            child: Text(
+                              h.name,
+                              style: AppTypography.bodyMedium.copyWith(
+                                color: Colors.white70,
+                                fontSize: 14.sp,
                               ),
                             ),
-                          ))
+                          ),
+                        ),
+                      )
                       .toList(),
                 ),
               );
@@ -1250,9 +1343,9 @@ class _HobbySection extends StatelessWidget {
               }).toList(),
             ),
           ],
-            ],
-          ),
-        );
+        ],
+      ),
+    );
   }
 }
 
@@ -1432,8 +1525,7 @@ class _UploadFromBottomSheet extends StatelessWidget {
                   SizedBox(width: 60.w),
                   // Gallery option
                   GestureDetector(
-                    onTap: () =>
-                        Navigator.of(context).pop(ImageSource.gallery),
+                    onTap: () => Navigator.of(context).pop(ImageSource.gallery),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [

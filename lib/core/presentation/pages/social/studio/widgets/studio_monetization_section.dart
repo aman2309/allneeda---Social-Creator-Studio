@@ -56,12 +56,15 @@ class StudioMonetizationSection extends StatelessWidget {
               Expanded(
                 child: _MonetizationCard(
                   iconPath: 'assets/icons/social/studio/creator_lock_solid.svg',
-                  title: l10n
-                          .translate(
-                              'allneedaStudioMonetizationCardMarketplaceTitle') ??
+                  title:
+                      l10n.translate(
+                        'allneedaStudioMonetizationCardMarketplaceTitle',
+                      ) ??
                       'Creator Marketplace',
-                  description: l10n.translate(
-                          'allneedaStudioMonetizationCardMarketplaceDescription') ??
+                  description:
+                      l10n.translate(
+                        'allneedaStudioMonetizationCardMarketplaceDescription',
+                      ) ??
                       'Collaborate with brands on paid campaigns on t.',
                   onLearnMore: () {},
                 ),
@@ -70,12 +73,15 @@ class StudioMonetizationSection extends StatelessWidget {
               Expanded(
                 child: _MonetizationCard(
                   iconPath: 'assets/icons/social/studio/video_solid.svg',
-                  title: l10n
-                          .translate(
-                              'allneedaStudioMonetizationCardRewardsTitle') ??
+                  title:
+                      l10n.translate(
+                        'allneedaStudioMonetizationCardRewardsTitle',
+                      ) ??
                       'Creator Rewards Program',
-                  description: l10n.translate(
-                          'allneedaStudioMonetizationCardRewardsDescription') ??
+                  description:
+                      l10n.translate(
+                        'allneedaStudioMonetizationCardRewardsDescription',
+                      ) ??
                       'Create videos that are 1 minute or longer to get...',
                   onLearnMore: () {},
                 ),
@@ -126,10 +132,7 @@ class StudioMonetizationSection extends StatelessWidget {
 }
 
 class _MonetizationIcon {
-  const _MonetizationIcon({
-    required this.iconPath,
-    required this.label,
-  });
+  const _MonetizationIcon({required this.iconPath, required this.label});
 
   final String iconPath;
   final String label;
@@ -166,10 +169,7 @@ class _MonetizationCard extends StatelessWidget {
             iconPath,
             width: 24.w,
             height: 24.w,
-            colorFilter: const ColorFilter.mode(
-              Colors.white,
-              BlendMode.srcIn,
-            ),
+            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
           ),
           SizedBox(height: 6.h),
           Text(
@@ -220,10 +220,7 @@ class _MonetizationCard extends StatelessWidget {
 }
 
 class _MonetizationIconItem extends StatelessWidget {
-  const _MonetizationIconItem({
-    required this.iconPath,
-    required this.label,
-  });
+  const _MonetizationIconItem({required this.iconPath, required this.label});
 
   final String iconPath;
   final String label;
@@ -248,10 +245,7 @@ class _MonetizationIconItem extends StatelessWidget {
             iconPath,
             width: 18.w,
             height: 18.w,
-            colorFilter: const ColorFilter.mode(
-              Colors.white,
-              BlendMode.srcIn,
-            ),
+            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
           ),
         ),
         SizedBox(height: 4.h),
@@ -275,28 +269,24 @@ class _MonetizationIconItem extends StatelessWidget {
   String _localizedLabel(AppLocalizations l10n) {
     switch (label) {
       case 'Subscription':
-        return l10n
-                .translate('allneedaStudioMonetizationIconSubscription') ??
+        return l10n.translate('allneedaStudioMonetizationIconSubscription') ??
             label;
       case 'Work with Artists':
-        return l10n
-                .translate('allneedaStudioMonetizationIconWorkWithArtists') ??
+        return l10n.translate(
+              'allneedaStudioMonetizationIconWorkWithArtists',
+            ) ??
             label;
       case 'Video Gifts':
-        return l10n
-                .translate('allneedaStudioMonetizationIconVideoGifts') ??
+        return l10n.translate('allneedaStudioMonetizationIconVideoGifts') ??
             label;
       case 'Allneeda Shop for Seller':
-        return l10n
-                .translate('allneedaStudioMonetizationIconShopSeller') ??
+        return l10n.translate('allneedaStudioMonetizationIconShopSeller') ??
             label;
       case 'Allneeda Shop for Creator':
-        return l10n
-                .translate('allneedaStudioMonetizationIconShopCreator') ??
+        return l10n.translate('allneedaStudioMonetizationIconShopCreator') ??
             label;
       default:
         return label;
     }
   }
 }
-

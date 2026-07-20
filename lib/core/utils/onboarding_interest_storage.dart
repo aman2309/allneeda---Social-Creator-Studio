@@ -51,7 +51,6 @@ class OnboardingInterestStorage {
 
       // ✅ mark as completed
       await markInterestShown(); // 🔥 IMPORTANT
-
     } catch (e) {
       // Handle error silently
     }

@@ -19,10 +19,7 @@ class UserPasswordRemoteDataSourceImpl implements UserPasswordRemoteDataSource {
     try {
       final response = await _dioClient.put(
         ApiEndpoints.changePassword,
-        data: {
-          'currentPassword': currentPassword,
-          'newPassword': newPassword,
-        },
+        data: {'currentPassword': currentPassword, 'newPassword': newPassword},
       );
 
       if (response.statusCode != 200 && response.statusCode != 204) {

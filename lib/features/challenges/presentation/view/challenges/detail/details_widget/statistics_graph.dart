@@ -28,13 +28,9 @@ class StatisticsGraphWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xff171717),
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: const Color(0xff2C2C2C),
-        ),
+        border: Border.all(color: const Color(0xff2C2C2C)),
       ),
-      child: LineChart(
-        _lineChartData(),
-      ),
+      child: LineChart(_lineChartData()),
     );
   }
 
@@ -47,9 +43,7 @@ class StatisticsGraphWidget extends StatelessWidget {
 
       clipData: const FlClipData.all(),
 
-      borderData: FlBorderData(
-        show: false,
-      ),
+      borderData: FlBorderData(show: false),
 
       gridData: FlGridData(
         show: true,
@@ -59,10 +53,7 @@ class StatisticsGraphWidget extends StatelessWidget {
         horizontalInterval: 20,
 
         getDrawingHorizontalLine: (value) {
-          return FlLine(
-            color: Colors.white.withOpacity(.06),
-            strokeWidth: 1,
-          );
+          return FlLine(color: Colors.white.withOpacity(.06), strokeWidth: 1);
         },
       ),
 
@@ -71,11 +62,7 @@ class StatisticsGraphWidget extends StatelessWidget {
 
         rightTitles: const AxisTitles(),
 
-        leftTitles: AxisTitles(
-          sideTitles: SideTitles(
-            showTitles: false,
-          ),
-        ),
+        leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
 
         bottomTitles: AxisTitles(
           sideTitles: SideTitles(
@@ -91,20 +78,15 @@ class StatisticsGraphWidget extends StatelessWidget {
 
       lineTouchData: _touchData(data),
 
-
-      lineBarsData: [
-        _lineBar(),
-      ],
+      lineBarsData: [_lineBar()],
     );
   }
+
   LineChartBarData _lineBar() {
     return LineChartBarData(
       spots: List.generate(
         data.length,
-            (index) => FlSpot(
-          index.toDouble(),
-          data[index].value,
-        ),
+        (index) => FlSpot(index.toDouble(), data[index].value),
       ),
 
       isCurved: true,
@@ -127,8 +109,7 @@ class StatisticsGraphWidget extends StatelessWidget {
       dotData: FlDotData(
         show: true,
 
-        getDotPainter:
-            (spot, percent, bar, index) {
+        getDotPainter: (spot, percent, bar, index) {
           return FlDotCirclePainter(
             radius: 4.5,
             color: Colors.white,
@@ -152,12 +133,10 @@ class StatisticsGraphWidget extends StatelessWidget {
     }
 
     return (max + 20).ceilToDouble();
-  }}
-Widget _bottomTitle(
-    double value,
-    TitleMeta meta,
-    List<GraphPoint> data,
-    ) {
+  }
+}
+
+Widget _bottomTitle(double value, TitleMeta meta, List<GraphPoint> data) {
   final index = value.toInt();
 
   if (index < 0 || index >= data.length) {
@@ -178,22 +157,15 @@ Widget _bottomTitle(
   );
 }
 
-
-LineTouchData _touchData(
-    List<GraphPoint> data,
-    ){
+LineTouchData _touchData(List<GraphPoint> data) {
   return LineTouchData(
     enabled: true,
     handleBuiltInTouches: true,
     touchTooltipData: LineTouchTooltipData(
       fitInsideHorizontally: true,
       fitInsideVertically: true,
-      tooltipBorderRadius:
-      BorderRadius.circular(12.r),
-      tooltipPadding: EdgeInsets.symmetric(
-        horizontal: 12.w,
-        vertical: 8.h,
-      ),
+      tooltipBorderRadius: BorderRadius.circular(12.r),
+      tooltipPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
       tooltipMargin: 10,
       getTooltipColor: (_) => const Color(0xff242424),
       getTooltipItems: (spots) {
@@ -212,18 +184,12 @@ LineTouchData _touchData(
       },
     ),
 
-    getTouchedSpotIndicator:
-        (barData, indexes) {
+    getTouchedSpotIndicator: (barData, indexes) {
       return indexes.map((index) {
         return TouchedSpotIndicatorData(
-          FlLine(
-            color: Colors.white24,
-            strokeWidth: 1.5,
-            dashArray: [4, 4],
-          ),
+          FlLine(color: Colors.white24, strokeWidth: 1.5, dashArray: [4, 4]),
           FlDotData(
-            getDotPainter:
-                (spot, percent, bar, index) {
+            getDotPainter: (spot, percent, bar, index) {
               return FlDotCirclePainter(
                 radius: 6.r,
                 color: Colors.white,

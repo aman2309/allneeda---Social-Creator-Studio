@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/features/social_reel_analytics/data/reel_analytics_provider.dart';
 import 'package:provider/provider.dart';
 
-
 class AnalyticsCardGrid extends StatelessWidget {
   const AnalyticsCardGrid({super.key});
 
@@ -21,7 +20,6 @@ class AnalyticsCardGrid extends StatelessWidget {
       spacing: 10.w,
       runSpacing: 8.h,
       children: [
-
         _AnalyticsCard(
           title: "Views",
           value: stats.views.count,
@@ -83,33 +81,20 @@ class _AnalyticsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width =
-        (MediaQuery.of(context).size.width - 50.w) / 2;
+    final width = (MediaQuery.of(context).size.width - 50.w) / 2;
 
     return Container(
       width: width,
-      padding: EdgeInsets.symmetric(
-        horizontal: 12.w,
-        vertical: 12.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
       decoration: BoxDecoration(
         color: const Color(0xff000000),
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: const Color(0xff2D2D2D),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xff2D2D2D), width: 1),
       ),
       child: Column(
-        crossAxisAlignment:
-        CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
-          Icon(
-            icon,
-            color: Colors.white70,
-            size: 28.sp,
-          ),
+          Icon(icon, color: Colors.white70, size: 28.sp),
 
           SizedBox(height: 8.h),
 
@@ -125,10 +110,8 @@ class _AnalyticsCard extends StatelessWidget {
           SizedBox(height: 3.h),
 
           Row(
-            crossAxisAlignment:
-            CrossAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-
               Text(
                 "$value",
                 style: TextStyle(
@@ -141,12 +124,8 @@ class _AnalyticsCard extends StatelessWidget {
               SizedBox(width: 10.w),
 
               Icon(
-                isUp
-                    ? Icons.arrow_upward
-                    : Icons.arrow_downward,
-                color: isUp
-                    ? const Color(0xff28C840)
-                    : const Color(0xffFF4D4F),
+                isUp ? Icons.arrow_upward : Icons.arrow_downward,
+                color: isUp ? const Color(0xff28C840) : const Color(0xffFF4D4F),
                 size: 17.sp,
               ),
 

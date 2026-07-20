@@ -5,7 +5,6 @@ import '../constants/app_constants.dart';
 class ApiEndpoints {
   ApiEndpoints._();
 
-
   static const String login = '/auth/login';
   static const String register = '/auth/register';
   static const String logout = '/auth/api/v2/auth/logout';
@@ -15,19 +14,18 @@ class ApiEndpoints {
   static const String sendOTP = '/api/users/sendOTP';
   static const String resendOtp = '/auth/api/v2/auth/resendOtp';
 
-
   static const String deactivateAccountInfo = '/api/v2/user/deactivate/info';
   static const String sendOtpForDeactivate =
       '/auth/api/v2/auth/sendOtpForDeactivate';
   static const String verifyOTPForDeactivate =
       '/auth/api/v2/auth/verifyOTPForDeactivate';
-  static const String deactivateVerify =
-      '/auth/api/v2/auth/deactivateVerify';
+  static const String deactivateVerify = '/auth/api/v2/auth/deactivateVerify';
 
   static const String userProfile = '/user/profile';
   static const String updateProfile = '/user/profile';
   static const String createUser = '/auth/api/v2/user/create';
-  static const String getUserProfileByAuth = '/auth/api/v2/user/getbyAuthProfile';
+  static const String getUserProfileByAuth =
+      '/auth/api/v2/user/getbyAuthProfile';
   static String getUserProfileById(String userId) =>
       '/auth/api/v2/user/getById/$userId';
   static const String updateUserProfile = '/auth/api/v2/user/updateProfile';
@@ -37,7 +35,8 @@ class ApiEndpoints {
   static const String updateLocation = '/auth/api/v2/user/updateLocation';
   static const String getAllUsersOtherThanFriends =
       '/auth/api/v2/user/getAllUsersOtherThanFriends';
-  static String blockUser(String userId) => '/auth/api/v2/user/blockUser/$userId';
+  static String blockUser(String userId) =>
+      '/auth/api/v2/user/blockUser/$userId';
   static String unblockUser(String userId) =>
       '/auth/api/v2/user/unblockUser/$userId';
   static const String getBlockedUsers = '/auth/api/v2/user/getBlockedUsers';
@@ -58,7 +57,6 @@ class ApiEndpoints {
   static const String referralApplyCode = '/api/v2/Referral/apply-code';
   static const String referralSendInvite = '/api/v2/Referral/send-invite';
 
-
   // Order endpoints
   static const String getOrdersByAuth = '/api/v2/Order_Now/getByAuth';
   static const String getCompletedOrders = '/api/v2/Order_History/Completed';
@@ -76,7 +74,6 @@ class ApiEndpoints {
       '/api/v2/stripe/create-payment-intent';
   static const String confirmStripePaymentIntent =
       '/api/v2/stripe/confirm-payment-intent';
-
 
   // Privacy Policy endpoints
   static const String privacyPolicies = '/user/api/v2/Privacy_Policy/getAll';
@@ -103,22 +100,30 @@ class ApiEndpoints {
   // Social / Reel endpoints
   static const String getAllBusinessTags = '/social/api/v2/BusinessTag/getAll';
   static const String createReel = '/social/api/v2/Reel/create';
-  static const String createReShareReel = '/social/api/v2/Reel/createReShareReel';
+  static const String createReShareReel =
+      '/social/api/v2/Reel/createReShareReel';
   static const String getAllReels = '/social/api/v2/Reel/getAll';
-  static const String getAllExploreReels = '/social/api/v2/Reel/getAllExploreReels';
+  static const String getAllExploreReels =
+      '/social/api/v2/Reel/getAllExploreReels';
   static const String getReelsByAuth = '/social/api/v2/Reel/getByAuth';
 
-  static const String getLocalReelsByAuth = '/social/api/v2/Reel/getLocalByAuth';
-  static const String getGlobalReelsByAuth = '/social/api/v2/Reel/getGlobalByAuth';
+  static const String getLocalReelsByAuth =
+      '/social/api/v2/Reel/getLocalByAuth';
+  static const String getGlobalReelsByAuth =
+      '/social/api/v2/Reel/getGlobalByAuth';
   static const String searchHomeData = '/social/api/v2/Reel/searchHomeData';
-  static const String getSavedReelsByAuth = '/social/api/v2/Reel/getSavedReelsByAuth';
-  static String reportReel(int realPostId) => 'social/api/v2/Reel/report/$realPostId';
-  static const String getReelReportsByAuth = 'social/api/v2/Reel_Reports/getByAuth';
+  static const String getSavedReelsByAuth =
+      '/social/api/v2/Reel/getSavedReelsByAuth';
+  static String reportReel(int realPostId) =>
+      'social/api/v2/Reel/report/$realPostId';
+  static const String getReelReportsByAuth =
+      'social/api/v2/Reel_Reports/getByAuth';
 
   static String getReelById(int realPostId) =>
       '/social/api/v2/Reel/getById/$realPostId';
   static String recordReelView(int realPostId) =>
       '/social/api/v2/Reel/view/$realPostId';
+
   /// Same endpoint as [getReelById]; accepts numeric `Real_Post_id` or Mongo `_id`.
   static String getReelByIdentifier(String reelId) =>
       '/api/v2/Reel/getById/$reelId';
@@ -146,23 +151,19 @@ class ApiEndpoints {
       '/social/api/v2/Reel/giveVirtualCoinToReel/$reelId';
 
   /// Reel Analytics
-  static String getReelAnalytics(
-      int realPostId,
-      int period,
-      ) =>
+  static String getReelAnalytics(int realPostId, int period) =>
       '/social/api/v2/reel/getAnalytics/$realPostId?period=$period';
-  
+
   // Gift Cards / Virtual Coins
   static const String getAllGiftCardsVirtualCoin =
       'user/api/v2/GiftCardsVirtualCoin/getAll';
   static const String getAllGiftCardsRechargeCoin =
       'user/api/v2/GiftCardRechargeCoin/getAll';
 
-    static const String createStory = '/social/api/v2/Story/create';
-    static const String getStoriesByAuth = '/social/api/v2/Story/getByAuth';
-    static const String getAllStories = '/social/api/v2/Story/getAll';
-    static String deleteStory(String id) => '/social/api/v2/Story/delete/$id';
-
+  static const String createStory = '/social/api/v2/Story/create';
+  static const String getStoriesByAuth = '/social/api/v2/Story/getByAuth';
+  static const String getAllStories = '/social/api/v2/Story/getAll';
+  static String deleteStory(String id) => '/social/api/v2/Story/delete/$id';
 
   static const String getAllReelComments = '/social/api/v2/reelComment/getAll';
   static String getReelCommentsByReelId(int reelId) =>
@@ -215,7 +216,8 @@ class ApiEndpoints {
       'social/api/v2/friendRequest/delete/$userId';
 
   static String followUser(String userId) => '/social/api/v2/follow/$userId';
-  static String unfollowUser(String userId) => '/social/api/v2/unfollow/$userId';
+  static String unfollowUser(String userId) =>
+      '/social/api/v2/unfollow/$userId';
 
   /// Get audience list by Live Mongo Id
   static String getLiveAudience(String liveMongoId) =>
@@ -226,10 +228,8 @@ class ApiEndpoints {
       '/social/api/v2/SocialMedia_Live/removeUser/$liveMongoId';
 
   /// Get Live Audience Count
-  static String getLiveStats(
-      String liveId,) =>
+  static String getLiveStats(String liveId) =>
       '/social/api/v2/SocialMedia_Live/stats/$liveId';
-
 
   // Favorites endpoints
   static const String createFavorite = '/api/v2/MyFavorites/create';
@@ -248,7 +248,8 @@ class ApiEndpoints {
       '/api/v2/Profile_setting/update/$userId';
 
   // Notification endpoints
-  static const String getNotificationsByAuth = 'user/api/v2/Notification/getByAuth';
+  static const String getNotificationsByAuth =
+      'user/api/v2/Notification/getByAuth';
   static String deleteNotification(int notificationId) =>
       '/api/v2/Notification/delete/$notificationId';
   static String updateNotification(int notificationId) =>
@@ -268,16 +269,20 @@ class ApiEndpoints {
   // Dashboard Services endpoints
   static const String services = '/api/v2/services/getAll';
 
-  static const String generateAgoraToken = '/social/api/v2/Agora/generateAccessToken';
+  static const String generateAgoraToken =
+      '/social/api/v2/Agora/generateAccessToken';
   static const String generateBroadcastToken =
       '/social/api/v2/Agora/generateBroadcastToken';
   static const String startMediaPush = '/social/api/v2/Agora/startMediaPush';
   static const String stopMediaPush = '/social/api/v2/Agora/stopMediaPush';
 
   // Social Media Live endpoints
-  static const String createSocialMediaLive = '/social/api/v2/SocialMedia_Live/create';
-  static const String createLiveLike = '/social/api/v2/SocialMedia_Live_Like/create';
-  static const String createLiveComment = '/social/api/v2/SocialMedia_Live_Comment/create';
+  static const String createSocialMediaLive =
+      '/social/api/v2/SocialMedia_Live/create';
+  static const String createLiveLike =
+      '/social/api/v2/SocialMedia_Live_Like/create';
+  static const String createLiveComment =
+      '/social/api/v2/SocialMedia_Live_Comment/create';
   static const String getAllSocialMediaLives =
       '/social/api/v2/SocialMedia_Live/getAll';
   static String getSocialMediaLiveById(int liveId) =>
@@ -290,7 +295,6 @@ class ApiEndpoints {
 
   static String inviteLiveGuests(String liveId) =>
       '/social/api/v2/SocialMedia_Live/guests/invite/$liveId';
-
 
   /// liveId: MongoDB ObjectId (24 hex chars) - API expects Mongo _id in path
   static String addUserToSocialMediaLive(String liveMongoId) =>
@@ -323,9 +327,9 @@ class ApiEndpoints {
   static String sendLiveGift(String liveId) =>
       "/social/api/v2/LiveGift/send/$liveId";
 
-// ===============================
-// LIVE GUESTS
-// ===============================
+  // ===============================
+  // LIVE GUESTS
+  // ===============================
 
   static String getInviteGuestList(String liveId) =>
       "/social/api/v2/SocialMedia_Live/guests/friends/$liveId";
@@ -336,21 +340,23 @@ class ApiEndpoints {
   static String getGuestRequests(String liveId) =>
       "/social/api/v2/SocialMedia_Live/requests/$liveId";
 
+  static String requestToJoinLive(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/guests/request/$liveId";
+
+  static String getCoHostToken(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/cohost-token/$liveId";
+
   static String acceptGuestRequest(String liveId) =>
       "/social/api/v2/SocialMedia_Live/acceptUser/$liveId";
 
   static String rejectGuestRequest(String liveId) =>
       "/social/api/v2/SocialMedia_Live/rejectUser/$liveId";
 
+  // ===============================
+  // LIVE MODERATORS
+  // ===============================
 
-// ===============================
-// LIVE MODERATORS
-// ===============================
-
-  static String getModerators(
-      String liveId, {
-        String? search,
-      }) {
+  static String getModerators(String liveId, {String? search}) {
     if (search != null && search.trim().isNotEmpty) {
       return "/social/api/v2/SocialMedia_Live/moderators/$liveId?search=$search";
     }
@@ -364,10 +370,7 @@ class ApiEndpoints {
   static String removeModerator(String liveId) =>
       "/social/api/v2/SocialMedia_Live/moderators/$liveId";
 
-  static String moderatorControls(
-      String liveId,
-      String userId,
-      ) =>
+  static String moderatorControls(String liveId, String userId) =>
       "/social/api/v2/SocialMedia_Live/moderators/controls/$liveId/$userId";
 
   /// ===============================
@@ -377,11 +380,9 @@ class ApiEndpoints {
   static String updateLiveCommentSettings(String liveId) =>
       "/social/api/v2/SocialMedia_Live/commentSettings/$liveId";
 
-
   //================ LIVE GIFT GOAL =================//
 
-  static const String getAllLiveGifts =
-      "social/api/v2/LiveGift/getAll";
+  static const String getAllLiveGifts = "social/api/v2/LiveGift/getAll";
 
   static String createLiveGoal(String liveId) =>
       "/social/api/v2/LiveGift/goal/$liveId";
@@ -400,7 +401,8 @@ class ApiEndpoints {
 
   // Reel Draft endpoints
   static const String createReelDraft = '/social/api/v2/ReelDraft/create';
-  static const String getReelDraftsByAuth = '/social/api/v2/ReelDraft/getByAuth';
+  static const String getReelDraftsByAuth =
+      '/social/api/v2/ReelDraft/getByAuth';
   static String deleteReelDraft(int reelDraftPostId) =>
       '/social/api/v2/ReelDraft/delete/$reelDraftPostId';
   static String updateReelDraft(int reelDraftPostId) =>
@@ -429,14 +431,12 @@ class ApiEndpoints {
   /// `DELETE .../social/connections/:connectionId` — remove a linked platform.
   static String crossPostingConnectionById(String connectionId) =>
       '$crossPostingConnections/$connectionId';
-  static String get crossPostingConnectX =>
-      '$crossPostingSocialBase/connect/x';
+  static String get crossPostingConnectX => '$crossPostingSocialBase/connect/x';
   static String get crossPostingConnectYoutube =>
       '$crossPostingSocialBase/connect/youtube';
   static String get crossPostingConnectTiktok =>
       '$crossPostingSocialBase/connect/tiktok';
-  static String get crossPostingPublish =>
-      '$crossPostingSocialBase/publish';
+  static String get crossPostingPublish => '$crossPostingSocialBase/publish';
 
   /// Legacy main-API YouTube OAuth (v2 crossPosting).
   static String get crossPostingV2GenerateYoutubeAuthUrl =>
@@ -460,14 +460,14 @@ class ApiEndpoints {
 
   /// Default TikTok options for bundle.social publish / Reel `shareTo`.
   static Map<String, dynamic> defaultTiktokOptions() => {
-        'type': 'VIDEO',
-        'privacy': 'PUBLIC_TO_EVERYONE',
-        'disableComments': false,
-        'disableDuet': false,
-        'disableStitch': false,
-        'uploadToDraft': false,
-        'autoAddMusic': false,
-      };
+    'type': 'VIDEO',
+    'privacy': 'PUBLIC_TO_EVERYONE',
+    'disableComments': false,
+    'disableDuet': false,
+    'disableStitch': false,
+    'uploadToDraft': false,
+    'autoAddMusic': false,
+  };
 
   /// Parses `GET generateTiktokAuthUrl` / `generateYoutubeAuthUrl` (`authUrl`, `data.authUrl`).
   static String? parseTiktokOAuthAuthUrl(dynamic body) =>
@@ -521,9 +521,7 @@ class ApiEndpoints {
         if (map['channel'] is Map) {
           absorbChannelMap(Map<dynamic, dynamic>.from(map['channel'] as Map));
         }
-        if (parent == 'channel' ||
-            parent == 'snippet' ||
-            parent == 'items') {
+        if (parent == 'channel' || parent == 'snippet' || parent == 'items') {
           absorbChannelMap(map);
         }
 

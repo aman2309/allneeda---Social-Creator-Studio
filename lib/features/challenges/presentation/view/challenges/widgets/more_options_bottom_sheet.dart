@@ -26,20 +26,18 @@ class PostMoreOptions {
     return PostMoreOptions(
       allowComments: allowComments ?? this.allowComments,
       allowReuse: allowReuse ?? this.allowReuse,
-      aiGeneratedContent:
-      aiGeneratedContent ?? this.aiGeneratedContent,
+      aiGeneratedContent: aiGeneratedContent ?? this.aiGeneratedContent,
       saveToDevice: saveToDevice ?? this.saveToDevice,
-      saveWithWatermark:
-      saveWithWatermark ?? this.saveWithWatermark,
+      saveWithWatermark: saveWithWatermark ?? this.saveWithWatermark,
     );
   }
 }
 
 class MoreOptionsBottomSheet {
   static Future<PostMoreOptions?> show(
-      BuildContext context, {
-        required PostMoreOptions initial,
-      }) {
+    BuildContext context, {
+    required PostMoreOptions initial,
+  }) {
     PostMoreOptions value = initial;
 
     return showModalBottomSheet<PostMoreOptions>(
@@ -54,14 +52,11 @@ class MoreOptionsBottomSheet {
               child: Container(
                 decoration: const BoxDecoration(
                   color: Color(0xff111111),
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(30),
-                  ),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-
                     SizedBox(height: 12.h),
 
                     Container(
@@ -79,7 +74,6 @@ class MoreOptionsBottomSheet {
                       padding: EdgeInsets.symmetric(horizontal: 22.w),
                       child: Row(
                         children: [
-
                           Text(
                             "More options",
                             style: TextStyle(
@@ -93,10 +87,7 @@ class MoreOptionsBottomSheet {
 
                           InkWell(
                             onTap: () => Navigator.pop(context, value),
-                            child: const Icon(
-                              Icons.close,
-                              color: Colors.white,
-                            ),
+                            child: const Icon(Icons.close, color: Colors.white),
                           ),
                         ],
                       ),
@@ -104,11 +95,7 @@ class MoreOptionsBottomSheet {
 
                     SizedBox(height: 18.h),
 
-                    Divider(
-                      color: Colors.white12,
-                      height: 1,
-                    ),
-
+                    Divider(color: Colors.white12, height: 1),
 
                     _tile(
                       icon: Icons.mode_comment_outlined,
@@ -116,9 +103,7 @@ class MoreOptionsBottomSheet {
                       value: value.allowComments,
                       onChanged: (v) {
                         setState(() {
-                          value = value.copyWith(
-                            allowComments: v,
-                          );
+                          value = value.copyWith(allowComments: v);
                         });
                       },
                     ),
@@ -126,14 +111,11 @@ class MoreOptionsBottomSheet {
                     _tile(
                       icon: Icons.recycling_outlined,
                       title: "Allow reuse of content",
-                      subtitle:
-                      "Remake, add to story, stickers.",
+                      subtitle: "Remake, add to story, stickers.",
                       value: value.allowReuse,
                       onChanged: (v) {
                         setState(() {
-                          value = value.copyWith(
-                            allowReuse: v,
-                          );
+                          value = value.copyWith(allowReuse: v);
                         });
                       },
                     ),
@@ -160,13 +142,11 @@ class MoreOptionsBottomSheet {
                       icon: Icons.auto_awesome_outlined,
                       title: "Ai generated content",
                       subtitle:
-                      "Add this label to tell your viewers that this content is generated or edited with Ai",
+                          "Add this label to tell your viewers that this content is generated or edited with Ai",
                       value: value.aiGeneratedContent,
                       onChanged: (v) {
                         setState(() {
-                          value = value.copyWith(
-                            aiGeneratedContent: v,
-                          );
+                          value = value.copyWith(aiGeneratedContent: v);
                         });
                       },
                     ),
@@ -175,13 +155,11 @@ class MoreOptionsBottomSheet {
                       icon: Icons.download_outlined,
                       title: "Save to device",
                       subtitle:
-                      "Your post will be saved to devices unless a violation is found.",
+                          "Your post will be saved to devices unless a violation is found.",
                       value: value.saveToDevice,
                       onChanged: (v) {
                         setState(() {
-                          value = value.copyWith(
-                            saveToDevice: v,
-                          );
+                          value = value.copyWith(saveToDevice: v);
                         });
                       },
                     ),
@@ -190,13 +168,11 @@ class MoreOptionsBottomSheet {
                       icon: Icons.crop_square_outlined,
                       title: "Save posts with watermark",
                       subtitle:
-                      "This only affects photos or videos posted by you.",
+                          "This only affects photos or videos posted by you.",
                       value: value.saveWithWatermark,
                       onChanged: (v) {
                         setState(() {
-                          value = value.copyWith(
-                            saveWithWatermark: v,
-                          );
+                          value = value.copyWith(saveWithWatermark: v);
                         });
                       },
                     ),
@@ -220,9 +196,7 @@ class MoreOptionsBottomSheet {
     required ValueChanged<bool> onChanged,
   }) {
     return Padding(
-      padding: EdgeInsets.symmetric(
-       horizontal: 12,vertical: 8
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Container(
         padding: EdgeInsets.all(12.w),
         decoration: BoxDecoration(
@@ -233,21 +207,14 @@ class MoreOptionsBottomSheet {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-
-            Icon(
-              icon,
-              color: Colors.white,
-              size: 18.sp,
-            ),
+            Icon(icon, color: Colors.white, size: 18.sp),
 
             SizedBox(width: 16.w),
 
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   Text(
                     title,
                     style: TextStyle(

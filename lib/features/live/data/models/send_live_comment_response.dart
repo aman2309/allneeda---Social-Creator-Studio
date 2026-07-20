@@ -100,16 +100,21 @@ class LiveCommentData {
     return LiveCommentData(
       commentId: json['Comment_id'] ?? 0,
       socialMediaLiveId: json['SocialMedia_Live_id'] ?? 0,
-      commentBy: json['Comment_by'] != null && json['Comment_by'] is Map<String, dynamic>
+      commentBy:
+          json['Comment_by'] != null &&
+              json['Comment_by'] is Map<String, dynamic>
           ? LiveCommentUserData.fromJson(json['Comment_by'])
           : null,
       commentText: json['commentText'] ?? '',
       status: json['Status'] ?? false,
-      createdBy: json['created_by'] != null && json['created_by'] is Map<String, dynamic>
+      createdBy:
+          json['created_by'] != null &&
+              json['created_by'] is Map<String, dynamic>
           ? LiveCommentUserData.fromJson(json['created_by'])
-          : (json['Comment_by'] != null && json['Comment_by'] is Map<String, dynamic>
-              ? LiveCommentUserData.fromJson(json['Comment_by'])
-              : null),
+          : (json['Comment_by'] != null &&
+                    json['Comment_by'] is Map<String, dynamic>
+                ? LiveCommentUserData.fromJson(json['Comment_by'])
+                : null),
       updatedBy: json['updated_by']?.toString(),
       likeUser: json['likeUser'] ?? [],
       likeCount: json['likeCount'] ?? 0,

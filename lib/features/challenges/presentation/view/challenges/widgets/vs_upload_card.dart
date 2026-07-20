@@ -33,7 +33,6 @@ class VsUploadCard extends StatelessWidget {
         height: 180.h,
         child: Stack(
           children: [
-
             DottedBorder(
               options: RoundedRectDottedBorderOptions(
                 color: const Color(0xff707070),
@@ -50,9 +49,7 @@ class VsUploadCard extends StatelessWidget {
                   color: const Color(0xff121212),
                   borderRadius: BorderRadius.circular(18.r),
                 ),
-                child: image == null
-                    ? _placeholder()
-                    : _preview(),
+                child: image == null ? _placeholder() : _preview(),
               ),
             ),
 
@@ -85,9 +82,7 @@ class VsUploadCard extends StatelessWidget {
                     color: Colors.black54,
                     borderRadius: BorderRadius.circular(18.r),
                   ),
-                  child: const Center(
-                    child: CircularProgressIndicator(),
-                  ),
+                  child: const Center(child: CircularProgressIndicator()),
                 ),
               ),
           ],
@@ -100,7 +95,6 @@ class VsUploadCard extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-
         const Icon(
           Icons.add_photo_alternate_outlined,
           size: 42,

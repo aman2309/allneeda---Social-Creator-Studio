@@ -393,9 +393,7 @@ class _ArObjectsBottomSheetState extends State<ArObjectsBottomSheet> {
           // Objects grid
           Expanded(
             child: _isLoadingCategories
-                ? const Center(
-                    child: const ThemedLoader(),
-                  )
+                ? const Center(child: const ThemedLoader())
                 : _categories.isEmpty
                 ? Center(
                     child: Text(
@@ -407,9 +405,7 @@ class _ArObjectsBottomSheetState extends State<ArObjectsBottomSheet> {
                     ),
                   )
                 : _isLoadingObjects
-                ? const Center(
-                    child: const ThemedLoader(),
-                  )
+                ? const Center(child: const ThemedLoader())
                 : _objects.isEmpty
                 ? Center(
                     child: Text(

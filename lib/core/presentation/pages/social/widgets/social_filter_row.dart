@@ -115,8 +115,8 @@ class SocialFilterRow extends StatelessWidget {
                         height: 70.h,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) => Container(
-                          color: filter.backgroundColor ??
-                              const Color(0xFF2A2A2A),
+                          color:
+                              filter.backgroundColor ?? const Color(0xFF2A2A2A),
                           child: Icon(
                             filter.type == FilterType.arObject
                                 ? Icons.view_in_ar

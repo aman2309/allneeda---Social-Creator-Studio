@@ -13,12 +13,6 @@ class GetUserAddressesByAuth {
     int page = 1,
     int limit = 10,
   }) async {
-    return await repository.getUserAddressesByAuth(
-      page: page,
-      limit: limit,
-    );
+    return await repository.getUserAddressesByAuth(page: page, limit: limit);
   }
 }
-
-
-

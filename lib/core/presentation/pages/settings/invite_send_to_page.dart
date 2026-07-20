@@ -113,19 +113,22 @@ class _InviteSendToPageState extends State<InviteSendToPage> {
                             children: [
                               SizedBox(height: 8.h),
                               _ShareLinkButton(
-                                label: sendTo?.shareLinkButtonText ?? 'SHARE LINK',
+                                label:
+                                    sendTo?.shareLinkButtonText ?? 'SHARE LINK',
                                 shareMessage: provider.shareInfo?.shareMessage,
                               ),
                               SizedBox(height: 10.h),
                               _SearchField(
                                 controller: _searchController,
-                                hint: sendTo?.searchPlaceholder ??
+                                hint:
+                                    sendTo?.searchPlaceholder ??
                                     'Search Name or Number',
                               ),
                               SizedBox(height: 10.h),
                               if (frequent.isNotEmpty) ...[
                                 _SectionTitle(
-                                  title: sendTo?.frequentlyContactedTitle ??
+                                  title:
+                                      sendTo?.frequentlyContactedTitle ??
                                       'Frequently Contacted',
                                 ),
                                 SizedBox(height: 10.h),
@@ -137,7 +140,8 @@ class _InviteSendToPageState extends State<InviteSendToPage> {
                                 SizedBox(height: 10.h),
                               ],
                               _SectionTitle(
-                                title: sendTo?.allContactsTitle ?? 'All Contacts',
+                                title:
+                                    sendTo?.allContactsTitle ?? 'All Contacts',
                               ),
                               SizedBox(height: 10.h),
                               _ContactList(
@@ -195,11 +199,7 @@ class _Header extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8.r),
               ),
-              child: Icon(
-                Icons.close,
-                size: 18.w,
-                color: Colors.black,
-              ),
+              child: Icon(Icons.close, size: 18.w, color: Colors.black),
             ),
           ),
         ],
@@ -228,10 +228,7 @@ class _ShareLinkButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(8.r),
-          border: Border.all(
-            color: const Color(0xFF2A2A2A),
-            width: 1.w,
-          ),
+          border: Border.all(color: const Color(0xFF2A2A2A), width: 1.w),
         ),
         child: Row(
           children: [
@@ -247,11 +244,7 @@ class _ShareLinkButton extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(6.r),
               ),
-              child: Icon(
-                Icons.share,
-                size: 18.w,
-                color: Colors.white,
-              ),
+              child: Icon(Icons.share, size: 18.w, color: Colors.white),
             ),
             SizedBox(width: 13.w),
             Text(
@@ -285,10 +278,7 @@ class _SearchField extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(
-          color: const Color(0xFF2A2A2A),
-          width: 1.w,
-        ),
+        border: Border.all(color: const Color(0xFF2A2A2A), width: 1.w),
       ),
       child: TextField(
         controller: controller,
@@ -316,14 +306,13 @@ class _SearchField extends StatelessWidget {
               ),
               borderRadius: BorderRadius.circular(4.r),
             ),
-            child: Icon(
-              Icons.search,
-              size: 16.w,
-              color: Colors.white,
-            ),
+            child: Icon(Icons.search, size: 16.w, color: Colors.white),
           ),
           border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: 12.w,
+            vertical: 10.h,
+          ),
         ),
       ),
     );
@@ -365,10 +354,7 @@ class _ContactList extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(
-          color: const Color(0xFF2A2A2A),
-          width: 1.w,
-        ),
+        border: Border.all(color: const Color(0xFF2A2A2A), width: 1.w),
       ),
       child: Column(
         children: [
@@ -471,11 +457,7 @@ class _ContactItem extends StatelessWidget {
                     : Colors.transparent,
               ),
               child: isSelected
-                  ? Icon(
-                      Icons.check,
-                      size: 18.w,
-                      color: Colors.white,
-                    )
+                  ? Icon(Icons.check, size: 18.w, color: Colors.white)
                   : null,
             ),
           ],
@@ -500,9 +482,7 @@ class _SendNowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 26.h),
-      decoration: BoxDecoration(
-        color: const Color(0xFF111111),
-      ),
+      decoration: BoxDecoration(color: const Color(0xFF111111)),
       child: GestureDetector(
         onTap: isLoading ? null : onTap,
         child: Opacity(
@@ -543,4 +523,3 @@ class _SendNowButton extends StatelessWidget {
     );
   }
 }
-

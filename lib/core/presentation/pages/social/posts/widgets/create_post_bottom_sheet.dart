@@ -250,11 +250,10 @@ class CreatePostBottomSheet extends StatelessWidget {
                                         ? SizedBox(
                                             width: 22.w,
                                             height: 22.w,
-                                            child:
-                                                const ThemedLoader(
-                                                  color: Color(0xFF4FC3F7),
-                                                  strokeWidth: 2.5,
-                                                ),
+                                            child: const ThemedLoader(
+                                              color: Color(0xFF4FC3F7),
+                                              strokeWidth: 2.5,
+                                            ),
                                           )
                                         : Text(
                                             'Save Draft',
@@ -297,11 +296,10 @@ class CreatePostBottomSheet extends StatelessWidget {
                                         ? SizedBox(
                                             width: 22.w,
                                             height: 22.w,
-                                            child:
-                                                const ThemedLoader(
-                                                  color: Color(0xFF4FC3F7),
-                                                  strokeWidth: 2.5,
-                                                ),
+                                            child: const ThemedLoader(
+                                              color: Color(0xFF4FC3F7),
+                                              strokeWidth: 2.5,
+                                            ),
                                           )
                                         : Text(
                                             'Update Draft',
@@ -570,7 +568,7 @@ class CreatePostBottomSheet extends StatelessWidget {
                                   style: GoogleFonts.poppins(
                                     fontSize: 14.sp,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.white
+                                    color: Colors.white,
                                   ),
                                 ),
                         ),
@@ -581,7 +579,7 @@ class CreatePostBottomSheet extends StatelessWidget {
                                 width: 22.w,
                                 height: 22.w,
                                 child: const ThemedLoader(
-                                 color: Colors.white,
+                                  color: Colors.white,
                                   strokeWidth: 2.5,
                                 ),
                               )
@@ -590,7 +588,7 @@ class CreatePostBottomSheet extends StatelessWidget {
                                 style: GoogleFonts.poppins(
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.white
+                                  color: Colors.white,
                                 ),
                               ),
                       )),
@@ -610,29 +608,26 @@ class CreatePostBottomSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14.r),
                 gradient: (isPosting || isSaving)
                     ? const LinearGradient(
-                  colors: [
-                    Color(0xFF555555),
-                    Color(0xFF555555),
-                  ],
-                )
+                        colors: [Color(0xFF555555), Color(0xFF555555)],
+                      )
                     : const LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    Color(0xFF52B8FF),
-                    Color(0xFF8A59FF),
-                    Color(0xFFE64689),
-                  ],
-                  stops: [0.0, 0.56, 1.0],
-                )
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          Color(0xFF52B8FF),
+                          Color(0xFF8A59FF),
+                          Color(0xFFE64689),
+                        ],
+                        stops: [0.0, 0.56, 1.0],
+                      ),
               ),
               child: Center(
                 child: Text(
                   isPosting
                       ? (isEditMode ? 'Updating...' : 'Posting...')
                       : (isEditMode
-                          ? 'Update'
-                          : (isDraftEditMode ? 'Update Draft' : 'Post')),
+                            ? 'Update'
+                            : (isDraftEditMode ? 'Update Draft' : 'Post')),
                   style: GoogleFonts.poppins(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w600,

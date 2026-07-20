@@ -112,8 +112,7 @@ class SocialTextOverlayItem {
     TextDirection textDirection = TextDirection.ltr,
     double? maxTextWidth,
   }) {
-    final resolved =
-        resolveAlignmentForDirection(alignment, textDirection);
+    final resolved = resolveAlignmentForDirection(alignment, textDirection);
 
     final textPainter = TextPainter(
       text: TextSpan(text: text, style: textStyle),
@@ -128,8 +127,10 @@ class SocialTextOverlayItem {
     final boxWidth = textPainter.width + padH;
     final boxHeight = textPainter.height + padV;
 
-    final horizontalMargin =
-        ((canvasSize.width - lineWidth) / 2).clamp(8.0, canvasSize.width);
+    final horizontalMargin = ((canvasSize.width - lineWidth) / 2).clamp(
+      8.0,
+      canvasSize.width,
+    );
 
     late double dx;
     switch (resolved) {
@@ -153,9 +154,14 @@ class SocialTextOverlayItem {
 
     final usableTop = canvasSize.height * topInsetFraction;
     final usableBottom = canvasSize.height * (1 - bottomInsetFraction);
-    final usableHeight = (usableBottom - usableTop).clamp(0.0, canvasSize.height);
-    final dy = (usableTop + (usableHeight - boxHeight) / 2)
-        .clamp(0.0, canvasSize.height);
+    final usableHeight = (usableBottom - usableTop).clamp(
+      0.0,
+      canvasSize.height,
+    );
+    final dy = (usableTop + (usableHeight - boxHeight) / 2).clamp(
+      0.0,
+      canvasSize.height,
+    );
 
     return Offset(dx, dy);
   }
@@ -170,8 +176,7 @@ class SocialTextOverlayItem {
     bool verticallyCenter = true,
     double verticalTop = 0,
   }) {
-    final resolved =
-        resolveAlignmentForDirection(alignment, textDirection);
+    final resolved = resolveAlignmentForDirection(alignment, textDirection);
     final w = textPainter.width;
     final h = textPainter.height;
 
@@ -189,9 +194,7 @@ class SocialTextOverlayItem {
     final maxDx = (canvasSize.width - w).clamp(0.0, canvasSize.width);
     dx = dx.clamp(0.0, maxDx);
 
-    final dy = verticallyCenter
-        ? (canvasSize.height - h) / 2
-        : verticalTop;
+    final dy = verticallyCenter ? (canvasSize.height - h) / 2 : verticalTop;
     final maxDy = (canvasSize.height - h).clamp(0.0, canvasSize.height);
     return Offset(dx, dy.clamp(0.0, maxDy));
   }
@@ -208,10 +211,14 @@ class SocialTextOverlayItem {
         sourceCanvasSize.height <= 0) {
       return displayTopLeft;
     }
-    final localX =
-        (displayTopLeft.dx - mediaRect.left).clamp(0.0, mediaRect.width);
-    final localY =
-        (displayTopLeft.dy - mediaRect.top).clamp(0.0, mediaRect.height);
+    final localX = (displayTopLeft.dx - mediaRect.left).clamp(
+      0.0,
+      mediaRect.width,
+    );
+    final localY = (displayTopLeft.dy - mediaRect.top).clamp(
+      0.0,
+      mediaRect.height,
+    );
     return Offset(
       localX * sourceCanvasSize.width / mediaRect.width,
       localY * sourceCanvasSize.height / mediaRect.height,
@@ -564,8 +571,7 @@ class SocialTextOverlayItem {
     );
   }
 
-  bool get hasNormalizedPlacement =>
-      normalizedX != null && normalizedY != null;
+  bool get hasNormalizedPlacement => normalizedX != null && normalizedY != null;
 
   /// Top-left of the overlay box in SafeArea-local coordinates when media uses
   /// [BoxFit.cover] in a [viewportSize] region (e.g. camera or create-post preview).
@@ -670,8 +676,8 @@ class SocialTextOverlayItem {
       'alignment': alignment == TextAlign.left
           ? 'left'
           : alignment == TextAlign.right
-              ? 'right'
-              : 'center',
+          ? 'right'
+          : 'center',
       'hasBackground': hasBackground,
       'fontSize': fontSize,
       'fontWeight': fontWeight == FontWeight.w700 ? 'bold' : 'normal',
@@ -688,7 +694,9 @@ class SocialTextOverlayItem {
     final textColor = _parseColor(json['textColor'] as String?) ?? Colors.white;
     final bgColor = _parseColor(json['backgroundColor'] as String?);
     return SocialTextOverlayItem(
-      id: json['id'] as String? ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id:
+          json['id'] as String? ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
       text: json['text'] as String? ?? '',
       position: const Offset(24, 200),
       color: textColor,
@@ -696,11 +704,16 @@ class SocialTextOverlayItem {
       hasBackground: json['hasBackground'] as bool? ?? false,
       fontSize: (json['fontSize'] as num?)?.toDouble() ?? 18,
       backgroundColor: bgColor,
-      fontWeight: json['fontWeight'] == 'bold' ? FontWeight.w700 : FontWeight.w500,
-      fontStyle: json['fontStyle'] == 'italic' ? FontStyle.italic : FontStyle.normal,
+      fontWeight: json['fontWeight'] == 'bold'
+          ? FontWeight.w700
+          : FontWeight.w500,
+      fontStyle: json['fontStyle'] == 'italic'
+          ? FontStyle.italic
+          : FontStyle.normal,
       isUppercase: json['isUppercase'] as bool? ?? false,
-      overlayFontFamily:
-          _parseOverlayFontFamily(json['overlayFontFamily'] as String?),
+      overlayFontFamily: _parseOverlayFontFamily(
+        json['overlayFontFamily'] as String?,
+      ),
     );
   }
 

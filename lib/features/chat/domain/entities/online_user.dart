@@ -12,4 +12,3 @@ class OnlineUser {
   final String? lastName;
   final String? businessName;
 }
-

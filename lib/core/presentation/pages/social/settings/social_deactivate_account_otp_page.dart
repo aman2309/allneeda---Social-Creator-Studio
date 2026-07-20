@@ -90,10 +90,7 @@ class _SocialDeactivateAccountOtpPageState
                 padding: EdgeInsets.symmetric(horizontal: 18.w),
                 child: Column(
                   children: [
-                    OtpInputWidget(
-                      onChanged: _onOtpChanged,
-                      length: 4,
-                    ),
+                    OtpInputWidget(onChanged: _onOtpChanged, length: 4),
                     if (_isVerifying) ...[
                       SizedBox(height: 24.h),
                       const ThemedLoader(),

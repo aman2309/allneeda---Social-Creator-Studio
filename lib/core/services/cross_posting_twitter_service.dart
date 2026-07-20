@@ -69,7 +69,9 @@ class CrossPostingTwitterService {
   Future<Uri> authenticate() async {
     _log('[STEP 1] generateTwitterAuthUrl — start');
     final authUrl = await fetchAuthUrl();
-    _log('[STEP 2] open Twitter OAuth — authUrl host=${Uri.tryParse(authUrl)?.host}');
+    _log(
+      '[STEP 2] open Twitter OAuth — authUrl host=${Uri.tryParse(authUrl)?.host}',
+    );
     final result = await FlutterWebAuth2.authenticate(
       url: authUrl,
       callbackUrlScheme: 'allneeda',
@@ -113,9 +115,7 @@ class CrossPostingTwitterService {
     final error = callbackUri.queryParameters['error'];
     if (error != null && error.isNotEmpty) {
       _log('[STEP 4] FAILED — callback error=$error');
-      throw Exception(
-        callbackUri.queryParameters['message'] ?? error,
-      );
+      throw Exception(callbackUri.queryParameters['message'] ?? error);
     }
 
     final status = callbackUri.queryParameters['status'];
@@ -132,7 +132,8 @@ class CrossPostingTwitterService {
     );
 
     final callbackExternalId = _callbackExternalUserId(callbackUri);
-    final callbackAccountName = callbackUri.queryParameters['accountName'] ??
+    final callbackAccountName =
+        callbackUri.queryParameters['accountName'] ??
         callbackUri.queryParameters['username'] ??
         callbackUri.queryParameters['screen_name'];
 
@@ -163,7 +164,9 @@ class CrossPostingTwitterService {
     if (status == 'success' &&
         connectionId != null &&
         connectionId.isNotEmpty) {
-      _log('[STEP 4] path=pre-saved — connectionId=$connectionId (skip verify/save)');
+      _log(
+        '[STEP 4] path=pre-saved — connectionId=$connectionId (skip verify/save)',
+      );
       final meta = TwitterConnectionMeta(
         userId: callbackUserId ?? mongoUserId,
         connectionId: connectionId,
@@ -223,7 +226,9 @@ class CrossPostingTwitterService {
     }
     _log('[STEP 6] no existing X connection — will save');
 
-    final verified = ApiEndpoints.parseTwitterVerifyResponse(verifyResponse.data);
+    final verified = ApiEndpoints.parseTwitterVerifyResponse(
+      verifyResponse.data,
+    );
     _log(
       '[STEP 5] parsed => externalUserId=${verified?.externalUserId}, '
       'accountName=${verified?.accountName}, '
@@ -328,8 +333,9 @@ class CrossPostingTwitterService {
     }
     _log('[STEP 6/8] connections count=${connections.length}');
     for (final row in connections) {
-      final platform =
-          ApiEndpoints.normalizeCrossPostingPlatformId(row['platform']?.toString());
+      final platform = ApiEndpoints.normalizeCrossPostingPlatformId(
+        row['platform']?.toString(),
+      );
       if (platform == 'x') {
         return row;
       }
@@ -349,7 +355,9 @@ class CrossPostingTwitterService {
     );
   }
 
-  Future<List<Map<String, dynamic>>?> fetchConnections(String mongoUserId) async {
+  Future<List<Map<String, dynamic>>?> fetchConnections(
+    String mongoUserId,
+  ) async {
     final url = '${ApiEndpoints.crossPostingConnections}/$mongoUserId';
     _log('GET $url');
 
@@ -379,6 +387,5 @@ class TwitterConnectionMeta {
   final String? externalUserId;
   final String? accountName;
 
-  bool get isComplete =>
-      connectionId != null && connectionId!.isNotEmpty;
+  bool get isComplete => connectionId != null && connectionId!.isNotEmpty;
 }

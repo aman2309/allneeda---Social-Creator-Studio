@@ -5,11 +5,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/soc
 
 /// Text overlay editor bottom sheet
 class SocialTextOverlayEditor extends StatefulWidget {
-  const SocialTextOverlayEditor({
-    super.key,
-    this.item,
-    required this.onSave,
-  });
+  const SocialTextOverlayEditor({super.key, this.item, required this.onSave});
 
   final SocialTextOverlayItem? item;
   final ValueChanged<SocialTextOverlayItem> onSave;
@@ -113,8 +109,8 @@ class _SocialTextOverlayEditorState extends State<SocialTextOverlayEditor> {
     final position = existing == null
         ? computedPosition
         : existing.alignment != _currentTextAlign
-            ? Offset(computedPosition.dx, existing.position.dy)
-            : existing.position;
+        ? Offset(computedPosition.dx, existing.position.dy)
+        : existing.position;
 
     final item = SocialTextOverlayItem(
       id: widget.item?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
@@ -124,8 +120,7 @@ class _SocialTextOverlayEditorState extends State<SocialTextOverlayEditor> {
       alignment: _currentTextAlign,
       hasBackground: _currentHasBackground,
       fontSize: _currentFontSize,
-      backgroundColor:
-          _currentHasBackground ? _currentBackgroundColor : null,
+      backgroundColor: _currentHasBackground ? _currentBackgroundColor : null,
       overlayFontFamily: SocialOverlayFontFamily.poppins,
       originalCanvasSize: widget.item?.originalCanvasSize ?? canvasSize,
     );
@@ -226,10 +221,7 @@ class _SocialTextOverlayEditorState extends State<SocialTextOverlayEditor> {
           SizedBox(height: 8.h),
           Text(
             'Background color',
-            style: TextStyle(
-              color: Colors.white54,
-              fontSize: 12.sp,
-            ),
+            style: TextStyle(color: Colors.white54, fontSize: 12.sp),
           ),
           SizedBox(height: 4.h),
           SizedBox(

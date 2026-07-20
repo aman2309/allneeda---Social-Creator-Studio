@@ -103,8 +103,7 @@ class _SocialScanQrPageState extends State<SocialScanQrPage> {
           else
             _buildPermissionDeniedView(),
           // Dark overlay with cutout
-          if (_hasPermission && !_isCheckingPermission)
-            _buildDarkOverlay(),
+          if (_hasPermission && !_isCheckingPermission) _buildDarkOverlay(),
           // UI Overlay
           _buildOverlay(),
         ],
@@ -127,9 +126,7 @@ class _SocialScanQrPageState extends State<SocialScanQrPage> {
               },
             ),
             // Dark overlay for better contrast
-            Container(
-              color: Colors.black.withOpacity(0.7),
-            ),
+            Container(color: Colors.black.withOpacity(0.7)),
           ],
         ),
       ),
@@ -138,17 +135,12 @@ class _SocialScanQrPageState extends State<SocialScanQrPage> {
 
   Widget _buildCameraView() {
     return Positioned.fill(
-      child: MobileScanner(
-        controller: _controller,
-        onDetect: _handleQrCode,
-      ),
+      child: MobileScanner(controller: _controller, onDetect: _handleQrCode),
     );
   }
 
   Widget _buildLoadingView() {
-    return const Center(
-      child: ThemedLoader(useLightColor: true),
-    );
+    return const Center(child: ThemedLoader(useLightColor: true));
   }
 
   Widget _buildPermissionDeniedView() {
@@ -191,9 +183,7 @@ class _SocialScanQrPageState extends State<SocialScanQrPage> {
               ),
               child: Text(
                 'Open Settings',
-                style: AppTypography.button.copyWith(
-                  color: Colors.white,
-                ),
+                style: AppTypography.button.copyWith(color: Colors.white),
               ),
             ),
           ],
@@ -309,81 +299,49 @@ class _SocialScanQrPageState extends State<SocialScanQrPage> {
         Positioned(
           left: 13.w,
           top: 8.h,
-          child: Container(
-            width: 63.w,
-            height: 18.h,
-            color: Colors.white,
-          ),
+          child: Container(width: 63.w, height: 18.h, color: Colors.white),
         ),
         // Top-left corner - vertical part
         Positioned(
           left: 13.w,
           top: 26.h,
-          child: Container(
-            width: 17.w,
-            height: 57.h,
-            color: Colors.white,
-          ),
+          child: Container(width: 17.w, height: 57.h, color: Colors.white),
         ),
         // Top-right corner - horizontal part
         Positioned(
           right: 13.w,
           top: 8.h,
-          child: Container(
-            width: 63.w,
-            height: 18.h,
-            color: Colors.white,
-          ),
+          child: Container(width: 63.w, height: 18.h, color: Colors.white),
         ),
         // Top-right corner - vertical part
         Positioned(
           right: 13.w,
           top: 26.h,
-          child: Container(
-            width: 17.w,
-            height: 57.h,
-            color: Colors.white,
-          ),
+          child: Container(width: 17.w, height: 57.h, color: Colors.white),
         ),
         // Bottom-left corner - vertical part
         Positioned(
           left: 13.w,
           bottom: 26.h,
-          child: Container(
-            width: 17.w,
-            height: 57.h,
-            color: Colors.white,
-          ),
+          child: Container(width: 17.w, height: 57.h, color: Colors.white),
         ),
         // Bottom-left corner - horizontal part
         Positioned(
           left: 13.w,
           bottom: 8.h,
-          child: Container(
-            width: 63.w,
-            height: 18.h,
-            color: Colors.white,
-          ),
+          child: Container(width: 63.w, height: 18.h, color: Colors.white),
         ),
         // Bottom-right corner - vertical part
         Positioned(
           right: 13.w,
           bottom: 26.h,
-          child: Container(
-            width: 17.w,
-            height: 57.h,
-            color: Colors.white,
-          ),
+          child: Container(width: 17.w, height: 57.h, color: Colors.white),
         ),
         // Bottom-right corner - horizontal part
         Positioned(
           right: 13.w,
           bottom: 8.h,
-          child: Container(
-            width: 63.w,
-            height: 18.h,
-            color: Colors.white,
-          ),
+          child: Container(width: 63.w, height: 18.h, color: Colors.white),
         ),
       ],
     );
@@ -397,10 +355,7 @@ class _SocialScanQrPageState extends State<SocialScanQrPage> {
         height: 50.h,
         margin: EdgeInsets.symmetric(horizontal: 18.w),
         decoration: BoxDecoration(
-          border: Border.all(
-            color: Colors.white,
-            width: 1.5.w,
-          ),
+          border: Border.all(color: Colors.white, width: 1.5.w),
           borderRadius: BorderRadius.circular(6.r),
         ),
         alignment: Alignment.center,
@@ -437,17 +392,13 @@ class _OverlayPainter extends CustomPainter {
       ..color = Colors.black.withOpacity(0.7)
       ..style = PaintingStyle.fill;
 
-    final path = Path()
-      ..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
+    final path = Path()..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
 
     // Cutout for scan area
     final cutoutPath = Path()
-      ..addRect(Rect.fromLTWH(
-        scanAreaLeft,
-        scanAreaTop,
-        scanAreaWidth,
-        scanAreaHeight,
-      ));
+      ..addRect(
+        Rect.fromLTWH(scanAreaLeft, scanAreaTop, scanAreaWidth, scanAreaHeight),
+      );
 
     final combinedPath = Path.combine(
       PathOperation.difference,
@@ -461,4 +412,3 @@ class _OverlayPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-

@@ -27,4 +27,3 @@ class ReportIssueResponse {
   final String message;
   final Map<String, dynamic>? data;
 }
-

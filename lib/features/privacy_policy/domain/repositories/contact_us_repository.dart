@@ -9,4 +9,3 @@ abstract class ContactUsRepository {
     int limit = 10,
   });
 }
-

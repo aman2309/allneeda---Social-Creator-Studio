@@ -31,6 +31,7 @@ class AppSnackbar {
       context: context,
     );
   }
+
   /// Show error snackbar
   static void showErrorBottom(String message, {BuildContext? context}) {
     _showBottom(
@@ -93,18 +94,30 @@ class AppSnackbar {
         final fallbackCtx = navigatorKey.currentContext;
         if (fallbackCtx != null) {
           try {
-            _showSnackBarWithContext(fallbackCtx, message, backgroundColor, icon);
+            _showSnackBarWithContext(
+              fallbackCtx,
+              message,
+              backgroundColor,
+              icon,
+            );
           } catch (_) {
-            debugPrint('AppSnackbar: Failed to show snackbar - context is deactivated');
+            debugPrint(
+              'AppSnackbar: Failed to show snackbar - context is deactivated',
+            );
           }
         } else {
-          debugPrint('AppSnackbar: Failed to show snackbar - no fallback context available');
+          debugPrint(
+            'AppSnackbar: Failed to show snackbar - no fallback context available',
+          );
         }
       } else {
-        debugPrint('AppSnackbar: Failed to show snackbar - context is deactivated');
+        debugPrint(
+          'AppSnackbar: Failed to show snackbar - context is deactivated',
+        );
       }
     }
   }
+
   /// Internal method to show snackbar bottom
   static void _showBottom({
     required String message,
@@ -129,13 +142,19 @@ class AppSnackbar {
           try {
             _showSnackBarBottom(fallbackCtx, message, backgroundColor, icon);
           } catch (_) {
-            debugPrint('AppSnackbar: Failed to show snackbar - context is deactivated');
+            debugPrint(
+              'AppSnackbar: Failed to show snackbar - context is deactivated',
+            );
           }
         } else {
-          debugPrint('AppSnackbar: Failed to show snackbar - no fallback context available');
+          debugPrint(
+            'AppSnackbar: Failed to show snackbar - no fallback context available',
+          );
         }
       } else {
-        debugPrint('AppSnackbar: Failed to show snackbar - context is deactivated');
+        debugPrint(
+          'AppSnackbar: Failed to show snackbar - context is deactivated',
+        );
       }
     }
   }
@@ -181,11 +200,11 @@ class AppSnackbar {
   // }
 
   static void _showSnackBarWithContext(
-      BuildContext ctx,
-      String message,
-      Color backgroundColor,
-      IconData icon,
-      ) {
+    BuildContext ctx,
+    String message,
+    Color backgroundColor,
+    IconData icon,
+  ) {
     ScaffoldMessenger.of(ctx).clearSnackBars();
 
     ScaffoldMessenger.of(ctx).showSnackBar(
@@ -207,29 +226,19 @@ class AppSnackbar {
         ),
         backgroundColor: backgroundColor,
         behavior: SnackBarBehavior.floating,
-
-        // 🔥 FINAL FIX
-        margin: EdgeInsets.fromLTRB(
-          16.w,
-          MediaQuery.of(ctx).padding.top + 16,
-          16.w,
-          MediaQuery.of(ctx).size.height * 0.76,
-        ),
-
+        margin: EdgeInsets.all(16.w),
         duration: const Duration(seconds: 3),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.r),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
       ),
     );
   }
 
   static void _showSnackBarBottom(
-      BuildContext ctx,
-      String message,
-      Color backgroundColor,
-      IconData icon,
-      ) {
+    BuildContext ctx,
+    String message,
+    Color backgroundColor,
+    IconData icon,
+  ) {
     ScaffoldMessenger.of(ctx).clearSnackBars();
 
     ScaffoldMessenger.of(ctx).showSnackBar(
@@ -240,10 +249,7 @@ class AppSnackbar {
 
             SizedBox(width: 10),
             Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(color: Colors.white),
-              ),
+              child: Text(message, style: const TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -257,12 +263,9 @@ class AppSnackbar {
           bottom: 0, // 👈 adjust if needed
         ),
 
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         duration: const Duration(seconds: 2),
       ),
     );
   }
 }
-

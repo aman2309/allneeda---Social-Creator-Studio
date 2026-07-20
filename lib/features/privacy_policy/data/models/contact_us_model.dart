@@ -14,7 +14,8 @@ class ContactInfoModel extends ContactInfo {
     return ContactInfoModel(
       id: json['_id'] as String? ?? json['id'] as String? ?? '',
       emoji: json['Emozi'] as String? ?? json['emoji'] as String? ?? '',
-      lineText: json['LineText'] as String? ?? json['lineText'] as String? ?? '',
+      lineText:
+          json['LineText'] as String? ?? json['lineText'] as String? ?? '',
       mobileNo: json['MobileNo'] as String? ?? json['mobileNo'] as String?,
       mail: json['mail'] as String? ?? json['email'] as String?,
     );
@@ -48,16 +49,31 @@ class ContactUsModel extends ContactUs {
     return ContactUsModel(
       id: json['_id'] as String? ?? json['id'] as String? ?? '',
       phoneCall: (json['phoneCall'] as List<dynamic>? ?? [])
-          .map((item) => ContactInfoModel.fromJson(item as Map<String, dynamic>))
+          .map(
+            (item) => ContactInfoModel.fromJson(item as Map<String, dynamic>),
+          )
           .toList(),
-      email: (json['Email'] as List<dynamic>? ?? json['email'] as List<dynamic>? ?? [])
-          .map((item) => ContactInfoModel.fromJson(item as Map<String, dynamic>))
-          .toList(),
-      chatWhatsapp: (json['ChatWhatsapp'] as List<dynamic>? ?? json['chatWhatsapp'] as List<dynamic>? ?? [])
-          .map((item) => ContactInfoModel.fromJson(item as Map<String, dynamic>))
-          .toList(),
+      email:
+          (json['Email'] as List<dynamic>? ??
+                  json['email'] as List<dynamic>? ??
+                  [])
+              .map(
+                (item) =>
+                    ContactInfoModel.fromJson(item as Map<String, dynamic>),
+              )
+              .toList(),
+      chatWhatsapp:
+          (json['ChatWhatsapp'] as List<dynamic>? ??
+                  json['chatWhatsapp'] as List<dynamic>? ??
+                  [])
+              .map(
+                (item) =>
+                    ContactInfoModel.fromJson(item as Map<String, dynamic>),
+              )
+              .toList(),
       status: json['Status'] as bool? ?? json['status'] as bool? ?? false,
-      contactUsId: json['ContactUs_id'] as int? ?? json['contactUsId'] as int? ?? 0,
+      contactUsId:
+          json['ContactUs_id'] as int? ?? json['contactUsId'] as int? ?? 0,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,
@@ -70,9 +86,15 @@ class ContactUsModel extends ContactUs {
   Map<String, dynamic> toJson() {
     return {
       '_id': id,
-      'phoneCall': phoneCall.map((item) => (item as ContactInfoModel).toJson()).toList(),
-      'Email': email.map((item) => (item as ContactInfoModel).toJson()).toList(),
-      'ChatWhatsapp': chatWhatsapp.map((item) => (item as ContactInfoModel).toJson()).toList(),
+      'phoneCall': phoneCall
+          .map((item) => (item as ContactInfoModel).toJson())
+          .toList(),
+      'Email': email
+          .map((item) => (item as ContactInfoModel).toJson())
+          .toList(),
+      'ChatWhatsapp': chatWhatsapp
+          .map((item) => (item as ContactInfoModel).toJson())
+          .toList(),
       'Status': status,
       'ContactUs_id': contactUsId,
       'created_at': createdAt?.toIso8601String(),
@@ -80,4 +102,3 @@ class ContactUsModel extends ContactUs {
     };
   }
 }
-

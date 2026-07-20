@@ -3,18 +3,40 @@ import 'package:mr_amani_customer_app/features/live/data/models/live_stats_model
 class LiveSocketAck {
   final bool success;
   final String message;
+  final String? code;
+  final Map<String, dynamic>? data;
 
-  LiveSocketAck({required this.success, required this.message});
+  LiveSocketAck({
+    required this.success,
+    required this.message,
+    this.code,
+    this.data,
+  });
+
+  String? get liveId => data?['liveId']?.toString();
+  int? get socialMediaLiveId => _asInt(data?['socialMediaLiveId']);
+  String? get status => data?['status']?.toString();
+  int? get version => _asInt(data?['version']);
 
   factory LiveSocketAck.fromJson(dynamic json) {
-    if (json is Map<String, dynamic>) {
+    if (json is Map) {
+      final map = Map<String, dynamic>.from(json);
       return LiveSocketAck(
-        success: json['success'] ?? false,
-        message: json['message'] ?? '',
+        success: map['success'] ?? false,
+        message: map['message'] ?? '',
+        code: map['code']?.toString(),
+        data: map['data'] is Map
+            ? Map<String, dynamic>.from(map['data'] as Map)
+            : null,
       );
     }
     return LiveSocketAck(success: false, message: 'Invalid response');
   }
+}
+
+int? _asInt(dynamic value) {
+  if (value is int) return value;
+  return int.tryParse(value?.toString() ?? '');
 }
 
 class LiveStatsEvent {
@@ -80,8 +102,12 @@ class LiveCommentEvent {
   });
 
   factory LiveCommentEvent.fromJson(Map<String, dynamic> json) {
-    final comment = (json['comment'] is Map) ? json['comment'] as Map<String, dynamic> : {};
-    final commenter = (json['commenter'] is Map) ? json['commenter'] as Map<String, dynamic> : {};
+    final comment = (json['comment'] is Map)
+        ? json['comment'] as Map<String, dynamic>
+        : {};
+    final commenter = (json['commenter'] is Map)
+        ? json['commenter'] as Map<String, dynamic>
+        : {};
     return LiveCommentEvent(
       commentId: comment['SocialMedia_Live_Comment_id'] ?? 0,
       commentText: comment['commentText'] ?? '',
@@ -170,21 +196,280 @@ class LiveViewerMutedEvent {
 
 class LiveEndedEvent {
   final String liveId;
+  final int? socialMediaLiveId;
+  final String status;
   final String? endedBy;
+  final DateTime? endedAt;
+  final String? duration;
+  final int? version;
+  final Map<String, dynamic>? recording;
 
-  LiveEndedEvent({required this.liveId, this.endedBy});
+  LiveEndedEvent({
+    required this.liveId,
+    this.socialMediaLiveId,
+    this.status = 'ended',
+    this.endedBy,
+    this.endedAt,
+    this.duration,
+    this.version,
+    this.recording,
+  });
 
   factory LiveEndedEvent.fromJson(Map<String, dynamic> json) {
     return LiveEndedEvent(
       liveId: json['liveId']?.toString() ?? '',
+      socialMediaLiveId: _asInt(json['socialMediaLiveId']),
+      status: json['status']?.toString() ?? 'ended',
       endedBy: json['endedBy']?.toString(),
+      endedAt: DateTime.tryParse(json['endedAt']?.toString() ?? ''),
+      duration: json['duration']?.toString(),
+      version: _asInt(json['version']),
+      recording: json['recording'] is Map
+          ? Map<String, dynamic>.from(json['recording'] as Map)
+          : null,
     );
   }
 }
 
-enum LiveSocketConnectionState {
-  disconnected,
-  connecting,
-  connected,
-  error,
+class LiveStateChangedEvent {
+  final String liveId;
+  final String status; // 'active' or 'paused'
+  final String? changedBy;
+  final DateTime? pausedAt;
+  final DateTime? resumedAt;
+  final int? version;
+  final String? duration; // authoritative duration HH:mm:ss
+
+  LiveStateChangedEvent({
+    required this.liveId,
+    required this.status,
+    this.changedBy,
+    this.pausedAt,
+    this.resumedAt,
+    this.version,
+    this.duration,
+  });
+
+  factory LiveStateChangedEvent.fromJson(Map<String, dynamic> json) {
+    return LiveStateChangedEvent(
+      liveId: json['liveId']?.toString() ?? '',
+      status: json['status']?.toString() ?? 'active',
+      changedBy: json['changedBy']?.toString(),
+      pausedAt: json['pausedAt'] != null
+          ? DateTime.tryParse(json['pausedAt'])
+          : null,
+      resumedAt: json['resumedAt'] != null
+          ? DateTime.tryParse(json['resumedAt'])
+          : null,
+      version: json['version'],
+      duration: json['duration']?.toString(),
+    );
+  }
 }
+
+class LiveSessionSnapshotEvent {
+  final String liveId;
+  final int? socialMediaLiveId;
+  final String status;
+  final String duration;
+  final DateTime startedAt;
+  final DateTime? pausedAt;
+  final DateTime? endedAt;
+  final int version;
+  final List<LiveCoHostJoinedEvent> participants;
+
+  LiveSessionSnapshotEvent({
+    required this.liveId,
+    this.socialMediaLiveId,
+    required this.status,
+    required this.duration,
+    required this.startedAt,
+    this.pausedAt,
+    this.endedAt,
+    required this.version,
+    required this.participants,
+  });
+
+  factory LiveSessionSnapshotEvent.fromJson(Map<String, dynamic> json) {
+    return LiveSessionSnapshotEvent(
+      liveId: json['liveId']?.toString() ?? '',
+      socialMediaLiveId: _asInt(json['socialMediaLiveId']),
+      status: json['status']?.toString() ?? 'active',
+      duration: json['duration']?.toString() ?? '00:00:00',
+      startedAt: json['startedAt'] != null
+          ? DateTime.parse(json['startedAt'])
+          : DateTime.now(),
+      pausedAt: json['pausedAt'] != null
+          ? DateTime.tryParse(json['pausedAt'])
+          : null,
+      endedAt: json['endedAt'] != null
+          ? DateTime.tryParse(json['endedAt'])
+          : null,
+      version: _asInt(json['version']) ?? 0,
+      participants: (json['participants'] as List? ?? [])
+          .where((e) => e is Map && e['role']?.toString() != 'viewer')
+          .map((e) {
+            final participant = Map<String, dynamic>.from(e as Map);
+            participant['liveId'] ??= json['liveId'];
+            return LiveCoHostJoinedEvent.fromJson(participant);
+          })
+          .toList(),
+    );
+  }
+}
+
+class LiveGuestRequestEvent {
+  final String liveId;
+  final String userId;
+  final String firstName;
+  final String lastName;
+  final String? userImage;
+
+  LiveGuestRequestEvent({
+    required this.liveId,
+    required this.userId,
+    required this.firstName,
+    required this.lastName,
+    this.userImage,
+  });
+
+  factory LiveGuestRequestEvent.fromJson(Map<String, dynamic> json) {
+    return LiveGuestRequestEvent(
+      liveId: json['liveId']?.toString() ?? '',
+      userId: json['userId']?.toString() ?? '',
+      firstName: json['firstName'] ?? '',
+      lastName: json['lastName'] ?? '',
+      userImage: json['user_image'],
+    );
+  }
+}
+
+class LiveGuestAcceptedEvent {
+  final String liveId;
+  final int socialMediaLiveId;
+  final String userId;
+  final int seatIndex;
+  final int agoraUid;
+  final String? channelName;
+  final String? appId;
+  final String? token;
+  final String? acceptedBy;
+  final DateTime? acceptedAt;
+  final int? version;
+
+  LiveGuestAcceptedEvent({
+    required this.liveId,
+    required this.socialMediaLiveId,
+    required this.userId,
+    required this.seatIndex,
+    required this.agoraUid,
+    this.channelName,
+    this.appId,
+    this.token,
+    this.acceptedBy,
+    this.acceptedAt,
+    this.version,
+  });
+
+  factory LiveGuestAcceptedEvent.fromJson(Map<String, dynamic> json) {
+    return LiveGuestAcceptedEvent(
+      liveId: json['liveId']?.toString() ?? '',
+      socialMediaLiveId: _asInt(json['socialMediaLiveId']) ?? 0,
+      userId: json['userId']?.toString() ?? '',
+      seatIndex: json['seatIndex'] ?? 0,
+      agoraUid: json['agoraUid'] ?? 0,
+      channelName: json['channelName'],
+      appId: json['appId'],
+      token: json['token'],
+      acceptedBy: json['acceptedBy']?.toString(),
+      acceptedAt: DateTime.tryParse(json['acceptedAt']?.toString() ?? ''),
+      version: _asInt(json['version']),
+    );
+  }
+}
+
+class LiveGuestRejectedEvent {
+  final String liveId;
+  final String userId;
+  final String? reason;
+
+  LiveGuestRejectedEvent({
+    required this.liveId,
+    required this.userId,
+    this.reason,
+  });
+
+  factory LiveGuestRejectedEvent.fromJson(Map<String, dynamic> json) {
+    return LiveGuestRejectedEvent(
+      liveId: json['liveId']?.toString() ?? '',
+      userId: json['userId']?.toString() ?? '',
+      reason: json['reason'],
+    );
+  }
+}
+
+class LiveCoHostJoinedEvent {
+  final String liveId;
+  final String userId;
+  final int agoraUid;
+  final int seatIndex;
+  final String role;
+  final String firstName;
+  final String lastName;
+  final String? userImage;
+  final bool microphoneMuted;
+  final bool cameraEnabled;
+
+  LiveCoHostJoinedEvent({
+    required this.liveId,
+    required this.userId,
+    required this.agoraUid,
+    required this.seatIndex,
+    required this.role,
+    required this.firstName,
+    required this.lastName,
+    this.userImage,
+    required this.microphoneMuted,
+    required this.cameraEnabled,
+  });
+
+  factory LiveCoHostJoinedEvent.fromJson(Map<String, dynamic> json) {
+    return LiveCoHostJoinedEvent(
+      liveId: json['liveId']?.toString() ?? '',
+      userId: json['userId']?.toString() ?? '',
+      agoraUid: json['agoraUid'] ?? 0,
+      seatIndex: json['seatIndex'] ?? 0,
+      role: json['role'] ?? 'coHost',
+      firstName: json['firstName'] ?? '',
+      lastName: json['lastName'] ?? '',
+      userImage: json['userImage'] ?? json['user_image'],
+      microphoneMuted: json['microphoneMuted'] ?? false,
+      cameraEnabled: json['cameraEnabled'] ?? true,
+    );
+  }
+}
+
+class LiveCoHostMediaStateEvent {
+  final String liveId;
+  final String userId;
+  final bool? microphoneMuted;
+  final bool? cameraEnabled;
+
+  LiveCoHostMediaStateEvent({
+    required this.liveId,
+    required this.userId,
+    this.microphoneMuted,
+    this.cameraEnabled,
+  });
+
+  factory LiveCoHostMediaStateEvent.fromJson(Map<String, dynamic> json) {
+    return LiveCoHostMediaStateEvent(
+      liveId: json['liveId']?.toString() ?? '',
+      userId: json['userId']?.toString() ?? '',
+      microphoneMuted: json['microphoneMuted'],
+      cameraEnabled: json['cameraEnabled'],
+    );
+  }
+}
+
+enum LiveSocketConnectionState { disconnected, connecting, connected, error }

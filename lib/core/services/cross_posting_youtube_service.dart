@@ -69,7 +69,9 @@ class CrossPostingYoutubeService {
   Future<Uri> authenticate() async {
     _log('[STEP 1] generateYoutubeAuthUrl — start');
     final authUrl = await fetchAuthUrl();
-    _log('[STEP 2] open Google OAuth — authUrl host=${Uri.tryParse(authUrl)?.host}');
+    _log(
+      '[STEP 2] open Google OAuth — authUrl host=${Uri.tryParse(authUrl)?.host}',
+    );
     final result = await FlutterWebAuth2.authenticate(
       url: authUrl,
       callbackUrlScheme: 'allneeda',
@@ -113,9 +115,7 @@ class CrossPostingYoutubeService {
     final error = callbackUri.queryParameters['error'];
     if (error != null && error.isNotEmpty) {
       _log('[STEP 4] FAILED — callback error=$error');
-      throw Exception(
-        callbackUri.queryParameters['message'] ?? error,
-      );
+      throw Exception(callbackUri.queryParameters['message'] ?? error);
     }
 
     final status = callbackUri.queryParameters['status'];
@@ -132,12 +132,15 @@ class CrossPostingYoutubeService {
     );
 
     final callbackChannelId = _callbackChannelId(callbackUri);
-    final callbackChannelName = callbackUri.queryParameters['accountName'] ??
+    final callbackChannelName =
+        callbackUri.queryParameters['accountName'] ??
         callbackUri.queryParameters['channelName'] ??
         callbackUri.queryParameters['channelTitle'];
 
     if (callbackChannelId != null) {
-      _log('[STEP 4] callback channelId=$callbackChannelId name=$callbackChannelName');
+      _log(
+        '[STEP 4] callback channelId=$callbackChannelId name=$callbackChannelName',
+      );
     }
 
     final tokenForVerify = accessToken;
@@ -168,7 +171,9 @@ class CrossPostingYoutubeService {
     if (status == 'success' &&
         connectionId != null &&
         connectionId.isNotEmpty) {
-      _log('[STEP 4] path=pre-saved — connectionId=$connectionId (skip verify/save)');
+      _log(
+        '[STEP 4] path=pre-saved — connectionId=$connectionId (skip verify/save)',
+      );
       final meta = YoutubeConnectionMeta(
         userId: callbackUserId ?? mongoUserId,
         connectionId: connectionId,
@@ -228,7 +233,9 @@ class CrossPostingYoutubeService {
     }
     _log('[STEP 6] no existing YouTube connection — will save');
 
-    final verified = ApiEndpoints.parseYoutubeVerifyResponse(verifyResponse.data);
+    final verified = ApiEndpoints.parseYoutubeVerifyResponse(
+      verifyResponse.data,
+    );
     _log(
       '[STEP 5] parsed => externalUserId=${verified?.externalUserId}, '
       'accountName=${verified?.accountName}, '
@@ -237,7 +244,9 @@ class CrossPostingYoutubeService {
     );
 
     final accessToken =
-        verified?.accessToken ?? fallbackAccessToken ?? verifyBody['accessToken']?.toString();
+        verified?.accessToken ??
+        fallbackAccessToken ??
+        verifyBody['accessToken']?.toString();
     if (accessToken == null || accessToken.isEmpty) {
       _log('[STEP 5] FAILED — access token missing after verify');
       throw Exception('YouTube access token missing after verification');
@@ -324,7 +333,9 @@ class CrossPostingYoutubeService {
     );
   }
 
-  Future<Map<String, dynamic>?> _findYoutubeConnection(String mongoUserId) async {
+  Future<Map<String, dynamic>?> _findYoutubeConnection(
+    String mongoUserId,
+  ) async {
     final connections = await fetchConnections(mongoUserId);
     if (connections == null) {
       _log('[STEP 6/8] connections list=null');
@@ -352,7 +363,9 @@ class CrossPostingYoutubeService {
   }
 
   /// `GET /cross-posting/api/social/connections/:userId`
-  Future<List<Map<String, dynamic>>?> fetchConnections(String mongoUserId) async {
+  Future<List<Map<String, dynamic>>?> fetchConnections(
+    String mongoUserId,
+  ) async {
     final url = '${ApiEndpoints.crossPostingConnections}/$mongoUserId';
     _log('GET $url');
 
@@ -382,6 +395,5 @@ class YoutubeConnectionMeta {
   final String? externalUserId;
   final String? accountName;
 
-  bool get isComplete =>
-      connectionId != null && connectionId!.isNotEmpty;
+  bool get isComplete => connectionId != null && connectionId!.isNotEmpty;
 }

@@ -60,16 +60,15 @@ class CreateRoomParams extends Equatable {
 
   @override
   List<Object?> get props => [
-        roomCategoriesId,
-        roomSubCategoriesId,
-        roomName,
-        roomType,
-        title,
-        description,
-        coverImage,
-        url,
-        emoji,
-        status,
-      ];
+    roomCategoriesId,
+    roomSubCategoriesId,
+    roomName,
+    roomType,
+    title,
+    description,
+    coverImage,
+    url,
+    emoji,
+    status,
+  ];
 }
-

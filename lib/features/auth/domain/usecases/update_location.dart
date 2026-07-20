@@ -19,13 +19,10 @@ class UpdateLocation {
 
 /// Parameters for UpdateLocation use case
 class UpdateLocationParams extends Equatable {
-  const UpdateLocationParams({
-    required this.coordinates,
-  });
+  const UpdateLocationParams({required this.coordinates});
 
   final List<double> coordinates;
 
   @override
   List<Object> get props => [coordinates];
 }
-

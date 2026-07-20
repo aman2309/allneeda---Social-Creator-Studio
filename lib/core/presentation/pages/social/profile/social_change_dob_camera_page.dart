@@ -41,7 +41,8 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
       featureName: 'camera',
     );
     if (!hasCam) {
-      if (mounted) setState(() => _errorMessage = 'Camera permission is required');
+      if (mounted)
+        setState(() => _errorMessage = 'Camera permission is required');
       return;
     }
 
@@ -154,7 +155,9 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
   }
 
   Future<void> _capturePhoto() async {
-    if (_isCapturing || _controller == null || !_controller!.value.isInitialized) {
+    if (_isCapturing ||
+        _controller == null ||
+        !_controller!.value.isInitialized) {
       return;
     }
     setState(() => _isCapturing = true);
@@ -164,7 +167,10 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
 
       if (photo.path.isEmpty || !mounted) return;
 
-      final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
+      final profileProvider = Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      );
       final pendingDob = profileProvider.pendingDobForVerification;
 
       if (pendingDob == null) {
@@ -197,9 +203,7 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
         fit: StackFit.expand,
         children: [
           // Live camera preview - full screen
-          Positioned.fill(
-            child: _buildCameraPreview(),
-          ),
+          Positioned.fill(child: _buildCameraPreview()),
           // Close button - top left
           Positioned(
             top: MediaQuery.of(context).padding.top + 16.h,
@@ -213,11 +217,7 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
                   color: Colors.white.withOpacity(0.25),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.close,
-                  size: 24.w,
-                  color: Colors.white,
-                ),
+                child: Icon(Icons.close, size: 24.w, color: Colors.white),
               ),
             ),
           ),
@@ -234,10 +234,7 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
                   height: 82.w,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.white,
-                      width: 4.w,
-                    ),
+                    border: Border.all(color: Colors.white, width: 4.w),
                     gradient: _isCapturing
                         ? null
                         : const LinearGradient(
@@ -246,21 +243,18 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
                               AppColors.dashboardOrange,
                             ],
                           ),
-                    color: _isCapturing
-                        ? Colors.white.withOpacity(0.3)
-                        : null,
+                    color: _isCapturing ? Colors.white.withOpacity(0.3) : null,
                   ),
                   child: _isCapturing
                       ? SizedBox(
                           width: 24.w,
                           height: 24.w,
-                          child: const ThemedLoader(useLightColor: true, strokeWidth: 2),
+                          child: const ThemedLoader(
+                            useLightColor: true,
+                            strokeWidth: 2,
+                          ),
                         )
-                      : Icon(
-                          Icons.camera_alt,
-                          size: 36.w,
-                          color: Colors.white,
-                        ),
+                      : Icon(Icons.camera_alt, size: 36.w, color: Colors.white),
                 ),
               ),
             ),
@@ -270,4 +264,3 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
     );
   }
 }
-

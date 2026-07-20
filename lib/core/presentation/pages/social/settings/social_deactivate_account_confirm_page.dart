@@ -47,9 +47,7 @@ class SocialDeactivateAccountConfirmPage extends StatelessWidget {
                 child: _DescriptionText(),
               ),
             ),
-            _DeactivateButton(
-              deactivateExtra: deactivateExtra,
-            ),
+            _DeactivateButton(deactivateExtra: deactivateExtra),
             SizedBox(height: 20.h),
           ],
         ),
@@ -272,16 +270,19 @@ class _DeactivateButtonState extends State<_DeactivateButton> {
                   ? SizedBox(
                       width: 24.w,
                       height: 24.w,
-                      child: const ThemedLoader(useLightColor: true, strokeWidth: 2),
+                      child: const ThemedLoader(
+                        useLightColor: true,
+                        strokeWidth: 2,
+                      ),
                     )
                   : Text(
-                'Deactivate account',
-                style: AppTypography.bodyMedium.copyWith(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-              ),
+                      'Deactivate account',
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                      ),
+                    ),
             ),
           ),
         ),

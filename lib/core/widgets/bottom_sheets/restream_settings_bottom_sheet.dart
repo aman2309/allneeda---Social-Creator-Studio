@@ -136,10 +136,7 @@ class _RestreamSettingsBottomSheetState
           SnackBar(
             content: Text(
               'Authentication error: $e',
-              style: GoogleFonts.poppins(
-                fontSize: 14.sp,
-                color: Colors.white,
-              ),
+              style: GoogleFonts.poppins(fontSize: 14.sp, color: Colors.white),
             ),
             backgroundColor: Colors.red,
           ),
@@ -167,10 +164,7 @@ class _RestreamSettingsBottomSheetState
       SnackBar(
         content: Text(
           'Disconnected from Restream',
-          style: GoogleFonts.poppins(
-            fontSize: 14.sp,
-            color: Colors.white,
-          ),
+          style: GoogleFonts.poppins(fontSize: 14.sp, color: Colors.white),
         ),
         backgroundColor: Colors.orange,
       ),
@@ -183,10 +177,7 @@ class _RestreamSettingsBottomSheetState
         SnackBar(
           content: Text(
             'Please connect to Restream first',
-            style: GoogleFonts.poppins(
-              fontSize: 14.sp,
-              color: Colors.white,
-            ),
+            style: GoogleFonts.poppins(fontSize: 14.sp, color: Colors.white),
           ),
           backgroundColor: Colors.red,
         ),
@@ -228,11 +219,7 @@ class _RestreamSettingsBottomSheetState
               padding: EdgeInsets.all(20.w),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.share,
-                    color: Colors.white,
-                    size: 24.w,
-                  ),
+                  Icon(Icons.share, color: Colors.white, size: 24.w),
                   SizedBox(width: 12.w),
                   Text(
                     'Broadcast to Social Media',
@@ -245,11 +232,7 @@ class _RestreamSettingsBottomSheetState
                   const Spacer(),
                   GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
-                    child: Icon(
-                      Icons.close,
-                      color: Colors.white,
-                      size: 24.w,
-                    ),
+                    child: Icon(Icons.close, color: Colors.white, size: 24.w),
                   ),
                 ],
               ),
@@ -323,9 +306,7 @@ class _RestreamSettingsBottomSheetState
                     decoration: BoxDecoration(
                       color: Colors.blue.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8.r),
-                      border: Border.all(
-                        color: Colors.blue.withOpacity(0.3),
-                      ),
+                      border: Border.all(color: Colors.blue.withOpacity(0.3)),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,

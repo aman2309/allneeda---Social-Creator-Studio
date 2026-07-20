@@ -80,8 +80,8 @@ class _StudioInspirationSectionState extends State<StudioInspirationSection> {
               children: [
                 SizedBox(width: 16.w),
                 _InspirationTab(
-                  label: l10n
-                          .translate('allneedaStudioInspirationTabTopics') ??
+                  label:
+                      l10n.translate('allneedaStudioInspirationTabTopics') ??
                       'Trending topics',
                   isSelected: _selectedInspirationTab == 0,
                   onTap: () => setState(() => _selectedInspirationTab = 0),
@@ -90,7 +90,7 @@ class _StudioInspirationSectionState extends State<StudioInspirationSection> {
                 _InspirationTab(
                   label:
                       l10n.translate('allneedaStudioInspirationTabPosts') ??
-                          'Trending posts',
+                      'Trending posts',
                   isSelected: _selectedInspirationTab == 1,
                   onTap: () => setState(() => _selectedInspirationTab = 1),
                 ),
@@ -98,7 +98,7 @@ class _StudioInspirationSectionState extends State<StudioInspirationSection> {
                 _InspirationTab(
                   label:
                       l10n.translate('allneedaStudioInspirationTabCreators') ??
-                          'Trending creators',
+                      'Trending creators',
                   isSelected: _selectedInspirationTab == 2,
                   onTap: () => setState(() => _selectedInspirationTab = 2),
                 ),
@@ -201,10 +201,7 @@ class _TrendingItem {
 }
 
 class _TrendingItemRow extends StatelessWidget {
-  const _TrendingItemRow({
-    required this.item,
-    required this.onTap,
-  });
+  const _TrendingItemRow({required this.item, required this.onTap});
 
   final _TrendingItem item;
   final VoidCallback onTap;
@@ -315,4 +312,3 @@ class _TrendingItemRow extends StatelessWidget {
     );
   }
 }
-

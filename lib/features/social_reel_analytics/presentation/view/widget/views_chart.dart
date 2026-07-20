@@ -20,17 +20,12 @@ class ViewsChart extends StatelessWidget {
       return SizedBox(
         height: 270.h,
         child: const Center(
-          child: Text(
-            "No Data",
-            style: TextStyle(color: Colors.white),
-          ),
+          child: Text("No Data", style: TextStyle(color: Colors.white)),
         ),
       );
     }
 
-    final maxValue = insights
-        .map((e) => e.views.toDouble())
-        .reduce(max);
+    final maxValue = insights.map((e) => e.views.toDouble()).reduce(max);
 
     double maxY = 6000;
 
@@ -51,9 +46,7 @@ class ViewsChart extends StatelessWidget {
 
           backgroundColor: Colors.transparent,
 
-          borderData: FlBorderData(
-            show: false,
-          ),
+          borderData: FlBorderData(show: false),
 
           gridData: FlGridData(
             drawVerticalLine: false,
@@ -68,7 +61,6 @@ class ViewsChart extends StatelessWidget {
           ),
 
           titlesData: FlTitlesData(
-
             topTitles: const AxisTitles(),
 
             leftTitles: const AxisTitles(),
@@ -79,14 +71,11 @@ class ViewsChart extends StatelessWidget {
                 reservedSize: 40.w,
                 interval: maxY / 3,
                 getTitlesWidget: (value, meta) {
-
                   if (value == 0) {
                     return _rightTitle("0");
                   }
 
-                  return _rightTitle(
-                    "${(value / 1000).toInt()}k",
-                  );
+                  return _rightTitle("${(value / 1000).toInt()}k");
                 },
               ),
             ),
@@ -97,18 +86,12 @@ class ViewsChart extends StatelessWidget {
                 reservedSize: 28.h,
 
                 getTitlesWidget: (value, meta) {
-
                   if (value.toInt() == 0) {
-                    return _bottomTitle(
-                      insights.first.label,
-                    );
+                    return _bottomTitle(insights.first.label);
                   }
 
-                  if (value.toInt() ==
-                      insights.length - 1) {
-                    return _bottomTitle(
-                      insights.last.label,
-                    );
+                  if (value.toInt() == insights.length - 1) {
+                    return _bottomTitle(insights.last.label);
                   }
 
                   return const SizedBox();
@@ -118,9 +101,7 @@ class ViewsChart extends StatelessWidget {
           ),
 
           lineBarsData: [
-
             LineChartBarData(
-
               isCurved: false,
 
               barWidth: 2,
@@ -131,12 +112,8 @@ class ViewsChart extends StatelessWidget {
 
               spots: List.generate(
                 insights.length,
-                    (index) => FlSpot(
-                  index.toDouble(),
-                  insights[index]
-                      .views
-                      .toDouble(),
-                ),
+                (index) =>
+                    FlSpot(index.toDouble(), insights[index].views.toDouble()),
               ),
 
               belowBarData: BarAreaData(
@@ -145,12 +122,9 @@ class ViewsChart extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
+                    const Color(0xffFF2D73).withOpacity(.35),
 
-                    const Color(0xffFF2D73)
-                        .withOpacity(.35),
-
-                    const Color(0xffFF2D73)
-                        .withOpacity(.02),
+                    const Color(0xffFF2D73).withOpacity(.02),
                   ],
                 ),
               ),
@@ -158,23 +132,18 @@ class ViewsChart extends StatelessWidget {
               dotData: FlDotData(
                 show: true,
 
-                getDotPainter:
-                    (spot, percent, bar, index) {
-
-                  if (index ==
-                      insights.length - 1) {
+                getDotPainter: (spot, percent, bar, index) {
+                  if (index == insights.length - 1) {
                     return FlDotCirclePainter(
                       radius: 3.5.r,
-                      color: const Color(
-                          0xffFF2D73),
+                      color: const Color(0xffFF2D73),
                       strokeWidth: 0,
                     );
                   }
 
                   return FlDotCirclePainter(
                     radius: 2.r,
-                    color: const Color(
-                        0xffFF2D73),
+                    color: const Color(0xffFF2D73),
                     strokeWidth: 0,
                   );
                 },
@@ -205,10 +174,7 @@ class ViewsChart extends StatelessWidget {
       padding: EdgeInsets.only(left: 10.w),
       child: Text(
         text,
-        style: TextStyle(
-          color: Colors.white60,
-          fontSize: 13.sp,
-        ),
+        style: TextStyle(color: Colors.white60, fontSize: 13.sp),
       ),
     );
   }

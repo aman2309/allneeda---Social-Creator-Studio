@@ -58,15 +58,15 @@ class ReferralSendToSheetConfig extends Equatable {
 
   @override
   List<Object?> get props => [
-        title,
-        shareLinkButtonText,
-        searchPlaceholder,
-        frequentlyContactedTitle,
-        allContactsTitle,
-        sendButtonText,
-        frequentlyContacted,
-        allContacts,
-      ];
+    title,
+    shareLinkButtonText,
+    searchPlaceholder,
+    frequentlyContactedTitle,
+    allContactsTitle,
+    sendButtonText,
+    frequentlyContacted,
+    allContacts,
+  ];
 }
 
 class ReferralShareSheetAction extends Equatable {

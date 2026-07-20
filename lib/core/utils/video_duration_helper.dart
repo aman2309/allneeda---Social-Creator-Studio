@@ -41,7 +41,9 @@ class FeedVideoSourceCache {
   static Future<String?> remuxToCache(String videoUrl) {
     return _remuxFutures.putIfAbsent(videoUrl, () async {
       try {
-        return _enqueueRemux(() => remuxNetworkVideoToProgressiveCache(videoUrl));
+        return _enqueueRemux(
+          () => remuxNetworkVideoToProgressiveCache(videoUrl),
+        );
       } finally {
         _remuxFutures.remove(videoUrl);
       }
@@ -75,9 +77,7 @@ class FeedVideoSourceCache {
     }
   }
 
-  static Future<String?> _enqueueRemux(
-    Future<String?> Function() remux,
-  ) async {
+  static Future<String?> _enqueueRemux(Future<String?> Function() remux) async {
     final previous = _remuxChain;
     final gate = Completer<void>();
     _remuxChain = gate.future;
@@ -99,9 +99,7 @@ Future<bool> isFragmentedMp4NetworkUrl(
 
   final client = HttpClient();
   try {
-    final request = await client
-        .getUrl(Uri.parse(videoUrl))
-        .timeout(timeout);
+    final request = await client.getUrl(Uri.parse(videoUrl)).timeout(timeout);
     request.headers.set(HttpHeaders.rangeHeader, 'bytes=0-262143');
     final response = await request.close().timeout(timeout);
     if (response.statusCode != 206 && response.statusCode != 200) {
@@ -134,9 +132,9 @@ Future<bool> _isValidLocalPlaybackFile(File file) async {
   final length = await file.length();
   if (length < 48 * 1024) return false;
   try {
-    final session = await FFprobeKit.getMediaInformation(file.path).timeout(
-      const Duration(seconds: 8),
-    );
+    final session = await FFprobeKit.getMediaInformation(
+      file.path,
+    ).timeout(const Duration(seconds: 8));
     final info = session.getMediaInformation();
     final seconds = _parseDurationSeconds(info?.getDuration());
     return seconds != null && seconds > 0;
@@ -145,7 +143,8 @@ Future<bool> _isValidLocalPlaybackFile(File file) async {
   }
 }
 
-Future<bool> _isValidRemuxCacheFile(File file) => _isValidLocalPlaybackFile(file);
+Future<bool> _isValidRemuxCacheFile(File file) =>
+    _isValidLocalPlaybackFile(file);
 
 /// Downloads the full reel to disk for gapless local playback.
 Future<String?> downloadNetworkVideoForPlayback(
@@ -175,10 +174,7 @@ Future<String?> downloadNetworkVideoForPlayback(
     }
 
     final sink = outputFile.openWrite();
-    await response
-        .timeout(timeout)
-        .forEach(sink.add)
-        .whenComplete(sink.close);
+    await response.timeout(timeout).forEach(sink.add).whenComplete(sink.close);
 
     if (await _isValidLocalPlaybackFile(outputFile)) {
       return outputPath;
@@ -282,9 +278,9 @@ Future<Duration?> probeNetworkVideoDuration(
   if (!isNetworkVideoUrl(videoUrl)) return null;
 
   try {
-    final session = await FFprobeKit.getMediaInformation(videoUrl).timeout(
-      timeout,
-    );
+    final session = await FFprobeKit.getMediaInformation(
+      videoUrl,
+    ).timeout(timeout);
     final info = session.getMediaInformation();
     if (info == null) return null;
 
@@ -399,8 +395,7 @@ Duration effectiveVideoPosition({
   if (reported.inMilliseconds > 0) return reported;
 
   if (controller.value.isPlaying && playbackStartedAt != null) {
-    return playbackStartPosition +
-        DateTime.now().difference(playbackStartedAt);
+    return playbackStartPosition + DateTime.now().difference(playbackStartedAt);
   }
   return reported;
 }

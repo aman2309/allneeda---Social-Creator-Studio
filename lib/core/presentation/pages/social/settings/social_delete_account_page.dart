@@ -20,7 +20,6 @@ class DeleteAccountPage extends StatefulWidget {
 }
 
 class _DeleteAccountPageState extends State<DeleteAccountPage> {
-
   String? selectedReason;
   final TextEditingController _otherController = TextEditingController();
   bool _isLoading = false;
@@ -29,7 +28,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     "Privacy concerns",
     "Too many notifications",
     "Found a better app",
-    "Other"
+    "Other",
   ];
 
   @override
@@ -39,7 +38,6 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
       body: SafeArea(
         child: Column(
           children: [
-
             /// 🔹 HEADER
             // Padding(
             //   padding: EdgeInsets.fromLTRB(18.w, 24.h, 18.w, 0),
@@ -79,7 +77,6 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: 18.w),
                 children: [
-
                   ...reasons.map((reason) {
                     return Container(
                       margin: EdgeInsets.only(bottom: 10.h),
@@ -132,9 +129,11 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 18.w),
               child: GestureDetector(
-                onTap: _isLoading ? null : () {
-                  _showDeactivateSuggestion(context);
-                },
+                onTap: _isLoading
+                    ? null
+                    : () {
+                        _showDeactivateSuggestion(context);
+                      },
                 child: Container(
                   height: 50.h,
                   decoration: BoxDecoration(
@@ -160,7 +159,6 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     );
   }
 
-
   /// 🔥 SAME DIALOG (NO CHANGE)
   void _showDeactivateSuggestion(BuildContext parentContext) {
     showDialog(
@@ -168,7 +166,10 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: const Color(0xFF1C1C1C),
-          title: const Text("Instead of deleting?", style: TextStyle(color: Colors.white)),
+          title: const Text(
+            "Instead of deleting?",
+            style: TextStyle(color: Colors.white),
+          ),
           content: const Text(
             "You can temporarily deactivate your account instead of permanently deleting it.",
             style: TextStyle(color: Colors.white70),
@@ -204,7 +205,10 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
       builder: (_) {
         return AlertDialog(
           backgroundColor: const Color(0xFF1C1C1C),
-          title: const Text("Delete Account?", style: TextStyle(color: Colors.white)),
+          title: const Text(
+            "Delete Account?",
+            style: TextStyle(color: Colors.white),
+          ),
           content: const Text(
             "This action is permanent and cannot be undone.",
             style: TextStyle(color: Colors.white70),
@@ -255,10 +259,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
       Navigator.pop(context); // close loader
 
       /// 🔥 SUCCESS
-      AppSnackbar.showSuccess(
-        "Account deleted successfully",
-        context: context,
-      );
+      AppSnackbar.showSuccess("Account deleted successfully", context: context);
 
       /// 🔥 CLEAR CACHE (UNCHANGED)
       context.read<SocialReelProvider>().clearCacheOnLogout();
@@ -272,7 +273,6 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
       if (mounted) {
         context.go(AppRoutes.login);
       }
-
     } catch (e) {
       Navigator.pop(context);
 
@@ -280,6 +280,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     }
   }
 }
+
 class _HeaderSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

@@ -13,4 +13,3 @@ class CheckUserOnline {
     return await repository.checkUserOnline(userId);
   }
 }
-

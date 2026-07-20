@@ -6,8 +6,7 @@ import '../models/user_address_model.dart';
 import 'user_address_remote_data_source.dart';
 
 /// User addresses remote data source implementation
-class UserAddressRemoteDataSourceImpl
-    implements UserAddressRemoteDataSource {
+class UserAddressRemoteDataSourceImpl implements UserAddressRemoteDataSource {
   UserAddressRemoteDataSourceImpl(this._dioClient);
 
   final DioClient _dioClient;
@@ -20,10 +19,7 @@ class UserAddressRemoteDataSourceImpl
     try {
       final response = await _dioClient.get(
         ApiEndpoints.getUserAddressesByAuth,
-        queryParameters: {
-          'page': page,
-          'limit': limit,
-        },
+        queryParameters: {'page': page, 'limit': limit},
       );
 
       if (response.statusCode == 200) {
@@ -31,8 +27,10 @@ class UserAddressRemoteDataSourceImpl
         if (data is Map<String, dynamic> && data['success'] == true) {
           final items = data['data'] as List<dynamic>? ?? [];
           return items
-              .map((item) =>
-                  UserAddressModel.fromJson(item as Map<String, dynamic>))
+              .map(
+                (item) =>
+                    UserAddressModel.fromJson(item as Map<String, dynamic>),
+              )
               .toList();
         }
         throw const ServerException('Invalid response format');
@@ -206,6 +204,3 @@ class UserAddressRemoteDataSourceImpl
     }
   }
 }
-
-
-

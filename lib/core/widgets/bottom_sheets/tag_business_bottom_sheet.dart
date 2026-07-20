@@ -16,7 +16,6 @@ class TagBusinessSheetResult {
 
   final List<BusinessTag> selected;
 
-
   String get displayLabel {
     if (selected.isEmpty) return '';
     final name = selected.first.name.trim();
@@ -62,10 +61,7 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
     _loadBusinessTags();
   }
 
-
-  Future<void> _loadBusinessTags({
-    String? search,
-  }) async {
+  Future<void> _loadBusinessTags({String? search}) async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -83,14 +79,14 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
     if (!mounted) return;
 
     result.fold(
-          (failure) {
+      (failure) {
         setState(() {
           _isLoading = false;
           _errorMessage = failure.message ?? 'Failed to load businesses';
           _businesses = [];
         });
       },
-          (response) {
+      (response) {
         setState(() {
           _isLoading = false;
           _businesses = response.data;
@@ -98,6 +94,7 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
       },
     );
   }
+
   void _selectAndClose(BusinessTag tag) {
     if (!mounted) return;
 
@@ -109,12 +106,11 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
       return;
     }
 
-    Navigator.of(context).pop(
-      TagBusinessSheetResult(
-        selected: <BusinessTag>[tag],
-      ),
-    );
+    Navigator.of(
+      context,
+    ).pop(TagBusinessSheetResult(selected: <BusinessTag>[tag]));
   }
+
   Color _parseColor(String? hex) {
     if (hex == null || hex.isEmpty) {
       return const Color(0xFFFF6B6B);
@@ -250,9 +246,7 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
                   focusedBorderColor: Colors.transparent,
                   textColor: Colors.white,
                   onChanged: (value) {
-                    _loadBusinessTags(
-                      search: value.trim(),
-                    );
+                    _loadBusinessTags(search: value.trim());
                   },
                 ),
                 SizedBox(height: 20.h),
@@ -287,16 +281,16 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
                   )
                 else if (visibleTags.isEmpty)
                   // _buildNoResultsView()
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24.h),
-                      child: Text(
-                        'No Data Found',
-                        style: GoogleFonts.roboto(
-                          fontSize: 14.sp,
-                          color: Colors.white70,
-                        ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24.h),
+                    child: Text(
+                      'No Data Found',
+                      style: GoogleFonts.roboto(
+                        fontSize: 14.sp,
+                        color: Colors.white70,
                       ),
-                    )
+                    ),
+                  )
                 else if (visibleTags.isEmpty)
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 24.h),

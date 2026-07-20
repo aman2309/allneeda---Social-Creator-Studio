@@ -20,10 +20,7 @@ class PaymentMethodRemoteDataSourceImpl
     try {
       final response = await _dioClient.get(
         ApiEndpoints.getPaymentMethodsByAuth,
-        queryParameters: {
-          'page': page,
-          'limit': limit,
-        },
+        queryParameters: {'page': page, 'limit': limit},
       );
 
       if (response.statusCode == 200) {
@@ -31,8 +28,10 @@ class PaymentMethodRemoteDataSourceImpl
         if (data is Map<String, dynamic> && data['success'] == true) {
           final items = data['data'] as List<dynamic>? ?? [];
           return items
-              .map((item) =>
-                  PaymentMethodModel.fromJson(item as Map<String, dynamic>))
+              .map(
+                (item) =>
+                    PaymentMethodModel.fromJson(item as Map<String, dynamic>),
+              )
               .toList();
         }
         throw const ServerException('Invalid response format');
@@ -68,4 +67,3 @@ class PaymentMethodRemoteDataSourceImpl
     }
   }
 }
-

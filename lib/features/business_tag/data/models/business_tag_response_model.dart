@@ -17,10 +17,9 @@ class BusinessTagResponseModel {
     return BusinessTagResponseModel(
       success: json['success'] as bool? ?? false,
       message: json['message'] as String? ?? '',
-      data: (json['data'] as List<dynamic>?)
-              ?.map(
-                (e) => BusinessTagModel.fromJson(e as Map<String, dynamic>),
-              )
+      data:
+          (json['data'] as List<dynamic>?)
+              ?.map((e) => BusinessTagModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
       pagination: json['pagination'] != null

@@ -62,13 +62,13 @@ class ReelCommentModel extends ReelComment {
           : DateTime.now(),
       createdBy: json['created_by'] != null
           ? (json['created_by'] is String
-              ? int.tryParse(json['created_by'] as String)
-              : json['created_by'] as int?)
+                ? int.tryParse(json['created_by'] as String)
+                : json['created_by'] as int?)
           : null,
       updatedBy: json['updated_by'] != null
           ? (json['updated_by'] is String
-              ? int.tryParse(json['updated_by'] as String)
-              : json['updated_by'] as int?)
+                ? int.tryParse(json['updated_by'] as String)
+                : json['updated_by'] as int?)
           : null,
       realPostCommentId: json['Real_Post_Comment_id'] as int?,
       likeCount: json['likeCount'] as int? ?? 0,
@@ -79,9 +79,9 @@ class ReelCommentModel extends ReelComment {
       commentId: json['Comment_id'] as int?,
       reelCommentIds: json['Reel_Comments'] != null
           ? (json['Reel_Comments'] as List<dynamic>)
-              .map((e) => e is int ? e : int.tryParse(e.toString()) ?? 0)
-              .where((id) => id > 0)
-              .toList()
+                .map((e) => e is int ? e : int.tryParse(e.toString()) ?? 0)
+                .where((id) => id > 0)
+                .toList()
           : const [],
       commentCount: json['commentCount'] as int? ?? 0,
       url: json['url'] as String? ?? '',

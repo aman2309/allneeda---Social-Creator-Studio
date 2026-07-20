@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -9,7 +8,8 @@ import 'package:video_player/video_player.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 
 class StoryContent extends StatefulWidget {
-  const StoryContent({super.key,
+  const StoryContent({
+    super.key,
     required this.story,
     this.onVideoInitialized,
     this.onVideoComplete,
@@ -193,17 +193,16 @@ class _StoryContentState extends State<StoryContent> {
     super.dispose();
   }
 
-
   bool get _showAsAudioStory =>
       widget.story.isAudioStory ||
-          AudioPostUtils.isAudioPost(
-            songImage: widget.story.songImage,
-            postType: widget.story.postType,
-            songs: widget.story.songs,
-            videoUrls: widget.story.videoUrls,
-            imageUrls: widget.story.images,
-          ) ||
-          (widget.story.audioPlaybackUrl != null && !widget.story.hasVideo);
+      AudioPostUtils.isAudioPost(
+        songImage: widget.story.songImage,
+        postType: widget.story.postType,
+        songs: widget.story.songs,
+        videoUrls: widget.story.videoUrls,
+        imageUrls: widget.story.images,
+      ) ||
+      (widget.story.audioPlaybackUrl != null && !widget.story.hasVideo);
 
   @override
   Widget build(BuildContext context) {

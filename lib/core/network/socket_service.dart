@@ -20,28 +20,46 @@ class SocketService {
   bool _isConnecting = false;
 
   // Stream controllers for socket events
-  final _connectedController = StreamController<Map<String, dynamic>>.broadcast();
-  final _receiveMessageController = StreamController<Map<String, dynamic>>.broadcast();
-  final _messageSentController = StreamController<Map<String, dynamic>>.broadcast();
-  final _userTypingController = StreamController<Map<String, dynamic>>.broadcast();
-  final _chatHistoryController = StreamController<Map<String, dynamic>>.broadcast();
-  final _onlineUsersController = StreamController<Map<String, dynamic>>.broadcast();
-  final _userOnlineStatusController = StreamController<Map<String, dynamic>>.broadcast();
-  final _userConnectedController = StreamController<Map<String, dynamic>>.broadcast();
-  final _userDisconnectedController = StreamController<Map<String, dynamic>>.broadcast();
+  final _connectedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _receiveMessageController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _messageSentController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _userTypingController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _chatHistoryController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _onlineUsersController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _userOnlineStatusController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _userConnectedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _userDisconnectedController =
+      StreamController<Map<String, dynamic>>.broadcast();
   final _errorController = StreamController<String>.broadcast();
   final _connectionStatusController = StreamController<bool>.broadcast();
 
   // Public streams
-  Stream<Map<String, dynamic>> get connectedStream => _connectedController.stream;
-  Stream<Map<String, dynamic>> get receiveMessageStream => _receiveMessageController.stream;
-  Stream<Map<String, dynamic>> get messageSentStream => _messageSentController.stream;
-  Stream<Map<String, dynamic>> get userTypingStream => _userTypingController.stream;
-  Stream<Map<String, dynamic>> get chatHistoryStream => _chatHistoryController.stream;
-  Stream<Map<String, dynamic>> get onlineUsersStream => _onlineUsersController.stream;
-  Stream<Map<String, dynamic>> get userOnlineStatusStream => _userOnlineStatusController.stream;
-  Stream<Map<String, dynamic>> get userConnectedStream => _userConnectedController.stream;
-  Stream<Map<String, dynamic>> get userDisconnectedStream => _userDisconnectedController.stream;
+  Stream<Map<String, dynamic>> get connectedStream =>
+      _connectedController.stream;
+  Stream<Map<String, dynamic>> get receiveMessageStream =>
+      _receiveMessageController.stream;
+  Stream<Map<String, dynamic>> get messageSentStream =>
+      _messageSentController.stream;
+  Stream<Map<String, dynamic>> get userTypingStream =>
+      _userTypingController.stream;
+  Stream<Map<String, dynamic>> get chatHistoryStream =>
+      _chatHistoryController.stream;
+  Stream<Map<String, dynamic>> get onlineUsersStream =>
+      _onlineUsersController.stream;
+  Stream<Map<String, dynamic>> get userOnlineStatusStream =>
+      _userOnlineStatusController.stream;
+  Stream<Map<String, dynamic>> get userConnectedStream =>
+      _userConnectedController.stream;
+  Stream<Map<String, dynamic>> get userDisconnectedStream =>
+      _userDisconnectedController.stream;
   Stream<String> get errorStream => _errorController.stream;
   Stream<bool> get connectionStatusStream => _connectionStatusController.stream;
 
@@ -138,67 +156,87 @@ class SocketService {
       if (kDebugMode) {
         debugPrint('SocketService: Received connected event: $data');
       }
-      _connectedController.add(data is Map ? Map<String, dynamic>.from(data) : {'data': data});
+      _connectedController.add(
+        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
+      );
     });
 
     _socket!.on('receive_message', (data) {
       if (kDebugMode) {
         debugPrint('SocketService: Received message: $data');
       }
-      _receiveMessageController.add(data is Map ? Map<String, dynamic>.from(data) : {'data': data});
+      _receiveMessageController.add(
+        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
+      );
     });
 
     _socket!.on('message_sent', (data) {
       if (kDebugMode) {
         debugPrint('SocketService: Message sent: $data');
       }
-      _messageSentController.add(data is Map ? Map<String, dynamic>.from(data) : {'data': data});
+      _messageSentController.add(
+        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
+      );
     });
 
     _socket!.on('user_typing', (data) {
       if (kDebugMode) {
         debugPrint('SocketService: User typing: $data');
       }
-      _userTypingController.add(data is Map ? Map<String, dynamic>.from(data) : {'data': data});
+      _userTypingController.add(
+        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
+      );
     });
 
     _socket!.on('chat_history', (data) {
       if (kDebugMode) {
         debugPrint('SocketService: Chat history: $data');
       }
-      _chatHistoryController.add(data is Map ? Map<String, dynamic>.from(data) : {'data': data});
+      _chatHistoryController.add(
+        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
+      );
     });
 
     _socket!.on('online_users', (data) {
       if (kDebugMode) {
         debugPrint('SocketService: Online users: $data');
       }
-      _onlineUsersController.add(data is Map ? Map<String, dynamic>.from(data) : {'data': data});
+      _onlineUsersController.add(
+        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
+      );
     });
 
     _socket!.on('user_online_status', (data) {
       if (kDebugMode) {
         debugPrint('SocketService: User online status: $data');
       }
-      _userOnlineStatusController.add(data is Map ? Map<String, dynamic>.from(data) : {'data': data});
+      _userOnlineStatusController.add(
+        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
+      );
     });
 
     _socket!.on('user_connected', (data) {
       if (kDebugMode) {
         debugPrint('SocketService: User connected: $data');
       }
-      _userConnectedController.add(data is Map ? Map<String, dynamic>.from(data) : {'data': data});
+      _userConnectedController.add(
+        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
+      );
     });
 
     _socket!.on('user_disconnected', (data) {
       if (kDebugMode) {
         debugPrint('SocketService: User disconnected: $data');
       }
-      _userDisconnectedController.add(data is Map ? Map<String, dynamic>.from(data) : {'data': data});
+      _userDisconnectedController.add(
+        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
+      );
     });
 
     _socket!.on('error', (data) {
-      final errorMessage = data is Map ? (data['message'] ?? data.toString()) : data.toString();
+      final errorMessage = data is Map
+          ? (data['message'] ?? data.toString())
+          : data.toString();
       if (kDebugMode) {
         debugPrint('SocketService: Server error: $errorMessage');
       }
@@ -252,4 +290,3 @@ class SocketService {
     _connectionStatusController.close();
   }
 }
-

@@ -88,14 +88,9 @@ class SocialProfile {
 
 /// Social profile creation response entity
 class SocialProfileResponse {
-  const SocialProfileResponse({
-    required this.success,
-    this.message,
-    this.data,
-  });
+  const SocialProfileResponse({required this.success, this.message, this.data});
 
   final bool success;
   final String? message;
   final Map<String, dynamic>? data;
 }
-

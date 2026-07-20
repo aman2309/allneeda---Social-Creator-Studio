@@ -19,11 +19,7 @@ import 'package:mr_amani_customer_app/features/auth/domain/usecases/forgot_passw
 
 /// Forgot password - OTP verification page (matches login OTP layout)
 class ChangePasswordOtpPage extends StatefulWidget {
-  const ChangePasswordOtpPage({
-    super.key,
-    this.email = '',
-    this.otp,
-  });
+  const ChangePasswordOtpPage({super.key, this.email = '', this.otp});
 
   final String email;
   final String? otp;
@@ -323,7 +319,9 @@ class _ChangePasswordOtpPageState extends State<ChangePasswordOtpPage> {
                 ),
                 SizedBox(height: 8.h),
                 TextButton(
-                  onPressed: (_isTimerActive || _isResending) ? null : _resendCode,
+                  onPressed: (_isTimerActive || _isResending)
+                      ? null
+                      : _resendCode,
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.symmetric(
                       horizontal: 20.w,
@@ -371,10 +369,11 @@ class _ChangePasswordOtpPageState extends State<ChangePasswordOtpPage> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.brandRed,
                           foregroundColor: Colors.white,
-                          disabledBackgroundColor:
-                              AppColors.brandRed.withOpacity(0.3),
-                          disabledForegroundColor:
-                              Colors.white.withOpacity(0.5),
+                          disabledBackgroundColor: AppColors.brandRed
+                              .withOpacity(0.3),
+                          disabledForegroundColor: Colors.white.withOpacity(
+                            0.5,
+                          ),
                           elevation: 0,
                           shadowColor: Colors.transparent,
                           splashFactory: NoSplash.splashFactory,

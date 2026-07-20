@@ -20,10 +20,7 @@ class PrivacyPolicyRemoteDataSourceImpl
     try {
       final response = await _dioClient.get(
         ApiEndpoints.privacyPolicies,
-        queryParameters: {
-          'page': page,
-          'limit': limit,
-        },
+        queryParameters: {'page': page, 'limit': limit},
       );
 
       if (response.statusCode == 200) {
@@ -31,19 +28,25 @@ class PrivacyPolicyRemoteDataSourceImpl
         if (data is Map<String, dynamic> && data['success'] == true) {
           final items = data['data'] as List<dynamic>? ?? [];
           return items
-              .map((item) => PrivacyPolicyModel.fromJson(
-                  item as Map<String, dynamic>))
+              .map(
+                (item) =>
+                    PrivacyPolicyModel.fromJson(item as Map<String, dynamic>),
+              )
               .toList();
         } else if (data is List) {
           return data
-              .map((item) => PrivacyPolicyModel.fromJson(
-                  item as Map<String, dynamic>))
+              .map(
+                (item) =>
+                    PrivacyPolicyModel.fromJson(item as Map<String, dynamic>),
+              )
               .toList();
         }
         throw const ServerException('Invalid response format');
       } else {
-        throw ServerException('Failed to fetch privacy policies',
-            statusCode: response.statusCode);
+        throw ServerException(
+          'Failed to fetch privacy policies',
+          statusCode: response.statusCode,
+        );
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
@@ -71,4 +74,3 @@ class PrivacyPolicyRemoteDataSourceImpl
     }
   }
 }
-

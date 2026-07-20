@@ -24,4 +24,3 @@ class SocialRoomsStorage {
     await prefs.remove(AppConstants.socialRoomsDialogShownKey);
   }
 }
-

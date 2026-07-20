@@ -27,7 +27,10 @@ extension PostVisibilityX on PostVisibility {
 }
 
 class PostPrivacyBottomSheet extends StatefulWidget {
-  const PostPrivacyBottomSheet({super.key, this.initial = PostVisibility.everyone});
+  const PostPrivacyBottomSheet({
+    super.key,
+    this.initial = PostVisibility.everyone,
+  });
 
   final PostVisibility initial;
 
@@ -78,7 +81,6 @@ class _PostPrivacyBottomSheetState extends State<PostPrivacyBottomSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
             /// Header
             _buildHeader(),
 
@@ -104,6 +106,7 @@ class _PostPrivacyBottomSheetState extends State<PostPrivacyBottomSheet> {
       ),
     );
   }
+
   Widget _buildHeader() {
     return Column(
       children: [
@@ -158,6 +161,7 @@ class _PostPrivacyBottomSheetState extends State<PostPrivacyBottomSheet> {
       ],
     );
   }
+
   Widget _buildBody() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,6 +198,7 @@ class _PostPrivacyBottomSheetState extends State<PostPrivacyBottomSheet> {
       ],
     );
   }
+
   Widget _buildPrivacyOption({
     required IconData icon,
     required PostVisibility visibility,
@@ -214,15 +219,10 @@ class _PostPrivacyBottomSheetState extends State<PostPrivacyBottomSheet> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-
           /// Left Icon
           SizedBox(
             width: 34.w,
-            child: Icon(
-              icon,
-              color: Colors.white,
-              size: 26.sp,
-            ),
+            child: Icon(icon, color: Colors.white, size: 26.sp),
           ),
 
           SizedBox(width: 14.w),
@@ -232,7 +232,6 @@ class _PostPrivacyBottomSheetState extends State<PostPrivacyBottomSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 Text(
                   visibility.label,
                   style: GoogleFonts.poppins(
@@ -274,40 +273,37 @@ class _PostPrivacyBottomSheetState extends State<PostPrivacyBottomSheet> {
       height: 28.w,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(
-          color: const Color(0xFF6D6D6D),
-          width: 1.5,
-        ),
+        border: Border.all(color: const Color(0xFF6D6D6D), width: 1.5),
       ),
       child: selected
           ? Center(
-        child: Container(
-          width: 22.w,
-          height: 22.w,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF56B9FF),
-                Color(0xFF8A5BFF),
-                Color(0xFFE63F8D),
-              ],
-            ),
-          ),
-          child: Center(
-            child: Container(
-              width: 8.w,
-              height: 8.w,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
+              child: Container(
+                width: 22.w,
+                height: 22.w,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF56B9FF),
+                      Color(0xFF8A5BFF),
+                      Color(0xFFE63F8D),
+                    ],
+                  ),
+                ),
+                child: Center(
+                  child: Container(
+                    width: 8.w,
+                    height: 8.w,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
-      )
+            )
           : null,
     );
   }

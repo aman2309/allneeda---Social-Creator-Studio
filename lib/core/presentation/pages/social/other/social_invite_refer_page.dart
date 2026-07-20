@@ -85,8 +85,10 @@ class _SocialInviteReferPageState extends State<SocialInviteReferPage> {
               else
                 Center(
                   child: _InviteCard(
-                    title: card?.title ?? 'Invite Friends & Get Referral Points',
-                    description: card?.description ??
+                    title:
+                        card?.title ?? 'Invite Friends & Get Referral Points',
+                    description:
+                        card?.description ??
                         'Invite your friends and earn referral points',
                     buttonText: card?.buttonText ?? 'Invite Friends',
                     onInvite: () => _showSendToBottomSheet(context, provider),
@@ -235,8 +237,7 @@ class _InviteCard extends StatelessWidget {
                 child: Container(
                   width: 150.w,
                   height: 35.h,
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [Color(0xFFFF467E), Color(0xFFFF9557)],

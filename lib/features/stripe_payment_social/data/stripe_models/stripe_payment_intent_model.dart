@@ -31,9 +31,7 @@ class StripePaymentIntentResponseModel extends StripePaymentIntentResponse {
     required super.data,
   });
 
-  factory StripePaymentIntentResponseModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory StripePaymentIntentResponseModel.fromJson(Map<String, dynamic> json) {
     final dataJson = json['data'] as Map<String, dynamic>;
     return StripePaymentIntentResponseModel(
       success: json['success'] as bool,
@@ -62,4 +60,3 @@ class StripeConfirmPaymentIntentResponseModel
     );
   }
 }
-

@@ -1050,7 +1050,6 @@ import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 //   }
 // }
 
-
 /// Audio recording page for social media content creation
 class SocialAudioRecordPage extends StatefulWidget {
   const SocialAudioRecordPage({super.key});
@@ -1206,16 +1205,16 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
     _amplitudeSubscription = _audioRecorder
         .onAmplitudeChanged(const Duration(milliseconds: 80))
         .listen((Amplitude amp) {
-      if (!mounted || !_isRecording) return;
-      // dBFS -60 to 0 → 0.05 to 1.0
-      final normalized = ((amp.current + 60) / 60).clamp(0.05, 1.0);
-      setState(() {
-        for (int i = 0; i < 13; i++) {
-          _amplitudeLevels[i] = _amplitudeLevels[i + 1];
-        }
-        _amplitudeLevels[13] = normalized;
-      });
-    });
+          if (!mounted || !_isRecording) return;
+          // dBFS -60 to 0 → 0.05 to 1.0
+          final normalized = ((amp.current + 60) / 60).clamp(0.05, 1.0);
+          setState(() {
+            for (int i = 0; i < 13; i++) {
+              _amplitudeLevels[i] = _amplitudeLevels[i + 1];
+            }
+            _amplitudeLevels[13] = normalized;
+          });
+        });
   }
 
   void _updateRecordingDuration() {
@@ -1360,16 +1359,16 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
             for (int i = 0; i < 14; i++) {
               _amplitudeLevels[i] =
                   (0.3 +
-                      0.5 *
-                          (0.5 +
-                              0.5 *
-                                  math.sin(
-                                    2 *
-                                        math.pi *
-                                        position.inMilliseconds /
-                                        600 +
-                                        i * 0.5,
-                                  )))
+                          0.5 *
+                              (0.5 +
+                                  0.5 *
+                                      math.sin(
+                                        2 *
+                                                math.pi *
+                                                position.inMilliseconds /
+                                                600 +
+                                            i * 0.5,
+                                      )))
                       .clamp(0.1, 1.0);
             }
           }
@@ -1518,7 +1517,7 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
                     ),
                   ),
                   if (_showColorPalette)
-                  // Color palette - horizontal scrollable row (at 71px from top)
+                    // Color palette - horizontal scrollable row (at 71px from top)
                     Positioned(
                       left: 0,
                       right: 0,
@@ -1574,7 +1573,9 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
                           hasRecording: _recordedFilePath != null,
                           onPlayPauseTap: _togglePlayback,
                           onSeek: _seekTo,
-                          onReRecord: _recordedFilePath != null ? _clearRecording : null,
+                          onReRecord: _recordedFilePath != null
+                              ? _clearRecording
+                              : null,
                         ),
                         // SizedBox(height: 24.h),
                         // if (_recordedFilePath == null || _isRecording)
@@ -1593,7 +1594,10 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
                       right: 0,
                       child: Center(
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 14.w,
+                            vertical: 6.h,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.pinkAccent,
                             borderRadius: BorderRadius.circular(20),
@@ -1647,17 +1651,19 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
                                   itemBuilder: (context, index) {
                                     final option =
                                         VoiceFilterService.options[index];
-                                    final isCenter = _selectedVoiceFilter ==
-                                        option.type;
+                                    final isCenter =
+                                        _selectedVoiceFilter == option.type;
                                     return Center(
                                       child: AnimatedScale(
                                         scale: isCenter ? 1.0 : 0.82,
-                                        duration:
-                                            const Duration(milliseconds: 200),
+                                        duration: const Duration(
+                                          milliseconds: 200,
+                                        ),
                                         child: _buildFilterThumb(
                                           option: option,
                                           isCenter: isCenter,
-                                          isLoading: _isApplyingVoiceFilter &&
+                                          isLoading:
+                                              _isApplyingVoiceFilter &&
                                               isCenter,
                                         ),
                                       ),
@@ -1831,6 +1837,7 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
       ),
     );
   }
+
   Widget _buildFilterThumb({
     required VoiceFilterOption option,
     required bool isCenter,
@@ -1949,7 +1956,6 @@ class _DynamicWaveformRow extends StatefulWidget {
 }
 
 class _DynamicWaveformRowState extends State<_DynamicWaveformRow> {
-
   String _formatDuration(Duration d) {
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
@@ -2102,7 +2108,6 @@ class _DynamicWaveformRowState extends State<_DynamicWaveformRow> {
         //     ),
         //   ),
         // )
-
         Container(
           width: double.infinity,
           height: 180.h,
@@ -2130,8 +2135,8 @@ class _DynamicWaveformRowState extends State<_DynamicWaveformRow> {
                     final mid = 18;
                     final distance = (i - mid).abs();
 
-                    final base = widget.amplitudeLevels[
-                    i % widget.amplitudeLevels.length];
+                    final base = widget
+                        .amplitudeLevels[i % widget.amplitudeLevels.length];
 
                     final factor = (1 - (distance / mid)).clamp(0.2, 1.0);
 
@@ -2154,7 +2159,7 @@ class _DynamicWaveformRowState extends State<_DynamicWaveformRow> {
               ),
             ),
           ),
-        )
+        ),
         // Play button + seekbar when we have recording and not recording
         // if (widget.hasRecording && !widget.isRecording) ...[
         //   SizedBox(height: 12.h),
@@ -2292,9 +2297,10 @@ class _BlinkDotState extends State<_BlinkDot>
   @override
   void initState() {
     super.initState();
-    _controller =
-    AnimationController(vsync: this, duration: Duration(seconds: 1))
-      ..repeat(reverse: true);
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(seconds: 1),
+    )..repeat(reverse: true);
   }
 
   @override
@@ -2304,14 +2310,12 @@ class _BlinkDotState extends State<_BlinkDot>
       child: Container(
         width: 8.w,
         height: 8.w,
-        decoration: BoxDecoration(
-          color: Colors.red,
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: Colors.red, shape: BoxShape.circle),
       ),
     );
   }
 }
+
 /// Tap to record voice button
 class _RecordVoiceButton extends StatelessWidget {
   const _RecordVoiceButton({
@@ -2491,8 +2495,10 @@ class _AddTitleInput extends StatelessWidget {
             onTap: isProcessing
                 ? null
                 : (hasRecordedAudio
-                ? onPostTap
-                : () => context.go('${AppRoutes.socialNavigation}?index=0')),
+                      ? onPostTap
+                      : () => context.go(
+                          '${AppRoutes.socialNavigation}?index=0',
+                        )),
             child: Container(
               width: 41.w,
               height: 41.h,
@@ -2508,23 +2514,27 @@ class _AddTitleInput extends StatelessWidget {
               child: Center(
                 child: isProcessing
                     ? SizedBox(
-                  width: 20.w,
-                  height: 20.w,
-                  child: const ThemedLoader(useLightColor: true, strokeWidth: 2),
-                )
+                        width: 20.w,
+                        height: 20.w,
+                        child: const ThemedLoader(
+                          useLightColor: true,
+                          strokeWidth: 2,
+                        ),
+                      )
                     : SvgPicture.asset(
-                  _SocialAudioRecordPageState._sendIconPath,
-                  width: 24.w,
-                  height: 24.h,
-                  colorFilter: const ColorFilter.mode(
-                    Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                  errorBuilder: (context, error, stackTrace) => Icon(
-                      Icons.send_rounded,
-                      color: Colors.white,
-                      size: 24.w),
-                ),
+                        _SocialAudioRecordPageState._sendIconPath,
+                        width: 24.w,
+                        height: 24.h,
+                        colorFilter: const ColorFilter.mode(
+                          Colors.white,
+                          BlendMode.srcIn,
+                        ),
+                        errorBuilder: (context, error, stackTrace) => Icon(
+                          Icons.send_rounded,
+                          color: Colors.white,
+                          size: 24.w,
+                        ),
+                      ),
               ),
             ),
           ),
@@ -2590,8 +2600,8 @@ class _ColorPaletteRow extends StatelessWidget {
               ),
               child: isSelected
                   ? Center(
-                child: Icon(Icons.check, color: Colors.white, size: 24.w),
-              )
+                      child: Icon(Icons.check, color: Colors.white, size: 24.w),
+                    )
                   : null,
             ),
           );

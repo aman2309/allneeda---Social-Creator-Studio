@@ -2,14 +2,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class ChallengeScreen extends StatelessWidget {
-
   const ChallengeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
-
       backgroundColor: const Color(0xff111111),
 
       appBar: AppBar(
@@ -19,18 +16,8 @@ class ChallengeScreen extends StatelessWidget {
       ),
 
       body: const Center(
-
-        child: Text(
-          "Challenge List",
-          style: TextStyle(
-            color: Colors.white,
-          ),
-        ),
-
+        child: Text("Challenge List", style: TextStyle(color: Colors.white)),
       ),
-
     );
-
   }
-
 }

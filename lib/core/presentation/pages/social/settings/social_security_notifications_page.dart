@@ -151,10 +151,7 @@ class _DescriptionText extends StatelessWidget {
 }
 
 class _ToggleCard extends StatelessWidget {
-  const _ToggleCard({
-    required this.value,
-    required this.onChanged,
-  });
+  const _ToggleCard({required this.value, required this.onChanged});
 
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -205,10 +202,7 @@ class _ToggleCard extends StatelessWidget {
 }
 
 class _ToggleSwitch extends StatelessWidget {
-  const _ToggleSwitch({
-    required this.value,
-    required this.onChanged,
-  });
+  const _ToggleSwitch({required this.value, required this.onChanged});
 
   final bool value;
   final ValueChanged<bool> onChanged;

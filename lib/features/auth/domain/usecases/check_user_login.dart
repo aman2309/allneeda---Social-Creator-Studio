@@ -35,12 +35,12 @@ class CheckUserEmailLogin {
     return _repository.checkUserEmailLogin(params.email);
   }
 }
+
 class EmailParams extends Equatable {
-  const EmailParams({required this.email, });
+  const EmailParams({required this.email});
 
   final String email;
 
   @override
   List<Object> get props => [email];
 }
-

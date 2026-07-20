@@ -16,4 +16,3 @@ class GetPrivacyPolicies {
     return await repository.getPrivacyPolicies(page: page, limit: limit);
   }
 }
-

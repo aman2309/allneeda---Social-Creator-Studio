@@ -1,4 +1,7 @@
+import 'package:flutter/cupertino.dart';
+
 import '../datasources/live_remote_data_source.dart';
+import '../../domain/entities/live_recording.dart';
 import '../../domain/repositories/live_repository.dart';
 import '../../domain/entities/guest_request.dart';
 import '../../domain/entities/invite_guest.dart';
@@ -82,6 +85,11 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
   }
 
   @override
+  Future<void> requestToJoinLive({required String liveId}) async {
+    await _remoteDataSource.requestToJoinLive(liveId: liveId);
+  }
+
+  @override
   Future<void> acceptGuestRequest({
     required String liveId,
     required String userId,
@@ -95,6 +103,19 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
     required String userId,
   }) async {
     await _remoteDataSource.rejectGuestRequest(liveId: liveId, userId: userId);
+  }
+
+  @override
+  Future<void> leaveCohost({required String liveId}) async {
+    await _remoteDataSource.leaveCohost(liveId: liveId);
+  }
+
+  @override
+  Future<void> removeCohost({
+    required String liveId,
+    required String userId,
+  }) async {
+    await _remoteDataSource.removeCohost(liveId: liveId, userId: userId);
   }
 
   @override
@@ -237,6 +258,38 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
   }
 
   @override
+  Future<({String token, int uid})> getCoHostToken({
+    required String liveId,
+    required String userId,
+  }) async {
+    debugPrint('[LIVE_REPO][COHOST_TOKEN_START] liveId=$liveId userId=$userId');
+    try {
+      // STATIC TESTING FALLBACK:
+      // If liveId is 'debug_static', return a mock token or let it fail to see the error log.
+      if (liveId == 'debug_static') {
+        return (token: 'YOUR_TEMP_AGORA_TOKEN', uid: 0);
+      }
+
+      final response = await _remoteDataSource.getCoHostToken(
+        liveId: liveId,
+        userId: userId,
+      );
+      final data = response['data'] as Map<String, dynamic>;
+      final result = (token: data['token'] as String, uid: data['uid'] as int);
+      debugPrint('[LIVE_REPO][COHOST_TOKEN_SUCCESS] uid=${result.uid}');
+      return result;
+    } catch (e) {
+      debugPrint('[LIVE_REPO][COHOST_TOKEN_ERROR] $e');
+
+      // If we are testing statically and the API doesn't exist yet,
+      // uncomment the line below and put a real temporary token from Agora Console.
+      // return (token: "PASTE_TOKEN_HERE", uid: 0);
+
+      rethrow;
+    }
+  }
+
+  @override
   Future<void> sendLiveGift({
     required String liveId,
     required String giftId,
@@ -247,5 +300,49 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
       giftId: giftId,
       quantity: quantity,
     );
+  }
+
+  @override
+  Future<String?> startCloudRecording({
+    required String liveId,
+    required String channelName,
+    required int hostAgoraUid,
+  }) async {
+    final response = await _remoteDataSource.startCloudRecording(
+      liveId: liveId,
+      channelName: channelName,
+      hostAgoraUid: hostAgoraUid,
+    );
+    return response;
+  }
+
+  @override
+  Future<bool> stopCloudRecording({required String liveId}) async {
+    return _remoteDataSource.stopCloudRecording(liveId: liveId);
+  }
+
+  @override
+  Future<bool> publishLiveReplay({
+    required String liveId,
+    String? localFilePath,
+    String? title,
+    String? description,
+  }) async {
+    return _remoteDataSource.publishLiveReplay(
+      liveId: liveId,
+      localFilePath: localFilePath,
+      title: title,
+      description: description,
+    );
+  }
+
+  @override
+  Future<bool> discardLiveRecording({required String liveId}) async {
+    return _remoteDataSource.discardLiveRecording(liveId: liveId);
+  }
+
+  @override
+  Future<LiveRecordingStatus> getLiveRecordingStatus(String liveId) async {
+    return _remoteDataSource.getLiveRecordingStatus(liveId);
   }
 }

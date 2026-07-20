@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
@@ -26,7 +26,8 @@ class PromotionPage extends StatelessWidget {
       endsText: 'Ends Tomorrow',
       offerDetails: '55% off - \$20 Worth of Food/Drinks',
       badgeLabel: 'Popular Gift',
-      imageAsset: 'assets/images/stripe_payment_social/food_chicken_over_rice.png',
+      imageAsset:
+          'assets/images/stripe_payment_social/food_chicken_over_rice.png',
       description:
           'Enjoy a 20% discount on your next stripe_payment_social delivery order. This offer is valid for orders over \$25 and can be used once per customer.',
       termsAndConditions:

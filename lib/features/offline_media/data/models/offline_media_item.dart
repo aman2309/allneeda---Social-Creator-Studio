@@ -38,8 +38,8 @@ class OfflineMediaItem {
       title: json['title'] as String? ?? '',
       creatorName: json['creatorName'] as String? ?? '',
       viewCount: json['viewCount'] as int? ?? 0,
-      savedAt: DateTime.tryParse(json['savedAt'] as String? ?? '') ??
-          DateTime.now(),
+      savedAt:
+          DateTime.tryParse(json['savedAt'] as String? ?? '') ?? DateTime.now(),
       durationSeconds: json['durationSeconds'] as int?,
     );
   }
@@ -86,7 +86,4 @@ class OfflineMediaItem {
   }
 }
 
-enum OfflineMediaType {
-  video,
-  image,
-}
+enum OfflineMediaType { video, image }

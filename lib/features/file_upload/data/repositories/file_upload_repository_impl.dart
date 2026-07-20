@@ -38,11 +38,7 @@ class FileUploadRepositoryImpl implements FileUploadRepository {
         return Left(UnknownFailure(message: e.toString()));
       }
     } else {
-      return const Left(
-        NetworkFailure(message: 'No internet connection'),
-      );
+      return const Left(NetworkFailure(message: 'No internet connection'));
     }
   }
 }
-
-

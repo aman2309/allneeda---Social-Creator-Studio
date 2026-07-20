@@ -31,14 +31,17 @@ class ShimmerListLoader extends StatelessWidget {
       child: ListView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        padding: padding ?? EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+        padding:
+            padding ?? EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
         itemCount: itemCount,
-        itemBuilder: itemBuilder ?? (context, index) {
-          return Padding(
-            padding: EdgeInsets.only(bottom: 12.h),
-            child: _ShimmerListItem(height: itemHeight ?? 60.h),
-          );
-        },
+        itemBuilder:
+            itemBuilder ??
+            (context, index) {
+              return Padding(
+                padding: EdgeInsets.only(bottom: 12.h),
+                child: _ShimmerListItem(height: itemHeight ?? 60.h),
+              );
+            },
       ),
     );
   }
@@ -235,11 +238,7 @@ class ShimmerCommentItem extends StatelessWidget {
 
 /// Shimmer loader for comment lists.
 class ShimmerCommentListLoader extends StatelessWidget {
-  const ShimmerCommentListLoader({
-    super.key,
-    this.itemCount = 6,
-    this.padding,
-  });
+  const ShimmerCommentListLoader({super.key, this.itemCount = 6, this.padding});
 
   final int itemCount;
   final EdgeInsetsGeometry? padding;

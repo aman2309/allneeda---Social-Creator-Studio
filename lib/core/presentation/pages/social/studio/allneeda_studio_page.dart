@@ -138,11 +138,11 @@ class _AllneedaStudioPageState extends State<AllneedaStudioPage> {
   }
 
   Widget _buildTabBar() {
-    final postsLabel = AppLocalizations.of(context)!
-            .translate('allneedaStudioTabPosts') ??
+    final postsLabel =
+        AppLocalizations.of(context)!.translate('allneedaStudioTabPosts') ??
         'Posts';
-    final liveLabel = AppLocalizations.of(context)!
-            .translate('allneedaStudioTabLive') ??
+    final liveLabel =
+        AppLocalizations.of(context)!.translate('allneedaStudioTabLive') ??
         'LIVE';
 
     final isPostsSelected = _selectedTabIndex == 0;
@@ -167,15 +167,18 @@ class _AllneedaStudioPageState extends State<AllneedaStudioPage> {
                         color: isPostsSelected
                             ? Colors.white
                             : Colors.white.withValues(alpha: 0.5),
-                        fontWeight:
-                            isPostsSelected ? FontWeight.w600 : FontWeight.w500,
+                        fontWeight: isPostsSelected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                       ),
                     ),
                     SizedBox(height: 8.h),
                     Container(
                       height: 1.5.h,
                       width: double.infinity,
-                      color: isPostsSelected ? Colors.white : Colors.transparent,
+                      color: isPostsSelected
+                          ? Colors.white
+                          : Colors.transparent,
                     ),
                   ],
                 ),
@@ -195,15 +198,18 @@ class _AllneedaStudioPageState extends State<AllneedaStudioPage> {
                         color: isPostsSelected
                             ? Colors.white.withValues(alpha: 0.5)
                             : Colors.white,
-                        fontWeight:
-                            isPostsSelected ? FontWeight.w500 : FontWeight.w600,
+                        fontWeight: isPostsSelected
+                            ? FontWeight.w500
+                            : FontWeight.w600,
                       ),
                     ),
                     SizedBox(height: 8.h),
                     Container(
                       height: 1.5.h,
                       width: double.infinity,
-                      color: isPostsSelected ? Colors.transparent : Colors.white,
+                      color: isPostsSelected
+                          ? Colors.transparent
+                          : Colors.white,
                     ),
                   ],
                 ),

@@ -15,7 +15,6 @@ import 'package:mr_amani_customer_app/features/auth/data/datasources/auth_remote
 class SocialDeactivateAccountPage extends StatefulWidget {
   const SocialDeactivateAccountPage({super.key});
 
-
   @override
   State<SocialDeactivateAccountPage> createState() =>
       _SocialDeactivateAccountPageState();
@@ -337,7 +336,6 @@ class _SocialDeactivateAccountPageState
 
               SizedBox(height: 20.h),
             ]
-
             /// 🔥 STEP 2: INPUT STATE
             else ...[
               Expanded(
@@ -370,6 +368,7 @@ class _SocialDeactivateAccountPageState
       ),
     );
   }
+
   Widget _infoItem(String text) {
     return Row(
       children: [
@@ -470,7 +469,7 @@ class _DescriptionText extends StatelessWidget {
             // ),
             const TextSpan(
               text:
-              "Deactivating your account will temporarily disable your profile, posts, and activity. "
+                  "Deactivating your account will temporarily disable your profile, posts, and activity. "
                   "You can reactivate anytime by logging back in. "
                   "Your data will remain सुरक्षित. ",
             ),
@@ -694,7 +693,10 @@ class _DeactivateButtonState extends State<_DeactivateButton> {
   }
 
   Future<void> _onDeactivatePressed(BuildContext context) async {
-    final phoneDigits = widget.phoneController.text.replaceAll(RegExp(r'[^\d]'), '');
+    final phoneDigits = widget.phoneController.text.replaceAll(
+      RegExp(r'[^\d]'),
+      '',
+    );
     if (phoneDigits.isEmpty) {
       AppSnackbar.showError('Please enter your phone number');
       return;
@@ -764,13 +766,13 @@ class _DeactivateButtonState extends State<_DeactivateButton> {
                       ),
                     )
                   : Text(
-                'Deactivate account',
-                style: AppTypography.bodyMedium.copyWith(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-              ),
+                      'Deactivate account',
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                      ),
+                    ),
             ),
           ),
         ),
@@ -778,4 +780,3 @@ class _DeactivateButtonState extends State<_DeactivateButton> {
     );
   }
 }
-

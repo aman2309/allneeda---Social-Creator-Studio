@@ -30,10 +30,7 @@ class SocialTextOverlayView extends StatelessWidget {
           Positioned(
             top: item.position.dy,
             left: item.position.dx,
-            child: Opacity(
-              opacity: 0,
-              child: _buildOverlayText(item),
-            ),
+            child: Opacity(opacity: 0, child: _buildOverlayText(item)),
           ),
         // Interactive text overlays (visible, draggable)
         for (final item in overlays)
@@ -158,11 +155,7 @@ class SocialTextOverlayDeleteIndicator extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.delete_outline,
-                color: Colors.white,
-                size: 24.w,
-              ),
+              Icon(Icons.delete_outline, color: Colors.white, size: 24.w),
               SizedBox(width: 8.w),
               Text(
                 'Delete',

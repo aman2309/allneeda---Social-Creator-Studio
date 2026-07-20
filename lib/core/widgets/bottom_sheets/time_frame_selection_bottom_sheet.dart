@@ -6,10 +6,7 @@ import '../../themes/app_typography.dart';
 
 /// Time frame data model
 class DeactivationTimeFrame {
-  const DeactivationTimeFrame({
-    required this.id,
-    required this.text,
-  });
+  const DeactivationTimeFrame({required this.id, required this.text});
 
   final String id;
   final String text;
@@ -17,10 +14,7 @@ class DeactivationTimeFrame {
 
 /// Bottom sheet for deactivation time frame selection
 class TimeFrameSelectionBottomSheet extends StatelessWidget {
-  const TimeFrameSelectionBottomSheet({
-    super.key,
-    this.selectedTimeFrameId,
-  });
+  const TimeFrameSelectionBottomSheet({super.key, this.selectedTimeFrameId});
 
   final String? selectedTimeFrameId;
 
@@ -39,30 +33,12 @@ class TimeFrameSelectionBottomSheet extends StatelessWidget {
   }
 
   static final List<DeactivationTimeFrame> timeFrames = [
-    const DeactivationTimeFrame(
-      id: '1_day',
-      text: '1 day',
-    ),
-    const DeactivationTimeFrame(
-      id: '1_week',
-      text: '1 week',
-    ),
-    const DeactivationTimeFrame(
-      id: '1_month',
-      text: '1 month',
-    ),
-    const DeactivationTimeFrame(
-      id: '3_months',
-      text: '3 months',
-    ),
-    const DeactivationTimeFrame(
-      id: '6_months',
-      text: '6 months',
-    ),
-    const DeactivationTimeFrame(
-      id: 'permanent',
-      text: 'Permanent',
-    ),
+    const DeactivationTimeFrame(id: '1_day', text: '1 day'),
+    const DeactivationTimeFrame(id: '1_week', text: '1 week'),
+    const DeactivationTimeFrame(id: '1_month', text: '1 month'),
+    const DeactivationTimeFrame(id: '3_months', text: '3 months'),
+    const DeactivationTimeFrame(id: '6_months', text: '6 months'),
+    const DeactivationTimeFrame(id: 'permanent', text: 'Permanent'),
   ];
 
   @override
@@ -172,7 +148,10 @@ class _TimeFrameItem extends StatelessWidget {
               child: isSelected
                   ? ShaderMask(
                       shaderCallback: (bounds) => const LinearGradient(
-                        colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
+                        colors: [
+                          AppColors.dashboardPink,
+                          AppColors.dashboardOrange,
+                        ],
                       ).createShader(bounds),
                       child: Text(
                         timeFrame.text,
@@ -200,4 +179,3 @@ class _TimeFrameItem extends StatelessWidget {
     );
   }
 }
-

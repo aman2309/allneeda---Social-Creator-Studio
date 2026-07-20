@@ -219,23 +219,16 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
       ),
       child: Column(
         children: [
-
           _buildTopNavigation(),
           SizedBox(height: 25.h),
-          // Effects grid
 
+          // Effects grid
           Expanded(
             child: GridView.builder(
-              padding: EdgeInsets.fromLTRB(
-                18.w,
-                10.h,
-                18.w,
-                10.h,
-              ),
+              padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 10.h),
               physics: const BouncingScrollPhysics(),
               itemCount: _getCurrentEffects().length,
-              gridDelegate:
-              SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 4,
                 crossAxisSpacing: 12.w,
                 mainAxisSpacing: 16.h,
@@ -246,8 +239,7 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
 
                 return _EffectThumbnail(
                   effect: effect,
-                  isSelected:
-                  _selectedEffectId == effect.id,
+                  isSelected: _selectedEffectId == effect.id,
                   onTap: () {
                     RecentEffectsManager.instance.add(effect);
 
@@ -255,11 +247,7 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
                       _selectedEffectId = effect.id;
                     });
 
-                    Navigator.pop(
-                      context,
-                      effect,
-                    );
-
+                    Navigator.pop(context, effect);
                   },
                 );
               },
@@ -269,6 +257,7 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
       ),
     );
   }
+
   Widget _buildTopNavigation() {
     final tabs = ["Trending", "New", "Play", "Face"];
 
@@ -276,16 +265,10 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
       height: 82.h,
       padding: EdgeInsets.symmetric(horizontal: 18.w),
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Color(0xff2A2A2A),
-            width: .8,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xff2A2A2A), width: .8)),
       ),
       child: Column(
         children: [
-
           SizedBox(height: 8.h),
 
           Container(
@@ -301,7 +284,6 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
 
           Row(
             children: [
-
               GestureDetector(
                 onTap: () async {
                   final effect = await EffectSearchBottomSheet.show(
@@ -318,20 +300,14 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
                     Navigator.pop(context, effect);
                   }
                 },
-                child: Icon(
-                  Icons.search,
-                  color: Colors.white,
-                  size: 22.sp,
-                ),
+                child: Icon(Icons.search, color: Colors.white, size: 22.sp),
               ),
 
               SizedBox(width: 8.w),
 
               GestureDetector(
                 onTap: () async {
-
-                  final effect =
-                  await FavoriteEffectsBottomSheet.show(
+                  final effect = await FavoriteEffectsBottomSheet.show(
                     context,
                     effects: _favouriteEffects,
                   );
@@ -342,11 +318,7 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
                     _selectedEffectId = effect.id;
                   });
 
-                  Navigator.pop(
-                    context,
-                    effect,
-                  );
-
+                  Navigator.pop(context, effect);
                 },
                 child: Icon(
                   Icons.bookmark_border,
@@ -359,9 +331,7 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
 
               GestureDetector(
                 onTap: () async {
-
-                  final effect =
-                  await RecentEffectsBottomSheet.show(context);
+                  final effect = await RecentEffectsBottomSheet.show(context);
 
                   if (effect == null) return;
 
@@ -369,75 +339,50 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
                     _selectedEffectId = effect.id;
                   });
 
-                  Navigator.pop(
-                    context,
-                    effect,
-                  );
-
+                  Navigator.pop(context, effect);
                 },
-                child: Icon(
-                  Icons.history,
-                  color: Colors.white,
-                  size: 22.sp,
-                ),
+                child: Icon(Icons.history, color: Colors.white, size: 22.sp),
               ),
               SizedBox(width: 15.w),
 
               Expanded(
                 child: Row(
-                  mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
-                  children: List.generate(
-                    tabs.length,
-                        (index) {
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(tabs.length, (index) {
+                    final selected = _selectedTabIndex == index;
 
-                      final selected =
-                          _selectedTabIndex == index;
-
-                      return GestureDetector(
-                        onTap: () {
-
-                          setState(() {
-
-                            _selectedTabIndex = index;
-
-                          });
-
-                        },
-                        child: AnimatedContainer(
-                          duration:
-                          const Duration(milliseconds: 250),
-                          padding: EdgeInsets.only(
-                            bottom: 10.h,
-                          ),
-                          decoration: BoxDecoration(
-                            border: selected
-                                ? Border(
-                              bottom: BorderSide(
-                                color: Colors.white,
-                                width: 3.h,
-                              ),
-                            )
-                                : null,
-                          ),
-                          child: Text(
-                            tabs[index],
-                            style: GoogleFonts.poppins(
-                              color: selected
-                                  ? Colors.white
-                                  : Colors.white54,
-                              fontSize: selected
-                                  ? 17.sp
-                                  : 16.sp,
-                              fontWeight: selected
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                            ),
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _selectedTabIndex = index;
+                        });
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        padding: EdgeInsets.only(bottom: 10.h),
+                        decoration: BoxDecoration(
+                          border: selected
+                              ? Border(
+                                  bottom: BorderSide(
+                                    color: Colors.white,
+                                    width: 3.h,
+                                  ),
+                                )
+                              : null,
+                        ),
+                        child: Text(
+                          tabs[index],
+                          style: GoogleFonts.poppins(
+                            color: selected ? Colors.white : Colors.white54,
+                            fontSize: selected ? 17.sp : 16.sp,
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
                           ),
                         ),
-                      );
-                    },
-                  ),
+                      ),
+                    );
+                  }),
                 ),
               ),
             ],

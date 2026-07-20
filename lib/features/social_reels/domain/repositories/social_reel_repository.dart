@@ -83,6 +83,7 @@ class CreateReelParams {
 
   final String? shoppingDealsItemId;
   final List<String>? tagged;
+
   /// Static master tags as strings; registered businesses as numeric ids.
   final List<Object>? businessTag;
   final String? effectImage;

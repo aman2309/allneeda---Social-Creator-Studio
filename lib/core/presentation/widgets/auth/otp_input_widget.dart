@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
@@ -194,10 +194,7 @@ class OtpInputWidgetState extends State<OtpInputWidget> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(6.r),
-                borderSide: BorderSide(
-                  color: AppColors.brandRed,
-                  width: 0.5.w,
-                ),
+                borderSide: BorderSide(color: AppColors.brandRed, width: 0.5.w),
               ),
               errorBorder: InputBorder.none,
             ),

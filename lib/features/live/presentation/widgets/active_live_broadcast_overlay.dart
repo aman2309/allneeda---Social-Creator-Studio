@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_session_timer.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/social_live_comment_list.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_viewer.dart';
@@ -102,11 +103,6 @@ class _ActiveLiveBroadcastOverlayState
     if (widget.isRecording) {
       WakelockPlus.enable();
     }
-    final elapsed = widget.liveStartTime != null
-        ? (widget.liveTimerEnd ?? DateTime.now()).difference(
-            widget.liveStartTime!,
-          )
-        : Duration.zero;
 
     return Stack(
       children: [
@@ -168,16 +164,7 @@ class _ActiveLiveBroadcastOverlayState
                   borderRadius: BorderRadius.circular(30.r),
                   border: Border.all(color: Colors.white.withOpacity(0.12)),
                 ),
-                child: Center(
-                  child: Text(
-                    _formatDuration(elapsed),
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
+                child: Center(child: LiveSessionTimer()),
               ),
 
               SizedBox(width: 8.w),
@@ -211,7 +198,7 @@ class _ActiveLiveBroadcastOverlayState
                             "UI Rebuild Count : ${provider.viewerCount}",
                           );
 
-                          final count = provider.viewerCount > 0
+                          final count = provider.hasRealtimeStats
                               ? provider.viewerCount
                               : widget.audienceCount;
 
@@ -280,17 +267,19 @@ class _ActiveLiveBroadcastOverlayState
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                ListenableBuilder(
-                  listenable: widget.commentManager,
-                  builder: (context, _) {
-                    final comments = widget.commentManager.comments;
-                    if (comments.isEmpty) return const SizedBox.shrink();
-                    return SocialLiveCommentList(
-                      comments: comments,
-                      compact: true,
-                      scrollable: true,
-                    );
-                  },
+                Flexible(
+                  child: ListenableBuilder(
+                    listenable: widget.commentManager,
+                    builder: (context, _) {
+                      final comments = widget.commentManager.comments;
+                      if (comments.isEmpty) return const SizedBox.shrink();
+                      return SocialLiveCommentList(
+                        comments: comments,
+                        compact: true,
+                        scrollable: true,
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
@@ -543,25 +532,35 @@ class _ActiveLiveBroadcastOverlayState
                       child: Consumer2<SocialMediaLiveProvider, ProfileProvider>(
                         builder: (context, provider, profileProvider, _) {
                           final currentUserId = profileProvider.userProfile?.id;
-                          final currentNumericUserId = profileProvider.userProfile?.userId;
+                          final currentNumericUserId =
+                              profileProvider.userProfile?.userId;
 
                           // Also check for professional profile ID if one is selected
-                          final selectedProfilePageId = profileProvider.selectedProfilePageId;
-                          final selectedProfileMongoId = selectedProfilePageId != null 
+                          final selectedProfilePageId =
+                              profileProvider.selectedProfilePageId;
+                          final selectedProfileMongoId =
+                              selectedProfilePageId != null
                               ? profileProvider.profilePages
-                                  .where((p) => p.profilePageId == selectedProfilePageId)
-                                  .firstOrNull?.mongoId
+                                    .where(
+                                      (p) =>
+                                          p.profilePageId ==
+                                          selectedProfilePageId,
+                                    )
+                                    .firstOrNull
+                                    ?.mongoId
                               : null;
 
                           final viewers = provider.viewers.where((v) {
-                            final isSameMongoId = (currentUserId != null &&
-                                (v.userId == currentUserId ||
-                                    v.user.id == currentUserId)) ||
+                            final isSameMongoId =
+                                (currentUserId != null &&
+                                    (v.userId == currentUserId ||
+                                        v.user.id == currentUserId)) ||
                                 (selectedProfileMongoId != null &&
                                     (v.userId == selectedProfileMongoId ||
                                         v.user.id == selectedProfileMongoId));
 
-                            final isSameNumericId = currentNumericUserId != null &&
+                            final isSameNumericId =
+                                currentNumericUserId != null &&
                                 v.user.userId == currentNumericUserId;
 
                             return !(isSameMongoId || isSameNumericId);

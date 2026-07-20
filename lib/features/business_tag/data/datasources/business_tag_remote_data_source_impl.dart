@@ -10,11 +10,9 @@ class BusinessTagRemoteDataSourceImpl implements BusinessTagRemoteDataSource {
 
   final DioClient _dioClient;
 
-
   Future<Position?> _getCurrentLocation() async {
     try {
-      final serviceEnabled =
-      await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
       if (!serviceEnabled) {
         return null;
@@ -82,7 +80,6 @@ class BusinessTagRemoteDataSourceImpl implements BusinessTagRemoteDataSource {
     bool status = true,
     String? search,
   }) async {
-
     Position? position;
 
     if ((search ?? '').trim().isNotEmpty) {
@@ -96,8 +93,7 @@ class BusinessTagRemoteDataSourceImpl implements BusinessTagRemoteDataSource {
         'limit': limit,
         'status': status,
 
-        if ((search ?? '').trim().isNotEmpty)
-          'search': search!.trim(),
+        if ((search ?? '').trim().isNotEmpty) 'search': search!.trim(),
 
         if ((search ?? '').trim().isNotEmpty && position != null)
           'lat': position.latitude,

@@ -312,28 +312,21 @@ class AppLocalizations {
       'allneedaStudioInspirationTrendingTitle1':
           'Grammy Awards Winners Discussed',
       'allneedaStudioInspirationTrendingTitle2': 'Best Dressed at Met Gala',
-      'allneedaStudioInspirationTrendingTitle3':
-          'Summer Fashion Trends 2025',
-      'allneedaStudioInspirationTrendingTitle4':
-          'Sustainable Fashion Brands',
-      'allneedaStudioInspirationTrendingTitle5':
-          'Street Style Inspiration',
+      'allneedaStudioInspirationTrendingTitle3': 'Summer Fashion Trends 2025',
+      'allneedaStudioInspirationTrendingTitle4': 'Sustainable Fashion Brands',
+      'allneedaStudioInspirationTrendingTitle5': 'Street Style Inspiration',
       'allneedaStudioSectionMonetization': 'Monetization',
-      'allneedaStudioMonetizationCardMarketplaceTitle':
-          'Creator Marketplace',
+      'allneedaStudioMonetizationCardMarketplaceTitle': 'Creator Marketplace',
       'allneedaStudioMonetizationCardMarketplaceDescription':
           'Collaborate with brands on paid campaigns on t.',
-      'allneedaStudioMonetizationCardRewardsTitle':
-          'Creator Rewards Program',
+      'allneedaStudioMonetizationCardRewardsTitle': 'Creator Rewards Program',
       'allneedaStudioMonetizationCardRewardsDescription':
           'Create videos that are 1 minute or longer to get...',
       'allneedaStudioMonetizationIconSubscription': 'Subscription',
       'allneedaStudioMonetizationIconWorkWithArtists': 'Work with Artists',
       'allneedaStudioMonetizationIconVideoGifts': 'Video Gifts',
-      'allneedaStudioMonetizationIconShopSeller':
-          'Allneeda Shop for Seller',
-      'allneedaStudioMonetizationIconShopCreator':
-          'Allneeda Shop for Creator',
+      'allneedaStudioMonetizationIconShopSeller': 'Allneeda Shop for Seller',
+      'allneedaStudioMonetizationIconShopCreator': 'Allneeda Shop for Creator',
       'allneedaStudioMonetizationCtaMoreWays': 'More ways to get paid',
       'allneedaStudioMonetizationLearnMore': 'Learn more',
       'allneedaStudioSectionCreatorAcademy': 'Creator Academy',
@@ -353,12 +346,10 @@ class AppLocalizations {
       'allneedaStudioSettingsAdTitle': 'Ad Settings',
       'allneedaStudioSettingsAdDescription':
           'With this settings on, you\'ll be able to allow advertisers to use your post in their ads. You can manage how advertisers can use your content under "..." > "Ad settings" on each of your posts.',
-      'allneedaStudioSettingsCopyrightTitle':
-          'Video sound copyright check',
+      'allneedaStudioSettingsCopyrightTitle': 'Video sound copyright check',
       'allneedaStudioSettingsCopyrightDescription':
           'Your posts will be checked for copyright infringement. This can help prevent your posts from being muted.',
-      'allneedaStudioSettingsInspirationTitle':
-          'Creation Inspiration settings',
+      'allneedaStudioSettingsInspirationTitle': 'Creation Inspiration settings',
       'allneedaStudioSettingsInspirationDescription':
           'When this is turned on, your videos may appear in the Creation Inspiration section of Allneeda Studio.',
       'allneedaStudioSettingsAnnouncementsTitle': 'Announcement settings',
@@ -414,8 +405,7 @@ class AppLocalizations {
           'Start fresh and build a public presence.',
       // Personal Profile Complete page
       'socialPersonalProfileCompleteTitle': 'Personal',
-      'socialPersonalProfileCompletePageTitle':
-          'Important profile information',
+      'socialPersonalProfileCompletePageTitle': 'Important profile information',
       'socialPersonalProfileCompleteInfo1Title': 'Control your settings',
       'socialPersonalProfileCompleteInfo1Description':
           'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry\'s standard dummy text ever since the 1500s',
@@ -452,7 +442,8 @@ class AppLocalizations {
       'socialProfessionalProfileCategoryCreate': 'Create',
       // Professional Profile Complete page
       'socialProfessionalProfileCompleteTitle': 'Professional',
-      'socialProfessionalProfileCompletePageTitle': 'Finish setting up your page',
+      'socialProfessionalProfileCompletePageTitle':
+          'Finish setting up your page',
       'socialProfessionalProfileCompleteDescription':
           "Success! You've created {{name}}. Now add more details to help people connect with you.",
       'socialProfessionalProfileCompleteNext': 'Next',
@@ -627,7 +618,8 @@ class AppLocalizations {
       'partnerDialogGrubhub': 'Show Grubhub Restaurants (API)',
       'partnerDialogUberEats': 'Show Uber Eats Restaurants (API)',
       'foodServicesTitle': 'Food Services',
-      'foodServicesSubtitle': 'Choose how you\'d like to order stripe_payment_social',
+      'foodServicesSubtitle':
+          'Choose how you\'d like to order stripe_payment_social',
       'servicesOrderNow': 'Order Now',
       'servicesCatering': 'Catering',
       'servicesFoodTruck': 'Food Truck for Event',
@@ -763,7 +755,8 @@ class AppLocalizations {
       'cateringMenuBurgerBossMinOrder': '₹2300 min order',
       'cateringMenuBurgerBossTags': '🎉 Tags: Teen Birthday, House Party',
       'foodTruckDialogTitle': 'Food Truck for Event',
-      'foodTruckDialogSubtitle': 'How would you like to book the stripe_payment_social truck?',
+      'foodTruckDialogSubtitle':
+          'How would you like to book the stripe_payment_social truck?',
       'foodTruckDialogHint': 'Choose the mode that suits your event',
       'foodTruckDialogCateringTitle': '🎉 Catering',
       'foodTruckDialogCateringSubtitle': 'One person pays for everyone',
@@ -926,10 +919,12 @@ class AppLocalizations {
       'foodTruckWhatHappensNextStep2Title': '🔍 Truck Matching Begins',
       'foodTruckWhatHappensNextStep2Description':
           'Based on your event type, location, and stripe_payment_social preferences, we\'ll match you with the most suitable stripe_payment_social trucks.',
-      'foodTruckWhatHappensNextStep3Title': '📞 Final Coordination & Menu Lock-in',
+      'foodTruckWhatHappensNextStep3Title':
+          '📞 Final Coordination & Menu Lock-in',
       'foodTruckWhatHappensNextStep3Description':
           'You\'ll be able to chat with your selected truck to finalize the menu, setup needs, and timing.',
-      'foodTruckWhatHappensNextStep4Title': '💳 Pay & Confirm (For Catering Only)',
+      'foodTruckWhatHappensNextStep4Title':
+          '💳 Pay & Confirm (For Catering Only)',
       'foodTruckWhatHappensNextStep4Description':
           'If it\'s a catering request, you\'ll receive a secure payment link to confirm your booking.',
       'foodTruckWhatHappensNextNeedItFaster': '📞 Need it faster?',
@@ -977,7 +972,8 @@ class AppLocalizations {
       'trackOrderTitle': 'Track Order',
       'trackOrderEstimatedTimeLabel': 'Estimated delivery time',
       'trackOrderStatusReceived': 'Your order has been received',
-      'trackOrderStatusPreparing': 'The restaurant is preparing your stripe_payment_social',
+      'trackOrderStatusPreparing':
+          'The restaurant is preparing your stripe_payment_social',
       'trackOrderStatusPickedUp': 'Your order has been picked up for delivery',
       'trackOrderStatusArriving': 'Order arriving soon!',
       'trackOrderOrderedAt': 'Ordered at {date}',
@@ -1022,14 +1018,18 @@ class AppLocalizations {
       'yourCartRecentlyOrdered': 'Recently Ordered',
       'yourCartAddToCart': 'Add To Cart',
       'orderNowDialogTitle': 'Order Now',
-      'orderNowDialogSubtitle': 'How would you like to get your stripe_payment_social?',
+      'orderNowDialogSubtitle':
+          'How would you like to get your stripe_payment_social?',
       'orderNowDialogPickup': 'Pickup',
-      'orderNowDialogPickupDescription': 'You\'ll pick it up from the restaurant',
+      'orderNowDialogPickupDescription':
+          'You\'ll pick it up from the restaurant',
       'orderNowDialogDelivery': 'Delivery',
-      'orderNowDialogDeliveryDescription': 'Get the order delivered to your Address',
+      'orderNowDialogDeliveryDescription':
+          'Get the order delivered to your Address',
       'pickupConfirmationTitle': 'Pickup Address',
       'pickupConfirmationInShopPickup': 'In-Shop Pickup',
-      'pickupConfirmationInstructions': 'Please make sure to reach the shop 15 minutes after placing your order.\n\nYour stripe_payment_social will be ready for pickup at the counter.',
+      'pickupConfirmationInstructions':
+          'Please make sure to reach the shop 15 minutes after placing your order.\n\nYour stripe_payment_social will be ready for pickup at the counter.',
       'pickupConfirmationTotal': 'Total:',
       'pickupConfirmationTax': 'Tax',
       'pickupConfirmationAmountToBePaid': 'Amount To be paid -',
@@ -1276,7 +1276,8 @@ class AppLocalizations {
           'We\'re crafting tailored job opportunities for you.',
       'groceryTitle': 'Grocery Essentials',
       'groceryCategoriesTitle': 'Grocery Categories',
-      'grocerySearchPlaceholder': 'Search stripe_payment_social, grocery or etc',
+      'grocerySearchPlaceholder':
+          'Search stripe_payment_social, grocery or etc',
       'groceryFilterRatings': 'Ratings',
       'groceryFilterUnder30': 'Under 30 min',
       'groceryFilterPrice': 'Price',
@@ -1535,8 +1536,7 @@ class AppLocalizations {
       'socialLiveEndNow': 'إنهاء الآن',
       'socialLiveSavedMessage':
           'تم حفظ جلسة البث المباشر بنجاح. يمكنك تنزيلها من هنا.',
-      'socialLivePreparingDownload':
-          'جاري تجهيز رابط التنزيل. يرجى الانتظار…',
+      'socialLivePreparingDownload': 'جاري تجهيز رابط التنزيل. يرجى الانتظار…',
       'socialLiveDownloadPrepareFailed':
           'تعذر تجهيز رابط التنزيل. يرجى المحاولة لاحقاً.',
       'socialLiveDismiss': 'تجاهل',
@@ -1592,29 +1592,22 @@ class AppLocalizations {
       'allneedaStudioInspirationCtaMore': 'المزيد من الإلهام',
       'allneedaStudioInspirationTrendingTitle1':
           'مناقشة الفائزين بجوائز الجرامي',
-      'allneedaStudioInspirationTrendingTitle2':
-          'أفضل إطلالات حفل الميت جالا',
-      'allneedaStudioInspirationTrendingTitle3':
-          'اتجاهات أزياء الصيف 2025',
-      'allneedaStudioInspirationTrendingTitle4':
-          'علامات الأزياء المستدامة',
+      'allneedaStudioInspirationTrendingTitle2': 'أفضل إطلالات حفل الميت جالا',
+      'allneedaStudioInspirationTrendingTitle3': 'اتجاهات أزياء الصيف 2025',
+      'allneedaStudioInspirationTrendingTitle4': 'علامات الأزياء المستدامة',
       'allneedaStudioInspirationTrendingTitle5': 'إلهام أزياء الشارع',
       'allneedaStudioSectionMonetization': 'تحقيق الدخل',
-      'allneedaStudioMonetizationCardMarketplaceTitle':
-          'سوق المبدعين',
+      'allneedaStudioMonetizationCardMarketplaceTitle': 'سوق المبدعين',
       'allneedaStudioMonetizationCardMarketplaceDescription':
           'تعاون مع العلامات التجارية في حملات مدفوعة.',
-      'allneedaStudioMonetizationCardRewardsTitle':
-          'برنامج مكافآت المبدعين',
+      'allneedaStudioMonetizationCardRewardsTitle': 'برنامج مكافآت المبدعين',
       'allneedaStudioMonetizationCardRewardsDescription':
           'أنشئ مقاطع بطول دقيقة أو أكثر للحصول على المكافآت...',
       'allneedaStudioMonetizationIconSubscription': 'الاشتراكات',
       'allneedaStudioMonetizationIconWorkWithArtists': 'العمل مع الفنانين',
       'allneedaStudioMonetizationIconVideoGifts': 'هدايا الفيديو',
-      'allneedaStudioMonetizationIconShopSeller':
-          'متجر ألينيدا للبائعين',
-      'allneedaStudioMonetizationIconShopCreator':
-          'متجر ألينيدا للمبدعين',
+      'allneedaStudioMonetizationIconShopSeller': 'متجر ألينيدا للبائعين',
+      'allneedaStudioMonetizationIconShopCreator': 'متجر ألينيدا للمبدعين',
       'allneedaStudioMonetizationCtaMoreWays': 'طرق أخرى لزيادة الدخل',
       'allneedaStudioMonetizationLearnMore': 'اعرف المزيد',
       'allneedaStudioSectionCreatorAcademy': 'أكاديمية المبدعين',
@@ -1627,8 +1620,7 @@ class AppLocalizations {
       'allneedaStudioLiveReadyBullet':
           'لوريم إيبسوم هو نص شكلي يستخدم في الطباعة.',
       'allneedaStudioLiveSectionLiveAcademy': 'أكاديمية البث المباشر',
-      'allneedaStudioLiveSectionSuggestedCreators':
-          'مبدعون مقترحون',
+      'allneedaStudioLiveSectionSuggestedCreators': 'مبدعون مقترحون',
       'allneedaStudioLiveBadgeLive': 'مباشر',
       'allneedaStudioLiveSuggestedDescription':
           'لوريم إيبسوم هو نص شكلي يستخدم في الطباعة.',
@@ -1637,12 +1629,10 @@ class AppLocalizations {
       'allneedaStudioSettingsAdTitle': 'إعدادات الإعلانات',
       'allneedaStudioSettingsAdDescription':
           'عند تفعيل هذا الإعداد، يمكن للمعلنين استخدام منشوراتك في إعلاناتهم. يمكنك إدارة كيفية استخدام محتواك من خلال "..." > "إعدادات الإعلانات" في كل منشور.',
-      'allneedaStudioSettingsCopyrightTitle':
-          'التحقق من حقوق صوت الفيديو',
+      'allneedaStudioSettingsCopyrightTitle': 'التحقق من حقوق صوت الفيديو',
       'allneedaStudioSettingsCopyrightDescription':
           'سيتم التحقق من منشوراتك بحثًا عن انتهاك حقوق النشر، ما يساعد على منع كتم صوت مقاطعك.',
-      'allneedaStudioSettingsInspirationTitle':
-          'إعدادات إلهام الإنشاء',
+      'allneedaStudioSettingsInspirationTitle': 'إعدادات إلهام الإنشاء',
       'allneedaStudioSettingsInspirationDescription':
           'عند تفعيل هذا الإعداد، قد تظهر مقاطعك في قسم إلهام الإنشاء في استوديو ألينيدا.',
       'allneedaStudioSettingsAnnouncementsTitle': 'إعدادات الإشعارات',
@@ -1696,7 +1686,8 @@ class AppLocalizations {
       'socialBecomeCreatorBusinessDocTax': 'شهادة التسجيل الضريبي',
       'socialBecomeCreatorBusinessDocAddress': 'إثبات عنوان العمل',
       'socialFeatureComingSoon': 'الميزة قادمة قريبًا.',
-      'socialProfessionalProfileInviteContactsLoading': 'جارٍ تحميل جهات الاتصال…',
+      'socialProfessionalProfileInviteContactsLoading':
+          'جارٍ تحميل جهات الاتصال…',
       'socialProfessionalProfileInviteContactsDenied':
           'يلزم الوصول إلى جهات الاتصال لعرض الأشخاص من دفتر العناوين.',
       'socialProfessionalProfileInviteContactsEmpty': 'لا توجد جهات اتصال.',
@@ -1957,7 +1948,8 @@ class AppLocalizations {
       'foodTruckGuestCountHint': 'أدخل الرقم',
       'foodTruckGuestCountLabel': 'عدد الضيوف',
       'foodTruckMenuOptionsTitle': 'أطعمة',
-      'foodTruckMenuOptionsSubtitle': 'ما نوع خيارات القائمة التي ترغب برؤيتها؟',
+      'foodTruckMenuOptionsSubtitle':
+          'ما نوع خيارات القائمة التي ترغب برؤيتها؟',
       'foodTruckMenuOptionsDescription':
           'اختر أنواع شاحنات الطعام التي تهتم بها. يقدم البعض قوائم كاملة بجميع الخيارات، بينما يتخصص البعض الآخر في الحلويات أو المشروبات أو غيرها من الأطعمة (مثل شاحنات الآيس كريم أو عربات القهوة).',
       'foodTruckMenuOptionsCategoryFood': 'طعام',
@@ -2152,7 +2144,8 @@ class AppLocalizations {
       'orderNowDialogDeliveryDescription': 'احصل على الطلب مُسلم إلى عنوانك',
       'pickupConfirmationTitle': 'عنوان الاستلام',
       'pickupConfirmationInShopPickup': 'استلام من المتجر',
-      'pickupConfirmationInstructions': 'يرجى التأكد من الوصول إلى المتجر بعد 15 دقيقة من تقديم الطلب.\n\nسيكون طعامك جاهزًا للاستلام عند العداد.',
+      'pickupConfirmationInstructions':
+          'يرجى التأكد من الوصول إلى المتجر بعد 15 دقيقة من تقديم الطلب.\n\nسيكون طعامك جاهزًا للاستلام عند العداد.',
       'pickupConfirmationTotal': 'المجموع:',
       'pickupConfirmationTax': 'الضريبة',
       'pickupConfirmationAmountToBePaid': 'المبلغ المطلوب دفعه -',
@@ -2190,13 +2183,15 @@ class AppLocalizations {
       'noFaqsAvailable': 'لا توجد أسئلة شائعة متاحة',
       // Contact & support pages
       'contactSupportChatTitle': 'دردشة',
-      'contactSupportChatSubtitle': 'احصل على الحلول المرسلة إلى بريدك الإلكتروني',
+      'contactSupportChatSubtitle':
+          'احصل على الحلول المرسلة إلى بريدك الإلكتروني',
       'contactSupportChatNumber': '+1 9551541562',
       'contactSupportCallTitle': 'مكالمة هاتفية',
       'contactSupportCallSubtitle': 'اتصل بنا على مدار الساعة، سنرد عليك!',
       'contactSupportCallNumber': '+1 9456415214',
       'contactSupportEmailTitle': 'البريد الإلكتروني',
-      'contactSupportEmailSubtitle': 'احصل على الحلول المرسلة إلى بريدك الإلكتروني',
+      'contactSupportEmailSubtitle':
+          'احصل على الحلول المرسلة إلى بريدك الإلكتروني',
       'contactSupportEmailAddress': 'support@name.in',
       'chatSupportDateLabel': '19 يوليو 2025',
       'chatSupportSupportLabel': 'الدعم',
@@ -2873,7 +2868,8 @@ class AppLocalizations {
       _translate('foodTruckGuestCountSubtitle');
   String get foodTruckGuestCountHint => _translate('foodTruckGuestCountHint');
   String get foodTruckGuestCountLabel => _translate('foodTruckGuestCountLabel');
-  String get foodTruckMenuOptionsTitle => _translate('foodTruckMenuOptionsTitle');
+  String get foodTruckMenuOptionsTitle =>
+      _translate('foodTruckMenuOptionsTitle');
   String get foodTruckMenuOptionsSubtitle =>
       _translate('foodTruckMenuOptionsSubtitle');
   String get foodTruckMenuOptionsDescription =>
@@ -2936,8 +2932,7 @@ class AppLocalizations {
       _translate('foodTruckMenuOptionsDrinkMocktails');
   String get foodTruckDateTitle => _translate('foodTruckDateTitle');
   String get foodTruckDateSubtitle => _translate('foodTruckDateSubtitle');
-  String get foodTruckDateDescription =>
-      _translate('foodTruckDateDescription');
+  String get foodTruckDateDescription => _translate('foodTruckDateDescription');
   String get foodTruckDateEventDateTimeLabel =>
       _translate('foodTruckDateEventDateTimeLabel');
   String get foodTruckDateEventDateTimeHint =>
@@ -2957,7 +2952,8 @@ class AppLocalizations {
       _translate('foodTruckDateEndTimeLabel');
   String get foodTruckDateEndTimeHint => _translate('foodTruckDateEndTimeHint');
   String get foodTruckDateSingleDay => _translate('foodTruckDateSingleDay');
-  String get foodTruckDateMultipleDays => _translate('foodTruckDateMultipleDays');
+  String get foodTruckDateMultipleDays =>
+      _translate('foodTruckDateMultipleDays');
   String get foodTruckDateFrequencyQuestion =>
       _translate('foodTruckDateFrequencyQuestion');
   String get foodTruckDateFrequencyHint =>
@@ -3045,8 +3041,7 @@ class AppLocalizations {
   String get foodTruckSummaryPrimaryCta =>
       _translate('foodTruckSummaryPrimaryCta');
   String get foodTruckSuccessTitle => _translate('foodTruckSuccessTitle');
-  String get foodTruckSuccessSubtitle =>
-      _translate('foodTruckSuccessSubtitle');
+  String get foodTruckSuccessSubtitle => _translate('foodTruckSuccessSubtitle');
   String get foodTruckSuccessScheduleMeeting =>
       _translate('foodTruckSuccessScheduleMeeting');
   String get foodTruckWhatHappensNextTitle =>
@@ -3148,8 +3143,7 @@ class AppLocalizations {
   String get reportIssueSubmitButton => _translate('reportIssueSubmitButton');
   String get reportIssueSuccessMessage =>
       _translate('reportIssueSuccessMessage');
-  String get reportIssueTypeRequired =>
-      _translate('reportIssueTypeRequired');
+  String get reportIssueTypeRequired => _translate('reportIssueTypeRequired');
   String get reportIssueDescriptionRequired =>
       _translate('reportIssueDescriptionRequired');
   String get faqCategoriesTitle => _translate('faqCategoriesTitle');

@@ -202,7 +202,7 @@ class SearchHomeData {
   final List<FriendModel> friends;
   final List<FriendModel> users;
 
-  final List<SoundModel> sounds;     // ✅ NEW
+  final List<SoundModel> sounds; // ✅ NEW
   final List<HashtagModel> hashtags; // ✅ NEW
 
   final String selectedFilter;
@@ -226,9 +226,10 @@ class SearchHomeData {
       hashtags: _parseHashtags(json['hashtags']),
 
       selectedFilter: json['selectedFilter'] ?? "all",
-      availableFilters: (json['availableFilters'] as List?)
-          ?.map((e) => e.toString())
-          .toList() ??
+      availableFilters:
+          (json['availableFilters'] as List?)
+              ?.map((e) => e.toString())
+              .toList() ??
           [],
     );
   }
@@ -301,11 +302,7 @@ class FriendModel {
 
       userImage: (json['user_image'] ?? '').toString(),
 
-      bio: (json['bio'] ??
-          json['Bio'] ??
-          json['about'] ??
-          '')
-          .toString(),
+      bio: (json['bio'] ?? json['Bio'] ?? json['about'] ?? '').toString(),
 
       followerCount: json['followerCount'] ?? 0,
       followingCount: json['followingCount'] ?? 0,
@@ -359,10 +356,7 @@ class HashtagModel {
   final String hashtag;
   final int count;
 
-  HashtagModel({
-    required this.hashtag,
-    required this.count,
-  });
+  HashtagModel({required this.hashtag, required this.count});
 
   factory HashtagModel.fromJson(Map<String, dynamic> json) {
     return HashtagModel(

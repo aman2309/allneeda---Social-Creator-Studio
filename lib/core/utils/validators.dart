@@ -40,7 +40,10 @@ class Validators {
   }
 
   /// Returns error message or null if valid
-  static String? validateRequired(String? value, [String fieldName = 'This field']) {
+  static String? validateRequired(
+    String? value, [
+    String fieldName = 'This field',
+  ]) {
     if (!isNotEmpty(value)) return '$fieldName is required';
     return null;
   }
@@ -60,15 +63,18 @@ class Validators {
   }
 
   static String? validatePhone(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Phone number is required';
-    if (!isValidPhone(value)) return 'Please enter a valid phone number (9-15 digits)';
+    if (value == null || value.trim().isEmpty)
+      return 'Phone number is required';
+    if (!isValidPhone(value))
+      return 'Please enter a valid phone number (9-15 digits)';
     return null;
   }
 
   /// Optional phone - only validates format if not empty
   static String? validateOptionalPhone(String? value) {
     if (value == null || value.trim().isEmpty) return null;
-    if (!isValidPhone(value)) return 'Please enter a valid phone number (9-15 digits)';
+    if (!isValidPhone(value))
+      return 'Please enter a valid phone number (9-15 digits)';
     return null;
   }
 
@@ -95,14 +101,15 @@ class Validators {
 
   static String? validatePassword(String? value, {int minLength = 6}) {
     if (value == null || value.isEmpty) return 'Password is required';
-    if (value.length < minLength) return 'Password must be at least $minLength characters';
+    if (value.length < minLength)
+      return 'Password must be at least $minLength characters';
     return null;
   }
 
   static String? validateName(String? value, [String fieldName = 'Name']) {
     if (!isNotEmpty(value)) return '$fieldName is required';
-    if (value!.trim().length < 2) return '$fieldName must be at least 2 characters';
+    if (value!.trim().length < 2)
+      return '$fieldName must be at least 2 characters';
     return null;
   }
 }
-

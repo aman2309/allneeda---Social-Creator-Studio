@@ -76,9 +76,10 @@ class ChatRepositoryImpl implements ChatRepository {
             .first;
         return Right(response);
       } on TimeoutException {
-        return const Left(NetworkFailure(message: 'Chat history request timed out'));
+        return const Left(
+          NetworkFailure(message: 'Chat history request timed out'),
+        );
       }
-
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
     } on ServerException catch (e) {
@@ -106,7 +107,9 @@ class ChatRepositoryImpl implements ChatRepository {
             .first;
         return Right(response);
       } on TimeoutException {
-        return const Left(NetworkFailure(message: 'Get online users request timed out'));
+        return const Left(
+          NetworkFailure(message: 'Get online users request timed out'),
+        );
       }
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
@@ -135,9 +138,10 @@ class ChatRepositoryImpl implements ChatRepository {
             .first;
         return Right(response);
       } on TimeoutException {
-        return const Left(NetworkFailure(message: 'Check user online request timed out'));
+        return const Left(
+          NetworkFailure(message: 'Check user online request timed out'),
+        );
       }
-
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
     } on ServerException catch (e) {
@@ -229,4 +233,3 @@ class ChatRepositoryImpl implements ChatRepository {
     }
   }
 }
-

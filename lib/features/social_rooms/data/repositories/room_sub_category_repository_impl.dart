@@ -18,8 +18,7 @@ class RoomSubCategoryRepositoryImpl implements RoomSubCategoryRepository {
   final NetworkInfo networkInfo;
 
   @override
-  Future<Either<Failure, RoomSubCategoryResponseModel>>
-      getAllRoomSubCategories(
+  Future<Either<Failure, RoomSubCategoryResponseModel>> getAllRoomSubCategories(
     GetAllRoomSubCategoriesParams params,
   ) async {
     if (!await networkInfo.isConnected) {

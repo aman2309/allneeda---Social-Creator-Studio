@@ -1865,8 +1865,9 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
 
   void _onHistoryTap(String keyword) {
     _searchController.text = keyword;
-    _searchController.selection =
-        TextSelection.collapsed(offset: keyword.length);
+    _searchController.selection = TextSelection.collapsed(
+      offset: keyword.length,
+    );
 
     // context.read<SocialReelProvider>().loadSearchHomeData(keyword);
     context.read<SocialReelProvider>().loadSearchHomeData(
@@ -1979,6 +1980,7 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                       }
                       final data = provider.searchResults;
                       final query = _searchController.text.trim();
+
                       ///for recent search keywords
                       // if (data == null && query.isEmpty) {
                       //   return _SearchEmptyState(
@@ -2014,13 +2016,13 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                       //         data.votes.isNotEmpty);
                       final hasAnyResults =
                           data != null &&
-                              (data.videos.isNotEmpty ||
-                                  data.live.isNotEmpty ||
-                                  data.rooms.isNotEmpty ||
-                                  data.votes.isNotEmpty ||
-                                  data.sounds.isNotEmpty ||
-                                  data.hashtags.isNotEmpty ||
-                                  (data.friends.isNotEmpty));
+                          (data.videos.isNotEmpty ||
+                              data.live.isNotEmpty ||
+                              data.rooms.isNotEmpty ||
+                              data.votes.isNotEmpty ||
+                              data.sounds.isNotEmpty ||
+                              data.hashtags.isNotEmpty ||
+                              (data.friends.isNotEmpty));
                       if (data != null && !hasAnyResults) {
                         return Padding(
                           padding: EdgeInsets.symmetric(vertical: 40.h),
@@ -2054,14 +2056,11 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                   //     child: SearchShimmer(),
                   //   );
                   // }
-                  if (data ==null||provider.isLoadingSearch) {
-                    return const SliverToBoxAdapter(
-                      child: SizedBox.shrink(),
-                    );
+                  if (data == null || provider.isLoadingSearch) {
+                    return const SliverToBoxAdapter(child: SizedBox.shrink());
                   }
                   return SliverList(
                     delegate: SliverChildListDelegate([
-
                       if (query.isNotEmpty && data.friends.isNotEmpty) ...[
                         // Padding(
                         //   padding: const EdgeInsets.symmetric(horizontal: 12.0),
@@ -2078,7 +2077,6 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                         //   ),
                         // ),
                         // SizedBox(height: 12.h),
-
                         ListView.separated(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
@@ -2093,7 +2091,8 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                 : "";
 
                             final creatorName =
-                            "${user.firstName ?? ""} ${user.lastName ?? ""}".trim();
+                                "${user.firstName ?? ""} ${user.lastName ?? ""}"
+                                    .trim();
 
                             final creatorSubtitle = user.bio ?? "";
 
@@ -2117,7 +2116,6 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                 padding: EdgeInsets.symmetric(vertical: 6.h),
                                 child: Row(
                                   children: [
-
                                     /// 🔥 AVATAR
                                     Container(
                                       width: 52.w,
@@ -2129,12 +2127,12 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                       child: ClipOval(
                                         child: image.isNotEmpty
                                             ? Image.network(
-                                          image,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) {
-                                            return _defaultAvatar();
-                                          },
-                                        )
+                                                image,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) {
+                                                  return _defaultAvatar();
+                                                },
+                                              )
                                             : _defaultAvatar(),
                                       ),
                                     ),
@@ -2144,17 +2142,21 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                     /// 🔥 TEXT
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            creatorName.isEmpty ? "Unknown User" : creatorName,
+                                            creatorName.isEmpty
+                                                ? "Unknown User"
+                                                : creatorName,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.bodyMedium.copyWith(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 14.sp,
-                                            ),
+                                            style: AppTypography.bodyMedium
+                                                .copyWith(
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 14.sp,
+                                                ),
                                           ),
                                           SizedBox(height: 4.h),
                                           if (creatorSubtitle.isNotEmpty)
@@ -2162,10 +2164,11 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                               creatorSubtitle,
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
-                                              style: AppTypography.bodySmall.copyWith(
-                                                color: Colors.white70,
-                                                fontSize: 12.sp,
-                                              ),
+                                              style: AppTypography.bodySmall
+                                                  .copyWith(
+                                                    color: Colors.white70,
+                                                    fontSize: 12.sp,
+                                                  ),
                                             ),
                                         ],
                                       ),
@@ -2256,10 +2259,13 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                           itemBuilder: (context, index) {
                             final user = data.users[index];
 
-                            final image = user.userImage.isNotEmpty ? user.userImage : "";
+                            final image = user.userImage.isNotEmpty
+                                ? user.userImage
+                                : "";
 
                             final creatorName =
-                            "${user.firstName ?? ""} ${user.lastName ?? ""}".trim();
+                                "${user.firstName ?? ""} ${user.lastName ?? ""}"
+                                    .trim();
 
                             final creatorSubtitle = user.bio ?? "";
 
@@ -2283,7 +2289,6 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                 padding: EdgeInsets.symmetric(vertical: 6.h),
                                 child: Row(
                                   children: [
-
                                     /// 🔥 AVATAR (same as friends)
                                     Container(
                                       width: 52.w,
@@ -2295,12 +2300,12 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                       child: ClipOval(
                                         child: image.isNotEmpty
                                             ? Image.network(
-                                          image,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) {
-                                            return _defaultAvatar();
-                                          },
-                                        )
+                                                image,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) {
+                                                  return _defaultAvatar();
+                                                },
+                                              )
                                             : _defaultAvatar(),
                                       ),
                                     ),
@@ -2310,17 +2315,21 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                     /// 🔥 TEXT (same as friends)
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            creatorName.isEmpty ? "Unknown User" : creatorName,
+                                            creatorName.isEmpty
+                                                ? "Unknown User"
+                                                : creatorName,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.bodyMedium.copyWith(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 14.sp,
-                                            ),
+                                            style: AppTypography.bodyMedium
+                                                .copyWith(
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 14.sp,
+                                                ),
                                           ),
                                           SizedBox(height: 4.h),
                                           if (creatorSubtitle.isNotEmpty)
@@ -2328,10 +2337,11 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                               creatorSubtitle,
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
-                                              style: AppTypography.bodySmall.copyWith(
-                                                color: Colors.white70,
-                                                fontSize: 12.sp,
-                                              ),
+                                              style: AppTypography.bodySmall
+                                                  .copyWith(
+                                                    color: Colors.white70,
+                                                    fontSize: 12.sp,
+                                                  ),
                                             ),
                                         ],
                                       ),
@@ -2392,12 +2402,13 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: data.videos.length,
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 3, // 🔥 3 column like figma
-                              crossAxisSpacing: 8.w,
-                              mainAxisSpacing: 10.h,
-                              childAspectRatio: 111 / 189,
-                            ),
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3, // 🔥 3 column like figma
+                                  crossAxisSpacing: 8.w,
+                                  mainAxisSpacing: 10.h,
+                                  childAspectRatio: 111 / 189,
+                                ),
                             itemBuilder: (context, index) {
                               return _SearchVideoCard(
                                 reel: data.videos[index],
@@ -2459,26 +2470,30 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                 ),
                                 child: Row(
                                   children: [
-
                                     /// 🔥 IMAGE / ICON
                                     Container(
                                       width: 50.w,
                                       height: 50.w,
                                       decoration: BoxDecoration(
                                         color: const Color(0xFF2A2A2A),
-                                        borderRadius: BorderRadius.circular(10.r),
-                                      ),
-                                      child: image.isNotEmpty && image.startsWith("http")
-                                          ? ClipRRect(
-                                        borderRadius: BorderRadius.circular(10.r),
-                                        child: Image.network(
-                                          image,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) {
-                                            return _musicIcon();
-                                          },
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
                                         ),
-                                      )
+                                      ),
+                                      child:
+                                          image.isNotEmpty &&
+                                              image.startsWith("http")
+                                          ? ClipRRect(
+                                              borderRadius:
+                                                  BorderRadius.circular(10.r),
+                                              child: Image.network(
+                                                image,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) {
+                                                  return _musicIcon();
+                                                },
+                                              ),
+                                            )
                                           : _musicIcon(),
                                     ),
 
@@ -2487,25 +2502,28 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                     /// 🔥 TEXT
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             title,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.bodyMedium.copyWith(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 14.sp,
-                                            ),
+                                            style: AppTypography.bodyMedium
+                                                .copyWith(
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 14.sp,
+                                                ),
                                           ),
                                           SizedBox(height: 4.h),
                                           Text(
                                             "$count videos",
-                                            style: AppTypography.bodySmall.copyWith(
-                                              color: Colors.white70,
-                                              fontSize: 12.sp,
-                                            ),
+                                            style: AppTypography.bodySmall
+                                                .copyWith(
+                                                  color: Colors.white70,
+                                                  fontSize: 12.sp,
+                                                ),
                                           ),
                                         ],
                                       ),
@@ -2574,14 +2592,17 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                         GridView.builder(
                           padding: EdgeInsets.symmetric(horizontal: 12.w),
                           shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(), // no scroll inside
+                          physics:
+                              const NeverScrollableScrollPhysics(), // no scroll inside
                           itemCount: data.live.length,
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3, // 3 items per row
-                            crossAxisSpacing: 12.w,
-                            mainAxisSpacing: 12.h,
-                            childAspectRatio: 0.65, // adjust according to your card UI
-                          ),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3, // 3 items per row
+                                crossAxisSpacing: 12.w,
+                                mainAxisSpacing: 12.h,
+                                childAspectRatio:
+                                    0.65, // adjust according to your card UI
+                              ),
                           itemBuilder: (context, index) {
                             return _SearchLiveCard(
                               reel: data.live[index],
@@ -2603,7 +2624,8 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                           child: Text(
                             "Trending Hashtags",
                             style: TextStyle(
-                              fontSize: 16.sp,color: Colors.white,
+                              fontSize: 16.sp,
+                              color: Colors.white,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -2615,7 +2637,9 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                           child: Wrap(
                             spacing: 10.w,
                             runSpacing: 10.h,
-                            children: List.generate(data.hashtags.length, (index) {
+                            children: List.generate(data.hashtags.length, (
+                              index,
+                            ) {
                               final item = data.hashtags[index];
 
                               return GestureDetector(
@@ -2623,11 +2647,16 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                   // navigate or filter apply
                                 },
                                 child: Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 14.w,
+                                    vertical: 10.h,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.grey.shade100,
                                     borderRadius: BorderRadius.circular(12.r),
-                                    border: Border.all(color: Colors.grey.shade300),
+                                    border: Border.all(
+                                      color: Colors.grey.shade300,
+                                    ),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -2641,10 +2670,15 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                       ),
                                       SizedBox(width: 6.w),
                                       Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 6.w,
+                                          vertical: 2.h,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: Colors.black,
-                                          borderRadius: BorderRadius.circular(6.r),
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
                                         ),
                                         child: Text(
                                           "${item.count}",
@@ -2653,7 +2687,7 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                                             fontSize: 10.sp,
                                           ),
                                         ),
-                                      )
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -2721,13 +2755,10 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
       ),
     );
   }
+
   Widget _musicIcon() {
     return Center(
-      child: Icon(
-        Icons.music_note,
-        color: Colors.white,
-        size: 24.sp,
-      ),
+      child: Icon(Icons.music_note, color: Colors.white, size: 24.sp),
     );
   }
 
@@ -2735,35 +2766,26 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
     return Container(
       color: const Color(0xFF2A2A2A),
       child: Center(
-        child: Icon(
-          Icons.person,
-          color: Colors.white,
-          size: 22.w,
-        ),
+        child: Icon(Icons.person, color: Colors.white, size: 22.w),
       ),
     );
   }
 
   void _navigateToSinglePost(
-      BuildContext context,
-      dynamic post,
-      int index,
-      List<dynamic> posts,
-      ) {
+    BuildContext context,
+    dynamic post,
+    int index,
+    List<dynamic> posts,
+  ) {
     if (post.realPostId == null) return;
 
     if (posts.length > 1) {
       context.push(
         AppRoutes.socialPostsScroll,
-        extra: {
-          'posts': posts,
-          'initialIndex': index,
-        },
+        extra: {'posts': posts, 'initialIndex': index},
       );
     } else {
-      context.push(
-        '${AppRoutes.socialSinglePost}?postId=${post.realPostId}',
-      );
+      context.push('${AppRoutes.socialSinglePost}?postId=${post.realPostId}');
     }
   }
 }
@@ -2791,7 +2813,11 @@ class _SearchCategoryBarState extends State<SearchCategoryBar> {
     {"key": "beauty", "label": "Beauty", "icon": Icons.brush},
     {"key": "home", "label": "Home", "icon": Icons.home},
     {"key": "auto", "label": "Auto", "icon": Icons.directions_car},
-    {"key": "stripe_payment_social", "label": "Food Trucks", "icon": Icons.fastfood},
+    {
+      "key": "stripe_payment_social",
+      "label": "Food Trucks",
+      "icon": Icons.fastfood,
+    },
     {"key": "events", "label": "Events", "icon": Icons.event},
   ];
 
@@ -2819,13 +2845,13 @@ class _SearchCategoryBarState extends State<SearchCategoryBar> {
               decoration: BoxDecoration(
                 gradient: isSelected
                     ? const LinearGradient(
-                  colors: [
-                    Color(0xFFFF3270), // 🔥 start
-                    Color(0xFFFF9557), // 🔥 end
-                  ],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                )
+                        colors: [
+                          Color(0xFFFF3270), // 🔥 start
+                          Color(0xFFFF9557), // 🔥 end
+                        ],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                      )
                     : null,
                 color: isSelected ? null : const Color(0xFF2A2A2A),
                 borderRadius: BorderRadius.circular(100.r),
@@ -2840,11 +2866,7 @@ class _SearchCategoryBarState extends State<SearchCategoryBar> {
                   // ),
                   /// 🔥 ICON (REMOVE ONLY FOR ALL)
                   if (item["key"] != "all") ...[
-                    Icon(
-                      item["icon"],
-                      size: 16.w,
-                      color: Colors.white,
-                    ),
+                    Icon(item["icon"], size: 16.w, color: Colors.white),
                     SizedBox(width: 6.w),
                   ],
 
@@ -2935,14 +2957,14 @@ class _SearchHeaderState extends State<SearchHeader> {
             /// ✅ RIGHT CLEAR ICON
             suffixIcon: widget.controller.text.isNotEmpty
                 ? GestureDetector(
-              onTap: () {
-                widget.controller.clear();
-              },
-              child: Padding(
-                padding: EdgeInsets.only(right: 12.w),
-                child: Icon(Icons.close, size: 22.w, color: Colors.white),
-              ),
-            )
+                    onTap: () {
+                      widget.controller.clear();
+                    },
+                    child: Padding(
+                      padding: EdgeInsets.only(right: 12.w),
+                      child: Icon(Icons.close, size: 22.w, color: Colors.white),
+                    ),
+                  )
                 : null,
           ),
         ),
@@ -2975,10 +2997,7 @@ Future<Uint8List?> generateThumbnail(String videoUrl) async {
 }
 
 class _SearchVideoCard extends StatelessWidget {
-  const _SearchVideoCard({
-    required this.reel,
-    required this.onTap,
-  });
+  const _SearchVideoCard({required this.reel, required this.onTap});
 
   final ReelModel reel;
   final VoidCallback onTap;
@@ -2986,9 +3005,7 @@ class _SearchVideoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     /// 🔥 GET VIDEO URL
-    final videoUrl = (reel.videoUrl.isNotEmpty)
-        ? reel.videoUrl.first
-        : "";
+    final videoUrl = (reel.videoUrl.isNotEmpty) ? reel.videoUrl.first : "";
 
     final views = _formatCount(reel.viewCount ?? 0);
 
@@ -3003,35 +3020,30 @@ class _SearchVideoCard extends StatelessWidget {
         ),
         child: Stack(
           children: [
-
             /// 🔥 THUMBNAIL FROM VIDEO
             ClipRRect(
               borderRadius: BorderRadius.circular(6.r),
               child: videoUrl.isNotEmpty
                   ? FutureBuilder<Uint8List?>(
-                future: generateThumbnail(videoUrl),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState ==
-                      ConnectionState.waiting) {
-                    return Container(
-                      color: const Color(0xFF2A2A2A),
-                    );
-                  }
+                      future: generateThumbnail(videoUrl),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return Container(color: const Color(0xFF2A2A2A));
+                        }
 
-                  if (snapshot.hasData && snapshot.data != null) {
-                    return Image.memory(
-                      snapshot.data!,
-                      width: double.infinity,
-                      height: double.infinity,
-                      fit: BoxFit.cover,
-                    );
-                  }
+                        if (snapshot.hasData && snapshot.data != null) {
+                          return Image.memory(
+                            snapshot.data!,
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: BoxFit.cover,
+                          );
+                        }
 
-                  return Container(
-                    color: const Color(0xFF2A2A2A),
-                  );
-                },
-              )
+                        return Container(color: const Color(0xFF2A2A2A));
+                      },
+                    )
                   : Container(color: const Color(0xFF2A2A2A)),
             ),
 
@@ -3057,8 +3069,7 @@ class _SearchVideoCard extends StatelessWidget {
               left: 6.w,
               bottom: 10.h,
               child: Container(
-                padding:
-                EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.6),
                   borderRadius: BorderRadius.circular(100.r),
@@ -3066,18 +3077,11 @@ class _SearchVideoCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.play_arrow,
-                      size: 14.w,
-                      color: Colors.white,
-                    ),
+                    Icon(Icons.play_arrow, size: 14.w, color: Colors.white),
                     SizedBox(width: 4.w),
                     Text(
                       views,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: Colors.white,
-                      ),
+                      style: TextStyle(fontSize: 12.sp, color: Colors.white),
                     ),
                   ],
                 ),
@@ -3114,13 +3118,9 @@ class UserShimmer extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _box(14, 120),
-                  SizedBox(height: 6),
-                  _box(12, 180),
-                ],
+                children: [_box(14, 120), SizedBox(height: 6), _box(12, 180)],
               ),
-            )
+            ),
           ],
         ),
       ),
@@ -3161,9 +3161,7 @@ class LiveShimmer extends StatelessWidget {
         separatorBuilder: (_, __) => SizedBox(width: 12.w),
         itemBuilder: (_, __) => Container(
           width: 169.w,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14.r),
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14.r)),
           child: Column(
             children: [
               _box(205, 169),
@@ -3210,10 +3208,7 @@ class HashtagShimmer extends StatelessWidget {
     return Wrap(
       spacing: 10,
       runSpacing: 10,
-      children: List.generate(
-        10,
-            (_) => _box(36, 100, radius: 20),
-      ),
+      children: List.generate(10, (_) => _box(36, 100, radius: 20)),
     );
   }
 }
@@ -3247,6 +3242,7 @@ Widget _circle(double size) {
     ),
   );
 }
+
 class SearchShimmer extends StatelessWidget {
   const SearchShimmer({super.key});
 
@@ -3255,7 +3251,6 @@ class SearchShimmer extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         /// 🔥 CATEGORY BAR SHIMMER
         // SizedBox(
         //   height: 42.h,
@@ -3305,6 +3300,7 @@ class SearchShimmer extends StatelessWidget {
     );
   }
 }
+
 class _SearchVoteCard extends StatelessWidget {
   const _SearchVoteCard({required this.reel, required this.onTap});
 
@@ -3352,29 +3348,29 @@ class _SearchVoteCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6.r),
                   child: displayImage != null
                       ? Image.network(
-                    displayImage,
-                    width: 169.w,
-                    height: 153.h,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: const Color(0xFF1D1D1D),
-                        child: Icon(
-                          Icons.how_to_vote,
-                          size: 40.w,
-                          color: Colors.white,
-                        ),
-                      );
-                    },
-                  )
+                          displayImage,
+                          width: 169.w,
+                          height: 153.h,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: const Color(0xFF1D1D1D),
+                              child: Icon(
+                                Icons.how_to_vote,
+                                size: 40.w,
+                                color: Colors.white,
+                              ),
+                            );
+                          },
+                        )
                       : Container(
-                    color: const Color(0xFF1D1D1D),
-                    child: Icon(
-                      Icons.how_to_vote,
-                      size: 40.w,
-                      color: Colors.white,
-                    ),
-                  ),
+                          color: const Color(0xFF1D1D1D),
+                          child: Icon(
+                            Icons.how_to_vote,
+                            size: 40.w,
+                            color: Colors.white,
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -3438,29 +3434,29 @@ class _SearchLiveCard extends StatelessWidget {
                 ),
                 child: displayImage != null
                     ? Image.network(
-                  displayImage,
-                  width: 169.w,
-                  height: 205.h,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: const Color(0xFF1D1D1D),
-                      child: Icon(
-                        Icons.live_tv,
-                        size: 40.w,
-                        color: Colors.white,
-                      ),
-                    );
-                  },
-                )
+                        displayImage,
+                        width: 169.w,
+                        height: 205.h,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            color: const Color(0xFF1D1D1D),
+                            child: Icon(
+                              Icons.live_tv,
+                              size: 40.w,
+                              color: Colors.white,
+                            ),
+                          );
+                        },
+                      )
                     : Container(
-                  color: const Color(0xFF1D1D1D),
-                  child: Icon(
-                    Icons.live_tv,
-                    size: 40.w,
-                    color: Colors.white,
-                  ),
-                ),
+                        color: const Color(0xFF1D1D1D),
+                        child: Icon(
+                          Icons.live_tv,
+                          size: 40.w,
+                          color: Colors.white,
+                        ),
+                      ),
               ),
             ),
             Container(
@@ -3527,4 +3523,3 @@ class _SearchLiveCard extends StatelessWidget {
     );
   }
 }
-

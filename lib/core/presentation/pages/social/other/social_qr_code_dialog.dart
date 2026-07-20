@@ -201,9 +201,9 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
                           onTap: defaultQrData.isEmpty
                               ? null
                               : () => _copyLink(
-                                    widget.parentContext ?? context,
-                                    defaultQrData,
-                                  ),
+                                  widget.parentContext ?? context,
+                                  defaultQrData,
+                                ),
                         ),
                       ),
                       SizedBox(width: 10.w),
@@ -214,9 +214,9 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
                           onTap: defaultQrData.isEmpty
                               ? null
                               : () => _shareLink(
-                                    widget.parentContext ?? context,
-                                    defaultQrData,
-                                  ),
+                                  widget.parentContext ?? context,
+                                  defaultQrData,
+                                ),
                         ),
                       ),
                     ],
@@ -321,11 +321,7 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
     required String? error,
   }) {
     if (isLoading) {
-      return const Center(
-        child: const ThemedLoader(
-          strokeWidth: 2,
-        ),
-      );
+      return const Center(child: const ThemedLoader(strokeWidth: 2));
     }
 
     if (error != null && error.isNotEmpty) {
@@ -426,11 +422,7 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
 }
 
 class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    this.onTap,
-  });
+  const _ActionButton({required this.icon, required this.label, this.onTap});
 
   final IconData icon;
   final String label;
@@ -444,32 +436,32 @@ class _ActionButton extends StatelessWidget {
       child: Opacity(
         opacity: enabled ? 1 : 0.4,
         child: Container(
-        height: 50.h,
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.dashboardPink, width: 1.w),
-          borderRadius: BorderRadius.circular(6.r),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 24.w, color: AppColors.dashboardPink),
-            SizedBox(width: 6.w),
-            ShaderMask(
-              shaderCallback: (bounds) => const LinearGradient(
-                colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
-              ).createShader(bounds),
-              child: Text(
-                label,
-                style: AppTypography.bodyMedium.copyWith(
-                  fontSize: 14.sp,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
+          height: 50.h,
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.dashboardPink, width: 1.w),
+            borderRadius: BorderRadius.circular(6.r),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 24.w, color: AppColors.dashboardPink),
+              SizedBox(width: 6.w),
+              ShaderMask(
+                shaderCallback: (bounds) => const LinearGradient(
+                  colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
+                ).createShader(bounds),
+                child: Text(
+                  label,
+                  style: AppTypography.bodyMedium.copyWith(
+                    fontSize: 14.sp,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

@@ -29,13 +29,21 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
     debugPrint('==============================================');
     debugPrint('RestreamPlatformsBottomSheet: show() CALLED');
     debugPrint('==============================================');
-    debugPrint('RestreamPlatformsBottomSheet: Stream Key: ${streamKey != null ? "provided (${streamKey.length} chars)" : "null"}');
+    debugPrint(
+      'RestreamPlatformsBottomSheet: Stream Key: ${streamKey != null ? "provided (${streamKey.length} chars)" : "null"}',
+    );
     debugPrint('RestreamPlatformsBottomSheet: RTMP URL: $rtmpUrl');
-    debugPrint('RestreamPlatformsBottomSheet: Connected Platforms: ${connectedPlatforms.length}');
+    debugPrint(
+      'RestreamPlatformsBottomSheet: Connected Platforms: ${connectedPlatforms.length}',
+    );
     for (int i = 0; i < connectedPlatforms.length; i++) {
-      debugPrint('RestreamPlatformsBottomSheet: Platform[$i]: ${connectedPlatforms[i]}');
+      debugPrint(
+        'RestreamPlatformsBottomSheet: Platform[$i]: ${connectedPlatforms[i]}',
+      );
     }
-    debugPrint('RestreamPlatformsBottomSheet: Context mounted: ${context.mounted}');
+    debugPrint(
+      'RestreamPlatformsBottomSheet: Context mounted: ${context.mounted}',
+    );
 
     if (!context.mounted) {
       debugPrint('RestreamPlatformsBottomSheet: ERROR - Context not mounted!');
@@ -43,7 +51,9 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
     }
 
     try {
-      debugPrint('RestreamPlatformsBottomSheet: Calling showModalBottomSheet...');
+      debugPrint(
+        'RestreamPlatformsBottomSheet: Calling showModalBottomSheet...',
+      );
       final result = await showModalBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
@@ -51,7 +61,9 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
         isDismissible: false, // Prevent accidental dismissal
         enableDrag: true,
         builder: (sheetContext) {
-          debugPrint('RestreamPlatformsBottomSheet: Builder CALLED - sheet is rendering');
+          debugPrint(
+            'RestreamPlatformsBottomSheet: Builder CALLED - sheet is rendering',
+          );
           return RestreamPlatformsBottomSheet(
             streamKey: streamKey,
             rtmpUrl: rtmpUrl,
@@ -234,8 +246,9 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
                               width: 40.w,
                               height: 40.w,
                               decoration: BoxDecoration(
-                                color: _getPlatformColor(platform)
-                                    .withOpacity(0.1),
+                                color: _getPlatformColor(
+                                  platform,
+                                ).withOpacity(0.1),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -287,9 +300,7 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.orange.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(
-                        color: Colors.orange.withOpacity(0.3),
-                      ),
+                      border: Border.all(color: Colors.orange.withOpacity(0.3)),
                     ),
                     child: Row(
                       children: [
@@ -322,9 +333,7 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
                   onPressed: _openRestreamChannels,
                   icon: Icon(Icons.add_circle_outline, size: 20.w),
                   label: Text(
-                    hasPlatforms
-                        ? 'Add More Platforms'
-                        : 'Add Platforms',
+                    hasPlatforms ? 'Add More Platforms' : 'Add Platforms',
                     style: GoogleFonts.poppins(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
@@ -439,9 +448,7 @@ class _CopyableFieldState extends State<_CopyableField> {
           decoration: BoxDecoration(
             color: const Color(0xFF1A1A1A),
             borderRadius: BorderRadius.circular(8.r),
-            border: Border.all(
-              color: Colors.white.withOpacity(0.1),
-            ),
+            border: Border.all(color: Colors.white.withOpacity(0.1)),
           ),
           child: Row(
             children: [

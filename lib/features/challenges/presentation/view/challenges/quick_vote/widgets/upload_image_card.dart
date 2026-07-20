@@ -29,7 +29,6 @@ class UploadImageCard extends StatelessWidget {
         child: Stack(
           children: [
             DottedBorder(
-
               options: RoundedRectDottedBorderOptions(
                 color: const Color(0xff5A5A5A),
                 strokeWidth: 1.2,
@@ -82,9 +81,7 @@ class UploadImageCard extends StatelessWidget {
                     color: Colors.black.withOpacity(.55),
                     borderRadius: BorderRadius.circular(18.r),
                   ),
-                  child: const Center(
-                    child: CircularProgressIndicator(),
-                  ),
+                  child: const Center(child: CircularProgressIndicator()),
                 ),
               ),
           ],

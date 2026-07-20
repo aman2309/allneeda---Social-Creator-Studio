@@ -2,11 +2,7 @@ import '../../domain/entities/update_location_response.dart';
 
 /// Update location response model
 class UpdateLocationResponseModel extends UpdateLocationResponse {
-  const UpdateLocationResponseModel({
-    super.success,
-    super.message,
-    super.data,
-  });
+  const UpdateLocationResponseModel({super.success, super.message, super.data});
 
   factory UpdateLocationResponseModel.fromJson(Map<String, dynamic> json) {
     return UpdateLocationResponseModel(
@@ -17,11 +13,6 @@ class UpdateLocationResponseModel extends UpdateLocationResponse {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'success': success,
-      'message': message,
-      'data': data,
-    };
+    return {'success': success, 'message': message, 'data': data};
   }
 }
-

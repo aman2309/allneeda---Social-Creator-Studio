@@ -16,6 +16,3 @@ abstract class UserAddressRemoteDataSource {
 
   Future<void> deleteUserAddress(int addressId);
 }
-
-
-

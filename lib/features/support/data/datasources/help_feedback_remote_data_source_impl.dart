@@ -6,8 +6,7 @@ import '../models/help_feedback_model.dart';
 import 'help_feedback_remote_data_source.dart';
 
 /// Help feedback remote data source implementation
-class HelpFeedbackRemoteDataSourceImpl
-    implements HelpFeedbackRemoteDataSource {
+class HelpFeedbackRemoteDataSourceImpl implements HelpFeedbackRemoteDataSource {
   HelpFeedbackRemoteDataSourceImpl(this._dioClient);
 
   final DioClient _dioClient;
@@ -35,7 +34,8 @@ class HelpFeedbackRemoteDataSourceImpl
         final data = response.data;
         if (data is Map<String, dynamic>) {
           // Check if response has a 'data' field
-          if (data.containsKey('data') && data['data'] is Map<String, dynamic>) {
+          if (data.containsKey('data') &&
+              data['data'] is Map<String, dynamic>) {
             return HelpFeedbackModel.fromJson(
               data['data'] as Map<String, dynamic>,
             );

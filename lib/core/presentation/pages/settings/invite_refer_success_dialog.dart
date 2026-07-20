@@ -85,4 +85,3 @@ class InviteReferSuccessDialog extends StatelessWidget {
     );
   }
 }
-

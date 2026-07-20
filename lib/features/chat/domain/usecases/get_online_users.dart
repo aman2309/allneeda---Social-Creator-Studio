@@ -14,4 +14,3 @@ class GetOnlineUsers {
     return await repository.getOnlineUsers();
   }
 }
-

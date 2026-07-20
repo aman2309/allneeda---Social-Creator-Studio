@@ -18,11 +18,6 @@ class LoadingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ThemedLoader(
-      size: size,
-      color: color,
-      useLightColor: useLightColor,
-    );
+    return ThemedLoader(size: size, color: color, useLightColor: useLightColor);
   }
 }
-

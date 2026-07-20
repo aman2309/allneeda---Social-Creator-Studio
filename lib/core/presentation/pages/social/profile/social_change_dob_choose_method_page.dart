@@ -69,8 +69,10 @@ class SocialChangeDobChooseMethodPage extends StatelessWidget {
                     _MethodCard(
                       icon: Icons.face_retouching_natural,
                       title: 'Facial age estimation',
-                      subtitle: 'Your selfie will be used to estimate your age.',
-                      onTap: () => context.push(AppRoutes.socialChangeDobFacialAge),
+                      subtitle:
+                          'Your selfie will be used to estimate your age.',
+                      onTap: () =>
+                          context.push(AppRoutes.socialChangeDobFacialAge),
                     ),
                     SizedBox(height: 10.h),
                     _MethodCard(

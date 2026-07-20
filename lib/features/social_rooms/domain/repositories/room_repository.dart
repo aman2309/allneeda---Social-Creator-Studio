@@ -59,6 +59,7 @@ class GetAllRoomsParams {
   final bool status;
   final String sortBy;
   final String sortOrder;
+
   /// Filter rooms by creator userId (for viewing another user's profile)
   final int? createdBy;
 }

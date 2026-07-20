@@ -51,6 +51,3 @@ class StateModel extends State {
     };
   }
 }
-
-
-

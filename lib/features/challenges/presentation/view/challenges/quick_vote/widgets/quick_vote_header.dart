@@ -28,9 +28,7 @@ class QuickVoteHeader extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: const Color(0xff171717),
-              border: Border.all(
-                color: Colors.white.withOpacity(.10),
-              ),
+              border: Border.all(color: Colors.white.withOpacity(.10)),
             ),
             child: const Icon(
               // Icons.close,
@@ -55,22 +53,15 @@ class QuickVoteHeader extends StatelessWidget {
           ),
         ),
 
-
-
-
-
         /// Preview Button
         GestureDetector(
           onTap: onPreview,
           child: Container(
-
             height: 42,
             padding: EdgeInsets.symmetric(horizontal: 18.w),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22.r),
-              border: Border.all(
-                color: const Color(0xffFF2E88),
-              ),
+              border: Border.all(color: const Color(0xffFF2E88)),
             ),
 
             alignment: Alignment.center,
@@ -85,6 +76,7 @@ class QuickVoteHeader extends StatelessWidget {
           ),
         ),
         SizedBox(width: 12.w),
+
         /// Music Button
         GestureDetector(
           onTap: onMusicTap,
@@ -94,9 +86,7 @@ class QuickVoteHeader extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: const Color(0xff171717),
-              border: Border.all(
-                color: Colors.white.withOpacity(.10),
-              ),
+              border: Border.all(color: Colors.white.withOpacity(.10)),
             ),
             child: const Icon(
               Icons.music_note_rounded,

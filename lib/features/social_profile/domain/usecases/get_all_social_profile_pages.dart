@@ -51,6 +51,14 @@ class GetAllSocialProfilePagesParams extends Equatable {
   final String? pageType;
 
   @override
-  List<Object?> get props =>
-      [userId, page, limit, search, status, sortBy, sortOrder, pageType];
+  List<Object?> get props => [
+    userId,
+    page,
+    limit,
+    search,
+    status,
+    sortBy,
+    sortOrder,
+    pageType,
+  ];
 }

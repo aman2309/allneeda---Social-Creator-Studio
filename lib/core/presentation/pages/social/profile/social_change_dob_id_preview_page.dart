@@ -55,8 +55,9 @@ class _SocialChangeDobIdPreviewPageState
     final effectivePath = widget.imagePath.isNotEmpty
         ? widget.imagePath
         : (widget.mode == IdPreviewMode.front
-            ? context.watch<ChangeDobIdFlowProvider>().idFrontPath
-            : context.watch<ChangeDobIdFlowProvider>().idBackPath) ?? '';
+                  ? context.watch<ChangeDobIdFlowProvider>().idFrontPath
+                  : context.watch<ChangeDobIdFlowProvider>().idBackPath) ??
+              '';
 
     if (effectivePath.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -136,7 +137,7 @@ class _SocialChangeDobIdPreviewPageState
               child: Center(
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20.w),
-                    child: ClipRRect(
+                  child: ClipRRect(
                     borderRadius: BorderRadius.circular(10.r),
                     child: Image.file(
                       File(effectivePath),
@@ -152,11 +153,7 @@ class _SocialChangeDobIdPreviewPageState
               padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
               child: Row(
                 children: [
-                  Expanded(
-                    child: _RetakeButton(
-                      onTap: () => context.pop(),
-                    ),
-                  ),
+                  Expanded(child: _RetakeButton(onTap: () => context.pop())),
                   SizedBox(width: 10.w),
                   Expanded(
                     child: _UsePhotoButton(
@@ -216,10 +213,7 @@ class _UsePhotoButton extends StatelessWidget {
         height: 55.h,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [
-              AppColors.dashboardPink,
-              AppColors.dashboardOrange,
-            ],
+            colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
           ),
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(color: AppColors.dashboardPink, width: 2),

@@ -13,10 +13,6 @@ class GetPaymentMethodsByAuth {
     int page = 1,
     int limit = 10,
   }) async {
-    return await repository.getPaymentMethodsByAuth(
-      page: page,
-      limit: limit,
-    );
+    return await repository.getPaymentMethodsByAuth(page: page, limit: limit);
   }
 }
-

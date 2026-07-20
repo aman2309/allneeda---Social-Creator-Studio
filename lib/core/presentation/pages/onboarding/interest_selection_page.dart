@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,13 +8,11 @@ import 'package:http/http.dart' as http;
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/utils/onboarding_interest_storage.dart';
 
-
 class InterestSelectionPage extends StatefulWidget {
   const InterestSelectionPage({super.key});
 
   @override
-  State<InterestSelectionPage> createState() =>
-      _InterestSelectionPageState();
+  State<InterestSelectionPage> createState() => _InterestSelectionPageState();
 }
 
 class _InterestSelectionPageState extends State<InterestSelectionPage> {
@@ -32,8 +29,7 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
   Future<void> _getInterests() async {
     try {
       final response = await http.get(
-        Uri.parse(
-            "https://api-dev.allneeda.com/social/api/v2/Interest/getAll"),
+        Uri.parse("https://api-dev.allneeda.com/social/api/v2/Interest/getAll"),
       );
 
       final data = jsonDecode(response.body);
@@ -106,79 +102,73 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
             Expanded(
               child: _loading
                   ? const Center(
-                child: CircularProgressIndicator(
-                  color: Color(0xFFFF2D78),
-                ),
-              )
+                      child: CircularProgressIndicator(
+                        color: Color(0xFFFF2D78),
+                      ),
+                    )
                   : Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: SingleChildScrollView(
-                  child: Wrap(
-                    spacing: 12.w,
-                    runSpacing: 12.h,
-                    children: _interests.map((item) {
-                      final id = item['interest_id'];
-                      final name = item['name'];
-                      final isSelected =
-                      _selectedIds.contains(id);
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: SingleChildScrollView(
+                        child: Wrap(
+                          spacing: 12.w,
+                          runSpacing: 12.h,
+                          children: _interests.map((item) {
+                            final id = item['interest_id'];
+                            final name = item['name'];
+                            final isSelected = _selectedIds.contains(id);
 
-                      return GestureDetector(
-                        onTap: () => _toggle(id),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 20.w,
-                            vertical: 13.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? const Color(0xFFFF2D78)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(30.r),
-                            border: Border.all(
-                              color: isSelected
-                                  ? const Color(0xFFFF2D78)
-                                  : Colors.white.withOpacity(.12),
-                              width: 1.2,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                isSelected
-                                    ? Icons.favorite
-                                    : Icons.circle_outlined,
-                                size: 15.sp,
-                                color: Colors.white,
-                              ),
-                              SizedBox(width: 8.w),
-                              Text(
-                                name,
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white,
-                                  fontSize: 15.sp,
-                                  fontWeight: FontWeight.w500,
+                            return GestureDetector(
+                              onTap: () => _toggle(id),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 20.w,
+                                  vertical: 13.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? const Color(0xFFFF2D78)
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(30.r),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? const Color(0xFFFF2D78)
+                                        : Colors.white.withOpacity(.12),
+                                    width: 1.2,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      isSelected
+                                          ? Icons.favorite
+                                          : Icons.circle_outlined,
+                                      size: 15.sp,
+                                      color: Colors.white,
+                                    ),
+                                    SizedBox(width: 8.w),
+                                    Text(
+                                      name,
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white,
+                                        fontSize: 15.sp,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
-                          ),
+                            );
+                          }).toList(),
                         ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ),
+                      ),
+                    ),
             ),
 
             /// ✅ BOTTOM BUTTONS (EXACT LIKE IMAGE)
             Container(
-              padding: EdgeInsets.fromLTRB(
-                24.w,
-                12.h,
-                24.w,
-                24.h,
-              ),
+              padding: EdgeInsets.fromLTRB(24.w, 12.h, 24.w, 24.h),
               child: Row(
                 children: [
                   Expanded(
@@ -217,9 +207,7 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
                       borderRadius: BorderRadius.circular(18.r),
                       onTap: () async {
                         await OnboardingInterestStorage.saveInterests(
-                          _selectedIds
-                              .map((e) => e.toString())
-                              .toList(),
+                          _selectedIds.map((e) => e.toString()).toList(),
                         );
 
                         if (mounted) {
@@ -255,7 +243,7 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
                   ),
                 ],
               ),
-            )
+            ),
           ],
         ),
       ),

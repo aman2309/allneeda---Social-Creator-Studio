@@ -70,4 +70,3 @@ class _RouteListenerState extends State<RouteListener> {
     return widget.child;
   }
 }
-

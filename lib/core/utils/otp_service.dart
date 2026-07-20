@@ -13,13 +13,13 @@ class OtpService {
   static Future<String> getDeviceId() async {
     final prefs = await SharedPreferences.getInstance();
     String? deviceId = prefs.getString(_deviceIdKey);
-    
+
     if (deviceId == null) {
       // Generate a simple device ID (in production, use device_info_plus)
       deviceId = 'device_${DateTime.now().millisecondsSinceEpoch}';
       await prefs.setString(_deviceIdKey, deviceId);
     }
-    
+
     return deviceId;
   }
 
@@ -62,4 +62,3 @@ class OtpService {
     await prefs.remove(_debugOtpKey);
   }
 }
-

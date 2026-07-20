@@ -16,4 +16,3 @@ class GetContactUs {
     return await repository.getContactUs(page: page, limit: limit);
   }
 }
-

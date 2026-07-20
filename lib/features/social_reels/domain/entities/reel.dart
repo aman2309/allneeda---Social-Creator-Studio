@@ -74,7 +74,6 @@ class Reel {
     this.pinVideo,
     this.audienceControl,
     this.viewCount, // ✅ ADD HERE (LAST SAFE)
-
   });
 
   /// Whether the post is visible to others (false = private).
@@ -92,6 +91,7 @@ class Reel {
   final bool? saveToDevice;
   final bool? saveWithWatermark;
   final bool? pinVideo;
+
   /// audienceControl: "public" | "18_plus". Null for old reels.
   final String? audienceControl;
   final int? viewCount;

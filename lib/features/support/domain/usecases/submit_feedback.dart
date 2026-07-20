@@ -24,7 +24,9 @@ class SubmitFeedback {
 
   final HelpFeedbackRepository _repository;
 
-  Future<Either<Failure, HelpFeedback>> call(SubmitFeedbackParams params) async {
+  Future<Either<Failure, HelpFeedback>> call(
+    SubmitFeedbackParams params,
+  ) async {
     return await _repository.submitFeedback(
       title: params.title,
       description: params.description,

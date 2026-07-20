@@ -66,10 +66,7 @@ class ReferralProvider extends ChangeNotifier {
     notifyListeners();
 
     final result = await _getReferralScreen(
-      GetReferralScreenParams(
-        frequentLimit: frequentLimit,
-        allLimit: allLimit,
-      ),
+      GetReferralScreenParams(frequentLimit: frequentLimit, allLimit: allLimit),
     );
 
     result.fold(

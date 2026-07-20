@@ -46,7 +46,8 @@ class PostMoreOptions {
       contentDisclosureAds: contentDisclosureAds ?? this.contentDisclosureAds,
       alternativeText: alternativeText ?? this.alternativeText,
       aiGeneratedContent: aiGeneratedContent ?? this.aiGeneratedContent,
-      identifySimilarProducts: identifySimilarProducts ?? this.identifySimilarProducts,
+      identifySimilarProducts:
+          identifySimilarProducts ?? this.identifySimilarProducts,
       allowVisualSearch: allowVisualSearch ?? this.allowVisualSearch,
       saveToDevice: saveToDevice ?? this.saveToDevice,
       saveWithWatermark: saveWithWatermark ?? this.saveWithWatermark,
@@ -83,7 +84,8 @@ class PostMoreOptionsBottomSheet extends StatefulWidget {
       _PostMoreOptionsBottomSheetState();
 }
 
-class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet> {
+class _PostMoreOptionsBottomSheetState
+    extends State<PostMoreOptionsBottomSheet> {
   late PostMoreOptions _options;
 
   @override
@@ -118,7 +120,6 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
         ),
         child: Column(
           children: [
-
             /// Header
             _buildHeader(),
 
@@ -133,7 +134,6 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     /// Video Settings
                     _buildVideoSettings(),
 
@@ -141,7 +141,6 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
 
                     /// Advanced Settings
                     _buildAdvancedSettings(),
-
                   ],
                 ),
               ),
@@ -151,6 +150,7 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
       ),
     );
   }
+
   Widget _buildHeader() {
     return Column(
       children: [
@@ -170,9 +170,7 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
           padding: EdgeInsets.symmetric(horizontal: 20.w),
           child: Row(
             children: [
-
               // const Spacer(),
-
               Text(
                 "More options",
                 style: GoogleFonts.poppins(
@@ -194,11 +192,7 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
                     color: Color(0xFF1A1A1A),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    Icons.close,
-                    color: Colors.white,
-                    size: 18.sp,
-                  ),
+                  child: Icon(Icons.close, color: Colors.white, size: 18.sp),
                 ),
               ),
             ],
@@ -207,18 +201,15 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
 
         SizedBox(height: 18.h),
 
-        Divider(
-          color: Colors.white.withOpacity(.08),
-          height: 1,
-        ),
+        Divider(color: Colors.white.withOpacity(.08), height: 1),
       ],
     );
   }
+
   Widget _buildVideoSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         _buildSectionTitle("Video settings"),
 
         SizedBox(height: 8.h),
@@ -229,9 +220,7 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
           value: _options.allowComments,
           onChanged: (v) {
             setState(() {
-              _options = _options.copyWith(
-                allowComments: v,
-              );
+              _options = _options.copyWith(allowComments: v);
             });
           },
         ),
@@ -245,15 +234,14 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
           value: _options.allowReuse,
           onChanged: (v) {
             setState(() {
-              _options = _options.copyWith(
-                allowReuse: v,
-              );
+              _options = _options.copyWith(allowReuse: v);
             });
           },
         ),
       ],
     );
   }
+
   Widget _buildAdvancedSettings() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,15 +253,13 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
           icon: Icons.auto_awesome_outlined,
           title: "AI-generated content",
           subtitle:
-          "Add this label to tell your viewers\n"
+              "Add this label to tell your viewers\n"
               "that this content is generated or\n"
               "edited with AI.",
           value: _options.aiGeneratedContent,
           onChanged: (v) {
             setState(() {
-              _options = _options.copyWith(
-                aiGeneratedContent: v,
-              );
+              _options = _options.copyWith(aiGeneratedContent: v);
             });
           },
         ),
@@ -284,15 +270,13 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
           icon: Icons.download_outlined,
           title: "Save to device",
           subtitle:
-          "Your post will be saved to your\n"
+              "Your post will be saved to your\n"
               "device unless a violation of\n"
               "community guidelines is found.",
           value: _options.saveToDevice,
           onChanged: (v) {
             setState(() {
-              _options = _options.copyWith(
-                saveToDevice: v,
-              );
+              _options = _options.copyWith(saveToDevice: v);
             });
           },
         ),
@@ -303,20 +287,19 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
           icon: Icons.branding_watermark_outlined,
           title: "Save posts with watermark",
           subtitle:
-          "This only affects photos and\n"
+              "This only affects photos and\n"
               "videos posted by you.",
           value: _options.saveWithWatermark,
           onChanged: (v) {
             setState(() {
-              _options = _options.copyWith(
-                saveWithWatermark: v,
-              );
+              _options = _options.copyWith(saveWithWatermark: v);
             });
           },
         ),
       ],
     );
   }
+
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: EdgeInsets.only(left: 2.w, bottom: 12.h),
@@ -339,17 +322,11 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
     required ValueChanged<bool> onChanged,
   }) {
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 8.w,
-        vertical: 12.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
       decoration: BoxDecoration(
         color: const Color(0xFF171717),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: const Color(0xFF262626),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xFF262626), width: 1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -361,11 +338,7 @@ class _PostMoreOptionsBottomSheetState extends State<PostMoreOptionsBottomSheet>
               color: const Color(0xFF232323),
               borderRadius: BorderRadius.circular(12.r),
             ),
-            child: Icon(
-              icon,
-              color: Colors.white,
-              size: 20.sp,
-            ),
+            child: Icon(icon, color: Colors.white, size: 20.sp),
           ),
 
           SizedBox(width: 8.w),

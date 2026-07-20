@@ -19,9 +19,7 @@ class SocialRecordingManager {
   String? get recordedVideoPath => _recordedVideoPath;
 
   /// Start recording timer
-  void startRecordingTimer({
-    required ValueChanged<Duration> onDurationUpdate,
-  }) {
+  void startRecordingTimer({required ValueChanged<Duration> onDurationUpdate}) {
     _recordingTimer?.cancel();
     _recordingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       onDurationUpdate(Duration(seconds: timer.tick));
@@ -50,8 +48,8 @@ class SocialRecordingManager {
     try {
       final XFile photoFile = await controller.takePicture();
       final file = File(photoFile.path);
-      final isFrontCamera = controller.description.lensDirection ==
-          CameraLensDirection.front;
+      final isFrontCamera =
+          controller.description.lensDirection == CameraLensDirection.front;
 
       // Flip image horizontally if taken with front camera
       if (isFrontCamera) {

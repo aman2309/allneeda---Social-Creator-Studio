@@ -124,8 +124,7 @@ class AnalyticsItem {
   factory AnalyticsItem.fromJson(Map<String, dynamic> json) {
     return AnalyticsItem(
       count: json["count"] ?? 0,
-      percentageChange:
-      (json["percentageChange"] ?? 0).toDouble(),
+      percentageChange: (json["percentageChange"] ?? 0).toDouble(),
       trend: json["trend"] ?? "up",
     );
   }
@@ -146,11 +145,7 @@ class ViewInsight {
   final String label;
   final int views;
 
-  ViewInsight({
-    required this.date,
-    required this.label,
-    required this.views,
-  });
+  ViewInsight({required this.date, required this.label, required this.views});
 
   factory ViewInsight.fromJson(Map<String, dynamic> json) {
     return ViewInsight(
@@ -161,10 +156,6 @@ class ViewInsight {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      "date": date,
-      "label": label,
-      "views": views,
-    };
+    return {"date": date, "label": label, "views": views};
   }
 }

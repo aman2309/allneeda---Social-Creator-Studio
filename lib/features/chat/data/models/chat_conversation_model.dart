@@ -44,10 +44,14 @@ class ChatConversationModel extends ChatConversation {
 
     return ChatConversationModel(
       otherUserId: json['otherUserId'] as int? ?? json['user_id'] as int? ?? 0,
-      otherUserName: json['otherUserName'] as String? ?? json['userName'] as String? ?? '',
-      otherUserAvatar: json['otherUserAvatar'] as String? ?? json['avatar'] as String?,
+      otherUserName:
+          json['otherUserName'] as String? ?? json['userName'] as String? ?? '',
+      otherUserAvatar:
+          json['otherUserAvatar'] as String? ?? json['avatar'] as String?,
       lastMessage: parseLastMessage(json['lastMessage']),
-      lastMessageTime: parseDateTime(json['lastMessageTime'] ?? json['lastMessage']?['created_at']),
+      lastMessageTime: parseDateTime(
+        json['lastMessageTime'] ?? json['lastMessage']?['created_at'],
+      ),
       unreadCount: json['unreadCount'] as int? ?? 0,
       isOnline: json['isOnline'] as bool? ?? false,
       isLocked: json['isLocked'] as bool? ?? false,
@@ -62,7 +66,9 @@ class ChatConversationModel extends ChatConversation {
       'otherUserId': otherUserId,
       'otherUserName': otherUserName,
       'otherUserAvatar': otherUserAvatar,
-      'lastMessage': lastMessage != null ? (lastMessage as ChatMessageModel).toJson() : null,
+      'lastMessage': lastMessage != null
+          ? (lastMessage as ChatMessageModel).toJson()
+          : null,
       'lastMessageTime': lastMessageTime?.toIso8601String(),
       'unreadCount': unreadCount,
       'isOnline': isOnline,
@@ -73,4 +79,3 @@ class ChatConversationModel extends ChatConversation {
     };
   }
 }
-

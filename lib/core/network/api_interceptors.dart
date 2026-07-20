@@ -14,7 +14,7 @@ class ApiInterceptors {
       onError: (error, handler) {
         Failure failure;
         String? errorMessage;
-        
+
         if (error.type == DioExceptionType.connectionTimeout ||
             error.type == DioExceptionType.sendTimeout ||
             error.type == DioExceptionType.receiveTimeout) {
@@ -26,7 +26,7 @@ class ApiInterceptors {
         } else if (error.response != null) {
           final statusCode = error.response!.statusCode;
           final responseData = error.response!.data;
-          
+
           // Extract error message from server response
           // Handle backend response format: { "success": false, "message": "...", "errors": null, "timestamp": "..." }
           // Handle validation errors: { "success": false, "message": "Validation failed", "errors": [{field, message, value}], "timestamp": "..." }
@@ -52,11 +52,14 @@ class ApiInterceptors {
                     );
                   }
                 }
-                
+
                 // Use the first validation error message or the main message
-                errorMessage = responseData['message'] as String? ??
-                    (validationErrors.isNotEmpty ? validationErrors.first.message : 'Validation failed');
-                
+                errorMessage =
+                    responseData['message'] as String? ??
+                    (validationErrors.isNotEmpty
+                        ? validationErrors.first.message
+                        : 'Validation failed');
+
                 failure = ValidationFailure(
                   message: errorMessage,
                   errors: validationErrors,
@@ -64,20 +67,24 @@ class ApiInterceptors {
               } else {
                 // Not validation format, treat as regular error
                 errorMessage = responseData['message'] as String?;
-                
+
                 if (errorMessage == null || errorMessage.isEmpty) {
-                  errorMessage = responseData['error'] as String? ??
+                  errorMessage =
+                      responseData['error'] as String? ??
                       responseData['msg'] as String? ??
                       (errorsList is List && errorsList.isNotEmpty
                           ? errorsList.first.toString()
                           : null) ??
-                      (responseData['errors'] is Map && (responseData['errors'] as Map).isNotEmpty
-                          ? (responseData['errors'] as Map).values.first.toString()
+                      (responseData['errors'] is Map &&
+                              (responseData['errors'] as Map).isNotEmpty
+                          ? (responseData['errors'] as Map).values.first
+                                .toString()
                           : null);
                 }
-                
-                errorMessage ??= error.response!.statusMessage ?? 'Server error occurred';
-                
+
+                errorMessage ??=
+                    error.response!.statusMessage ?? 'Server error occurred';
+
                 if (statusCode == 404) {
                   failure = ServerFailure(
                     message: errorMessage,
@@ -94,19 +101,23 @@ class ApiInterceptors {
               // No errors array or empty, use regular error handling
               // First, check for 'message' field (handles backend format with success/message/errors/timestamp)
               errorMessage = responseData['message'] as String?;
-              
+
               // If message is null or empty, try other common formats
               if (errorMessage == null || errorMessage.isEmpty) {
-                errorMessage = responseData['error'] as String? ??
+                errorMessage =
+                    responseData['error'] as String? ??
                     responseData['msg'] as String? ??
-                    (responseData['errors'] is Map && (responseData['errors'] as Map).isNotEmpty
-                        ? (responseData['errors'] as Map).values.first.toString()
+                    (responseData['errors'] is Map &&
+                            (responseData['errors'] as Map).isNotEmpty
+                        ? (responseData['errors'] as Map).values.first
+                              .toString()
                         : null);
               }
-              
+
               // Final fallback
-              errorMessage ??= error.response!.statusMessage ?? 'Server error occurred';
-              
+              errorMessage ??=
+                  error.response!.statusMessage ?? 'Server error occurred';
+
               if (statusCode == 404) {
                 failure = ServerFailure(
                   message: errorMessage,
@@ -126,7 +137,8 @@ class ApiInterceptors {
               statusCode: statusCode,
             );
           } else {
-            errorMessage = error.response!.statusMessage ?? 'Server error occurred';
+            errorMessage =
+                error.response!.statusMessage ?? 'Server error occurred';
             failure = ServerFailure(
               message: errorMessage,
               statusCode: statusCode,
@@ -139,20 +151,23 @@ class ApiInterceptors {
 
         // Show snackbar for error message (skip silent background endpoints)
         final requestPath = error.requestOptions.path;
-        final isSilentShareTracking =
-            requestPath.contains('Reel_share/create');
+        final isSilentShareTracking = requestPath.contains('Reel_share/create');
+        final isRecordingEndpoint = requestPath.contains('recording/start') ||
+            requestPath.contains('recording/stop');
 
         final isUserNotFoundInLive =
             requestPath.contains('SocialMedia_Live/removeUser') &&
-                errorMessage?.toLowerCase().contains(
-                      "user not found in this live session",
-                    ) == true;
+            errorMessage?.toLowerCase().contains(
+                  "user not found in this live session",
+                ) ==
+                true;
 
-        if (!isSilentShareTracking && !isUserNotFoundInLive) {
+        if (!isSilentShareTracking &&
+            !isRecordingEndpoint &&
+            !isUserNotFoundInLive) {
           final statusCode = error.response?.statusCode;
-          final isHttpSuccess = statusCode != null &&
-              statusCode >= 200 &&
-              statusCode <= 300;
+          final isHttpSuccess =
+              statusCode != null && statusCode >= 200 && statusCode <= 300;
 
           if (statusCode != null && !isHttpSuccess) {
             // Any HTTP status outside 200–300 is a server/API error (suppressed when disabled).
@@ -180,4 +195,3 @@ class ApiInterceptors {
     );
   }
 }
-

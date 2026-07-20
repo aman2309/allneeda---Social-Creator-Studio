@@ -9,10 +9,7 @@ import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 /// Date of birth selection for signup - matches profile change DOB screen (first screen only).
 /// Pops with selected DateTime when user taps Continue.
 class SignupDobPage extends StatefulWidget {
-  const SignupDobPage({
-    super.key,
-    this.initialDate,
-  });
+  const SignupDobPage({super.key, this.initialDate});
 
   final DateTime? initialDate;
 
@@ -26,7 +23,8 @@ class _SignupDobPageState extends State<SignupDobPage> {
   @override
   void initState() {
     super.initState();
-    _selectedDob = widget.initialDate ??
+    _selectedDob =
+        widget.initialDate ??
         DateTime.now().subtract(const Duration(days: 365 * 18));
   }
 
@@ -118,7 +116,8 @@ class _SignupDobPageState extends State<SignupDobPage> {
                             );
                           },
                         );
-                        if (picked != null) setState(() => _selectedDob = picked);
+                        if (picked != null)
+                          setState(() => _selectedDob = picked);
                       },
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +185,8 @@ class _SignupDobPageState extends State<SignupDobPage> {
                   initialDateTime: _selectedDob,
                   minimumDate: DateTime(1900),
                   maximumDate: DateTime.now(),
-                  onDateTimeChanged: (date) => setState(() => _selectedDob = date),
+                  onDateTimeChanged: (date) =>
+                      setState(() => _selectedDob = date),
                 ),
               ),
             ),

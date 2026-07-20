@@ -20,17 +20,53 @@ class _SocialInviteSendToPageState extends State<SocialInviteSendToPage> {
 
   // Mock data - in a real app, this would come from a provider/state
   final List<ContactData> _frequentlyContacted = [
-    ContactData(id: '1', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png'),
-    ContactData(id: '2', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png'),
-    ContactData(id: '3', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png'),
-    ContactData(id: '4', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png'),
+    ContactData(
+      id: '1',
+      name: 'John Smith',
+      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+    ),
+    ContactData(
+      id: '2',
+      name: 'John Smith',
+      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+    ),
+    ContactData(
+      id: '3',
+      name: 'John Smith',
+      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+    ),
+    ContactData(
+      id: '4',
+      name: 'John Smith',
+      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+    ),
   ];
 
   final List<ContactData> _allContacts = [
-    ContactData(id: '5', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png', isSelected: true),
-    ContactData(id: '6', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png', isSelected: true),
-    ContactData(id: '7', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png', isSelected: true),
-    ContactData(id: '8', name: 'John Smith', avatar: 'assets/images/profile/profile_abhishek_raj.png', isSelected: true),
+    ContactData(
+      id: '5',
+      name: 'John Smith',
+      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      isSelected: true,
+    ),
+    ContactData(
+      id: '6',
+      name: 'John Smith',
+      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      isSelected: true,
+    ),
+    ContactData(
+      id: '7',
+      name: 'John Smith',
+      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      isSelected: true,
+    ),
+    ContactData(
+      id: '8',
+      name: 'John Smith',
+      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      isSelected: true,
+    ),
   ];
 
   @override
@@ -158,11 +194,7 @@ class _Header extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8.r),
               ),
-              child: Icon(
-                Icons.close,
-                size: 18.w,
-                color: Colors.black,
-              ),
+              child: Icon(Icons.close, size: 18.w, color: Colors.black),
             ),
           ),
         ],
@@ -183,10 +215,7 @@ class _ShareLinkButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(8.r),
-          border: Border.all(
-            color: const Color(0xFF2A2A2A),
-            width: 1.w,
-          ),
+          border: Border.all(color: const Color(0xFF2A2A2A), width: 1.w),
         ),
         child: Row(
           children: [
@@ -202,11 +231,7 @@ class _ShareLinkButton extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(6.r),
               ),
-              child: Icon(
-                Icons.share,
-                size: 18.w,
-                color: Colors.white,
-              ),
+              child: Icon(Icons.share, size: 18.w, color: Colors.white),
             ),
             SizedBox(width: 13.w),
             ShaderMask(
@@ -241,10 +266,7 @@ class _SearchField extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(
-          color: const Color(0xFF2A2A2A),
-          width: 1.w,
-        ),
+        border: Border.all(color: const Color(0xFF2A2A2A), width: 1.w),
       ),
       child: TextField(
         controller: controller,
@@ -272,14 +294,13 @@ class _SearchField extends StatelessWidget {
               ),
               borderRadius: BorderRadius.circular(4.r),
             ),
-            child: Icon(
-              Icons.search,
-              size: 16.w,
-              color: Colors.white,
-            ),
+            child: Icon(Icons.search, size: 16.w, color: Colors.white),
           ),
           border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: 12.w,
+            vertical: 10.h,
+          ),
         ),
       ),
     );
@@ -321,10 +342,7 @@ class _ContactList extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(
-          color: const Color(0xFF2A2A2A),
-          width: 1.w,
-        ),
+        border: Border.all(color: const Color(0xFF2A2A2A), width: 1.w),
       ),
       child: Column(
         children: [
@@ -426,11 +444,7 @@ class _ContactItem extends StatelessWidget {
                     : Colors.transparent,
               ),
               child: isSelected
-                  ? Icon(
-                      Icons.check,
-                      size: 18.w,
-                      color: Colors.white,
-                    )
+                  ? Icon(Icons.check, size: 18.w, color: Colors.white)
                   : null,
             ),
           ],
@@ -449,9 +463,7 @@ class _SendNowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 26.h),
-      decoration: BoxDecoration(
-        color: const Color(0xFF111111),
-      ),
+      decoration: BoxDecoration(color: const Color(0xFF111111)),
       child: GestureDetector(
         onTap: onTap,
         child: Container(
@@ -494,4 +506,3 @@ class ContactData {
   final String avatar;
   final bool isSelected;
 }
-

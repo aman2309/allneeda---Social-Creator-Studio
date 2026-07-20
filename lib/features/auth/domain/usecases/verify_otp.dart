@@ -11,8 +11,8 @@ class VerifyOTP {
   final AuthRepository _repository;
 
   Future<Either<Failure, VerifyOtpResponse>> call(
-      VerifyOtpParams params,
-      ) async {
+    VerifyOtpParams params,
+  ) async {
     return _repository.verifyOTP(
       params.phoneNo,
       params.countryCode,
@@ -43,13 +43,5 @@ class VerifyOtpParams extends Equatable {
   final List<String> hobby;
 
   @override
-  List<Object?> get props => [
-    phoneNo,
-    countryCode,
-    otp,
-    email,
-    role,
-    hobby,
-  ];
+  List<Object?> get props => [phoneNo, countryCode, otp, email, role, hobby];
 }
-

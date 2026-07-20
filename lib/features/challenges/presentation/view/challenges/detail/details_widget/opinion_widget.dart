@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/detail/details_widget/statistics_graph.dart';
 
-
 class OpinionWidget extends StatelessWidget {
   const OpinionWidget({
     super.key,
@@ -19,11 +18,7 @@ class OpinionWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
-        _ReplyCard(
-          count: replyCount,
-          onTap: onTapReplies,
-        ),
+        _ReplyCard(count: replyCount, onTap: onTapReplies),
 
         SizedBox(height: 28.h),
 
@@ -43,40 +38,30 @@ class OpinionWidget extends StatelessWidget {
     );
   }
 }
-class _ReplyCard extends StatelessWidget {
 
-  const _ReplyCard({
-    required this.count,
-    required this.onTap,
-  });
+class _ReplyCard extends StatelessWidget {
+  const _ReplyCard({required this.count, required this.onTap});
 
   final int count;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18.r),
 
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: 18.w,
-          vertical: 18.h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 18.h),
 
         decoration: BoxDecoration(
           color: const Color(0xff171717),
           borderRadius: BorderRadius.circular(18.r),
-          border: Border.all(
-            color: const Color(0xff2E2E2E),
-          ),
+          border: Border.all(color: const Color(0xff2E2E2E)),
         ),
 
         child: Row(
           children: [
-
             Container(
               width: 48.w,
               height: 48.w,
@@ -94,10 +79,8 @@ class _ReplyCard extends StatelessWidget {
 
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   Text(
                     "$count replies",
                     style: GoogleFonts.poppins(

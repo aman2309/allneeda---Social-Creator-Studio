@@ -29,6 +29,9 @@ abstract class LiveStreamingRepository extends ChangeNotifier {
     bool useFrontCamera = false,
   });
   Future<void> stopStreaming();
+  Future<void> stopLocalRecording();
+  Future<String?> stopAndUploadRecording();
+  Future<bool> endLiveSession();
   Future<void> switchCamera();
   Future<void> toggleMute(bool mute);
   Future<void> reset();
@@ -53,6 +56,11 @@ abstract class LiveStreamingRepository extends ChangeNotifier {
     bool pollUntilReady = true,
   });
 
+  Future<LiveRecordingSource> resolveRecordingForDownload({
+    String? antMediaStreamId,
+    bool pollUntilReady = true,
+  });
+
   Future<String?> fetchLiveDownloadUrl(
     String mongoId, {
     bool pollUntilReady = true,
@@ -62,6 +70,7 @@ abstract class LiveStreamingRepository extends ChangeNotifier {
 
   Future<void> ensureVideoPreview({bool useFrontCamera = false});
   Future<void> stopLocalRecordingForDownload();
+  Future<bool> saveRecordingToGallery(String filePath);
   void clearRecordingCache();
   Future<void> tearDownLiveRtcMedia();
 }

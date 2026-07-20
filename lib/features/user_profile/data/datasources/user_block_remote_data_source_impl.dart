@@ -14,9 +14,7 @@ class UserBlockRemoteDataSourceImpl implements UserBlockRemoteDataSource {
   @override
   Future<void> blockUser(String userId) async {
     try {
-      final response = await _dioClient.put(
-        ApiEndpoints.blockUser(userId),
-      );
+      final response = await _dioClient.put(ApiEndpoints.blockUser(userId));
 
       if (response.statusCode != 200 && response.statusCode != 204) {
         throw ServerException(
@@ -32,9 +30,7 @@ class UserBlockRemoteDataSourceImpl implements UserBlockRemoteDataSource {
   @override
   Future<void> unblockUser(String userId) async {
     try {
-      final response = await _dioClient.put(
-        ApiEndpoints.unblockUser(userId),
-      );
+      final response = await _dioClient.put(ApiEndpoints.unblockUser(userId));
 
       if (response.statusCode != 200 && response.statusCode != 204) {
         throw ServerException(
@@ -57,13 +53,16 @@ class UserBlockRemoteDataSourceImpl implements UserBlockRemoteDataSource {
         if (data is Map<String, dynamic>) {
           final list = data['data'] as List<dynamic>?;
           if (list == null) return [];
-          return list.map((e) {
-            if (e is Map<String, dynamic>) {
-              final id = e['user_id'] ?? e['userId'] ?? e['_id'] ?? e['id'];
-              return id?.toString() ?? '';
-            }
-            return e.toString();
-          }).where((s) => s.isNotEmpty).toList();
+          return list
+              .map((e) {
+                if (e is Map<String, dynamic>) {
+                  final id = e['user_id'] ?? e['userId'] ?? e['_id'] ?? e['id'];
+                  return id?.toString() ?? '';
+                }
+                return e.toString();
+              })
+              .where((s) => s.isNotEmpty)
+              .toList();
         }
         return [];
       }

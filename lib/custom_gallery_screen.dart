@@ -7,6 +7,7 @@ import 'package:shimmer/shimmer.dart';
 Map<String, String> pathToIdCache = {};
 
 Map<String, Uint8List?> thumbnailCache = {};
+
 class CustomGalleryScreen extends StatefulWidget {
   final List<String> preSelected;
   final int maxSelection;
@@ -47,6 +48,7 @@ class _CustomGalleryScreenState extends State<CustomGalleryScreen> {
       }
     });
   }
+
   Future<void> _loadMore() async {
     if (_isLoadingMore || !_hasMore) return;
 
@@ -155,8 +157,7 @@ class _CustomGalleryScreenState extends State<CustomGalleryScreen> {
       //   onlyAll: true,
       // );
 
-      final List<AssetPathEntity> albums =
-      await PhotoManager.getAssetPathList(
+      final List<AssetPathEntity> albums = await PhotoManager.getAssetPathList(
         type: RequestType.image,
         onlyAll: true,
         filterOption: FilterOptionGroup(
@@ -173,10 +174,7 @@ class _CustomGalleryScreenState extends State<CustomGalleryScreen> {
         return;
       }
 
-      final media = await albums.first.getAssetListPaged(
-        page: 0,
-        size: 50,
-      );
+      final media = await albums.first.getAssetListPaged(page: 0, size: 50);
 
       print("📦 IMAGES LOADED: ${media.length}");
 
@@ -189,7 +187,6 @@ class _CustomGalleryScreenState extends State<CustomGalleryScreen> {
       /// ✅ STEP 2: CACHE BUILD (BACKGROUND)
       _buildCacheIfNeeded(media);
       _loadThumbnails(media); // 🔥 ADD THIS
-
 
       /// ✅ STEP 3: FAST PRESELECT
       // _mapPreselected();
@@ -276,6 +273,7 @@ class _CustomGalleryScreenState extends State<CustomGalleryScreen> {
       selected = tempSelected;
     });
   }
+
   void toggleSelection(String path) {
     setState(() {
       if (selected.contains(path)) {
@@ -326,7 +324,7 @@ class _CustomGalleryScreenState extends State<CustomGalleryScreen> {
               Navigator.pop(context, paths);
             },
             child: Text("Done", style: TextStyle(color: Colors.pink)),
-          )
+          ),
         ],
       ),
       body: GridView.builder(
@@ -442,9 +440,7 @@ class _CustomGalleryScreenState extends State<CustomGalleryScreen> {
             return Shimmer.fromColors(
               baseColor: Colors.grey[900]!,
               highlightColor: Colors.grey[800]!,
-              child: Container(
-                color: Colors.grey[900],
-              ),
+              child: Container(color: Colors.grey[900]),
             );
           }
           final isSelected = selected.contains(asset.id);
@@ -454,16 +450,10 @@ class _CustomGalleryScreenState extends State<CustomGalleryScreen> {
             onTap: () => toggleSelection(asset.id),
             child: Stack(
               children: [
-                Positioned.fill(
-                  child: Image.memory(
-                    bytes,
-                    fit: BoxFit.cover,
-                  ),
-                ),
+                Positioned.fill(child: Image.memory(bytes, fit: BoxFit.cover)),
 
                 /// DARK OVERLAY
-                if (isSelected)
-                  Container(color: Colors.black.withOpacity(0.4)),
+                if (isSelected) Container(color: Colors.black.withOpacity(0.4)),
 
                 /// ORDER NUMBER
                 if (isSelected)

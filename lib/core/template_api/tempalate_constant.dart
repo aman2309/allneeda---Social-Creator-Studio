@@ -8,5 +8,4 @@ class TemplateApiConstants {
   static const String useTemplate = "/v2/Template/usedByTemplate/";
 
   static const String getSavedTemplates = "/v2/Template/getSavedTemplate";
-
 }

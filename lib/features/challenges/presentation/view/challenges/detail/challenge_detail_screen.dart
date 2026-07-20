@@ -10,10 +10,7 @@ import '../../../../models/my_challenge_model.dart';
 import 'details_widget/opinion_widget.dart';
 
 class ManageChallengeDetailScreen extends StatelessWidget {
-  const ManageChallengeDetailScreen({
-    super.key,
-    required this.challenge,
-  });
+  const ManageChallengeDetailScreen({super.key, required this.challenge});
 
   final MyChallengeModel challenge;
 
@@ -25,24 +22,17 @@ class ManageChallengeDetailScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-
-            _Header(
-              challenge: challenge,
-            ),
+            _Header(challenge: challenge),
 
             Expanded(
               child: SingleChildScrollView(
                 padding: EdgeInsets.all(16.w),
 
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
 
                   children: [
-
-                    _TopChallengeCard(
-                      challenge: challenge,
-                    ),
+                    _TopChallengeCard(challenge: challenge),
 
                     SizedBox(height: 22.h),
 
@@ -67,21 +57,10 @@ class ManageChallengeDetailScreen extends StatelessWidget {
           totalVotes: challenge.totalVotes,
         );
       case "VSChallenge":
-        return VsWidget(
-          item1: challenge.vsItem1,
-          item2: challenge.vsItem2,
-        );
+        return VsWidget(item1: challenge.vsItem1, item2: challenge.vsItem2);
 
       case "Rating":
-        return RatingWidget(
-          starCounts: {
-            5:50,
-            4:20,
-            3:12,
-            2:2,
-            1:0,
-          },
-        );
+        return RatingWidget(starCounts: {5: 50, 4: 20, 3: 12, 2: 2, 1: 0});
 
       case "Opinion":
         return OpinionWidget(
@@ -96,9 +75,7 @@ class ManageChallengeDetailScreen extends StatelessWidget {
           submissionCount: challenge.participantCount,
           winnerSelected: false,
           onTapSubmission: () {
-
             /// Open Submission Screen
-
           },
         );
 
@@ -106,9 +83,7 @@ class ManageChallengeDetailScreen extends StatelessWidget {
         return LocalWidget(
           submissionCount: challenge.participantCount,
           winnerSelected: false,
-          onTapSubmission: () {
-
-          },
+          onTapSubmission: () {},
         );
 
       default:
@@ -118,31 +93,24 @@ class ManageChallengeDetailScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-
   final MyChallengeModel challenge;
-  const _Header({
-    required this.challenge,
-  });
+  const _Header({required this.challenge});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       height: 58.h,
-      padding: EdgeInsets.symmetric(horizontal:16.w),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Row(
         children: [
           InkWell(
-            onTap: (){
+            onTap: () {
               Navigator.pop(context);
             },
             child: SizedBox(
-              width:40.w,
+              width: 40.w,
 
-              child: Icon(
-                Icons.arrow_back,
-                color: Colors.white,
-                size:22.sp,
-              ),
+              child: Icon(Icons.arrow_back, color: Colors.white, size: 22.sp),
             ),
           ),
 
@@ -153,23 +121,22 @@ class _Header extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
-                  fontSize:18.sp,
+                  fontSize: 18.sp,
                 ),
               ),
             ),
           ),
 
-          SizedBox(width:40.w),
+          SizedBox(width: 40.w),
         ],
       ),
     );
   }
 }
+
 class _TopChallengeCard extends StatelessWidget {
   final MyChallengeModel challenge;
-  const _TopChallengeCard({
-    required this.challenge,
-  });
+  const _TopChallengeCard({required this.challenge});
 
   @override
   Widget build(BuildContext context) {
@@ -177,8 +144,7 @@ class _TopChallengeCard extends StatelessWidget {
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: const Color(0xff171717),
-        borderRadius:
-        BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.circular(18.r),
       ),
 
       child: Row(
@@ -194,11 +160,7 @@ class _TopChallengeCard extends StatelessWidget {
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
                     color: Colors.grey.shade300,
-                    child: Icon(
-                      Icons.image,
-                      color: Colors.grey,
-                      size: 28.sp,
-                    ),
+                    child: Icon(Icons.image, color: Colors.grey, size: 28.sp),
                   );
                 },
                 loadingBuilder: (context, child, loadingProgress) {
@@ -213,31 +175,29 @@ class _TopChallengeCard extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width:16.w),
+          SizedBox(width: 16.w),
           Expanded(
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   _title(),
-                  maxLines:2,
-                  overflow:
-                  TextOverflow.ellipsis,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
                     color: Colors.white,
-                    fontSize:18.sp,
+                    fontSize: 18.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
 
-                SizedBox(height:6.h),
+                SizedBox(height: 6.h),
 
                 Text(
                   "Created ${_date()}",
                   style: GoogleFonts.poppins(
                     color: Colors.grey,
-                    fontSize:13.sp,
+                    fontSize: 13.sp,
                   ),
                 ),
               ],
@@ -248,34 +208,27 @@ class _TopChallengeCard extends StatelessWidget {
     );
   }
 
-  String _title(){
-    if(challenge.title!=null &&
-        challenge.title!.isNotEmpty){
+  String _title() {
+    if (challenge.title != null && challenge.title!.isNotEmpty) {
       return challenge.title!;
     }
-    if(challenge.question!=null &&
-        challenge.question!.isNotEmpty){
+    if (challenge.question != null && challenge.question!.isNotEmpty) {
       return challenge.question!;
     }
 
-    if(challenge.caption!=null &&
-        challenge.caption!.isNotEmpty){
+    if (challenge.caption != null && challenge.caption!.isNotEmpty) {
       return challenge.caption!;
     }
 
     return "Challenge";
   }
 
-  String _date(){
-
-    if(challenge.createdAt==null){
+  String _date() {
+    if (challenge.createdAt == null) {
       return "";
     }
 
-    final d=DateTime.parse(challenge.createdAt!);
+    final d = DateTime.parse(challenge.createdAt!);
     return "${d.day}/${d.month}/${d.year}";
   }
 }
-
-
-

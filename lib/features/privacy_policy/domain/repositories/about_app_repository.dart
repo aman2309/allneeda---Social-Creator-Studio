@@ -9,4 +9,3 @@ abstract class AboutAppRepository {
     int limit = 10,
   });
 }
-

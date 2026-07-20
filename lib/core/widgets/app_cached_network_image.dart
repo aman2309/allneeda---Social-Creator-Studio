@@ -32,21 +32,26 @@ class AppCachedNetworkImage extends StatelessWidget {
       height: height,
       fit: fit ?? BoxFit.cover,
       alignment: alignment,
-      placeholder: placeholder ??
+      placeholder:
+          placeholder ??
           (context, url) => Container(
-              width: width, height: height, color: Colors.grey.shade800),
-      errorWidget: errorWidget ??
+            width: width,
+            height: height,
+            color: Colors.grey.shade800,
+          ),
+      errorWidget:
+          errorWidget ??
           (context, url, error) => Container(
-                width: width,
-                height: height,
-                color: Colors.grey.shade800,
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.broken_image_outlined,
-                  color: Colors.white54,
-                  size: 18,
-                ),
-              ),
+            width: width,
+            height: height,
+            color: Colors.grey.shade800,
+            alignment: Alignment.center,
+            child: const Icon(
+              Icons.broken_image_outlined,
+              color: Colors.white54,
+              size: 18,
+            ),
+          ),
     );
 
     if (borderRadius != null) {

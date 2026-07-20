@@ -13,7 +13,8 @@ class ReportIssueRemoteDataSourceImpl implements ReportIssueRemoteDataSource {
 
   @override
   Future<ReportIssueResponseModel> reportIssue(
-      ReportIssueModel reportIssue) async {
+    ReportIssueModel reportIssue,
+  ) async {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.reportIssue,
@@ -27,8 +28,10 @@ class ReportIssueRemoteDataSourceImpl implements ReportIssueRemoteDataSource {
         }
         throw const ServerException('Invalid response format');
       } else {
-        throw ServerException('Failed to report issue',
-            statusCode: response.statusCode);
+        throw ServerException(
+          'Failed to report issue',
+          statusCode: response.statusCode,
+        );
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
@@ -56,4 +59,3 @@ class ReportIssueRemoteDataSourceImpl implements ReportIssueRemoteDataSource {
     }
   }
 }
-

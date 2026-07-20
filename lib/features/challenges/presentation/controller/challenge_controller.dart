@@ -23,11 +23,8 @@ enum ChallengeType {
   local,
   business,
 }
-enum VsChallengeCategory {
-  foodBattle,
-  fashionFaceOff,
-  custom,
-}
+
+enum VsChallengeCategory { foodBattle, fashionFaceOff, custom }
 
 class ChallengeController extends GetxController {
   final ChallengeService service = ChallengeService();
@@ -40,7 +37,6 @@ class ChallengeController extends GetxController {
   RxString errorMessage = "".obs;
 
   final ImagePicker picker = ImagePicker();
-
 
   /// ---------- Quick Vote ----------
 
@@ -61,40 +57,32 @@ class ChallengeController extends GetxController {
   final RxBool isUploadingVsImage1 = false.obs;
   final RxBool isUploadingVsImage2 = false.obs;
 
-  final TextEditingController vsTitle1Controller =
-  TextEditingController();
+  final TextEditingController vsTitle1Controller = TextEditingController();
 
-  final TextEditingController vsTitle2Controller =
-  TextEditingController();
+  final TextEditingController vsTitle2Controller = TextEditingController();
 
   /// VS Caption
-  final TextEditingController vsCaptionController =
-  TextEditingController();
+  final TextEditingController vsCaptionController = TextEditingController();
 
   /// VS Hashtag
-  final TextEditingController vsHashtagController =
-  TextEditingController();
+  final TextEditingController vsHashtagController = TextEditingController();
 
   /// ---------- Rating ----------
 
-  final TextEditingController ratingCaptionController =
-  TextEditingController();
+  final TextEditingController ratingCaptionController = TextEditingController();
 
-  final TextEditingController ratingHashtagController =
-  TextEditingController();
+  final TextEditingController ratingHashtagController = TextEditingController();
 
   /// ---------- Opinion ----------
 
   final TextEditingController opinionCaptionController =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController opinionHashtagController =
-  TextEditingController();
-
+      TextEditingController();
 
   /// ---------- GROUP ----------
 
-  final TextEditingController groupNameController =
-  TextEditingController();
+  final TextEditingController groupNameController = TextEditingController();
 
   final Rx<File?> selectedGroupImage = Rx<File?>(null);
 
@@ -108,32 +96,24 @@ class ChallengeController extends GetxController {
 
   /// ---------- Local ----------
 
-  final TextEditingController localTitleController =
-  TextEditingController();
+  final TextEditingController localTitleController = TextEditingController();
 
   final TextEditingController localDescriptionController =
-  TextEditingController();
-  final TextEditingController localHashtagController =
-  TextEditingController();
+      TextEditingController();
+  final TextEditingController localHashtagController = TextEditingController();
 
-  final TextEditingController localRulesController =
-  TextEditingController();
+  final TextEditingController localRulesController = TextEditingController();
 
+  final TextEditingController rewardTitleController = TextEditingController();
 
-  final TextEditingController rewardTitleController =
-  TextEditingController();
-
-  final TextEditingController rewardUsageController =
-  TextEditingController();
+  final TextEditingController rewardUsageController = TextEditingController();
 
   final RxBool hasReward = false.obs;
 
   /// ---------- BUSINESS ----------
-  final TextEditingController businessTitleController =
-  TextEditingController();
+  final TextEditingController businessTitleController = TextEditingController();
   final TextEditingController businessHashtagController =
-  TextEditingController();
-
+      TextEditingController();
 
   /// Duration UI
   final RxString selectedDuration = "".obs;
@@ -144,45 +124,27 @@ class ChallengeController extends GetxController {
   /// Cross Posting
   final RxBool crossPost = false.obs;
 
-  final Rx<PostMoreOptions> moreOptions =
-      const PostMoreOptions().obs;
+  final Rx<PostMoreOptions> moreOptions = const PostMoreOptions().obs;
 
-  final Rx<PostPrivacy> postPrivacy =
-      PostPrivacy.everyone.obs;
+  final Rx<PostPrivacy> postPrivacy = PostPrivacy.everyone.obs;
 
   /// Manage Challenges
   final RxBool isManageLoading = false.obs;
 
-  final RxList<MyChallengeModel> myChallenges =
-      <MyChallengeModel>[].obs;
+  final RxList<MyChallengeModel> myChallenges = <MyChallengeModel>[].obs;
 
   final RxString manageError = "".obs;
+
   /// Duration List
   final List<Map<String, String>> durationItems = [
-    {
-      "title": "1 day",
-      "value": "1_day",
-    },
-    {
-      "title": "2 days",
-      "value": "2_days",
-    },
-    {
-      "title": "3 days",
-      "value": "3_days",
-    },
-    {
-      "title": "4 days",
-      "value": "4_days",
-    },
-    {
-      "title": "7 days",
-      "value": "7_days",
-    },
+    {"title": "1 day", "value": "1_day"},
+    {"title": "2 days", "value": "2_days"},
+    {"title": "3 days", "value": "3_days"},
+    {"title": "4 days", "value": "4_days"},
+    {"title": "7 days", "value": "7_days"},
   ];
 
   void selectDuration(Map<String, String> item) {
-
     selectedDuration.value = item["title"]!;
 
     selectedDurationApi.value = item["value"]!;
@@ -233,10 +195,7 @@ class ChallengeController extends GetxController {
 
       if (url != null) {
         coverImage.value = url;
-      } else {
-
-
-      }
+      } else {}
     } catch (e) {
       print(e);
     } finally {
@@ -244,15 +203,9 @@ class ChallengeController extends GetxController {
     }
   }
 
-  Future<void> pickVsImage(
-      int index,
-      ImageSource source,
-      ) async {
+  Future<void> pickVsImage(int index, ImageSource source) async {
     try {
-      final picked = await picker.pickImage(
-        source: source,
-        imageQuality: 80,
-      );
+      final picked = await picker.pickImage(source: source, imageQuality: 80);
 
       if (picked == null) return;
       final file = File(picked.path);
@@ -264,15 +217,12 @@ class ChallengeController extends GetxController {
       }
 
       await uploadVsImage(index);
-
     } catch (e) {
       print(e);
     }
   }
 
-  Future<void> uploadVsImage(
-      int index,
-      ) async {
+  Future<void> uploadVsImage(int index) async {
     try {
       File? file;
       if (index == 1) {
@@ -284,10 +234,7 @@ class ChallengeController extends GetxController {
       }
       if (file == null) return;
       final token = await TokenStorage.getAccessToken();
-      final url = await service.uploadImage(
-        file: file,
-        token: token,
-      );
+      final url = await service.uploadImage(file: file, token: token);
 
       if (url != null) {
         if (index == 1) {
@@ -295,9 +242,7 @@ class ChallengeController extends GetxController {
         } else {
           vsImage2Url.value = url;
         }
-
       }
-
     } catch (e) {
       print(e);
     } finally {
@@ -308,14 +253,12 @@ class ChallengeController extends GetxController {
       }
     }
   }
+
   void removeVsImage(int index) {
     if (index == 1) {
-
       vsImage1.value = null;
       vsImage1Url.value = "";
-
     } else {
-
       vsImage2.value = null;
       vsImage2Url.value = "";
     }
@@ -337,6 +280,7 @@ class ChallengeController extends GetxController {
       debugPrint("Group Pick Image Error : $e");
     }
   }
+
   Future<void> uploadGroupImage() async {
     try {
       if (selectedGroupImage.value == null) return;
@@ -359,10 +303,11 @@ class ChallengeController extends GetxController {
       isUploadingGroupImage.value = false;
     }
   }
+
   Future<bool> createChallenge(
-      CreateChallengeRequest request, {
-        bool isDraft = false,
-      }) async {
+    CreateChallengeRequest request, {
+    bool isDraft = false,
+  }) async {
     try {
       if (isDraft) {
         isDraftLoading.value = true;
@@ -380,8 +325,7 @@ class ChallengeController extends GetxController {
       );
 
       if (!response.success) {
-        errorMessage.value =
-            response.message ?? "Something went wrong";
+        errorMessage.value = response.message ?? "Something went wrong";
         return false;
       }
 
@@ -399,6 +343,7 @@ class ChallengeController extends GetxController {
       isPostLoading.value = false;
     }
   }
+
   Future<bool> createGroup() async {
     try {
       isCreatingGroup.value = true;
@@ -433,10 +378,7 @@ class ChallengeController extends GetxController {
     }
   }
 
-  Future<void> fetchMyChallenges({
-    int page = 1,
-    int limit = 20,
-  }) async {
+  Future<void> fetchMyChallenges({int page = 1, int limit = 20}) async {
     try {
       isManageLoading.value = true;
       manageError.value = "";
@@ -449,12 +391,10 @@ class ChallengeController extends GetxController {
         token: token,
       );
 
-      final result =
-      MyChallengeResponse.fromJson(response.data);
+      final result = MyChallengeResponse.fromJson(response.data);
 
       if (!result.success) {
-        manageError.value =
-            result.message ?? "Something went wrong";
+        manageError.value = result.message ?? "Something went wrong";
         return;
       }
 
@@ -465,6 +405,7 @@ class ChallengeController extends GetxController {
       isManageLoading.value = false;
     }
   }
+
   void clearGroup() {
     groupNameController.clear();
 
@@ -474,45 +415,40 @@ class ChallengeController extends GetxController {
 
     createdGroup.value = null;
   }
+
   void clearCreatedChallenge() {
     createdChallenge.value = null;
     errorMessage.value = "";
   }
 
-  void saveReward({
-    required String title,
-    required String usage,
-  }) {
+  void saveReward({required String title, required String usage}) {
     rewardTitleController.text = title.trim();
     rewardUsageController.text = usage.trim();
 
     hasReward.value = true;
   }
-  void clearReward() {
 
+  void clearReward() {
     rewardTitleController.clear();
 
     rewardUsageController.clear();
 
     hasReward.value = false;
   }
-  void removeReward() {
 
+  void removeReward() {
     clearReward();
   }
-  void editReward({
-    required String title,
-    required String usage,
-  }) {
 
+  void editReward({required String title, required String usage}) {
     rewardTitleController.text = title;
 
     rewardUsageController.text = usage;
 
     hasReward.value = true;
   }
-  void clearVsChallenge() {
 
+  void clearVsChallenge() {
     vsImage1.value = null;
     vsImage2.value = null;
 
@@ -530,6 +466,7 @@ class ChallengeController extends GetxController {
 
     crossPost.value = false;
   }
+
   void clearQuickVote() {
     coverImage.value = "";
     selectedImage.value = null;
@@ -554,11 +491,8 @@ class ChallengeController extends GetxController {
     errorMessage.value = "";
   }
 
-
-
   @override
   void onClose() {
-
     groupNameController.dispose();
     vsTitle1Controller.dispose();
     vsTitle2Controller.dispose();

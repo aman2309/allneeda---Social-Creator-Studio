@@ -23,9 +23,7 @@ class CreateRoomResponseModel extends CreateRoomResponse {
     return {
       'success': success,
       if (message != null) 'message': message,
-      if (data != null)
-        'data': (data as RoomModel).toJson(),
+      if (data != null) 'data': (data as RoomModel).toJson(),
     };
   }
 }
-

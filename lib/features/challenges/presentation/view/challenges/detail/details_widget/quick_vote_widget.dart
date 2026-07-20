@@ -20,31 +20,21 @@ class QuickVoteWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         SizedBox(
           height: 165.h,
           child: Row(
-            children: List.generate(
-              options.length,
-                  (index) {
+            children: List.generate(options.length, (index) {
+              final option = options[index];
 
-                final option = options[index];
-
-                return Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      right: index == options.length - 1
-                          ? 0
-                          : 12.w,
-                    ),
-                    child: _VoteCard(
-                      option: option,
-                      totalVotes: totalVotes,
-                    ),
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    right: index == options.length - 1 ? 0 : 12.w,
                   ),
-                );
-              },
-            ),
+                  child: _VoteCard(option: option, totalVotes: totalVotes),
+                ),
+              );
+            }),
           ),
         ),
 
@@ -66,53 +56,37 @@ class QuickVoteWidget extends StatelessWidget {
     );
   }
 }
-class _VoteCard extends StatelessWidget {
 
-  const _VoteCard({
-    required this.option,
-    required this.totalVotes,
-  });
+class _VoteCard extends StatelessWidget {
+  const _VoteCard({required this.option, required this.totalVotes});
 
   final ChallengeOption option;
   final int totalVotes;
 
   @override
   Widget build(BuildContext context) {
-
     final percent = totalVotes == 0
         ? 0
         : ((option.voteCount / totalVotes) * 100).round();
 
     return Container(
-
       padding: EdgeInsets.all(18.w),
 
       decoration: BoxDecoration(
-
         color: const Color(0xff171717),
 
         borderRadius: BorderRadius.circular(20.r),
 
-        border: Border.all(
-          color: const Color(0xff303030),
-        ),
+        border: Border.all(color: const Color(0xff303030)),
       ),
 
       child: Column(
-
-        crossAxisAlignment:
-        CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-
           Row(
             children: [
-
-              Icon(
-                _icon(),
-                color: _color(),
-                size: 23.sp,
-              ),
+              Icon(_icon(), color: _color(), size: 23.sp),
 
               SizedBox(width: 8.w),
 
@@ -120,8 +94,7 @@ class _VoteCard extends StatelessWidget {
                 child: Text(
                   option.text,
                   maxLines: 1,
-                  overflow:
-                  TextOverflow.ellipsis,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 18.sp,
@@ -137,10 +110,7 @@ class _VoteCard extends StatelessWidget {
           Text(
             "${option.voteCount} votes",
 
-            style: GoogleFonts.poppins(
-              color: Colors.grey,
-              fontSize: 15.sp,
-            ),
+            style: GoogleFonts.poppins(color: Colors.grey, fontSize: 15.sp),
           ),
 
           SizedBox(height: 4.h),
@@ -160,9 +130,7 @@ class _VoteCard extends StatelessWidget {
   }
 
   Color _color() {
-
     switch (option.text.toLowerCase()) {
-
       case "yes":
         return Colors.green;
 
@@ -175,9 +143,7 @@ class _VoteCard extends StatelessWidget {
   }
 
   IconData _icon() {
-
     switch (option.text.toLowerCase()) {
-
       case "yes":
         return Icons.check_circle;
 

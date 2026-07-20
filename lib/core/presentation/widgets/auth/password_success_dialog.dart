@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,10 +20,7 @@ class PasswordSuccessDialog extends StatelessWidget {
       insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
       child: Container(
         width: 335.w,
-        padding: EdgeInsets.symmetric(
-          horizontal: 20.w,
-          vertical: 30.h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 30.h),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20.r),
@@ -37,7 +34,7 @@ class PasswordSuccessDialog extends StatelessWidget {
             // Title
             Text(
               localizations.passwordSuccessTitle,
-                    style: GoogleFonts.poppins(
+              style: GoogleFonts.poppins(
                 fontSize: 22.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.lightBlack,
@@ -49,7 +46,7 @@ class PasswordSuccessDialog extends StatelessWidget {
             // Message
             Text(
               localizations.passwordSuccessMessage,
-                    style: GoogleFonts.poppins(
+              style: GoogleFonts.poppins(
                 fontSize: 15.sp,
                 fontWeight: FontWeight.w400,
                 color: const Color(0xFF898989),
@@ -135,16 +132,9 @@ class PasswordSuccessDialog extends StatelessWidget {
             height: 40.h,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.white,
-                width: 2.w,
-              ),
+              border: Border.all(color: Colors.white, width: 2.w),
             ),
-            child: Icon(
-              Icons.check,
-              color: Colors.white,
-              size: 24.w,
-            ),
+            child: Icon(Icons.check, color: Colors.white, size: 24.w),
           ),
         ],
       ),
@@ -160,5 +150,3 @@ class PasswordSuccessDialog extends StatelessWidget {
     );
   }
 }
-
-

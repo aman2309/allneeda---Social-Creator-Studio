@@ -33,7 +33,10 @@ class ServicesDrawerProvider extends ChangeNotifier {
   }
 
   /// Update selection based on current route
-  void updateSelectionFromRoute(String currentLocation, Map<String, String> queryParams) {
+  void updateSelectionFromRoute(
+    String currentLocation,
+    Map<String, String> queryParams,
+  ) {
     String? newSelection;
 
     // Check main navigation with index
@@ -50,7 +53,7 @@ class ServicesDrawerProvider extends ChangeNotifier {
       // Orders - check exact match or nested routes
       if (currentLocation == AppRoutes.orders ||
           (currentLocation.startsWith('${AppRoutes.orders}/') &&
-           currentLocation.length > AppRoutes.orders.length)) {
+              currentLocation.length > AppRoutes.orders.length)) {
         newSelection = AppRoutes.orders;
       }
       // Payment Methods - check exact match or related routes
@@ -62,7 +65,7 @@ class ServicesDrawerProvider extends ChangeNotifier {
       // Food Truck Bookings - check exact match or nested routes
       else if (currentLocation == AppRoutes.foodTruckBookings ||
           (currentLocation.startsWith('${AppRoutes.foodTruckBookings}/') &&
-           currentLocation.length > AppRoutes.foodTruckBookings.length)) {
+              currentLocation.length > AppRoutes.foodTruckBookings.length)) {
         newSelection = AppRoutes.foodTruckBookings;
       }
       // Saved Addresses - check exact match or add address
@@ -73,13 +76,13 @@ class ServicesDrawerProvider extends ChangeNotifier {
       // Offers & Coupons - check exact match or nested routes
       else if (currentLocation == AppRoutes.offersCoupons ||
           (currentLocation.startsWith('${AppRoutes.offersCoupons}/') &&
-           currentLocation.length > AppRoutes.offersCoupons.length)) {
+              currentLocation.length > AppRoutes.offersCoupons.length)) {
         newSelection = AppRoutes.offersCoupons;
       }
       // Favorites - check exact match or nested routes
       else if (currentLocation == AppRoutes.favorites ||
           (currentLocation.startsWith('${AppRoutes.favorites}/') &&
-           currentLocation.length > AppRoutes.favorites.length)) {
+              currentLocation.length > AppRoutes.favorites.length)) {
         newSelection = AppRoutes.favorites;
       }
       // Invite & Refer - check exact match or send to
@@ -103,7 +106,7 @@ class ServicesDrawerProvider extends ChangeNotifier {
       // Feedback - check exact match or nested routes
       else if (currentLocation == AppRoutes.feedback ||
           (currentLocation.startsWith('${AppRoutes.feedback}/') &&
-           currentLocation.length > AppRoutes.feedback.length)) {
+              currentLocation.length > AppRoutes.feedback.length)) {
         newSelection = AppRoutes.feedback;
       }
     }
@@ -116,4 +119,3 @@ class ServicesDrawerProvider extends ChangeNotifier {
     setSelectedRoute(null);
   }
 }
-

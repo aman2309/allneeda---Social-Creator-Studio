@@ -16,4 +16,3 @@ class UpdateProfileSetting {
     return await repository.updateProfileSetting(userId, profileSetting);
   }
 }
-

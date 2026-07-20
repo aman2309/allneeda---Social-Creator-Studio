@@ -20,4 +20,3 @@ class PrivacyPolicy {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 }
-

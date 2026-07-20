@@ -118,4 +118,3 @@ class SocialPaymentSuccessPage extends StatelessWidget {
     );
   }
 }
-

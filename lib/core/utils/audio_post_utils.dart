@@ -109,14 +109,7 @@ class AudioPostUtils {
       return false;
     }
     final lower = trimmed.toLowerCase();
-    const voiceExtensions = [
-      '.m4a',
-      '.mp3',
-      '.aac',
-      '.wav',
-      '.ogg',
-      '.webm',
-    ];
+    const voiceExtensions = ['.m4a', '.mp3', '.aac', '.wav', '.ogg', '.webm'];
     if (voiceExtensions.any(lower.contains)) return true;
     return lower.contains('/audio') ||
         lower.contains('audio_') ||
@@ -207,12 +200,11 @@ class AudioPostUtils {
     String? songs,
     List<String> videoUrls = const [],
     List<String> imageUrls = const [],
-  }) =>
-      isAudioPost(
-        songImage: songImage,
-        postType: postType,
-        songs: songs,
-        videoUrls: videoUrls,
-        imageUrls: imageUrls,
-      );
+  }) => isAudioPost(
+    songImage: songImage,
+    postType: postType,
+    songs: songs,
+    videoUrls: videoUrls,
+    imageUrls: imageUrls,
+  );
 }

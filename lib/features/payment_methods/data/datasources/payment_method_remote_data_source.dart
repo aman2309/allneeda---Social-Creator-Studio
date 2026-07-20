@@ -7,4 +7,3 @@ abstract class PaymentMethodRemoteDataSource {
     int limit = 10,
   });
 }
-

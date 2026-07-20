@@ -19,10 +19,7 @@ class ForgotPasswordOtpVerify {
 }
 
 class ForgotPasswordOtpVerifyParams extends Equatable {
-  const ForgotPasswordOtpVerifyParams({
-    required this.email,
-    required this.otp,
-  });
+  const ForgotPasswordOtpVerifyParams({required this.email, required this.otp});
 
   final String email;
   final String otp;

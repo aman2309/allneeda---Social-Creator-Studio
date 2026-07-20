@@ -66,13 +66,15 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
       return Image.asset(
         path,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _buildBackgroundPlaceholder(),
+        errorBuilder: (context, error, stackTrace) =>
+            _buildBackgroundPlaceholder(),
       );
     }
     return Image.file(
       File(path),
       fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => _buildBackgroundPlaceholder(),
+      errorBuilder: (context, error, stackTrace) =>
+          _buildBackgroundPlaceholder(),
     );
   }
 

@@ -136,7 +136,7 @@ class AppTextField extends StatelessWidget {
                 color: Colors.grey[600],
               ),
               prefixIcon:
-              prefix ??
+                  prefix ??
                   (prefixIcon != null
                       ? Icon(prefixIcon, size: 18.w, color: Colors.grey[600])
                       : null),
@@ -167,10 +167,7 @@ class AppTextField extends StatelessWidget {
             padding: EdgeInsets.only(top: 6.h, left: 4.w),
             child: Text(
               errorText!,
-              style: GoogleFonts.poppins(
-                fontSize: 11.sp,
-                color: Colors.red,
-              ),
+              style: GoogleFonts.poppins(fontSize: 11.sp, color: Colors.red),
             ),
           ),
       ],
@@ -317,7 +314,7 @@ class ShortTextField extends StatelessWidget {
                 color: Colors.grey[600],
               ),
               prefixIcon:
-              prefix ??
+                  prefix ??
                   (prefixIcon != null
                       ? Icon(prefixIcon, size: 18.w, color: Colors.grey[600])
                       : null),
@@ -348,10 +345,7 @@ class ShortTextField extends StatelessWidget {
             padding: EdgeInsets.only(top: 6.h, left: 4.w),
             child: Text(
               errorText!,
-              style: GoogleFonts.poppins(
-                fontSize: 11.sp,
-                color: Colors.red,
-              ),
+              style: GoogleFonts.poppins(fontSize: 11.sp, color: Colors.red),
             ),
           ),
       ],

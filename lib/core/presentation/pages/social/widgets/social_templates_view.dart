@@ -32,11 +32,7 @@ class SocialTemplatesView extends StatefulWidget {
   final ValueChanged<int> onCategoryChanged;
   final VoidCallback onClose;
 
-  static const List<String> _templateCategories = [
-    'Audio',
-    'Image',
-    'Video',
-  ];
+  static const List<String> _templateCategories = ['Audio', 'Image', 'Video'];
 
   @override
   State<SocialTemplatesView> createState() => _SocialTemplatesViewState();
@@ -67,7 +63,6 @@ class _SocialTemplatesViewState extends State<SocialTemplatesView> {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-
                     Align(
                       alignment: Alignment.centerLeft,
                       child: GestureDetector(
@@ -77,9 +72,7 @@ class _SocialTemplatesViewState extends State<SocialTemplatesView> {
                           height: 42.w,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: const Color(0xff3A3A3A),
-                            ),
+                            border: Border.all(color: const Color(0xff3A3A3A)),
                           ),
                           child: Icon(
                             Icons.close,
@@ -112,7 +105,7 @@ class _SocialTemplatesViewState extends State<SocialTemplatesView> {
                 widget.onCategoryChanged(index);
 
                 final selectedCategory =
-                SocialTemplatesView._templateCategories[index];
+                    SocialTemplatesView._templateCategories[index];
 
                 print("🟢 TAB CLICK: $selectedCategory");
 
@@ -139,9 +132,7 @@ class _SocialTemplatesViewState extends State<SocialTemplatesView> {
                   );
                 }
 
-                return _TemplateGrid(
-                  templates: controller.templates,
-                );
+                return _TemplateGrid(templates: controller.templates);
               }),
             ),
 
@@ -215,11 +206,7 @@ class _TemplateCategoryTabs extends StatelessWidget {
     return Container(
       height: 54.h,
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Color(0xff2A2A2A),
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xff2A2A2A))),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -229,9 +216,7 @@ class _TemplateCategoryTabs extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: constraints.maxWidth,
-              ),
+              constraints: BoxConstraints(minWidth: constraints.maxWidth),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(categories.length, (index) {
@@ -282,6 +267,7 @@ class _TemplateCategoryTabs extends StatelessWidget {
     );
   }
 }
+
 /// Template grid with 2 columns
 // class _TemplateGrid extends StatelessWidget {
 //   const _TemplateGrid({required this.templates});
@@ -521,7 +507,8 @@ class _TemplatePreviewBottomSheetState
                         const fallbackSecondaryImage =
                             'assets/images/social/template_2.png';
                         final primaryImage = widget.template.previewImage;
-                        final secondaryImage = primaryImage == fallbackSecondaryImage
+                        final secondaryImage =
+                            primaryImage == fallbackSecondaryImage
                             ? 'assets/images/social/template_3.png'
                             : fallbackSecondaryImage;
 
@@ -536,11 +523,13 @@ class _TemplatePreviewBottomSheetState
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) =>
                                     Container(
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF2A2A2A),
-                                    borderRadius: BorderRadius.circular(10.r),
-                                  ),
-                                ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF2A2A2A),
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
+                                        ),
+                                      ),
+                                    ),
                               ),
                             ),
                             Opacity(
@@ -550,17 +539,20 @@ class _TemplatePreviewBottomSheetState
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) =>
                                     Container(
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF2A2A2A),
-                                    borderRadius: BorderRadius.circular(10.r),
-                                  ),
-                                ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF2A2A2A),
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
+                                        ),
+                                      ),
+                                    ),
                               ),
                             ),
                           ],
                         );
 
-                        if (effect.contains('soft') || effect.contains('zoom')) {
+                        if (effect.contains('soft') ||
+                            effect.contains('zoom')) {
                           // Soft Zoom: slow in–out zoom
                           final scale = 0.9 + 0.15 * t; // 0.9–1.05
                           content = Transform.scale(
@@ -570,10 +562,7 @@ class _TemplatePreviewBottomSheetState
                         } else if (effect.contains('fade')) {
                           // Fade effects: strong opacity pulsing
                           final opacity = 0.3 + 0.7 * t; // 0.3–1.0
-                          content = Opacity(
-                            opacity: opacity,
-                            child: content,
-                          );
+                          content = Opacity(opacity: opacity, child: content);
                         } else if (effect.contains('fast cut')) {
                           // Fast Cut: quick horizontal pan
                           final dx = (t - 0.5) * 40; // -20..20 px
@@ -589,14 +578,12 @@ class _TemplatePreviewBottomSheetState
                           content = Stack(
                             fit: StackFit.expand,
                             children: [
-                              Transform.scale(
-                                scale: scale,
-                                child: content,
-                              ),
+                              Transform.scale(scale: scale, child: content),
                               if (flashOpacity > 0)
                                 Container(
-                                  color: Colors.white
-                                      .withOpacity(0.3 * flashOpacity),
+                                  color: Colors.white.withOpacity(
+                                    0.3 * flashOpacity,
+                                  ),
                                 ),
                             ],
                           );
@@ -716,7 +703,9 @@ class _TemplatePreviewBottomSheetState
                               //   ),
                               // ),
                               Obx(() {
-                                print("🎯 Saved CALLED: ${controller.templates.length}");
+                                print(
+                                  "🎯 Saved CALLED: ${controller.templates.length}",
+                                );
 
                                 return GestureDetector(
                                   onTap: () {
@@ -726,7 +715,9 @@ class _TemplatePreviewBottomSheetState
                                     // widget.template.isSaved
                                     //     ? Icons.bookmark
                                     //     : Icons.bookmark_border,
-                                    widget.template.userIds.contains(controller.currentUserId)
+                                    widget.template.userIds.contains(
+                                          controller.currentUserId,
+                                        )
                                         ? Icons.bookmark
                                         : Icons.bookmark_border,
                                     color: Colors.white,
@@ -734,7 +725,6 @@ class _TemplatePreviewBottomSheetState
                                   ),
                                 );
                               }),
-
                             ],
                           ),
                           SizedBox(height: 6.h),
@@ -861,10 +851,13 @@ class _TemplatePreviewBottomSheetState
                                 //   );
                                 // },
                                 onPressed: () async {
-                                  final controller = Get.find<TemplateController>();
+                                  final controller =
+                                      Get.find<TemplateController>();
 
                                   /// 🔥 API CALL
-                                  await controller.useTemplate(widget.template.templateId);
+                                  await controller.useTemplate(
+                                    widget.template.templateId,
+                                  );
 
                                   Navigator.of(context).pop();
 
@@ -872,9 +865,10 @@ class _TemplatePreviewBottomSheetState
                                     context: context,
                                     backgroundColor: Colors.transparent,
                                     isScrollControlled: true,
-                                    builder: (ctx) => _TemplateMediaPickerBottomSheet(
-                                      template: widget.template,
-                                    ),
+                                    builder: (ctx) =>
+                                        _TemplateMediaPickerBottomSheet(
+                                          template: widget.template,
+                                        ),
                                   );
                                 },
                                 child: Row(
@@ -1071,9 +1065,7 @@ class _TemplateMediaPickerBottomSheetState
     if (_selectedImages.length < widget.template.clipsCount) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Please select ${widget.template.clipsCount} images',
-          ),
+          content: Text('Please select ${widget.template.clipsCount} images'),
           backgroundColor: Colors.orange,
         ),
       );
@@ -1088,8 +1080,7 @@ class _TemplateMediaPickerBottomSheetState
       final image = _selectedImages[i];
       images.add(
         SelectedImage(
-          id:
-              'template_${widget.template.templateId}_${i}_${DateTime.now().millisecondsSinceEpoch}',
+          id: 'template_${widget.template.templateId}_${i}_${DateTime.now().millisecondsSinceEpoch}',
           path: image.path,
         ),
       );
@@ -1408,7 +1399,6 @@ class _TemplateMediaPickerBottomSheetState
               //     ),
               //   ),
               // ],
-
               if (_selectedImages.isNotEmpty) ...[
                 Container(
                   height: 90.h,
@@ -1442,7 +1432,10 @@ class _TemplateMediaPickerBottomSheetState
                                 ),
                                 child: Text(
                                   "${index + 1}",
-                                  style: TextStyle(color: Colors.white, fontSize: 10),
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                  ),
                                 ),
                               ),
                             ),
@@ -1463,7 +1456,11 @@ class _TemplateMediaPickerBottomSheetState
                                     color: Colors.black.withOpacity(0.6),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Icon(Icons.close, size: 12, color: Colors.white),
+                                  child: Icon(
+                                    Icons.close,
+                                    size: 12,
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ),
                             ),

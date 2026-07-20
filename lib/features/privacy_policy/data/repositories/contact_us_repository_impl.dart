@@ -31,8 +31,9 @@ class ContactUsRepositoryImpl implements ContactUsRepository {
       } on NotFoundException catch (e) {
         return Left(ServerFailure(message: e.message, statusCode: 404));
       } on ServerException catch (e) {
-        return Left(ServerFailure(
-            message: e.message, statusCode: e.statusCode));
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
       } on NetworkException catch (e) {
         return Left(NetworkFailure(message: e.message));
       } catch (e) {
@@ -43,4 +44,3 @@ class ContactUsRepositoryImpl implements ContactUsRepository {
     }
   }
 }
-

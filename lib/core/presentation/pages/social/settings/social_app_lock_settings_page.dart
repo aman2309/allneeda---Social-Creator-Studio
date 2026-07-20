@@ -13,8 +13,7 @@ class SocialAppLockSettingsPage extends StatefulWidget {
       _SocialAppLockSettingsPageState();
 }
 
-class _SocialAppLockSettingsPageState
-    extends State<SocialAppLockSettingsPage> {
+class _SocialAppLockSettingsPageState extends State<SocialAppLockSettingsPage> {
   bool _requireFaceId = false;
 
   @override
@@ -85,10 +84,7 @@ class _HeaderSection extends StatelessWidget {
 }
 
 class _RequireFaceIdCard extends StatelessWidget {
-  const _RequireFaceIdCard({
-    required this.value,
-    required this.onChanged,
-  });
+  const _RequireFaceIdCard({required this.value, required this.onChanged});
 
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -136,10 +132,7 @@ class _RequireFaceIdCard extends StatelessWidget {
             ),
           ),
           SizedBox(width: 12.w),
-          _FaceIdToggleSwitch(
-            value: value,
-            onChanged: onChanged,
-          ),
+          _FaceIdToggleSwitch(value: value, onChanged: onChanged),
         ],
       ),
     );
@@ -147,10 +140,7 @@ class _RequireFaceIdCard extends StatelessWidget {
 }
 
 class _FaceIdToggleSwitch extends StatelessWidget {
-  const _FaceIdToggleSwitch({
-    required this.value,
-    required this.onChanged,
-  });
+  const _FaceIdToggleSwitch({required this.value, required this.onChanged});
 
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -184,5 +174,3 @@ class _FaceIdToggleSwitch extends StatelessWidget {
     );
   }
 }
-
-

@@ -22,12 +22,12 @@ class ChatProvider extends ChangeNotifier {
     required GetOnlineUsers getOnlineUsers,
     required CheckUserOnline checkUserOnline,
     required SendTypingIndicator sendTypingIndicator,
-  })  : _repository = repository,
-        _sendMessage = sendMessage,
-        _getChatHistory = getChatHistory,
-        _getOnlineUsers = getOnlineUsers,
-        _checkUserOnline = checkUserOnline,
-        _sendTypingIndicator = sendTypingIndicator;
+  }) : _repository = repository,
+       _sendMessage = sendMessage,
+       _getChatHistory = getChatHistory,
+       _getOnlineUsers = getOnlineUsers,
+       _checkUserOnline = checkUserOnline,
+       _sendTypingIndicator = sendTypingIndicator;
 
   final ChatRepository _repository;
   final SendMessage _sendMessage;
@@ -172,8 +172,10 @@ class ChatProvider extends ChangeNotifier {
     required int otherUserId,
     required bool incrementUnread,
   }) {
-    final existingIndex = _conversations.indexWhere((c) => c.otherUserId == otherUserId);
-    
+    final existingIndex = _conversations.indexWhere(
+      (c) => c.otherUserId == otherUserId,
+    );
+
     if (existingIndex >= 0) {
       final existing = _conversations[existingIndex];
       _conversations[existingIndex] = ChatConversation(
@@ -182,7 +184,9 @@ class ChatProvider extends ChangeNotifier {
         otherUserAvatar: existing.otherUserAvatar,
         lastMessage: message,
         lastMessageTime: message.createdAt,
-        unreadCount: incrementUnread ? existing.unreadCount + 1 : existing.unreadCount,
+        unreadCount: incrementUnread
+            ? existing.unreadCount + 1
+            : existing.unreadCount,
         isOnline: existing.isOnline,
         isLocked: existing.isLocked,
         isArchived: existing.isArchived,
@@ -191,13 +195,15 @@ class ChatProvider extends ChangeNotifier {
       );
     } else {
       // Create new conversation
-      _conversations.add(ChatConversation(
-        otherUserId: otherUserId,
-        otherUserName: message.userName,
-        lastMessage: message,
-        lastMessageTime: message.createdAt,
-        unreadCount: incrementUnread ? 1 : 0,
-      ));
+      _conversations.add(
+        ChatConversation(
+          otherUserId: otherUserId,
+          otherUserName: message.userName,
+          lastMessage: message,
+          lastMessageTime: message.createdAt,
+          unreadCount: incrementUnread ? 1 : 0,
+        ),
+      );
     }
   }
 
@@ -337,10 +343,7 @@ class ChatProvider extends ChangeNotifier {
     required int receiverId,
     required bool isTyping,
   }) async {
-    await _sendTypingIndicator(
-      receiverId: receiverId,
-      isTyping: isTyping,
-    );
+    await _sendTypingIndicator(receiverId: receiverId, isTyping: isTyping);
   }
 
   @override
@@ -349,4 +352,3 @@ class ChatProvider extends ChangeNotifier {
     super.dispose();
   }
 }
-

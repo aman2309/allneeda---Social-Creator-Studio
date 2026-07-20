@@ -57,18 +57,18 @@ class _SocialHelpFeedbackPageState extends State<SocialHelpFeedbackPage> {
 
               final title =
                   l10n.translate('helpAndFeedbackTitle') ?? 'Help and feedback';
-              final faqsLabel =
-                  l10n.translate('helpAndFeedbackFaqs') ?? 'FAQs';
+              final faqsLabel = l10n.translate('helpAndFeedbackFaqs') ?? 'FAQs';
               final sendFeedbackLabel =
                   l10n.translate('helpAndFeedbackSendFeedback') ??
-                      'Send feedback';
-              final chatLabel = l10n.translate('helpAndFeedbackChatWithUs') ??
-                  'Chat with us';
+                  'Send feedback';
+              final chatLabel =
+                  l10n.translate('helpAndFeedbackChatWithUs') ?? 'Chat with us';
               final contactLabel =
                   l10n.translate('helpAndFeedbackContactUs') ?? 'Contact us';
 
-              final activeFaqs =
-                  provider.faqs.where((faq) => faq.status).toList();
+              final activeFaqs = provider.faqs
+                  .where((faq) => faq.status)
+                  .toList();
 
               return Column(
                 children: [
@@ -138,7 +138,8 @@ class _SocialHelpFeedbackPageState extends State<SocialHelpFeedbackPage> {
                           SizedBox(height: 29.h),
                           _GradientButton(
                             label: contactLabel,
-                            onTap: () => context.push(AppRoutes.socialContactUs),
+                            onTap: () =>
+                                context.push(AppRoutes.socialContactUs),
                           ),
                           SizedBox(height: 24.h),
                         ],
@@ -274,10 +275,7 @@ class _FaqItem extends StatelessWidget {
 }
 
 class _GradientButton extends StatelessWidget {
-  const _GradientButton({
-    required this.label,
-    required this.onTap,
-  });
+  const _GradientButton({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;

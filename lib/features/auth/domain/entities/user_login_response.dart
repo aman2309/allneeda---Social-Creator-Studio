@@ -14,4 +14,3 @@ class UserLoginResponse {
   final bool? exists;
   final String? otp;
 }
-

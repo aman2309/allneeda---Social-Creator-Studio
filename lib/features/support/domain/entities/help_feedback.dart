@@ -22,12 +22,12 @@ class HelpFeedback extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        description,
-        screenshotsOrRecording,
-        status,
-        createdAt,
-        updatedAt,
-      ];
+    id,
+    title,
+    description,
+    screenshotsOrRecording,
+    status,
+    createdAt,
+    updatedAt,
+  ];
 }

@@ -17,10 +17,10 @@ class ReferralShareInfo extends Equatable {
 
   @override
   List<Object?> get props => [
-        referralCode,
-        shareLink,
-        deepLink,
-        shareTitle,
-        shareMessage,
-      ];
+    referralCode,
+    shareLink,
+    deepLink,
+    shareTitle,
+    shareMessage,
+  ];
 }

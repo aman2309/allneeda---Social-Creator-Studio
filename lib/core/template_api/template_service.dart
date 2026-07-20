@@ -40,9 +40,7 @@ class TemplateService {
 
       final res = await dio.get(
         "${TemplateApiConstants.baseUrl}${TemplateApiConstants.getSavedTemplates}",
-        options: Options(
-          headers: {"Authorization": "Bearer $token"},
-        ),
+        options: Options(headers: {"Authorization": "Bearer $token"}),
       );
 
       print("✅ SAVED TEMPLATE RESPONSE: ${res.data}");

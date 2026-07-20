@@ -16,10 +16,13 @@ class StudioStartCreatingButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h + MediaQuery.of(context).padding.bottom),
-      decoration: BoxDecoration(
-        color: AppColors.cameraBackground,
+      padding: EdgeInsets.fromLTRB(
+        16.w,
+        16.h,
+        16.w,
+        16.h + MediaQuery.of(context).padding.bottom,
       ),
+      decoration: BoxDecoration(color: AppColors.cameraBackground),
       child: SafeArea(
         top: false,
         child: GestureDetector(
@@ -32,10 +35,7 @@ class StudioStartCreatingButton extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 14.h),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [
-                  AppColors.dashboardPink,
-                  AppColors.dashboardOrange,
-                ],
+                colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
               ),
@@ -62,8 +62,9 @@ class StudioStartCreatingButton extends StatelessWidget {
                 ),
                 SizedBox(width: 12.w),
                 Text(
-                  AppLocalizations.of(context)!
-                          .translate('allneedaStudioStartCreating') ??
+                  AppLocalizations.of(
+                        context,
+                      )!.translate('allneedaStudioStartCreating') ??
                       'Start creating',
                   style: AppTypography.button.copyWith(
                     color: Colors.white,

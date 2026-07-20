@@ -38,4 +38,3 @@ class PaymentMethodsProvider extends ChangeNotifier {
     notifyListeners();
   }
 }
-

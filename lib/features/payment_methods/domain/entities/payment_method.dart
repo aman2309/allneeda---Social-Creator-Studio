@@ -22,4 +22,3 @@ class PaymentMethod {
   final String? createdAt;
   final String? updatedAt;
 }
-

@@ -90,7 +90,8 @@ class NotificationModel extends Notification {
   }
 
   static int? _parseRealPostId(Map<String, dynamic> json) {
-    final value = json['Real_Post_id'] ??
+    final value =
+        json['Real_Post_id'] ??
         json['realPostId'] ??
         json['post_id'] ??
         json['real_post_id'];
@@ -107,7 +108,8 @@ class NotificationModel extends Notification {
       if (parsed != null && parsed > 0) return parsed;
     }
     if (reelId is Map<String, dynamic>) {
-      final nested = reelId['Real_Post_id'] ??
+      final nested =
+          reelId['Real_Post_id'] ??
           reelId['realPostId'] ??
           reelId['real_post_id'];
       if (nested is int && nested > 0) return nested;
@@ -141,7 +143,8 @@ class NotificationModel extends Notification {
       if (uid is String) return int.tryParse(uid);
     }
 
-    final actorId = json['actor_id'] ?? json['from_user_id'] ?? json['liker_id'];
+    final actorId =
+        json['actor_id'] ?? json['from_user_id'] ?? json['liker_id'];
     if (actorId is int && actorId > 0) return actorId;
     if (actorId is String) return int.tryParse(actorId);
 
@@ -240,16 +243,18 @@ class NotificationResponseModel {
     NotificationPaginationModel? pagination;
     final paginationJson = json['pagination'] as Map<String, dynamic>?;
     if (paginationJson != null) {
-      pagination =
-          NotificationPaginationModel.fromJson(paginationJson);
+      pagination = NotificationPaginationModel.fromJson(paginationJson);
     }
 
     return NotificationResponseModel(
       success: json['success'] as bool? ?? false,
       message: json['message']?.toString() ?? '',
-      data: (json['data'] as List<dynamic>?)
-              ?.map((item) =>
-                  NotificationModel.fromJson(item as Map<String, dynamic>))
+      data:
+          (json['data'] as List<dynamic>?)
+              ?.map(
+                (item) =>
+                    NotificationModel.fromJson(item as Map<String, dynamic>),
+              )
               .toList() ??
           [],
       pagination: pagination,

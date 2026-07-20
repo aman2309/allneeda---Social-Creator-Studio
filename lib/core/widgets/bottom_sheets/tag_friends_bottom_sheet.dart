@@ -223,14 +223,14 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
 
               suffixIcon: _searchController.text.isNotEmpty
                   ? GestureDetector(
-                onTap: () {
-                  _searchController.clear();
-                  _searchQuery = '';
-                  _loadFriends();
-                  setState(() {});
-                },
-                child: Icon(Icons.clear, color: Colors.grey, size: 20.w),
-              )
+                      onTap: () {
+                        _searchController.clear();
+                        _searchQuery = '';
+                        _loadFriends();
+                        setState(() {});
+                      },
+                      child: Icon(Icons.clear, color: Colors.grey, size: 20.w),
+                    )
                   : null,
               filled: true,
               fillColor: const Color(0xFF2A2A2A),

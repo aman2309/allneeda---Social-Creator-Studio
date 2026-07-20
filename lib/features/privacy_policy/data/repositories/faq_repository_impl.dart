@@ -23,16 +23,14 @@ class FaqRepositoryImpl implements FaqRepository {
   }) async {
     if (await networkInfo.isConnected) {
       try {
-        final faqs = await remoteDataSource.getFaqs(
-          page: page,
-          limit: limit,
-        );
+        final faqs = await remoteDataSource.getFaqs(page: page, limit: limit);
         return Right(faqs);
       } on NotFoundException catch (e) {
         return Left(ServerFailure(message: e.message, statusCode: 404));
       } on ServerException catch (e) {
-        return Left(ServerFailure(
-            message: e.message, statusCode: e.statusCode));
+        return Left(
+          ServerFailure(message: e.message, statusCode: e.statusCode),
+        );
       } on NetworkException catch (e) {
         return Left(NetworkFailure(message: e.message));
       } catch (e) {
@@ -43,4 +41,3 @@ class FaqRepositoryImpl implements FaqRepository {
     }
   }
 }
-

@@ -10,8 +10,7 @@ class AllneedaMarketingHubPage extends StatefulWidget {
       _AllneedaMarketingHubPageState();
 }
 
-class _AllneedaMarketingHubPageState
-    extends State<AllneedaMarketingHubPage> {
+class _AllneedaMarketingHubPageState extends State<AllneedaMarketingHubPage> {
   int currentIndex = 0;
   bool showMore = false;
 
@@ -26,7 +25,6 @@ class _AllneedaMarketingHubPageState
       body: SafeArea(
         child: Column(
           children: [
-
             /// 🔥 HEADER
             _header(),
 
@@ -34,9 +32,7 @@ class _AllneedaMarketingHubPageState
             _moreDropdown(),
 
             /// 🔥 BODY (TAB BASED)
-            Expanded(
-              child: _body(),
-            ),
+            Expanded(child: _body()),
           ],
         ),
       ),
@@ -55,15 +51,18 @@ class _AllneedaMarketingHubPageState
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("Marketing Hub",
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w600)),
-              Text("Allneeda for Business",
-                  style: TextStyle(
-                      color: Colors.white54,
-                      fontSize: 12.sp)),
+              Text(
+                "Marketing Hub",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                "Allneeda for Business",
+                style: TextStyle(color: Colors.white54, fontSize: 12.sp),
+              ),
             ],
           ),
           Row(
@@ -71,15 +70,18 @@ class _AllneedaMarketingHubPageState
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text("Monthly Budget",
-                      style: TextStyle(
-                          color: Colors.white54,
-                          fontSize: 11.sp)),
-                  Text("\$200 left",
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600)),
+                  Text(
+                    "Monthly Budget",
+                    style: TextStyle(color: Colors.white54, fontSize: 11.sp),
+                  ),
+                  Text(
+                    "\$200 left",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
               SizedBox(width: 10.w),
@@ -108,12 +110,13 @@ class _AllneedaMarketingHubPageState
                 },
                 child: CircleAvatar(
                   radius: 16,
-                  backgroundImage:
-                  NetworkImage("https://i.pravatar.cc/150?img=5"),
+                  backgroundImage: NetworkImage(
+                    "https://i.pravatar.cc/150?img=5",
+                  ),
                 ),
-              )
+              ),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -141,15 +144,14 @@ class _AllneedaMarketingHubPageState
                 children: [
                   const Icon(Icons.more_horiz, color: Colors.white),
                   SizedBox(width: 10.w),
-                  const Text("More",
-                      style: TextStyle(color: Colors.white)),
+                  const Text("More", style: TextStyle(color: Colors.white)),
                   const Spacer(),
                   Icon(
                     showMore
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
                     color: Colors.white,
-                  )
+                  ),
                 ],
               ),
             ),
@@ -190,24 +192,18 @@ class _AllneedaMarketingHubPageState
                   }),
                 ],
               ),
-            )
+            ),
         ],
       ),
     );
   }
 
   void _openPage(BuildContext context, Widget page) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => page),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 
   Widget _divider() {
-    return Divider(
-      color: Colors.white12,
-      height: 1,
-    );
+    return Divider(color: Colors.white12, height: 1);
   }
 
   Widget _moreItem(String title, IconData icon, VoidCallback onTap) {
@@ -238,8 +234,7 @@ class _AllneedaMarketingHubPageState
     }
   }
 
-  PopupMenuItem _menuItem(
-      String title, IconData icon, VoidCallback onTap) {
+  PopupMenuItem _menuItem(String title, IconData icon, VoidCallback onTap) {
     return PopupMenuItem(
       onTap: onTap,
       child: Row(
@@ -251,6 +246,7 @@ class _AllneedaMarketingHubPageState
       ),
     );
   }
+
   /// =========================================================
   /// 🔥 DASHBOARD (FULL FIGMA MATCH)
   /// =========================================================
@@ -259,7 +255,6 @@ class _AllneedaMarketingHubPageState
       padding: EdgeInsets.all(16.w),
       child: Column(
         children: [
-
           /// 🔥 ACTION BUTTONS (UPDATED)
           Row(
             children: [
@@ -330,7 +325,6 @@ class _AllneedaMarketingHubPageState
           _creatorCollabCard(),
 
           SizedBox(height: 20.h),
-
         ],
       ),
     );
@@ -341,33 +335,65 @@ class _AllneedaMarketingHubPageState
   /// =========================================================
   Widget _inbox() {
     final chats = [
-      _chat("Paityn Rosser", "Heyy Man, It’s been a while", "Yesterday", 2,
-          "https://i.pravatar.cc/150?img=1"),
-      _chat("Zain Lipshutz", "Heyy Man, It’s been a while", "11:45 AM", 0,
-          "https://i.pravatar.cc/150?img=2"),
-      _chat("Lydia Korsgaard", "Heyy Man, It’s been a while", "Yesterday", 0,
-          "https://i.pravatar.cc/150?img=3"),
-      _chat("Roger Mango", "Heyy Man, It’s been a while", "Yesterday", 2,
-          "https://i.pravatar.cc/150?img=4"),
-      _chat("Cheyenne Workman", "Heyy Man, It’s been a while", "Yesterday", 0,
-          "https://i.pravatar.cc/150?img=5"),
-      _chat("Gretchen Botosh", "Heyy Man, It’s been a while", "Yesterday", 0,
-          "https://i.pravatar.cc/150?img=6"),
+      _chat(
+        "Paityn Rosser",
+        "Heyy Man, It’s been a while",
+        "Yesterday",
+        2,
+        "https://i.pravatar.cc/150?img=1",
+      ),
+      _chat(
+        "Zain Lipshutz",
+        "Heyy Man, It’s been a while",
+        "11:45 AM",
+        0,
+        "https://i.pravatar.cc/150?img=2",
+      ),
+      _chat(
+        "Lydia Korsgaard",
+        "Heyy Man, It’s been a while",
+        "Yesterday",
+        0,
+        "https://i.pravatar.cc/150?img=3",
+      ),
+      _chat(
+        "Roger Mango",
+        "Heyy Man, It’s been a while",
+        "Yesterday",
+        2,
+        "https://i.pravatar.cc/150?img=4",
+      ),
+      _chat(
+        "Cheyenne Workman",
+        "Heyy Man, It’s been a while",
+        "Yesterday",
+        0,
+        "https://i.pravatar.cc/150?img=5",
+      ),
+      _chat(
+        "Gretchen Botosh",
+        "Heyy Man, It’s been a while",
+        "Yesterday",
+        0,
+        "https://i.pravatar.cc/150?img=6",
+      ),
     ];
 
     return Column(
       children: [
-
         /// TITLE
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text("Inbox",
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22.sp,
-                    fontWeight: FontWeight.w600)),
+            child: Text(
+              "Inbox",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 22.sp,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ),
 
@@ -384,11 +410,12 @@ class _AllneedaMarketingHubPageState
             child: Row(
               children: [
                 Expanded(
-                  child: Text("Search",
-                      style:
-                      TextStyle(color: Colors.white54, fontSize: 13.sp)),
+                  child: Text(
+                    "Search",
+                    style: TextStyle(color: Colors.white54, fontSize: 13.sp),
+                  ),
                 ),
-                const Icon(Icons.search, color: Colors.white54)
+                const Icon(Icons.search, color: Colors.white54),
               ],
             ),
           ),
@@ -402,7 +429,7 @@ class _AllneedaMarketingHubPageState
             itemCount: chats.length,
             itemBuilder: (_, i) => _chatTile(chats[i]),
           ),
-        )
+        ),
       ],
     );
   }
@@ -413,10 +440,8 @@ class _AllneedaMarketingHubPageState
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ChatDetailPage(
-              name: data["name"],
-              image: data["image"],
-            ),
+            builder: (_) =>
+                ChatDetailPage(name: data["name"], image: data["image"]),
           ),
         );
       },
@@ -426,7 +451,6 @@ class _AllneedaMarketingHubPageState
           children: [
             Row(
               children: [
-
                 /// AVATAR
                 CircleAvatar(
                   radius: 24,
@@ -440,15 +464,22 @@ class _AllneedaMarketingHubPageState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(data["name"],
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w500)),
+                      Text(
+                        data["name"],
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                       SizedBox(height: 3.h),
-                      Text(data["msg"],
-                          style: TextStyle(
-                              color: Colors.white54, fontSize: 12.sp)),
+                      Text(
+                        data["msg"],
+                        style: TextStyle(
+                          color: Colors.white54,
+                          fontSize: 12.sp,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -457,9 +488,10 @@ class _AllneedaMarketingHubPageState
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(data["time"],
-                        style: TextStyle(
-                            color: Colors.white54, fontSize: 11.sp)),
+                    Text(
+                      data["time"],
+                      style: TextStyle(color: Colors.white54, fontSize: 11.sp),
+                    ),
                     SizedBox(height: 6.h),
 
                     if (data["count"] > 0)
@@ -469,12 +501,16 @@ class _AllneedaMarketingHubPageState
                           color: Colors.red,
                           shape: BoxShape.circle,
                         ),
-                        child: Text("${data["count"]}",
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 10)),
-                      )
+                        child: Text(
+                          "${data["count"]}",
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
                   ],
-                )
+                ),
               ],
             ),
 
@@ -488,7 +524,7 @@ class _AllneedaMarketingHubPageState
                   colors: [Colors.transparent, Colors.pink, Colors.transparent],
                 ),
               ),
-            )
+            ),
           ],
         ),
       ),
@@ -511,18 +547,22 @@ class _AllneedaMarketingHubPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// TITLE
-          Text("Analytics & ROI",
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            "Analytics & ROI",
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 20.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
 
           SizedBox(height: 4.h),
 
-          Text("Track your marketing performance",
-              style: TextStyle(color: Colors.white54, fontSize: 12.sp)),
+          Text(
+            "Track your marketing performance",
+            style: TextStyle(color: Colors.white54, fontSize: 12.sp),
+          ),
 
           SizedBox(height: 14.h),
 
@@ -588,6 +628,7 @@ class _AllneedaMarketingHubPageState
       ),
     );
   }
+
   Widget _filterChip(String text, bool active) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
@@ -595,12 +636,16 @@ class _AllneedaMarketingHubPageState
         color: active ? const Color(0xFFFF4D6D) : const Color(0xFF3A3A3A),
         borderRadius: BorderRadius.circular(10.r),
       ),
-      child: Text(text,
-          style: TextStyle(
-              color: active ? Colors.white : Colors.white70,
-              fontSize: 12.sp)),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: active ? Colors.white : Colors.white70,
+          fontSize: 12.sp,
+        ),
+      ),
     );
   }
+
   Widget _statCardBlue() {
     return _statBase(
       bg: const Color(0xFFD6E4FF),
@@ -677,14 +722,17 @@ class _AllneedaMarketingHubPageState
             child: Icon(icon, color: iconColor, size: 18),
           ),
           SizedBox(height: 10.h),
-          Text(value,
-              style: TextStyle(
-                  fontSize: 20.sp, fontWeight: FontWeight.bold)),
+          Text(
+            value,
+            style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold),
+          ),
           SizedBox(height: 4.h),
           Text(title, style: TextStyle(fontSize: 12.sp)),
           SizedBox(height: 6.h),
-          Text(growth,
-              style: const TextStyle(color: Colors.green, fontSize: 11)),
+          Text(
+            growth,
+            style: const TextStyle(color: Colors.green, fontSize: 11),
+          ),
         ],
       ),
     );
@@ -709,20 +757,25 @@ class _AllneedaMarketingHubPageState
                   color: Colors.green,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.workspace_premium,
-                    color: Colors.white),
+                child: const Icon(Icons.workspace_premium, color: Colors.white),
               ),
               SizedBox(width: 10.w),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Top Performer",
-                      style: TextStyle(
-                          fontSize: 14.sp, fontWeight: FontWeight.w600)),
-                  Text("Weekend Haircut Special",
-                      style: TextStyle(fontSize: 12.sp)),
+                  Text(
+                    "Top Performer",
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    "Weekend Haircut Special",
+                    style: TextStyle(fontSize: 12.sp),
+                  ),
                 ],
-              )
+              ),
             ],
           ),
 
@@ -735,7 +788,7 @@ class _AllneedaMarketingHubPageState
               _tp("Messages", "28"),
               _tp("Cost/Msg", "\$1.21"),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -752,11 +805,14 @@ class _AllneedaMarketingHubPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Cost Per Result",
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            "Cost Per Result",
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
 
           SizedBox(height: 14.h),
 
@@ -775,10 +831,10 @@ class _AllneedaMarketingHubPageState
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(l, style: TextStyle(color: Colors.white70)),
-          Text(v,
-              style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            v,
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );
@@ -795,11 +851,14 @@ class _AllneedaMarketingHubPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Campaign Performance",
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            "Campaign Performance",
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
 
           SizedBox(height: 14.h),
 
@@ -821,27 +880,32 @@ class _AllneedaMarketingHubPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text("Weekend Haircut Special",
-                  style: TextStyle(color: Colors.white)),
+              const Text(
+                "Weekend Haircut Special",
+                style: TextStyle(color: Colors.white),
+              ),
               if (best)
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFCFF3DD),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Text("Best",
-                      style: TextStyle(color: Colors.green)),
-                )
+                  child: const Text(
+                    "Best",
+                    style: TextStyle(color: Colors.green),
+                  ),
+                ),
             ],
           ),
 
-          const Text("Boost • Active",
-              style: TextStyle(color: Colors.white54)),
+          const Text("Boost • Active", style: TextStyle(color: Colors.white54)),
 
           SizedBox(height: 10.h),
 
@@ -853,7 +917,7 @@ class _AllneedaMarketingHubPageState
               _tp("Spent", "\$34"),
               _tp("ROI", "3.2x"),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -870,11 +934,14 @@ class _AllneedaMarketingHubPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Best Performing Audience",
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            "Best Performing Audience",
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
 
           SizedBox(height: 14.h),
 
@@ -897,16 +964,19 @@ class _AllneedaMarketingHubPageState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(t,
-              style: TextStyle(
-                  color: active ? Colors.black : Colors.white)),
-          Text(tag,
-              style: TextStyle(
-                  color: active ? Colors.blue : Colors.white70)),
+          Text(
+            t,
+            style: TextStyle(color: active ? Colors.black : Colors.white),
+          ),
+          Text(
+            tag,
+            style: TextStyle(color: active ? Colors.blue : Colors.white70),
+          ),
         ],
       ),
     );
   }
+
   Widget _suggestionCard() {
     return Container(
       padding: EdgeInsets.all(16.w),
@@ -921,9 +991,10 @@ class _AllneedaMarketingHubPageState
             children: [
               const Icon(Icons.trending_up, color: Colors.blue),
               SizedBox(width: 8.w),
-              Text("Next Step Suggestions",
-                  style: TextStyle(
-                      fontSize: 15.sp, fontWeight: FontWeight.w600)),
+              Text(
+                "Next Step Suggestions",
+                style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w600),
+              ),
             ],
           ),
 
@@ -944,21 +1015,23 @@ class _AllneedaMarketingHubPageState
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Center(
-              child: Text("Apply Suggestions",
-                  style: TextStyle(color: Colors.white)),
+              child: Text(
+                "Apply Suggestions",
+                style: TextStyle(color: Colors.white),
+              ),
             ),
-          )
+          ),
         ],
       ),
     );
   }
+
   Widget _ai() => _center("AI Screen");
   Widget _account() => _center("Account Screen");
 
   Widget _center(String text) {
     return Center(
-      child: Text(text,
-          style: const TextStyle(color: Colors.white)),
+      child: Text(text, style: const TextStyle(color: Colors.white)),
     );
   }
 
@@ -994,6 +1067,7 @@ class _AllneedaMarketingHubPageState
       ),
     );
   }
+
   Widget _greenInfoCard() {
     return Container(
       padding: EdgeInsets.all(15.w),
@@ -1010,10 +1084,7 @@ class _AllneedaMarketingHubPageState
           Expanded(
             child: RichText(
               text: TextSpan(
-                style: TextStyle(
-                  color: Colors.black87,
-                  fontSize: 13.sp,
-                ),
+                style: TextStyle(color: Colors.black87, fontSize: 13.sp),
                 children: const [
                   TextSpan(text: "Your Boost campaign generated "),
                   TextSpan(
@@ -1042,20 +1113,22 @@ class _AllneedaMarketingHubPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// HEADER
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("Spending",
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600)),
-              Text("View All",
-                  style: TextStyle(
-                      color: Colors.blue,
-                      fontSize: 12.sp)),
+              Text(
+                "Spending",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                "View All",
+                style: TextStyle(color: Colors.blue, fontSize: 12.sp),
+              ),
             ],
           ),
 
@@ -1068,27 +1141,37 @@ class _AllneedaMarketingHubPageState
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("This Week",
-                      style: TextStyle(color: Colors.white54, fontSize: 12.sp)),
+                  Text(
+                    "This Week",
+                    style: TextStyle(color: Colors.white54, fontSize: 12.sp),
+                  ),
                   SizedBox(height: 4.h),
-                  Text("\$87",
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold)),
+                  Text(
+                    "\$87",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("This Month",
-                      style: TextStyle(color: Colors.white54, fontSize: 12.sp)),
+                  Text(
+                    "This Month",
+                    style: TextStyle(color: Colors.white54, fontSize: 12.sp),
+                  ),
                   SizedBox(height: 4.h),
-                  Text("\$342",
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold)),
+                  Text(
+                    "\$342",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -1113,11 +1196,12 @@ class _AllneedaMarketingHubPageState
               backgroundColor: Colors.white24,
               color: Colors.blue,
             ),
-          )
+          ),
         ],
       ),
     );
   }
+
   Widget _activeCampaignsCard() {
     return Container(
       padding: EdgeInsets.all(16.w),
@@ -1129,18 +1213,22 @@ class _AllneedaMarketingHubPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// HEADER
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("Active Campaigns",
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600)),
-              Text("2 running",
-                  style: TextStyle(color: Colors.blue, fontSize: 12.sp)),
+              Text(
+                "Active Campaigns",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                "2 running",
+                style: TextStyle(color: Colors.blue, fontSize: 12.sp),
+              ),
             ],
           ),
 
@@ -1187,17 +1275,19 @@ class _AllneedaMarketingHubPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// TITLE + BADGE
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(title,
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w500)),
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ),
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
@@ -1205,19 +1295,24 @@ class _AllneedaMarketingHubPageState
                   color: const Color(0xFFCFF3DD),
                   borderRadius: BorderRadius.circular(8.r),
                 ),
-                child: Text("Active",
-                    style: TextStyle(
-                        color: Colors.green.shade800,
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w600)),
-              )
+                child: Text(
+                  "Active",
+                  style: TextStyle(
+                    color: Colors.green.shade800,
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ],
           ),
 
           SizedBox(height: 4.h),
 
-          Text(subtitle,
-              style: TextStyle(color: Colors.white70, fontSize: 11.sp)),
+          Text(
+            subtitle,
+            style: TextStyle(color: Colors.white70, fontSize: 11.sp),
+          ),
 
           SizedBox(height: 12.h),
 
@@ -1229,7 +1324,7 @@ class _AllneedaMarketingHubPageState
               _stat(middle, middleValue),
               _stat("Spent", spent),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -1239,17 +1334,23 @@ class _AllneedaMarketingHubPageState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: TextStyle(color: Colors.white70, fontSize: 11.sp)),
+        Text(
+          label,
+          style: TextStyle(color: Colors.white70, fontSize: 11.sp),
+        ),
         SizedBox(height: 2.h),
-        Text(value,
-            style: TextStyle(
-                color: Colors.white,
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w600)),
+        Text(
+          value,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 13.sp,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ],
     );
   }
+
   Widget _customerActionsCard() {
     return Container(
       padding: EdgeInsets.all(16.w),
@@ -1261,12 +1362,14 @@ class _AllneedaMarketingHubPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
-          Text("Customer Actions",
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            "Customer Actions",
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
 
           SizedBox(height: 14.h),
 
@@ -1313,7 +1416,6 @@ class _AllneedaMarketingHubPageState
       padding: EdgeInsets.only(bottom: 14.h),
       child: Row(
         children: [
-
           /// ICON
           Container(
             padding: EdgeInsets.all(10.w),
@@ -1331,11 +1433,14 @@ class _AllneedaMarketingHubPageState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: TextStyle(color: Colors.white, fontSize: 13.sp)),
-                Text("From marketing",
-                    style:
-                    TextStyle(color: Colors.white54, fontSize: 11.sp)),
+                Text(
+                  title,
+                  style: TextStyle(color: Colors.white, fontSize: 13.sp),
+                ),
+                Text(
+                  "From marketing",
+                  style: TextStyle(color: Colors.white54, fontSize: 11.sp),
+                ),
               ],
             ),
           ),
@@ -1344,21 +1449,25 @@ class _AllneedaMarketingHubPageState
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(value,
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600)),
-              Text(growth,
-                  style: TextStyle(
-                      color: Colors.green,
-                      fontSize: 11.sp)),
+              Text(
+                value,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                growth,
+                style: TextStyle(color: Colors.green, fontSize: 11.sp),
+              ),
             ],
-          )
+          ),
         ],
       ),
     );
   }
+
   Widget _creatorCollabCard() {
     return Container(
       padding: EdgeInsets.all(16.w),
@@ -1370,18 +1479,22 @@ class _AllneedaMarketingHubPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// HEADER
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("Creator Collaborations",
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600)),
-              Text("View All",
-                  style: TextStyle(color: Colors.blue, fontSize: 12.sp)),
+              Text(
+                "Creator Collaborations",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                "View All",
+                style: TextStyle(color: Colors.blue, fontSize: 12.sp),
+              ),
             ],
           ),
 
@@ -1403,10 +1516,7 @@ class _AllneedaMarketingHubPageState
     );
   }
 
-  Widget _collabItem({
-    required String title,
-    required String subtitle,
-  }) {
+  Widget _collabItem({required String title, required String subtitle}) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(14.w),
@@ -1417,14 +1527,19 @@ class _AllneedaMarketingHubPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            title,
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           SizedBox(height: 4.h),
-          Text(subtitle,
-              style: TextStyle(color: Colors.black54, fontSize: 11.sp)),
+          Text(
+            subtitle,
+            style: TextStyle(color: Colors.black54, fontSize: 11.sp),
+          ),
         ],
       ),
     );
@@ -1443,7 +1558,10 @@ class _AllneedaMarketingHubPageState
       items: const [
         BottomNavigationBarItem(icon: Icon(Icons.home), label: "Dashboard"),
         BottomNavigationBarItem(icon: Icon(Icons.mail), label: "Inbox"),
-        BottomNavigationBarItem(icon: Icon(Icons.bar_chart), label: "Analytics"),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.bar_chart),
+          label: "Analytics",
+        ),
         BottomNavigationBarItem(icon: Icon(Icons.smart_toy), label: "AI"),
         BottomNavigationBarItem(icon: Icon(Icons.settings), label: "Account"),
       ],
@@ -1460,12 +1578,12 @@ class _tp extends StatelessWidget {
     return Column(
       children: [
         Text(t, style: const TextStyle(color: Colors.black54)),
-        Text(v,
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        Text(v, style: const TextStyle(fontWeight: FontWeight.bold)),
       ],
     );
   }
 }
+
 class BoostPage extends StatelessWidget {
   const BoostPage({super.key});
 
@@ -1473,10 +1591,7 @@ class BoostPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: const Text("Boost"),
-      ),
+      appBar: AppBar(backgroundColor: Colors.black, title: const Text("Boost")),
       body: const Center(
         child: Text("Boost Screen", style: TextStyle(color: Colors.white)),
       ),
@@ -1530,13 +1645,9 @@ class StudioPage extends StatelessWidget {
 Widget _page(String title) {
   return Scaffold(
     backgroundColor: Colors.black,
-    appBar: AppBar(
-      backgroundColor: Colors.black,
-      title: Text(title),
-    ),
+    appBar: AppBar(backgroundColor: Colors.black, title: Text(title)),
     body: Center(
-      child: Text("$title Screen",
-          style: const TextStyle(color: Colors.white)),
+      child: Text("$title Screen", style: const TextStyle(color: Colors.white)),
     ),
   );
 }

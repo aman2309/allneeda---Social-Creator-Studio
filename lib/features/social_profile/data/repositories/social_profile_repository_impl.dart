@@ -92,4 +92,3 @@ class SocialProfileRepositoryImpl implements SocialProfileRepository {
     }
   }
 }
-

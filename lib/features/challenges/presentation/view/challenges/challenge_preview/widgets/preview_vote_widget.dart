@@ -11,7 +11,6 @@ class PreviewVoteWidget extends StatelessWidget {
   final List<String> options;
   final String question;
 
-
   @override
   Widget build(BuildContext context) {
     if (options.isEmpty) {
@@ -25,7 +24,6 @@ class PreviewVoteWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           Text(
             question,
             style: TextStyle(
@@ -35,7 +33,6 @@ class PreviewVoteWidget extends StatelessWidget {
             ),
           ),
           SizedBox(height: 8.h),
-
 
           Text(
             "Vote",
@@ -50,16 +47,12 @@ class PreviewVoteWidget extends StatelessWidget {
 
           ...List.generate(
             options.length,
-                (index) => Padding(
+            (index) => Padding(
               padding: EdgeInsets.only(bottom: 10.h),
               child: _VoteItem(
                 title: options[index],
-                percent: index == 0
-                    ? 50
-                    : (100 ~/ options.length),
-                votes: index == 0
-                    ? 56
-                    : 23,
+                percent: index == 0 ? 50 : (100 ~/ options.length),
+                votes: index == 0 ? 56 : 23,
                 selected: index == 0,
                 color: index == 0
                     ? const Color(0xff4CD964)
@@ -93,14 +86,10 @@ class _VoteItem extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         Container(
           width: 22.w,
           height: 22.w,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           child: Icon(
             selected ? Icons.check : Icons.close,
             color: Colors.white,
@@ -114,10 +103,8 @@ class _VoteItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               Row(
                 children: [
-
                   Expanded(
                     child: Text(
                       title,
@@ -158,10 +145,7 @@ class _VoteItem extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: Text(
                   "$votes votes",
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14.sp,
-                  ),
+                  style: TextStyle(color: Colors.white70, fontSize: 14.sp),
                 ),
               ),
             ],

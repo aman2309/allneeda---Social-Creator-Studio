@@ -42,7 +42,7 @@ class _VideoThumbnailWidgetState extends State<VideoThumbnailWidget> {
       );
 
       await _controller!.initialize();
-      
+
       // Seek to first frame (0 seconds)
       await _controller!.seekTo(Duration.zero);
       // Pause the video

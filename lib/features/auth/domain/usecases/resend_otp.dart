@@ -34,4 +34,3 @@ class ResendOtpParams extends Equatable {
   @override
   List<Object> get props => [phoneNo, countryCode, role];
 }
-

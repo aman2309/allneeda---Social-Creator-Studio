@@ -16,4 +16,3 @@ class GetReelDraftsByAuth {
     return _repository.getReelDraftsByAuth(params);
   }
 }
-

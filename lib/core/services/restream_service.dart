@@ -23,18 +23,15 @@ class RestreamService extends ChangeNotifier {
 
   /// Get list of enabled platform names
   List<String> get enabledPlatformNames {
-    return _connectedPlatforms
-        .where((p) => p['enabled'] == true)
-        .map((p) {
-          final platform = p['platform'] as String?;
-          final name = p['name'] as String?;
-          // If platform is Unknown or empty, use the channel name instead
-          if (platform == null || platform == 'Unknown' || platform.isEmpty) {
-            return name ?? 'Unknown Platform';
-          }
-          return platform;
-        })
-        .toList();
+    return _connectedPlatforms.where((p) => p['enabled'] == true).map((p) {
+      final platform = p['platform'] as String?;
+      final name = p['name'] as String?;
+      // If platform is Unknown or empty, use the channel name instead
+      if (platform == null || platform == 'Unknown' || platform.isEmpty) {
+        return name ?? 'Unknown Platform';
+      }
+      return platform;
+    }).toList();
   }
 
   /// Configure Restream with RTMP credentials
@@ -56,8 +53,12 @@ class RestreamService extends ChangeNotifier {
     debugPrint('RestreamService: RTMP URL: $_rtmpUrl');
     debugPrint('RestreamService: Stream Key: $_streamKey');
     debugPrint('RestreamService: Full RTMP URL: ${getFullRtmpUrl()}');
-    debugPrint('RestreamService: Total Platforms: ${_connectedPlatforms.length}');
-    debugPrint('RestreamService: Enabled Platform Names: ${enabledPlatformNames.join(", ")}');
+    debugPrint(
+      'RestreamService: Total Platforms: ${_connectedPlatforms.length}',
+    );
+    debugPrint(
+      'RestreamService: Enabled Platform Names: ${enabledPlatformNames.join(", ")}',
+    );
     debugPrint('RestreamService: ===== FULL PLATFORMS DATA =====');
     for (int i = 0; i < _connectedPlatforms.length; i++) {
       debugPrint('RestreamService: Platform[$i]: ${_connectedPlatforms[i]}');
@@ -70,7 +71,9 @@ class RestreamService extends ChangeNotifier {
   /// Update connected platforms
   void setPlatforms(List<Map<String, dynamic>> platforms) {
     _connectedPlatforms = platforms;
-    debugPrint('RestreamService: Platforms updated - ${enabledPlatformNames.join(", ")}');
+    debugPrint(
+      'RestreamService: Platforms updated - ${enabledPlatformNames.join(", ")}',
+    );
     notifyListeners();
   }
 

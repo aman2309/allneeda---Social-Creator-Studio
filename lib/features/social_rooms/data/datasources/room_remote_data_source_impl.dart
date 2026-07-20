@@ -226,9 +226,11 @@ class RoomRemoteDataSourceImpl implements RoomRemoteDataSource {
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
         throw const NotFoundException('Failed to create room');
-      } else if (e.response?.statusCode == 400 || e.response?.statusCode == 422) {
+      } else if (e.response?.statusCode == 400 ||
+          e.response?.statusCode == 422) {
         // Handle validation errors
-        final errorMessage = e.response?.data?['message'] as String? ??
+        final errorMessage =
+            e.response?.data?['message'] as String? ??
             e.response?.data?['error'] as String? ??
             'Validation error occurred';
         throw ValidationException(errorMessage);

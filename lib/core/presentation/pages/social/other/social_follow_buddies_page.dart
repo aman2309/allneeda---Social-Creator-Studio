@@ -20,7 +20,8 @@ class SocialFollowBuddiesPage extends StatefulWidget {
   const SocialFollowBuddiesPage({super.key});
 
   @override
-  State<SocialFollowBuddiesPage> createState() => _SocialFollowBuddiesPageState();
+  State<SocialFollowBuddiesPage> createState() =>
+      _SocialFollowBuddiesPageState();
 }
 
 class _SocialFollowBuddiesPageState extends State<SocialFollowBuddiesPage> {
@@ -94,7 +95,6 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
-
   /// Users removed from list
   final Set<String> _removedUsers = {};
 
@@ -103,7 +103,6 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
 
   /// Expanded friend section
   final Set<String> _expandedUsers = {};
-
 
   bool _isFollowed(String id) => _followedUsers.contains(id);
 
@@ -126,7 +125,6 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
       _expandedUsers.remove(id);
     });
   }
-
 
   @override
   void initState() {
@@ -367,7 +365,6 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
     );
   }
 
-
   Widget _buildFacebookFriendsSection() {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 0.w),
@@ -441,7 +438,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
                       ),
                     ),
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -493,7 +490,6 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
     List otherUsers,
     PeopleYouMayKnowProvider peopleYouMayKnowProvider,
   ) {
-
     return ListView.builder(
       key: ValueKey(_followedUsers.join(',')),
       shrinkWrap: true,
@@ -517,12 +513,11 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
           userImage: user.userImage,
 
           isFollowed: _isFollowed(user.id),
-          // isExpanded: _isExpanded(user.id),
 
+          // isExpanded: _isExpanded(user.id),
           isExpanded:
-          _isExpanded(user.id) &&
-              peopleYouMayKnowProvider.sourceUserId ==
-                  user.userId.toString(),
+              _isExpanded(user.id) &&
+              peopleYouMayKnowProvider.sourceUserId == user.userId.toString(),
           onRemove: () {
             _removeSuggestion(user.id);
           },
@@ -531,7 +526,6 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
           //   _followSuggestion(user.id);
           // },
           onFollow: () async {
-
             print("============= FOLLOW =============");
             print("User : $userName");
             print("Mongo Id : ${user.id}");
@@ -545,7 +539,6 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
               user.userId.toString(),
               userName,
             );
-
           },
 
           onUnfollow: () {
@@ -563,30 +556,26 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
             );
           },
 
-
           friendsWidget: AnimatedSize(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeInOut,
             child: _isExpanded(user.id)
                 ? Consumer<PeopleYouMayKnowProvider>(
-              builder: (_, provider, __) {
-                return provider.isLoading
-                    ? const SizedBox(
-                  height: 120,
-                  child: Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                )
-                    : _buildFriendsOfUserList(provider);
-              },
-            )
+                    builder: (_, provider, __) {
+                      return provider.isLoading
+                          ? const SizedBox(
+                              height: 120,
+                              child: Center(child: CircularProgressIndicator()),
+                            )
+                          : _buildFriendsOfUserList(provider);
+                    },
+                  )
                 : const SizedBox.shrink(),
           ),
         );
       },
     );
   }
-
 
   Widget _buildFriendsOfUserList(PeopleYouMayKnowProvider provider) {
     if (provider.isLoading) {
@@ -622,8 +611,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
           final friend = friends[index];
 
           return _FriendsOfUserHorizontalItem(
-            name:
-            "${friend.firstName ?? ""} ${friend.lastName ?? ""}".trim(),
+            name: "${friend.firstName ?? ""} ${friend.lastName ?? ""}".trim(),
             userImage: friend.userImage,
             onFollow: () {
               _handleFollowFriendOfUser(
@@ -636,8 +624,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
               _navigateToUserProfile(
                 context,
                 userId: friend.userId.toString(),
-                userName:
-                "${friend.firstName ?? ""} ${friend.lastName ?? ""}",
+                userName: "${friend.firstName ?? ""} ${friend.lastName ?? ""}",
                 userAvatar: friend.userImage ?? "",
               );
             },
@@ -646,6 +633,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
       ),
     );
   }
+
   Future<void> _handleFollowFriendOfUser(
     PeopleYouMayKnowProvider peopleYouMayKnowProvider,
     String userId,
@@ -755,31 +743,25 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
     }
   }
 
-
   Future<void> _handleFollow(
-      OtherUsersProvider provider,
-      String mongoId,
-      PeopleYouMayKnowProvider peopleProvider,
-      String userId,
-      String userName,
-      ) async {
-
-    final friendRequestProvider =
-    context.read<FriendRequestProvider>();
+    OtherUsersProvider provider,
+    String mongoId,
+    PeopleYouMayKnowProvider peopleProvider,
+    String userId,
+    String userName,
+  ) async {
+    final friendRequestProvider = context.read<FriendRequestProvider>();
 
     print("=========== SEND REQUEST ==========");
     print(userId);
 
-    final success =
-    await friendRequestProvider.sendRequest(mongoId);
+    final success = await friendRequestProvider.sendRequest(mongoId);
 
     if (!mounted) return;
 
-    final already =
-        friendRequestProvider.isFriendRequestAlreadySent;
+    final already = friendRequestProvider.isFriendRequestAlreadySent;
 
     if (success || already) {
-
       print("Friend Request Success");
 
       setState(() {
@@ -787,10 +769,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
         _expandedUsers.add(mongoId);
       });
 
-      await peopleProvider.loadFriendsOfUser(
-        userId,
-        userName: userName,
-      );
+      await peopleProvider.loadFriendsOfUser(userId, userName: userName);
       if (!mounted) return;
 
       setState(() {});
@@ -804,23 +783,19 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
 
       print("======================================");
 
-      print(
-        "Friends Loaded : ${peopleProvider.friendsOfUser.length}",
-      );
+      print("Friends Loaded : ${peopleProvider.friendsOfUser.length}");
       print(_expandedUsers);
       print(mongoId);
       print(userId);
       print(peopleProvider.sourceUserId);
-
     } else {
-
       AppSnackbar.showError(
         friendRequestProvider.sendRequestFailureMessage,
         context: context,
       );
-
     }
   }
+
   void _navigateToUserProfile(
     BuildContext context, {
     required String userId,
@@ -977,7 +952,6 @@ class _FriendsOfUserHorizontalItem extends StatefulWidget {
 
 class _FriendsOfUserHorizontalItemState
     extends State<_FriendsOfUserHorizontalItem> {
-
   late bool _requestSent;
 
   @override
@@ -1008,7 +982,6 @@ class _FriendsOfUserHorizontalItemState
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-
                 GestureDetector(
                   onTap: widget.onProfileTap,
                   child: Container(
@@ -1019,14 +992,15 @@ class _FriendsOfUserHorizontalItemState
                       color: Color(0xFF5A5A5A),
                     ),
                     child: ClipOval(
-                      child: widget.userImage != null &&
-                          widget.userImage!.isNotEmpty
+                      child:
+                          widget.userImage != null &&
+                              widget.userImage!.isNotEmpty
                           ? Image.network(
-                        widget.userImage!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
-                            _buildPlaceholderAvatar(),
-                      )
+                              widget.userImage!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) =>
+                                  _buildPlaceholderAvatar(),
+                            )
                           : _buildPlaceholderAvatar(),
                     ),
                   ),
@@ -1048,15 +1022,10 @@ class _FriendsOfUserHorizontalItemState
                               ? const Color(0xFF4CAF50)
                               : const Color(0xFFFF2D73),
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.black,
-                            width: 2,
-                          ),
+                          border: Border.all(color: Colors.black, width: 2),
                         ),
                         child: Icon(
-                          _requestSent
-                              ? Icons.check
-                              : Icons.add,
+                          _requestSent ? Icons.check : Icons.add,
                           color: Colors.white,
                           size: 16.sp,
                         ),
@@ -1093,14 +1062,11 @@ class _FriendsOfUserHorizontalItemState
   Widget _buildPlaceholderAvatar() {
     return Container(
       color: const Color(0xFF5A5A5A),
-      child: Icon(
-        Icons.person,
-        color: Colors.white54,
-        size: 26.sp,
-      ),
+      child: Icon(Icons.person, color: Colors.white54, size: 26.sp),
     );
   }
 }
+
 class _FriendSuggestionItem extends StatefulWidget {
   const _FriendSuggestionItem({
     super.key,
@@ -1128,7 +1094,6 @@ class _FriendSuggestionItem extends StatefulWidget {
   final String acceptLabel;
   final String rejectLabel;
   final VoidCallback? onProfileTap;
-
 
   final String userId;
   final bool isFollowed;
@@ -1161,20 +1126,17 @@ class _FriendSuggestionItemState extends State<_FriendSuggestionItem> {
                   decoration: BoxDecoration(
                     color: Colors.grey[800],
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Color(0xFFF9246B),
-                      width: 2.w,
-                    ),
+                    border: Border.all(color: Color(0xFFF9246B), width: 2.w),
                   ),
                   child: ClipOval(
-                    child: widget.userImage != null &&
-                        widget.userImage!.isNotEmpty
+                    child:
+                        widget.userImage != null && widget.userImage!.isNotEmpty
                         ? Image.network(
-                      widget.userImage!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          _buildPlaceholderAvatar(),
-                    )
+                            widget.userImage!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                _buildPlaceholderAvatar(),
+                          )
                         : _buildPlaceholderAvatar(),
                   ),
                 ),
@@ -1223,9 +1185,7 @@ class _FriendSuggestionItemState extends State<_FriendSuggestionItem> {
                           decoration: BoxDecoration(
                             color: const Color(0xFF141414),
                             borderRadius: BorderRadius.circular(24.r),
-                            border: Border.all(
-                              color: const Color(0xFF2D2D2D),
-                            ),
+                            border: Border.all(color: const Color(0xFF2D2D2D)),
                           ),
                           child: Text(
                             "Unfollow",
@@ -1322,6 +1282,7 @@ class _FriendSuggestionItemState extends State<_FriendSuggestionItem> {
       ),
     );
   }
+
   Widget _buildPlaceholderAvatar() {
     return Container(
       color: Colors.grey[700],

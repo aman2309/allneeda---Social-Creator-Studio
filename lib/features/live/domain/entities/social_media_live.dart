@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'live_recording.dart';
 
 /// Social media live stream entity
 class SocialMediaLive extends Equatable {
@@ -27,6 +28,9 @@ class SocialMediaLive extends Equatable {
     this.platform,
     this.antmediaStreamId,
     this.antmediaRoomId,
+    this.contentType = LiveContentType.activeLive,
+    this.recording,
+    this.replayViewCount = 0,
   });
 
   final String id;
@@ -62,6 +66,10 @@ class SocialMediaLive extends Equatable {
   /// Ant Media room ID for conference mode (when platform == "antmedia")
   final String? antmediaRoomId;
 
+  final LiveContentType contentType;
+  final LiveRecording? recording;
+  final int replayViewCount;
+
   /// Check if this is an audio-only live stream
   bool get isAudioLive => typeOfCall == 'audio' || isAudioOnly;
 
@@ -90,6 +98,9 @@ class SocialMediaLive extends Equatable {
     String? platform,
     String? antmediaStreamId,
     String? antmediaRoomId,
+    LiveContentType? contentType,
+    LiveRecording? recording,
+    int? replayViewCount,
   }) {
     return SocialMediaLive(
       id: id ?? this.id,
@@ -116,6 +127,9 @@ class SocialMediaLive extends Equatable {
       platform: platform ?? this.platform,
       antmediaStreamId: antmediaStreamId ?? this.antmediaStreamId,
       antmediaRoomId: antmediaRoomId ?? this.antmediaRoomId,
+      contentType: contentType ?? this.contentType,
+      recording: recording ?? this.recording,
+      replayViewCount: replayViewCount ?? this.replayViewCount,
     );
   }
 
@@ -145,8 +159,12 @@ class SocialMediaLive extends Equatable {
     platform,
     antmediaStreamId,
     antmediaRoomId,
+    contentType,
+    recording,
+    replayViewCount,
   ];
 }
+
 
 /// Platforms configuration for live stream
 class LivePlatforms extends Equatable {

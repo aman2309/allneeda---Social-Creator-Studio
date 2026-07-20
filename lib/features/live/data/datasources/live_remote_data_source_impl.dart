@@ -1,5 +1,8 @@
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import '../models/live_recording_model.dart';
+import '../../domain/entities/live_recording.dart';
 import '../models/send_live_like_request.dart';
 import '../models/send_live_like_response.dart';
 import '../models/send_live_comment_request.dart';
@@ -108,7 +111,9 @@ class SocialMediaLiveRemoteDataSourceImpl
         final model = InviteLiveGuestResponseModel.fromJson(response.data);
         if (!model.success) {
           throw ServerException(
-            model.message.isNotEmpty ? model.message : 'Failed to invite guests',
+            model.message.isNotEmpty
+                ? model.message
+                : 'Failed to invite guests',
             statusCode: response.statusCode,
           );
         }
@@ -197,7 +202,8 @@ class SocialMediaLiveRemoteDataSourceImpl
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
-        final message = e.response?.data?['message'] as String? ??
+        final message =
+            e.response?.data?['message'] as String? ??
             'Remove viewer endpoint not found';
         throw NotFoundException(message);
       } else if (e.type == DioExceptionType.connectionTimeout ||
@@ -370,6 +376,32 @@ class SocialMediaLiveRemoteDataSourceImpl
   }
 
   @override
+  Future<void> requestToJoinLive({required String liveId}) async {
+    try {
+      debugPrint('[LIVE_REMOTE][REQUEST_JOIN] Calling API for liveId: $liveId');
+      final response = await _dioClient.post(
+        ApiEndpoints.requestToJoinLive(liveId),
+      );
+
+      debugPrint(
+        '[LIVE_REMOTE][REQUEST_JOIN] Response status: ${response.statusCode}',
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          "Request failed",
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
   Future<void> acceptGuestRequest({
     required String liveId,
     required String userId,
@@ -404,6 +436,50 @@ class SocialMediaLiveRemoteDataSourceImpl
 
       if (response.statusCode != 200 && response.statusCode != 201) {
         throw ServerException("Reject failed", statusCode: response.statusCode);
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<void> leaveCohost({required String liveId}) async {
+    try {
+      final response = await _dioClient.post(
+        '/social/api/v2/SocialMedia_Live/guests/leave/$liveId',
+      );
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          "Leave co-host failed",
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<void> removeCohost({
+    required String liveId,
+    required String userId,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        '/social/api/v2/SocialMedia_Live/guests/remove/$liveId',
+        data: {"userId": userId},
+      );
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          "Remove co-host failed",
+          statusCode: response.statusCode,
+        );
       }
     } on DioException catch (e) {
       throw ServerException(
@@ -686,7 +762,9 @@ class SocialMediaLiveRemoteDataSourceImpl
     SendLiveCommentRequest request,
   ) async {
     try {
-      debugPrint('[LIVE_COMMENT_REST][REQUEST] endpoint=${ApiEndpoints.createLiveComment} liveId=${request.socialMediaLiveId} messageLength=${request.commentText.length}');
+      debugPrint(
+        '[LIVE_COMMENT_REST][REQUEST] endpoint=${ApiEndpoints.createLiveComment} liveId=${request.socialMediaLiveId} messageLength=${request.commentText.length}',
+      );
       final response = await _dioClient.post(
         ApiEndpoints.createLiveComment,
         data: request.toJson(),
@@ -696,19 +774,25 @@ class SocialMediaLiveRemoteDataSourceImpl
         final data = response.data;
         if (data is Map<String, dynamic>) {
           final result = SendLiveCommentResponse.fromJson(data);
-          debugPrint('[LIVE_COMMENT_REST][SUCCESS] status=${response.statusCode} commentId=${result.data?.id}');
+          debugPrint(
+            '[LIVE_COMMENT_REST][SUCCESS] status=${response.statusCode} commentId=${result.data?.id}',
+          );
           return result;
         }
         throw const ServerException('Invalid response format');
       } else {
-        debugPrint('[LIVE_COMMENT_REST][ERROR] status=${response.statusCode} body=${response.data}');
+        debugPrint(
+          '[LIVE_COMMENT_REST][ERROR] status=${response.statusCode} body=${response.data}',
+        );
         throw ServerException(
           'Failed to send live comment',
           statusCode: response.statusCode,
         );
       }
     } on DioException catch (e) {
-      debugPrint('[LIVE_COMMENT_REST][ERROR] status=${e.response?.statusCode} body=${e.response?.data}');
+      debugPrint(
+        '[LIVE_COMMENT_REST][ERROR] status=${e.response?.statusCode} body=${e.response?.data}',
+      );
       if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.sendTimeout ||
           e.type == DioExceptionType.receiveTimeout ||
@@ -802,6 +886,74 @@ class SocialMediaLiveRemoteDataSourceImpl
   }
 
   @override
+  Future<Map<String, dynamic>> getCoHostToken({
+    required String liveId,
+    required String userId,
+  }) async {
+    try {
+      debugPrint(
+        '[LIVE_REMOTE][COHOST_TOKEN] Fetching token for liveId: $liveId, userId: $userId',
+      );
+      final response = await _dioClient.post(
+        ApiEndpoints.getCoHostToken(liveId),
+      );
+
+      debugPrint(
+        '[LIVE_REMOTE][COHOST_TOKEN] Response status: ${response.statusCode}',
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return response.data;
+      }
+      throw ServerException(
+        'Failed to get co-host token',
+        statusCode: response.statusCode,
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<String?> startCloudRecording({
+    required String liveId,
+    required String channelName,
+    required int hostAgoraUid,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        '/social/api/v2/SocialMedia_Live/$liveId/recording/start',
+        data: {
+          'channelName': channelName,
+          'hostAgoraUid': hostAgoraUid,
+          'mode': 'composite',
+        },
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return response.data['data']?['recordingId']?.toString();
+      }
+      return null;
+    } catch (e) {
+      debugPrint('[LIVE_REMOTE][START_RECORDING_ERROR] error=$e');
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> stopCloudRecording({required String liveId}) async {
+    try {
+      final response = await _dioClient.post(
+        '/social/api/v2/SocialMedia_Live/$liveId/recording/stop',
+      );
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      debugPrint('[LIVE_REMOTE][STOP_RECORDING_ERROR] error=$e');
+      return false;
+    }
+  }
+
+  @override
   Future<void> sendLiveGift({
     required String liveId,
     required String giftId,
@@ -828,6 +980,85 @@ class SocialMediaLiveRemoteDataSourceImpl
       );
     } catch (e) {
       throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<bool> publishLiveReplay({
+    required String liveId,
+    String? localFilePath,
+    String? title,
+    String? description,
+  }) async {
+    try {
+      dynamic data;
+      String endpoint;
+
+      if (localFilePath != null && localFilePath.isNotEmpty) {
+        final file = File(localFilePath);
+        if (!await file.exists()) {
+          debugPrint('[LIVE_REMOTE][PUBLISH_ERROR] local file not found at $localFilePath');
+          return false;
+        }
+
+        endpoint = '/social/api/v2/SocialMedia_Live/$liveId/recording';
+        data = FormData.fromMap({
+          'file': await MultipartFile.fromFile(localFilePath),
+          if (title != null) 'title': title,
+          if (description != null) 'description': description,
+        });
+      } else {
+        endpoint = '/social/api/v2/SocialMedia_Live/$liveId/recording/publish';
+        data = {
+          'publish': true,
+          if (title != null) 'title': title,
+          if (description != null) 'description': description,
+        };
+      }
+
+      final response = await _dioClient.post(endpoint, data: data);
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return response.data['success'] == true;
+      }
+      return false;
+    } catch (e) {
+      debugPrint('[LIVE_REMOTE][PUBLISH_ERROR] error=$e');
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> discardLiveRecording({required String liveId}) async {
+    try {
+      final response = await _dioClient.post(
+        '/social/api/v2/SocialMedia_Live/$liveId/recording/discard',
+      );
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      debugPrint('Error discarding live recording: $e');
+      return false;
+    }
+  }
+
+  @override
+  Future<LiveRecordingStatus> getLiveRecordingStatus(String liveId) async {
+    try {
+      final response = await _dioClient.get(
+        '/social/api/v2/SocialMedia_Live/$liveId/recording',
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data['data'];
+        if (data != null) {
+          final recording = LiveRecordingModel.fromJson(data);
+          return recording.status;
+        }
+      }
+      return LiveRecordingStatus.none;
+    } catch (e) {
+      debugPrint('Error getting live recording status: $e');
+      return LiveRecordingStatus.none;
     }
   }
 }

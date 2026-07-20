@@ -72,28 +72,17 @@ class FeedItemWidget extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
-                  colors: [
-                    Colors.black.withOpacity(0.7),
-                    Colors.transparent,
-                  ],
+                  colors: [Colors.black.withOpacity(0.7), Colors.transparent],
                 ),
               ),
             ),
           ),
 
           // User info (top)
-          Positioned(
-            left: 23.w,
-            top: 15.h,
-            child: _buildUserInfo(),
-          ),
+          Positioned(left: 23.w, top: 15.h, child: _buildUserInfo()),
 
           // Right side actions
-          Positioned(
-            right: 12.w,
-            bottom: 96.h,
-            child: _buildActionButtons(),
-          ),
+          Positioned(right: 12.w, bottom: 96.h, child: _buildActionButtons()),
 
           // Bottom caption and product info
           Positioned(
@@ -104,12 +93,7 @@ class FeedItemWidget extends StatelessWidget {
           ),
 
           // Progress bar at bottom
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: _buildProgressBar(),
-          ),
+          Positioned(left: 0, right: 0, bottom: 0, child: _buildProgressBar()),
         ],
       ),
     );
@@ -172,30 +156,15 @@ class FeedItemWidget extends StatelessWidget {
   Widget _buildActionButtons() {
     return Column(
       children: [
-        _ActionButton(
-          icon: Icons.favorite_border,
-          onTap: onLikeTap,
-        ),
+        _ActionButton(icon: Icons.favorite_border, onTap: onLikeTap),
         SizedBox(height: 20.h),
-        _ActionButton(
-          icon: Icons.chat_bubble_outline,
-          onTap: onCommentTap,
-        ),
+        _ActionButton(icon: Icons.chat_bubble_outline, onTap: onCommentTap),
         SizedBox(height: 20.h),
-        _ActionButton(
-          icon: Icons.bookmark_border,
-          onTap: () {},
-        ),
+        _ActionButton(icon: Icons.bookmark_border, onTap: () {}),
         SizedBox(height: 20.h),
-        _ActionButton(
-          icon: Icons.share_outlined,
-          onTap: onShareTap,
-        ),
+        _ActionButton(icon: Icons.share_outlined, onTap: onShareTap),
         SizedBox(height: 20.h),
-        _ActionButton(
-          icon: Icons.more_vert,
-          onTap: () {},
-        ),
+        _ActionButton(icon: Icons.more_vert, onTap: () {}),
       ],
     );
   }
@@ -249,11 +218,7 @@ class FeedItemWidget extends StatelessWidget {
           SizedBox(height: 8.h),
           Row(
             children: [
-              Icon(
-                Icons.music_note,
-                size: 14.w,
-                color: Colors.white,
-              ),
+              Icon(Icons.music_note, size: 14.w, color: Colors.white),
               SizedBox(width: 6.w),
               Expanded(
                 child: Text(
@@ -282,10 +247,7 @@ class FeedItemWidget extends StatelessWidget {
           children: [
             Expanded(
               flex: 44,
-              child: Container(
-                height: 2.h,
-                color: Colors.white,
-              ),
+              child: Container(height: 2.h, color: Colors.white),
             ),
             Expanded(
               flex: 56,
@@ -302,10 +264,7 @@ class FeedItemWidget extends StatelessWidget {
 }
 
 class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.icon,
-    this.onTap,
-  });
+  const _ActionButton({required this.icon, this.onTap});
 
   final IconData icon;
   final VoidCallback? onTap;
@@ -321,13 +280,8 @@ class _ActionButton extends StatelessWidget {
           color: Colors.white.withOpacity(0.2),
           borderRadius: BorderRadius.circular(20.r),
         ),
-        child: Icon(
-          icon,
-          size: 22.w,
-          color: Colors.white,
-        ),
+        child: Icon(icon, size: 22.w, color: Colors.white),
       ),
     );
   }
 }
-

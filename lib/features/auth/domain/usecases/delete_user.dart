@@ -15,7 +15,8 @@ class DeleteUser {
 
   DeleteUser(this.remoteDataSource);
 
-  Future<void> call(String userId) async { // ✅ CHANGE int → String
+  Future<void> call(String userId) async {
+    // ✅ CHANGE int → String
     await remoteDataSource.deleteUser(userId);
   }
 }

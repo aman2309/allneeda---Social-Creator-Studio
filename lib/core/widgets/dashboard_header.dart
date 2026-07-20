@@ -60,10 +60,7 @@ class DashboardHeader extends StatelessWidget {
     final defaultPadding =
         padding ?? EdgeInsets.symmetric(horizontal: 0.w, vertical: 12.h);
     final defaultDecoration =
-        decoration ??
-        const BoxDecoration(
-          color: Colors.black,
-        );
+        decoration ?? const BoxDecoration(color: Colors.black);
 
     int slotFlex(Widget item) {
       if (item is HeaderIconItem) return 1;
@@ -75,9 +72,7 @@ class DashboardHeader extends StatelessWidget {
       for (var i = 0; i < headerItems.length; i++)
         Expanded(
           flex: slotFlex(headerItems[i]),
-          child: Center(
-            child: headerItems[i],
-          ),
+          child: Center(child: headerItems[i]),
         ),
     ];
 
@@ -190,9 +185,8 @@ class DashboardHeader extends StatelessWidget {
         isSelected: isSelected(2),
         onTap: () => onTabSelected?.call(2),
       ),
+
       // SizedBox(width:5,),
-
-
       HeaderIconItem(
         assetPath: _searchIconPath,
         width: 24,
@@ -238,9 +232,7 @@ class HeaderTextItem extends StatelessWidget {
         final labelStyle = TextStyle(
           fontSize: 13.sp,
           fontWeight: FontWeight.w400,
-          color: isSelected
-              ? Colors.white
-              : Colors.white.withOpacity(0.55),
+          color: isSelected ? Colors.white : Colors.white.withOpacity(0.55),
           letterSpacing: 0,
         );
 
@@ -280,6 +272,7 @@ class HeaderTextItem extends StatelessWidget {
                 duration: const Duration(milliseconds: 250),
                 height: 4.h,
                 width: underlineW,
+
                 // decoration: BoxDecoration(
                 //   borderRadius: BorderRadius.circular(2.r),
                 //   gradient: isSelected
@@ -291,14 +284,11 @@ class HeaderTextItem extends StatelessWidget {
                 //         )
                 //       : null,
                 // ),
-
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? Colors.white
-                      : Colors.transparent,
+                  color: isSelected ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(20.r),
                 ),
-                ),
+              ),
             ],
           ),
         );
@@ -372,14 +362,13 @@ class HeaderIconItem extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2.r),
                 gradient: isSelected
                     ? const LinearGradient(
-                  colors: [
-                    Color(0xFF51A2FF), // blue
-                    Color(0xFFAD46FF), // purple
-                  ],
-                )
+                        colors: [
+                          Color(0xFF51A2FF), // blue
+                          Color(0xFFAD46FF), // purple
+                        ],
+                      )
                     : null,
               ),
-
             ),
           ],
         ),

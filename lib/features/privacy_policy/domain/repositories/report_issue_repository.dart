@@ -8,4 +8,3 @@ abstract class ReportIssueRepository {
     ReportIssueEntity reportIssue,
   );
 }
-

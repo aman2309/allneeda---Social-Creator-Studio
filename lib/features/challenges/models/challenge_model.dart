@@ -16,9 +16,7 @@ class ChallengeResponse {
       success: json["success"] ?? false,
       message: json["message"],
       timestamp: json["timestamp"],
-      data: json["data"] != null
-          ? ChallengeData.fromJson(json["data"])
-          : null,
+      data: json["data"] != null ? ChallengeData.fromJson(json["data"]) : null,
     );
   }
 }
@@ -153,8 +151,7 @@ class ChallengeData {
       likeCount: json["likeCount"],
       commentCount: json["commentCount"],
 
-      averageRating:
-      (json["averageRating"] ?? 0).toDouble(),
+      averageRating: (json["averageRating"] ?? 0).toDouble(),
 
       isDraft: json["isDraft"],
       status: json["Status"],
@@ -170,11 +167,7 @@ class ChallengeOption {
   final String? text;
   final int voteCount;
 
-  ChallengeOption({
-    this.id,
-    this.text,
-    this.voteCount = 0,
-  });
+  ChallengeOption({this.id, this.text, this.voteCount = 0});
 
   factory ChallengeOption.fromJson(Map<String, dynamic> json) {
     return ChallengeOption(
@@ -190,11 +183,7 @@ class ChallengeVsItem {
   final String? title;
   final int voteCount;
 
-  ChallengeVsItem({
-    this.image,
-    this.title,
-    this.voteCount = 0,
-  });
+  ChallengeVsItem({this.image, this.title, this.voteCount = 0});
 
   factory ChallengeVsItem.fromJson(Map<String, dynamic> json) {
     return ChallengeVsItem(
@@ -209,15 +198,9 @@ class TaggedBusiness {
   final String? businessId;
   final String? name;
 
-  TaggedBusiness({
-    this.businessId,
-    this.name,
-  });
+  TaggedBusiness({this.businessId, this.name});
 
   factory TaggedBusiness.fromJson(Map<String, dynamic> json) {
-    return TaggedBusiness(
-      businessId: json["business_id"],
-      name: json["name"],
-    );
+    return TaggedBusiness(businessId: json["business_id"], name: json["name"]);
   }
 }

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/moderator.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/moderator_control.dart';
@@ -18,22 +17,18 @@ import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart
 
 import '../../../features/live/presentation/providers/social_media_live_provider.dart';
 import 'bring_friends_bottom_sheet.dart';
-class BringFriendsV2BottomSheet extends StatefulWidget {
 
-  const BringFriendsV2BottomSheet({
-    super.key,
-    required this.liveId,
-  });
+class BringFriendsV2BottomSheet extends StatefulWidget {
+  const BringFriendsV2BottomSheet({super.key, required this.liveId});
 
   final String liveId;
 
-  static Future<List<FriendItem>?> show(
-      BuildContext context, {
-        required String liveId,
-      }) {
-
-    return showModalBottomSheet<List<FriendItem>>(
-
+  static Future<bool?> show(
+    BuildContext context, {
+    required String liveId,
+    required SocialMediaLiveProvider provider,
+  }) {
+    return showModalBottomSheet<bool>(
       context: context,
 
       backgroundColor: Colors.transparent,
@@ -41,21 +36,17 @@ class BringFriendsV2BottomSheet extends StatefulWidget {
       isScrollControlled: true,
 
       builder: (_) {
-
-        return BringFriendsV2BottomSheet(
-          liveId: liveId,
+        return ChangeNotifierProvider.value(
+          value: provider,
+          child: BringFriendsV2BottomSheet(liveId: liveId),
         );
-
       },
-
     );
-
   }
 
   @override
   State<BringFriendsV2BottomSheet> createState() =>
       _BringFriendsV2BottomSheetState();
-
 }
 
 // class _BringFriendsV2BottomSheetState
@@ -190,14 +181,11 @@ class BringFriendsV2BottomSheet extends StatefulWidget {
 //     );
 //
 //   }
-class _BringFriendsV2BottomSheetState
-    extends State<BringFriendsV2BottomSheet>
+class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
     with SingleTickerProviderStateMixin {
-
   late TabController _tabController;
 
-  final TextEditingController _searchController =
-  TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   /// Existing (Keep - don't remove)
   final GetAllFriends _getAllFriends = sl<GetAllFriends>();
@@ -223,10 +211,7 @@ class _BringFriendsV2BottomSheetState
 
     // _provider = sl<SocialMediaLiveProvider>();
 
-    _tabController = TabController(
-      length: 3,
-      vsync: this,
-    );
+    _tabController = TabController(length: 3, vsync: this);
 
     /// Existing Friend API (don't remove)
     // _loadFriends();
@@ -289,119 +274,71 @@ class _BringFriendsV2BottomSheetState
   // }
 
   void _filterFriends() {
-
     /// Invite Guest Tab
     if (_tabController.index == 0) {
-
-      _provider.searchInviteGuest(
-        _searchController.text,
-      );
+      _provider.searchInviteGuest(_searchController.text);
 
       return;
     }
 
     /// Existing Local Search
-    final query =
-    _searchController.text
-        .trim()
-        .toLowerCase();
+    final query = _searchController.text.trim().toLowerCase();
 
     setState(() {
-
       if (query.isEmpty) {
-
         _filteredFriends = _friends;
-
       } else {
-
         _filteredFriends = _friends.where((e) {
-
-          return e.fullName
-              .toLowerCase()
-              .contains(query);
-
+          return e.fullName.toLowerCase().contains(query);
         }).toList();
-
       }
-
     });
-
   }
 
   @override
   void dispose() {
     _tabController.dispose();
-    _searchController.removeListener(
-      _filterFriends,
-    );
+    _searchController.removeListener(_filterFriends);
 
     _searchController.dispose();
 
     super.dispose();
-
   }
 
   Widget _buildCheckBox(bool value) {
-
     return AnimatedContainer(
-
-      duration: const Duration(
-        milliseconds: 200,
-      ),
+      duration: const Duration(milliseconds: 200),
 
       width: 22.w,
 
       height: 22.w,
 
       decoration: BoxDecoration(
+        color: value ? const Color(0xffFF2F7B) : Colors.transparent,
 
-        color: value
-            ? const Color(0xffFF2F7B)
-            : Colors.transparent,
-
-        borderRadius:
-        BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(4.r),
 
         border: Border.all(
-
-          color: value
-              ? const Color(0xffFF2F7B)
-              : const Color(0xff3A3A3A),
-
+          color: value ? const Color(0xffFF2F7B) : const Color(0xff3A3A3A),
         ),
-
       ),
 
-      child: value
-          ? Icon(
-
-        Icons.check,
-
-        color: Colors.white,
-
-        size: 15.w,
-
-      )
-          : null,
-
+      child: value ? Icon(Icons.check, color: Colors.white, size: 15.w) : null,
     );
-
   }
+
   @override
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * .88,
       decoration: BoxDecoration(
         color: const Color(0xff161616),
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(34.r),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(34.r)),
       ),
       child: SafeArea(
         top: false,
         child: Column(
           children: [
-
             SizedBox(height: 12.h),
 
             Container(
@@ -414,8 +351,6 @@ class _BringFriendsV2BottomSheetState
             ),
 
             SizedBox(height: 22.h),
-
-
 
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 10.w),
@@ -445,44 +380,30 @@ class _BringFriendsV2BottomSheetState
                   ),
 
                   tabs: const [
+                    Tab(text: "Invite guests"),
 
-                    Tab(
-                      text: "Invite guests",
-                    ),
+                    Tab(text: "Requests"),
 
-                    Tab(
-                      text: "Requests",
-                    ),
-
-                    Tab(
-                      text: "Moderators",
-                    ),
-
+                    Tab(text: "Moderators"),
                   ],
                 ),
               ),
             ),
 
-            Divider(
-              color: Colors.white10,
-              height: 1,
-            ),
+            Divider(color: Colors.white10, height: 1),
 
             Expanded(
               child: TabBarView(
                 controller: _tabController,
                 children: [
-
                   _buildInviteTab(),
 
                   _buildRequestTab(),
 
                   _buildModeratorTab(),
-
                 ],
               ),
             ),
-
           ],
         ),
       ),
@@ -740,40 +661,24 @@ class _BringFriendsV2BottomSheetState
   // }
 
   Widget _buildInviteTab() {
-
     return Consumer<SocialMediaLiveProvider>(
-
       builder: (context, provider, _) {
-        debugPrint(
-            "UI Rebuild Count : ${provider.inviteGuests.length}");
-
+        debugPrint("UI Rebuild Count : ${provider.inviteGuests.length}");
 
         if (provider.inviteGuestLoading) {
-
-          return const Center(
-            child: ThemedLoader(
-              useLightColor: true,
-            ),
-          );
-
+          return const Center(child: ThemedLoader(useLightColor: true));
         }
 
-        if (provider.error != null &&
-            provider.inviteGuests.isEmpty) {
-
+        if (provider.error != null && provider.inviteGuests.isEmpty) {
           return Center(
             child: Text(
               provider.error!,
-              style: GoogleFonts.poppins(
-                color: Colors.white,
-              ),
+              style: GoogleFonts.poppins(color: Colors.white),
             ),
           );
-
         }
 
         if (provider.inviteGuests.isEmpty) {
-
           return Center(
             child: Text(
               "No Friends Found",
@@ -783,168 +688,105 @@ class _BringFriendsV2BottomSheetState
               ),
             ),
           );
-
         }
 
         return Column(
-
           children: [
-
             Padding(
-
-              padding: EdgeInsets.fromLTRB(
-                18.w,
-                18.h,
-                18.w,
-                14.h,
-              ),
+              padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 14.h),
 
               child: Row(
-
                 children: [
-
                   Expanded(
-
                     child: Text(
-
                       "Select all",
 
                       style: GoogleFonts.poppins(
-
                         color: Colors.white70,
 
                         fontSize: 15.sp,
 
                         fontWeight: FontWeight.w500,
-
                       ),
-
                     ),
-
                   ),
 
                   GestureDetector(
-
                     onTap: () {
-
                       provider.selectAllGuests();
-
                     },
 
                     child: _buildCheckBox(
-
                       provider.inviteGuests.isNotEmpty &&
-
                           provider.selectedGuestIds.length ==
-
                               provider.inviteGuests.length,
-
                     ),
-
                   ),
-
                 ],
-
               ),
-
             ),
 
             Expanded(
-
               child: Column(
-
                 children: [
-
                   Expanded(
-
                     child: ListView.builder(
-
                       padding: EdgeInsets.symmetric(
-
                         horizontal: 20.w,
 
                         vertical: 16.h,
-
                       ),
 
                       itemCount: provider.inviteGuests.length,
 
                       itemBuilder: (context, index) {
+                        final friend = provider.inviteGuests[index];
 
-                        final friend =
-                        provider.inviteGuests[index];
-
-                        final selected =
-                        provider.isGuestSelected(
-                          friend.id,
-                        );
+                        final selected = provider.isGuestSelected(friend.id);
 
                         return GestureDetector(
-
                           onTap:
-                          // friend.inviteStatus
-                          //     ? null
-                          //     :
+                              // friend.inviteStatus
+                              //     ? null
+                              //     :
                               () {
-
-                            provider.toggleGuestSelection(
-                              friend.id,
-                            );
-
-                          },
+                                provider.toggleGuestSelection(friend.id);
+                              },
 
                           child: Opacity(
-
                             opacity:
-                            // friend.isInvited
-                            //     ? .55
-                            //     :
-                            1,
+                                // friend.isInvited
+                                //     ? .55
+                                //     :
+                                1,
 
                             child: Padding(
-
-                              padding: EdgeInsets.only(
-                                bottom: 18.h,
-                              ),
+                              padding: EdgeInsets.only(bottom: 18.h),
 
                               child: Row(
-
                                 children: [
-
                                   // _avatarPlaceholder(),
                                   _buildAvatar(
                                     // imageUrl: friend.image,
                                   ),
-                                  SizedBox(
-                                    width: 14.w,
-                                  ),
+                                  SizedBox(width: 14.w),
 
                                   Expanded(
-
                                     child: Column(
-
                                       crossAxisAlignment:
-                                      CrossAxisAlignment
-                                          .start,
+                                          CrossAxisAlignment.start,
 
                                       children: [
-
                                         Text(
-
                                           friend.fullName,
 
-                                          style:
-                                          GoogleFonts.poppins(
-
+                                          style: GoogleFonts.poppins(
                                             color: Colors.white,
 
-                                            fontWeight:
-                                            FontWeight.w600,
+                                            fontWeight: FontWeight.w600,
 
                                             fontSize: 16.sp,
-
                                           ),
-
                                         ),
 
                                         // SizedBox(
@@ -966,16 +808,11 @@ class _BringFriendsV2BottomSheetState
                                         //   ),
                                         //
                                         // ),
-
                                       ],
-
                                     ),
-
                                   ),
 
-                                  SizedBox(
-                                    width: 10.w,
-                                  ),
+                                  SizedBox(width: 10.w),
                                   // friend.isInvited
                                   //
                                   //     ? Container(
@@ -1018,32 +855,18 @@ class _BringFriendsV2BottomSheetState
                                   // )
                                   //
                                   //     :
-                                  _buildCheckBox(
-                                    selected,
-                                  ),
-
+                                  _buildCheckBox(selected),
                                 ],
-
                               ),
-
                             ),
-
                           ),
-
                         );
-
                       },
-
                     ),
-
                   ),
 
-                  _buildInviteButton(
-                    provider,
-                  ),
-
+                  _buildInviteButton(provider),
                 ],
-
               ),
             ),
           ],
@@ -1052,86 +875,44 @@ class _BringFriendsV2BottomSheetState
     );
   }
 
-  Widget _buildInviteButton(
-      SocialMediaLiveProvider provider,
-      ) {
-
+  Widget _buildInviteButton(SocialMediaLiveProvider provider) {
     return SafeArea(
-
       top: false,
 
       child: Padding(
-
-        padding: EdgeInsets.fromLTRB(
-
-          20.w,
-
-          8.h,
-
-          20.w,
-
-          16.h,
-
-        ),
+        padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 16.h),
 
         child: SizedBox(
-
           width: double.infinity,
 
           height: 52.h,
 
           child: ElevatedButton(
-
-            onPressed:
-            provider.sendingInvite
-
+            onPressed: provider.sendingInvite
                 ? null
+                : () async {
+                    if (provider.selectedGuestIds.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Please select at least one friend"),
+                        ),
+                      );
 
-                :
-                () async {
+                      return;
+                    }
 
-              if (provider.selectedGuestIds.isEmpty) {
+                    final success = await provider.sendGuestInvites(
+                      liveId: widget.liveId,
+                    );
 
-                ScaffoldMessenger.of(context).showSnackBar(
+                    if (!mounted) return;
 
-                  const SnackBar(
-
-                    content: Text(
-                      "Please select at least one friend",
-                    ),
-
-                  ),
-
-                );
-
-                return;
-
-              }
-
-              final success =
-              await provider.sendGuestInvites(
-                liveId: widget.liveId,
-
-              );
-
-              if (!mounted) return;
-
-              if (success) {
-
-                Navigator.pop(
-
-                  context,
-
-                  true,
-
-                );
-
-              }
-
-            },
+                    if (success) {
+                      Navigator.pop(context, true);
+                    }
+                  },
 
             style: ElevatedButton.styleFrom(
-
               backgroundColor: Colors.transparent,
 
               shadowColor: Colors.transparent,
@@ -1139,25 +920,13 @@ class _BringFriendsV2BottomSheetState
               padding: EdgeInsets.zero,
 
               shape: RoundedRectangleBorder(
-
-                borderRadius:
-
-                BorderRadius.circular(
-
-                  30.r,
-
-                ),
-
+                borderRadius: BorderRadius.circular(30.r),
               ),
-
             ),
 
             child: Ink(
               decoration: BoxDecoration(
-                borderRadius:
-                BorderRadius.circular(
-                  30.r,
-                ),
+                borderRadius: BorderRadius.circular(30.r),
                 gradient: const LinearGradient(
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
@@ -1168,65 +937,39 @@ class _BringFriendsV2BottomSheetState
 
                     Color(0xffFF2F7B),
                   ],
-
                 ),
-
               ),
 
               child: Center(
-
                 child: provider.sendingInvite
-
                     ? SizedBox(
+                        width: 22.w,
 
-                  width: 22.w,
+                        height: 22.w,
 
-                  height: 22.w,
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 2,
 
-                  child:
-
-                  const CircularProgressIndicator(
-
-                    strokeWidth: 2,
-
-                    color: Colors.white,
-
-                  ),
-
-                )
-
+                          color: Colors.white,
+                        ),
+                      )
                     : Text(
+                        "Send invite for LIVE",
 
-                  "Send invite for LIVE",
+                        style: GoogleFonts.sora(
+                          color: Colors.white,
 
-                  style:
+                          fontWeight: FontWeight.w600,
 
-                  GoogleFonts.sora(
-
-                    color: Colors.white,
-
-                    fontWeight:
-
-                    FontWeight.w600,
-
-                    fontSize: 16.sp,
-
-                  ),
-
-                ),
-
+                          fontSize: 16.sp,
+                        ),
+                      ),
               ),
-
             ),
-
           ),
-
         ),
-
       ),
-
     );
-
   }
 
   // Widget _avatarPlaceholder() {
@@ -1244,9 +987,7 @@ class _BringFriendsV2BottomSheetState
   //     ),
   //   );
   // }
-  Widget _buildAvatar({
-    String? imageUrl,
-  }) {
+  Widget _buildAvatar({String? imageUrl}) {
     if (imageUrl != null && imageUrl.trim().isNotEmpty) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(100.r),
@@ -1263,210 +1004,121 @@ class _BringFriendsV2BottomSheetState
   }
 
   Widget _avatarPlaceholder() {
-
     return Container(
-
       width: 58.w,
 
       height: 58.w,
 
       decoration: const BoxDecoration(
-
         color: Color(0xff2A2A2A),
 
         shape: BoxShape.circle,
-
       ),
 
-      child: Icon(
-
-        Icons.person,
-
-        color: Colors.white70,
-
-        size: 28.w,
-
-      ),
-
+      child: Icon(Icons.person, color: Colors.white70, size: 28.w),
     );
-
   }
 
   Widget _buildRequestTab() {
-
     return Consumer<SocialMediaLiveProvider>(
-
       builder: (context, provider, _) {
+        debugPrint(
+          '[STATIC_COHOST][SHEET_BUILD] providerHash=${identityHashCode(provider)} requestCount=${provider.guestRequests.length}',
+        );
 
         if (provider.requestLoading) {
-
-          return const Center(
-
-            child: ThemedLoader(
-              useLightColor: true,
-            ),
-
-          );
-
+          return const Center(child: ThemedLoader(useLightColor: true));
         }
 
-        if (provider.error != null &&
-            provider.guestRequests.isEmpty) {
-
+        if (provider.error != null && provider.guestRequests.isEmpty) {
           return Center(
-
             child: Text(
-
               provider.error!,
 
-              style: GoogleFonts.poppins(
-                color: Colors.white,
-              ),
-
+              style: GoogleFonts.poppins(color: Colors.white),
             ),
-
           );
-
         }
 
         if (provider.guestRequests.isEmpty) {
-
           return Center(
-
             child: Column(
-
-              mainAxisAlignment:
-              MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
 
               children: [
+                Icon(Icons.person_outline, color: Colors.white38, size: 70.w),
 
-                Icon(
-
-                  Icons.person_outline,
-
-                  color: Colors.white38,
-
-                  size: 70.w,
-
-                ),
-
-                SizedBox(
-                  height: 20.h,
-                ),
+                SizedBox(height: 20.h),
 
                 Text(
-
                   "No guest request yet.",
 
                   style: GoogleFonts.poppins(
-
                     color: Colors.white,
 
                     fontSize: 20.sp,
 
-                    fontWeight:
-                    FontWeight.w600,
-
+                    fontWeight: FontWeight.w600,
                   ),
-
                 ),
 
-                SizedBox(
-                  height: 8.h,
-                ),
+                SizedBox(height: 8.h),
 
                 Text(
-
                   "No viewers yet. Invite friends to watch your LIVE.",
 
                   textAlign: TextAlign.center,
 
                   style: GoogleFonts.poppins(
-
                     color: Colors.white54,
 
                     fontSize: 13.sp,
-
                   ),
-
                 ),
-
               ],
-
             ),
-
           );
-
         }
 
         return ListView.builder(
+          padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 20.h),
 
-          padding: EdgeInsets.symmetric(
-
-            horizontal: 18.w,
-
-            vertical: 20.h,
-
-          ),
-
-          itemCount:
-          provider.guestRequests.length,
+          itemCount: provider.guestRequests.length,
 
           itemBuilder: (context, index) {
-
-            final request =
-            provider.guestRequests[index];
+            final request = provider.guestRequests[index];
 
             final isProcessing =
+                provider.processingRequestUserId == request.userId;
 
-                provider.processingRequestUserId ==
-
-                    request.userId;
+            final isWaiting = provider.isWaitingForGuest(request.userId);
 
             return Padding(
-
-              padding: EdgeInsets.only(
-                bottom: 26.h,
-              ),
+              padding: EdgeInsets.only(bottom: 26.h),
 
               child: Row(
-
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
-
                   _buildAvatar(),
 
-                  SizedBox(
-                    width: 16.w,
-                  ),
+                  SizedBox(width: 16.w),
 
                   Expanded(
-
                     child: Column(
-
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
 
                       children: [
-
                         Text(
-
                           request.user.fullName,
 
-                          style:
-                          GoogleFonts.poppins(
-
+                          style: GoogleFonts.poppins(
                             color: Colors.white,
 
                             fontSize: 18.sp,
 
-                            fontWeight:
-                            FontWeight.w600,
-
+                            fontWeight: FontWeight.w600,
                           ),
-
                         ),
 
                         // SizedBox(
@@ -1488,170 +1140,147 @@ class _BringFriendsV2BottomSheetState
                         //   ),
                         //
                         // ),
-
-                        SizedBox(
-                          height: 16.h,
-                        ),
+                        SizedBox(height: 16.h),
 
                         if (isProcessing)
-                          const Center(
-                            child:
-                            CircularProgressIndicator(),
+                          const Center(child: CircularProgressIndicator())
+                        else if (isWaiting)
+                          Container(
+                            height: 42.h,
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: Colors.white10,
+                              borderRadius: BorderRadius.circular(24.r),
+                            ),
+                            child: Center(
+                              child: Text(
+                                "Waiting for guest...",
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white70,
+                                  fontSize: 14.sp,
+                                ),
+                              ),
+                            ),
                           )
                         else
                           Row(
-
                             children: [
                               Expanded(
-
                                 child: GestureDetector(
-
                                   onTap: () async {
+                                    final success = await provider
+                                        .rejectGuestRequest(
+                                          liveId: widget.liveId,
 
-                                    final success = await provider.rejectGuestRequest(
-
-                                      liveId: widget.liveId,
-
-                                      userId: request.userId,
-
-                                    );
+                                          userId: request.userId,
+                                        );
 
                                     if (success && context.mounted) {
                                       Navigator.pop(context);
                                     }
-
                                   },
 
                                   child: Container(
-
                                     height: 42.h,
 
                                     decoration: BoxDecoration(
-
                                       color: Colors.transparent,
 
-                                      borderRadius:
-                                      BorderRadius.circular(24.r),
+                                      borderRadius: BorderRadius.circular(24.r),
 
-                                      border: Border.all(
-
-                                        color: Colors.white24,
-
-                                      ),
-
+                                      border: Border.all(color: Colors.white24),
                                     ),
 
                                     child: Center(
-
                                       child: Text(
-
                                         "Decline",
 
                                         style: GoogleFonts.poppins(
-
                                           color: Colors.white,
 
                                           fontWeight: FontWeight.w500,
 
                                           fontSize: 15.sp,
-
                                         ),
-
                                       ),
-
                                     ),
-
                                   ),
-
                                 ),
-
                               ),
 
                               SizedBox(width: 12.w),
 
                               Expanded(
-
                                 child: GestureDetector(
+                                  onTap: isProcessing
+                                      ? null
+                                      : () async {
+                                          debugPrint(
+                                            '[LIVE_ACCEPT][TAP] requestId=${request.requestId} userId=${request.userId}',
+                                          );
 
-                                  onTap: () async {
+                                          final success = await provider
+                                              .acceptGuestRequest(
+                                                liveId: widget.liveId,
 
-                                    final success = await provider.acceptGuestRequest(
+                                                userId: request.userId,
+                                              );
 
-                                      liveId: widget.liveId,
+                                          debugPrint(
+                                            '[LIVE_ACCEPT][SHEET_ACTION] success=$success',
+                                          );
 
-                                      userId: request.userId,
-
-                                    );
-
-                                    if (success && context.mounted) {
-                                      Navigator.pop(context);
-                                    }
-
-                                  },
+                                          if (success && context.mounted) {
+                                            debugPrint(
+                                              '[LIVE_ACCEPT][SHEET_CLOSE] reason=api_success',
+                                            );
+                                            Navigator.pop(context);
+                                          } else if (!success) {
+                                            debugPrint(
+                                              '[LIVE_ACCEPT][SHEET_STAY] reason=api_failure',
+                                            );
+                                          }
+                                        },
 
                                   child: Container(
-
                                     height: 42.h,
 
                                     decoration: BoxDecoration(
-
                                       color: const Color(0xffFF2D7A),
 
-                                      borderRadius:
-                                      BorderRadius.circular(24.r),
-
+                                      borderRadius: BorderRadius.circular(24.r),
                                     ),
 
                                     child: Center(
-
                                       child: Text(
-
                                         "Accept",
 
                                         style: GoogleFonts.poppins(
-
                                           color: Colors.white,
 
                                           fontWeight: FontWeight.w600,
 
                                           fontSize: 15.sp,
-
                                         ),
-
                                       ),
-
                                     ),
-
                                   ),
-
                                 ),
-
                               ),
-
                             ],
-
                           ),
                       ],
-
                     ),
-
                   ),
-
                 ],
-
               ),
-
             );
-
           },
-
         );
-
       },
-
     );
-
   }
+
   Widget _buildModeratorTab() {
     return Column(
       children: [
@@ -1662,24 +1291,19 @@ class _BringFriendsV2BottomSheetState
             decoration: BoxDecoration(
               color: const Color(0xff1D1D1D),
               borderRadius: BorderRadius.circular(26.r),
-              border: Border.all(
-                color: Colors.white12,
-              ),
+              border: Border.all(color: Colors.white12),
             ),
             child: TextField(
               controller: _searchController,
-              style: GoogleFonts.poppins(
-                color: Colors.white,
-                fontSize: 14.sp,
-              ),
+              style: GoogleFonts.poppins(color: Colors.white, fontSize: 14.sp),
               cursorColor: Colors.white,
               textInputAction: TextInputAction.search,
               onChanged: (value) {
                 setState(() {});
                 context.read<SocialMediaLiveProvider>().searchModerator(
-                      liveId: widget.liveId,
-                      keyword: value,
-                    );
+                  liveId: widget.liveId,
+                  keyword: value,
+                );
               },
               decoration: InputDecoration(
                 border: InputBorder.none,
@@ -1726,11 +1350,7 @@ class _BringFriendsV2BottomSheetState
               if (provider.moderatorLoading &&
                   provider.moderators.isEmpty &&
                   provider.addMoreModerators.isEmpty) {
-                return const Center(
-                  child: ThemedLoader(
-                    useLightColor: true,
-                  ),
-                );
+                return const Center(child: ThemedLoader(useLightColor: true));
               }
 
               final moderators = provider.moderators;
@@ -1742,15 +1362,13 @@ class _BringFriendsV2BottomSheetState
                   if (moderators.isNotEmpty) ...[
                     _sectionHeader("Moderators"),
                     SizedBox(height: 16.h),
-                    ...moderators
-                        .map((m) => _buildModeratorListItem(m, true)),
+                    ...moderators.map((m) => _buildModeratorListItem(m, true)),
                     SizedBox(height: 24.h),
                   ],
                   if (addMore.isNotEmpty) ...[
                     _sectionHeader("Add more moderator"),
                     SizedBox(height: 16.h),
-                    ...addMore
-                        .map((m) => _buildModeratorListItem(m, false)),
+                    ...addMore.map((m) => _buildModeratorListItem(m, false)),
                   ],
                   if (moderators.isEmpty && addMore.isEmpty)
                     Center(
@@ -1792,7 +1410,8 @@ class _BringFriendsV2BottomSheetState
     return Selector<SocialMediaLiveProvider, String?>(
       selector: (_, p) => p.moderatorActionUserId,
       builder: (context, actionUserId, _) {
-        final isInvited = moderator.moderatorStatus == "pending" ||
+        final isInvited =
+            moderator.moderatorStatus == "pending" ||
             moderator.moderatorStatus == "invited";
         final isLoading = actionUserId == moderator.userId;
 
@@ -1844,7 +1463,9 @@ class _BringFriendsV2BottomSheetState
                       border: isInvited
                           ? null
                           : Border.all(
-                              color: const Color(0xffFF2F7B), width: 1.5),
+                              color: const Color(0xffFF2F7B),
+                              width: 1.5,
+                            ),
                     ),
                     child: Center(
                       child: isLoading
@@ -1877,10 +1498,7 @@ class _BringFriendsV2BottomSheetState
                       color: Colors.white.withOpacity(0.05),
                       borderRadius: BorderRadius.circular(8.r),
                     ),
-                    child: const Icon(
-                      Icons.more_horiz,
-                      color: Colors.white,
-                    ),
+                    child: const Icon(Icons.more_horiz, color: Colors.white),
                   ),
                   onSelected: (value) {
                     if (value == "controls") {
@@ -1896,8 +1514,10 @@ class _BringFriendsV2BottomSheetState
                         children: [
                           const Icon(Icons.delete_outline, color: Colors.red),
                           SizedBox(width: 10.w),
-                          const Text("Remove Moderator",
-                              style: TextStyle(color: Colors.white)),
+                          const Text(
+                            "Remove Moderator",
+                            style: TextStyle(color: Colors.white),
+                          ),
                         ],
                       ),
                     ),
@@ -1907,8 +1527,10 @@ class _BringFriendsV2BottomSheetState
                         children: [
                           Icon(Icons.settings, color: Colors.white, size: 18.w),
                           SizedBox(width: 10.w),
-                          Text("Controls",
-                              style: GoogleFonts.poppins(color: Colors.white)),
+                          Text(
+                            "Controls",
+                            style: GoogleFonts.poppins(color: Colors.white),
+                          ),
                         ],
                       ),
                     ),
@@ -1921,11 +1543,8 @@ class _BringFriendsV2BottomSheetState
     );
   }
 
-  Future<void> _showModeratorControls(
-      Moderator moderator,
-      ) async {
-    final provider =
-    context.read<SocialMediaLiveProvider>();
+  Future<void> _showModeratorControls(Moderator moderator) async {
+    final provider = context.read<SocialMediaLiveProvider>();
 
     await provider.getModeratorControls(
       liveId: widget.liveId,
@@ -1939,9 +1558,7 @@ class _BringFriendsV2BottomSheetState
       isScrollControlled: true,
       backgroundColor: const Color(0xff111111),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(28.r),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
       ),
       builder: (_) {
         return Consumer<SocialMediaLiveProvider>(
@@ -1949,9 +1566,7 @@ class _BringFriendsV2BottomSheetState
             if (provider.controlsLoading) {
               return SizedBox(
                 height: .78.sh,
-                child: const Center(
-                  child: CircularProgressIndicator(),
-                ),
+                child: const Center(child: CircularProgressIndicator()),
               );
             }
 
@@ -1963,9 +1578,7 @@ class _BringFriendsV2BottomSheetState
                 child: Center(
                   child: Text(
                     "No Controls Found",
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                    ),
+                    style: GoogleFonts.poppins(color: Colors.white),
                   ),
                 ),
               );
@@ -1982,74 +1595,53 @@ class _BringFriendsV2BottomSheetState
     );
   }
 
-  void _showRemoveModeratorDialog(
-      Moderator moderator,
-      ) {
+  void _showRemoveModeratorDialog(Moderator moderator) {
     showDialog(
       context: context,
       barrierDismissible: true,
       builder: (_) {
         return Consumer<SocialMediaLiveProvider>(
-
           builder: (context, provider, child) {
-
             return Dialog(
-
               backgroundColor: Colors.transparent,
 
-              insetPadding: EdgeInsets.symmetric(
-                horizontal: 20.w,
-              ),
+              insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
 
               child: Container(
-
                 padding: EdgeInsets.all(22.w),
 
                 decoration: BoxDecoration(
-
                   color: const Color(0xff161616),
 
-                  borderRadius:
-                  BorderRadius.circular(26.r),
-
+                  borderRadius: BorderRadius.circular(26.r),
                 ),
 
                 child: Column(
-
                   mainAxisSize: MainAxisSize.min,
 
                   children: [
-
                     Container(
-
                       width: 70.w,
 
                       height: 70.w,
 
                       decoration: BoxDecoration(
-
                         shape: BoxShape.circle,
 
                         border: Border.all(
-
                           color: const Color(0xffFF4D4F),
 
                           width: 2,
-
                         ),
-
                       ),
 
                       child: Icon(
-
                         Icons.remove,
 
                         color: const Color(0xffFF4D4F),
 
                         size: 38.w,
-
                       ),
-
                     ),
 
                     SizedBox(height: 24.h),
@@ -2064,19 +1656,15 @@ class _BringFriendsV2BottomSheetState
                     ),
                     SizedBox(height: 10.h),
                     Text(
-
                       "This moderator will lose his LIVE controls.",
 
                       textAlign: TextAlign.center,
 
                       style: GoogleFonts.poppins(
-
                         color: Colors.white54,
 
                         fontSize: 14.sp,
-
                       ),
-
                     ),
                     SizedBox(height: 30.h),
                     Row(
@@ -2088,152 +1676,107 @@ class _BringFriendsV2BottomSheetState
                             },
 
                             child: Container(
-
                               height: 52.h,
 
                               decoration: BoxDecoration(
-
                                 color: const Color(0xff222222),
 
-                                borderRadius:
-                                BorderRadius.circular(18.r),
-
+                                borderRadius: BorderRadius.circular(18.r),
                               ),
 
                               child: Center(
-
                                 child: Text(
-
                                   "Cancel",
 
                                   style: GoogleFonts.poppins(
-
                                     color: Colors.white,
 
                                     fontSize: 16.sp,
 
                                     fontWeight: FontWeight.w600,
-
                                   ),
-
                                 ),
-
                               ),
-
                             ),
-
                           ),
-
                         ),
 
                         SizedBox(width: 14.w),
 
                         Expanded(
-
                           child: GestureDetector(
-
                             onTap: () async {
-                              final success =
-                              await provider.removeModerator(
-
+                              final success = await provider.removeModerator(
                                 liveId: widget.liveId,
 
                                 userId: moderator.userId,
-
                               );
 
                               if (!mounted) return;
 
                               if (success) {
-
                                 Navigator.pop(context);
-
                               }
-
                             },
 
                             child: Container(
-
                               height: 52.h,
 
                               decoration: BoxDecoration(
-
                                 color: const Color(0xffFF493D),
 
-                                borderRadius:
-                                BorderRadius.circular(18.r),
-
+                                borderRadius: BorderRadius.circular(18.r),
                               ),
 
                               child: Center(
-
                                 child:
-                                // provider.removeModeratorLoading
-                                //
-                                //     ? const SizedBox(
-                                //
-                                //   width: 22,
-                                //
-                                //   height: 22,
-                                //
-                                //   child:
-                                //   CircularProgressIndicator(
-                                //
-                                //     strokeWidth: 2,
-                                //
-                                //     color: Colors.white,
-                                //
-                                //   ),
-                                //
-                                // )
-                                //
-                                //     :
-                                Text(
+                                    // provider.removeModeratorLoading
+                                    //
+                                    //     ? const SizedBox(
+                                    //
+                                    //   width: 22,
+                                    //
+                                    //   height: 22,
+                                    //
+                                    //   child:
+                                    //   CircularProgressIndicator(
+                                    //
+                                    //     strokeWidth: 2,
+                                    //
+                                    //     color: Colors.white,
+                                    //
+                                    //   ),
+                                    //
+                                    // )
+                                    //
+                                    //     :
+                                    Text(
+                                      "Remove",
 
-                                  "Remove",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white,
 
-                                  style:
-                                  GoogleFonts.poppins(
+                                        fontSize: 16.sp,
 
-                                    color: Colors.white,
-
-                                    fontSize: 16.sp,
-
-                                    fontWeight:
-                                    FontWeight.w700,
-
-                                  ),
-
-                                ),
-
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                               ),
-
                             ),
-
                           ),
-
                         ),
-
                       ],
-
                     ),
-
                   ],
-
                 ),
-
               ),
-
             );
-
           },
-
         );
       },
     );
   }
 }
-
 
 class _ModeratorControlsSheetContent extends StatefulWidget {
   final String liveId;
@@ -2247,10 +1790,12 @@ class _ModeratorControlsSheetContent extends StatefulWidget {
   });
 
   @override
-  State<_ModeratorControlsSheetContent> createState() => _ModeratorControlsSheetContentState();
+  State<_ModeratorControlsSheetContent> createState() =>
+      _ModeratorControlsSheetContentState();
 }
 
-class _ModeratorControlsSheetContentState extends State<_ModeratorControlsSheetContent> {
+class _ModeratorControlsSheetContentState
+    extends State<_ModeratorControlsSheetContent> {
   late ModeratorControl _current;
 
   @override
@@ -2265,7 +1810,7 @@ class _ModeratorControlsSheetContentState extends State<_ModeratorControlsSheetC
       builder: (context, provider, child) {
         // If provider updated while we are open, sync if needed
         if (provider.moderatorControls != null && !provider.updatingControls) {
-           _current = provider.moderatorControls!;
+          _current = provider.moderatorControls!;
         }
 
         return SafeArea(
@@ -2319,37 +1864,49 @@ class _ModeratorControlsSheetContentState extends State<_ModeratorControlsSheetC
                         title: "Can remove viewers",
                         value: _current.canRemoveViewers,
                         loading: provider.updatingControls,
-                        onChanged: (val) => _updateControl(_current.copyWith(canRemoveViewers: val)),
+                        onChanged: (val) => _updateControl(
+                          _current.copyWith(canRemoveViewers: val),
+                        ),
                       ),
                       _buildControlTile(
                         title: "Can add another moderator",
                         value: _current.canAddModerator,
                         loading: provider.updatingControls,
-                        onChanged: (val) => _updateControl(_current.copyWith(canAddModerator: val)),
+                        onChanged: (val) => _updateControl(
+                          _current.copyWith(canAddModerator: val),
+                        ),
                       ),
                       _buildControlTile(
                         title: "Can invite guests",
                         value: _current.canInviteGuests,
                         loading: provider.updatingControls,
-                        onChanged: (val) => _updateControl(_current.copyWith(canInviteGuests: val)),
+                        onChanged: (val) => _updateControl(
+                          _current.copyWith(canInviteGuests: val),
+                        ),
                       ),
                       _buildControlTile(
                         title: "Can accept guest requests",
                         value: _current.canAcceptGuestRequests,
                         loading: provider.updatingControls,
-                        onChanged: (val) => _updateControl(_current.copyWith(canAcceptGuestRequests: val)),
+                        onChanged: (val) => _updateControl(
+                          _current.copyWith(canAcceptGuestRequests: val),
+                        ),
                       ),
                       _buildControlTile(
                         title: "Can add effects",
                         value: _current.canAddEffects,
                         loading: provider.updatingControls,
-                        onChanged: (val) => _updateControl(_current.copyWith(canAddEffects: val)),
+                        onChanged: (val) => _updateControl(
+                          _current.copyWith(canAddEffects: val),
+                        ),
                       ),
                       _buildControlTile(
                         title: "Can share the LIVE",
                         value: _current.canShareLive,
                         loading: provider.updatingControls,
-                        onChanged: (val) => _updateControl(_current.copyWith(canShareLive: val)),
+                        onChanged: (val) => _updateControl(
+                          _current.copyWith(canShareLive: val),
+                        ),
                       ),
                       SizedBox(height: 24.h),
                     ],

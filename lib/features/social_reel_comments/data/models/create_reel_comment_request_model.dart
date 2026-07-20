@@ -21,7 +21,9 @@ class CreateReelCommentRequestModel {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{
       'Real_Post_id': realPostId,
-      'Comment_by': int.tryParse(commentBy) ?? 1, // Convert to int, default to 1 if parsing fails
+      'Comment_by':
+          int.tryParse(commentBy) ??
+          1, // Convert to int, default to 1 if parsing fails
       'Status': status,
     };
 

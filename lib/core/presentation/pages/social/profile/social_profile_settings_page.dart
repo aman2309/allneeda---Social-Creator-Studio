@@ -122,7 +122,8 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
                     SizedBox(height: 12.h),
                     _SettingsMenuItem(
                       label: 'Deactivate my account',
-                      onTap: () => context.push(AppRoutes.socialDeactivateAccount),
+                      onTap: () =>
+                          context.push(AppRoutes.socialDeactivateAccount),
                     ),
                     SizedBox(height: 12.h),
 
@@ -131,8 +132,6 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
                       // onTap: () => _showDeleteAccountDialog(context),
                       // onTap: () => _showDeleteReasonBottomSheet(context),
                       onTap: () => context.push(AppRoutes.socialDeleteAccount),
-
-
                     ),
                     SizedBox(height: 12.h),
                     _LogoutButton(
@@ -145,7 +144,9 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
                                 .read<SocialReelProvider>()
                                 .clearCacheOnLogout();
                             context.read<StoryProvider>().clearCacheOnLogout();
-                            context.read<ProfileProvider>().clearCacheOnLogout();
+                            context
+                                .read<ProfileProvider>()
+                                .clearCacheOnLogout();
                           },
                         );
                       },
@@ -159,6 +160,7 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
       ),
     );
   }
+
   void _showDeleteReasonBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -184,7 +186,7 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
                 "Privacy concerns",
                 "Too many notifications",
                 "Found a better app",
-                "Other"
+                "Other",
               ].map((reason) {
                 return ListTile(
                   title: Text(reason, style: TextStyle(color: Colors.white)),
@@ -211,6 +213,7 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
       },
     );
   }
+
   // void _showDeactivateSuggestion(BuildContext context) {
   //   showDialog(
   //     context: context,
@@ -306,6 +309,7 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
       },
     );
   }
+
   void _showFinalDeleteDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -315,8 +319,10 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          title: const Text("Delete Account?",
-              style: TextStyle(color: Colors.white)),
+          title: const Text(
+            "Delete Account?",
+            style: TextStyle(color: Colors.white),
+          ),
           content: const Text(
             "This action is permanent and cannot be undone.",
             style: TextStyle(color: Colors.white70),
@@ -339,6 +345,7 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
       },
     );
   }
+
   void _showDeleteAccountDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -355,21 +362,16 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
           ),
           content: const Text(
             "This action is permanent and cannot be undone. "
-                "All your data, posts, and activity will be permanently deleted.",
+            "All your data, posts, and activity will be permanently deleted.",
             style: TextStyle(color: Colors.white70),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text(
-                "Cancel",
-                style: TextStyle(color: Colors.grey),
-              ),
+              child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-              ),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () async {
                 Navigator.pop(context);
                 await _deleteAccount();
@@ -443,9 +445,9 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
       final mongoId = await TokenStorage.getMongoUserId();
 
       if (mongoId == null || mongoId.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("User ID not found")),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text("User ID not found")));
         return;
       }
 
@@ -485,15 +487,14 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
       if (mounted) {
         context.go(AppRoutes.login);
       }
-
     } catch (e) {
       Navigator.pop(context); // close loader
 
       debugPrint("❌ DELETE ERROR: $e");
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Delete failed: ${e.toString()}")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Delete failed: ${e.toString()}")));
     }
   }
 }
@@ -690,8 +691,14 @@ class _ProfileCard extends StatelessWidget {
                       child: ClipOval(
                         child: profileImagePath.isNotEmpty
                             ? (isNetworkImage
-                            ? Image.network(profileImagePath, fit: BoxFit.cover)
-                            : Image.asset(profileImagePath, fit: BoxFit.cover))
+                                  ? Image.network(
+                                      profileImagePath,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Image.asset(
+                                      profileImagePath,
+                                      fit: BoxFit.cover,
+                                    ))
                             : _ProfileIconPlaceholder(),
                       ),
                     ),
@@ -715,8 +722,10 @@ class _ProfileCard extends StatelessWidget {
                     /// 🔥 EDIT ICON (NEW)
                     GestureDetector(
                       onTap: () async {
-                        final profileProvider =
-                        Provider.of<ProfileProvider>(context, listen: false);
+                        final profileProvider = Provider.of<ProfileProvider>(
+                          context,
+                          listen: false,
+                        );
 
                         /// 👉 NAVIGATE
                         await context.push(AppRoutes.socialProfileEdit);
@@ -744,7 +753,7 @@ class _ProfileCard extends StatelessWidget {
                         child: Icon(
                           Icons.edit_rounded,
                           size: 18.w,
-                          color:Color(0xFF51A2FF),
+                          color: Color(0xFF51A2FF),
                         ),
                       ),
                     ),

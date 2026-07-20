@@ -67,8 +67,8 @@ class InfluencerRemoteDataSourceImpl implements InfluencerRemoteDataSource {
 
   @override
   Future<InfluencerApplicationResponseModel> createInfluencer(
-      InfluencerApplicationModel application,
-      ) async {
+    InfluencerApplicationModel application,
+  ) async {
     try {
       /// -------- REQUEST DEBUG --------
       debugPrint('🚀 [Influencer API] Sending create influencer request');
@@ -107,7 +107,6 @@ class InfluencerRemoteDataSourceImpl implements InfluencerRemoteDataSource {
         );
       }
     }
-
     /// -------- DIO EXCEPTION HANDLING --------
     on DioException catch (e) {
       debugPrint('❌ [Influencer API] DioException occurred');
@@ -130,7 +129,6 @@ class InfluencerRemoteDataSourceImpl implements InfluencerRemoteDataSource {
         );
       }
     }
-
     /// -------- GENERIC ERROR HANDLING --------
     catch (e) {
       debugPrint('❌ [Influencer API] Unexpected error: $e');

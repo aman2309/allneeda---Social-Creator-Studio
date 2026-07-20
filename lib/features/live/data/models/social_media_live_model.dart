@@ -1,4 +1,6 @@
 import '../../domain/entities/social_media_live.dart';
+import '../../domain/entities/live_recording.dart';
+import 'live_recording_model.dart';
 
 /// Social media live data model
 class SocialMediaLiveModel extends SocialMediaLive {
@@ -27,6 +29,9 @@ class SocialMediaLiveModel extends SocialMediaLive {
     super.platform,
     super.antmediaStreamId,
     super.antmediaRoomId,
+    super.contentType,
+    super.recording,
+    super.replayViewCount,
   });
 
   static int? _parseInt(dynamic v) {
@@ -97,7 +102,36 @@ class SocialMediaLiveModel extends SocialMediaLive {
       platform: (json['platform'] as String?)?.trim(),
       antmediaStreamId: (json['antmedia_streamId'] as String?)?.trim(),
       antmediaRoomId: (json['antmedia_roomId'] as String?)?.trim(),
+      contentType: _parseContentType(json),
+      recording: json['recording'] != null
+          ? LiveRecordingModel.fromJson(
+            json['recording'] as Map<String, dynamic>,
+          )
+          : (json['recordingUrl'] != null
+              ? LiveRecordingModel(
+                playbackUrl: json['recordingUrl'] as String,
+                status: LiveRecordingStatus.published,
+              )
+              : null),
+      replayViewCount: json['replayViewCount'] as int? ?? 0,
     );
+  }
+
+  static LiveContentType _parseContentType(Map<String, dynamic> json) {
+    final status = json['Status'] as bool? ?? false;
+    final type = json['contentType']?.toString() ??
+        json['liveContentType']?.toString();
+
+    if (type?.toLowerCase() == 'recordedreplay' ||
+        type?.toLowerCase() == 'replay') {
+      return LiveContentType.recordedReplay;
+    }
+
+    if (!status && (json['recordingUrl'] != null || json['recording'] != null)) {
+      return LiveContentType.recordedReplay;
+    }
+
+    return LiveContentType.activeLive;
   }
 
   Map<String, dynamic> toJson() {
@@ -111,6 +145,8 @@ class SocialMediaLiveModel extends SocialMediaLive {
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
       'SocialMedia_Live_id': socialMediaLiveId,
+      if (recording?.playbackUrl != null)
+        'recordingUrl': recording!.playbackUrl,
       if (createdBy != null)
         'created_by': (createdBy as LiveCreatorModel).toJson(),
       if (updatedBy != null)

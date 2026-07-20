@@ -38,8 +38,6 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/reward_section.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
 
-
-
 /// Page for creating a post after selecting media (images or videos)
 class CreateLocalChallenge extends StatefulWidget {
   const CreateLocalChallenge({
@@ -56,7 +54,6 @@ class CreateLocalChallenge extends StatefulWidget {
 }
 
 class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
-
   /// Location from Add Location flow (address for display)
   String? _location;
 
@@ -66,7 +63,6 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
   /// Visibility: "Everyone can view this post", "Followers only", etc.
   String _visibility = 'Privacy setting';
-
 
   Song? _selectedSong;
   List<Friend> _taggedFriends = [];
@@ -78,12 +74,10 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
   int? _selectedBusinessTagId;
   String? _selectedBusinessName;
 
-
   List<String> _hashtags = [];
   List<String> _links = [];
 
-  final ChallengeController controller =
-  Get.put(ChallengeController());
+  final ChallengeController controller = Get.put(ChallengeController());
 
   final previewController = Get.put(
     ChallengePreviewController(),
@@ -104,20 +98,14 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     );
 
     if (result != null && mounted) {
-      final tag = result.selected.isNotEmpty
-          ? result.selected.first
-          : null;
+      final tag = result.selected.isNotEmpty ? result.selected.first : null;
 
       setState(() {
-        _selectedBusinessTagId =
-        tag != null && tag.id > 0
-            ? tag.id
-            : null;
+        _selectedBusinessTagId = tag != null && tag.id > 0 ? tag.id : null;
 
         _selectedBusinessName = tag?.name.trim();
 
-        _selectedBusiness =
-        result.displayLabel.isNotEmpty
+        _selectedBusiness = result.displayLabel.isNotEmpty
             ? result.displayLabel
             : null;
       });
@@ -189,8 +177,6 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
-
         Wrap(
           spacing: 8.w,
           runSpacing: 8.h,
@@ -211,11 +197,12 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                 FocusScope.of(context).requestFocus(FocusNode());
 
                 controller.localHashtagController.text =
-                "${controller.localHashtagController.text.trim()} #";
+                    "${controller.localHashtagController.text.trim()} #";
 
-                controller.localHashtagController.selection = TextSelection.collapsed(
-                  offset: controller.localHashtagController.text.length,
-                );
+                controller.localHashtagController.selection =
+                    TextSelection.collapsed(
+                      offset: controller.localHashtagController.text.length,
+                    );
               },
             ),
 
@@ -229,9 +216,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
             _buildActionChip(
               icon: Icons.link,
-              label: _links.isEmpty
-                  ? 'Link'
-                  : '${_links.length} links',
+              label: _links.isEmpty ? 'Link' : '${_links.length} links',
               onTap: _showLinkBottomSheet,
             ),
           ],
@@ -242,17 +227,11 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
             onTap: _pickLocation,
             child: Container(
               width: double.infinity,
-              padding: EdgeInsets.symmetric(
-                horizontal: 16.w,
-                vertical: 14.h,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
               decoration: BoxDecoration(
                 color: const Color(0xFF1A1A1A),
                 borderRadius: BorderRadius.circular(18.r),
-                border: Border.all(
-                  color: const Color(0xFF303030),
-                  width: 1,
-                ),
+                border: Border.all(color: const Color(0xFF303030), width: 1),
               ),
               child: Row(
                 children: [
@@ -308,13 +287,14 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
               children: _taggedFriends
                   .map(
                     (friend) => Padding(
-                  padding: EdgeInsets.only(right: 7.w),
-                  child: CreatePostTagPill(
-                    label: friend.fullName,
-                    onRemove: () => _removeTaggedFriend(friend),
-                  ),
-                ),
-              ).toList(),
+                      padding: EdgeInsets.only(right: 7.w),
+                      child: CreatePostTagPill(
+                        label: friend.fullName,
+                        onRemove: () => _removeTaggedFriend(friend),
+                      ),
+                    ),
+                  )
+                  .toList(),
             ),
           ),
         ],
@@ -331,10 +311,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                 decoration: BoxDecoration(
                   color: const Color(0xFF1A1A1A),
                   borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: const Color(0xFF303030),
-                    width: 1,
-                  ),
+                  border: Border.all(color: const Color(0xFF303030), width: 1),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -389,18 +366,12 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
           onChanged: (_) {
             validation.clearTitle();
           },
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
+          style: TextStyle(color: Colors.white, fontSize: 16.sp),
 
           decoration: InputDecoration(
             hintText: "Enter title here",
 
-            hintStyle: TextStyle(
-              color: Colors.white38,
-              fontSize: 16.sp,
-            ),
+            hintStyle: TextStyle(color: Colors.white38, fontSize: 16.sp),
 
             filled: true,
             fillColor: const Color(0xff151515),
@@ -412,32 +383,24 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
+              borderSide: BorderSide(color: const Color(0xff303030)),
             ),
 
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
+              borderSide: BorderSide(color: const Color(0xff303030)),
             ),
 
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: Colors.white24,
-              ),
+              borderSide: BorderSide(color: Colors.white24),
             ),
           ),
         ),
         GetBuilder<ValidationController>(
           tag: "local_challenge_validation",
           builder: (_) {
-            return ValidationText(
-              error: validation.errors.title,
-            );
+            return ValidationText(error: validation.errors.title);
           },
         ),
         SizedBox(height: 24.h),
@@ -472,20 +435,13 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
             validation.clearDescription();
           },
 
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
+          style: TextStyle(color: Colors.white, fontSize: 16.sp),
           maxLines: 5,
 
           decoration: InputDecoration(
             hintText: "Enter challenges description here",
 
-
-            hintStyle: TextStyle(
-              color: Colors.white38,
-              fontSize: 16.sp,
-            ),
+            hintStyle: TextStyle(color: Colors.white38, fontSize: 16.sp),
 
             filled: true,
             fillColor: const Color(0xff151515),
@@ -497,32 +453,24 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
+              borderSide: BorderSide(color: const Color(0xff303030)),
             ),
 
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
+              borderSide: BorderSide(color: const Color(0xff303030)),
             ),
 
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: Colors.white24,
-              ),
+              borderSide: BorderSide(color: Colors.white24),
             ),
           ),
         ),
         GetBuilder<ValidationController>(
           tag: "local_challenge_validation",
           builder: (_) {
-            return ValidationText(
-              error: validation.errors.description,
-            );
+            return ValidationText(error: validation.errors.description);
           },
         ),
 
@@ -537,9 +485,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
         GetBuilder<ValidationController>(
           tag: "local_challenge_validation",
           builder: (_) {
-            return ValidationText(
-              error: validation.errors.reward,
-            );
+            return ValidationText(error: validation.errors.reward);
           },
         ),
         SizedBox(height: 24.h),
@@ -582,19 +528,13 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
             validation.clearRules();
           },
 
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
+          style: TextStyle(color: Colors.white, fontSize: 16.sp),
           maxLines: 5,
 
           decoration: InputDecoration(
             hintText: "Write challenges rules here...",
 
-            hintStyle: TextStyle(
-              color: Colors.white38,
-              fontSize: 16.sp,
-            ),
+            hintStyle: TextStyle(color: Colors.white38, fontSize: 16.sp),
 
             filled: true,
             fillColor: const Color(0xff151515),
@@ -606,32 +546,24 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
+              borderSide: BorderSide(color: const Color(0xff303030)),
             ),
 
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
+              borderSide: BorderSide(color: const Color(0xff303030)),
             ),
 
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: Colors.white24,
-              ),
+              borderSide: BorderSide(color: Colors.white24),
             ),
           ),
         ),
         GetBuilder<ValidationController>(
           tag: "local_challenge_validation",
           builder: (_) {
-            return ValidationText(
-              error: validation.errors.rules,
-            );
+            return ValidationText(error: validation.errors.rules);
           },
         ),
         SizedBox(height: 10.h),
@@ -649,10 +581,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
               ),
               TextSpan(
                 text: " ",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 18.sp,
-                ),
+                style: TextStyle(color: Colors.red, fontSize: 18.sp),
               ),
             ],
           ),
@@ -663,31 +592,19 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
         TextFormField(
           controller: controller.localHashtagController,
 
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
+          style: TextStyle(color: Colors.white, fontSize: 16.sp),
 
           decoration: InputDecoration(
             hintText: "#food #fashion",
 
-            hintStyle: TextStyle(
-              color: Colors.white38,
-              fontSize: 16.sp,
-            ),
+            hintStyle: TextStyle(color: Colors.white38, fontSize: 16.sp),
 
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 16),
-              child: Icon(
-                Icons.tag,
-                color: Colors.white70,
-                size: 20.sp,
-              ),
+              child: Icon(Icons.tag, color: Colors.white70, size: 20.sp),
             ),
 
-            prefixIconConstraints: const BoxConstraints(
-              minWidth: 50,
-            ),
+            prefixIconConstraints: const BoxConstraints(minWidth: 50),
 
             filled: true,
 
@@ -700,23 +617,17 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
+              borderSide: BorderSide(color: const Color(0xff303030)),
             ),
 
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: const Color(0xff303030),
-              ),
+              borderSide: BorderSide(color: const Color(0xff303030)),
             ),
 
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18.r),
-              borderSide: BorderSide(
-                color: Colors.white24,
-              ),
+              borderSide: BorderSide(color: Colors.white24),
             ),
           ),
         ),
@@ -736,58 +647,48 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
               ),
               TextSpan(
                 text: " *",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 18.sp,
-                ),
+                style: TextStyle(color: Colors.red, fontSize: 18.sp),
               ),
             ],
           ),
         ),
 
         SizedBox(height: 10.h),
-        Obx(
-              () {
-            Map<String, String>? selectedItem;
+        Obx(() {
+          Map<String, String>? selectedItem;
 
-            if (controller.selectedDuration.value.isNotEmpty) {
-              try {
-                selectedItem = controller.durationItems.firstWhere(
-                      (e) => e["title"] == controller.selectedDuration.value,
-                );
-              } catch (_) {
-                selectedItem = null;
-              }
+          if (controller.selectedDuration.value.isNotEmpty) {
+            try {
+              selectedItem = controller.durationItems.firstWhere(
+                (e) => e["title"] == controller.selectedDuration.value,
+              );
+            } catch (_) {
+              selectedItem = null;
             }
+          }
 
-            return AppDropdown<Map<String, String>>(
-              items: controller.durationItems,
-              value: selectedItem,
-              hint: "Select challenge duration",
-              maxHeight: 260.h,
-              itemBuilder: (item) {
-                return Text(
-                  item["title"] ?? "",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16.sp,
-                  ),
-                );
-              },
+          return AppDropdown<Map<String, String>>(
+            items: controller.durationItems,
+            value: selectedItem,
+            hint: "Select challenge duration",
+            maxHeight: 260.h,
+            itemBuilder: (item) {
+              return Text(
+                item["title"] ?? "",
+                style: TextStyle(color: Colors.white, fontSize: 16.sp),
+              );
+            },
 
-              onChanged: (item) {
-                controller.selectDuration(item);
-                validation.clearDuration();
-              },
-            );
-          },
-        ),
+            onChanged: (item) {
+              controller.selectDuration(item);
+              validation.clearDuration();
+            },
+          );
+        }),
         GetBuilder<ValidationController>(
           tag: "local_challenge_validation",
           builder: (_) {
-            return ValidationText(
-              error: validation.errors.duration,
-            );
+            return ValidationText(error: validation.errors.duration);
           },
         ),
         SizedBox(height: 15.h),
@@ -802,10 +703,11 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                   child: Text(
                     _selectedBusiness ?? 'Tag a business',
                     style: AppTypography.bodyMedium.copyWith(
-                        color: _selectedBusiness == null
-                            ? Colors.white
-                            : Colors.white,
-                        fontSize: 14.sp,fontWeight: FontWeight.bold
+                      color: _selectedBusiness == null
+                          ? Colors.white
+                          : Colors.white,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -840,13 +742,13 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                     _visibility = "Only you";
                     break;
                   case PostVisibility.everyone:
-                  // TODO: Handle this case.
+                    // TODO: Handle this case.
                     throw UnimplementedError();
                   case PostVisibility.friends:
-                  // TODO: Handle this case.
+                    // TODO: Handle this case.
                     throw UnimplementedError();
                   case PostVisibility.onlyYou:
-                  // TODO: Handle this case.
+                    // TODO: Handle this case.
                     throw UnimplementedError();
                 }
               });
@@ -860,8 +762,9 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                   child: Text(
                     _visibility,
                     style: AppTypography.bodyMedium.copyWith(
-                        color: Colors.white,
-                        fontSize: 14.sp,fontWeight: FontWeight.bold
+                      color: Colors.white,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -891,8 +794,9 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                 Text(
                   'More options',
                   style: AppTypography.bodyMedium.copyWith(
-                      color: Colors.white,
-                      fontSize: 14.sp,fontWeight: FontWeight.bold
+                    color: Colors.white,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 const Spacer(),
@@ -920,19 +824,12 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
         decoration: BoxDecoration(
           color: const Color(0xFF151515),
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(
-            color: const Color(0xFF303030),
-            width: 1,
-          ),
+          border: Border.all(color: const Color(0xFF303030), width: 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              color: Colors.white,
-              size: 14.sp,
-            ),
+            Icon(icon, color: Colors.white, size: 14.sp),
             SizedBox(width: 4.w),
             Text(
               label,
@@ -1083,7 +980,6 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     );
   }
 
-
   Future<void> _showTagFriendsBottomSheet(BuildContext context) async {
     final selected = await TagFriendsBottomSheet.show(
       context,
@@ -1091,7 +987,6 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     );
     if (selected != null) setState(() => _taggedFriends = selected);
   }
-
 
   bool _validateDraft() {
     validation.clearAll();
@@ -1162,14 +1057,12 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
   }
 
   Future<void> _postLocalChallenge() async {
-
     FocusScope.of(context).unfocus();
     if (!_validatePost()) {
       return;
     }
 
     final request = CreateChallengeRequest(
-
       challengeType: "Local",
       coverImage: controller.coverImage.value,
       title: controller.localTitleController.value.text.trim(),
@@ -1184,24 +1077,16 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
       location: _location,
       allowComments: controller.moreOptions.value.allowComments,
       allowReuse: controller.moreOptions.value.allowReuse,
-      aiGeneratedContent:
-      controller.moreOptions.value.aiGeneratedContent,
-      saveToDevice:
-      controller.moreOptions.value.saveToDevice,
-      saveWithWatermark:
-      controller.moreOptions.value.saveWithWatermark,
-      privacy:
-      controller.postPrivacy.value.apiValue,
+      aiGeneratedContent: controller.moreOptions.value.aiGeneratedContent,
+      saveToDevice: controller.moreOptions.value.saveToDevice,
+      saveWithWatermark: controller.moreOptions.value.saveWithWatermark,
+      privacy: controller.postPrivacy.value.apiValue,
       challengeCategory: "trending",
 
       taggedBusiness: _selectedBusinessName == null
           ? null
-          : TaggedBusinessRequest(
-        name: _selectedBusinessName!,
-
-      ),
+          : TaggedBusinessRequest(name: _selectedBusinessName!),
       isDraft: false,
-
     );
 
     final success = await controller.createChallenge(request);
@@ -1212,12 +1097,10 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
       if (mounted) {
         context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
       }
-
     }
   }
 
   Future<void> _saveVsDraft() async {
-
     FocusScope.of(context).unfocus();
 
     if (!_validateDraft()) {
@@ -1225,7 +1108,6 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     }
 
     final request = CreateChallengeRequest(
-
       challengeType: "Local",
       coverImage: controller.coverImage.value,
       title: controller.localTitleController.value.text.trim(),
@@ -1240,33 +1122,22 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
       location: _location,
       allowComments: controller.moreOptions.value.allowComments,
       allowReuse: controller.moreOptions.value.allowReuse,
-      aiGeneratedContent:
-      controller.moreOptions.value.aiGeneratedContent,
-      saveToDevice:
-      controller.moreOptions.value.saveToDevice,
-      saveWithWatermark:
-      controller.moreOptions.value.saveWithWatermark,
-      privacy:
-      controller.postPrivacy.value.apiValue,
+      aiGeneratedContent: controller.moreOptions.value.aiGeneratedContent,
+      saveToDevice: controller.moreOptions.value.saveToDevice,
+      saveWithWatermark: controller.moreOptions.value.saveWithWatermark,
+      privacy: controller.postPrivacy.value.apiValue,
       challengeCategory: "trending",
 
       taggedBusiness: _selectedBusinessName == null
           ? null
-          : TaggedBusinessRequest(
-        name: _selectedBusinessName!,
-
-      ),
+          : TaggedBusinessRequest(name: _selectedBusinessName!),
       isDraft: true,
-
     );
 
     debugPrint("========== DRAFT ==========");
     debugPrint(request.toJson().toString());
 
-    final success = await controller.createChallenge(
-      request,
-      isDraft: true,
-    );
+    final success = await controller.createChallenge(request, isDraft: true);
 
     if (success && mounted) {
       Navigator.pop(context);
@@ -1274,9 +1145,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
   }
 
   Future<void> _selectImage() async {
-
-    final source =
-    await showImageSourceBottomSheet(context);
+    final source = await showImageSourceBottomSheet(context);
     if (source == null) return;
     if (source == ChallengeImageSource.camera) {
       controller.pickImage(ImageSource.camera);
@@ -1290,15 +1159,14 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF111111),
-      body:  Obx(() {
+      body: Obx(() {
         return Column(
           children: [
-            SizedBox(height: MediaQuery.of(context).padding.top + 2.h,),
+            SizedBox(height: MediaQuery.of(context).padding.top + 2.h),
             QuickVoteHeader(
-              title: widget.title ??'',
+              title: widget.title ?? '',
 
               onPreview: () {
-
                 final model = ChallengePreviewModel(
                   type: widget.challengeType ?? ChallengeType.quickVote,
                   title: controller.localTitleController.text.trim(),
@@ -1313,11 +1181,11 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                   duration: controller.selectedDurationApi.value.isEmpty
                       ? 0
                       : int.tryParse(
-                    controller.selectedDurationApi.value
-                        .split("_")
-                        .first,
-                  ) ??
-                      0,
+                              controller.selectedDurationApi.value
+                                  .split("_")
+                                  .first,
+                            ) ??
+                            0,
 
                   question: "",
 
@@ -1359,25 +1227,19 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                   children: [
                     SizedBox(height: 12.h),
                     UploadImageCard(
-                      imageFile:
-                      controller.selectedImage.value,
-                      isUploading:
-                      controller.isUploadingImage.value,
+                      imageFile: controller.selectedImage.value,
+                      isUploading: controller.isUploadingImage.value,
                       onTap: _selectImage,
                       onRemove: () {
-                        controller.selectedImage.value =
-                        null;
+                        controller.selectedImage.value = null;
                         controller.coverImage.value = "";
                         validation.clearImage();
-
                       },
                     ),
                     GetBuilder<ValidationController>(
                       tag: "local_challenge_validation",
                       builder: (_) {
-                        return ValidationText(
-                          error: validation.errors.image,
-                        );
+                        return ValidationText(error: validation.errors.image);
                       },
                     ),
                     SizedBox(height: 15.h),
@@ -1392,7 +1254,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                           child: SizedBox(
                             height: 56.h,
                             child: Obx(
-                                  () => OutlinedButton(
+                              () => OutlinedButton(
                                 onPressed: controller.isDraftLoading.value
                                     ? null
                                     : () => _saveVsDraft(),
@@ -1407,22 +1269,24 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                                 ),
                                 child: controller.isDraftLoading.value
                                     ? SizedBox(
-                                  width: 22.w,
-                                  height: 22.w,
-                                  child: const CircularProgressIndicator(
-                                    strokeWidth: 2.2,
-                                    valueColor:
-                                    AlwaysStoppedAnimation<Color>(Colors.white),
-                                  ),
-                                )
+                                        width: 22.w,
+                                        height: 22.w,
+                                        child: const CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                Colors.white,
+                                              ),
+                                        ),
+                                      )
                                     : Text(
-                                  "Save draft",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 17.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
+                                        "Save draft",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 17.sp,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
                               ),
                             ),
                           ),
@@ -1447,7 +1311,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                                 ),
                               ),
                               child: Obx(
-                                    () => ElevatedButton(
+                                () => ElevatedButton(
                                   onPressed: controller.isPostLoading.value
                                       ? null
                                       : () => _postLocalChallenge(),
@@ -1462,22 +1326,25 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                                   ),
                                   child: controller.isPostLoading.value
                                       ? SizedBox(
-                                    width: 22.w,
-                                    height: 22.w,
-                                    child: const CircularProgressIndicator(
-                                      strokeWidth: 2.2,
-                                      valueColor:
-                                      AlwaysStoppedAnimation<Color>(Colors.white),
-                                    ),
-                                  )
+                                          width: 22.w,
+                                          height: 22.w,
+                                          child:
+                                              const CircularProgressIndicator(
+                                                strokeWidth: 2.2,
+                                                valueColor:
+                                                    AlwaysStoppedAnimation<
+                                                      Color
+                                                    >(Colors.white),
+                                              ),
+                                        )
                                       : Text(
-                                    "Post",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 17.sp,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
+                                          "Post",
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 17.sp,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
                                 ),
                               ),
                             ),
@@ -1493,7 +1360,6 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
           ],
         );
       }),
-
     );
   }
 }

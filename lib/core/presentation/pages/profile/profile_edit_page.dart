@@ -203,8 +203,9 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                               borderRadius: BorderRadius.circular(15.r),
                             ),
                             elevation: 4,
-                            shadowColor:
-                                const Color(0xFF000000).withOpacity(0.2),
+                            shadowColor: const Color(
+                              0xFF000000,
+                            ).withOpacity(0.2),
                           ),
                           child: Text(
                             'Save Changes',
@@ -229,7 +230,8 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
   }
 
   Future<void> _onPickDate() async {
-    final initialDate = _parseDate(_dobController.text) ?? DateTime(1992, 4, 19);
+    final initialDate =
+        _parseDate(_dobController.text) ?? DateTime(1992, 4, 19);
     final selectedDate = await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -509,11 +511,7 @@ class _EditableAvatar extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Icon(
-                Icons.edit_outlined,
-                size: 16.w,
-                color: Colors.white,
-              ),
+              child: Icon(Icons.edit_outlined, size: 16.w, color: Colors.white),
             ),
           ),
         ],
@@ -521,5 +519,3 @@ class _EditableAvatar extends StatelessWidget {
     );
   }
 }
-
-

@@ -1070,9 +1070,9 @@ class _DashboardPageState extends State<DashboardPage>
         for (final e in reelProvider.reels) {
           debugPrint(
             "id=${e.realPostId} "
-                "title=${e.title} "
-                "postType=${e.postType} "
-                "reelType=${e.reelType}",
+            "title=${e.title} "
+            "postType=${e.postType} "
+            "reelType=${e.reelType}",
           );
         }
         final apiFeedItems = reelProvider.reels.isNotEmpty
@@ -3624,10 +3624,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         behavior: HitTestBehavior.translucent,
         onTap: _toggleMusicPlayback,
         onDoubleTap: _handleDoubleTapLike,
-        child: FeedAdaptiveImage(
-          imagePath: imagePath,
-          isTextPost: isTextPost,
-        ),
+        child: FeedAdaptiveImage(imagePath: imagePath, isTextPost: isTextPost),
       );
     }
 
@@ -4109,9 +4106,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                       media.url,
                       useAdaptiveFit: widget.data.isImagePost,
                       isTextPost: widget.data.isTextPost,
-                      fit: widget.data.isTextPost
-                          ? BoxFit.fill
-                          : BoxFit.cover,
+                      fit: widget.data.isTextPost ? BoxFit.fill : BoxFit.cover,
                     ),
             );
           },
@@ -6306,7 +6301,7 @@ class _CreatorChipState extends State<_CreatorChip> {
                                 );
 
                             final success = await friendRequestProvider
-                                .sendRequest(widget.creatorId ??'');
+                                .sendRequest(widget.creatorId ?? '');
 
                             if (!mounted) return;
                             final alreadySent = friendRequestProvider
@@ -7660,8 +7655,7 @@ class DashboardFeedItemData {
     if (isAudioPost || isTextPost || isVideo) return false;
     final type = postType?.trim().toLowerCase();
     if (type == 'image') return imageAssets.isNotEmpty;
-    return imageAssets.isNotEmpty &&
-        (videoUrl == null || videoUrl!.isEmpty);
+    return imageAssets.isNotEmpty && (videoUrl == null || videoUrl!.isEmpty);
   }
 
   /// Get all media items (images + videos combined)

@@ -28,7 +28,5 @@ abstract class RoomRemoteDataSource {
     String sortOrder = 'desc',
     int? createdBy,
   });
-  Future<CreateRoomResponseModel> createRoom(
-    CreateRoomRequestModel request,
-  );
+  Future<CreateRoomResponseModel> createRoom(CreateRoomRequestModel request);
 }

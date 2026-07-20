@@ -87,8 +87,9 @@ class SocialViewVotesPage extends StatelessWidget {
                     // Options as categories - Figma style
                     ...options.map((option) {
                       final summary = voteSummary;
-                      final optionVotes =
-                          summary != null ? (summary[option] ?? 0) : 0;
+                      final optionVotes = summary != null
+                          ? (summary[option] ?? 0)
+                          : 0;
                       final total = totalVotes > 0 ? totalVotes : 1;
                       final percent = (optionVotes / total) * 100;
                       final isMyVote = myVote == option;

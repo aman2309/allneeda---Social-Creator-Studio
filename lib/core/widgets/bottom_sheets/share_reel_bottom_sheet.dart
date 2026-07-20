@@ -644,8 +644,8 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-
-import '../../../features/social_reels/data/models/create_reel_request_model.dart' as reel;
+import '../../../features/social_reels/data/models/create_reel_request_model.dart'
+    as reel;
 import '../../../loader/custom_loader.dart';
 import '../../themes/app_colors.dart';
 
@@ -669,13 +669,13 @@ class ShareReelBottomSheet extends StatefulWidget {
   final VoidCallback? onShareTracked;
 
   static Future<void> show(
-      BuildContext context, {
-        required String shareText,
-        int? realPostId,
-        String? thumbnailUrl,
-        String? title,
-        VoidCallback? onShareTracked,
-      }) {
+    BuildContext context, {
+    required String shareText,
+    int? realPostId,
+    String? thumbnailUrl,
+    String? title,
+    VoidCallback? onShareTracked,
+  }) {
     return showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -749,9 +749,9 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
         _filteredFriends = _friends
             .where(
               (f) =>
-          f.fullName.toLowerCase().contains(query) ||
-              (f.phoneNo.toLowerCase().contains(query)),
-        )
+                  f.fullName.toLowerCase().contains(query) ||
+                  (f.phoneNo.toLowerCase().contains(query)),
+            )
             .toList();
       }
     });
@@ -765,10 +765,10 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     if (!mounted) return;
 
     result.fold(
-          (failure) {
+      (failure) {
         setState(() => _isLoading = false);
       },
-          (friends) {
+      (friends) {
         setState(() {
           _isLoading = false;
           _friends = friends;
@@ -831,7 +831,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
   //   }
   // }
 
-
   void _onFriendTap(Friend friend) {
     if (!mounted) return;
 
@@ -853,27 +852,24 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
   //   );
   // }
 
-
-
-
   Future<void> _onRepost() async {
-
     if (_isReposted) return;
 
     if (widget.realPostId == null) return;
 
     final profileProvider = context.read<ProfileProvider>();
-    final currentUserId =
-    profileProvider.userProfile?.userId.toString();
+    final currentUserId = profileProvider.userProfile?.userId.toString();
 
-    final reelProvider =
-    Provider.of<SocialReelProvider>(context, listen: false);
+    final reelProvider = Provider.of<SocialReelProvider>(
+      context,
+      listen: false,
+    );
 
     Reel? originalReel;
 
     try {
       originalReel = reelProvider.reels.firstWhere(
-            (reel) => reel.realPostId == widget.realPostId,
+        (reel) => reel.realPostId == widget.realPostId,
       );
     } catch (e) {
       return; // ❌ no toast
@@ -914,9 +910,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
         description: originalReel.description,
         image: const [],
         emoji: originalReel.emoji,
-        videoUrl: originalReel.videoUrl.isNotEmpty
-            ? originalReel.videoUrl
-            : [],
+        videoUrl: originalReel.videoUrl.isNotEmpty ? originalReel.videoUrl : [],
         coverImage: '',
         status: originalReel.status,
         reelType: originalReel.reelType,
@@ -939,7 +933,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
   //     AppSnackbar.showSuccess('Added to story', context: context);
   //   }
   // }
-
 
   // Future<void> _onAddToStory() async {
   //   await _trackShare();
@@ -1146,15 +1139,11 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     if (widget.realPostId == null) {
       print("❌ realPostId NULL");
 
-      AppSnackbar.showError(
-        'Unable to add to story',
-        context: context,
-      );
+      AppSnackbar.showError('Unable to add to story', context: context);
       return;
     }
 
-    final reelProvider =
-    Provider.of<SocialReelProvider>(
+    final reelProvider = Provider.of<SocialReelProvider>(
       context,
       listen: false,
     );
@@ -1163,7 +1152,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
 
     try {
       originalReel = reelProvider.reels.firstWhere(
-            (reel) => reel.realPostId == widget.realPostId,
+        (reel) => reel.realPostId == widget.realPostId,
       );
 
       print("✅ REEL FOUND");
@@ -1476,9 +1465,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
   //     },
   //   );
   // }
-  void _showStoryDownloadConfirmation(
-      Reel originalReel,
-      ) {
+  void _showStoryDownloadConfirmation(Reel originalReel) {
     bool allowStoryDownload = false;
 
     showModalBottomSheet(
@@ -1486,9 +1473,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
       isScrollControlled: true,
       backgroundColor: const Color(0xFF1E1E1E),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24.r),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (ctx) {
         return StatefulBuilder(
@@ -1498,30 +1483,20 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                 padding: EdgeInsets.only(
                   left: 16.w,
                   right: 16.w,
-                  bottom:
-                  MediaQuery.of(context)
-                      .viewInsets
-                      .bottom +
-                      16.h,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 16.h,
                   top: 12.h,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-
                     /// HANDLE
                     Container(
                       width: 40.w,
                       height: 4.h,
-                      margin: EdgeInsets.only(
-                        bottom: 16.h,
-                      ),
+                      margin: EdgeInsets.only(bottom: 16.h),
                       decoration: BoxDecoration(
                         color: Colors.white30,
-                        borderRadius:
-                        BorderRadius.circular(
-                          10.r,
-                        ),
+                        borderRadius: BorderRadius.circular(10.r),
                       ),
                     ),
 
@@ -1531,8 +1506,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16.sp,
-                        fontWeight:
-                        FontWeight.w600,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
 
@@ -1542,72 +1516,44 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                     GestureDetector(
                       onTap: () {
                         setModalState(() {
-                          allowStoryDownload =
-                          !allowStoryDownload;
+                          allowStoryDownload = !allowStoryDownload;
                         });
 
-                        print(
-                          "🔥 allowStoryDownload => $allowStoryDownload",
-                        );
+                        print("🔥 allowStoryDownload => $allowStoryDownload");
                       },
                       child: Container(
-                        padding:
-                        EdgeInsets.symmetric(
+                        padding: EdgeInsets.symmetric(
                           horizontal: 14.w,
                           vertical: 14.h,
                         ),
                         decoration: BoxDecoration(
-                          color:
-                          const Color(0xFF2A2A2A),
-                          borderRadius:
-                          BorderRadius.circular(
-                            14.r,
-                          ),
+                          color: const Color(0xFF2A2A2A),
+                          borderRadius: BorderRadius.circular(14.r),
                         ),
                         child: Row(
                           children: [
-
                             AnimatedContainer(
-                              duration:
-                              const Duration(
-                                milliseconds: 200,
-                              ),
+                              duration: const Duration(milliseconds: 200),
                               width: 22.w,
                               height: 22.w,
-                              decoration:
-                              BoxDecoration(
-                                color:
-                                allowStoryDownload
-                                    ? const Color(
-                                  0xFF7B61FF,
-                                )
-                                    : Colors
-                                    .transparent,
-                                borderRadius:
-                                BorderRadius
-                                    .circular(
-                                  6.r,
-                                ),
+                              decoration: BoxDecoration(
+                                color: allowStoryDownload
+                                    ? const Color(0xFF7B61FF)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(6.r),
                                 border: Border.all(
-                                  color:
-                                  allowStoryDownload
-                                      ? const Color(
-                                    0xFF7B61FF,
-                                  )
-                                      : Colors
-                                      .white54,
+                                  color: allowStoryDownload
+                                      ? const Color(0xFF7B61FF)
+                                      : Colors.white54,
                                   width: 1.5,
                                 ),
                               ),
-                              child:
-                              allowStoryDownload
+                              child: allowStoryDownload
                                   ? Icon(
-                                Icons.check,
-                                color:
-                                Colors
-                                    .white,
-                                size: 16.w,
-                              )
+                                      Icons.check,
+                                      color: Colors.white,
+                                      size: 16.w,
+                                    )
                                   : null,
                             ),
 
@@ -1616,10 +1562,8 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                             Expanded(
                               child: Text(
                                 "Allow users to download this story",
-                                style:
-                                TextStyle(
-                                  color:
-                                  Colors.white,
+                                style: TextStyle(
+                                  color: Colors.white,
                                   fontSize: 13.sp,
                                 ),
                               ),
@@ -1634,7 +1578,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                     /// CONTINUE BUTTON
                     GestureDetector(
                       onTap: () async {
-
                         print("🔥 CONTINUE CLICKED");
 
                         final router = GoRouter.of(this.context);
@@ -1642,15 +1585,12 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
 
                         Navigator.pop(context);
 
-                        final ValueNotifier<bool>
-                        isPostingNotifier =
-                        ValueNotifier(false);
+                        final ValueNotifier<bool> isPostingNotifier =
+                            ValueNotifier(false);
 
-                        List<SelectedImage>
-                        images = [];
+                        List<SelectedImage> images = [];
 
-                        List<SelectedVideo>
-                        videos = [];
+                        List<SelectedVideo> videos = [];
                         //
                         // /// =====================
                         // /// VIDEO CASE
@@ -1683,18 +1623,14 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                         /// VIDEO CASE
                         /// =====================
                         if (originalReel.videoUrl.isNotEmpty) {
-
                           print("🎥 VIDEO STORY CASE");
 
                           try {
-
-                            final videoUrl =
-                                originalReel.videoUrl.first;
+                            final videoUrl = originalReel.videoUrl.first;
 
                             print("🌍 DOWNLOAD URL => $videoUrl");
 
-                            final tempDir =
-                            await getTemporaryDirectory();
+                            final tempDir = await getTemporaryDirectory();
 
                             final localPath =
                                 '${tempDir.path}/story_video_${DateTime.now().millisecondsSinceEpoch}.mp4';
@@ -1702,10 +1638,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                             print("📂 LOCAL PATH => $localPath");
 
                             /// DOWNLOAD FILE
-                            await Dio().download(
-                              videoUrl,
-                              localPath,
-                            );
+                            await Dio().download(videoUrl, localPath);
 
                             print("✅ VIDEO DOWNLOADED");
 
@@ -1725,9 +1658,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                             print(
                               "🎥 FINAL VIDEO PATH => ${videos.first.path}",
                             );
-
                           } catch (e) {
-
                             print("❌ VIDEO DOWNLOAD ERROR => $e");
 
                             AppSnackbar.showError(
@@ -1737,48 +1668,31 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                             return;
                           }
                         }
-
                         /// =====================
                         /// IMAGE CASE
                         /// =====================
-                        else if (originalReel
-                            .image
-                            .isNotEmpty) {
+                        else if (originalReel.image.isNotEmpty) {
+                          print("🖼 IMAGE STORY CASE");
 
-                          print(
-                            "🖼 IMAGE STORY CASE",
-                          );
-
-                          images = originalReel
-                              .image
+                          images = originalReel.image
                               .map(
-                                (img) =>
-                                SelectedImage(
-                                  id: originalReel!
-                                      .id,
+                                (img) => SelectedImage(
+                                  id: originalReel!.id,
                                   path: img,
                                 ),
-                          )
+                              )
                               .toList();
 
-                          print(
-                            "🖼 Images Count => ${images.length}",
-                          );
+                          print("🖼 Images Count => ${images.length}");
                         }
 
                         /// =====================
                         /// EMPTY CASE
                         /// =====================
-                        if (images.isEmpty &&
-                            videos.isEmpty) {
+                        if (images.isEmpty && videos.isEmpty) {
+                          print("❌ NO MEDIA FOUND");
 
-                          print(
-                            "❌ NO MEDIA FOUND",
-                          );
-
-                          AppSnackbar.showError(
-                            'No media found',
-                          );
+                          AppSnackbar.showError('No media found');
 
                           return;
                         }
@@ -1788,132 +1702,83 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                         }
 
                         /// ✅ INSTANT NAVIGATION
-                        final timestamp =
-                            DateTime.now()
-                                .millisecondsSinceEpoch;
+                        final timestamp = DateTime.now().millisecondsSinceEpoch;
 
                         router.go(
                           '${AppRoutes.socialNavigation}?refresh=true&t=$timestamp',
                         );
 
-                        print(
-                          "🚀 STORY UPLOAD START",
-                        );
+                        print("🚀 STORY UPLOAD START");
 
                         /// ✅ BACKGROUND UPLOAD
                         Future(() async {
-                          final uploadContext =
-                              navigatorKey.currentContext;
-                          if (uploadContext == null ||
-                              !uploadContext.mounted) {
+                          final uploadContext = navigatorKey.currentContext;
+                          if (uploadContext == null || !uploadContext.mounted) {
                             return;
                           }
 
                           try {
+                            print("📤 CALLING submitStory API");
 
-                            print(
-                              "📤 CALLING submitStory API",
-                            );
-
-                            await CreatePostService
-                                .submitStory(
+                            await CreatePostService.submitStory(
                               context: uploadContext,
 
                               images: images,
 
                               videos: videos,
 
-                              title:
-                              originalReel
-                                  .title ??
-                                  '',
+                              title: originalReel.title ?? '',
 
-                              caption:
-                              originalReel
-                                  .caption ??
-                                  '',
+                              caption: originalReel.caption ?? '',
 
-                              hashtags:
-                              originalReel
-                                  .hashtag ??
-                                  '',
+                              hashtags: originalReel.hashtag ?? '',
 
                               location: null,
-                              locationLat:
-                              null,
-                              locationLng:
-                              null,
+                              locationLat: null,
+                              locationLng: null,
 
                               link: null,
 
-                              isVisibility:
-                              true,
+                              isVisibility: true,
 
-                              selectedMusic:
-                              null,
+                              selectedMusic: null,
 
-                              trackId:
-                              originalReel
-                                  .trackId,
+                              trackId: originalReel.trackId,
 
-                              songImage:
-                              null,
+                              songImage: null,
 
-                              effectImage:
-                              null,
+                              effectImage: null,
 
-                              effectName:
-                              null,
+                              effectName: null,
 
-                              taggedUserIds:
-                              const [],
+                              taggedUserIds: const [],
 
-                              isPostingNotifier:
-                              isPostingNotifier,
+                              isPostingNotifier: isPostingNotifier,
 
-                              voteEnabled:
-                              false,
+                              voteEnabled: false,
 
-                              voteOptions:
-                              null,
+                              voteOptions: null,
 
-                              voteExpiry:
-                              null,
+                              voteExpiry: null,
 
-                              contentType:
-                              reel
-                                  .ContentType
-                                  .none,
+                              contentType: reel.ContentType.none,
 
-                              emotionTag:
-                              null,
+                              emotionTag: null,
 
-                              moodBackground:
-                              null,
+                              moodBackground: null,
 
-                              audioPath:
-                              null,
+                              audioPath: null,
 
-                              audioBg:
-                              null,
+                              audioBg: null,
 
-                              allowDownload:
-                              storyAllowDownload,
+                              allowDownload: storyAllowDownload,
                             );
 
-                            print(
-                              "✅ STORY UPLOAD SUCCESS",
-                            );
-
+                            print("✅ STORY UPLOAD SUCCESS");
                           } catch (e) {
+                            print("❌ STORY UPLOAD ERROR => $e");
 
-                            print(
-                              "❌ STORY UPLOAD ERROR => $e",
-                            );
-
-                            AppSnackbar.showError(
-                              'Failed to add to story',
-                            );
+                            AppSnackbar.showError('Failed to add to story');
                           }
                         });
                       },
@@ -1921,27 +1786,18 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                         width: double.infinity,
                         height: 48.h,
                         decoration: BoxDecoration(
-                          borderRadius:
-                          BorderRadius.circular(
-                            14.r,
-                          ),
-                          gradient:
-                          const LinearGradient(
-                            colors: [
-                              Color(0xFF6C63FF),
-                              Color(0xFF9D4EDD),
-                            ],
+                          borderRadius: BorderRadius.circular(14.r),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF6C63FF), Color(0xFF9D4EDD)],
                           ),
                         ),
                         child: Center(
                           child: Text(
                             "Continue",
                             style: TextStyle(
-                              color:
-                              Colors.white,
+                              color: Colors.white,
                               fontSize: 14.sp,
-                              fontWeight:
-                              FontWeight.w600,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -1958,6 +1814,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
       },
     );
   }
+
   void _onReport() {
     if (widget.realPostId == null) return;
 
@@ -2003,7 +1860,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
         reelProvider: reelProvider,
         realPostId: widget.realPostId!,
       );
-
     } catch (e) {
       debugPrint("Download error: $e");
       if (mounted) {
@@ -2062,13 +1918,10 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
   //   );
   // }
 
-
   Future<void> _openInstagram() async {
     await _trackShare();
 
-    final Uri uri = Uri.parse(
-      "https://www.instagram.com/",
-    );
+    final Uri uri = Uri.parse("https://www.instagram.com/");
 
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -2076,6 +1929,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
       AppSnackbar.showError("Instagram not available", context: context);
     }
   }
+
   Future<void> _openWhatsApp() async {
     await _trackShare();
 
@@ -2137,6 +1991,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
       await launchUrl(uri);
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
@@ -2159,6 +2014,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                 color: Colors.white.withOpacity(0.3), // subtle line
                 thickness: 1,
               ),
+
               /// 🔍 SEARCH BAR (FIXED UI)
               // if (_showSearch)
               //   Padding(
@@ -2222,7 +2078,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
               //       ),
               //     ),
               //   ),
-
               SizedBox(height: 6.h),
 
               /// 👥 FRIENDS
@@ -2243,6 +2098,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
       ),
     );
   }
+
   Widget _buildActionsHorizontal() {
     return Padding(
       padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
@@ -2251,17 +2107,28 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
         child: ListView(
           scrollDirection: Axis.horizontal,
           children: [
-            _socialItem(Icons.flag, "Report", _onReport,
-                bgColor: Colors.grey),
+            _socialItem(Icons.flag, "Report", _onReport, bgColor: Colors.grey),
 
-            _socialItem(Icons.block, "Not Interested", () {},
-                bgColor: Colors.grey),
+            _socialItem(
+              Icons.block,
+              "Not Interested",
+              () {},
+              bgColor: Colors.grey,
+            ),
 
-            _socialItem(Icons.download, "Download", () {},
-                bgColor: Colors.grey),
+            _socialItem(
+              Icons.download,
+              "Download",
+              () {},
+              bgColor: Colors.grey,
+            ),
 
-            _socialItem(Icons.auto_stories, "Add Story", _onAddToStory,
-                bgColor: Colors.grey),
+            _socialItem(
+              Icons.auto_stories,
+              "Add Story",
+              _onAddToStory,
+              bgColor: Colors.grey,
+            ),
           ],
         ),
       ),
@@ -2358,13 +2225,13 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
   // }
 
   Widget _socialItem(
-      IconData? icon,
-      String label,
-      VoidCallback onTap, {
-        required Color bgColor,
-        String? svgPath,
-        String? imagePath, // ✅ NEW
-      }) {
+    IconData? icon,
+    String label,
+    VoidCallback onTap, {
+    required Color bgColor,
+    String? svgPath,
+    String? imagePath, // ✅ NEW
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -2375,29 +2242,26 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
             Container(
               width: 48.w,
               height: 48.w,
-              decoration: BoxDecoration(
-                color: bgColor,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
               child: Center(
                 child: imagePath != null
                     ? Image.asset(
-                  imagePath,
-                  width: 38.w,
-                  height: 38.w,
-                  fit: BoxFit.contain,
-                )
+                        imagePath,
+                        width: 38.w,
+                        height: 38.w,
+                        fit: BoxFit.contain,
+                      )
                     : svgPath != null
                     ? SvgPicture.asset(
-                  svgPath,
-                  width: 36.w,
-                  height: 36.w,
-                  colorFilter: const ColorFilter.mode(
-                    Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                )
-                    : Icon(icon, color: Colors.white,size: 38,),
+                        svgPath,
+                        width: 36.w,
+                        height: 36.w,
+                        colorFilter: const ColorFilter.mode(
+                          Colors.white,
+                          BlendMode.srcIn,
+                        ),
+                      )
+                    : Icon(icon, color: Colors.white, size: 38),
               ),
             ),
             SizedBox(height: 6.h),
@@ -2426,13 +2290,12 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
               // setState(() {
               //   _showSearch = true;
               // });
-                SendToFriendsSheet.show(
-                  context,
-                  friends: _friends,
-                  shareText: widget.shareText,
-                  realPostId: widget.realPostId,
-                );
-
+              SendToFriendsSheet.show(
+                context,
+                friends: _friends,
+                shareText: widget.shareText,
+                realPostId: widget.realPostId,
+              );
 
               // showDialog(
               //   context: context,
@@ -2456,7 +2319,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
           ),
           const Spacer(),
 
-
           Center(
             child: Text(
               "Send to",
@@ -2468,7 +2330,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
             ),
           ),
           const Spacer(),
-
 
           GestureDetector(
             onTap: () => Navigator.pop(context),
@@ -2506,10 +2367,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
         ),
         child: TextField(
           controller: _searchController,
-          style: GoogleFonts.inter(
-            fontSize: 14.sp,
-            color: Colors.white,
-          ),
+          style: GoogleFonts.inter(fontSize: 14.sp, color: Colors.white),
           decoration: InputDecoration(
             hintText: 'Find friends',
             hintStyle: GoogleFonts.inter(
@@ -2539,7 +2397,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     if (_isLoading) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 8.h),
-          child: Center(child: const CustomGifLoader())
+        child: Center(child: const CustomGifLoader()),
       );
     }
     // if (_filteredFriends.isEmpty) {
@@ -2564,17 +2422,17 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
               //     onTap: () => _onFriendTap(friend),
               //   );
               // },
-                itemBuilder: (context, index) {
-                  if (index == _filteredFriends.length) {
-                    return _InviteCard(onTap: _openInviteSheet);
-                  }
-
-                  final friend = _filteredFriends[index];
-                  return _FriendCard(
-                    friend: friend,
-                    onTap: () => _onFriendTap(friend),
-                  );
+              itemBuilder: (context, index) {
+                if (index == _filteredFriends.length) {
+                  return _InviteCard(onTap: _openInviteSheet);
                 }
+
+                final friend = _filteredFriends[index];
+                return _FriendCard(
+                  friend: friend,
+                  onTap: () => _onFriendTap(friend),
+                );
+              },
             ),
           ),
         ],
@@ -2630,7 +2488,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-
                   /// HEADER
                   Row(
                     children: [
@@ -2647,7 +2504,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                       GestureDetector(
                         onTap: () => Navigator.pop(context),
                         child: const Icon(Icons.close, color: Colors.white),
-                      )
+                      ),
                     ],
                   ),
 
@@ -2663,8 +2520,11 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                           color: Colors.grey[800],
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: const Icon(Icons.share,
-                            color: Colors.white, size: 40),
+                        child: const Icon(
+                          Icons.share,
+                          color: Colors.white,
+                          size: 40,
+                        ),
                       ),
                       const SizedBox(height: 10),
                       const Text(
@@ -2688,7 +2548,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       children: [
-
                         _socialItem(
                           null,
                           "WhatsApp",
@@ -2754,6 +2613,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
       },
     );
   }
+
   // Widget _buildAppsSection() {
   //   return Padding(
   //     padding: EdgeInsets.fromLTRB(11.w, 0, 11.w, 20.h),
@@ -2785,9 +2645,12 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
         child: ListView(
           scrollDirection: Axis.horizontal,
           children: [
-
-            _socialItem(Icons.repeat, "Repost", _onRepost,
-                bgColor: Colors.orange),
+            _socialItem(
+              Icons.repeat,
+              "Repost",
+              _onRepost,
+              bgColor: Colors.orange,
+            ),
 
             /// ✅ WHATSAPP SVG
             _socialItem(
@@ -2797,20 +2660,36 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
               // bgColor: Colors.white,
               bgColor: Colors.green,
               svgPath: "assets/icons/social/whatsupp.svg",
-              imagePath: "assets/icons/social/WhatsApp_icon.png"
+              imagePath: "assets/icons/social/WhatsApp_icon.png",
             ),
 
-            _socialItem(Icons.add_link_rounded, "Copy link", _copyLink,
-                bgColor: Colors.blue),
+            _socialItem(
+              Icons.add_link_rounded,
+              "Copy link",
+              _copyLink,
+              bgColor: Colors.blue,
+            ),
 
-            _socialItem(Icons.history, "Status", _openWhatsApp,
-                bgColor: Colors.green),
+            _socialItem(
+              Icons.history,
+              "Status",
+              _openWhatsApp,
+              bgColor: Colors.green,
+            ),
 
-            _socialItem(Icons.messenger, "Messenger", _openMessenger,
-                bgColor: Colors.blueAccent),
+            _socialItem(
+              Icons.messenger,
+              "Messenger",
+              _openMessenger,
+              bgColor: Colors.blueAccent,
+            ),
 
-            _socialItem(Icons.facebook, "Facebook", _openFacebook,
-                bgColor: Colors.blue),
+            _socialItem(
+              Icons.facebook,
+              "Facebook",
+              _openFacebook,
+              bgColor: Colors.blue,
+            ),
             _socialItem(
               null,
               "Instagram",
@@ -2842,48 +2721,42 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
               ),
             _actionItem(Icons.download, "Save Video", _onSaveVideo),
 
-            _actionItem(Icons.add_circle_outline, "Add to\nStory", _onAddToStory),
+            _actionItem(
+              Icons.add_circle_outline,
+              "Add to\nStory",
+              _onAddToStory,
+            ),
 
             _actionItem(Icons.cast, "Cast", () {}),
 
             // _actionItem(Icons.help_outline, "Why This\nPost", () {}),
-            _actionItem(
-              Icons.help_outline,
-              "Why This\nPost",
-                  () async {
-                Navigator.of(context).pop();
+            _actionItem(Icons.help_outline, "Why This\nPost", () async {
+              Navigator.of(context).pop();
 
-                final description = await _showWhyPostBottomSheet(context);
+              final description = await _showWhyPostBottomSheet(context);
 
-                if (description != null && description.trim().isNotEmpty) {
-                  debugPrint("Why This Post Feedback => $description");
+              if (description != null && description.trim().isNotEmpty) {
+                debugPrint("Why This Post Feedback => $description");
 
-                  /// SAME API CALL HERE
-                  /// jo SocialMoreOptionsBottomSheet me use ho rahi hai
-                  ///
-                  /// Example:
-                  // await context.read<SocialReelProvider>().whyThisPost(
-                  //   realPostId: widget.realPostId!,
-                  //   description: description,
-                  // );
+                /// SAME API CALL HERE
+                /// jo SocialMoreOptionsBottomSheet me use ho rahi hai
+                ///
+                /// Example:
+                // await context.read<SocialReelProvider>().whyThisPost(
+                //   realPostId: widget.realPostId!,
+                //   description: description,
+                // );
 
-                  AppSnackbar.showSuccess(
-                    'Feedback submitted',
-                    context: context,
-                  );
-                }
-              },
-            ),
+                AppSnackbar.showSuccess('Feedback submitted', context: context);
+              }
+            }),
           ],
         ),
       ),
     );
   }
-  Widget _actionItem(
-      IconData icon,
-      String label,
-      VoidCallback onTap,
-      ) {
+
+  Widget _actionItem(IconData icon, String label, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -2924,6 +2797,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
       ),
     );
   }
+
   Future<String?> _showWhyPostBottomSheet(BuildContext context) async {
     final descriptionController = TextEditingController();
 
@@ -2931,12 +2805,10 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (bottomSheetContext) => _WhyPostBottomSheet(
-        descriptionController: descriptionController,
-      ),
+      builder: (bottomSheetContext) =>
+          _WhyPostBottomSheet(descriptionController: descriptionController),
     );
   }
-
 }
 
 // class _WhyPostBottomSheet extends StatelessWidget {
@@ -3093,25 +2965,19 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
 // }
 
 class _WhyPostBottomSheet extends StatefulWidget {
-  const _WhyPostBottomSheet({
-    required this.descriptionController,
-  });
+  const _WhyPostBottomSheet({required this.descriptionController});
 
   final TextEditingController descriptionController;
 
   @override
-  State<_WhyPostBottomSheet> createState() =>
-      _WhyPostBottomSheetState();
+  State<_WhyPostBottomSheet> createState() => _WhyPostBottomSheetState();
 }
 
-class _WhyPostBottomSheetState
-    extends State<_WhyPostBottomSheet> {
-
+class _WhyPostBottomSheetState extends State<_WhyPostBottomSheet> {
   bool _isSubmitting = false;
 
   @override
   Widget build(BuildContext context) {
-
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return AnimatedPadding(
@@ -3120,32 +2986,19 @@ class _WhyPostBottomSheetState
       child: Container(
         decoration: BoxDecoration(
           color: const Color(0xFF0F0F10),
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(28.r),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
         ),
         child: SafeArea(
           top: false,
           child: ClipRRect(
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(28.r),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
             child: BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: 18,
-                sigmaY: 18,
-              ),
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  18.w,
-                  14.h,
-                  18.w,
-                  18.h,
-                ),
+                padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 18.h),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-
                     /// HANDLE
                     Container(
                       width: 42.w,
@@ -3161,22 +3014,19 @@ class _WhyPostBottomSheetState
                     /// HEADER
                     Row(
                       children: [
-
                         Container(
                           width: 46.w,
                           height: 46.w,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: const LinearGradient(
-                              colors: [
-                                Color(0xFF7B61FF),
-                                Color(0xFF9D4EDD),
-                              ],
+                              colors: [Color(0xFF7B61FF), Color(0xFF9D4EDD)],
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF7B61FF)
-                                    .withOpacity(0.35),
+                                color: const Color(
+                                  0xFF7B61FF,
+                                ).withOpacity(0.35),
                                 blurRadius: 18,
                                 offset: const Offset(0, 6),
                               ),
@@ -3193,10 +3043,8 @@ class _WhyPostBottomSheetState
 
                         Expanded(
                           child: Column(
-                            crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-
                               Text(
                                 "Why this post?",
                                 style: TextStyle(
@@ -3265,7 +3113,7 @@ class _WhyPostBottomSheetState
                         ),
                         decoration: InputDecoration(
                           hintText:
-                          "Tell us why you don't want to see this post...",
+                              "Tell us why you don't want to see this post...",
                           hintStyle: TextStyle(
                             color: Colors.white38,
                             fontSize: 13.sp,
@@ -3284,7 +3132,6 @@ class _WhyPostBottomSheetState
                     /// BUTTONS
                     Row(
                       children: [
-
                         /// CANCEL
                         Expanded(
                           child: GestureDetector(
@@ -3295,11 +3142,8 @@ class _WhyPostBottomSheetState
                               height: 52.h,
                               decoration: BoxDecoration(
                                 color: Colors.white.withOpacity(0.06),
-                                borderRadius:
-                                BorderRadius.circular(18.r),
-                                border: Border.all(
-                                  color: Colors.white12,
-                                ),
+                                borderRadius: BorderRadius.circular(18.r),
+                                border: Border.all(color: Colors.white12),
                               ),
                               child: Center(
                                 child: Text(
@@ -3322,9 +3166,7 @@ class _WhyPostBottomSheetState
                           flex: 2,
                           child: GestureDetector(
                             onTap: () async {
-
-                              final text = widget
-                                  .descriptionController.text
+                              final text = widget.descriptionController.text
                                   .trim();
 
                               if (text.isEmpty) {
@@ -3348,12 +3190,10 @@ class _WhyPostBottomSheetState
                               Navigator.pop(context, text);
                             },
                             child: AnimatedContainer(
-                              duration:
-                              const Duration(milliseconds: 250),
+                              duration: const Duration(milliseconds: 250),
                               height: 52.h,
                               decoration: BoxDecoration(
-                                borderRadius:
-                                BorderRadius.circular(18.r),
+                                borderRadius: BorderRadius.circular(18.r),
                                 gradient: const LinearGradient(
                                   colors: [
                                     Color(0xFF6C63FF),
@@ -3362,8 +3202,9 @@ class _WhyPostBottomSheetState
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF7B61FF)
-                                        .withOpacity(0.45),
+                                    color: const Color(
+                                      0xFF7B61FF,
+                                    ).withOpacity(0.45),
                                     blurRadius: 18,
                                     offset: const Offset(0, 8),
                                   ),
@@ -3372,38 +3213,35 @@ class _WhyPostBottomSheetState
                               child: Center(
                                 child: _isSubmitting
                                     ? SizedBox(
-                                  width: 20.w,
-                                  height: 20.w,
-                                  child:
-                                  const CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
+                                        width: 20.w,
+                                        height: 20.w,
+                                        child: const CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
                                     : Row(
-                                  mainAxisAlignment:
-                                  MainAxisAlignment.center,
-                                  children: [
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.send_rounded,
+                                            color: Colors.white,
+                                            size: 18.w,
+                                          ),
 
-                                    Icon(
-                                      Icons.send_rounded,
-                                      color: Colors.white,
-                                      size: 18.w,
-                                    ),
+                                          SizedBox(width: 8.w),
 
-                                    SizedBox(width: 8.w),
-
-                                    Text(
-                                      "Submit Feedback",
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 14.sp,
-                                        fontWeight:
-                                        FontWeight.w700,
+                                          Text(
+                                            "Submit Feedback",
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 14.sp,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                  ],
-                                ),
                               ),
                             ),
                           ),
@@ -3486,17 +3324,14 @@ class _InviteCard extends StatelessWidget {
           const Text(
             "Invite Friends\nto Chat",
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 11,
-              height: 1.2,
-            ),
+            style: TextStyle(color: Colors.white, fontSize: 11, height: 1.2),
           ),
         ],
       ),
     );
   }
 }
+
 class SendToFriendsSheet extends StatefulWidget {
   final List<Friend> friends;
   final String shareText;
@@ -3629,15 +3464,16 @@ class _SendToFriendsSheetState extends State<SendToFriendsSheet> {
           height: MediaQuery.of(context).size.height * 0.85,
           child: Column(
             children: [
-
               /// HEADER
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
                     const Spacer(),
-                    const Text("Send to",
-                        style: TextStyle(color: Colors.white, fontSize: 16)),
+                    const Text(
+                      "Send to",
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
                     const Spacer(),
                     GestureDetector(
                       onTap: _isSending ? null : () => Navigator.pop(context),
@@ -3645,294 +3481,313 @@ class _SendToFriendsSheetState extends State<SendToFriendsSheet> {
                         Icons.close,
                         color: _isSending ? Colors.white38 : Colors.white,
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),
 
-            /// SEARCH
-            // Padding(
-            //   padding: const EdgeInsets.symmetric(horizontal: 16),
-            //   child: TextField(
-            //     controller: _searchController,
-            //     style: const TextStyle(color: Colors.white),
-            //     decoration: InputDecoration(
-            //       hintText: "Search",
-            //       hintStyle: TextStyle(color: Colors.white54),
-            //       filled: true,
-            //       fillColor: Colors.grey[900],
-            //       border: OutlineInputBorder(
-            //         borderRadius: BorderRadius.circular(30),
-            //         borderSide: BorderSide.none,
-            //       ),
-            //     ),
-            //   ),
-            // ),
+              /// SEARCH
+              // Padding(
+              //   padding: const EdgeInsets.symmetric(horizontal: 16),
+              //   child: TextField(
+              //     controller: _searchController,
+              //     style: const TextStyle(color: Colors.white),
+              //     decoration: InputDecoration(
+              //       hintText: "Search",
+              //       hintStyle: TextStyle(color: Colors.white54),
+              //       filled: true,
+              //       fillColor: Colors.grey[900],
+              //       border: OutlineInputBorder(
+              //         borderRadius: BorderRadius.circular(30),
+              //         borderSide: BorderSide.none,
+              //       ),
+              //     ),
+              //   ),
+              // ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 6.h),
+                child: Container(
+                  height: 48.h,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2A2A2A),
+                    borderRadius: BorderRadius.circular(30.r),
+                  ),
+                  child: Row(
+                    children: [
+                      SizedBox(width: 10.w),
+                      Icon(Icons.search, color: Colors.white54, size: 25),
+                      SizedBox(width: 5.w),
 
-            Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 6.h),
-              child: Container(
-                height: 48.h,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2A2A2A),
-                  borderRadius: BorderRadius.circular(30.r),
+                      Expanded(
+                        child: TextField(
+                          controller: _searchController,
+                          style: const TextStyle(color: Colors.white),
+                          cursorColor: Colors.white,
+
+                          decoration: const InputDecoration(
+                            hintText: "Search friends",
+                            hintStyle: TextStyle(color: Colors.white54),
+
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            errorBorder: InputBorder.none,
+                            focusedErrorBorder: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                      ValueListenableBuilder(
+                        valueListenable: _searchController,
+                        builder: (_, TextEditingValue value, __) {
+                          if (value.text.isEmpty) {
+                            return const SizedBox(); // ❌ hide icon when typing
+                          }
+                          return GestureDetector(
+                            onTap: () {
+                              _searchController.clear();
+                              setState(() {
+                                _filtered = widget.friends;
+                              });
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 12.w),
+                              child: Icon(Icons.close, color: Colors.white),
+                            ),
+                          );
+                        },
+                      ),
+
+                      // GestureDetector(
+                      //   onTap: () {
+                      //     _searchController.clear();
+                      //     setState(() {
+                      //       _filtered = widget.friends;
+                      //     });
+                      //   },
+                      //   child: Padding(
+                      //     padding: EdgeInsets.symmetric(horizontal: 12.w),
+                      //     child: Icon(Icons.close, color: Colors.white),
+                      //   ),
+                      // ),
+                    ],
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    SizedBox(width: 10.w),
-                    Icon(Icons.search, color: Colors.white54, size: 25),
-                    SizedBox(width: 5.w),
+              ),
+              const SizedBox(height: 10),
 
-                    Expanded(
+              /// LIST
+              Expanded(
+                child: ListView.builder(
+                  itemCount: _filtered.length,
+                  itemBuilder: (_, i) {
+                    final f = _filtered[i];
+                    final selected = _selected.contains(f);
+
+                    return ListTile(
+                      onTap: () => _toggleSelect(f),
+                      leading: CircleAvatar(child: Text(f.fullName[0])),
+                      title: Text(
+                        f.fullName,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                      // trailing: Icon(
+                      //   selected
+                      //       ? Icons.radio_button_checked
+                      //       : Icons.radio_button_off,
+                      //   color: selected ? Colors.red : Colors.white54,
+                      // ),
+                      trailing: Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(6), // rectangle
+                          border: Border.all(
+                            color: selected ? Colors.red : Colors.white54,
+                            width: 2,
+                          ),
+                          color: selected ? Colors.red : Colors.transparent,
+                        ),
+                        child: selected
+                            ? const Icon(
+                                Icons.check,
+                                size: 14,
+                                color: Colors.white,
+                              )
+                            : null,
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              /// MESSAGE + EMOJI
+              // Container(
+              //   padding: const EdgeInsets.all(12),
+              //   child: Column(
+              //     children: [
+              //       TextField(
+              //         controller: _messageController,
+              //         style: const TextStyle(color: Colors.white),
+              //         decoration: InputDecoration(
+              //           hintText: "Write a message...",
+              //           hintStyle: TextStyle(color: Colors.white54),
+              //           filled: true,
+              //           fillColor: Colors.grey[900],
+              //           border: OutlineInputBorder(
+              //             borderRadius: BorderRadius.circular(12),
+              //             borderSide: BorderSide.none,
+              //           ),
+              //         ),
+              //       ),
+              //
+              //       const SizedBox(height: 8),
+              //
+              //       Row(
+              //         mainAxisAlignment: MainAxisAlignment.spaceAround,
+              //         children: const [
+              //           Text("😂"),
+              //           Text("😍"),
+              //           Text("🔥"),
+              //           Text("👍"),
+              //           Text("🙏"),
+              //         ],
+              //       ),
+              //
+              //       const SizedBox(height: 10),
+              //
+              //       /// SEND BUTTON
+              //       SizedBox(
+              //         width: double.infinity,
+              //         child: ElevatedButton(
+              //           onPressed: _send,
+              //           style: ElevatedButton.styleFrom(
+              //             backgroundColor: Colors.red,
+              //             padding: const EdgeInsets.symmetric(vertical: 14),
+              //           ),
+              //           child: const Text("Send"),
+              //         ),
+              //       )
+              //     ],
+              //   ),
+              // )
+              /// MESSAGE + EMOJI (PREMIUM + FUNCTIONAL)
+              Container(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    /// ✍️ MESSAGE FIELD
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E1E1E),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                       child: TextField(
-                        controller: _searchController,
+                        controller: _messageController,
                         style: const TextStyle(color: Colors.white),
                         cursorColor: Colors.white,
+                        focusNode: _messageFocus, // ✅ IMPORTANT
+
+                        maxLines: null,
 
                         decoration: const InputDecoration(
-                          hintText: "Search friends",
+                          hintText: "Write a message...",
                           hintStyle: TextStyle(color: Colors.white54),
 
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          focusedErrorBorder: InputBorder.none,
                         ),
                       ),
                     ),
-                    ValueListenableBuilder(
-                      valueListenable: _searchController,
-                      builder: (_, TextEditingValue value, __) {
-                        if (value.text.isEmpty) {
-                          return const SizedBox(); // ❌ hide icon when typing
-                        }
-                        return GestureDetector(
-                          onTap: () {
-                            _searchController.clear();
-                            setState(() {
-                              _filtered = widget.friends;
-                            });
-                          },
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12.w),
-                            child: Icon(Icons.close, color: Colors.white),
-                          ),
-                        );
-                      },
+
+                    const SizedBox(height: 10),
+
+                    /// 😊 EMOJI PICKER (SCROLLABLE + CLICK INSERT)
+                    SizedBox(
+                      height: 36,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children:
+                            [
+                              "😂",
+                              "😍",
+                              "🔥",
+                              "👍",
+                              "🙏",
+                              "😎",
+                              "🥺",
+                              "🎉",
+                              "💯",
+                              "❤️",
+                            ].map((emoji) {
+                              return GestureDetector(
+                                onTap: () => _addEmoji(emoji),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                  child: Text(
+                                    emoji,
+                                    style: const TextStyle(fontSize: 22),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                      ),
                     ),
 
-                    // GestureDetector(
-                    //   onTap: () {
-                    //     _searchController.clear();
-                    //     setState(() {
-                    //       _filtered = widget.friends;
-                    //     });
-                    //   },
-                    //   child: Padding(
-                    //     padding: EdgeInsets.symmetric(horizontal: 12.w),
-                    //     child: Icon(Icons.close, color: Colors.white),
-                    //   ),
-                    // ),
+                    const SizedBox(height: 12),
+
+                    /// 🚀 SEND BUTTON
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: _isSending || _selected.isEmpty
+                            ? null
+                            : _send,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.brandRed,
+                          disabledBackgroundColor: AppColors.brandRed
+                              .withValues(alpha: 0.7),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: _isSending
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                "Send",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                  color: Colors.white,
+                                ),
+                              ),
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 10),
-
-            /// LIST
-            Expanded(
-              child: ListView.builder(
-                itemCount: _filtered.length,
-                itemBuilder: (_, i) {
-                  final f = _filtered[i];
-                  final selected = _selected.contains(f);
-
-                  return ListTile(
-                    onTap: () => _toggleSelect(f),
-                    leading: CircleAvatar(
-                      child: Text(f.fullName[0]),
-                    ),
-                    title: Text(f.fullName,
-                        style: const TextStyle(color: Colors.white)),
-                    // trailing: Icon(
-                    //   selected
-                    //       ? Icons.radio_button_checked
-                    //       : Icons.radio_button_off,
-                    //   color: selected ? Colors.red : Colors.white54,
-                    // ),
-                    trailing: Container(
-                      width: 22,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(6), // rectangle
-                        border: Border.all(
-                          color: selected ? Colors.red : Colors.white54,
-                          width: 2,
-                        ),
-                        color: selected ? Colors.red : Colors.transparent,
-                      ),
-                      child: selected
-                          ? const Icon(Icons.check, size: 14, color: Colors.white)
-                          : null,
-                    ),
-                  );
-                },
-              ),
-            ),
-
-            /// MESSAGE + EMOJI
-            // Container(
-            //   padding: const EdgeInsets.all(12),
-            //   child: Column(
-            //     children: [
-            //       TextField(
-            //         controller: _messageController,
-            //         style: const TextStyle(color: Colors.white),
-            //         decoration: InputDecoration(
-            //           hintText: "Write a message...",
-            //           hintStyle: TextStyle(color: Colors.white54),
-            //           filled: true,
-            //           fillColor: Colors.grey[900],
-            //           border: OutlineInputBorder(
-            //             borderRadius: BorderRadius.circular(12),
-            //             borderSide: BorderSide.none,
-            //           ),
-            //         ),
-            //       ),
-            //
-            //       const SizedBox(height: 8),
-            //
-            //       Row(
-            //         mainAxisAlignment: MainAxisAlignment.spaceAround,
-            //         children: const [
-            //           Text("😂"),
-            //           Text("😍"),
-            //           Text("🔥"),
-            //           Text("👍"),
-            //           Text("🙏"),
-            //         ],
-            //       ),
-            //
-            //       const SizedBox(height: 10),
-            //
-            //       /// SEND BUTTON
-            //       SizedBox(
-            //         width: double.infinity,
-            //         child: ElevatedButton(
-            //           onPressed: _send,
-            //           style: ElevatedButton.styleFrom(
-            //             backgroundColor: Colors.red,
-            //             padding: const EdgeInsets.symmetric(vertical: 14),
-            //           ),
-            //           child: const Text("Send"),
-            //         ),
-            //       )
-            //     ],
-            //   ),
-            // )
-            /// MESSAGE + EMOJI (PREMIUM + FUNCTIONAL)
-            Container(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                children: [
-
-                  /// ✍️ MESSAGE FIELD
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E1E),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: TextField(
-                      controller: _messageController,
-                      style: const TextStyle(color: Colors.white),
-                      cursorColor: Colors.white,
-                      focusNode: _messageFocus, // ✅ IMPORTANT
-
-                      maxLines: null,
-
-                      decoration: const InputDecoration(
-                        hintText: "Write a message...",
-                        hintStyle: TextStyle(color: Colors.white54),
-
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  /// 😊 EMOJI PICKER (SCROLLABLE + CLICK INSERT)
-                  SizedBox(
-                    height: 36,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        "😂","😍","🔥","👍","🙏","😎","🥺","🎉","💯","❤️"
-                      ].map((emoji) {
-                        return GestureDetector(
-                          onTap: () => _addEmoji(emoji),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            child: Text(
-                              emoji,
-                              style: const TextStyle(fontSize: 22),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  /// 🚀 SEND BUTTON
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed:
-                          _isSending || _selected.isEmpty ? null : _send,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.brandRed,
-                        disabledBackgroundColor:
-                            AppColors.brandRed.withValues(alpha: 0.7),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                      child: _isSending
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              "Send",
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
-                                color: Colors.white,
-                              ),
-                            ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
             ],
           ),
         ),
       ),
     );
   }
+
   // void _addEmoji(String emoji) {
   //   final text = _messageController.text;
   //   final selection = _messageController.selection;
@@ -3996,14 +3851,15 @@ class _FriendCard extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(1000.r),
-                  child: friend.userImage != null && friend.userImage!.isNotEmpty
+                  child:
+                      friend.userImage != null && friend.userImage!.isNotEmpty
                       ? Image.network(
-                    friend.userImage!,
-                    width: 62.w,
-                    height: 62.w,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _avatarFallback(),
-                  )
+                          friend.userImage!,
+                          width: 62.w,
+                          height: 62.w,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => _avatarFallback(),
+                        )
                       : _avatarFallback(),
                 ),
                 Positioned(
@@ -4016,7 +3872,11 @@ class _FriendCard extends StatelessWidget {
                       color: const Color(0xFF34C759),
                       borderRadius: BorderRadius.circular(5.r),
                     ),
-                    child: Icon(Icons.chat_bubble, size: 12.w, color: Colors.white),
+                    child: Icon(
+                      Icons.chat_bubble,
+                      size: 12.w,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],
@@ -4027,10 +3887,7 @@ class _FriendCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
-                fontSize: 11.sp,
-                color: Colors.white,
-              ),
+              style: GoogleFonts.inter(fontSize: 11.sp, color: Colors.white),
             ),
           ],
         ),
@@ -4086,10 +3943,7 @@ class _AppShareCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
-                fontSize: 11.sp,
-                color: Colors.white,
-              ),
+              style: GoogleFonts.inter(fontSize: 11.sp, color: Colors.white),
             ),
           ],
         ),
@@ -4138,10 +3992,7 @@ class _ActionRow extends StatelessWidget {
           ),
         ),
         if (showDivider)
-          Divider(
-            height: 1,
-            color: Colors.white.withOpacity(0.1),
-          ),
+          Divider(height: 1, color: Colors.white.withOpacity(0.1)),
       ],
     );
   }

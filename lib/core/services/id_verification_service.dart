@@ -49,16 +49,14 @@ class IdVerificationService {
     } on DioException catch (e) {
       return {
         'success': false,
-        'message': e.response?.data?['message'] ??
-                   e.message ??
-                   'Network error occurred',
+        'message':
+            e.response?.data?['message'] ??
+            e.message ??
+            'Network error occurred',
         'statusCode': e.response?.statusCode,
       };
     } catch (e) {
-      return {
-        'success': false,
-        'message': e.toString(),
-      };
+      return {'success': false, 'message': e.toString()};
     }
   }
 }

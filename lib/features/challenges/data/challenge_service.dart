@@ -33,14 +33,11 @@ class ChallengeService {
 
       return ChallengeResponse.fromJson(response.data);
     } on DioException catch (e) {
-
       rethrow;
     } catch (e, stack) {
-
       rethrow;
     }
   }
-
 
   Future<GroupResponse> createGroup({
     required CreateGroupRequest request,
@@ -68,7 +65,6 @@ class ChallengeService {
       rethrow;
     }
   }
-
 
   Future<String?> uploadImage({
     required File file,

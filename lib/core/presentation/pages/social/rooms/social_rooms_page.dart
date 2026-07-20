@@ -143,76 +143,74 @@ class _SocialRoomsPageState extends State<SocialRoomsPage>
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 0),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _SearchRow(
-                  localizations: localizations,
-                  onAddRoomTap: () => context.push(AppRoutes.socialNewRoom),
-                  isArtSelected: false,
-                ),
-                SizedBox(height: 25.h),
-                _CategoryFilterBar(
-                  localizations: localizations,
-                  publicCategories: provider.publicCategories,
-                  selectedIndex: _selectedFilterIndex,
-                  onFilterSelected: (index, categoryId) {
-                    setState(() {
-                      _selectedFilterIndex = index;
-                      _selectedCategoryId = categoryId;
-                    });
-                    // Load sub-categories if a category is selected
-                    if (categoryId != null) {
-                      provider.loadRoomSubCategories(
-                        roomCategoriesId: categoryId,
-                      );
-                    }
-                  },
-                ),
-              ],
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 0),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _SearchRow(
+                    localizations: localizations,
+                    onAddRoomTap: () => context.push(AppRoutes.socialNewRoom),
+                    isArtSelected: false,
+                  ),
+                  SizedBox(height: 25.h),
+                  _CategoryFilterBar(
+                    localizations: localizations,
+                    publicCategories: provider.publicCategories,
+                    selectedIndex: _selectedFilterIndex,
+                    onFilterSelected: (index, categoryId) {
+                      setState(() {
+                        _selectedFilterIndex = index;
+                        _selectedCategoryId = categoryId;
+                      });
+                      // Load sub-categories if a category is selected
+                      if (categoryId != null) {
+                        provider.loadRoomSubCategories(
+                          roomCategoriesId: categoryId,
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        // Categories Section (Public)
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 16.h),
-          sliver: SliverToBoxAdapter(
-            child: _RoomsSectionTitle(
-              title: localizations.translate(
-                          'socialRoomsCategoriesSectionTitle',
-                        ) ??
-                  'Categories',
+          // Categories Section (Public)
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 16.h),
+            sliver: SliverToBoxAdapter(
+              child: _RoomsSectionTitle(
+                title:
+                    localizations.translate(
+                      'socialRoomsCategoriesSectionTitle',
+                    ) ??
+                    'Categories',
+              ),
             ),
           ),
-        ),
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
-          sliver: SliverToBoxAdapter(
-            child: _selectedCategoryId != null
-                ? _buildApiSubCategories(
-              localizations,
-              context,
-              provider,
-                  )
-                : _buildApiCategories(
-                    localizations,
-                    context,
-                    provider.publicCategories,
-                    selectedCategoryId: null,
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            sliver: SliverToBoxAdapter(
+              child: _selectedCategoryId != null
+                  ? _buildApiSubCategories(localizations, context, provider)
+                  : _buildApiCategories(
+                      localizations,
+                      context,
+                      provider.publicCategories,
+                      selectedCategoryId: null,
+                    ),
             ),
           ),
-        ),
 
-        // Trending Activity Section
+          // Trending Activity Section
           SliverPadding(
             padding: EdgeInsets.fromLTRB(20.w, 32.h, 20.w, 0),
             sliver: SliverToBoxAdapter(
               child: _RoomsSectionTitle(
-              title: localizations.translate(
+                title:
+                    localizations.translate(
                       'socialRoomsTrendingSectionTitle',
                     ) ??
                     'Trending Activity',
@@ -238,45 +236,46 @@ class _SocialRoomsPageState extends State<SocialRoomsPage>
             ),
           ),
 
-        // Private Rooms Section
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(20.w, 32.h, 20.w, 16.h),
-          sliver: SliverToBoxAdapter(
-            child: _RoomsSectionTitle(
-              title: localizations.translate('socialRoomsPrivateRooms') ??
-                  'Private Rooms',
+          // Private Rooms Section
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(20.w, 32.h, 20.w, 16.h),
+            sliver: SliverToBoxAdapter(
+              child: _RoomsSectionTitle(
+                title:
+                    localizations.translate('socialRoomsPrivateRooms') ??
+                    'Private Rooms',
+              ),
             ),
           ),
-        ),
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
-          sliver: SliverToBoxAdapter(
-            child: provider.privateCategories.isEmpty
-                ? Padding(
-                    padding: EdgeInsets.symmetric(vertical: 20.h),
-                    child: Center(
-                      child: Text(
-                        localizations.translate(
-                              'socialRoomsNoPrivateCategories',
-                            ) ??
-                            'No private rooms available',
-                        style: AppTypography.bodyMedium.copyWith(
-                          fontSize: 14.sp,
-                          color: Colors.white.withOpacity(0.6),
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            sliver: SliverToBoxAdapter(
+              child: provider.privateCategories.isEmpty
+                  ? Padding(
+                      padding: EdgeInsets.symmetric(vertical: 20.h),
+                      child: Center(
+                        child: Text(
+                          localizations.translate(
+                                'socialRoomsNoPrivateCategories',
+                              ) ??
+                              'No private rooms available',
+                          style: AppTypography.bodyMedium.copyWith(
+                            fontSize: 14.sp,
+                            color: Colors.white.withOpacity(0.6),
+                          ),
                         ),
                       ),
+                    )
+                  : _buildApiCategories(
+                      localizations,
+                      context,
+                      provider.privateCategories,
+                      selectedCategoryId: null,
                     ),
-                  )
-                : _buildApiCategories(
-                    localizations,
-                    context,
-                    provider.privateCategories,
-                    selectedCategoryId: null,
-                  ),
+            ),
           ),
-        ),
-        SliverToBoxAdapter(child: SizedBox(height: 40.h)),
-      ],
+          SliverToBoxAdapter(child: SizedBox(height: 40.h)),
+        ],
       ),
     );
   }

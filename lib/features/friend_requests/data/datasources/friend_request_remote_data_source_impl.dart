@@ -61,9 +61,7 @@ class FriendRequestRemoteDataSourceImpl
     try {
       final response = await _dioClient.post(
         ApiEndpoints.sendFriendRequest,
-        data: {
-          'receiverId': receiverId,
-        },
+        data: {'receiverId': receiverId},
       );
 
       if (response.statusCode != 200 && response.statusCode != 201) {
@@ -111,7 +109,9 @@ class FriendRequestRemoteDataSourceImpl
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
-        throw const NotFoundException('Accept friend request endpoint not found');
+        throw const NotFoundException(
+          'Accept friend request endpoint not found',
+        );
       } else if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.sendTimeout ||
           e.type == DioExceptionType.receiveTimeout ||
@@ -148,7 +148,9 @@ class FriendRequestRemoteDataSourceImpl
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
-        throw const NotFoundException('Reject friend request endpoint not found');
+        throw const NotFoundException(
+          'Reject friend request endpoint not found',
+        );
       } else if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.sendTimeout ||
           e.type == DioExceptionType.receiveTimeout ||
@@ -259,9 +261,7 @@ class FriendRequestRemoteDataSourceImpl
   @override
   Future<Map<String, dynamic>> followUser(String userId) async {
     try {
-      final response = await _dioClient.post(
-        ApiEndpoints.followUser(userId),
-      );
+      final response = await _dioClient.post(ApiEndpoints.followUser(userId));
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         return response.data as Map<String, dynamic>;
@@ -286,9 +286,7 @@ class FriendRequestRemoteDataSourceImpl
   @override
   Future<Map<String, dynamic>> unfollowUser(String userId) async {
     try {
-      final response = await _dioClient.post(
-        ApiEndpoints.unfollowUser(userId),
-      );
+      final response = await _dioClient.post(ApiEndpoints.unfollowUser(userId));
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         return response.data as Map<String, dynamic>;

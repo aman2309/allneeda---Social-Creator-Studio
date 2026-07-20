@@ -28,23 +28,19 @@ class StripePaymentRepositoryImpl implements StripePaymentRepository {
       );
       return Right(response);
     } on ServerException catch (e) {
-      return Left(
-        ServerFailure(message: e.message, statusCode: e.statusCode),
-      );
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
     } on NotFoundException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: 404));
     } catch (e) {
-      return Left(
-        ServerFailure(message: 'Unexpected error: ${e.toString()}'),
-      );
+      return Left(ServerFailure(message: 'Unexpected error: ${e.toString()}'));
     }
   }
 
   @override
   Future<Either<Failure, StripeConfirmPaymentIntentResponse>>
-      confirmPaymentIntent({
+  confirmPaymentIntent({
     required String paymentIntentId,
     required String paymentMethodId,
   }) async {
@@ -55,18 +51,13 @@ class StripePaymentRepositoryImpl implements StripePaymentRepository {
       );
       return Right(response);
     } on ServerException catch (e) {
-      return Left(
-        ServerFailure(message: e.message, statusCode: e.statusCode),
-      );
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
     } on NotFoundException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: 404));
     } catch (e) {
-      return Left(
-        ServerFailure(message: 'Unexpected error: ${e.toString()}'),
-      );
+      return Left(ServerFailure(message: 'Unexpected error: ${e.toString()}'));
     }
   }
 }
-

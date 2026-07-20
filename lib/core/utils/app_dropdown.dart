@@ -34,8 +34,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
 
   final ScrollController _scrollController = ScrollController();
 
-  final Duration _animationDuration =
-  const Duration(milliseconds: 180);
+  final Duration _animationDuration = const Duration(milliseconds: 180);
 
   @override
   void dispose() {
@@ -63,7 +62,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
 
   void _showOverlay() {
     final RenderBox renderBox =
-    _fieldKey.currentContext!.findRenderObject() as RenderBox;
+        _fieldKey.currentContext!.findRenderObject() as RenderBox;
 
     final Size size = renderBox.size;
 
@@ -73,8 +72,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
 
     final double maxHeight = widget.maxHeight ?? 260.h;
 
-    final double spaceBelow =
-        screenHeight - position.dy - size.height;
+    final double spaceBelow = screenHeight - position.dy - size.height;
 
     final bool openUp = spaceBelow < maxHeight;
 
@@ -92,17 +90,13 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
       if (!_scrollController.hasClients) return;
 
       _scrollController.jumpTo(
-        initialOffset.clamp(
-          0.0,
-          _scrollController.position.maxScrollExtent,
-        ),
+        initialOffset.clamp(0.0, _scrollController.position.maxScrollExtent),
       );
     });
     _overlay = OverlayEntry(
       builder: (_) {
         return Stack(
           children: [
-
             Positioned.fill(
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
@@ -116,9 +110,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
 
               offset: Offset(
                 0,
-                openUp
-                    ? -(maxHeight + 6.h)
-                    : size.height + 6.h,
+                openUp ? -(maxHeight + 6.h) : size.height + 6.h,
               ),
 
               child: Material(
@@ -159,22 +151,19 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
       _opened = true;
     });
   }
+
   Widget _buildDropdown(double width) {
     return Container(
       width: width,
 
-      constraints: BoxConstraints(
-        maxHeight: widget.maxHeight ?? 260.h,
-      ),
+      constraints: BoxConstraints(maxHeight: widget.maxHeight ?? 260.h),
 
       decoration: BoxDecoration(
         color: const Color(0xff151515),
 
         borderRadius: BorderRadius.circular(18.r),
 
-        border: Border.all(
-          color: const Color(0xff303030),
-        ),
+        border: Border.all(color: const Color(0xff303030)),
 
         boxShadow: [
           BoxShadow(
@@ -202,13 +191,10 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
 
             itemCount: widget.items.length,
 
-            separatorBuilder: (_, __) => Divider(
-              height: 1,
-              color: const Color(0xff303030),
-            ),
+            separatorBuilder: (_, __) =>
+                Divider(height: 1, color: const Color(0xff303030)),
 
             itemBuilder: (_, index) {
-
               final item = widget.items[index];
 
               final selected = widget.value == item;
@@ -221,8 +207,8 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
 
                 child: AnimatedContainer(
                   duration: _animationDuration,
-                  // duration: const Duration(milliseconds: 120),
 
+                  // duration: const Duration(milliseconds: 120),
                   height: 58.h,
 
                   padding: EdgeInsets.symmetric(horizontal: 22.w),
@@ -242,6 +228,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
       ),
     );
   }
+
   @override
   Widget build(BuildContext context) {
     return CompositedTransformTarget(
@@ -255,21 +242,19 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
           decoration: BoxDecoration(
             color: const Color(0xff151515),
             borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(
-              color: const Color(0xff303030),
-            ),
+            border: Border.all(color: const Color(0xff303030)),
           ),
           child: Row(
             children: [
               Expanded(
                 child: widget.value == null
                     ? Text(
-                  widget.hint,
-                  style: TextStyle(
-                    color: Colors.white38,
-                    fontSize: 16.sp,
-                  ),
-                )
+                        widget.hint,
+                        style: TextStyle(
+                          color: Colors.white38,
+                          fontSize: 16.sp,
+                        ),
+                      )
                     : widget.itemBuilder(widget.value as T),
               ),
               AnimatedRotation(

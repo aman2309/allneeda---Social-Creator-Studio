@@ -54,11 +54,11 @@ class SocialTextOverlayDraggableLayer extends StatelessWidget {
     final mediaRect = useCover
         ? (Offset.zero & containerSize)
         : (mediaAspectRatio != null && mediaAspectRatio! > 0
-            ? SocialTextOverlayItem.mediaDisplayRectForContain(
-                containerSize: containerSize,
-                mediaAspectRatio: mediaAspectRatio!,
-              )
-            : Offset.zero & containerSize);
+              ? SocialTextOverlayItem.mediaDisplayRectForContain(
+                  containerSize: containerSize,
+                  mediaAspectRatio: mediaAspectRatio!,
+                )
+              : Offset.zero & containerSize);
 
     final sourceFallback = fallbackSourceSize ?? containerSize;
     final layouts = <_OverlayLayout>[];
@@ -86,31 +86,29 @@ class SocialTextOverlayDraggableLayer extends StatelessWidget {
                   : () => onOverlayTap!(layout.overlay),
               onPanUpdate: (details) {
                 final newLeft = (layout.displayTopLeft.dx + details.delta.dx)
-                    .clamp(
-                      mediaRect.left,
-                      mediaRect.right - layout.boxWidth,
-                    );
+                    .clamp(mediaRect.left, mediaRect.right - layout.boxWidth);
                 final newTop = (layout.displayTopLeft.dy + details.delta.dy)
-                    .clamp(
-                      mediaRect.top,
-                      mediaRect.bottom - layout.boxHeight,
-                    );
+                    .clamp(mediaRect.top, mediaRect.bottom - layout.boxHeight);
                 final newDisplay = Offset(newLeft, newTop);
                 final source = sourceFallback;
                 final newPosition =
                     SocialTextOverlayItem.sourcePositionFromDisplayTopLeft(
-                  displayTopLeft: newDisplay,
-                  mediaRect: mediaRect,
-                  sourceCanvasSize: source,
-                );
+                      displayTopLeft: newDisplay,
+                      mediaRect: mediaRect,
+                      sourceCanvasSize: source,
+                    );
 
                 final aspect = mediaRect.width / mediaRect.height;
                 final normX =
-                    ((newDisplay.dx - mediaRect.left) / mediaRect.width)
-                        .clamp(0.0, 1.0);
+                    ((newDisplay.dx - mediaRect.left) / mediaRect.width).clamp(
+                      0.0,
+                      1.0,
+                    );
                 final normY =
-                    ((newDisplay.dy - mediaRect.top) / mediaRect.height)
-                        .clamp(0.0, 1.0);
+                    ((newDisplay.dy - mediaRect.top) / mediaRect.height).clamp(
+                      0.0,
+                      1.0,
+                    );
 
                 onOverlayUpdated(
                   layout.overlay.copyWith(
@@ -142,8 +140,9 @@ class SocialTextOverlayDraggableLayer extends StatelessWidget {
     required Size sourceFallback,
   }) {
     final source = overlay.originalCanvasSize ?? sourceFallback;
-    final displayText =
-        overlay.isUppercase ? overlay.text.toUpperCase() : overlay.text;
+    final displayText = overlay.isUppercase
+        ? overlay.text.toUpperCase()
+        : overlay.text;
     final fontSize = overlay.fontSize.sp.clamp(12.0, 72.0);
     final textStyle = overlay.googleTextStyle(fontSize);
 
@@ -197,10 +196,14 @@ class SocialTextOverlayDraggableLayer extends StatelessWidget {
     final boxWidth = textPainter.width + padH;
     final boxHeight = textPainter.height + padV;
 
-    final left = displayTopLeft.dx
-        .clamp(mediaRect.left, mediaRect.right - boxWidth);
-    final top = displayTopLeft.dy
-        .clamp(mediaRect.top, mediaRect.bottom - boxHeight);
+    final left = displayTopLeft.dx.clamp(
+      mediaRect.left,
+      mediaRect.right - boxWidth,
+    );
+    final top = displayTopLeft.dy.clamp(
+      mediaRect.top,
+      mediaRect.bottom - boxHeight,
+    );
 
     final maxLineWidth = SocialTextOverlayItem.overlayMaxTextWidth(
       Size(mediaRect.width, mediaRect.height),
@@ -220,8 +223,7 @@ class SocialTextOverlayDraggableLayer extends StatelessWidget {
         ? Container(
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
             decoration: BoxDecoration(
-              color: overlay.backgroundColor ??
-                  Colors.black.withOpacity(0.5),
+              color: overlay.backgroundColor ?? Colors.black.withOpacity(0.5),
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: textWidget,

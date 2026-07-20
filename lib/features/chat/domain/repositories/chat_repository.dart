@@ -59,4 +59,3 @@ abstract class ChatRepository {
   /// Disconnect from socket
   Future<Either<Failure, void>> disconnect();
 }
-

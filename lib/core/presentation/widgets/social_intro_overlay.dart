@@ -345,6 +345,7 @@ class _SocialIntroOverlayState extends State<SocialIntroOverlay>
         Container(
           color: Colors.black.withOpacity(0.4), // light dim only
         ),
+
         /// 🔥 COACHMARK
         _AnimatedCoachMark(
           controller: _animController,
@@ -421,7 +422,7 @@ class _AnimatedCoachMark extends StatelessWidget {
                         color: Colors.black.withOpacity(0.2),
                         blurRadius: 20,
                         offset: const Offset(0, 8),
-                      )
+                      ),
                     ],
                   ),
                   child: Column(
@@ -454,7 +455,6 @@ class _AnimatedCoachMark extends StatelessWidget {
                             child: Text(isFirst ? "Skip" : "Prev"),
                           ),
                           ElevatedButton(
-
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFFFF467E),
                               shape: RoundedRectangleBorder(
@@ -465,7 +465,7 @@ class _AnimatedCoachMark extends StatelessWidget {
                             child: Text(isLast ? "Done" : "Next"),
                           ),
                         ],
-                      )
+                      ),
                     ],
                   ),
                 ),
@@ -490,9 +490,10 @@ class _BouncingArrowState extends State<_BouncingArrow>
   @override
   void initState() {
     super.initState();
-    _controller =
-    AnimationController(vsync: this, duration: const Duration(milliseconds: 800))
-      ..repeat(reverse: true);
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    )..repeat(reverse: true);
   }
 
   @override
@@ -505,11 +506,7 @@ class _BouncingArrowState extends State<_BouncingArrow>
           child: child,
         );
       },
-      child: const Icon(
-        Icons.arrow_drop_down,
-        color: Colors.white,
-        size: 40,
-      ),
+      child: const Icon(Icons.arrow_drop_down, color: Colors.white, size: 40),
     );
   }
 }

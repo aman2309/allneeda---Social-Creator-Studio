@@ -298,7 +298,8 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
 
   Future<void> _initDefaultFromIp() async {
     try {
-      final ipCode = await CountrySelectionBottomSheet.getDefaultCountryCodeFromIp();
+      final ipCode =
+          await CountrySelectionBottomSheet.getDefaultCountryCodeFromIp();
       if (ipCode != null && mounted && ipCode != _selectedCountryCode) {
         setState(() => _updateCountryCode(ipCode));
         widget.onCountryCodeChanged?.call(ipCode);
@@ -352,8 +353,9 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
             children: [
               // Country selector
               GestureDetector(
-                onTap:
-                widget.enabled ? () => _showCountrySelector(context) : null,
+                onTap: widget.enabled
+                    ? () => _showCountrySelector(context)
+                    : null,
                 child: Container(
                   width: 75.w,
                   height: widget.height ?? 46.h,
@@ -361,9 +363,7 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                   decoration: BoxDecoration(
                     color: const Color(0xFF0F0F10),
                     border: Border.all(
-                      color: hasError
-                          ? Colors.red
-                          : const Color(0xFF2B2B2B),
+                      color: hasError ? Colors.red : const Color(0xFF2B2B2B),
                       width: 1,
                     ),
                     borderRadius: BorderRadius.only(
@@ -460,9 +460,7 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                   decoration: BoxDecoration(
                     color: const Color(0xFF0F0F10),
                     border: Border.all(
-                      color: hasError
-                          ? Colors.red
-                          : const Color(0xFF2B2B2B),
+                      color: hasError ? Colors.red : const Color(0xFF2B2B2B),
                       width: 1,
                     ),
                     borderRadius: BorderRadius.only(
@@ -482,9 +480,7 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                       fontSize: 13.457.sp,
                       fontWeight: FontWeight.w400,
                       // color: widget.enabled ? Colors.black : Colors.grey[600],
-                      color: widget.enabled
-                          ? Colors.white
-                          : Colors.white54,
+                      color: widget.enabled ? Colors.white : Colors.white54,
                     ),
 
                     decoration: InputDecoration(
@@ -532,8 +528,10 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                         ),
                       ),
 
-                      prefixIconConstraints:
-                      const BoxConstraints(minWidth: 0, minHeight: 0),
+                      prefixIconConstraints: const BoxConstraints(
+                        minWidth: 0,
+                        minHeight: 0,
+                      ),
                     ),
                   ),
                 ),
@@ -548,10 +546,7 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
             padding: EdgeInsets.only(top: 6.h, left: 4.w),
             child: Text(
               widget.errorText!,
-              style: GoogleFonts.poppins(
-                fontSize: 11.sp,
-                color: Colors.red,
-              ),
+              style: GoogleFonts.poppins(fontSize: 11.sp, color: Colors.red),
             ),
           ),
       ],

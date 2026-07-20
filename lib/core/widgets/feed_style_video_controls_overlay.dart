@@ -17,8 +17,10 @@ class FeedStyleVideoControlsOverlay extends StatefulWidget {
   final VideoPlayerController controller;
   final bool isInitialized;
   final ValueNotifier<double> progressNotifier;
+
   /// Lifts seek bar and time above bottom UI (e.g. comment input on single post).
   final double bottomOffset;
+
   /// When false, ignores controller updates (e.g. page is closing).
   final bool enabled;
 
@@ -187,8 +189,9 @@ class _FeedStyleVideoControlsOverlayState
                   return ValueListenableBuilder<double>(
                     valueListenable: widget.progressNotifier,
                     builder: (context, videoProgress, _) {
-                      final progress =
-                          _isDragging ? _dragProgress : videoProgress;
+                      final progress = _isDragging
+                          ? _dragProgress
+                          : videoProgress;
                       return Stack(
                         children: [
                           AnimatedContainer(
@@ -196,10 +199,7 @@ class _FeedStyleVideoControlsOverlayState
                             width: constraints.maxWidth * progress,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xFF51A2FF),
-                                  Color(0xFFAD46FF),
-                                ],
+                                colors: [Color(0xFF51A2FF), Color(0xFFAD46FF)],
                               ),
                               borderRadius: BorderRadius.circular(4.r),
                             ),

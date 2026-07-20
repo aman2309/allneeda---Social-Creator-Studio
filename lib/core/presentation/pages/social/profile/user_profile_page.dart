@@ -147,7 +147,7 @@ class _UserProfilePageState extends State<UserProfilePage>
       return;
     }
     // await Future.wait([_loadProfile(), _loadPosts(), _loadRooms()]);
-    await Future.wait([_loadProfile(), _loadPosts(), ]);
+    await Future.wait([_loadProfile(), _loadPosts()]);
   }
 
   Future<void> _loadProfile() async {
@@ -834,11 +834,7 @@ class _ProfileHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12.r),
                 border: Border.all(color: Colors.white.withOpacity(0.1)),
               ),
-              child: Icon(
-                Icons.arrow_back,
-                color: Colors.white,
-                size: 24.w,
-              ),
+              child: Icon(Icons.arrow_back, color: Colors.white, size: 24.w),
             ),
           ),
         ),
@@ -936,10 +932,7 @@ class _ProfileOverviewSection extends StatelessWidget {
             SizedBox(height: 4.h),
             ShaderMask(
               shaderCallback: (bounds) => const LinearGradient(
-                colors: [
-                  AppColors.dashboardPink,
-                  AppColors.dashboardOrange,
-                ],
+                colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
               ).createShader(bounds),
               child: Text(
                 'Total Earn: $totalEarn',
@@ -956,7 +949,9 @@ class _ProfileOverviewSection extends StatelessWidget {
           if (!isOwnProfile) ...[
             SizedBox(height: 20.h),
             GestureDetector(
-              onTap: isLoading ? null : (isFollowed ? onUnfollowTap : onFollowTap),
+              onTap: isLoading
+                  ? null
+                  : (isFollowed ? onUnfollowTap : onFollowTap),
               child: Container(
                 width: 110.w,
                 padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -1063,9 +1058,7 @@ class _ProfileStatsRow extends StatelessWidget {
     return Row(
       children: [
         for (int index = 0; index < stats.length; index++) ...[
-          Expanded(
-            child: _StatTile(stat: stats[index]),
-          ),
+          Expanded(child: _StatTile(stat: stats[index])),
           if (index < stats.length - 1)
             Container(
               width: 1.w,
@@ -1221,10 +1214,7 @@ class _ProfileTabBar extends StatelessWidget {
       ),
       labelColor: Colors.white,
       unselectedLabelColor: const Color(0xFF9E9E9E),
-      labelStyle: TextStyle(
-        fontSize: 16.sp,
-        fontWeight: FontWeight.w600,
-      ),
+      labelStyle: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
       unselectedLabelStyle: TextStyle(
         fontSize: 16.sp,
         fontWeight: FontWeight.w400,

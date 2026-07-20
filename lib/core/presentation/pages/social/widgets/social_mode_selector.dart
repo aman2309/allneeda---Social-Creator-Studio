@@ -100,20 +100,17 @@ class _ModeSelector extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: isSelected
                     ? const LinearGradient(
-                  colors: [
-                    // Color(0xFF4A6CF7), // blue
-                    // Color(0xFF6A5BFF), // purple-blue (same as image)
-                    Color(0xFF51A2FF), // blue
-                    Color(0xFFAD46FF), // purple
-
-                  ],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                )
+                        colors: [
+                          // Color(0xFF4A6CF7), // blue
+                          // Color(0xFF6A5BFF), // purple-blue (same as image)
+                          Color(0xFF51A2FF), // blue
+                          Color(0xFFAD46FF), // purple
+                        ],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                      )
                     : null,
-                color: isSelected
-                    ? null
-                    : AppColors.cameraModeUnselected,
+                color: isSelected ? null : AppColors.cameraModeUnselected,
                 borderRadius: BorderRadius.circular(100.r),
               ),
               child: Center(

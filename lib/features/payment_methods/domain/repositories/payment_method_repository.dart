@@ -9,4 +9,3 @@ abstract class PaymentMethodRepository {
     int limit = 10,
   });
 }
-

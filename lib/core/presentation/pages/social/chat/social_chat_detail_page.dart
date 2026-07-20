@@ -152,20 +152,22 @@ class _SocialChatDetailPageState extends State<SocialChatDetailPage> {
     final otherUserId = widget.otherUserId;
     return messages
         .where((m) {
-      final hasText = (m.textMessage ?? '').trim().isNotEmpty;
-      final hasImage = (m.fileImage ?? '').trim().isNotEmpty;
-      return hasText || hasImage;
-    })
+          final hasText = (m.textMessage ?? '').trim().isNotEmpty;
+          final hasImage = (m.fileImage ?? '').trim().isNotEmpty;
+          return hasText || hasImage;
+        })
         .map((message) {
-      final isOwn = otherUserId != null && message.receiverId == otherUserId;
-      return _ChatMessageItem._(
-        text: (message.textMessage ?? '').trim(),
-        imagePayload: _normalizeImagePayload(message.fileImage),
-        timeLabel: DateFormat('h:mm a').format(message.createdAt.toLocal()),
-        isOwn: isOwn,
-        showStatus: isOwn,
-      );
-    }).toList(growable: false);
+          final isOwn =
+              otherUserId != null && message.receiverId == otherUserId;
+          return _ChatMessageItem._(
+            text: (message.textMessage ?? '').trim(),
+            imagePayload: _normalizeImagePayload(message.fileImage),
+            timeLabel: DateFormat('h:mm a').format(message.createdAt.toLocal()),
+            isOwn: isOwn,
+            showStatus: isOwn,
+          );
+        })
+        .toList(growable: false);
   }
 
   void _scrollToBottom() {

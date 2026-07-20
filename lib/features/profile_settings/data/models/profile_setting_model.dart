@@ -14,7 +14,8 @@ class ProfileSettingModel extends ProfileSetting {
   });
 
   factory ProfileSettingModel.fromJson(Map<String, dynamic> json) {
-    final notificationsJson = json['Notification'] as List<dynamic>? ??
+    final notificationsJson =
+        json['Notification'] as List<dynamic>? ??
         json['notifications'] as List<dynamic>? ??
         [];
 
@@ -34,18 +35,22 @@ class ProfileSettingModel extends ProfileSetting {
     return ProfileSettingModel(
       id: json['_id'] as String? ?? json['id'] as String?,
       userId: userId,
-      smsAlerts: json['SmsAlerts'] as bool? ?? json['smsAlerts'] as bool? ?? false,
+      smsAlerts:
+          json['SmsAlerts'] as bool? ?? json['smsAlerts'] as bool? ?? false,
       appTheme: json['appTheme'] as String? ?? 'Red & White',
-      termsCondition: json['TermsCondition'] as bool? ??
+      termsCondition:
+          json['TermsCondition'] as bool? ??
           json['termsCondition'] as bool? ??
           false,
-      privacyPolicy: json['PrivacyPolicy'] as bool? ??
+      privacyPolicy:
+          json['PrivacyPolicy'] as bool? ??
           json['privacyPolicy'] as bool? ??
           false,
       notifications: notificationsJson
-          .map((item) => NotificationSettingModel.fromJson(
-                item as Map<String, dynamic>,
-              ))
+          .map(
+            (item) =>
+                NotificationSettingModel.fromJson(item as Map<String, dynamic>),
+          )
           .toList(),
     );
   }
@@ -58,12 +63,13 @@ class ProfileSettingModel extends ProfileSetting {
       'TermsCondition': termsCondition,
       'PrivacyPolicy': privacyPolicy,
       'Notification': notifications
-          .map((n) => NotificationSettingModel(
-                type: n.type,
-                status: n.status,
-              ).toJson())
+          .map(
+            (n) => NotificationSettingModel(
+              type: n.type,
+              status: n.status,
+            ).toJson(),
+          )
           .toList(),
     };
   }
 }
-

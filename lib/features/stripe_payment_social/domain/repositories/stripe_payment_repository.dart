@@ -15,9 +15,8 @@ abstract class StripePaymentRepository {
 
   /// Confirm a Stripe payment intent
   Future<Either<Failure, StripeConfirmPaymentIntentResponse>>
-      confirmPaymentIntent({
+  confirmPaymentIntent({
     required String paymentIntentId,
     required String paymentMethodId,
   });
 }
-

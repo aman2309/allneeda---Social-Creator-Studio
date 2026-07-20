@@ -1,15 +1,17 @@
 import 'dart:async';
 
-import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/foundation.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/multi_guest/adaptive_live_video_grid.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/active_live_broadcast_overlay.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_reaction_effects_overlay.dart';
-import 'package:mr_amani_customer_app/features/live/domain/entities/live_comment.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
@@ -18,6 +20,8 @@ import 'package:mr_amani_customer_app/core/services/restream_service.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_bottom_sheet.dart'
     show FriendItem;
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/emoji_picker_widget.dart';
+import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// Live with Video view - shown when Live with Video mode is selected.
@@ -110,14 +114,10 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
   final LiveStreamingRepository _liveStreamingService =
       sl<LiveStreamingRepository>();
 
-  DateTime? _liveStartTime;
-  DateTime? _liveFrozenAt;
   late final TextEditingController _hostCommentController;
 
   bool _isMuted = false;
   bool _showCommentInput = true;
-  bool _isLivePaused = false;
-  Timer? _durationTimer;
   final FocusNode _hostCommentFocusNode = FocusNode();
 
   @override
@@ -133,13 +133,19 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
 
     if (widget.isRecording) {
       WakelockPlus.enable();
+      // Ensure host is registered in registry
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onLiveStreamingServiceChanged();
+      });
     }
   }
 
   void _checkInitializeCommentManager() {
     if (widget.socialMediaLiveId != null) {
-      debugPrint('SocialLiveWithVideoView: checkInitializeCommentManager '
-          'liveId=${widget.socialMediaLiveId}');
+      debugPrint(
+        'SocialLiveWithVideoView: checkInitializeCommentManager '
+        'liveId=${widget.socialMediaLiveId}',
+      );
       widget.commentManager.initializeForLive(
         widget.socialMediaLiveId.toString(),
         socialMediaLiveId: widget.socialMediaLiveId!,
@@ -168,12 +174,10 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
   void didUpdateWidget(SocialLiveWithVideoView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.isRecording && !widget.isRecording) {
-      _freezeLiveTimer();
       WakelockPlus.disable();
       _showCommentInput = false;
       _hostCommentController.clear();
     } else if (!oldWidget.isRecording && widget.isRecording) {
-      _liveFrozenAt = null;
       WakelockPlus.enable();
       _showCommentInput = true;
     }
@@ -183,58 +187,36 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
     }
   }
 
-  void _freezeLiveTimer() {
-    _durationTimer?.cancel();
-    _durationTimer = null;
-    if (_liveStartTime != null && _liveFrozenAt == null) {
-      _liveFrozenAt = DateTime.now();
-    }
-  }
-
   Future<void> _handleCloseOrEndLive() async {
-    if (mounted) {
-      setState(() {
-        _freezeLiveTimer();
-      });
-    }
     final handler = widget.onEndLive ?? widget.onClose;
     await handler();
   }
 
   Future<void> _toggleLivePause() async {
-    setState(() {
-      _isLivePaused = !_isLivePaused;
-    });
-
-    if (_isLivePaused) {
-      _durationTimer?.cancel();
-      _durationTimer = null;
-      if (_liveStartTime != null) _liveFrozenAt = DateTime.now();
+    final provider = context.read<SocialMediaLiveProvider>();
+    if (provider.sessionStatus == LiveSessionStatus.paused) {
+      await provider.resumeLive();
+      await _liveStreamingService.engine?.muteLocalAudioStream(_isMuted);
+      await _liveStreamingService.engine?.muteLocalVideoStream(false);
+    } else {
+      await provider.pauseLive();
       await _liveStreamingService.engine?.muteLocalAudioStream(true);
       await _liveStreamingService.engine?.muteLocalVideoStream(true);
-    } else {
-      if (_liveFrozenAt != null && _liveStartTime != null) {
-        final pausedDuration = DateTime.now().difference(_liveFrozenAt!);
-        _liveStartTime = _liveStartTime!.add(pausedDuration);
-        _liveFrozenAt = null;
-      }
-
-      _durationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted) setState(() {});
-      });
-
-      await _liveStreamingService.engine?.muteLocalAudioStream(false);
-      await _liveStreamingService.engine?.muteLocalVideoStream(false);
     }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!widget.isRecording) return;
+    final provider = context.read<SocialMediaLiveProvider>();
     if (state == AppLifecycleState.paused) {
-      if (!_isLivePaused) _toggleLivePause();
+      if (provider.sessionStatus != LiveSessionStatus.paused) {
+        _toggleLivePause();
+      }
     } else if (state == AppLifecycleState.resumed) {
-      if (_isLivePaused) _toggleLivePause();
+      if (provider.sessionStatus == LiveSessionStatus.paused) {
+        _toggleLivePause();
+      }
       _liveStreamingService.restartPreview();
     }
   }
@@ -243,7 +225,6 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     WakelockPlus.disable();
-    _durationTimer?.cancel();
     _hostCommentController.dispose();
     _hostCommentFocusNode.dispose();
     _restreamService.removeListener(_onRestreamServiceChanged);
@@ -257,15 +238,30 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
 
   void _onLiveStreamingServiceChanged() {
     if (mounted) {
-      if (_liveStreamingService.isStreaming && _liveStartTime == null) {
-        _liveStartTime = DateTime.now();
-        _liveFrozenAt = null;
+      final provider = context.read<SocialMediaLiveProvider>();
+      final profileProvider = Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      );
+
+      // Register host in the participant registry
+      if (_liveStreamingService.isStreaming) {
+        provider.setHostParticipant(
+          userId: profileProvider.userProfile?.id ?? '',
+          agoraUid: 0, // 0 for local video
+          displayName: profileProvider.profileName,
+          avatarUrl: profileProvider.profileImagePath,
+        );
+      }
+
+      // Sync Agora UIDs with provider participant registry
+      for (final uid in _liveStreamingService.remoteUids) {
+        provider.onAgoraUserJoined(uid);
+      }
+
+      if (_liveStreamingService.isStreaming) {
         _showCommentInput = true;
-        _durationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-          if (mounted) setState(() {});
-        });
-      } else if (!_liveStreamingService.isStreaming && _liveStartTime != null) {
-        _freezeLiveTimer();
+      } else if (!_liveStreamingService.isStreaming) {
         _showCommentInput = false;
         _hostCommentController.clear();
       }
@@ -274,263 +270,306 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
   }
 
   Future<void> _sendComment(String message) async {
-    if (message.trim().isEmpty) return;
+    final trimmed = message.trim();
+    if (trimmed.isEmpty) return;
 
-    final profileProvider =
-        Provider.of<ProfileProvider>(context, listen: false);
+    final profileProvider = Provider.of<ProfileProvider>(
+      context,
+      listen: false,
+    );
     final userProfile = profileProvider.userProfile;
     final baseName = (profileProvider.profileName).trim();
     final displayName = baseName.isNotEmpty
         ? baseName
         : (userProfile != null
-            ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
-            : 'Host');
+              ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
+              : 'Host');
 
     try {
       await widget.commentManager.addComment(
         userName: displayName,
-        message: message.trim(),
+        message: trimmed,
         userAvatarUrl: profileProvider.profileImagePath,
         userId: userProfile?.userId.toString(),
       );
-      _hostCommentController.clear();
     } catch (e) {
       debugPrint('SocialLiveWithVideoView: Failed to send comment: $e');
     }
   }
 
   Widget _buildMultiHostVideoLayout(
-      BuildContext context, List<int> remoteUids, Widget localPreview) {
-    final engine = _liveStreamingService.engine;
-    return Column(
-      children: [
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-          color: Colors.black.withOpacity(0.5),
-          child: Row(
-            children: [
-              GestureDetector(
-                onTap: widget.onClose,
-                child: Container(
-                  width: 32.w,
-                  height: 32.w,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.close, color: Colors.black, size: 18.w),
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2A2A2A),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Text(
-                    widget.titleController.text.trim().isNotEmpty
-                        ? widget.titleController.text.trim()
-                        : 'Live',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Expanded(child: localPreview),
-        Expanded(
-          child: Row(
-            children: [
-              Expanded(
-                child: _buildRemoteVideoTile(
-                  remoteUids.isNotEmpty ? remoteUids[0] : null,
-                  engine,
-                  onRemove: remoteUids.isNotEmpty
-                      ? () => widget.onRemoveRemoteUser?.call(remoteUids[0])
-                      : null,
-                  showTimer: remoteUids.length == 1,
-                ),
-              ),
-              if (remoteUids.length > 1) ...[
-                Container(width: 2.w, color: Colors.black),
-                Expanded(
-                  child: _buildRemoteVideoTile(
-                    remoteUids[1],
-                    engine,
-                    onRemove: () =>
-                        widget.onRemoveRemoteUser?.call(remoteUids[1]),
-                    showTimer: true,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+    BuildContext context,
+    List<int> remoteUids,
+    Widget localPreview,
+  ) {
+    return Selector<SocialMediaLiveProvider, List<LiveParticipant>>(
+      selector: (_, provider) => provider.participants,
+      shouldRebuild: (prev, next) => !listEquals(prev, next),
+      builder: (context, participants, _) {
+        final profileProvider = Provider.of<ProfileProvider>(
+          context,
+          listen: false,
+        );
 
-  Widget _buildRemoteVideoTile(int? remoteUid, RtcEngine? engine,
-      {VoidCallback? onRemove, bool showTimer = false}) {
-    if (remoteUid == null || engine == null) {
-      return Container(
-        color: const Color(0xFF1A1A1A),
-        child: Center(
-          child: Icon(Icons.person, color: Colors.white38, size: 48.w),
-        ),
-      );
-    }
-    final channelName = _liveStreamingService.currentChannelName ?? '';
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        AgoraVideoView(
-          controller: VideoViewController.remote(
-            rtcEngine: engine,
-            canvas: VideoCanvas(
-              uid: remoteUid,
-              renderMode: RenderModeType.renderModeHidden,
+        // Reconstruct local host as a participant if needed
+        final List<LiveParticipant> allParticipants = List.from(participants);
+        if (!allParticipants.any((p) => p.role == LiveParticipantRole.host)) {
+          // Add local host
+          allParticipants.insert(
+            0,
+            LiveParticipant(
+              appUserId: profileProvider.userProfile?.id ?? '',
+              agoraUid: 0, // 0 for local video in AgoraVideoView
+              liveId: _liveStreamingService.currentLiveMongoId ?? '',
+              role: LiveParticipantRole.host,
+              seatIndex: 0,
+              displayName: profileProvider.profileName,
+              avatarUrl: profileProvider.profileImagePath,
+              isLocal: true,
+              connectionState: LiveParticipantConnectionState.connected,
+              joinedAt: DateTime.now(),
             ),
-            connection: RtcConnection(channelId: channelName),
-          ),
-        ),
-        if (onRemove != null)
-          Positioned(
-            top: 6.h,
-            left: 6.w,
-            child: GestureDetector(
-              onTap: onRemove,
-              child: Container(
-                width: 24.w,
-                height: 24.w,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.close, color: Colors.black, size: 14.w),
-              ),
-            ),
-          ),
-      ],
+          );
+        }
+
+        return AdaptiveLiveVideoGrid(
+          participants: allParticipants,
+          engine: _liveStreamingService.engine!,
+          channelName: _liveStreamingService.currentChannelName ?? '',
+          localUid: 0,
+          isHost: true,
+          onRemoveGuest: (userId) {
+            context.read<SocialMediaLiveProvider>().removeCohost(userId);
+          },
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final remoteUids = _liveStreamingService.remoteUids;
-    final isMultiHost = widget.isRecording && remoteUids.isNotEmpty;
+    return Selector<
+      SocialMediaLiveProvider,
+      (LiveSessionStatus, List<LiveParticipant>)
+    >(
+      selector: (_, provider) =>
+          (provider.sessionStatus, provider.participants),
+      shouldRebuild: (prev, next) =>
+          prev.$1 != next.$1 || !listEquals(prev.$2, next.$2),
+      builder: (context, data, _) {
+        final sessionStatus = data.$1;
+        final participants = data.$2;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF111111),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: isMultiHost
-                ? _buildMultiHostVideoLayout(
-                    context,
-                    remoteUids,
-                    widget.cameraPreview ??
-                        Container(color: const Color(0xFF111111)),
-                  )
-                : (widget.cameraPreview ??
-                      Container(color: const Color(0xFF111111))),
-          ),
-          if (widget.isRecording)
-            Positioned.fill(
-              child: LiveReactionEffectsOverlay(
-                commentManager: widget.commentManager,
+        debugPrint(
+          '[STATIC_COHOST][BUILD] participantCount=${participants.length}',
+        );
+        // In host mode, we always want to use the adaptive grid if there's at least one participant (the host)
+        // to ensure the transition to split-screen is seamless when a guest is added to the list.
+        final isMultiHost =
+            widget.isRecording &&
+            (participants.isNotEmpty ||
+                _liveStreamingService.remoteUids.isNotEmpty);
+
+        return Scaffold(
+          backgroundColor: const Color(0xFF111111),
+          body: Stack(
+            children: [
+              Positioned.fill(
+                child: isMultiHost
+                    ? _buildMultiHostVideoLayout(
+                        context,
+                        _liveStreamingService.remoteUids,
+                        widget.cameraPreview ??
+                            Container(color: const Color(0xFF111111)),
+                      )
+                    : (widget.cameraPreview ??
+                          Container(color: const Color(0xFF111111))),
               ),
-            ),
-          if (widget.isRecording) const _LiveVideoGridOverlay(),
-          SafeArea(
-            child: Stack(
-              children: [
-                if (widget.isRecording)
-                  ActiveLiveBroadcastOverlay(
-                    audienceCount: widget.audienceCount,
-                    liveStartTime: _liveStartTime,
-                    liveTimerEnd: _liveFrozenAt,
+
+              if (widget.isRecording)
+                Positioned.fill(
+                  child: LiveReactionEffectsOverlay(
                     commentManager: widget.commentManager,
-                    hostCommentController: _hostCommentController,
-                    onSendComment: _sendComment,
-                    onClose: _handleCloseOrEndLive,
-                    onEndLive: _handleCloseOrEndLive,
-                    onMicTap: () async {
-                      setState(() => _isMuted = !_isMuted);
-                      await _liveStreamingService.toggleMute(_isMuted);
-                    },
-                    isMuted: _isMuted,
-                    musicTitle: widget.selectedSongTitle,
-                    onMusicTap: widget.onMusicTap,
-                    onRemoveMusic: widget.onRemoveSong,
-                    onEffectsTap: widget.onEffectsTap,
-                    onShareTap: widget.onShareTap,
-                    onChatTap: () {
-                      setState(() => _showCommentInput = !_showCommentInput);
-                      if (_showCommentInput) {
-                        _hostCommentFocusNode.requestFocus();
-                      }
-                    },
-                    onBringFriendsTap: widget.onBringFriendsTap,
-                    onMoreTap: widget.onMoreTap,
-                    onFlipCameraTap: widget.onCameraSwitchTap,
-                    isRecording: widget.isRecording,
-                    onPauseResumeTap: _toggleLivePause,
-                    isLivePaused: _isLivePaused,
-                    onGoalTap: widget.onGoalTap,
-                    isAudioLive: false,
-                    liveId: _liveStreamingService.currentLiveMongoId ?? '',
                   ),
-                if (widget.isRecording && _showCommentInput)
-                  Positioned(
-                    left: 12.w,
-                    right: 12.w,
-                    bottom: 88.h,
-                    child: ListenableBuilder(
-                      listenable: widget.commentManager,
-                      builder: (context, _) {
-                        return _LiveVideoCommentInput(
+                ),
+              if (widget.isRecording) const _LiveVideoGridOverlay(),
+              SafeArea(
+                child: Stack(
+                  children: [
+                    if (widget.isRecording && !sessionStatus.isTerminal)
+                      ActiveLiveBroadcastOverlay(
+                        audienceCount: widget.audienceCount,
+                        liveStartTime: null, // Now handled by provider/clock
+                        commentManager: widget.commentManager,
+                        hostCommentController: _hostCommentController,
+                        onSendComment: _sendComment,
+                        onClose: _handleCloseOrEndLive,
+                        onEndLive: _handleCloseOrEndLive,
+                        onMicTap: () async {
+                          setState(() => _isMuted = !_isMuted);
+                          await _liveStreamingService.toggleMute(_isMuted);
+                        },
+                        isMuted: _isMuted,
+                        musicTitle: widget.selectedSongTitle,
+                        onMusicTap: widget.onMusicTap,
+                        onRemoveMusic: widget.onRemoveSong,
+                        onEffectsTap: widget.onEffectsTap,
+                        onShareTap: widget.onShareTap,
+                        onChatTap: () {
+                          setState(
+                            () => _showCommentInput = !_showCommentInput,
+                          );
+                          if (_showCommentInput) {
+                            _hostCommentFocusNode.requestFocus();
+                          }
+                        },
+                        onBringFriendsTap: widget.onBringFriendsTap,
+                        onMoreTap: widget.onMoreTap,
+                        onFlipCameraTap: widget.onCameraSwitchTap,
+                        isRecording: widget.isRecording,
+                        onPauseResumeTap: _toggleLivePause,
+                        isLivePaused: sessionStatus == LiveSessionStatus.paused,
+                        onGoalTap: widget.onGoalTap,
+                        isAudioLive: false,
+                        liveId: _liveStreamingService.currentLiveMongoId ?? '',
+                      ),
+                    if (widget.isRecording &&
+                        _showCommentInput &&
+                        !sessionStatus.isTerminal)
+                      Positioned(
+                        left: 12.w,
+                        right: 12.w,
+                        bottom: 88.h,
+                        child: _LiveVideoCommentInput(
                           commentController: _hostCommentController,
-                          comments: widget.commentManager.comments,
+                          focusNode: _hostCommentFocusNode,
                           onSendComment: (message) async {
                             await _sendComment(message);
                           },
-                        );
-                      },
-                    ),
-                  ),
-                if (!widget.isRecording)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 10.h,
-                    child: _LiveVideoControls(
-                      onRecordTap: widget.onRecordTap,
-                      onBringFriendsTap: widget.onBringFriendsTap,
-                      isRecording: widget.isRecording,
-                      isStartingLive: widget.isStartingLive,
-                      liveStartTime: _liveStartTime,
-                      isMuted: _isMuted,
-                      onMicTap: () async {
-                        setState(() => _isMuted = !_isMuted);
-                        await _liveStreamingService.toggleMute(_isMuted);
-                      },
-                    ),
-                  ),
-              ],
-            ),
+                          canInteract: sessionStatus.canInteract,
+                        ),
+                      ),
+                    // Terminal Overlay for Host (optional, but good for consistency)
+                    if (sessionStatus.isTerminal)
+                      Positioned.fill(
+                        child: Container(
+                          color: Colors.black.withOpacity(0.8),
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  sessionStatus ==
+                                              LiveSessionStatus
+                                                  .recordingProcessing ||
+                                          sessionStatus ==
+                                              LiveSessionStatus
+                                                  .recordingUploading ||
+                                          sessionStatus ==
+                                              LiveSessionStatus
+                                                  .recordingFinalizing
+                                      ? Icons.timer_outlined
+                                      : (sessionStatus ==
+                                              LiveSessionStatus.recordingFailed
+                                          ? Icons.error_outline
+                                          : Icons.check_circle_outline),
+                                  color: sessionStatus ==
+                                              LiveSessionStatus
+                                                  .recordingProcessing ||
+                                          sessionStatus ==
+                                              LiveSessionStatus
+                                                  .recordingUploading ||
+                                          sessionStatus ==
+                                              LiveSessionStatus
+                                                  .recordingFinalizing
+                                      ? Colors.blue
+                                      : (sessionStatus ==
+                                              LiveSessionStatus.recordingFailed
+                                          ? Colors.red
+                                          : Colors.green),
+                                  size: 64,
+                                ),
+                                SizedBox(height: 16.h),
+                                Text(
+                                  sessionStatus ==
+                                          LiveSessionStatus.recordingUploading
+                                      ? 'Publishing replay...'
+                                      : (sessionStatus ==
+                                              LiveSessionStatus
+                                                  .recordingProcessing
+                                          ? 'Recording is being processed...'
+                                          : (sessionStatus ==
+                                                  LiveSessionStatus
+                                                      .recordingFailed
+                                              ? 'Failed to post replay'
+                                              : 'Live Session Ended')),
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.white,
+                                    fontSize: 20.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                if (sessionStatus ==
+                                        LiveSessionStatus.recordingProcessing ||
+                                    sessionStatus ==
+                                        LiveSessionStatus.recordingUploading ||
+                                    sessionStatus ==
+                                        LiveSessionStatus.recordingFailed) ...[
+                                  SizedBox(height: 8.h),
+                                  Text(
+                                    sessionStatus ==
+                                            LiveSessionStatus.recordingUploading
+                                        ? 'Please wait while we post your replay.'
+                                        : (sessionStatus ==
+                                                LiveSessionStatus.recordingFailed
+                                            ? 'Something went wrong while publishing.'
+                                            : 'Check back shortly for the replay.'),
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white70,
+                                      fontSize: 14.sp,
+                                    ),
+                                  ),
+                                ],
+                                if (sessionStatus ==
+                                        LiveSessionStatus.recordingUploading ||
+                                    sessionStatus ==
+                                        LiveSessionStatus.recordingFinalizing)
+                                  Padding(
+                                    padding: EdgeInsets.only(top: 24.h),
+                                    child: const CircularProgressIndicator(
+                                      color: Colors.blue,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (!widget.isRecording)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 10.h,
+                        child: _LiveVideoControls(
+                          onRecordTap: widget.onRecordTap,
+                          onBringFriendsTap: widget.onBringFriendsTap,
+                          isRecording: widget.isRecording,
+                          isStartingLive: widget.isStartingLive,
+                          liveStartTime: null,
+                          isMuted: _isMuted,
+                          onMicTap: () async {
+                            setState(() => _isMuted = !_isMuted);
+                            await _liveStreamingService.toggleMute(_isMuted);
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -540,7 +579,8 @@ class _LiveVideoGridOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Positioned.fill(
-        child: CustomPaint(painter: _LiveVideoGridPainter()));
+      child: CustomPaint(painter: _LiveVideoGridPainter()),
+    );
   }
 }
 
@@ -565,67 +605,176 @@ class _LiveVideoGridPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class _LiveVideoCommentInput extends StatelessWidget {
+class _LiveVideoCommentInput extends StatefulWidget {
   const _LiveVideoCommentInput({
     required this.commentController,
-    required this.comments,
     required this.onSendComment,
+    required this.focusNode,
+    this.canInteract = true,
   });
+
   final TextEditingController commentController;
-  final List<LiveComment> comments;
   final Future<void> Function(String message) onSendComment;
+  final FocusNode focusNode;
+  final bool canInteract;
+
+  @override
+  State<_LiveVideoCommentInput> createState() => _LiveVideoCommentInputState();
+}
+
+class _LiveVideoCommentInputState extends State<_LiveVideoCommentInput> {
+  bool _isTyping = false;
+  bool _isSoundEnabled = true;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.commentController.addListener(_handleTyping);
+  }
+
+  @override
+  void dispose() {
+    widget.commentController.removeListener(_handleTyping);
+    super.dispose();
+  }
+
+  void _handleTyping() {
+    final isTyping = widget.commentController.text.trim().isNotEmpty;
+    if (isTyping != _isTyping) {
+      setState(() {
+        _isTyping = isTyping;
+      });
+    }
+  }
+
+  void _showEmojiBottomSheet() {
+    widget.focusNode.unfocus();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setBottomSheetState) {
+          return EmojiPickerWidget(
+            onEmojiSelected: (emoji) {
+              widget.commentController.text += emoji;
+              widget.commentController.selection = TextSelection.fromPosition(
+                TextPosition(offset: widget.commentController.text.length),
+              );
+              Navigator.pop(ctx);
+            },
+            onSoundToggle: () {
+              setState(() {
+                _isSoundEnabled = !_isSoundEnabled;
+              });
+              setBottomSheetState(() {});
+            },
+            isSoundEnabled: _isSoundEnabled,
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 48.h,
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.7),
-        borderRadius: BorderRadius.circular(22.r),
-        border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: commentController,
-              style: GoogleFonts.poppins(fontSize: 14.sp, color: Colors.white),
-
-              decoration: InputDecoration(
-                hintText: 'Add comment...',
-                hintStyle: const TextStyle(color: Color(0xFF696969)),
-                border: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                contentPadding: EdgeInsets.only(left: 18.w, bottom: 5.h),
+    return Row(
+      children: [
+        // Comment Input Container
+        Expanded(
+          child: Container(
+            height: 48.h,
+            padding: EdgeInsets.symmetric(horizontal: 14.w),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.4),
+              borderRadius: BorderRadius.circular(23.r),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.12),
               ),
-
-
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: widget.commentController,
+                    focusNode: widget.focusNode,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: Colors.white,
+                      fontSize: 14.sp,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Comment',
+                      hintStyle: AppTypography.bodySmall.copyWith(
+                        color: Colors.white.withOpacity(0.5),
+                        fontSize: 14.sp,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      isDense: true,
+                    ),
+                    onSubmitted: (val) {
+                      if (widget.canInteract && val.trim().isNotEmpty) {
+                        widget.commentController.clear();
+                        widget.focusNode.unfocus();
+                        widget.onSendComment(val);
+                      }
+                    },
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                GestureDetector(
+                  onTap: widget.canInteract ? _showEmojiBottomSheet : null,
+                  child: Icon(
+                    Icons.sentiment_satisfied_alt,
+                    color: Colors.white.withOpacity(0.8),
+                    size: 20.w,
+                  ),
+                ),
+              ],
             ),
           ),
+        ),
+
+        if (_isTyping) ...[
+          SizedBox(width: 10.w),
+          // Send Button with gradient
           GestureDetector(
-            onTap: () async {
-              final message = commentController.text.trim();
-              if (message.isEmpty) return;
-              FocusScope.of(context).unfocus();
-              await onSendComment(message);
-            },
+            onTap: widget.canInteract
+                ? () {
+                    final text = widget.commentController.text;
+                    if (text.trim().isNotEmpty) {
+                      widget.commentController.clear();
+                      widget.focusNode.unfocus();
+                      widget.onSendComment(text);
+                    }
+                  }
+                : null,
             child: Container(
-              width: 40.w,
-              height: 40.w,
-              margin: EdgeInsets.only(right: 4.w),
+              width: 44.w,
+              height: 44.w,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                  colors: [Color(0xFF299FF1), Color(0xFFF9246B)],
+                  colors: [
+                    Color(0xFF27A7FF),
+                    Color(0xFFFF2F7B),
+                  ],
+                  begin: Alignment.bottomLeft,
+                  end: Alignment.topRight,
                 ),
               ),
-              child: Icon(Icons.send, color: Colors.white, size: 20.w),
+              child: Icon(
+                Icons.arrow_upward,
+                color: Colors.white,
+                size: 22.w,
+              ),
             ),
           ),
         ],
-      ),
+      ],
     );
   }
 }

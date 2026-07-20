@@ -21,10 +21,7 @@ class CreatePostTagPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF1A1A1A),
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: const Color(0xFF303030),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xFF303030), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

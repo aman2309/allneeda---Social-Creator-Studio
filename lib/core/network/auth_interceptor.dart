@@ -23,7 +23,9 @@ class AuthInterceptor extends Interceptor {
       }
     } else {
       if (kDebugMode) {
-        debugPrint('⚠️ AuthInterceptor: No token found, request will be unauthenticated');
+        debugPrint(
+          '⚠️ AuthInterceptor: No token found, request will be unauthenticated',
+        );
         debugPrint('⚠️ Request URL: ${options.uri}');
       }
     }
@@ -39,4 +41,3 @@ class AuthInterceptor extends Interceptor {
     handler.next(err);
   }
 }
-

@@ -18,7 +18,8 @@ class OptimisticReelBuilder {
       hashtags,
     ].where((e) => e.isNotEmpty).join('\n');
 
-    final hasEmotionTag = data.contentType == ContentType.emotions &&
+    final hasEmotionTag =
+        data.contentType == ContentType.emotions &&
         data.emotionTag != null &&
         data.emotionTag!.isNotEmpty;
     final emoji = hasEmotionTag
@@ -30,8 +31,8 @@ class OptimisticReelBuilder {
       postTitle = trimmedCaption.isNotEmpty
           ? trimmedCaption
           : (hasEmotionTag
-              ? 'Feeling ${data.emotionTag![0].toUpperCase()}${data.emotionTag!.substring(1)}'
-              : 'New post');
+                ? 'Feeling ${data.emotionTag![0].toUpperCase()}${data.emotionTag!.substring(1)}'
+                : 'New post');
     }
 
     final isAudioPost =
@@ -85,9 +86,7 @@ class OptimisticReelBuilder {
       caption: trimmedCaption.isNotEmpty ? trimmedCaption : null,
       hashtag: hashtags.isNotEmpty ? hashtags : null,
       businessTags: data.businessTagNames
-          .map(
-            (name) => ReelBusinessTag(id: 0, name: name),
-          )
+          .map((name) => ReelBusinessTag(id: 0, name: name))
           .toList(),
       createdBy: data.createdBy,
       senderName: data.senderName,

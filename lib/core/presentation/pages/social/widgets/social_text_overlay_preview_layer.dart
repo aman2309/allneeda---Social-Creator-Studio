@@ -36,11 +36,11 @@ class SocialTextOverlayPreviewLayer extends StatelessWidget {
     final mediaRect = useCover
         ? (Offset.zero & containerSize)
         : (mediaAspectRatio != null && mediaAspectRatio! > 0
-            ? SocialTextOverlayItem.mediaDisplayRectForContain(
-                containerSize: containerSize,
-                mediaAspectRatio: mediaAspectRatio!,
-              )
-            : Offset.zero & containerSize);
+              ? SocialTextOverlayItem.mediaDisplayRectForContain(
+                  containerSize: containerSize,
+                  mediaAspectRatio: mediaAspectRatio!,
+                )
+              : Offset.zero & containerSize);
 
     final sourceFallback = fallbackSourceSize ?? containerSize;
 
@@ -108,10 +108,14 @@ class SocialTextOverlayPreviewLayer extends StatelessWidget {
           final boxWidth = textPainter.width + padH;
           final boxHeight = textPainter.height + padV;
 
-          final left = displayTopLeft.dx
-              .clamp(mediaRect.left, mediaRect.right - boxWidth);
-          final top = displayTopLeft.dy
-              .clamp(mediaRect.top, mediaRect.bottom - boxHeight);
+          final left = displayTopLeft.dx.clamp(
+            mediaRect.left,
+            mediaRect.right - boxWidth,
+          );
+          final top = displayTopLeft.dy.clamp(
+            mediaRect.top,
+            mediaRect.bottom - boxHeight,
+          );
 
           final maxLineWidth = SocialTextOverlayItem.overlayMaxTextWidth(
             Size(mediaRect.width, mediaRect.height),
@@ -140,7 +144,8 @@ class SocialTextOverlayPreviewLayer extends StatelessWidget {
                         vertical: 6.h,
                       ),
                       decoration: BoxDecoration(
-                        color: overlay.backgroundColor ??
+                        color:
+                            overlay.backgroundColor ??
                             Colors.black.withOpacity(0.5),
                         borderRadius: BorderRadius.circular(12.r),
                       ),

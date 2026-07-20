@@ -4,10 +4,13 @@ import 'dart:io';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:photo_manager/photo_manager.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../../../core/di/injection_container.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
+import '../../domain/repositories/live_repository.dart';
 import '../../domain/repositories/live_streaming_repository.dart';
 import '../../domain/entities/live_recording_source.dart';
 
@@ -68,10 +71,6 @@ class LiveStreamingService extends LiveStreamingRepository {
   /// Local Agora media-recorder output path (video lives only).
   String? _localRecordingPath;
 
-  bool _isLocalRecording = false;
-
-  MediaRecorder? _mediaRecorder;
-
   // Agora App ID
   static const String agoraAppId = '1c6504cd50c3409abd842038110c344c';
 
@@ -84,7 +83,7 @@ class LiveStreamingService extends LiveStreamingRepository {
   @override
   String? get localRecordingPath => _localRecordingPath;
   @override
-  bool get isLocalRecording => _isLocalRecording;
+  bool get isLocalRecording => false;
 
   @override
   RtcEngine? get engine => _engine;
@@ -191,7 +190,7 @@ class LiveStreamingService extends LiveStreamingRepository {
           },
           onUserJoined: (connection, remoteUid, elapsed) {
             debugPrint(
-              'LiveStreamingService: Remote user joined - uid=$remoteUid',
+              '[LIVE_HOST_RTC][REMOTE_USER_JOINED] uid=$remoteUid channel=${connection.channelId}',
             );
             _remoteUids.add(remoteUid);
             notifyListeners();
@@ -224,6 +223,14 @@ class LiveStreamingService extends LiveStreamingRepository {
               _isChannelJoined = true;
             }
           },
+          onTokenPrivilegeWillExpire: (connection, token) {
+            debugPrint('LiveStreamingService: Token will expire soon');
+            _renewHostToken();
+          },
+          onRequestToken: (connection) {
+            debugPrint('LiveStreamingService: Token required');
+            _renewHostToken();
+          },
         ),
       );
 
@@ -233,6 +240,28 @@ class LiveStreamingService extends LiveStreamingRepository {
     } catch (e) {
       debugPrint('LiveStreamingService: Failed to initialize Agora - $e');
       rethrow;
+    }
+  }
+
+  Future<void> _renewHostToken() async {
+    if (_currentChannelName == null || _engine == null) return;
+    try {
+      debugPrint(
+        'LiveStreamingService: Renewing host token for $_currentChannelName',
+      );
+      final response = await _dio.get(
+        ApiEndpoints.generateAgoraToken,
+        queryParameters: {'channelName': _currentChannelName},
+      );
+      if (response.statusCode == 200 && response.data != null) {
+        final token = response.data['token']?.toString();
+        if (token != null && token.isNotEmpty) {
+          await _engine!.renewToken(token);
+          debugPrint('LiveStreamingService: Host token renewed successfully');
+        }
+      }
+    } catch (e) {
+      debugPrint('LiveStreamingService: Failed to renew host token - $e');
     }
   }
 
@@ -406,6 +435,9 @@ class LiveStreamingService extends LiveStreamingRepository {
         RegExp(r'[^a-zA-Z0-9!#\$%&()+;:\-\?=@\[\]\^_\{\}\|~,.]'),
         '',
       );
+
+      // Store sanitized channel name for media push and recording
+      _currentChannelName = sanitizedChannelName;
 
       debugPrint('LiveStreamingService: Joining channel safely');
       debugPrint('  - Original name: $channelName');
@@ -614,42 +646,13 @@ class LiveStreamingService extends LiveStreamingRepository {
         // Start audience count polling
         startAudienceCountPolling();
 
-        // if (!isAudioOnly) {
-        //   await startLocalRecording();
-        // }
+        // Start Cloud Composite Recording via backend
+        // unawaited(_startCloudRecordingIfHost(channelName));
 
-        if (!isAudioOnly) {
-          try {
-            debugPrint('🎥 Waiting before MediaRecorder start...');
+        // Note: Client-side local recording is disabled in favor of server-side
+        // composite cloud recording for all live sessions (multi-person support).
+        unawaited(_startCloudRecordingIfHost(channelName));
 
-            await Future.delayed(const Duration(seconds: 2));
-
-            if (!_isChannelJoined || _localUid == null) {
-              debugPrint('❌ Recorder skipped. Channel not fully joined.');
-            } else {
-              debugPrint(
-                '🎥 Starting local live recording...'
-                '\nChannel=$_currentChannelName'
-                '\nUID=$_localUid',
-              );
-
-              await startLocalRecording();
-
-              debugPrint(
-                '✅ Recording Start Finished'
-                '\nPath=$_localRecordingPath'
-                '\nRecording=$_isLocalRecording',
-              );
-            }
-          } catch (e, s) {
-            debugPrint('❌ Local recording failed: $e');
-            debugPrint('$s');
-
-            _isLocalRecording = false;
-            _localRecordingPath = null;
-            _mediaRecorder = null;
-          }
-        }
         return true;
       } else {
         debugPrint(
@@ -1124,12 +1127,14 @@ class LiveStreamingService extends LiveStreamingRepository {
     String? antMediaStreamId,
     bool pollUntilReady = true,
   }) async {
-    debugPrint('🎥 finalizeHostLiveEnd START path=$_localRecordingPath');
+    debugPrint('[LIVE_RECORDING][FINALIZE_START] path=$_localRecordingPath');
 
     if (_currentLiveId != null) {
+      debugPrint('[LIVE_RECORDING][BACKEND_DELETE] id=$_currentLiveId');
       await endLiveSession();
     } else {
       _pendingDownloadMongoId ??= _currentLiveMongoId;
+      debugPrint('[LIVE_RECORDING][PENDING_MONGO] id=$_pendingDownloadMongoId');
     }
 
     final result = await resolveRecordingForDownload(
@@ -1138,7 +1143,7 @@ class LiveStreamingService extends LiveStreamingRepository {
     );
 
     debugPrint(
-      '🎥 finalizeHostLiveEnd RESULT '
+      '[LIVE_RECORDING][FINALIZE_RESULT] '
       'local=${result.localPath} '
       'remote=${result.remoteUrl}',
     );
@@ -1171,6 +1176,7 @@ class LiveStreamingService extends LiveStreamingRepository {
       debugPrint('LiveStreamingService: RTC media torn down');
     } catch (e) {
       debugPrint('LiveStreamingService: tearDownLiveRtcMedia failed - $e');
+      rethrow;
     }
   }
 
@@ -1268,143 +1274,53 @@ class LiveStreamingService extends LiveStreamingRepository {
     return (apiSuccess: lastApiSuccess, url: null);
   }
 
-  /// Start Agora local MP4 recording (host video lives).
-  Future<void> startLocalRecording() async {
-    if (_engine == null ||
-        _isLocalRecording ||
-        _currentChannelName == null ||
-        _localUid == null) {
-      debugPrint(
-        '❌ Local recording skipped | '
-        'engine=${_engine != null} '
-        'recording=$_isLocalRecording '
-        'channel=$_currentChannelName '
-        'uid=$_localUid',
-      );
-      return;
-    }
-
-    try {
-      // Use app temp directory instead of system temp
-      final tempDir = await Directory(
-        '${Directory.systemTemp.path}/live_recordings',
-      ).create(recursive: true);
-
-      final recordingPath =
-          '${tempDir.path}/live_${DateTime.now().millisecondsSinceEpoch}.mp4';
-
-      debugPrint('🎥 Creating MediaRecorder...');
-      debugPrint('🎥 Channel: $_currentChannelName');
-      debugPrint('🎥 UID: $_localUid');
-      debugPrint('🎥 Recording Path: $recordingPath');
-
-      _mediaRecorder = await _engine!.createMediaRecorder(
-        RecorderStreamInfo(channelId: _currentChannelName, uid: _localUid),
-      );
-
-      await _mediaRecorder!.startRecording(
-        MediaRecorderConfiguration(
-          storagePath: recordingPath,
-          containerFormat: MediaRecorderContainerFormat.formatMp4,
-        ),
-      );
-
-      _localRecordingPath = recordingPath;
-      _isLocalRecording = true;
-
-      debugPrint('✅ Local recording started');
-      debugPrint('✅ Path: $_localRecordingPath');
-
-      // Verify file creation after recorder starts
-      Future.delayed(const Duration(seconds: 2), () {
-        try {
-          final exists = File(_localRecordingPath ?? '').existsSync();
-
-          debugPrint('🎥 Recording File Exists After Start: $exists');
-
-          if (exists) {
-            debugPrint(
-              '🎥 Recording Size: '
-              '${File(_localRecordingPath!).lengthSync()} bytes',
-            );
-          }
-        } catch (e) {
-          debugPrint('⚠️ Recording verification failed: $e');
-        }
-      });
-    } catch (e, stackTrace) {
-      debugPrint('❌ Failed to start local recording');
-      debugPrint('❌ Error: $e');
-      debugPrint('❌ StackTrace: $stackTrace');
-
-      _mediaRecorder = null;
-      _localRecordingPath = null;
-      _isLocalRecording = false;
-    }
+  @override
+  Future<void> stopLocalRecording() async {
+    // No-op as local recording is disabled.
   }
 
-  /// Stop Agora local recording and keep [localPath] for download.
-  // Future<void> stopLocalRecording() async {
-  //   if (!_isLocalRecording) return;
-  //   try {
-  //     await _mediaRecorder?.stopRecording();
-  //     if (_mediaRecorder != null && _engine != null) {
-  //       await _engine!.destroyMediaRecorder(_mediaRecorder!);
-  //     }
-  //     debugPrint(
-  //       'LiveStreamingService: Local recording stopped at $_localRecordingPath',
-  //     );
-  //   } catch (e) {
-  //     debugPrint('LiveStreamingService: Failed to stop local recording - $e');
-  //   } finally {
-  //     _mediaRecorder = null;
-  //     _isLocalRecording = false;
-  //   }
-  // }
+  @override
+  Future<String?> stopAndUploadRecording() async {
+    // Client-side local recording is disabled. Replays are handled via backend.
+    return null;
+  }
 
-  Future<void> stopLocalRecording() async {
-    if (!_isLocalRecording) {
-      debugPrint(
-        '⚠️ stopLocalRecording skipped. '
-        'path=$_localRecordingPath',
-      );
-      return;
-    }
-
+  @override
+  Future<bool> saveRecordingToGallery(String filePath) async {
     try {
-      await _mediaRecorder?.stopRecording();
-
-      await Future.delayed(const Duration(seconds: 2));
-
-      if (_mediaRecorder != null && _engine != null) {
-        await _engine!.destroyMediaRecorder(_mediaRecorder!);
+      final file = File(filePath);
+      if (!await file.exists()) {
+        debugPrint(
+          '[LIVE_RECORDING][GALLERY_ERROR] file not found at $filePath',
+        );
+        return false;
       }
 
-      final exists =
-          _localRecordingPath != null &&
-          File(_localRecordingPath!).existsSync();
+      final permission = await PhotoManager.requestPermissionExtend();
+      if (!permission.isAuth) {
+        debugPrint('[LIVE_RECORDING][GALLERY_ERROR] permission denied');
+        return false;
+      }
 
-      final size = exists ? File(_localRecordingPath!).lengthSync() : 0;
-
-      debugPrint(
-        '✅ Recording stopped'
-        '\nPath=$_localRecordingPath'
-        '\nExists=$exists'
-        '\nSize=$size',
+      final asset = await PhotoManager.editor.saveVideo(
+        file,
+        title: 'live_${DateTime.now().millisecondsSinceEpoch}',
       );
+
+      if (asset != null) {
+        debugPrint('[LIVE_RECORDING][GALLERY_SUCCESS] assetId=${asset.id}');
+        return true;
+      }
+      return false;
     } catch (e) {
-      debugPrint('❌ stopLocalRecording error: $e');
-    } finally {
-      _mediaRecorder = null;
-      _isLocalRecording = false;
+      debugPrint('[LIVE_RECORDING][GALLERY_EXCEPTION] error=$e');
+      return false;
     }
   }
 
   @override
   void clearRecordingCache() {
     _localRecordingPath = null;
-    _isLocalRecording = false;
-    _mediaRecorder = null;
     _pendingDownloadMongoId = null;
   }
 
@@ -1497,7 +1413,17 @@ class LiveStreamingService extends LiveStreamingRepository {
     }
 
     try {
-      await stopLocalRecording();
+      debugPrint(
+        '[LIVE_RECORDING][CLOUD_STOP_REQUEST] liveId=$_currentLiveMongoId',
+      );
+      if (_currentLiveMongoId != null) {
+        final repo = sl<SocialMediaLiveRepository>();
+        // Note: Backend DELETE /SocialMedia_Live/delete/:id already auto-stops
+        // any active recording. This explicit call is only for pausing
+        // or cases where we need to stop before ending the full session.
+        await repo.stopCloudRecording(liveId: _currentLiveMongoId!);
+      }
+
       if (_currentLiveId != null) {
         await endLiveSession();
       }
@@ -1528,11 +1454,18 @@ class LiveStreamingService extends LiveStreamingRepository {
 
   /// End live session via delete API. Call when host stops (Agora or Ant Media).
   /// Used by stopStreaming (Agora) and Ant Media stop flow.
+  @override
   Future<bool> endLiveSession() async {
     _pendingDownloadMongoId = _currentLiveMongoId ?? _pendingDownloadMongoId;
     _lastDeleteLiveSucceeded = await _endSocialMediaLive();
-    _currentLiveId = null;
-    _currentLiveMongoId = null;
+    if (_lastDeleteLiveSucceeded) {
+      _currentLiveId = null;
+      _currentLiveMongoId = null;
+    } else {
+      debugPrint(
+        '[LIVE_SESSION][BACKEND_END_FAILED] Retaining live IDs for retry',
+      );
+    }
     return _lastDeleteLiveSucceeded;
   }
 
@@ -1843,6 +1776,40 @@ class LiveStreamingService extends LiveStreamingRepository {
       }
     } catch (e) {
       debugPrint('LiveStreamingService: Failed to fetch audience count: $e');
+    }
+  }
+
+  Future<void> _startCloudRecordingIfHost(String channelName) async {
+    final liveId = _currentLiveMongoId;
+    final uid = _localUid;
+
+    if (liveId == null || uid == null) {
+      debugPrint(
+        '[LIVE_RECORDING][CLOUD_START_SKIP] missing IDs: liveId=$liveId uid=$uid',
+      );
+      return;
+    }
+
+    try {
+      debugPrint('[LIVE_RECORDING][CLOUD_START_REQUEST] liveId=$liveId');
+      final repo = sl<SocialMediaLiveRepository>();
+      final recordingId = await repo.startCloudRecording(
+        liveId: liveId,
+        channelName: channelName,
+        hostAgoraUid: uid,
+      );
+
+      if (recordingId != null) {
+        debugPrint(
+          '[LIVE_RECORDING][CLOUD_START_SUCCESS] recordingId=$recordingId',
+        );
+      } else {
+        debugPrint(
+          '[LIVE_RECORDING][CLOUD_START_FAILED] Backend returned null',
+        );
+      }
+    } catch (e) {
+      debugPrint('[LIVE_RECORDING][CLOUD_START_ERROR] error=$e');
     }
   }
 

@@ -45,15 +45,9 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_friends_bot
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/upload_image_card.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
 
-
-
 /// Page for creating a post after selecting media (images or videos)
 class CreateOpinion extends StatefulWidget {
-  const CreateOpinion({
-    super.key,
-    this.title,
-    required this.challengeType,
-  });
+  const CreateOpinion({super.key, this.title, required this.challengeType});
 
   final String? title;
   final ChallengeType challengeType;
@@ -63,7 +57,6 @@ class CreateOpinion extends StatefulWidget {
 }
 
 class _CreateOpinionState extends State<CreateOpinion> {
-
   /// Location from Add Location flow (address for display)
   String? _location;
 
@@ -73,7 +66,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
   /// Visibility: "Everyone can view this post", "Followers only", etc.
   String _visibility = 'Privacy setting';
-
 
   Song? _selectedSong;
   List<Friend> _taggedFriends = [];
@@ -85,13 +77,10 @@ class _CreateOpinionState extends State<CreateOpinion> {
   int? _selectedBusinessTagId;
   String? _selectedBusinessName;
 
-
   List<String> _hashtags = [];
   List<String> _links = [];
 
-
-  final ChallengeController controller =
-  Get.put(ChallengeController());
+  final ChallengeController controller = Get.put(ChallengeController());
 
   final ValidationController validation = Get.put(
     ValidationController(),
@@ -113,10 +102,8 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
   static String get _connectionsApi => ApiEndpoints.crossPostingConnections;
 
-
   Future<void> loadConnectedPlatforms() async {
     try {
-
       final mongoId = await TokenStorage.getMongoUserId();
 
       print("CONNECTED PLATFORM USER ID => $mongoId");
@@ -176,7 +163,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
         try {
           final existing = _platforms.firstWhere(
-                (e) => e.id.toLowerCase().trim() == platform,
+            (e) => e.id.toLowerCase().trim() == platform,
           );
 
           print("MATCHED PLATFORM => ${existing.name}");
@@ -192,8 +179,8 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
           print(
             "PLATFORM UPDATED => "
-                "isConnected=${existing.isConnected}, "
-                "isSelected=${existing.isSelected}",
+            "isConnected=${existing.isConnected}, "
+            "isSelected=${existing.isSelected}",
           );
 
           /// ADD TO SELECTED IDS
@@ -324,20 +311,14 @@ class _CreateOpinionState extends State<CreateOpinion> {
   }) async {
     switch (item.id) {
       case 'facebook':
-
         break;
       case 'instagram':
-
         break;
       case 'x':
         await connectX(context: context, item: item, refreshUi: refreshUi);
         break;
       case 'tiktok':
-        await connectTikTok(
-          context: context,
-          item: item,
-          refreshUi: refreshUi,
-        );
+        await connectTikTok(context: context, item: item, refreshUi: refreshUi);
         break;
       case 'youtube':
         await connectYouTube(
@@ -374,7 +355,9 @@ class _CreateOpinionState extends State<CreateOpinion> {
       final synced = _platforms.firstWhere((e) => e.id == 'youtube');
       item.isConnected = synced.isConnected;
       item.isSelected = synced.isSelected;
-      item.meta = synced.meta != null ? Map<String, dynamic>.from(synced.meta!) : null;
+      item.meta = synced.meta != null
+          ? Map<String, dynamic>.from(synced.meta!)
+          : null;
       if (synced.isSelected && !selectedPlatformIds.contains(item.id)) {
         selectedPlatformIds.add(item.id);
       }
@@ -445,18 +428,15 @@ class _CreateOpinionState extends State<CreateOpinion> {
       item.isConnecting = true;
       refreshUi();
 
-      final authUrl =
-      Uri.parse(
-        'https://api.instagram.com/oauth/authorize',
-      )
+      final authUrl = Uri.parse('https://api.instagram.com/oauth/authorize')
           .replace(
-        queryParameters: {
-          'client_id': _instagramClientId,
-          'redirect_uri': _instagramRedirectUri,
-          'response_type': 'code',
-          'scope': 'user_profile,user_media',
-        },
-      )
+            queryParameters: {
+              'client_id': _instagramClientId,
+              'redirect_uri': _instagramRedirectUri,
+              'response_type': 'code',
+              'scope': 'user_profile,user_media',
+            },
+          )
           .toString();
 
       print('INSTAGRAM AUTH URL => $authUrl');
@@ -613,7 +593,9 @@ class _CreateOpinionState extends State<CreateOpinion> {
       final synced = _platforms.firstWhere((e) => e.id == 'tiktok');
       item.isConnected = synced.isConnected;
       item.isSelected = synced.isSelected;
-      item.meta = synced.meta != null ? Map<String, dynamic>.from(synced.meta!) : null;
+      item.meta = synced.meta != null
+          ? Map<String, dynamic>.from(synced.meta!)
+          : null;
       if (synced.isSelected && !selectedPlatformIds.contains(item.id)) {
         selectedPlatformIds.add(item.id);
       }
@@ -712,7 +694,9 @@ class _CreateOpinionState extends State<CreateOpinion> {
       final synced = _platforms.firstWhere((e) => e.id == 'x');
       item.isConnected = synced.isConnected;
       item.isSelected = synced.isSelected;
-      item.meta = synced.meta != null ? Map<String, dynamic>.from(synced.meta!) : null;
+      item.meta = synced.meta != null
+          ? Map<String, dynamic>.from(synced.meta!)
+          : null;
       if (synced.isSelected && !selectedPlatformIds.contains(item.id)) {
         selectedPlatformIds.add(item.id);
       }
@@ -793,7 +777,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
             final bool allSelected =
                 selectablePlatforms.isNotEmpty &&
-                    selectablePlatforms.every((e) => e.isSelected);
+                selectablePlatforms.every((e) => e.isSelected);
 
             void toggleSelectAll() {
               final newValue = !allSelected;
@@ -884,10 +868,9 @@ class _CreateOpinionState extends State<CreateOpinion> {
                           child: Column(
                             children: [
                               ...localPlatforms.map(
-                                    (item) => CrossPostTile(
+                                (item) => CrossPostTile(
                                   platform: item,
                                   onTap: () {
-
                                     final canToggle = item.isConnected;
 
                                     if (!canToggle) return;
@@ -898,13 +881,13 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
                                   onConnect: !item.isConnected
                                       ? () async {
-                                    await _connectPlatform(
-                                      context: context,
-                                      item: item,
-                                      refreshUi: () =>
-                                          setModalState(() {}),
-                                    );
-                                  }
+                                          await _connectPlatform(
+                                            context: context,
+                                            item: item,
+                                            refreshUi: () =>
+                                                setModalState(() {}),
+                                          );
+                                        }
                                       : null,
                                 ),
                               ),
@@ -972,7 +955,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
     );
   }
 
-
   /// Selected external platforms with a valid OAuth connection.
   List<Map<String, String>> _buildCrossPostTargets() {
     final targets = <Map<String, String>>[];
@@ -980,10 +962,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
       if (!platform.isSelected || !platform.isConnected) continue;
       final connectionId = platform.meta?['connectionId']?.toString();
       if (connectionId == null || connectionId.isEmpty) continue;
-      targets.add({
-        'platform': platform.id,
-        'connectionId': connectionId,
-      });
+      targets.add({'platform': platform.id, 'connectionId': connectionId});
     }
     return targets;
   }
@@ -1046,29 +1025,21 @@ class _CreateOpinionState extends State<CreateOpinion> {
     );
 
     if (result != null && mounted) {
-      final tag = result.selected.isNotEmpty
-          ? result.selected.first
-          : null;
+      final tag = result.selected.isNotEmpty ? result.selected.first : null;
 
       setState(() {
-        _selectedBusinessTagId =
-        tag != null && tag.id > 0
-            ? tag.id
-            : null;
+        _selectedBusinessTagId = tag != null && tag.id > 0 ? tag.id : null;
 
         _selectedBusinessName = tag?.name.trim();
 
-        _selectedBusiness =
-        result.displayLabel.isNotEmpty
+        _selectedBusiness = result.displayLabel.isNotEmpty
             ? result.displayLabel
             : null;
       });
     }
   }
 
-
   late List<TextEditingController> optionControllers;
-
 
   @override
   void initState() {
@@ -1078,10 +1049,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _clearLocationIfPermissionDenied();
     });
-    optionControllers = [
-      TextEditingController(),
-      TextEditingController(),
-    ];
+    optionControllers = [TextEditingController(), TextEditingController()];
 
     Future.microtask(() async {
       await GlobalAudioController.stopAll();
@@ -1143,8 +1111,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
-
         Wrap(
           spacing: 8.w,
           runSpacing: 8.h,
@@ -1165,11 +1131,12 @@ class _CreateOpinionState extends State<CreateOpinion> {
                 FocusScope.of(context).requestFocus(FocusNode());
 
                 controller.opinionHashtagController.text =
-                "${controller.opinionHashtagController.text.trim()} #";
+                    "${controller.opinionHashtagController.text.trim()} #";
 
-                controller.opinionHashtagController.selection = TextSelection.collapsed(
-                  offset: controller.opinionHashtagController.text.length,
-                );
+                controller.opinionHashtagController.selection =
+                    TextSelection.collapsed(
+                      offset: controller.opinionHashtagController.text.length,
+                    );
               },
             ),
 
@@ -1183,9 +1150,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
             _buildActionChip(
               icon: Icons.link,
-              label: _links.isEmpty
-                  ? 'Link'
-                  : '${_links.length} links',
+              label: _links.isEmpty ? 'Link' : '${_links.length} links',
               onTap: _showLinkBottomSheet,
             ),
           ],
@@ -1196,17 +1161,11 @@ class _CreateOpinionState extends State<CreateOpinion> {
             onTap: _pickLocation,
             child: Container(
               width: double.infinity,
-              padding: EdgeInsets.symmetric(
-                horizontal: 16.w,
-                vertical: 14.h,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
               decoration: BoxDecoration(
                 color: const Color(0xFF1A1A1A),
                 borderRadius: BorderRadius.circular(18.r),
-                border: Border.all(
-                  color: const Color(0xFF303030),
-                  width: 1,
-                ),
+                border: Border.all(color: const Color(0xFF303030), width: 1),
               ),
               child: Row(
                 children: [
@@ -1262,13 +1221,14 @@ class _CreateOpinionState extends State<CreateOpinion> {
               children: _taggedFriends
                   .map(
                     (friend) => Padding(
-                  padding: EdgeInsets.only(right: 7.w),
-                  child: CreatePostTagPill(
-                    label: friend.fullName,
-                    onRemove: () => _removeTaggedFriend(friend),
-                  ),
-                ),
-              ).toList(),
+                      padding: EdgeInsets.only(right: 7.w),
+                      child: CreatePostTagPill(
+                        label: friend.fullName,
+                        onRemove: () => _removeTaggedFriend(friend),
+                      ),
+                    ),
+                  )
+                  .toList(),
             ),
           ),
         ],
@@ -1285,10 +1245,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
                 decoration: BoxDecoration(
                   color: const Color(0xFF1A1A1A),
                   borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: const Color(0xFF303030),
-                    width: 1,
-                  ),
+                  border: Border.all(color: const Color(0xFF303030), width: 1),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1317,20 +1274,14 @@ class _CreateOpinionState extends State<CreateOpinion> {
           tag: "opinion_challenge_validation",
           builder: (_) {
             return CaptionSection(
-              captionController:
-              controller.opinionCaptionController,
-              hashtagController:
-              controller.opinionHashtagController,
-              captionError:
-              validation.errors.caption,
-              onCaptionChanged:
-              validation.clearCaption,
+              captionController: controller.opinionCaptionController,
+              hashtagController: controller.opinionHashtagController,
+              captionError: validation.errors.caption,
+              onCaptionChanged: validation.clearCaption,
               onHashtagChanged: () {},
             );
           },
         ),
-
-
 
         SizedBox(height: 16.h),
         RichText(
@@ -1347,10 +1298,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
               TextSpan(
                 text: " *",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 16.sp,
-                ),
+                style: TextStyle(color: Colors.red, fontSize: 16.sp),
               ),
             ],
           ),
@@ -1366,9 +1314,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
               onOptionChanged: validation.clearOption,
               onAdd: () {
                 setState(() {
-                  optionControllers.add(
-                    TextEditingController(),
-                  );
+                  optionControllers.add(TextEditingController());
                 });
 
                 validation.clearOption();
@@ -1388,9 +1334,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
         GetBuilder<ValidationController>(
           tag: "opinion_challenge_validation",
           builder: (_) {
-            return ValidationText(
-              error: validation.errors.option,
-            );
+            return ValidationText(error: validation.errors.option);
           },
         ),
         SizedBox(height: 16.h),
@@ -1407,57 +1351,47 @@ class _CreateOpinionState extends State<CreateOpinion> {
               ),
               TextSpan(
                 text: " *",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 18.sp,
-                ),
+                style: TextStyle(color: Colors.red, fontSize: 18.sp),
               ),
             ],
           ),
         ),
         SizedBox(height: 10.h),
-        Obx(
-              () {
-            Map<String, String>? selectedItem;
+        Obx(() {
+          Map<String, String>? selectedItem;
 
-            if (controller.selectedDuration.value.isNotEmpty) {
-              try {
-                selectedItem = controller.durationItems.firstWhere(
-                      (e) => e["title"] == controller.selectedDuration.value,
-                );
-              } catch (_) {
-                selectedItem = null;
-              }
+          if (controller.selectedDuration.value.isNotEmpty) {
+            try {
+              selectedItem = controller.durationItems.firstWhere(
+                (e) => e["title"] == controller.selectedDuration.value,
+              );
+            } catch (_) {
+              selectedItem = null;
             }
+          }
 
-            return AppDropdown<Map<String, String>>(
-              items: controller.durationItems,
-              value: selectedItem,
-              hint: "Select challenge duration",
-              maxHeight: 260.h,
-              itemBuilder: (item) {
-                return Text(
-                  item["title"] ?? "",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16.sp,
-                  ),
-                );
-              },
+          return AppDropdown<Map<String, String>>(
+            items: controller.durationItems,
+            value: selectedItem,
+            hint: "Select challenge duration",
+            maxHeight: 260.h,
+            itemBuilder: (item) {
+              return Text(
+                item["title"] ?? "",
+                style: TextStyle(color: Colors.white, fontSize: 16.sp),
+              );
+            },
 
-              onChanged: (item) {
-                controller.selectDuration(item);
-                validation.clearDuration();
-              },
-            );
-          },
-        ),
+            onChanged: (item) {
+              controller.selectDuration(item);
+              validation.clearDuration();
+            },
+          );
+        }),
         GetBuilder<ValidationController>(
           tag: "opinion_challenge_validation",
           builder: (_) {
-            return ValidationText(
-              error: validation.errors.duration,
-            );
+            return ValidationText(error: validation.errors.duration);
           },
         ),
         SizedBox(height: 6.h),
@@ -1479,19 +1413,12 @@ class _CreateOpinionState extends State<CreateOpinion> {
         decoration: BoxDecoration(
           color: const Color(0xFF151515),
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(
-            color: const Color(0xFF303030),
-            width: 1,
-          ),
+          border: Border.all(color: const Color(0xFF303030), width: 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              color: Colors.white,
-              size: 14.sp,
-            ),
+            Icon(icon, color: Colors.white, size: 14.sp),
             SizedBox(width: 4.w),
             Text(
               label,
@@ -1642,7 +1569,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
     );
   }
 
-
   Future<void> _showTagFriendsBottomSheet(BuildContext context) async {
     final selected = await TagFriendsBottomSheet.show(
       context,
@@ -1669,6 +1595,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
     return isValid;
   }
+
   bool _validateOpinionPost() {
     validation.clearAll();
 
@@ -1688,9 +1615,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
         .where((e) => e.text.trim().isNotEmpty)
         .length;
 
-    validation.errors.option = AppValidator.minimumOptions(
-      optionCount,
-    );
+    validation.errors.option = AppValidator.minimumOptions(optionCount);
 
     validation.errors.duration = AppValidator.required(
       controller.selectedDuration.value,
@@ -1710,7 +1635,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
   }
 
   Future<void> _postRatingChallenge() async {
-
     FocusScope.of(context).unfocus();
     if (!_validateOpinionPost()) {
       return;
@@ -1723,23 +1647,18 @@ class _CreateOpinionState extends State<CreateOpinion> {
         .toList();
 
     final request = CreateChallengeRequest(
-
       challengeType: "Opinion",
       coverImage: controller.coverImage.value,
       caption: controller.opinionCaptionController.text.trim(),
       hashtag: controller.opinionHashtagController.text.trim(),
-      options: options
-          .map((e) => OptionRequest(text: e))
-          .toList(),
+      options: options.map((e) => OptionRequest(text: e)).toList(),
 
       duration: controller.selectedDurationApi.value,
       location: _location,
       challengeCategory: "trending",
 
       isDraft: false,
-
     );
-
 
     final success = await controller.createChallenge(request);
 
@@ -1753,7 +1672,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
   }
 
   Future<void> _saveVsDraft() async {
-
     FocusScope.of(context).unfocus();
     if (!_validateOpinionDraft()) {
       return;
@@ -1766,31 +1684,23 @@ class _CreateOpinionState extends State<CreateOpinion> {
         .toList();
 
     final request = CreateChallengeRequest(
-
       challengeType: "Opinion",
       coverImage: controller.coverImage.value,
       caption: controller.opinionCaptionController.text.trim(),
       hashtag: controller.opinionHashtagController.text.trim(),
-      options: options
-          .map((e) => OptionRequest(text: e))
-          .toList(),
+      options: options.map((e) => OptionRequest(text: e)).toList(),
 
       duration: controller.selectedDurationApi.value,
       location: _location,
       challengeCategory: "trending",
 
       isDraft: true,
-
     );
-
 
     debugPrint("========== OPINION DRAFT ==========");
     debugPrint(request.toJson().toString());
 
-    final success = await controller.createChallenge(
-      request,
-      isDraft: true,
-    );
+    final success = await controller.createChallenge(request, isDraft: true);
 
     if (success && mounted) {
       Navigator.pop(context);
@@ -1798,15 +1708,12 @@ class _CreateOpinionState extends State<CreateOpinion> {
   }
 
   Future<void> _selectImage() async {
-
-    final source =
-    await showImageSourceBottomSheet(context);
+    final source = await showImageSourceBottomSheet(context);
 
     if (source == null) return;
 
     if (source == ChallengeImageSource.camera) {
       controller.pickImage(ImageSource.camera);
-
     } else {
       controller.pickImage(ImageSource.gallery);
     }
@@ -1817,16 +1724,14 @@ class _CreateOpinionState extends State<CreateOpinion> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF111111),
-      body:  Obx(() {
+      body: Obx(() {
         return Column(
           children: [
-            SizedBox(height: MediaQuery.of(context).padding.top + 2.h,),
+            SizedBox(height: MediaQuery.of(context).padding.top + 2.h),
             QuickVoteHeader(
-              title: widget.title ??'',
+              title: widget.title ?? '',
 
               onPreview: () {
-
-
                 final model = ChallengePreviewModel(
                   type: widget.challengeType ?? ChallengeType.quickVote,
                   title: controller.opinionCaptionController.text.trim(),
@@ -1839,11 +1744,11 @@ class _CreateOpinionState extends State<CreateOpinion> {
                   duration: controller.selectedDurationApi.value.isEmpty
                       ? 0
                       : int.tryParse(
-                    controller.selectedDurationApi.value
-                        .split("_")
-                        .first,
-                  ) ??
-                      0,
+                              controller.selectedDurationApi.value
+                                  .split("_")
+                                  .first,
+                            ) ??
+                            0,
 
                   question: "",
 
@@ -1888,14 +1793,11 @@ class _CreateOpinionState extends State<CreateOpinion> {
                   children: [
                     SizedBox(height: 12.h),
                     UploadImageCard(
-                      imageFile:
-                      controller.selectedImage.value,
-                      isUploading:
-                      controller.isUploadingImage.value,
+                      imageFile: controller.selectedImage.value,
+                      isUploading: controller.isUploadingImage.value,
                       onTap: _selectImage,
                       onRemove: () {
-                        controller.selectedImage.value =
-                        null;
+                        controller.selectedImage.value = null;
                         controller.coverImage.value = "";
                         validation.clearImage();
                       },
@@ -1903,9 +1805,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
                     GetBuilder<ValidationController>(
                       tag: "opinion_challenge_validation",
                       builder: (_) {
-                        return ValidationText(
-                          error: validation.errors.image,
-                        );
+                        return ValidationText(error: validation.errors.image);
                       },
                     ),
 
@@ -1921,7 +1821,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
                           child: SizedBox(
                             height: 56.h,
                             child: Obx(
-                                  () => OutlinedButton(
+                              () => OutlinedButton(
                                 onPressed: controller.isDraftLoading.value
                                     ? null
                                     : () => _saveVsDraft(),
@@ -1936,22 +1836,24 @@ class _CreateOpinionState extends State<CreateOpinion> {
                                 ),
                                 child: controller.isDraftLoading.value
                                     ? SizedBox(
-                                  width: 22.w,
-                                  height: 22.w,
-                                  child: const CircularProgressIndicator(
-                                    strokeWidth: 2.2,
-                                    valueColor:
-                                    AlwaysStoppedAnimation<Color>(Colors.white),
-                                  ),
-                                )
+                                        width: 22.w,
+                                        height: 22.w,
+                                        child: const CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                Colors.white,
+                                              ),
+                                        ),
+                                      )
                                     : Text(
-                                  "Save draft",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 17.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
+                                        "Save draft",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 17.sp,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
                               ),
                             ),
                           ),
@@ -1976,7 +1878,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
                                 ),
                               ),
                               child: Obx(
-                                    () => ElevatedButton(
+                                () => ElevatedButton(
                                   onPressed: controller.isPostLoading.value
                                       ? null
                                       : () => _postRatingChallenge(),
@@ -1991,22 +1893,25 @@ class _CreateOpinionState extends State<CreateOpinion> {
                                   ),
                                   child: controller.isPostLoading.value
                                       ? SizedBox(
-                                    width: 22.w,
-                                    height: 22.w,
-                                    child: const CircularProgressIndicator(
-                                      strokeWidth: 2.2,
-                                      valueColor:
-                                      AlwaysStoppedAnimation<Color>(Colors.white),
-                                    ),
-                                  )
+                                          width: 22.w,
+                                          height: 22.w,
+                                          child:
+                                              const CircularProgressIndicator(
+                                                strokeWidth: 2.2,
+                                                valueColor:
+                                                    AlwaysStoppedAnimation<
+                                                      Color
+                                                    >(Colors.white),
+                                              ),
+                                        )
                                       : Text(
-                                    "Post",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 17.sp,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
+                                          "Post",
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 17.sp,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
                                 ),
                               ),
                             ),
@@ -2022,7 +1927,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
           ],
         );
       }),
-
     );
   }
 }

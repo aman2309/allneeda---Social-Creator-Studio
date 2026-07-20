@@ -13,4 +13,3 @@ class GetProfileSettingByAuth {
     return await repository.getProfileSettingByAuth();
   }
 }
-

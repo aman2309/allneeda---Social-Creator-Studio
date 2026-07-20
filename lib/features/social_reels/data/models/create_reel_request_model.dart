@@ -67,7 +67,6 @@ class CreateReelRequestModel {
     this.saveWithWatermark = false,
     this.audienceControl = 'public',
     this.allowDownload = false,
-
   });
 
   final String title;
@@ -88,6 +87,7 @@ class CreateReelRequestModel {
   final Map<String, dynamic>? tiktokOptions;
   final String? shoppingDealsItemId;
   final List<String>? tagged;
+
   /// Static master tags as strings; registered businesses as numeric ids.
   final List<Object>? businessTag;
   final String? effectImage;
@@ -101,6 +101,7 @@ class CreateReelRequestModel {
   final List<String>? voteOptions;
   final String? voteExpiry;
   final String? challengeEffectName;
+
   /// GeoJSON Point: { "type": "Point", "coordinates": [longitude, latitude] }
   final Map<String, dynamic>? location;
   final String? link;
@@ -120,6 +121,7 @@ class CreateReelRequestModel {
   final bool allowVisualSearch;
   final bool saveToDevice;
   final bool saveWithWatermark;
+
   /// audienceControl: "public" | "18_plus"
   final String audienceControl;
 

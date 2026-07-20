@@ -1,20 +1,13 @@
 import 'package:flutter/material.dart';
 
-enum ChallengeImageSource {
-  camera,
-  gallery,
-}
+enum ChallengeImageSource { camera, gallery }
 
-Future<ChallengeImageSource?> showImageSourceBottomSheet(
-    BuildContext context,
-    ) {
+Future<ChallengeImageSource?> showImageSourceBottomSheet(BuildContext context) {
   return showModalBottomSheet<ChallengeImageSource>(
     context: context,
     backgroundColor: const Color(0xff1B1B1B),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(22),
-      ),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
 
     builder: (_) {
@@ -25,10 +18,7 @@ Future<ChallengeImageSource?> showImageSourceBottomSheet(
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(
-                  Icons.camera_alt,
-                  color: Colors.white,
-                ),
+                leading: const Icon(Icons.camera_alt, color: Colors.white),
 
                 title: const Text(
                   "Camera",
@@ -36,20 +26,12 @@ Future<ChallengeImageSource?> showImageSourceBottomSheet(
                 ),
 
                 onTap: () {
-
-                  Navigator.pop(
-                    context,
-                    ChallengeImageSource.camera,
-                  );
+                  Navigator.pop(context, ChallengeImageSource.camera);
                 },
               ),
 
               ListTile(
-
-                leading: const Icon(
-                  Icons.photo_library,
-                  color: Colors.white,
-                ),
+                leading: const Icon(Icons.photo_library, color: Colors.white),
 
                 title: const Text(
                   "Gallery",
@@ -57,10 +39,7 @@ Future<ChallengeImageSource?> showImageSourceBottomSheet(
                 ),
 
                 onTap: () {
-                  Navigator.pop(
-                    context,
-                    ChallengeImageSource.gallery,
-                  );
+                  Navigator.pop(context, ChallengeImageSource.gallery);
                 },
               ),
             ],

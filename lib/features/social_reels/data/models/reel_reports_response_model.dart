@@ -23,14 +23,12 @@ class ReelReportsResponseModel {
       message: json['message'] as String? ?? '',
       data: rawData is List
           ? rawData
-              .whereType<Map>()
-              .map((e) => Map<String, dynamic>.from(e))
-              .toList()
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList()
           : [],
       pagination: json['pagination'] is Map<String, dynamic>
-          ? PaginationModel.fromJson(
-              json['pagination'] as Map<String, dynamic>,
-            )
+          ? PaginationModel.fromJson(json['pagination'] as Map<String, dynamic>)
           : const PaginationModel(),
       timestamp: json['timestamp'] != null
           ? DateTime.tryParse(json['timestamp'] as String) ?? DateTime.now()

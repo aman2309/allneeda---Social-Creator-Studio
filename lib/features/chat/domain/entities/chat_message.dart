@@ -22,4 +22,3 @@ class ChatMessage {
   final DateTime createdAt;
   final DateTime? timestamp;
 }
-

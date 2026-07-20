@@ -187,7 +187,10 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   /// First letter of first name + first letter of last name (e.g. "Liaqat Paindah" → "LP").
   String _getAvatarInitials(String message) {
     final name = _extractSenderNameFromNotification(message);
-    final words = name.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    final words = name
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
     if (words.isEmpty) return '??';
 
     if (words.length == 1) {
@@ -203,9 +206,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     return '${firstName[0]}${lastName[0]}'.toUpperCase();
   }
 
-  bool _isEndedLiveNotification(
-    NotificationEntity.Notification notification,
-  ) {
+  bool _isEndedLiveNotification(NotificationEntity.Notification notification) {
     final message = notification.notification.toLowerCase();
     return message.contains(' was live') ||
         message.contains('live ended') ||
@@ -316,7 +317,8 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
         ? Uri.parse('https://app$routes')
         : (Uri.tryParse(routes) ?? Uri());
 
-    final fromQuery = uri.queryParameters['postId'] ??
+    final fromQuery =
+        uri.queryParameters['postId'] ??
         uri.queryParameters['realPostId'] ??
         uri.queryParameters['Real_Post_id'];
     if (fromQuery != null) {
@@ -368,7 +370,8 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     final uri = routes.startsWith('/')
         ? Uri.parse('https://app$routes')
         : (Uri.tryParse(routes) ?? Uri());
-    final fromQuery = uri.queryParameters['reelId'] ??
+    final fromQuery =
+        uri.queryParameters['reelId'] ??
         uri.queryParameters['Reel_id'] ??
         uri.queryParameters['_id'];
     if (fromQuery != null &&
@@ -393,7 +396,9 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
       if (hostId != null && hostId > 0) return hostId;
 
       final actorId = notification.createdBy;
-      if (actorId != null && actorId > 0 && actorId != notification.mainUserId) {
+      if (actorId != null &&
+          actorId > 0 &&
+          actorId != notification.mainUserId) {
         return actorId;
       }
     }
@@ -491,8 +496,9 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
       AppRoutes.socialUserProfile,
       extra: {
         'userId': profileUserId,
-        'userName':
-            _extractSenderNameFromNotification(notification.notification),
+        'userName': _extractSenderNameFromNotification(
+          notification.notification,
+        ),
         'userAvatar': '',
       },
     );
@@ -598,10 +604,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
           final postId = await _resolvePostIdFromNotification(notification);
           if (!context.mounted) return;
           if (postId == null) {
-            AppSnackbar.showError(
-              'Unable to open this post',
-              context: context,
-            );
+            AppSnackbar.showError('Unable to open this post', context: context);
             return;
           }
           if (action == _InboxNotificationTapAction.openPostComments) {
@@ -685,8 +688,10 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     final effectiveUserId = await _getNumericUserId(context);
     if (effectiveUserId.isEmpty) return;
 
-    final success =
-        await _liveStreamingService.rejectLiveInvitation(liveMongoId, effectiveUserId);
+    final success = await _liveStreamingService.rejectLiveInvitation(
+      liveMongoId,
+      effectiveUserId,
+    );
     if (context.mounted) {
       if (success) {
         _notificationProvider.refreshNotifications();
@@ -710,7 +715,9 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     if (!context.mounted) return;
 
     if (success) {
-      _notificationProvider.removeNotificationLocally(notification.notificationId);
+      _notificationProvider.removeNotificationLocally(
+        notification.notificationId,
+      );
       await _notificationProvider.refreshNotifications();
       // AppSnackbar.showSuccess('Now following', context: context);
     } else {
@@ -734,7 +741,9 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     if (!context.mounted) return;
 
     if (success) {
-      _notificationProvider.removeNotificationLocally(notification.notificationId);
+      _notificationProvider.removeNotificationLocally(
+        notification.notificationId,
+      );
       await _notificationProvider.refreshNotifications();
       if (!context.mounted) return;
       AppSnackbar.showSuccess('Removed from requests', context: context);
@@ -771,7 +780,8 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                     if (provider.isLoading && provider.notifications.isEmpty) {
                       return const InboxShimmer();
                     }
-                    if (provider.error != null && provider.notifications.isEmpty) {
+                    if (provider.error != null &&
+                        provider.notifications.isEmpty) {
                       return Padding(
                         padding: EdgeInsets.all(16.w),
                         child: AppErrorWidget(
@@ -838,20 +848,27 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                       // ),
                       child: Builder(
                         builder: (context) {
-                          final filteredNotifications = provider.notifications.where((notification) {
-                            // ❌ hide started live sessions
-                            return !(notification.isLiveNotification &&
-                                (notification.notification.toLowerCase().contains('started') ||
-                                    notification.notification.toLowerCase().contains('live started')));
-                          }).toList();
+                          final filteredNotifications = provider.notifications
+                              .where((notification) {
+                                // ❌ hide started live sessions
+                                return !(notification.isLiveNotification &&
+                                    (notification.notification
+                                            .toLowerCase()
+                                            .contains('started') ||
+                                        notification.notification
+                                            .toLowerCase()
+                                            .contains('live started')));
+                              })
+                              .toList();
 
-                          final showLoadMoreFooter = provider.hasNextPage ||
-                              provider.isLoadingMore;
+                          final showLoadMoreFooter =
+                              provider.hasNextPage || provider.isLoadingMore;
 
                           return ListView.builder(
                             controller: _scrollController,
                             padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
-                            itemCount: filteredNotifications.length +
+                            itemCount:
+                                filteredNotifications.length +
                                 (showLoadMoreFooter ? 1 : 0),
                             itemBuilder: (context, index) {
                               if (index >= filteredNotifications.length) {
@@ -862,10 +879,11 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                                         ? SizedBox(
                                             width: 24.w,
                                             height: 24.w,
-                                            child: const CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Colors.white54,
-                                            ),
+                                            child:
+                                                const CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  color: Colors.white54,
+                                                ),
                                           )
                                         : const SizedBox.shrink(),
                                   ),
@@ -873,20 +891,23 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                               }
 
                               final notification = filteredNotifications[index];
-                              final actions =
-                              _buildActionsForNotification(context, notification);
+                              final actions = _buildActionsForNotification(
+                                context,
+                                notification,
+                              );
 
-                              final tapAction =
-                                  _tapActionForNotification(notification);
-                              final isBusy =
-                                  _processingNotificationId != null;
-                              final isProcessing = _processingNotificationId ==
+                              final tapAction = _tapActionForNotification(
+                                notification,
+                              );
+                              final isBusy = _processingNotificationId != null;
+                              final isProcessing =
+                                  _processingNotificationId ==
                                   notification.notificationId;
                               final canOpenProfile =
                                   _profileUserIdStringFromNotification(
-                                        notification,
-                                      ) !=
-                                      null;
+                                    notification,
+                                  ) !=
+                                  null;
                               final canOpenLiveAvatar =
                                   notification.isLiveNotification &&
                                   (notification.socialMediaLiveId?.isNotEmpty ??
@@ -899,32 +920,35 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                                     notification.notification,
                                   ),
                                   message: notification.notification,
-                                  timeAgo:
-                                      _formatTimeAgo(notification.createdAt),
+                                  timeAgo: _formatTimeAgo(
+                                    notification.createdAt,
+                                  ),
                                   actions: actions,
                                   isLoading: isProcessing,
-                                  onAvatarTap: !isBusy &&
+                                  onAvatarTap:
+                                      !isBusy &&
                                           (canOpenProfile || canOpenLiveAvatar)
                                       ? () => _handleAvatarTap(
-                                            context,
-                                            notification,
-                                          )
+                                          context,
+                                          notification,
+                                        )
                                       : null,
                                   onKebabTap: isBusy
                                       ? null
                                       : () => _showCardOptions(
-                                            context,
-                                            notification,
-                                          ),
-                                  onCardTap: tapAction ==
+                                          context,
+                                          notification,
+                                        ),
+                                  onCardTap:
+                                      tapAction ==
                                               _InboxNotificationTapAction
                                                   .none ||
                                           isBusy
                                       ? null
                                       : () => _handleNotificationTap(
-                                            context,
-                                            notification,
-                                          ),
+                                          context,
+                                          notification,
+                                        ),
                                 ),
                               );
                             },
@@ -975,11 +999,16 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: Icon(Icons.visibility_off_outlined,
-                      color: Colors.white, size: 22.r),
+                  leading: Icon(
+                    Icons.visibility_off_outlined,
+                    color: Colors.white,
+                    size: 22.r,
+                  ),
                   title: Text(
                     l10n?.translate('inboxHide') ?? 'Hide',
-                    style: AppTypography.bodyMedium.copyWith(color: Colors.white),
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: Colors.white,
+                    ),
                   ),
                   onTap: () async {
                     Navigator.pop(modalContext);
@@ -993,37 +1022,51 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                       );
                     } else {
                       AppSnackbar.showError(
-                        _notificationProvider.error?.message ?? 'Failed to hide',
+                        _notificationProvider.error?.message ??
+                            'Failed to hide',
                         context: scaffoldContext,
                       );
                     }
                   },
                 ),
                 ListTile(
-                  leading: Icon(Icons.block_outlined, color: Colors.white, size: 22.r),
+                  leading: Icon(
+                    Icons.block_outlined,
+                    color: Colors.white,
+                    size: 22.r,
+                  ),
                   title: FutureBuilder<bool>(
-                    future: di.sl<UserBlockProvider>().isUserBlocked(notification.userId),
+                    future: di.sl<UserBlockProvider>().isUserBlocked(
+                      notification.userId,
+                    ),
                     builder: (_, snapshot) {
                       final isBlocked = snapshot.data ?? false;
                       final label = isBlocked ? 'Unblock' : 'Block';
                       return Text(
-                        l10n?.translate(isBlocked ? 'inboxUnblock' : 'inboxBlock') ??
+                        l10n?.translate(
+                              isBlocked ? 'inboxUnblock' : 'inboxBlock',
+                            ) ??
                             label,
-                        style: AppTypography.bodyMedium.copyWith(color: Colors.white),
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: Colors.white,
+                        ),
                       );
                     },
                   ),
                   onTap: () async {
                     Navigator.pop(modalContext);
                     final blockProvider = di.sl<UserBlockProvider>();
-                    final isBlocked = await blockProvider.isUserBlocked(notification.userId);
+                    final isBlocked = await blockProvider.isUserBlocked(
+                      notification.userId,
+                    );
                     final success = isBlocked
                         ? await blockProvider.unblockUser(notification.userId)
                         : await blockProvider.blockUser(notification.userId);
                     if (!mounted) return;
                     if (success) {
-                      await _notificationProvider
-                          .deleteNotificationById(notification.notificationId);
+                      await _notificationProvider.deleteNotificationById(
+                        notification.notificationId,
+                      );
                       _notificationProvider.refreshNotifications();
                       AppSnackbar.showSuccess(
                         isBlocked ? 'User unblocked' : 'User blocked',
@@ -1031,7 +1074,8 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                       );
                     } else {
                       AppSnackbar.showError(
-                        blockProvider.error ?? 'Failed to ${isBlocked ? 'unblock' : 'block'}',
+                        blockProvider.error ??
+                            'Failed to ${isBlocked ? 'unblock' : 'block'}',
                         context: scaffoldContext,
                       );
                     }
@@ -1045,7 +1089,6 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     );
   }
 }
-
 
 enum _InboxNotificationTapAction {
   none,
@@ -1082,7 +1125,11 @@ class InboxShimmer extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(height: 12, width: double.infinity, color: Colors.white),
+                        Container(
+                          height: 12,
+                          width: double.infinity,
+                          color: Colors.white,
+                        ),
                         const SizedBox(height: 8),
                         Container(height: 10, width: 150, color: Colors.white),
                       ],

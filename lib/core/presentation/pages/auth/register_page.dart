@@ -513,7 +513,6 @@ class _RegisterPageState extends State<RegisterPage> {
                           fontWeight: FontWeight.w400,
                           // color: const Color(0xFF7F7D7D),
                           color: Colors.white.withOpacity(.6),
-
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -533,7 +532,6 @@ class _RegisterPageState extends State<RegisterPage> {
                           fillColor: Colors.black,
                           textColor: Colors.white,
 
-
                           label: localizations.registerFirstName,
                           hintText: localizations.registerEnterFirstName,
                           controller: _firstNameController,
@@ -550,7 +548,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           },
                         ),
                       ),
-                      SizedBox(width: 8,),
+                      SizedBox(width: 8),
                       // Last Name field
                       Expanded(
                         child: ShortTextField(
@@ -576,7 +574,6 @@ class _RegisterPageState extends State<RegisterPage> {
                           },
                         ),
                       ),
-
                     ],
                   ),
                   SizedBox(height: 15.h),
@@ -859,23 +856,23 @@ class _RegisterPageState extends State<RegisterPage> {
                               duration: const Duration(milliseconds: 220),
                               child: _isLoading
                                   ? SizedBox(
-                                key: const ValueKey('loader'),
-                                width: 20.w,
-                                height: 20.w,
-                                child: const ThemedLoader(
-                                  useLightColor: true,
-                                  strokeWidth: 2,
-                                ),
-                              )
+                                      key: const ValueKey('loader'),
+                                      width: 20.w,
+                                      height: 20.w,
+                                      child: const ThemedLoader(
+                                        useLightColor: true,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
                                   : Text(
-                                localizations.registerSignUp,
-                                key: const ValueKey('text'),
-                                style: GoogleFonts.poppins(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
-                              ),
+                                      localizations.registerSignUp,
+                                      key: const ValueKey('text'),
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
                             ),
                           ),
                         ),
@@ -918,7 +915,6 @@ class _RegisterPageState extends State<RegisterPage> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-
                         /// GOOGLE
                         _SocialLoginButton(
                           iconPath: 'assets/icons/google_icon.svg',
@@ -929,7 +925,6 @@ class _RegisterPageState extends State<RegisterPage> {
                         ),
 
                         /// FACEBOOK
-
                         _SocialLoginButton(
                           iconPath: 'assets/icons/facebook_icon.svg',
                           onPressed: () {
@@ -941,8 +936,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         if (Platform.isIOS)
                           _SocialLoginButton(
                             iconPath: 'assets/icons/apple_icon.svg',
-                            onPressed: () {
-                            },
+                            onPressed: () {},
                             // onPressed: controller.appleLogin,
                           ),
 
@@ -959,8 +953,6 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
 
                   SizedBox(height: 20.h),
-
-
 
                   // Login link
                   RichText(
@@ -980,7 +972,6 @@ class _RegisterPageState extends State<RegisterPage> {
                             fontSize: 16.sp,
                             fontWeight: FontWeight.bold,
                             color: const Color(0xFFFFFFFF),
-
                           ),
                           recognizer: TapGestureRecognizer()
                             ..onTap = () {
@@ -1030,4 +1021,3 @@ class _SocialLoginButton extends StatelessWidget {
     );
   }
 }
-

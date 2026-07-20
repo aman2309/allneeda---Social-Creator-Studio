@@ -62,4 +62,3 @@ class ProfileStorage {
     await prefs.remove(AppConstants.selectedProfilePageIdKey);
   }
 }
-

@@ -1396,32 +1396,29 @@ class CreatePostService {
         params,
       );
 
-      createResult.fold(
-        (failure) {
-          if (context.mounted) UploadNotificationService.dismiss();
-          String message;
-          if (failure is ValidationFailure) {
-            // Handle validation errors with user-friendly messages
-            final validationFailure = failure;
-            if (validationFailure.hasFieldError('title')) {
-              message = 'Please add a title to your story';
-            } else if (validationFailure.hasFieldError('description')) {
-              message = 'Please add a description to your story';
-            } else {
-              // Use the first validation error message or fallback
-              message = validationFailure.getAllMessages();
-              if (message.isEmpty || message == 'Validation error occurred') {
-                message = 'Please check your story details and try again';
-              }
-            }
+      createResult.fold((failure) {
+        if (context.mounted) UploadNotificationService.dismiss();
+        String message;
+        if (failure is ValidationFailure) {
+          // Handle validation errors with user-friendly messages
+          final validationFailure = failure;
+          if (validationFailure.hasFieldError('title')) {
+            message = 'Please add a title to your story';
+          } else if (validationFailure.hasFieldError('description')) {
+            message = 'Please add a description to your story';
           } else {
-            message =
-                failure.message ?? 'Failed to create story. Please try again.';
+            // Use the first validation error message or fallback
+            message = validationFailure.getAllMessages();
+            if (message.isEmpty || message == 'Validation error occurred') {
+              message = 'Please check your story details and try again';
+            }
           }
-          // AppSnackbar.showError(message);
-        },
-        (_) {},
-      );
+        } else {
+          message =
+              failure.message ?? 'Failed to create story. Please try again.';
+        }
+        // AppSnackbar.showError(message);
+      }, (_) {});
     } finally {
       // if (context.mounted) {
       //   UploadNotificationService.dismiss();

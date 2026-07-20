@@ -415,9 +415,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
                   if (provider.isCreating || provider.isUpdating)
                     Container(
                       color: Colors.black.withOpacity(0.5),
-                      child: const Center(
-                        child: ThemedLoader(),
-                      ),
+                      child: const Center(child: ThemedLoader()),
                     ),
                 ],
               );

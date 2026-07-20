@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class RewardBottomSheet {
-
   static Future<bool?> show(
-      BuildContext context, {
-        required TextEditingController titleController,
-        required TextEditingController usageController,
-        required VoidCallback onSave,
-      }) {
+    BuildContext context, {
+    required TextEditingController titleController,
+    required TextEditingController usageController,
+    required VoidCallback onSave,
+  }) {
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -34,7 +33,6 @@ class RewardBottomSheet {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-
                       SizedBox(height: 10.h),
 
                       Container(
@@ -52,7 +50,6 @@ class RewardBottomSheet {
                         padding: EdgeInsets.symmetric(horizontal: 18.w),
                         child: Row(
                           children: [
-
                             Text(
                               "Reward",
                               style: TextStyle(
@@ -71,17 +68,14 @@ class RewardBottomSheet {
                                 color: Colors.white,
                                 size: 28.sp,
                               ),
-                            )
+                            ),
                           ],
                         ),
                       ),
 
                       SizedBox(height: 18.h),
 
-                      Divider(
-                        color: Colors.white12,
-                        height: 1,
-                      ),
+                      Divider(color: Colors.white12, height: 1),
 
                       SizedBox(height: 26.h),
 
@@ -101,7 +95,6 @@ class RewardBottomSheet {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-
                             _title(),
 
                             SizedBox(height: 8.h),
@@ -119,8 +112,7 @@ class RewardBottomSheet {
 
                             _field(
                               controller: usageController,
-                              hint:
-                              "Write how to use this reward",
+                              hint: "Write how to use this reward",
                               maxLines: 4,
                             ),
 
@@ -128,7 +120,6 @@ class RewardBottomSheet {
 
                             InkWell(
                               onTap: () {
-
                                 if (titleController.text.trim().isEmpty) {
                                   return;
                                 }
@@ -139,13 +130,12 @@ class RewardBottomSheet {
 
                                 onSave();
 
-                                Navigator.pop(context,true);
+                                Navigator.pop(context, true);
                               },
                               child: Container(
                                 height: 50.h,
                                 decoration: BoxDecoration(
-                                  borderRadius:
-                                  BorderRadius.circular(18.r),
+                                  borderRadius: BorderRadius.circular(18.r),
                                   gradient: const LinearGradient(
                                     colors: [
                                       Color(0xff46B2FF),
@@ -170,7 +160,7 @@ class RewardBottomSheet {
                             SizedBox(height: 20.h),
                           ],
                         ),
-                      )
+                      ),
                     ],
                   ),
                 ),
@@ -188,10 +178,7 @@ class RewardBottomSheet {
         children: [
           TextSpan(
             text: "Title",
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
           ),
           TextSpan(
             text: " *",
@@ -208,10 +195,7 @@ class RewardBottomSheet {
         children: [
           TextSpan(
             text: "Usage",
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
           ),
           TextSpan(
             text: " *",
@@ -239,18 +223,15 @@ class RewardBottomSheet {
         contentPadding: const EdgeInsets.all(18),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide:
-          const BorderSide(color: Color(0xff303030)),
+          borderSide: const BorderSide(color: Color(0xff303030)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide:
-          const BorderSide(color: Color(0xff303030)),
+          borderSide: const BorderSide(color: Color(0xff303030)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide:
-          const BorderSide(color: Colors.white24),
+          borderSide: const BorderSide(color: Colors.white24),
         ),
       ),
     );

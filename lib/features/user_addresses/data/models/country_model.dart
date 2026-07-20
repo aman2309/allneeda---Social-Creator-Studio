@@ -24,8 +24,8 @@ class CountryModel extends Country {
       updatedBy: json['updated_by'] as int?,
       timezones: json['timezones'] != null
           ? (json['timezones'] as List<dynamic>)
-              .map((e) => e.toString())
-              .toList()
+                .map((e) => e.toString())
+                .toList()
           : null,
       createdAt: json['created_at'] as String?,
       updatedAt: json['updated_at'] as String?,
@@ -46,4 +46,3 @@ class CountryModel extends Country {
     };
   }
 }
-

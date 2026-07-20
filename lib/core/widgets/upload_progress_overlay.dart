@@ -12,7 +12,9 @@ class UploadProgressOverlay {
   UploadProgressOverlay._();
 
   static OverlayEntry? _overlayEntry;
-  static final ValueNotifier<int?> _progressNotifier = ValueNotifier<int?>(null);
+  static final ValueNotifier<int?> _progressNotifier = ValueNotifier<int?>(
+    null,
+  );
 
   /// Show indeterminate upload overlay (no percentage).
   static void showIndeterminate(BuildContext? context, {String? message}) {

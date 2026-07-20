@@ -18,5 +18,3 @@ class GetUserQrCodeImage {
     return repository.getUserQrCodeImage(userId);
   }
 }
-
-

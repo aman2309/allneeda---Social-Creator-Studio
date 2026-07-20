@@ -131,7 +131,8 @@ class _SocialInviteSendToBottomSheetState
                           children: [
                             SizedBox(height: 20.h),
                             _ShareLinkButton(
-                              label: sendTo?.shareLinkButtonText ?? 'SHARE LINK',
+                              label:
+                                  sendTo?.shareLinkButtonText ?? 'SHARE LINK',
                               shareText: widget.shareText,
                               realPostId: widget.realPostId,
                               thumbnailUrl: widget.thumbnailUrl,
@@ -142,13 +143,15 @@ class _SocialInviteSendToBottomSheetState
                             SizedBox(height: 10.h),
                             _SearchField(
                               controller: _searchController,
-                              hint: sendTo?.searchPlaceholder ??
+                              hint:
+                                  sendTo?.searchPlaceholder ??
                                   'Search Name or Number',
                             ),
                             SizedBox(height: 20.h),
                             if (frequent.isNotEmpty) ...[
                               _SectionTitle(
-                                title: sendTo?.frequentlyContactedTitle ??
+                                title:
+                                    sendTo?.frequentlyContactedTitle ??
                                     'Frequently Contacted',
                               ),
                               SizedBox(height: 10.h),
@@ -445,10 +448,7 @@ class _ContactList extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 16.h),
         child: Text(
           'No contacts found',
-          style: GoogleFonts.inter(
-            fontSize: 13.sp,
-            color: Colors.white54,
-          ),
+          style: GoogleFonts.inter(fontSize: 13.sp, color: Colors.white54),
         ),
       );
     }

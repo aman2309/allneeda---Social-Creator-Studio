@@ -10,20 +10,24 @@ abstract class AuthRemoteDataSource {
   Future<UserLoginResponse> checkUserEmailLogin(String email);
   Future<VerifyOtpResponse> loginWithEmail(String email, String password);
   Future<OtpResponse> sendOTP(
-      String phoneNumber, {
-        String? deviceId,
-        String? platform,
-        String? appVersion,
-      });
-  Future<OtpResponse> resendOTP(String phoneNo, String countryCode, String role);
+    String phoneNumber, {
+    String? deviceId,
+    String? platform,
+    String? appVersion,
+  });
+  Future<OtpResponse> resendOTP(
+    String phoneNo,
+    String countryCode,
+    String role,
+  );
   Future<VerifyOtpResponse> verifyOTP(
-      String phoneNo,
-      String countryCode,
-      String otp, {
-        String? email,
-        String role = 'User',
-        List<String> hobby = const [],
-      });
+    String phoneNo,
+    String countryCode,
+    String otp, {
+    String? email,
+    String role = 'User',
+    List<String> hobby = const [],
+  });
   Future<UserRegistrationResponse> createUser({
     required String firstName,
     required String lastName,

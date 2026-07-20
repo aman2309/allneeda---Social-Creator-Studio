@@ -40,4 +40,3 @@ class AppIcons {
   static const IconData warning = Icons.warning;
   static const IconData info = Icons.info;
 }
-

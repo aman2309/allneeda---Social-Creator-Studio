@@ -252,15 +252,15 @@ class DeepARService {
       try {
         debugPrint('DeepAR: Taking snapshot...');
         await Future.delayed(const Duration(milliseconds: 150));
-      final file = await _controller!.takeScreenshot();
-      if (!await file.exists()) {
-        debugPrint('DeepAR: Snapshot file missing at ${file.path}');
-        return null;
-      }
-      final normalized =
-          await DeepARMediaProcessor.normalizeSnapshotForUpload(file);
-      debugPrint('DeepAR: Snapshot ready at ${normalized.path}');
-      return normalized;
+        final file = await _controller!.takeScreenshot();
+        if (!await file.exists()) {
+          debugPrint('DeepAR: Snapshot file missing at ${file.path}');
+          return null;
+        }
+        final normalized =
+            await DeepARMediaProcessor.normalizeSnapshotForUpload(file);
+        debugPrint('DeepAR: Snapshot ready at ${normalized.path}');
+        return normalized;
       } catch (e) {
         final errorMsg = 'Error taking snapshot: $e';
         debugPrint('DeepAR: $errorMsg');

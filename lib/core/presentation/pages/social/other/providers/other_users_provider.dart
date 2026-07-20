@@ -31,10 +31,7 @@ class OtherUsersProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
 
-    final params = GetAllUsersOtherThanFriendsParams(
-      page: page,
-      limit: limit,
-    );
+    final params = GetAllUsersOtherThanFriendsParams(page: page, limit: limit);
 
     final result = await _getAllUsersOtherThanFriends(params);
 

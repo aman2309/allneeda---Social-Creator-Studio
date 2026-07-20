@@ -5,13 +5,10 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/controlle
 
 import '../widgets/create_group_bottom_sheet.dart';
 
-
 class GroupScreen extends StatelessWidget {
   GroupScreen({super.key});
 
-  final ChallengeController controller =
-  Get.put(ChallengeController());
-
+  final ChallengeController controller = Get.put(ChallengeController());
 
   @override
   Widget build(BuildContext context) {
@@ -37,14 +34,9 @@ class GroupScreen extends StatelessWidget {
             height: 42.w,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.white10,
-              ),
+              border: Border.all(color: Colors.white10),
             ),
-            child: const Icon(
-              Icons.close,
-              color: Colors.white,
-            ),
+            child: const Icon(Icons.close, color: Colors.white),
           ),
         ),
       ),
@@ -55,7 +47,6 @@ class GroupScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-
                 /// IMAGE
                 Image.asset(
                   "assets/images/social/challenge/group.png",
@@ -78,7 +69,6 @@ class GroupScreen extends StatelessWidget {
                 ),
 
                 SizedBox(height: 16.h),
-
 
                 Text(
                   "Create a group to post & participate on challenges.",
@@ -123,10 +113,7 @@ class GroupScreen extends StatelessWidget {
                         elevation: 0,
                         backgroundColor: Colors.transparent,
                         shadowColor: Colors.transparent,
-                        padding: EdgeInsets.only(
-                          left: 20.w,
-                          right: 16.w,
-                        ),
+                        padding: EdgeInsets.only(left: 20.w, right: 16.w),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16.r),
                         ),
@@ -134,11 +121,7 @@ class GroupScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
-                            Icons.add,
-                            color: Colors.white,
-                            size: 22.sp,
-                          ),
+                          Icon(Icons.add, color: Colors.white, size: 22.sp),
                           SizedBox(width: 10.w),
                           Text(
                             "Create group",

@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/features/social_reel_analytics/data/reel_analytics_service.dart';
 import 'package:mr_amani_customer_app/features/social_reel_analytics/models/reel_analytics_model.dart';
 
-
 class ReelAnalyticsProvider extends ChangeNotifier {
   ReelAnalyticsProvider();
 
@@ -27,14 +26,7 @@ class ReelAnalyticsProvider extends ChangeNotifier {
   int? _currentPostId;
 
   /// Tabs
-  final List<int> periods = const [
-    7,
-    15,
-    30,
-    60,
-    90,
-    365,
-  ];
+  final List<int> periods = const [7, 15, 30, 60, 90, 365];
 
   /// -------------------------
   /// Fetch Analytics
@@ -74,24 +66,17 @@ class ReelAnalyticsProvider extends ChangeNotifier {
 
       debugPrint("Analytics Loaded Successfully");
 
-      debugPrint(
-          "Views : ${_analytics?.data?.stats.views.count}");
+      debugPrint("Views : ${_analytics?.data?.stats.views.count}");
 
-      debugPrint(
-          "Likes : ${_analytics?.data?.stats.likes.count}");
+      debugPrint("Likes : ${_analytics?.data?.stats.likes.count}");
 
-      debugPrint(
-          "Comments : ${_analytics?.data?.stats.comments.count}");
+      debugPrint("Comments : ${_analytics?.data?.stats.comments.count}");
 
-      debugPrint(
-          "Shares : ${_analytics?.data?.stats.shares.count}");
+      debugPrint("Shares : ${_analytics?.data?.stats.shares.count}");
 
-      debugPrint(
-          "Saved : ${_analytics?.data?.stats.saved.count}");
+      debugPrint("Saved : ${_analytics?.data?.stats.saved.count}");
 
-      debugPrint(
-          "Insights : ${_analytics?.data?.viewsInsights.length}");
-
+      debugPrint("Insights : ${_analytics?.data?.viewsInsights.length}");
     } catch (e) {
       _error = e.toString();
 
@@ -138,10 +123,7 @@ class ReelAnalyticsProvider extends ChangeNotifier {
   Future<void> refresh() async {
     if (_currentPostId == null) return;
 
-    await fetchAnalytics(
-      realPostId: _currentPostId!,
-      period: _selectedPeriod,
-    );
+    await fetchAnalytics(realPostId: _currentPostId!, period: _selectedPeriod);
   }
 
   /// -------------------------
@@ -156,6 +138,5 @@ class ReelAnalyticsProvider extends ChangeNotifier {
 
   ReelStats? get stats => _analytics?.data?.stats;
 
-  List<ViewInsight> get insights =>
-      _analytics?.data?.viewsInsights ?? [];
+  List<ViewInsight> get insights => _analytics?.data?.viewsInsights ?? [];
 }

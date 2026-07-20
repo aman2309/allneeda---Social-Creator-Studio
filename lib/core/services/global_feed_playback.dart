@@ -21,7 +21,4 @@ class GlobalFeedPlayback {
 }
 
 /// Identifies which feed surface owns a [DashboardFeedCard].
-enum FeedPlaybackSource {
-  home,
-  overlay,
-}
+enum FeedPlaybackSource { home, overlay }

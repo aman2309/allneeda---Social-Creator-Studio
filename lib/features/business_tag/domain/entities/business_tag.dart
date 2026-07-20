@@ -15,6 +15,7 @@ class BusinessTag {
 
   final int id;
   final String name;
+
   /// True for in-app master list tags; API expects the [name] string, not [id].
   final bool isStatic;
   final String? category;

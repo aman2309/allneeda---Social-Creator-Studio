@@ -64,9 +64,7 @@ class _FeedVideoSurfaceState extends State<FeedVideoSurface> {
         ),
       );
     } else {
-      player = SizedBox.expand(
-        child: VideoPlayer(widget.controller),
-      );
+      player = SizedBox.expand(child: VideoPlayer(widget.controller));
     }
 
     return RepaintBoundary(

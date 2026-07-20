@@ -6,7 +6,8 @@ import 'package:mr_amani_customer_app/features/live/presentation/providers/socia
 import 'package:mr_amani_customer_app/features/social_reel_analytics/data/reel_analytics_provider.dart';
 
 import 'core/utils/ant_media_platform.dart'
-    if (dart.library.io) 'core/utils/ant_media_platform_io.dart' as ant_media_platform;
+    if (dart.library.io) 'core/utils/ant_media_platform_io.dart'
+    as ant_media_platform;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -39,14 +40,16 @@ import 'features/social_reels/presentation/providers/story_provider.dart';
 import 'features/social_rooms/presentation/providers/room_category_provider.dart';
 import 'social_login/social_auth_service.dart';
 
-const MethodChannel _deepLinkIntentChannel =
-    MethodChannel('com.amani.group/deeplink');
+const MethodChannel _deepLinkIntentChannel = MethodChannel(
+  'com.amani.group/deeplink',
+);
 
 Future<bool> _isLaunchDeepLink() async {
   if (kIsWeb) return false;
   try {
-    final result =
-        await _deepLinkIntentChannel.invokeMethod<bool>('isLaunchDeepLink');
+    final result = await _deepLinkIntentChannel.invokeMethod<bool>(
+      'isLaunchDeepLink',
+    );
     return result ?? false;
   } catch (_) {
     return false;
@@ -56,7 +59,9 @@ Future<bool> _isLaunchDeepLink() async {
 Future<String?> _getLaunchDeepLinkUri() async {
   if (kIsWeb) return null;
   try {
-    return await _deepLinkIntentChannel.invokeMethod<String>('getLaunchDeepLink');
+    return await _deepLinkIntentChannel.invokeMethod<String>(
+      'getLaunchDeepLink',
+    );
   } catch (_) {
     return null;
   }
@@ -202,9 +207,7 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => di.sl<ReferralProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<OtherUsersProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<SocialReelProvider>()),
-            ChangeNotifierProvider(
-              create: (_) => ReelAnalyticsProvider(),
-            ),
+            ChangeNotifierProvider(create: (_) => ReelAnalyticsProvider()),
             ChangeNotifierProvider(create: (_) => di.sl<StoryProvider>()),
 
             /// 👇 ADD THIS

@@ -32,6 +32,7 @@ class SocialMoreOptionsBottomSheet extends StatefulWidget {
     this.qrCode,
     this.onSpeedChanged,
     this.currentSpeed = 1.0,
+
     /// When set, overrides reel lookup for showing Speed (hide for images).
     this.isVideoPost,
   });
@@ -65,8 +66,10 @@ class _SocialMoreOptionsBottomSheetState
     super.didChangeDependencies();
     if (!_captionsHydratedFromProvider) {
       _captionsHydratedFromProvider = true;
-      _captionsEnabled = Provider.of<SocialReelProvider>(context, listen: false)
-          .isReelCaptionsTranslationEnabled;
+      _captionsEnabled = Provider.of<SocialReelProvider>(
+        context,
+        listen: false,
+      ).isReelCaptionsTranslationEnabled;
     }
   }
 
@@ -185,8 +188,9 @@ class _SocialMoreOptionsBottomSheetState
     try {
       Reel? reel;
       try {
-        reel = reelProvider.reels
-            .firstWhere((r) => r.realPostId == widget.realPostId);
+        reel = reelProvider.reels.firstWhere(
+          (r) => r.realPostId == widget.realPostId,
+        );
       } catch (_) {
         if (reelProvider.singleReel?.realPostId == widget.realPostId) {
           reel = reelProvider.singleReel;
@@ -226,7 +230,8 @@ class _SocialMoreOptionsBottomSheetState
         return;
       }
 
-      var viewCount = (reel.totalLike ?? 0) +
+      var viewCount =
+          (reel.totalLike ?? 0) +
           (reel.totalShare ?? 0) +
           (reel.totalComment ?? 0);
       if (viewCount == 0) {
@@ -280,8 +285,10 @@ class _SocialMoreOptionsBottomSheetState
     required int promotionDays,
   }) async {
     try {
-      final profileProvider =
-          Provider.of<ProfileProvider>(context, listen: false);
+      final profileProvider = Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      );
       final userEmail =
           profileProvider.userProfile?.email ?? 'customer@example.com';
 
@@ -322,9 +329,7 @@ class _SocialMoreOptionsBottomSheetState
             return paymentIntentResponse.data.paymentIntentId;
           } on StripeException catch (e) {
             if (e.error.code != FailureCode.Canceled && context.mounted) {
-              AppSnackbar.showError(
-                e.error.message ?? 'Payment failed',
-              );
+              AppSnackbar.showError(e.error.message ?? 'Payment failed');
             }
             return null;
           } catch (_) {
@@ -374,7 +379,7 @@ class _SocialMoreOptionsBottomSheetState
       }
 
       final String userName = reel.senderName ?? '';
-      final String displayName = reel.senderName?? '';
+      final String displayName = reel.senderName ?? '';
 
       print("Name and display name=====================");
       print("Name =====================${userName}");
@@ -395,11 +400,8 @@ class _SocialMoreOptionsBottomSheetState
       }
 
       if (context.mounted) {
-        final hasStorage =
-            await PermissionHelper.instance.requestStorageForDownload(
-          context,
-          featureName: 'downloading',
-        );
+        final hasStorage = await PermissionHelper.instance
+            .requestStorageForDownload(context, featureName: 'downloading');
         if (!hasStorage) return;
       }
 
@@ -717,18 +719,14 @@ class _SocialMoreOptionsBottomSheetState
         ),
         content: Text(
           'Are you sure you want to delete this post? This action cannot be undone.',
-          style: AppTypography.bodyMedium.copyWith(
-            color: Colors.white70,
-          ),
+          style: AppTypography.bodyMedium.copyWith(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(
               'Cancel',
-              style: AppTypography.bodyMedium.copyWith(
-                color: Colors.white70,
-              ),
+              style: AppTypography.bodyMedium.copyWith(color: Colors.white70),
             ),
           ),
           TextButton(
@@ -749,10 +747,7 @@ class _SocialMoreOptionsBottomSheetState
 
     SocialReelProvider? reelProvider;
     try {
-      reelProvider = Provider.of<SocialReelProvider>(
-        context,
-        listen: false,
-      );
+      reelProvider = Provider.of<SocialReelProvider>(context, listen: false);
     } catch (e) {
       debugPrint('Error getting provider: $e');
     }
@@ -796,10 +791,7 @@ class _SocialMoreOptionsBottomSheetState
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildDragHandle(),
-          _buildFigmaLayout(),
-        ],
+        children: [_buildDragHandle(), _buildFigmaLayout()],
       ),
     );
   }
@@ -818,9 +810,11 @@ class _SocialMoreOptionsBottomSheetState
 
   /// Figma menu layout (Download → Report, divider, Speed → Remix).
   Widget _buildFigmaLayout() {
-    final isNotInterested = widget.realPostId != null &&
-        Provider.of<SocialReelProvider>(context)
-            .isNotInterested(widget.realPostId!);
+    final isNotInterested =
+        widget.realPostId != null &&
+        Provider.of<SocialReelProvider>(
+          context,
+        ).isNotInterested(widget.realPostId!);
 
     return Container(
       margin: EdgeInsets.only(top: 15.h, left: 10.w, right: 10.w, bottom: 10.h),
@@ -839,26 +833,24 @@ class _SocialMoreOptionsBottomSheetState
             _OptionItem(
               icon: Icons.analytics,
               label: "Analytics",
-                onTap: () {
-                  Navigator.pop(context);
+              onTap: () {
+                Navigator.pop(context);
 
-                  if (widget.realPostId == null) {
-                    debugPrint("Real Post Id is null");
-                    return;
-                  }
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ReelAnalyticsScreen(
-                        realPostId: widget.realPostId!,
-                      ),
-                    ),
-                  );
+                if (widget.realPostId == null) {
+                  debugPrint("Real Post Id is null");
+                  return;
                 }
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        ReelAnalyticsScreen(realPostId: widget.realPostId!),
+                  ),
+                );
+              },
             ),
             SizedBox(height: 13.h),
-
           ],
 
           _OptionItem(
@@ -905,7 +897,7 @@ class _SocialMoreOptionsBottomSheetState
               label: 'Delete',
               onTap: _handleDeleteTap,
             ),
-          ] else...[
+          ] else ...[
             _OptionItem(
               icon: isNotInterested ? Icons.favorite : Icons.heart_broken,
               label: isNotInterested ? 'Interested' : 'Not interested',
@@ -1007,8 +999,10 @@ class _SocialMoreOptionsBottomSheetState
               value: _captionsEnabled,
               onChanged: (value) {
                 setState(() => _captionsEnabled = value);
-                Provider.of<SocialReelProvider>(context, listen: false)
-                    .setReelCaptionsTranslationEnabled(value);
+                Provider.of<SocialReelProvider>(
+                  context,
+                  listen: false,
+                ).setReelCaptionsTranslationEnabled(value);
               },
               activeTrackColor: Colors.white.withValues(alpha: 0.35),
               inactiveThumbColor: Colors.white,
@@ -1242,10 +1236,7 @@ class _SocialMoreOptionsBottomSheetState
               children: [
                 const Text(
                   "QR Code",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 20),
@@ -1262,11 +1253,7 @@ class _SocialMoreOptionsBottomSheetState
                     ),
                   )
                 else
-                  const Icon(
-                    Icons.qr_code,
-                    size: 150,
-                    color: Colors.grey,
-                  ),
+                  const Icon(Icons.qr_code, size: 150, color: Colors.grey),
 
                 const SizedBox(height: 20),
 
@@ -1821,11 +1808,12 @@ class _PromoteReelBottomSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildGuideItem(
-                            '1. Select how many days you want to run promotion'),
+                          '1. Select how many days you want to run promotion',
+                        ),
+                        _buildGuideItem('2. Set your budget amount'),
                         _buildGuideItem(
-                            '2. Set your budget amount'),
-                        _buildGuideItem(
-                            '3. Your reel will reach a wider audience'),
+                          '3. Your reel will reach a wider audience',
+                        ),
                       ],
                     ),
 
@@ -1922,16 +1910,19 @@ class _PromoteReelBottomSheet extends StatelessWidget {
                         SizedBox(width: 16.w),
                         TextButton(
                           onPressed: () {
-                            final days =
-                            int.tryParse(daysController.text.trim());
-                            final amount =
-                            int.tryParse(amountController.text.trim());
+                            final days = int.tryParse(
+                              daysController.text.trim(),
+                            );
+                            final amount = int.tryParse(
+                              amountController.text.trim(),
+                            );
                             if (days != null &&
                                 days > 0 &&
                                 amount != null &&
                                 amount > 0) {
-                              Navigator.of(context)
-                                  .pop((days: days, amount: amount));
+                              Navigator.of(
+                                context,
+                              ).pop((days: days, amount: amount));
                             } else {
                               AppSnackbar.showError(
                                 'Please enter valid promotion days and amount',

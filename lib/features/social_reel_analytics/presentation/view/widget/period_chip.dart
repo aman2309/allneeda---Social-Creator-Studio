@@ -27,10 +27,7 @@ class PeriodChip extends StatelessWidget {
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeInOut,
           alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(
-            horizontal: 12.w,
-            vertical: 4.h,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
           decoration: BoxDecoration(
             color: selected ? selectedColor : unSelectedColor,
             borderRadius: BorderRadius.circular(100.r),

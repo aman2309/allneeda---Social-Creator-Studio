@@ -31,7 +31,9 @@ class ReelDraftRemoteDataSourceImpl implements ReelDraftRemoteDataSource {
           }
         }
 
-        throw const ServerException('Invalid create reel draft response format');
+        throw const ServerException(
+          'Invalid create reel draft response format',
+        );
       } else {
         throw ServerException(
           'Failed to create reel draft',
@@ -85,7 +87,9 @@ class ReelDraftRemoteDataSourceImpl implements ReelDraftRemoteDataSource {
         if (data is Map<String, dynamic> && data['success'] == true) {
           return ReelDraftResponseModel.fromJson(data);
         }
-        throw const ServerException('Invalid getReelDraftsByAuth response format');
+        throw const ServerException(
+          'Invalid getReelDraftsByAuth response format',
+        );
       } else {
         throw ServerException(
           'Failed to fetch reel drafts by auth',
@@ -135,7 +139,9 @@ class ReelDraftRemoteDataSourceImpl implements ReelDraftRemoteDataSource {
           }
         }
 
-        throw const ServerException('Invalid delete reel draft response format');
+        throw const ServerException(
+          'Invalid delete reel draft response format',
+        );
       } else {
         throw ServerException(
           'Failed to delete reel draft',
@@ -189,7 +195,9 @@ class ReelDraftRemoteDataSourceImpl implements ReelDraftRemoteDataSource {
           }
         }
 
-        throw const ServerException('Invalid update reel draft response format');
+        throw const ServerException(
+          'Invalid update reel draft response format',
+        );
       } else {
         throw ServerException(
           'Failed to update reel draft',

@@ -37,4 +37,3 @@ class ContactUs {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 }
-

@@ -6,13 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Built-in voice effect presets for recorded audio.
-enum VoiceFilterType {
-  original,
-  robot,
-  cat,
-  dog,
-  echo,
-}
+enum VoiceFilterType { original, robot, cat, dog, echo }
 
 class VoiceFilterOption {
   const VoiceFilterOption({

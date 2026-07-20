@@ -90,5 +90,3 @@ class UpdateUserProfile {
     return repository.updateUserProfile(params);
   }
 }
-
-

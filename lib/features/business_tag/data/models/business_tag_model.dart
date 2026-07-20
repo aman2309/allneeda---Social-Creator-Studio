@@ -26,9 +26,8 @@ class BusinessTagModel extends BusinessTag {
       image: json['image'] as String?,
       color: json['color'] as String?,
       status: json['Status'] as bool? ?? json['status'] as bool? ?? true,
-      isStatic: json['isStatic'] as bool? ??
-          json['is_static'] as bool? ??
-          false,
+      isStatic:
+          json['isStatic'] as bool? ?? json['is_static'] as bool? ?? false,
     );
   }
 

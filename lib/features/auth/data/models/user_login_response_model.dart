@@ -47,4 +47,3 @@ class UserLoginResponseModel extends UserLoginResponse {
     };
   }
 }
-

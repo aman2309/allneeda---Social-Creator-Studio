@@ -42,4 +42,3 @@ class PaymentMethodModel extends PaymentMethod {
     };
   }
 }
-

@@ -120,13 +120,11 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
       /// YOUR USER ID
       final mongoId = await TokenStorage.getMongoUserId();
 
+      final response = await _dio.get("$_connectionsApi/$mongoId");
 
-      final response = await _dio.get(
-        "$_connectionsApi/$mongoId",
+      final connections = ApiEndpoints.parseCrossPostingConnections(
+        response.data,
       );
-
-      final connections =
-          ApiEndpoints.parseCrossPostingConnections(response.data);
 
       if (connections == null) return;
 
@@ -145,16 +143,13 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
 
         try {
           final existing = _platforms.firstWhere(
-                (e) => e.id.toLowerCase().trim() == platform,
+            (e) => e.id.toLowerCase().trim() == platform,
           );
 
           existing.isConnected = true;
           existing.isSelected = true;
 
-          existing.meta = {
-            "userId": userId,
-            "connectionId": connectionId,
-          };
+          existing.meta = {"userId": userId, "connectionId": connectionId};
 
           if (!selectedPlatformIds.contains(existing.id)) {
             selectedPlatformIds.add(existing.id);
@@ -174,9 +169,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
   /// CONNECT PLATFORM
   /// ===============================================
 
-  Future<void> _connectPlatform(
-      CrossPostPlatform item,
-      ) async {
+  Future<void> _connectPlatform(CrossPostPlatform item) async {
     switch (item.id) {
       case 'x':
         await connectX(item);
@@ -200,9 +193,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
   /// X CONNECT
   /// ===============================================
 
-  Future<void> connectX(
-      CrossPostPlatform item,
-      ) async {
+  Future<void> connectX(CrossPostPlatform item) async {
     try {
       item.isConnecting = true;
       setState(() {});
@@ -237,9 +228,9 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
     } catch (e) {
       debugPrint('X CONNECT ERROR => $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     } finally {
       item.isConnecting = false;
@@ -286,9 +277,9 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
     } catch (e) {
       debugPrint('YOUTUBE CONNECT ERROR => $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     } finally {
       item.isConnecting = false;
@@ -335,9 +326,9 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
     } catch (e) {
       debugPrint('TIKTOK CONNECT ERROR => $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     } finally {
       item.isConnecting = false;
@@ -349,9 +340,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
   /// MARK CONNECTED
   /// ===============================================
 
-  void _markConnected(
-      CrossPostPlatform item,
-      ) {
+  void _markConnected(CrossPostPlatform item) {
     item.isConnected = true;
     item.isSelected = true;
 
@@ -392,9 +381,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
       item.isConnecting = true;
       setState(() {});
 
-      await _dio.delete(
-        ApiEndpoints.crossPostingConnectionById(connectionId),
-      );
+      await _dio.delete(ApiEndpoints.crossPostingConnectionById(connectionId));
 
       item.isConnected = false;
       item.isSelected = false;
@@ -431,9 +418,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
       height: 36.h,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(100.r),
-        gradient: LinearGradient(
-          colors: isOn ? onGradient : offGradient,
-        ),
+        gradient: LinearGradient(colors: isOn ? onGradient : offGradient),
       ),
       child: Center(
         child: item.isConnecting
@@ -470,11 +455,11 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
 
   @override
   Widget build(BuildContext context) {
-    final connectedPlatforms =
-    _platforms.where((e) => e.isConnected).toList();
+    final connectedPlatforms = _platforms.where((e) => e.isConnected).toList();
 
-    final unConnectedPlatforms =
-    _platforms.where((e) => !e.isConnected).toList();
+    final unConnectedPlatforms = _platforms
+        .where((e) => !e.isConnected)
+        .toList();
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -523,8 +508,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       /// CONNECTED
                       if (connectedPlatforms.isNotEmpty) ...[
@@ -547,7 +531,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
                         SizedBox(height: 20.h),
 
                         ...connectedPlatforms.map(
-                              (e) => _buildConnectedTile(e),
+                          (e) => _buildConnectedTile(e),
                         ),
 
                         SizedBox(height: 8.h),
@@ -564,9 +548,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
                       ),
                       SizedBox(height: 20.h),
 
-                      ...unConnectedPlatforms.map(
-                            (e) => _buildConnectTile(e),
-                      ),
+                      ...unConnectedPlatforms.map((e) => _buildConnectTile(e)),
                     ],
                   ),
                 ),
@@ -775,9 +757,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
   /// CONNECTED TILE
   /// ===============================================
 
-  Widget _buildConnectedTile(
-      CrossPostPlatform item,
-      ) {
+  Widget _buildConnectedTile(CrossPostPlatform item) {
     return Padding(
       padding: EdgeInsets.only(bottom: 22.h),
       child: Row(
@@ -815,10 +795,8 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
                             ? null
                             : (v) => _onPlatformSwitchChanged(item, v),
                         activeColor: Colors.white,
-                        activeTrackColor:
-                        const Color(0xFF24E26A),
-                        inactiveTrackColor:
-                        Colors.white24,
+                        activeTrackColor: const Color(0xFF24E26A),
+                        inactiveTrackColor: Colors.white24,
                       ),
                     ),
                   ],
@@ -844,14 +822,8 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
 
                 _buildPlatformActionPill(
                   item: item,
-                  onGradient: const [
-                    Color(0xFF17C964),
-                    Color(0xFF12B857),
-                  ],
-                  offGradient: const [
-                    Color(0xFF0F8A45),
-                    Color(0xFF0A6B35),
-                  ],
+                  onGradient: const [Color(0xFF17C964), Color(0xFF12B857)],
+                  offGradient: const [Color(0xFF0F8A45), Color(0xFF0A6B35)],
                   onLabel: 'Connected',
                   offLabel: 'Deactivated',
                 ),
@@ -867,9 +839,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
   /// CONNECT TILE
   /// ===============================================
 
-  Widget _buildConnectTile(
-      CrossPostPlatform item,
-      ) {
+  Widget _buildConnectTile(CrossPostPlatform item) {
     return Padding(
       padding: EdgeInsets.only(bottom: 22.h),
       child: Row(
@@ -931,14 +901,8 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
 
                 _buildPlatformActionPill(
                   item: item,
-                  onGradient: const [
-                    Color(0xFF17C964),
-                    Color(0xFF12B857),
-                  ],
-                  offGradient: const [
-                    Color(0xFFFF1F44),
-                    Color(0xFFE31335),
-                  ],
+                  onGradient: const [Color(0xFF17C964), Color(0xFF12B857)],
+                  offGradient: const [Color(0xFFFF1F44), Color(0xFFE31335)],
                   onLabel: 'Connected',
                   offLabel: 'Connect',
                 ),
@@ -960,16 +924,11 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
       height: 62.w,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(
-          color: Colors.white10,
-        ),
+        border: Border.all(color: Colors.white10),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(100.r),
-        child: Image.asset(
-          path,
-          fit: BoxFit.cover,
-        ),
+        child: Image.asset(path, fit: BoxFit.cover),
       ),
     );
   }

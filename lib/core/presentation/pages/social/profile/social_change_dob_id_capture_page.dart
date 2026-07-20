@@ -18,10 +18,7 @@ import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 enum IdCaptureMode { front, back }
 
 class SocialChangeDobIdCapturePage extends StatefulWidget {
-  const SocialChangeDobIdCapturePage({
-    super.key,
-    required this.mode,
-  });
+  const SocialChangeDobIdCapturePage({super.key, required this.mode});
 
   final IdCaptureMode mode;
 
@@ -52,7 +49,8 @@ class _SocialChangeDobIdCapturePageState
       featureName: 'camera',
     );
     if (!hasCam) {
-      if (mounted) setState(() => _errorMessage = 'Camera permission is required');
+      if (mounted)
+        setState(() => _errorMessage = 'Camera permission is required');
       return;
     }
 
@@ -100,31 +98,43 @@ class _SocialChangeDobIdCapturePageState
   Future<void> _capturePhoto() async {
     if (_isCapturing ||
         _controller == null ||
-        !_controller!.value.isInitialized) return;
+        !_controller!.value.isInitialized)
+      return;
 
     setState(() => _isCapturing = true);
 
     try {
       final photo = await _controller!.takePicture();
       if (photo.path.isNotEmpty && mounted) {
-        final provider =
-            Provider.of<ChangeDobIdFlowProvider>(context, listen: false);
+        final provider = Provider.of<ChangeDobIdFlowProvider>(
+          context,
+          listen: false,
+        );
         if (_isFront) {
           provider.setIdFrontPath(photo.path);
           if (mounted) {
-            context.push(AppRoutes.socialChangeDobIdFrontPreview, extra: photo.path);
+            context.push(
+              AppRoutes.socialChangeDobIdFrontPreview,
+              extra: photo.path,
+            );
           }
         } else {
           provider.setIdBackPath(photo.path);
           if (mounted) {
-            context.push(AppRoutes.socialChangeDobIdBackPreview, extra: photo.path);
+            context.push(
+              AppRoutes.socialChangeDobIdBackPreview,
+              extra: photo.path,
+            );
           }
         }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to capture: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Failed to capture: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
@@ -158,8 +168,11 @@ class _SocialChangeDobIdCapturePageState
                         color: Colors.white.withOpacity(0.25),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white, size: 18.w),
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: Colors.white,
+                        size: 18.w,
+                      ),
                     ),
                   ),
                   SizedBox(width: 10.w),
@@ -265,7 +278,10 @@ class _SocialChangeDobIdCapturePageState
                       ? SizedBox(
                           width: 24.w,
                           height: 24.w,
-                          child: const ThemedLoader(useLightColor: true, strokeWidth: 2),
+                          child: const ThemedLoader(
+                            useLightColor: true,
+                            strokeWidth: 2,
+                          ),
                         )
                       : Icon(Icons.camera_alt, size: 36.w, color: Colors.white),
                 ),
@@ -283,8 +299,11 @@ class _SocialChangeDobIdCapturePageState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.camera_alt_outlined,
-                size: 48.w, color: Colors.white.withOpacity(0.5)),
+            Icon(
+              Icons.camera_alt_outlined,
+              size: 48.w,
+              color: Colors.white.withOpacity(0.5),
+            ),
             SizedBox(height: 8.h),
             Text(
               _errorMessage!,

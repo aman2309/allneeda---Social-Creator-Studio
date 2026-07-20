@@ -104,7 +104,10 @@ class _CreatePostMusicPlayerBarState extends State<CreatePostMusicPlayerBar>
                       width: 35.r,
                       height: 35.r,
                       child: const Center(
-                        child: const ThemedLoader(useLightColor: true, strokeWidth: 2),
+                        child: const ThemedLoader(
+                          useLightColor: true,
+                          strokeWidth: 2,
+                        ),
                       ),
                     );
                   },

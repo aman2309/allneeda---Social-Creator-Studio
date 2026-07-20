@@ -19,10 +19,7 @@ class ContactUsRemoteDataSourceImpl implements ContactUsRemoteDataSource {
     try {
       final response = await _dioClient.get(
         ApiEndpoints.contactUs,
-        queryParameters: {
-          'page': page,
-          'limit': limit,
-        },
+        queryParameters: {'page': page, 'limit': limit},
       );
 
       if (response.statusCode == 200) {
@@ -30,19 +27,23 @@ class ContactUsRemoteDataSourceImpl implements ContactUsRemoteDataSource {
         if (data is Map<String, dynamic> && data['success'] == true) {
           final items = data['data'] as List<dynamic>? ?? [];
           return items
-              .map((item) =>
-                  ContactUsModel.fromJson(item as Map<String, dynamic>))
+              .map(
+                (item) => ContactUsModel.fromJson(item as Map<String, dynamic>),
+              )
               .toList();
         } else if (data is List) {
           return data
-              .map((item) =>
-                  ContactUsModel.fromJson(item as Map<String, dynamic>))
+              .map(
+                (item) => ContactUsModel.fromJson(item as Map<String, dynamic>),
+              )
               .toList();
         }
         throw const ServerException('Invalid response format');
       } else {
-        throw ServerException('Failed to fetch contact us information',
-            statusCode: response.statusCode);
+        throw ServerException(
+          'Failed to fetch contact us information',
+          statusCode: response.statusCode,
+        );
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
@@ -70,4 +71,3 @@ class ContactUsRemoteDataSourceImpl implements ContactUsRemoteDataSource {
     }
   }
 }
-

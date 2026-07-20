@@ -7,5 +7,3 @@ abstract class FileUploadRemoteDataSource {
     void Function(int percent)? onProgress,
   });
 }
-
-

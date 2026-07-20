@@ -26,23 +26,42 @@ class ReelDraftModel extends ReelDraft {
   factory ReelDraftModel.fromJson(Map<String, dynamic> json) {
     return ReelDraftModel(
       id: json['_id'] as String? ?? json['id'] as String?,
-      reelDraftPostId: json['ReelDraft_Post_id'] as int? ?? json['reelDraftPostId'] as int?,
+      reelDraftPostId:
+          json['ReelDraft_Post_id'] as int? ?? json['reelDraftPostId'] as int?,
       title: json['title'] as String? ?? '',
-      description: json['Discription'] as String? ?? json['description'] as String? ?? '',
-      image: (json['image'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
+      description:
+          json['Discription'] as String? ??
+          json['description'] as String? ??
+          '',
+      image:
+          (json['image'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+          [],
       emoji: json['emozi'] as String? ?? json['emoji'] as String? ?? '',
-      videoUrl: (json['VideoUrl'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
-      coverImage: json['Coverimage'] as String? ?? json['coverImage'] as String? ?? '',
+      videoUrl:
+          (json['VideoUrl'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
+      coverImage:
+          json['Coverimage'] as String? ?? json['coverImage'] as String? ?? '',
       status: json['Status'] as bool? ?? json['status'] as bool? ?? true,
-      reelType: json['ReelType'] as String? ?? json['reelType'] as String? ?? 'Post',
+      reelType:
+          json['ReelType'] as String? ?? json['reelType'] as String? ?? 'Post',
       trackId: json['trackId'] as String?,
-      tagged: (json['tagged'] as List<dynamic>?)?.map((e) => e as String).toList(),
+      tagged: (json['tagged'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
       songs: json['Songs'] as String? ?? json['songs'] as String?,
       hashtag: json['hashtag'] as String?,
       caption: json['capiton'] as String? ?? json['caption'] as String?,
-      effectImage: json['EffectImage'] as String? ?? json['effectImage'] as String?,
-      effectName: json['EffectName'] as String? ?? json['effectName'] as String?,
-      isEffectApplied: json['IsEffectApplied'] as bool? ?? json['isEffectApplied'] as bool? ?? false,
+      effectImage:
+          json['EffectImage'] as String? ?? json['effectImage'] as String?,
+      effectName:
+          json['EffectName'] as String? ?? json['effectName'] as String?,
+      isEffectApplied:
+          json['IsEffectApplied'] as bool? ??
+          json['isEffectApplied'] as bool? ??
+          false,
     );
   }
 

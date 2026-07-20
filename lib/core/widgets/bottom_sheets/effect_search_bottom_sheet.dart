@@ -8,22 +8,17 @@ import 'effects_bottom_sheet.dart';
 class EffectSearchBottomSheet extends StatefulWidget {
   final List<EffectItem> effects;
 
-  const EffectSearchBottomSheet({
-    super.key,
-    required this.effects,
-  });
+  const EffectSearchBottomSheet({super.key, required this.effects});
 
   static Future<EffectItem?> show(
-      BuildContext context, {
-        required List<EffectItem> effects,
-      }) {
+    BuildContext context, {
+    required List<EffectItem> effects,
+  }) {
     return showModalBottomSheet<EffectItem>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => EffectSearchBottomSheet(
-        effects: effects,
-      ),
+      builder: (_) => EffectSearchBottomSheet(effects: effects),
     );
   }
 
@@ -32,8 +27,7 @@ class EffectSearchBottomSheet extends StatefulWidget {
       _EffectSearchBottomSheetState();
 }
 
-class _EffectSearchBottomSheetState
-    extends State<EffectSearchBottomSheet> {
+class _EffectSearchBottomSheetState extends State<EffectSearchBottomSheet> {
   late List<EffectItem> filtered;
 
   final controller = TextEditingController();
@@ -74,13 +68,10 @@ class _EffectSearchBottomSheetState
         height: .90.sh,
         decoration: BoxDecoration(
           color: const Color(0xff101010),
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(30.r),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
         ),
         child: Column(
           children: [
-
             SizedBox(height: 10.h),
 
             Container(
@@ -96,17 +87,13 @@ class _EffectSearchBottomSheetState
 
             Row(
               children: [
-
                 SizedBox(width: 16.w),
 
                 InkWell(
                   onTap: () {
                     Navigator.pop(context);
                   },
-                  child: const Icon(
-                    Icons.arrow_back,
-                    color: Colors.white,
-                  ),
+                  child: const Icon(Icons.arrow_back, color: Colors.white),
                 ),
 
                 SizedBox(width: 14.w),
@@ -132,13 +119,8 @@ class _EffectSearchBottomSheetState
                 cursorColor: Colors.white,
                 decoration: InputDecoration(
                   hintText: "Search effect",
-                  hintStyle: const TextStyle(
-                    color: Colors.white54,
-                  ),
-                  prefixIcon: const Icon(
-                    Icons.search,
-                    color: Colors.white,
-                  ),
+                  hintStyle: const TextStyle(color: Colors.white54),
+                  prefixIcon: const Icon(Icons.search, color: Colors.white),
                   filled: true,
                   fillColor: const Color(0xff181818),
                   enabledBorder: OutlineInputBorder(
@@ -149,9 +131,7 @@ class _EffectSearchBottomSheetState
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(
-                      color: Colors.white30,
-                    ),
+                    borderSide: const BorderSide(color: Colors.white30),
                   ),
                 ),
               ),
@@ -163,7 +143,6 @@ class _EffectSearchBottomSheetState
               child: ListView.builder(
                 itemCount: filtered.length,
                 itemBuilder: (_, index) {
-
                   final effect = filtered[index];
 
                   return ListTile(
@@ -205,7 +184,6 @@ class _EffectSearchBottomSheetState
 
                     subtitle: Row(
                       children: [
-
                         Icon(
                           Icons.play_arrow,
                           color: Colors.white70,
@@ -216,9 +194,7 @@ class _EffectSearchBottomSheetState
 
                         Text(
                           "22.3K",
-                          style: GoogleFonts.poppins(
-                            color: Colors.white54,
-                          ),
+                          style: GoogleFonts.poppins(color: Colors.white54),
                         ),
                       ],
                     ),

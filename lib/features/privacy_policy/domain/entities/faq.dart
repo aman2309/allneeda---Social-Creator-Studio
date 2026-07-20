@@ -20,4 +20,3 @@ class Faq {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 }
-

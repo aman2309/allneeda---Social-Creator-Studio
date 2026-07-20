@@ -75,7 +75,9 @@ class _SocialProfessionalProfileSettingUpPageState
   }
 
   bool _validateContactFields() {
-    final websiteErr = Validators.validateOptionalWebsite(_websiteController.text);
+    final websiteErr = Validators.validateOptionalWebsite(
+      _websiteController.text,
+    );
     final emailErr = Validators.validateEmail(_emailController.text);
     final phoneErr = Validators.validateOptionalPhone(_phoneController.text);
     setState(() {
@@ -282,7 +284,8 @@ class _SocialProfessionalProfileSettingUpPageState
                               '${_bioController.text.characters.length}/$_kBioMaxLength',
                               style: AppTypography.bodySmall.copyWith(
                                 fontSize: 10.sp,
-                                color: _bioController.text.characters.length >=
+                                color:
+                                    _bioController.text.characters.length >=
                                         _kBioMaxLength
                                     ? AppColors.dashboardOrange
                                     : const Color(0xFFA4A4A4),

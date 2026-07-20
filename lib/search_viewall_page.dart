@@ -104,10 +104,9 @@ class _SearchViewAllPageState extends State<SearchViewAllPage> {
             // ),
             /// 🔥 SEARCH BAR (NEW)
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w,vertical: 8),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8),
               child: SearchHeader(controller: _searchController),
             ),
-
 
             /// 🔥 GRID
             Expanded(
@@ -150,7 +149,10 @@ class _SearchViewAllPageState extends State<SearchViewAllPage> {
                         videoUrl = (item.videoUrl ?? "").toString();
                       }
 
-                      videoUrl = videoUrl.replaceAll("[", "").replaceAll("]", "").trim();
+                      videoUrl = videoUrl
+                          .replaceAll("[", "")
+                          .replaceAll("]", "")
+                          .trim();
 
                       print("🎯 FINAL VIDEO URL: $videoUrl");
 
@@ -161,12 +163,8 @@ class _SearchViewAllPageState extends State<SearchViewAllPage> {
                         //   context,
                         //   reel: item,
                         // ),
-                        onTap: () => _navigateToSinglePost(
-                          context,
-                          item,
-                          i,
-                          list,
-                        ),
+                        onTap: () =>
+                            _navigateToSinglePost(context, item, i, list),
                       );
                     },
                   );
@@ -178,26 +176,22 @@ class _SearchViewAllPageState extends State<SearchViewAllPage> {
       ),
     );
   }
+
   void _navigateToSinglePost(
-      BuildContext context,
-      dynamic post,
-      int index,
-      List<dynamic> posts,
-      ) {
+    BuildContext context,
+    dynamic post,
+    int index,
+    List<dynamic> posts,
+  ) {
     if (post.realPostId == null) return;
 
     if (posts.length > 1) {
       context.push(
         AppRoutes.socialPostsScroll,
-        extra: {
-          'posts': posts,
-          'initialIndex': index,
-        },
+        extra: {'posts': posts, 'initialIndex': index},
       );
     } else {
-      context.push(
-        '${AppRoutes.socialSinglePost}?postId=${post.realPostId}',
-      );
+      context.push('${AppRoutes.socialSinglePost}?postId=${post.realPostId}');
     }
   }
 }
@@ -206,10 +200,7 @@ class _VideoCard extends StatelessWidget {
   final String videoUrl;
   final VoidCallback onTap;
 
-  const _VideoCard({
-    required this.videoUrl,
-    required this.onTap,
-  });
+  const _VideoCard({required this.videoUrl, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -225,32 +216,32 @@ class _VideoCard extends StatelessWidget {
               child: videoUrl.isEmpty
                   ? _errorUI()
                   : (_thumbCache.containsKey(videoUrl)
-                  ? Image.memory(
-                _thumbCache[videoUrl]!,
-                fit: BoxFit.cover,
-              )
-                  : FutureBuilder<Uint8List?>(
-                future: _getThumb(videoUrl),
-                builder: (context, snap) {
-                  if (snap.connectionState ==
-                      ConnectionState.waiting) {
-                    return _shimmer();
-                  }
+                        ? Image.memory(
+                            _thumbCache[videoUrl]!,
+                            fit: BoxFit.cover,
+                          )
+                        : FutureBuilder<Uint8List?>(
+                            future: _getThumb(videoUrl),
+                            builder: (context, snap) {
+                              if (snap.connectionState ==
+                                  ConnectionState.waiting) {
+                                return _shimmer();
+                              }
 
-                  if (snap.hasData && snap.data != null) {
-                    print("✅ THUMB LOADED");
+                              if (snap.hasData && snap.data != null) {
+                                print("✅ THUMB LOADED");
 
-                    return Image.memory(
-                      snap.data!,
-                      fit: BoxFit.cover,
-                    );
-                  }
+                                return Image.memory(
+                                  snap.data!,
+                                  fit: BoxFit.cover,
+                                );
+                              }
 
-                  print("❌ THUMB FAILED");
+                              print("❌ THUMB FAILED");
 
-                  return _errorUI();
-                },
-              )),
+                              return _errorUI();
+                            },
+                          )),
             ),
 
             /// ▶️ PLAY ICON
@@ -278,11 +269,7 @@ class _VideoCard extends StatelessWidget {
   Widget _errorUI() {
     return Container(
       color: Colors.grey[900],
-      child: Icon(
-        Icons.play_circle_outline,
-        color: Colors.white,
-        size: 40.w,
-      ),
+      child: Icon(Icons.play_circle_outline, color: Colors.white, size: 40.w),
     );
   }
 }

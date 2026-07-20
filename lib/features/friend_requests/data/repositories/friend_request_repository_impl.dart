@@ -9,10 +9,7 @@ import '../models/friend_model.dart';
 
 /// Friend request repository implementation
 class FriendRequestRepositoryImpl implements FriendRequestRepository {
-  FriendRequestRepositoryImpl(
-    this._remoteDataSource,
-    this._networkInfo,
-  );
+  FriendRequestRepositoryImpl(this._remoteDataSource, this._networkInfo);
 
   final FriendRequestRemoteDataSource _remoteDataSource;
   final NetworkInfo _networkInfo;
@@ -29,10 +26,7 @@ class FriendRequestRepositoryImpl implements FriendRequestRepository {
     } on NotFoundException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: 404));
     } on ServerException catch (e) {
-      return Left(ServerFailure(
-        message: e.message,
-        statusCode: e.statusCode,
-      ));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
     } catch (e) {
@@ -52,10 +46,7 @@ class FriendRequestRepositoryImpl implements FriendRequestRepository {
     } on NotFoundException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: 404));
     } on ServerException catch (e) {
-      return Left(ServerFailure(
-        message: e.message,
-        statusCode: e.statusCode,
-      ));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
     } catch (e) {
@@ -75,10 +66,7 @@ class FriendRequestRepositoryImpl implements FriendRequestRepository {
     } on NotFoundException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: 404));
     } on ServerException catch (e) {
-      return Left(ServerFailure(
-        message: e.message,
-        statusCode: e.statusCode,
-      ));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
     } catch (e) {
@@ -98,10 +86,7 @@ class FriendRequestRepositoryImpl implements FriendRequestRepository {
     } on NotFoundException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: 404));
     } on ServerException catch (e) {
-      return Left(ServerFailure(
-        message: e.message,
-        statusCode: e.statusCode,
-      ));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
     } catch (e) {
@@ -121,10 +106,7 @@ class FriendRequestRepositoryImpl implements FriendRequestRepository {
     } on NotFoundException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: 404));
     } on ServerException catch (e) {
-      return Left(ServerFailure(
-        message: e.message,
-        statusCode: e.statusCode,
-      ));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
     } catch (e) {
@@ -144,10 +126,7 @@ class FriendRequestRepositoryImpl implements FriendRequestRepository {
     } on NotFoundException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: 404));
     } on ServerException catch (e) {
-      return Left(ServerFailure(
-        message: e.message,
-        statusCode: e.statusCode,
-      ));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
     } catch (e) {
@@ -156,7 +135,9 @@ class FriendRequestRepositoryImpl implements FriendRequestRepository {
   }
 
   @override
-  Future<Either<Failure, Map<String, dynamic>>> followUser(String userId) async {
+  Future<Either<Failure, Map<String, dynamic>>> followUser(
+    String userId,
+  ) async {
     if (!await _networkInfo.isConnected) {
       return const Left(NetworkFailure(message: 'No internet connection'));
     }
@@ -165,10 +146,7 @@ class FriendRequestRepositoryImpl implements FriendRequestRepository {
       final result = await _remoteDataSource.followUser(userId);
       return Right(result);
     } on ServerException catch (e) {
-      return Left(ServerFailure(
-        message: e.message,
-        statusCode: e.statusCode,
-      ));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } catch (e) {
       return Left(UnknownFailure(message: e.toString()));
     }
@@ -186,10 +164,7 @@ class FriendRequestRepositoryImpl implements FriendRequestRepository {
       final result = await _remoteDataSource.unfollowUser(userId);
       return Right(result);
     } on ServerException catch (e) {
-      return Left(ServerFailure(
-        message: e.message,
-        statusCode: e.statusCode,
-      ));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } catch (e) {
       return Left(UnknownFailure(message: e.toString()));
     }

@@ -13,9 +13,6 @@ class UpdateUserAddress {
     required int addressId,
     required Map<String, dynamic> data,
   }) async {
-    return await repository.updateUserAddress(
-      addressId: addressId,
-      data: data,
-    );
+    return await repository.updateUserAddress(addressId: addressId, data: data);
   }
 }

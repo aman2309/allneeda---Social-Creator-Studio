@@ -20,7 +20,6 @@ class LocalWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         _SubmissionCard(
           submissionCount: submissionCount,
           onTap: onTapSubmission,
@@ -28,8 +27,7 @@ class LocalWidget extends StatelessWidget {
 
         SizedBox(height: 18.h),
 
-        if (winnerSelected)
-          _WinnerCard(),
+        if (winnerSelected) _WinnerCard(),
 
         SizedBox(height: 30.h),
 
@@ -49,19 +47,15 @@ class LocalWidget extends StatelessWidget {
     );
   }
 }
-class _SubmissionCard extends StatelessWidget {
 
-  const _SubmissionCard({
-    required this.submissionCount,
-    required this.onTap,
-  });
+class _SubmissionCard extends StatelessWidget {
+  const _SubmissionCard({required this.submissionCount, required this.onTap});
 
   final int submissionCount;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18.r),
@@ -72,14 +66,11 @@ class _SubmissionCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xff171717),
           borderRadius: BorderRadius.circular(18.r),
-          border: Border.all(
-            color: const Color(0xff303030),
-          ),
+          border: Border.all(color: const Color(0xff303030)),
         ),
 
         child: Row(
           children: [
-
             Container(
               width: 52.w,
               height: 52.w,
@@ -98,10 +89,8 @@ class _SubmissionCard extends StatelessWidget {
 
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   Text(
                     "$submissionCount submissions",
                     style: GoogleFonts.poppins(
@@ -135,34 +124,22 @@ class _SubmissionCard extends StatelessWidget {
     );
   }
 }
-class _WinnerCard extends StatelessWidget {
 
+class _WinnerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-
     return Container(
-
-      padding: EdgeInsets.symmetric(
-        horizontal: 18.w,
-        vertical: 18.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 18.h),
 
       decoration: BoxDecoration(
         color: const Color(0xff171717),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: const Color(0xff303030),
-        ),
+        border: Border.all(color: const Color(0xff303030)),
       ),
 
       child: Row(
         children: [
-
-          Icon(
-            Icons.emoji_events,
-            color: Colors.amber,
-            size: 30.sp,
-          ),
+          Icon(Icons.emoji_events, color: Colors.amber, size: 30.sp),
 
           SizedBox(width: 14.w),
 
@@ -177,11 +154,7 @@ class _WinnerCard extends StatelessWidget {
             ),
           ),
 
-          Icon(
-            Icons.check_circle,
-            color: Colors.green,
-            size: 26.sp,
-          ),
+          Icon(Icons.check_circle, color: Colors.green, size: 26.sp),
         ],
       ),
     );

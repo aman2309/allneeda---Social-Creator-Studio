@@ -16,4 +16,3 @@ abstract class StripePaymentRemoteDataSource {
     required String paymentMethodId,
   });
 }
-

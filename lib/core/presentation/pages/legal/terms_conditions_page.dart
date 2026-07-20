@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
@@ -211,14 +211,8 @@ class _AgreementCheckbox extends StatelessWidget {
         ),
       ),
       child: isChecked
-          ? Icon(
-              Icons.check,
-              size: 14.w,
-              color: Colors.white,
-            )
+          ? Icon(Icons.check, size: 14.w, color: Colors.white)
           : null,
     );
   }
 }
-
-

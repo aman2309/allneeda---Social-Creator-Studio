@@ -43,8 +43,9 @@ class _StudioCurrencyPageState extends State<StudioCurrencyPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppLocalizations.of(context)!
-                              .translate('allneedaStudioCurrencyDescription') ??
+                      AppLocalizations.of(
+                            context,
+                          )!.translate('allneedaStudioCurrencyDescription') ??
                           'Choose the currency used to display your earnings and monetization insights in Allneeda Studio.',
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textSecondaryDark,
@@ -99,11 +100,12 @@ class _StudioCurrencyPageState extends State<StudioCurrencyPage> {
                                             AppLocalizations.of(context)!,
                                             option.label,
                                           ),
-                                          style:
-                                              AppTypography.bodyMedium.copyWith(
-                                            color: AppColors.textSecondaryDark,
-                                            fontSize: 12.sp,
-                                          ),
+                                          style: AppTypography.bodyMedium
+                                              .copyWith(
+                                                color:
+                                                    AppColors.textSecondaryDark,
+                                                fontSize: 12.sp,
+                                              ),
                                         ),
                                       ],
                                     ),
@@ -176,10 +178,7 @@ class _StudioCurrencyPageState extends State<StudioCurrencyPage> {
 }
 
 class _CurrencyOption {
-  const _CurrencyOption({
-    required this.code,
-    required this.label,
-  });
+  const _CurrencyOption({required this.code, required this.label});
 
   final String code;
   final String label;
@@ -236,4 +235,3 @@ class _CurrencyRadio extends StatelessWidget {
     );
   }
 }
-

@@ -246,9 +246,7 @@ class _SocialEmotionsPageState extends State<SocialEmotionsPage> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12.r),
                     child: _isAnalyzing
-                        ? const Center(
-                            child: ThemedLoader(),
-                          )
+                        ? const Center(child: ThemedLoader())
                         : Image.file(
                             File(_capturedImagePath!),
                             fit: BoxFit.contain,

@@ -8,10 +8,7 @@ import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 /// Date of birth selection bottom sheet for signup.
 /// Pops with selected DateTime when user taps Continue.
 class SignupDobBottomSheet extends StatefulWidget {
-  const SignupDobBottomSheet({
-    super.key,
-    this.initialDate,
-  });
+  const SignupDobBottomSheet({super.key, this.initialDate});
 
   final DateTime? initialDate;
 
@@ -35,7 +32,8 @@ class _SignupDobBottomSheetState extends State<SignupDobBottomSheet> {
 
     // _selectedDob = widget.initialDate ??
     //     DateTime.now().subtract(const Duration(days: 365 * 18));
-    _selectedDob = widget.initialDate ??
+    _selectedDob =
+        widget.initialDate ??
         DateTime(
           DateTime.now().year - 18,
           DateTime.now().month,
@@ -169,7 +167,7 @@ class _SignupDobBottomSheetState extends State<SignupDobBottomSheet> {
                           // AppColors.dashboardPink,
                           // AppColors.dashboardOrange,
                           AppColors.brandRed,
-                          AppColors.brandRed
+                          AppColors.brandRed,
                         ],
                       ),
                       borderRadius: BorderRadius.circular(12.r),

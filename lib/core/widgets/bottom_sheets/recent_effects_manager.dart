@@ -3,8 +3,7 @@ import 'effects_bottom_sheet.dart';
 class RecentEffectsManager {
   RecentEffectsManager._();
 
-  static final RecentEffectsManager instance =
-  RecentEffectsManager._();
+  static final RecentEffectsManager instance = RecentEffectsManager._();
 
   final List<EffectItem> _recent = [];
 

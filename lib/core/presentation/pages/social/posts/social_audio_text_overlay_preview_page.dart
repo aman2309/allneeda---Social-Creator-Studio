@@ -69,7 +69,11 @@ class _SocialAudioTextOverlayPreviewPageState
                       width: 40.w,
                       height: 40.w,
                       alignment: Alignment.center,
-                      child: const Icon(Icons.close, color: Colors.white, size: 24),
+                      child: const Icon(
+                        Icons.close,
+                        color: Colors.white,
+                        size: 24,
+                      ),
                     ),
                   ),
                   Expanded(
@@ -86,7 +90,10 @@ class _SocialAudioTextOverlayPreviewPageState
                   GestureDetector(
                     onTap: _onDone,
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 8.h,
+                      ),
                       child: Text(
                         'Done',
                         style: GoogleFonts.poppins(
@@ -124,7 +131,9 @@ class _SocialAudioTextOverlayPreviewPageState
                             containerSize: containerSize,
                             mediaAspectRatio: 9 / 16,
                             fallbackSourceSize:
-                                SocialTextOverlayItem.overlayCanvasSize(context),
+                                SocialTextOverlayItem.overlayCanvasSize(
+                                  context,
+                                ),
                             onOverlayUpdated: (updated) {
                               setState(() => _overlay = updated);
                             },

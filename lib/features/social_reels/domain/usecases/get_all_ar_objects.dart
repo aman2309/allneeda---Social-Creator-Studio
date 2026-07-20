@@ -7,10 +7,7 @@ import '../repositories/social_reel_repository.dart';
 
 /// Parameters required to get all AR objects
 class GetAllArObjectsParams extends Equatable {
-  const GetAllArObjectsParams({
-    this.page = 1,
-    this.limit = 10,
-  });
+  const GetAllArObjectsParams({this.page = 1, this.limit = 10});
 
   final int page;
   final int limit;
@@ -28,10 +25,6 @@ class GetAllArObjects {
   Future<Either<Failure, ArObjectsResponseModel>> call(
     GetAllArObjectsParams params,
   ) async {
-    return _repository.getAllArObjects(
-      page: params.page,
-      limit: params.limit,
-    );
+    return _repository.getAllArObjects(page: params.page, limit: params.limit);
   }
 }
-

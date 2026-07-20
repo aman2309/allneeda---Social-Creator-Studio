@@ -116,14 +116,10 @@ class CreateChallengeRequest {
 class OptionRequest {
   final String text;
 
-  OptionRequest({
-    required this.text,
-  });
+  OptionRequest({required this.text});
 
   Map<String, dynamic> toJson() {
-    return {
-      "text": text,
-    };
+    return {"text": text};
   }
 }
 
@@ -131,29 +127,19 @@ class VsItemRequest {
   String? image;
   String? title;
 
-  VsItemRequest({
-    this.image,
-    this.title,
-  });
+  VsItemRequest({this.image, this.title});
 
   Map<String, dynamic> toJson() {
-    return {
-      "image": image,
-      "title": title,
-    };
+    return {"image": image, "title": title};
   }
 }
 
 class TaggedBusinessRequest {
   String? name;
 
-  TaggedBusinessRequest({
-    this.name,
-  });
+  TaggedBusinessRequest({this.name});
 
   Map<String, dynamic> toJson() {
-    return {
-      "name": name,
-    };
+    return {"name": name};
   }
 }

@@ -3,17 +3,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/vs_challenge_args.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 
-Future<VsChallengeArgs?> showVsChallengeBottomSheet(
-    BuildContext context,
-    ) {
+Future<VsChallengeArgs?> showVsChallengeBottomSheet(BuildContext context) {
   return showModalBottomSheet<VsChallengeArgs>(
     context: context,
     isScrollControlled: true,
     backgroundColor: const Color(0xff121212),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(30),
-      ),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
     ),
     builder: (_) {
       return SafeArea(
@@ -149,11 +145,11 @@ Future<VsChallengeArgs?> showVsChallengeBottomSheet(
 }
 
 Widget _item(
-    BuildContext context, {
-      required String emoji,
-      required String title,
-      required VsChallengeArgs value,
-    }) {
+  BuildContext context, {
+  required String emoji,
+  required String title,
+  required VsChallengeArgs value,
+}) {
   return InkWell(
     borderRadius: BorderRadius.circular(18.r),
     onTap: () {
@@ -164,18 +160,12 @@ Widget _item(
       decoration: BoxDecoration(
         color: const Color(0xff1A1A1A),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: const Color(0xff343434),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xff343434), width: 1),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            emoji,
-            style: TextStyle(fontSize: 30.sp),
-          ),
+          Text(emoji, style: TextStyle(fontSize: 30.sp)),
           SizedBox(width: 14.w),
           Text(
             title,

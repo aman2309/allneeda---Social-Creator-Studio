@@ -25,7 +25,11 @@ class RestreamOAuthService {
   Future<bool> authenticate() async {
     try {
       // Build authorization URL manually for better control
-      final scopes = ['profile.default.read', 'channels.default.read', 'stream.default.read'];
+      final scopes = [
+        'profile.default.read',
+        'channels.default.read',
+        'stream.default.read',
+      ];
       final authUrl = Uri.https('api.restream.io', '/login', {
         'response_type': 'code',
         'client_id': clientId,
@@ -53,14 +57,14 @@ class RestreamOAuthService {
         return false;
       }
 
-      debugPrint('RestreamOAuth: Got authorization code, exchanging for token...');
+      debugPrint(
+        'RestreamOAuth: Got authorization code, exchanging for token...',
+      );
 
       // Exchange code for access token using Dio
       final tokenResponse = await _dio.post(
         'https://api.restream.io/oauth/token',
-        options: Options(
-          contentType: Headers.formUrlEncodedContentType,
-        ),
+        options: Options(contentType: Headers.formUrlEncodedContentType),
         data: {
           'grant_type': 'authorization_code',
           'code': code,
@@ -71,7 +75,9 @@ class RestreamOAuthService {
       );
 
       if (tokenResponse.statusCode != 200) {
-        debugPrint('RestreamOAuth: Token exchange failed - ${tokenResponse.data}');
+        debugPrint(
+          'RestreamOAuth: Token exchange failed - ${tokenResponse.data}',
+        );
         return false;
       }
 
@@ -111,11 +117,7 @@ class RestreamOAuthService {
     try {
       final response = await _dio.get(
         'https://api.restream.io/v2/user/profile',
-        options: Options(
-          headers: {
-            'Authorization': 'Bearer $_accessToken',
-          },
-        ),
+        options: Options(headers: {'Authorization': 'Bearer $_accessToken'}),
       );
 
       if (response.statusCode == 401) {
@@ -143,7 +145,9 @@ class RestreamOAuthService {
 
       // Handle token expiration - retry once after re-authentication
       if (!isRetry && _isTokenExpiredError(e)) {
-        debugPrint('RestreamOAuth: Token expired, attempting re-authentication...');
+        debugPrint(
+          'RestreamOAuth: Token expired, attempting re-authentication...',
+        );
         final refreshSuccess = await _refreshAuthentication();
         if (refreshSuccess) {
           return getUserProfile(isRetry: true);
@@ -206,14 +210,12 @@ class RestreamOAuthService {
 
       final response = await _dio.get(
         'https://api.restream.io/v2/user/streamKey',
-        options: Options(
-          headers: {
-            'Authorization': 'Bearer $_accessToken',
-          },
-        ),
+        options: Options(headers: {'Authorization': 'Bearer $_accessToken'}),
       );
 
-      debugPrint('RestreamOAuth: Stream key response status: ${response.statusCode}');
+      debugPrint(
+        'RestreamOAuth: Stream key response status: ${response.statusCode}',
+      );
       debugPrint('RestreamOAuth: ===== STREAM KEY FULL RESPONSE =====');
       debugPrint('RestreamOAuth: ${response.data}');
       debugPrint('RestreamOAuth: ====================================');
@@ -221,7 +223,9 @@ class RestreamOAuthService {
       if (response.statusCode == 401) {
         // Token expired
         if (!isRetry) {
-          debugPrint('RestreamOAuth: Token expired, attempting re-authentication...');
+          debugPrint(
+            'RestreamOAuth: Token expired, attempting re-authentication...',
+          );
           final refreshSuccess = await _refreshAuthentication();
           if (refreshSuccess) {
             return _fetchStreamKeyInfo(isRetry: true);
@@ -231,7 +235,9 @@ class RestreamOAuthService {
       }
 
       if (response.statusCode != 200) {
-        debugPrint('RestreamOAuth: Failed to get stream key - ${response.statusCode}');
+        debugPrint(
+          'RestreamOAuth: Failed to get stream key - ${response.statusCode}',
+        );
         return false;
       }
 
@@ -246,7 +252,9 @@ class RestreamOAuthService {
 
       debugPrint('RestreamOAuth: Got stream key successfully');
       debugPrint('  - RTMP URL: $_cachedRtmpUrl');
-      debugPrint('  - Has stream key: ${_cachedStreamKey?.isNotEmpty ?? false}');
+      debugPrint(
+        '  - Has stream key: ${_cachedStreamKey?.isNotEmpty ?? false}',
+      );
 
       return _cachedStreamKey != null && _cachedStreamKey!.isNotEmpty;
     } catch (e) {
@@ -254,7 +262,9 @@ class RestreamOAuthService {
 
       // Handle token expiration
       if (!isRetry && _isTokenExpiredError(e)) {
-        debugPrint('RestreamOAuth: Token expired, attempting re-authentication...');
+        debugPrint(
+          'RestreamOAuth: Token expired, attempting re-authentication...',
+        );
         final refreshSuccess = await _refreshAuthentication();
         if (refreshSuccess) {
           return _fetchStreamKeyInfo(isRetry: true);
@@ -301,7 +311,9 @@ class RestreamOAuthService {
 
   /// Get connected channels/platforms from Restream
   /// Returns a list of connected platforms like YouTube, Facebook, Twitch, etc.
-  Future<List<Map<String, dynamic>>> getConnectedChannels({bool isRetry = false}) async {
+  Future<List<Map<String, dynamic>>> getConnectedChannels({
+    bool isRetry = false,
+  }) async {
     if (!isAuthenticated) {
       debugPrint('RestreamOAuth: Not authenticated');
       return [];
@@ -312,14 +324,12 @@ class RestreamOAuthService {
 
       final response = await _dio.get(
         'https://api.restream.io/v2/user/channel/all',
-        options: Options(
-          headers: {
-            'Authorization': 'Bearer $_accessToken',
-          },
-        ),
+        options: Options(headers: {'Authorization': 'Bearer $_accessToken'}),
       );
 
-      debugPrint('RestreamOAuth: Channels response status: ${response.statusCode}');
+      debugPrint(
+        'RestreamOAuth: Channels response status: ${response.statusCode}',
+      );
       debugPrint('RestreamOAuth: ===== CHANNELS FULL RESPONSE =====');
       debugPrint('RestreamOAuth: ${response.data}');
       debugPrint('RestreamOAuth: ==================================');
@@ -335,22 +345,29 @@ class RestreamOAuthService {
       }
 
       if (response.statusCode == 200 && response.data != null) {
-        final List<dynamic> channels = response.data is List ? response.data : [];
+        final List<dynamic> channels = response.data is List
+            ? response.data
+            : [];
 
-        debugPrint('RestreamOAuth: Raw channels data: ${channels.length} items');
+        debugPrint(
+          'RestreamOAuth: Raw channels data: ${channels.length} items',
+        );
         if (channels.isNotEmpty) {
-          debugPrint('RestreamOAuth: Sample channel structure: ${channels.first}');
+          debugPrint(
+            'RestreamOAuth: Sample channel structure: ${channels.first}',
+          );
         }
 
         final result = channels.map((channel) {
           // Try multiple possible field names for platform
-          var platform = channel['platform'] ?? 
-                          channel['platformType'] ?? 
-                          channel['type'] ?? 
-                          channel['channelType'] ??
-                          channel['service'] ??
-                          channel['serviceType'];
-          
+          var platform =
+              channel['platform'] ??
+              channel['platformType'] ??
+              channel['type'] ??
+              channel['channelType'] ??
+              channel['service'] ??
+              channel['serviceType'];
+
           // If platform not found, try to extract from URL
           if (platform == null || platform == 'Unknown') {
             final url = channel['url'] ?? channel['channelUrl'] ?? '';
@@ -359,25 +376,36 @@ class RestreamOAuthService {
                 final uri = Uri.parse(url);
                 final host = uri.host.toLowerCase();
                 // Extract platform name from common domains
-                if (host.contains('instagram.com') || host.contains('instagram')) {
+                if (host.contains('instagram.com') ||
+                    host.contains('instagram')) {
                   platform = 'Instagram';
-                } else if (host.contains('youtube.com') || host.contains('youtube') || host.contains('youtu.be')) {
+                } else if (host.contains('youtube.com') ||
+                    host.contains('youtube') ||
+                    host.contains('youtu.be')) {
                   platform = 'YouTube';
-                } else if (host.contains('facebook.com') || host.contains('facebook')) {
+                } else if (host.contains('facebook.com') ||
+                    host.contains('facebook')) {
                   platform = 'Facebook';
-                } else if (host.contains('twitch.tv') || host.contains('twitch')) {
+                } else if (host.contains('twitch.tv') ||
+                    host.contains('twitch')) {
                   platform = 'Twitch';
-                } else if (host.contains('twitter.com') || host.contains('twitter') || host.contains('x.com')) {
+                } else if (host.contains('twitter.com') ||
+                    host.contains('twitter') ||
+                    host.contains('x.com')) {
                   platform = 'Twitter/X';
-                } else if (host.contains('tiktok.com') || host.contains('tiktok')) {
+                } else if (host.contains('tiktok.com') ||
+                    host.contains('tiktok')) {
                   platform = 'TikTok';
-                } else if (host.contains('linkedin.com') || host.contains('linkedin')) {
+                } else if (host.contains('linkedin.com') ||
+                    host.contains('linkedin')) {
                   platform = 'LinkedIn';
                 } else {
                   // Extract domain name and capitalize
                   final parts = host.split('.');
                   if (parts.isNotEmpty && parts[0] != 'www') {
-                    platform = parts[0].substring(0, 1).toUpperCase() + parts[0].substring(1);
+                    platform =
+                        parts[0].substring(0, 1).toUpperCase() +
+                        parts[0].substring(1);
                   }
                 }
               } catch (e) {
@@ -385,24 +413,26 @@ class RestreamOAuthService {
               }
             }
           }
-          
+
           // Fallback to Unknown if still not found
           platform ??= 'Unknown';
-          
+
           // Try multiple possible field names for name
-          final name = channel['name'] ?? 
-                      channel['displayName'] ?? 
-                      channel['identifier'] ??
-                      channel['title'] ??
-                      channel['channelName'] ??
-                      'Unknown';
-          
+          final name =
+              channel['name'] ??
+              channel['displayName'] ??
+              channel['identifier'] ??
+              channel['title'] ??
+              channel['channelName'] ??
+              'Unknown';
+
           // Try multiple possible field names for enabled/active status
-          final enabled = channel['active'] ?? 
-                         channel['enabled'] ?? 
-                         channel['isActive'] ??
-                         channel['isEnabled'] ??
-                         false;
+          final enabled =
+              channel['active'] ??
+              channel['enabled'] ??
+              channel['isActive'] ??
+              channel['isEnabled'] ??
+              false;
 
           return {
             'id': channel['id'],
@@ -416,7 +446,9 @@ class RestreamOAuthService {
 
         debugPrint('RestreamOAuth: Found ${result.length} connected channels');
         for (final ch in result) {
-          debugPrint('  - ${ch['platform']}: ${ch['name']} (enabled: ${ch['enabled']})');
+          debugPrint(
+            '  - ${ch['platform']}: ${ch['name']} (enabled: ${ch['enabled']})',
+          );
         }
 
         return result;

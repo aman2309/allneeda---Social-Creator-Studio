@@ -13,6 +13,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/soc
 import 'package:mr_amani_customer_app/core/presentation/widgets/social_intro_overlay.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/utils/profile_content_cache.dart';
 import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
@@ -76,6 +77,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       initialTabIndex: widget.dashboardInitialTabIndex,
     );
   }
+
   @override
   void initState() {
     super.initState();
@@ -449,35 +451,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
     //   return;
     // }
     if (index == 3) {
-      // _pauseDashboardVideos();
-      // context.push(AppRoutes.mainNavigation);
-      // setState(() {
-      //   _currentIndex = 3;
-      //   // Keep showing the previous page (don't change _displayedPageIndex)
-      // });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Coming Soon'),
-          duration: Duration(seconds: 2),
-        ),
-      );
-
-      return;
-    }
-    if (index == 3) {
-      // _pauseDashboardVideos();
-      // context.push(AppRoutes.mainNavigation);
-      // setState(() {
-      //   _currentIndex = 3;
-      //   // Keep showing the previous page (don't change _displayedPageIndex)
-      // });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Coming Soon'),
-          duration: Duration(seconds: 2),
-        ),
-      );
-
+      AppSnackbar.showInfo('Coming Soon');
       return;
     }
 

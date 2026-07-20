@@ -124,12 +124,10 @@ class _FeedbackPageState extends State<FeedbackPage> {
       });
     } else {
       // Show error message
-      final errorMessage = _feedbackProvider.error?.message ?? 'Failed to submit feedback';
+      final errorMessage =
+          _feedbackProvider.error?.message ?? 'Failed to submit feedback';
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMessage),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text(errorMessage), backgroundColor: Colors.red),
       );
     }
   }
@@ -140,231 +138,235 @@ class _FeedbackPageState extends State<FeedbackPage> {
       value: _feedbackProvider,
       child: Scaffold(
         backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 16.h),
-              Row(
-                children: [
-                  SizedBox(
-                    width: 40.w,
-                    height: 40.w,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12.r),
-                        onTap: () => context.pop(),
-                        child: Icon(
-                          Icons.arrow_back_ios_new,
-                          size: 20.w,
-                          color: Colors.black,
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 16.h),
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 40.w,
+                      height: 40.w,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12.r),
+                          onTap: () => context.pop(),
+                          child: Icon(
+                            Icons.arrow_back_ios_new,
+                            size: 20.w,
+                            color: Colors.black,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        'Feedback',
-                        style: AppTypography.h4.copyWith(
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.lightBlack,
+                    Expanded(
+                      child: Center(
+                        child: Text(
+                          'Feedback',
+                          style: AppTypography.h4.copyWith(
+                            fontSize: 20.sp,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.lightBlack,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 40.w),
-                ],
-              ),
-              SizedBox(height: 24.h),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 20.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF3F3F3),
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'How do you feel?',
-                              style: AppTypography.bodySmall.copyWith(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFF494B4B),
+                    SizedBox(width: 40.w),
+                  ],
+                ),
+                SizedBox(height: 24.h),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16.w,
+                            vertical: 20.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3F3F3),
+                            borderRadius: BorderRadius.circular(16.r),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'How do you feel?',
+                                style: AppTypography.bodySmall.copyWith(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF494B4B),
+                                ),
                               ),
-                            ),
-                            SizedBox(height: 12.h),
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                children: List.generate(_moods.length, (index) {
-                                  final option = _moods[index];
-                                  final isSelected =
-                                      _selectedMoodIndex == index;
+                              SizedBox(height: 12.h),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: List.generate(_moods.length, (
+                                    index,
+                                  ) {
+                                    final option = _moods[index];
+                                    final isSelected =
+                                        _selectedMoodIndex == index;
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        right: index == _moods.length - 1
+                                            ? 0
+                                            : 10.w,
+                                      ),
+                                      child: _MoodTile(
+                                        option: option,
+                                        isSelected: isSelected,
+                                        onTap: () => setState(
+                                          () => _selectedMoodIndex = index,
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              ),
+                              SizedBox(height: 24.h),
+                              Text(
+                                'Feedback',
+                                style: AppTypography.bodySmall.copyWith(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF494B4B),
+                                ),
+                              ),
+                              SizedBox(height: 8.h),
+                              Container(
+                                height: 110.h,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(9.r),
+                                  border: Border.all(
+                                    color: AppColors.brandRed,
+                                    width: 1.w,
+                                  ),
+                                ),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 12.h,
+                                ),
+                                child: TextField(
+                                  controller: _feedbackController,
+                                  maxLines: null,
+                                  decoration: InputDecoration(
+                                    hintText: 'Write your feedback here',
+                                    border: InputBorder.none,
+                                    hintStyle: TextStyle(
+                                      fontSize: 11.sp,
+                                      fontWeight: FontWeight.w500,
+                                      color: const Color(0xFFB3B3B3),
+                                    ),
+                                  ),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 24.h),
+                              Text(
+                                'Give a ratings (Out 5)',
+                                style: AppTypography.bodySmall.copyWith(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF494B4B),
+                                ),
+                              ),
+                              SizedBox(height: 12.h),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: List.generate(5, (index) {
+                                  final ratingIndex = index + 1;
+                                  final isFilled = ratingIndex <= _rating;
                                   return Padding(
                                     padding: EdgeInsets.only(
-                                      right: index == _moods.length - 1
-                                          ? 0
-                                          : 10.w,
+                                      right: index == 4 ? 0 : 14.w,
                                     ),
-                                    child: _MoodTile(
-                                      option: option,
-                                      isSelected: isSelected,
-                                      onTap: () => setState(
-                                        () => _selectedMoodIndex = index,
+                                    child: IconButton(
+                                      onPressed: () =>
+                                          setState(() => _rating = ratingIndex),
+                                      padding: EdgeInsets.zero,
+                                      constraints: BoxConstraints.tight(
+                                        Size(32.w, 32.w),
+                                      ),
+                                      icon: Icon(
+                                        isFilled
+                                            ? Icons.star_rounded
+                                            : Icons.star_outline_rounded,
+                                        size: 30.w,
+                                        color: isFilled
+                                            ? AppColors.brandRed
+                                            : const Color(0xFFBDBDBD),
                                       ),
                                     ),
                                   );
                                 }),
                               ),
-                            ),
-                            SizedBox(height: 24.h),
-                            Text(
-                              'Feedback',
-                              style: AppTypography.bodySmall.copyWith(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFF494B4B),
-                              ),
-                            ),
-                            SizedBox(height: 8.h),
-                            Container(
-                              height: 110.h,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(9.r),
-                                border: Border.all(
-                                  color: AppColors.brandRed,
-                                  width: 1.w,
-                                ),
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 12.w,
-                                vertical: 12.h,
-                              ),
-                              child: TextField(
-                                controller: _feedbackController,
-                                maxLines: null,
-                                decoration: InputDecoration(
-                                  hintText: 'Write your feedback here',
-                                  border: InputBorder.none,
-                                  hintStyle: TextStyle(
-                                    fontSize: 11.sp,
-                                    fontWeight: FontWeight.w500,
-                                    color: const Color(0xFFB3B3B3),
-                                  ),
-                                ),
-                                style: GoogleFonts.poppins(
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: 24.h),
-                            Text(
-                              'Give a ratings (Out 5)',
-                              style: AppTypography.bodySmall.copyWith(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFF494B4B),
-                              ),
-                            ),
-                            SizedBox(height: 12.h),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: List.generate(5, (index) {
-                                final ratingIndex = index + 1;
-                                final isFilled = ratingIndex <= _rating;
-                                return Padding(
-                                  padding: EdgeInsets.only(
-                                    right: index == 4 ? 0 : 14.w,
-                                  ),
-                                  child: IconButton(
-                                    onPressed: () =>
-                                        setState(() => _rating = ratingIndex),
-                                    padding: EdgeInsets.zero,
-                                    constraints: BoxConstraints.tight(
-                                      Size(32.w, 32.w),
-                                    ),
-                                    icon: Icon(
-                                      isFilled
-                                          ? Icons.star_rounded
-                                          : Icons.star_outline_rounded,
-                                      size: 30.w,
-                                      color: isFilled
-                                          ? AppColors.brandRed
-                                          : const Color(0xFFBDBDBD),
-                                    ),
-                                  ),
-                                );
-                              }),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 32.h),
-                      Consumer<FeedbackProvider>(
-                        builder: (context, provider, _) {
-                          return SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: provider.isSubmitting ? null : _submitFeedback,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.brandRed,
-                                foregroundColor: Colors.white,
-                                padding: EdgeInsets.symmetric(vertical: 16.h),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(15.r),
+                        SizedBox(height: 32.h),
+                        Consumer<FeedbackProvider>(
+                          builder: (context, provider, _) {
+                            return SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: provider.isSubmitting
+                                    ? null
+                                    : _submitFeedback,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.brandRed,
+                                  foregroundColor: Colors.white,
+                                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15.r),
+                                  ),
+                                  elevation: 4,
+                                  shadowColor: const Color(
+                                    0xFF000000,
+                                  ).withOpacity(0.25),
                                 ),
-                                elevation: 4,
-                                shadowColor: const Color(
-                                  0xFF000000,
-                                ).withOpacity(0.25),
+                                child: provider.isSubmitting
+                                    ? SizedBox(
+                                        height: 20.h,
+                                        width: 20.w,
+                                        child: const ThemedLoader(
+                                          useLightColor: true,
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Text(
+                                        'Rate Now',
+                                        style: AppTypography.bodySmall.copyWith(
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
                               ),
-                              child: provider.isSubmitting
-                                  ? SizedBox(
-                                      height: 20.h,
-                                      width: 20.w,
-                                      child: const ThemedLoader(
-                                        useLightColor: true,
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Text(
-                                      'Rate Now',
-                                      style: AppTypography.bodySmall.copyWith(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                            ),
-                          );
-                        },
-                      ),
-                      SizedBox(height: 24.h),
-                    ],
+                            );
+                          },
+                        ),
+                        SizedBox(height: 24.h),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

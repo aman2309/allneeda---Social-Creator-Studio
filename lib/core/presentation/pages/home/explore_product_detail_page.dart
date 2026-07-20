@@ -201,7 +201,9 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
               });
             },
             child: Container(
-              margin: EdgeInsets.only(right: index < thumbnails.length - 1 ? 16.w : 0),
+              margin: EdgeInsets.only(
+                right: index < thumbnails.length - 1 ? 16.w : 0,
+              ),
               width: 73.w,
               height: 73.w,
               decoration: BoxDecoration(
@@ -515,9 +517,7 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
                 'assets/images/social/explore_detail_bottom_bg.png',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: const Color(0xFF111111),
-                  );
+                  return Container(color: const Color(0xFF111111));
                 },
               ),
             ),
@@ -557,4 +557,3 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
     );
   }
 }
-

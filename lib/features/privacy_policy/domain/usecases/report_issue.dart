@@ -15,4 +15,3 @@ class ReportIssue {
     return await repository.reportIssue(reportIssue);
   }
 }
-

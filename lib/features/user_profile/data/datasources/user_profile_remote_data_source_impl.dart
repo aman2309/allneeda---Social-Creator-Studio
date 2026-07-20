@@ -23,8 +23,9 @@ class UserProfileRemoteDataSourceImpl implements UserProfileRemoteDataSource {
       throw const ServerException('User ID is required');
     }
     try {
-      final response =
-          await _dioClient.get(ApiEndpoints.getUserProfileById(userId));
+      final response = await _dioClient.get(
+        ApiEndpoints.getUserProfileById(userId),
+      );
 
       if (response.statusCode == 200) {
         final data = response.data as Map<String, dynamic>;
@@ -107,8 +108,9 @@ class UserProfileRemoteDataSourceImpl implements UserProfileRemoteDataSource {
   ) async {
     try {
       // Format DOB as YYYY-MM-DD
-      final dobFormatted = '${params.dob.year}-${params.dob.month.toString().padLeft(2, '0')}-${params.dob.day.toString().padLeft(2, '0')}';
-      
+      final dobFormatted =
+          '${params.dob.year}-${params.dob.month.toString().padLeft(2, '0')}-${params.dob.day.toString().padLeft(2, '0')}';
+
       final response = await _dioClient.put(
         ApiEndpoints.updateUserProfile,
         data: {
@@ -117,21 +119,32 @@ class UserProfileRemoteDataSourceImpl implements UserProfileRemoteDataSource {
           'phoneNo': params.phoneNo,
           'dob': dobFormatted,
           if (params.bio != null && params.bio!.isNotEmpty) 'Bio': params.bio,
-          if (params.email != null && params.email!.isNotEmpty) 'Email': params.email,
-          if (params.address != null && params.address!.isNotEmpty) 'address': params.address,
-          if (params.personType != null && params.personType!.isNotEmpty) 'personType': params.personType,
-          if (params.hobby != null && params.hobby!.isNotEmpty) 'hobby': params.hobby,
+          if (params.email != null && params.email!.isNotEmpty)
+            'Email': params.email,
+          if (params.address != null && params.address!.isNotEmpty)
+            'address': params.address,
+          if (params.personType != null && params.personType!.isNotEmpty)
+            'personType': params.personType,
+          if (params.hobby != null && params.hobby!.isNotEmpty)
+            'hobby': params.hobby,
           // Only include user_image when explicitly updating it; omit when null to preserve existing
           if (params.userImage != null) 'user_image': params.userImage!,
-          if (params.country != null && params.country!.isNotEmpty) 'country': params.country,
+          if (params.country != null && params.country!.isNotEmpty)
+            'country': params.country,
           // Visibility policies: Everyone, Friends, Only Me
-          if (params.firstNamePolicies != null) 'firstNamePolicies': params.firstNamePolicies,
-          if (params.lastNamePolicies != null) 'lastNamePolicies': params.lastNamePolicies,
-          if (params.phoneNoPolicies != null) 'phoneNoPolicies': params.phoneNoPolicies,
+          if (params.firstNamePolicies != null)
+            'firstNamePolicies': params.firstNamePolicies,
+          if (params.lastNamePolicies != null)
+            'lastNamePolicies': params.lastNamePolicies,
+          if (params.phoneNoPolicies != null)
+            'phoneNoPolicies': params.phoneNoPolicies,
           if (params.dobPolicies != null) 'dobPolicies': params.dobPolicies,
-          if (params.emailPolicies != null) 'emailPolicies': params.emailPolicies,
-          if (params.addressPolicies != null) 'addressPolicies': params.addressPolicies,
-          if (params.hobbyPolicies != null) 'hobbyPolicies': params.hobbyPolicies,
+          if (params.emailPolicies != null)
+            'emailPolicies': params.emailPolicies,
+          if (params.addressPolicies != null)
+            'addressPolicies': params.addressPolicies,
+          if (params.hobbyPolicies != null)
+            'hobbyPolicies': params.hobbyPolicies,
           if (params.bioPolicies != null) 'bioPolicies': params.bioPolicies,
         },
       );
@@ -220,7 +233,6 @@ class UserProfileRemoteDataSourceImpl implements UserProfileRemoteDataSource {
   //     throw ServerException(e.toString());
   //   }
   // }
-
   // @override
   // Future<String> getUserQrCodeImage(int userId) async {
   //   try {
@@ -293,7 +305,6 @@ class UserProfileRemoteDataSourceImpl implements UserProfileRemoteDataSource {
   //     throw ServerException(e.toString());
   //   }
   // }
-
   @override
   Future<Uint8List> getUserQrCodeImage(int userId) async {
     try {
@@ -330,10 +341,7 @@ class UserProfileRemoteDataSourceImpl implements UserProfileRemoteDataSource {
     try {
       final response = await _dioClient.get(
         ApiEndpoints.getAllUsersOtherThanFriends,
-        queryParameters: {
-          'page': page,
-          'limit': limit,
-        },
+        queryParameters: {'page': page, 'limit': limit},
       );
 
       if (response.statusCode == 200) {
@@ -370,8 +378,9 @@ class UserProfileRemoteDataSourceImpl implements UserProfileRemoteDataSource {
   @override
   Future<UsersResponseModel> getPeopleYouMayKnow(String userId) async {
     try {
-      final response =
-          await _dioClient.get(ApiEndpoints.getPeopleYouMayKnow(userId));
+      final response = await _dioClient.get(
+        ApiEndpoints.getPeopleYouMayKnow(userId),
+      );
 
       if (response.statusCode == 200) {
         final data = response.data as Map<String, dynamic>;
@@ -440,8 +449,7 @@ class UserProfileRemoteDataSourceImpl implements UserProfileRemoteDataSource {
   @override
   Future<void> deleteUser(String userId) async {
     try {
-      final response =
-          await _dioClient.delete(ApiEndpoints.deleteUser(userId));
+      final response = await _dioClient.delete(ApiEndpoints.deleteUser(userId));
 
       if (response.statusCode != 200 && response.statusCode != 204) {
         throw ServerException(

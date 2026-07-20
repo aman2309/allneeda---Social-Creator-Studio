@@ -24,10 +24,11 @@ class LiveRecordingDownloadService {
       return;
     }
 
-    final hasStorage = await PermissionHelper.instance.requestStorageForDownload(
-      context,
-      featureName: 'downloading your live',
-    );
+    final hasStorage = await PermissionHelper.instance
+        .requestStorageForDownload(
+          context,
+          featureName: 'downloading your live',
+        );
     if (!hasStorage) return;
     if (!context.mounted) return;
 
@@ -36,7 +37,8 @@ class LiveRecordingDownloadService {
 
     try {
       const extension = '.mp4';
-      final fileName = 'live_${DateTime.now().millisecondsSinceEpoch}$extension';
+      final fileName =
+          'live_${DateTime.now().millisecondsSinceEpoch}$extension';
       final downloadDir = await _resolveDownloadDirectory();
       if (downloadDir == null) {
         DownloadProgressOverlay.dismiss();

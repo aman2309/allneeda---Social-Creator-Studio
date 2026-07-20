@@ -44,198 +44,215 @@ class _SavedAddressesPageState extends State<SavedAddressesPage> {
               return Stack(
                 children: [
                   Column(
-                children: [
-                  const ServicesAppBar(useSliver: false),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20.w,
-                      vertical: 12.h,
-                    ),
-                    child: Row(
-                      children: [
-                        const _BackButton(),
-                        SizedBox(width: 12.w),
-                        Text(
-                          l10n.savedAddressesTitle,
-                          style: AppTypography.h2.copyWith(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.lightBlack,
-                          ),
+                    children: [
+                      const ServicesAppBar(useSliver: false),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20.w,
+                          vertical: 12.h,
                         ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: provider.isLoading
-                        ? const Center(
-                            child: ThemedLoader(),
-                          )
-                        : provider.error != null
-                        ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.error_outline,
-                                  size: 48.w,
-                                  color: Colors.grey,
-                                ),
-                                SizedBox(height: 16.h),
-                                Text(
-                                  'Failed to load addresses',
-                                  style: AppTypography.bodyMedium.copyWith(
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                                SizedBox(height: 8.h),
-                                TextButton(
-                                  onPressed: () => provider.loadUserAddresses(),
-                                  child: const Text('Retry'),
-                                ),
-                              ],
+                        child: Row(
+                          children: [
+                            const _BackButton(),
+                            SizedBox(width: 12.w),
+                            Text(
+                              l10n.savedAddressesTitle,
+                              style: AppTypography.h2.copyWith(
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.lightBlack,
+                              ),
                             ),
-                          )
-                        : provider.userAddresses.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.location_off_outlined,
-                                  size: 48.w,
-                                  color: Colors.grey,
-                                ),
-                                SizedBox(height: 16.h),
-                                Text(
-                                  'No saved addresses',
-                                  style: AppTypography.bodyMedium.copyWith(
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        : ListView.separated(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 20.w,
-                              vertical: 16.h,
-                            ),
-                            itemCount: provider.userAddresses.length,
-                            separatorBuilder: (_, __) => SizedBox(height: 12.h),
-                            itemBuilder: (context, index) {
-                              final address = provider.userAddresses[index];
-                              return _AddressCard(
-                                address: address,
-                                onSetDefault: () async {
-                                  final success = await provider.setDefaultAddress(
-                                    address.userAddressId,
-                                  );
-                                  if (context.mounted) {
-                                    if (success) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Default address updated'),
-                                          backgroundColor: AppColors.brandRed,
-                                        ),
-                                      );
-                                    } else {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            provider.error?.message ??
-                                                'Failed to update address',
-                                          ),
-                                          backgroundColor: Colors.red,
-                                        ),
-                                      );
-                                    }
-                                  }
-                                },
-                                onEdit: () async {
-                                  final result = await context.push(
-                                    AppRoutes.addAddress,
-                                    extra: address,
-                                  );
-                                  // Reload addresses if edited
-                                  if (result == true && context.mounted) {
-                                    provider.loadUserAddresses();
-                                  }
-                                },
-                                onDelete: () async {
-                                  final confirmed = await showDialog<bool>(
-                                    context: context,
-                                    builder: (context) => AlertDialog(
-                                      title: const Text('Delete Address'),
-                                      content: const Text(
-                                        'Are you sure you want to delete this address?',
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.pop(context, false),
-                                          child: const Text('Cancel'),
-                                        ),
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.pop(context, true),
-                                          child: const Text(
-                                            'Delete',
-                                            style: TextStyle(color: Colors.red),
-                                          ),
-                                        ),
-                                      ],
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: provider.isLoading
+                            ? const Center(child: ThemedLoader())
+                            : provider.error != null
+                            ? Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.error_outline,
+                                      size: 48.w,
+                                      color: Colors.grey,
                                     ),
-                                  );
-
-                                  if (confirmed == true && context.mounted) {
-                                    final success = await provider.deleteAddress(
-                                      address.userAddressId,
-                                    );
-                                    if (context.mounted) {
-                                      if (success) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(
-                                            content: Text('Address deleted'),
-                                            backgroundColor: AppColors.brandRed,
-                                          ),
-                                        );
-                                      } else {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              provider.error?.message ??
-                                                  'Failed to delete address',
+                                    SizedBox(height: 16.h),
+                                    Text(
+                                      'Failed to load addresses',
+                                      style: AppTypography.bodyMedium.copyWith(
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    TextButton(
+                                      onPressed: () =>
+                                          provider.loadUserAddresses(),
+                                      child: const Text('Retry'),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : provider.userAddresses.isEmpty
+                            ? Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.location_off_outlined,
+                                      size: 48.w,
+                                      color: Colors.grey,
+                                    ),
+                                    SizedBox(height: 16.h),
+                                    Text(
+                                      'No saved addresses',
+                                      style: AppTypography.bodyMedium.copyWith(
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : ListView.separated(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 20.w,
+                                  vertical: 16.h,
+                                ),
+                                itemCount: provider.userAddresses.length,
+                                separatorBuilder: (_, __) =>
+                                    SizedBox(height: 12.h),
+                                itemBuilder: (context, index) {
+                                  final address = provider.userAddresses[index];
+                                  return _AddressCard(
+                                    address: address,
+                                    onSetDefault: () async {
+                                      final success = await provider
+                                          .setDefaultAddress(
+                                            address.userAddressId,
+                                          );
+                                      if (context.mounted) {
+                                        if (success) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                'Default address updated',
+                                              ),
+                                              backgroundColor:
+                                                  AppColors.brandRed,
                                             ),
-                                            backgroundColor: Colors.red,
-                                          ),
-                                        );
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                provider.error?.message ??
+                                                    'Failed to update address',
+                                              ),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                        }
                                       }
-                                    }
-                                  }
+                                    },
+                                    onEdit: () async {
+                                      final result = await context.push(
+                                        AppRoutes.addAddress,
+                                        extra: address,
+                                      );
+                                      // Reload addresses if edited
+                                      if (result == true && context.mounted) {
+                                        provider.loadUserAddresses();
+                                      }
+                                    },
+                                    onDelete: () async {
+                                      final confirmed = await showDialog<bool>(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          title: const Text('Delete Address'),
+                                          content: const Text(
+                                            'Are you sure you want to delete this address?',
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(context, false),
+                                              child: const Text('Cancel'),
+                                            ),
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(context, true),
+                                              child: const Text(
+                                                'Delete',
+                                                style: TextStyle(
+                                                  color: Colors.red,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+
+                                      if (confirmed == true &&
+                                          context.mounted) {
+                                        final success = await provider
+                                            .deleteAddress(
+                                              address.userAddressId,
+                                            );
+                                        if (context.mounted) {
+                                          if (success) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                  'Address deleted',
+                                                ),
+                                                backgroundColor:
+                                                    AppColors.brandRed,
+                                              ),
+                                            );
+                                          } else {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  provider.error?.message ??
+                                                      'Failed to delete address',
+                                                ),
+                                                backgroundColor: Colors.red,
+                                              ),
+                                            );
+                                          }
+                                        }
+                                      }
+                                    },
+                                  );
                                 },
-                              );
-                            },
-                          ),
+                              ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20.w,
+                        ).copyWith(bottom: 24.h),
+                        child: _AddAddressButton(
+                          label: l10n.savedAddressesAddButton,
+                          onTap: () => context.push(AppRoutes.addAddress),
+                        ),
+                      ),
+                    ],
                   ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20.w,
-                    ).copyWith(bottom: 24.h),
-                    child: _AddAddressButton(
-                      label: l10n.savedAddressesAddButton,
-                      onTap: () => context.push(AppRoutes.addAddress),
-                    ),
-                  ),
-                ],
-              ),
                   // Loading overlay for update/delete operations
                   if (provider.isUpdating || provider.isDeleting)
                     Container(
                       color: Colors.black.withOpacity(0.5),
-                      child: const Center(
-                        child: ThemedLoader(),
-                      ),
+                      child: const Center(child: ThemedLoader()),
                     ),
                 ],
               );
@@ -327,108 +344,108 @@ class _AddressCard extends StatelessWidget {
         ),
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 32.w,
-            height: 32.w,
-            decoration: BoxDecoration(
-              color: address.setDefault
-                  ? AppColors.brandRed.withOpacity(0.12)
-                  : const Color(0xFFE6E6E6),
-              shape: BoxShape.circle,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 32.w,
+              height: 32.w,
+              decoration: BoxDecoration(
+                color: address.setDefault
+                    ? AppColors.brandRed.withOpacity(0.12)
+                    : const Color(0xFFE6E6E6),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.location_on_outlined,
+                color: address.setDefault
+                    ? AppColors.brandRed
+                    : const Color(0xFF938F9C),
+                size: 18.w,
+              ),
             ),
-            alignment: Alignment.center,
-            child: Icon(
-              Icons.location_on_outlined,
-              color: address.setDefault
-                  ? AppColors.brandRed
-                  : const Color(0xFF938F9C),
-              size: 18.w,
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        // Priority: nickName > addressType > address > city name > 'Address'
-                        address.nickName?.isNotEmpty == true
-                            ? address.nickName!
-                            : address.addressType?.isNotEmpty == true
-                            ? address.addressType!
-                            : address.address.isNotEmpty
-                            ? address.address
-                            : address.city?.name ?? 'Address',
-                        style: AppTypography.bodyMedium.copyWith(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.lightBlack,
-                        ),
-                      ),
-                    ),
-                    if (address.setDefault)
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 12.w,
-                          vertical: 4.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE3E3E3),
-                          borderRadius: BorderRadius.circular(6.r),
-                        ),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
                         child: Text(
-                          l10n.savedAddressesDefaultBadge,
-                          style: AppTypography.labelSmall.copyWith(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.brandRed,
+                          // Priority: nickName > addressType > address > city name > 'Address'
+                          address.nickName?.isNotEmpty == true
+                              ? address.nickName!
+                              : address.addressType?.isNotEmpty == true
+                              ? address.addressType!
+                              : address.address.isNotEmpty
+                              ? address.address
+                              : address.city?.name ?? 'Address',
+                          style: AppTypography.bodyMedium.copyWith(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.lightBlack,
                           ),
                         ),
                       ),
-                  ],
+                      if (address.setDefault)
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 4.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE3E3E3),
+                            borderRadius: BorderRadius.circular(6.r),
+                          ),
+                          child: Text(
+                            l10n.savedAddressesDefaultBadge,
+                            style: AppTypography.labelSmall.copyWith(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.brandRed,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  SizedBox(height: 6.h),
+                  Text(
+                    addressString,
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w400,
+                      color: const Color(0xFF68656E),
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: 12.w),
+            Column(
+              children: [
+                GestureDetector(
+                  onTap: onEdit,
+                  child: Icon(
+                    Icons.edit_outlined,
+                    size: 20.w,
+                    color: const Color(0xFF938F9C),
+                  ),
                 ),
-                SizedBox(height: 6.h),
-                Text(
-                  addressString,
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w400,
-                    color: const Color(0xFF68656E),
-                    height: 1.4,
+                SizedBox(height: 12.h),
+                GestureDetector(
+                  onTap: onDelete,
+                  child: Icon(
+                    Icons.delete_outline,
+                    size: 20.w,
+                    color: const Color(0xFF938F9C),
                   ),
                 ),
               ],
             ),
-          ),
-          SizedBox(width: 12.w),
-          Column(
-            children: [
-              GestureDetector(
-                onTap: onEdit,
-                child: Icon(
-                  Icons.edit_outlined,
-                  size: 20.w,
-                  color: const Color(0xFF938F9C),
-                ),
-              ),
-              SizedBox(height: 12.h),
-              GestureDetector(
-                onTap: onDelete,
-                child: Icon(
-                  Icons.delete_outline,
-                  size: 20.w,
-                  color: const Color(0xFF938F9C),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }

@@ -1,6 +1,5 @@
 import '../../domain/entities/verify_otp_response.dart';
 
-
 class VerifyOtpResponseModel extends VerifyOtpResponse {
   const VerifyOtpResponseModel({
     required super.success,
@@ -52,8 +51,7 @@ class VerifyOtpResponseModel extends VerifyOtpResponse {
     accessToken ??= json['token'] as String? ?? json['accessToken'] as String?;
 
     refreshToken ??=
-        json['refreshToken'] as String? ??
-            json['refresh_token'] as String?;
+        json['refreshToken'] as String? ?? json['refresh_token'] as String?;
 
     userId ??= json['userId']?.toString() ?? json['user_id']?.toString();
     mongoId ??= json['_id']?.toString();

@@ -19,7 +19,8 @@ class VirtualCoinRechargePage extends StatefulWidget {
   const VirtualCoinRechargePage({super.key});
 
   @override
-  State<VirtualCoinRechargePage> createState() => _VirtualCoinRechargePageState();
+  State<VirtualCoinRechargePage> createState() =>
+      _VirtualCoinRechargePageState();
 }
 
 class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
@@ -47,7 +48,9 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
           (response.data['success'] == true)) {
         final List<dynamic> data = response.data['data'] ?? [];
         final options = data
-            .map((e) => GiftCardRechargeModel.fromJson(e as Map<String, dynamic>))
+            .map(
+              (e) => GiftCardRechargeModel.fromJson(e as Map<String, dynamic>),
+            )
             .where((o) => o.status)
             .toList();
         if (mounted) {
@@ -94,7 +97,10 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
     setState(() => _isProcessing = true);
 
     try {
-      final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
+      final profileProvider = Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      );
       final userEmail =
           profileProvider.userProfile?.email ?? 'customer@example.com';
 
@@ -141,9 +147,7 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
             if (e.error.code != FailureCode.Canceled && mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(
-                    e.error.message ?? 'Payment failed',
-                  ),
+                  content: Text(e.error.message ?? 'Payment failed'),
                   backgroundColor: Colors.red,
                 ),
               );
@@ -168,10 +172,7 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
       if (mounted) {
         setState(() => _isProcessing = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: Colors.red,
-          ),
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -294,7 +295,8 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                                     children: [
                                       Icon(
                                         Icons.star,
-                                        color: AppColors.dashboardHighlightYellow,
+                                        color:
+                                            AppColors.dashboardHighlightYellow,
                                         size: 16.w,
                                       ),
                                       SizedBox(width: 2.w),
@@ -370,7 +372,6 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                         // Color(0xFFFF8A5B), // end color (thoda orange/pink mix)
                         Color(0xFF51A2FF), // blue
                         Color(0xFFAD46FF), // purple
-
                       ],
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
@@ -379,21 +380,21 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                   child: Center(
                     child: _isProcessing
                         ? SizedBox(
-                      width: 24.w,
-                      height: 24.w,
-                      child: const ThemedLoader(
-                        useLightColor: true,
-                        strokeWidth: 2,
-                      ),
-                    )
+                            width: 24.w,
+                            height: 24.w,
+                            child: const ThemedLoader(
+                              useLightColor: true,
+                              strokeWidth: 2,
+                            ),
+                          )
                         : Text(
-                      'Recharge',
-                      style: GoogleFonts.roboto(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
+                            'Recharge',
+                            style: GoogleFonts.roboto(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
                   ),
                 ),
               ),

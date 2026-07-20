@@ -26,13 +26,10 @@ class RecentEffectsBottomSheet extends StatelessWidget {
         height: .90.sh,
         decoration: BoxDecoration(
           color: const Color(0xff101010),
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(30.r),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
         ),
         child: Column(
           children: [
-
             SizedBox(height: 10.h),
 
             Container(
@@ -50,7 +47,6 @@ class RecentEffectsBottomSheet extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 18.w),
               child: Row(
                 children: [
-
                   InkWell(
                     onTap: () => Navigator.pop(context),
                     child: Icon(
@@ -74,15 +70,11 @@ class RecentEffectsBottomSheet extends StatelessWidget {
                   const Spacer(),
 
                   if (effects.isNotEmpty)
-
                     TextButton(
-
                       onPressed: () {
-
                         RecentEffectsManager.instance.clear();
 
                         Navigator.pop(context);
-
                       },
 
                       child: Text(
@@ -92,133 +84,92 @@ class RecentEffectsBottomSheet extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-
-                    )
-
+                    ),
                 ],
               ),
             ),
 
-            Divider(
-              color: Colors.white10,
-              height: 30.h,
-            ),
+            Divider(color: Colors.white10, height: 30.h),
 
             Expanded(
-
               child: effects.isEmpty
-
                   ? Center(
-
-                child: Text(
-                  "No Recently Used Effects",
-                  style: GoogleFonts.poppins(
-                    color: Colors.white54,
-                    fontSize: 16.sp,
-                  ),
-                ),
-
-              )
-
+                      child: Text(
+                        "No Recently Used Effects",
+                        style: GoogleFonts.poppins(
+                          color: Colors.white54,
+                          fontSize: 16.sp,
+                        ),
+                      ),
+                    )
                   : GridView.builder(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 18.w,
+                        vertical: 10.h,
+                      ),
 
-                padding: EdgeInsets.symmetric(
-                  horizontal: 18.w,
-                  vertical: 10.h,
-                ),
+                      itemCount: effects.length,
 
-                itemCount: effects.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 4,
+                        crossAxisSpacing: 12.w,
+                        mainAxisSpacing: 16.h,
+                        childAspectRatio: .68,
+                      ),
 
-                gridDelegate:
-                SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  crossAxisSpacing: 12.w,
-                  mainAxisSpacing: 16.h,
-                  childAspectRatio: .68,
-                ),
+                      itemBuilder: (_, index) {
+                        final effect = effects[index];
 
-                itemBuilder: (_, index) {
+                        return GestureDetector(
+                          onTap: () {
+                            Navigator.pop(context, effect);
+                          },
 
-                  final effect = effects[index];
+                          child: Column(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
 
-                  return GestureDetector(
+                                child: Image.asset(
+                                  effect.imagePath,
 
-                    onTap: () {
+                                  width: 84.w,
 
-                      Navigator.pop(
-                        context,
-                        effect,
-                      );
+                                  height: 84.w,
 
-                    },
+                                  fit: BoxFit.cover,
 
-                    child: Column(
+                                  errorBuilder: (_, __, ___) => Container(
+                                    width: 84.w,
 
-                      children: [
+                                    height: 84.w,
 
-                        ClipRRect(
+                                    color: Colors.grey.shade800,
+                                  ),
+                                ),
+                              ),
 
-                          borderRadius:
-                          BorderRadius.circular(16),
+                              SizedBox(height: 5.h),
 
-                          child: Image.asset(
+                              Text(
+                                effect.name,
 
-                            effect.imagePath,
+                                maxLines: 1,
 
-                            width: 84.w,
+                                overflow: TextOverflow.ellipsis,
 
-                            height: 84.w,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
 
-                            fit: BoxFit.cover,
-
-                            errorBuilder:
-                                (_, __, ___) => Container(
-
-                              width: 84.w,
-
-                              height: 84.w,
-
-                              color: Colors.grey.shade800,
-
-                            ),
-
+                                  fontSize: 11.sp,
+                                ),
+                              ),
+                            ],
                           ),
-
-                        ),
-
-                        SizedBox(height: 5.h),
-
-                        Text(
-
-                          effect.name,
-
-                          maxLines: 1,
-
-                          overflow:
-                          TextOverflow.ellipsis,
-
-                          style: GoogleFonts.poppins(
-
-                            color: Colors.white,
-
-                            fontSize: 11.sp,
-
-                          ),
-
-                        ),
-
-                      ],
-
+                        );
+                      },
                     ),
-
-                  );
-
-                },
-
-              ),
-
-            )
-
+            ),
           ],
         ),
       ),

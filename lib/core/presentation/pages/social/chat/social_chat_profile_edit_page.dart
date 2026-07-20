@@ -13,8 +13,7 @@ class SocialChatProfileEditPage extends StatefulWidget {
       _SocialChatProfileEditPageState();
 }
 
-class _SocialChatProfileEditPageState
-    extends State<SocialChatProfileEditPage> {
+class _SocialChatProfileEditPageState extends State<SocialChatProfileEditPage> {
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
   late final TextEditingController _aboutController;
@@ -157,11 +156,7 @@ class _ProfilePictureSection extends StatelessWidget {
                     color: const Color(0xFF2A2A2A),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    Icons.person,
-                    size: 50.w,
-                    color: Colors.white,
-                  ),
+                  child: Icon(Icons.person, size: 50.w, color: Colors.white),
                 );
               },
             ),
@@ -435,4 +430,3 @@ class _AboutSection extends StatelessWidget {
     );
   }
 }
-

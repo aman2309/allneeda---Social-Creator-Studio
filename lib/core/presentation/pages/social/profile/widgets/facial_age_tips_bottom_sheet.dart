@@ -6,10 +6,7 @@ import '../../../../../themes/app_typography.dart';
 
 /// Tips bottom sheet for facial age estimation - matches Figma 1728-61505
 class FacialAgeTipsBottomSheet extends StatelessWidget {
-  const FacialAgeTipsBottomSheet({
-    super.key,
-    required this.onTakeSelfie,
-  });
+  const FacialAgeTipsBottomSheet({super.key, required this.onTakeSelfie});
 
   final VoidCallback onTakeSelfie;
 
@@ -64,11 +61,7 @@ class FacialAgeTipsBottomSheet extends StatelessWidget {
                   right: 16.w,
                   child: GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
-                    child: Icon(
-                      Icons.close,
-                      size: 20.w,
-                      color: Colors.white,
-                    ),
+                    child: Icon(Icons.close, size: 20.w, color: Colors.white),
                   ),
                 ),
               ],

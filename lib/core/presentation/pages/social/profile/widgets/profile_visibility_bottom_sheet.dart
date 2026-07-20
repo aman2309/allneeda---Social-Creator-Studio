@@ -5,11 +5,7 @@ import '../../../../../themes/app_colors.dart';
 import '../../../../../themes/app_typography.dart';
 
 /// Visibility option for profile field privacy
-enum ProfileFieldVisibility {
-  everyone,
-  friends,
-  onlyYou,
-}
+enum ProfileFieldVisibility { everyone, friends, onlyYou }
 
 /// Convert to API policy string: Everyone, Friends, Only Me
 String profileVisibilityToPolicy(ProfileFieldVisibility v) {
@@ -107,11 +103,7 @@ class ProfileVisibilityBottomSheet extends StatelessWidget {
                   right: 16.w,
                   child: GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
-                    child: Icon(
-                      Icons.close,
-                      size: 20.w,
-                      color: Colors.white,
-                    ),
+                    child: Icon(Icons.close, size: 20.w, color: Colors.white),
                   ),
                 ),
               ],
@@ -142,21 +134,24 @@ class ProfileVisibilityBottomSheet extends StatelessWidget {
                     _VisibilityOption(
                       label: 'Everyone',
                       subtitle: null,
-                      isSelected: initialVisibility == ProfileFieldVisibility.everyone,
+                      isSelected:
+                          initialVisibility == ProfileFieldVisibility.everyone,
                       onTap: () => _select(ProfileFieldVisibility.everyone),
                     ),
                     SizedBox(height: 14.h),
                     _VisibilityOption(
                       label: 'Friends',
                       subtitle: 'Followers you follow back',
-                      isSelected: initialVisibility == ProfileFieldVisibility.friends,
+                      isSelected:
+                          initialVisibility == ProfileFieldVisibility.friends,
                       onTap: () => _select(ProfileFieldVisibility.friends),
                     ),
                     SizedBox(height: 14.h),
                     _VisibilityOption(
                       label: 'Only you',
                       subtitle: null,
-                      isSelected: initialVisibility == ProfileFieldVisibility.onlyYou,
+                      isSelected:
+                          initialVisibility == ProfileFieldVisibility.onlyYou,
                       onTap: () => _select(ProfileFieldVisibility.onlyYou),
                     ),
                   ],
@@ -244,7 +239,9 @@ class _RadioIndicator extends StatelessWidget {
         shape: BoxShape.circle,
         color: selected ? null : Colors.transparent,
         border: Border.all(
-          color: selected ? AppColors.dashboardPink : Colors.white.withOpacity(0.5),
+          color: selected
+              ? AppColors.dashboardPink
+              : Colors.white.withOpacity(0.5),
           width: 2.w,
         ),
       ),

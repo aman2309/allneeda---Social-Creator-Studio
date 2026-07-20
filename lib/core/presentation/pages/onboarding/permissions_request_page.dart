@@ -77,7 +77,8 @@ class _PermissionsRequestPageState extends State<PermissionsRequestPage> {
   /// iOS: Permission.photos. Android 13+: photos. Android 12-: storage.
   static Permission get _photosOrStoragePermission {
     if (Platform.isIOS) return Permission.photos;
-    return Permission.photos; // Android 13+; for older Android see _requestPhotosOrStorage
+    return Permission
+        .photos; // Android 13+; for older Android see _requestPhotosOrStorage
   }
 
   bool _isPermissionAvailable(_PermissionConfig config) {
@@ -122,12 +123,13 @@ class _PermissionsRequestPageState extends State<PermissionsRequestPage> {
       context.go(AppRoutes.auth);
     }
   }
+
   int get _currentPermissionIndex => _currentStep - 1;
   _PermissionConfig? get _currentPermission =>
       _currentPermissionIndex >= 0 &&
-              _currentPermissionIndex < _permissions.length
-          ? _permissions[_currentPermissionIndex]
-          : null;
+          _currentPermissionIndex < _permissions.length
+      ? _permissions[_currentPermissionIndex]
+      : null;
 
   Future<void> _onAllow() async {
     final perm = _currentPermission;
@@ -224,9 +226,7 @@ class _PermissionsRequestPageState extends State<PermissionsRequestPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: _isIntro ? _buildIntro() : _buildPermissionStep(),
-      ),
+      body: SafeArea(child: _isIntro ? _buildIntro() : _buildPermissionStep()),
     );
   }
 
@@ -237,11 +237,7 @@ class _PermissionsRequestPageState extends State<PermissionsRequestPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(height: 40.h),
-          Icon(
-            Icons.security_outlined,
-            size: 64.w,
-            color: AppColors.brandRed,
-          ),
+          Icon(Icons.security_outlined, size: 64.w, color: AppColors.brandRed),
           SizedBox(height: 24.h),
           Text(
             'A few permissions to get started',
@@ -268,12 +264,12 @@ class _PermissionsRequestPageState extends State<PermissionsRequestPage> {
             height: 52.h,
             child: ElevatedButton(
               onPressed: () {
-              if (_permissions.isEmpty) {
-                context.go(AppRoutes.auth);
-              } else {
-                setState(() => _currentStep = 1);
-              }
-            },
+                if (_permissions.isEmpty) {
+                  context.go(AppRoutes.auth);
+                } else {
+                  setState(() => _currentStep = 1);
+                }
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.brandRed,
                 foregroundColor: Colors.white,
@@ -321,11 +317,7 @@ class _PermissionsRequestPageState extends State<PermissionsRequestPage> {
             ),
           ),
           SizedBox(height: 24.h),
-          Icon(
-            perm.icon,
-            size: 64.w,
-            color: AppColors.brandRed,
-          ),
+          Icon(perm.icon, size: 64.w, color: AppColors.brandRed),
           SizedBox(height: 24.h),
           Text(
             perm.name,
@@ -364,7 +356,10 @@ class _PermissionsRequestPageState extends State<PermissionsRequestPage> {
                   ? SizedBox(
                       height: 24.h,
                       width: 24.w,
-                      child: const ThemedLoader(useLightColor: true, strokeWidth: 2),
+                      child: const ThemedLoader(
+                        useLightColor: true,
+                        strokeWidth: 2,
+                      ),
                     )
                   : Text(
                       'Allow',
@@ -432,7 +427,12 @@ class _PermissionDeniedBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(24.w, 24.h, 24.w, 24.h + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(
+        24.w,
+        24.h,
+        24.w,
+        24.h + MediaQuery.of(context).padding.bottom,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),

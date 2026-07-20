@@ -117,7 +117,9 @@ class ReferralRemoteDataSourceImpl implements ReferralRemoteDataSource {
   }
 
   @override
-  Future<ReferralApplyResultModel> applyReferralCode(String referralCode) async {
+  Future<ReferralApplyResultModel> applyReferralCode(
+    String referralCode,
+  ) async {
     try {
       final response = await _dioClient.post(
         ApiEndpoints.referralApplyCode,

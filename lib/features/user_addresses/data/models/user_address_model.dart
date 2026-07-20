@@ -40,7 +40,9 @@ class UserAddressModel extends UserAddress {
     // Parse City if present and not null
     CityModel? city;
     final cityData = json['City'] ?? json['city'];
-    if (cityData != null && cityData is Map<String, dynamic> && cityData.isNotEmpty) {
+    if (cityData != null &&
+        cityData is Map<String, dynamic> &&
+        cityData.isNotEmpty) {
       try {
         city = CityModel.fromJson(cityData);
       } catch (e) {
@@ -52,7 +54,9 @@ class UserAddressModel extends UserAddress {
     // Parse State if present and not null
     StateModel? state;
     final stateData = json['State'] ?? json['state'];
-    if (stateData != null && stateData is Map<String, dynamic> && stateData.isNotEmpty) {
+    if (stateData != null &&
+        stateData is Map<String, dynamic> &&
+        stateData.isNotEmpty) {
       try {
         state = StateModel.fromJson(stateData);
       } catch (e) {
@@ -64,7 +68,9 @@ class UserAddressModel extends UserAddress {
     // Parse Country if present and not null
     CountryModel? country;
     final countryData = json['Country'] ?? json['country'];
-    if (countryData != null && countryData is Map<String, dynamic> && countryData.isNotEmpty) {
+    if (countryData != null &&
+        countryData is Map<String, dynamic> &&
+        countryData.isNotEmpty) {
       try {
         country = CountryModel.fromJson(countryData);
       } catch (e) {
@@ -75,21 +81,20 @@ class UserAddressModel extends UserAddress {
 
     return UserAddressModel(
       id: json['_id'] as String? ?? json['id'] as String,
-      googleAddress: json['GoogleAddress'] as String? ??
+      googleAddress:
+          json['GoogleAddress'] as String? ??
           json['googleAddress'] as String? ??
           '',
       address: json['Address'] as String? ?? json['address'] as String? ?? '',
-      setDefault: json['setDefult'] as bool? ??
-          json['setDefault'] as bool? ??
-          false,
+      setDefault:
+          json['setDefult'] as bool? ?? json['setDefault'] as bool? ?? false,
       city: city,
       state: state,
       country: country,
       zipcode: json['zipcode'] as String? ?? '',
       status: json['Status'] as bool? ?? json['status'] as bool? ?? true,
-      userAddressId: json['User_Address_id'] as int? ??
-          json['userAddressId'] as int? ??
-          0,
+      userAddressId:
+          json['User_Address_id'] as int? ?? json['userAddressId'] as int? ?? 0,
       userId: userId,
       nickName: json['nickName'] as String?,
       addressType: json['addressType'] as String?,
@@ -122,4 +127,3 @@ class UserAddressModel extends UserAddress {
     };
   }
 }
-

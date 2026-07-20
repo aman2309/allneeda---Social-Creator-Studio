@@ -153,7 +153,8 @@ class ProfileSettingsProvider extends ChangeNotifier {
     final currentSetting = _profileSetting;
     final finalSmsAlerts = currentSetting?.smsAlerts ?? smsAlerts;
     final finalAppTheme = currentSetting?.appTheme ?? appTheme;
-    final finalTermsCondition = currentSetting?.termsCondition ?? termsCondition;
+    final finalTermsCondition =
+        currentSetting?.termsCondition ?? termsCondition;
     final finalPrivacyPolicy = currentSetting?.privacyPolicy ?? privacyPolicy;
 
     // Always try to update first (even if _profileSetting is null, the setting might exist on server)
@@ -199,4 +200,3 @@ class ProfileSettingsProvider extends ChangeNotifier {
     );
   }
 }
-

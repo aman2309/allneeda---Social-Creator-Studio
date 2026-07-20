@@ -369,8 +369,8 @@ class UsersResponseModel {
   factory UsersResponseModel.fromJson(Map<String, dynamic> json) {
     final dataList =
         (json['data'] as List<dynamic>?) ??
-            (json['Data'] as List<dynamic>?) ??
-            const [];
+        (json['Data'] as List<dynamic>?) ??
+        const [];
 
     final parsedData = <UserProfileModel>[];
 
@@ -418,9 +418,7 @@ class UsersResponseModel {
       message: json['message'] as String? ?? '',
       data: parsedData,
       pagination: json['pagination'] != null
-          ? PaginationModel.fromJson(
-        json['pagination'] as Map<String, dynamic>,
-      )
+          ? PaginationModel.fromJson(json['pagination'] as Map<String, dynamic>)
           : const PaginationModel(),
       timestamp: json['timestamp'] != null
           ? DateTime.parse(json['timestamp'] as String)
@@ -438,6 +436,7 @@ class UsersResponseModel {
     };
   }
 }
+
 /// Pagination model
 class PaginationModel {
   const PaginationModel({

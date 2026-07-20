@@ -58,4 +58,3 @@ class AboutApp {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 }
-

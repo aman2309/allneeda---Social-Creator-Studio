@@ -43,7 +43,8 @@ class SocialCameraBackground extends StatelessWidget {
     }
 
     final controller = _activeController;
-    final canPreview = controller != null &&
+    final canPreview =
+        controller != null &&
         (isPhotoMode || isVideoMode) &&
         _isControllerReadyForPreview(controller);
 
@@ -64,9 +65,7 @@ class SocialCameraBackground extends StatelessWidget {
     if (isPhotoMode || isVideoMode) {
       return Container(
         color: AppColors.cameraBackground,
-        child: const Center(
-          child: const ThemedLoader(useLightColor: true),
-        ),
+        child: const Center(child: const ThemedLoader(useLightColor: true)),
       );
     }
 

@@ -36,9 +36,7 @@ class StoryProvider extends ChangeNotifier {
       if (storiesJson != null && storiesJson.isNotEmpty) {
         final List<dynamic> decoded = json.decode(storiesJson) as List<dynamic>;
         _stories = decoded
-            .map(
-              (e) => StoryModel.fromJson(e as Map<String, dynamic>),
-            )
+            .map((e) => StoryModel.fromJson(e as Map<String, dynamic>))
             .toList();
       }
 
@@ -47,9 +45,7 @@ class StoryProvider extends ChangeNotifier {
         final List<dynamic> decoded =
             json.decode(myStoriesJson) as List<dynamic>;
         _myStories = decoded
-            .map(
-              (e) => StoryModel.fromJson(e as Map<String, dynamic>),
-            )
+            .map((e) => StoryModel.fromJson(e as Map<String, dynamic>))
             .toList();
       }
 
@@ -66,8 +62,9 @@ class StoryProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       // Limit cache size to avoid storing too many items
       final toCache = _stories.take(20).toList();
-      final encoded =
-          json.encode(toCache.map((story) => story.toJson()).toList());
+      final encoded = json.encode(
+        toCache.map((story) => story.toJson()).toList(),
+      );
       await prefs.setString(_storiesCacheKey, encoded);
     } catch (e) {
       debugPrint('StoryProvider._cacheStories error: $e');
@@ -78,8 +75,9 @@ class StoryProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final toCache = _myStories.take(20).toList();
-      final encoded =
-          json.encode(toCache.map((story) => story.toJson()).toList());
+      final encoded = json.encode(
+        toCache.map((story) => story.toJson()).toList(),
+      );
       await prefs.setString(_myStoriesCacheKey, encoded);
     } catch (e) {
       debugPrint('StoryProvider._cacheMyStories error: $e');
@@ -88,10 +86,7 @@ class StoryProvider extends ChangeNotifier {
 
   /// Load all stories from all users (others' stories)
   /// API: GET /api/v2/Story/getAll?page=1&limit=10
-  Future<void> loadAllStories({
-    int page = 1,
-    int limit = 10,
-  }) async {
+  Future<void> loadAllStories({int page = 1, int limit = 10}) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
@@ -105,7 +100,9 @@ class StoryProvider extends ChangeNotifier {
         _isLoading = false;
       },
       (response) async {
-        debugPrint('StoryProvider.loadAllStories: Success - found ${response.data.length} stories');
+        debugPrint(
+          'StoryProvider.loadAllStories: Success - found ${response.data.length} stories',
+        );
         _stories = response.data;
         _isLoading = false;
         await _cacheStories();
@@ -130,7 +127,9 @@ class StoryProvider extends ChangeNotifier {
         _isLoading = false;
       },
       (response) async {
-        debugPrint('StoryProvider.loadMyStories: Success - found ${response.data.length} stories');
+        debugPrint(
+          'StoryProvider.loadMyStories: Success - found ${response.data.length} stories',
+        );
         _myStories = response.data;
         _isLoading = false;
         await _cacheMyStories();

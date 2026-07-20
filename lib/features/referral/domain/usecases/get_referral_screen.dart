@@ -10,7 +10,9 @@ class GetReferralScreen {
 
   final ReferralRepository _repository;
 
-  Future<Either<Failure, ReferralScreenData>> call(GetReferralScreenParams params) {
+  Future<Either<Failure, ReferralScreenData>> call(
+    GetReferralScreenParams params,
+  ) {
     return _repository.getReferralScreen(
       frequentLimit: params.frequentLimit,
       allLimit: params.allLimit,
@@ -19,10 +21,7 @@ class GetReferralScreen {
 }
 
 class GetReferralScreenParams extends Equatable {
-  const GetReferralScreenParams({
-    this.frequentLimit = 4,
-    this.allLimit = 20,
-  });
+  const GetReferralScreenParams({this.frequentLimit = 4, this.allLimit = 20});
 
   final int frequentLimit;
   final int allLimit;

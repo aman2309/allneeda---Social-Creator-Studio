@@ -62,17 +62,16 @@ class CreateSocialProfileParams extends Equatable {
 
   @override
   List<Object?> get props => [
-        userId,
-        pageType,
-        profileImage,
-        name,
-        status,
-        profileInfo,
-        categoryId,
-        pageCoverImage,
-        inviteFriendsIds,
-        pageNotification,
-        marketingPromotionalEmails,
-      ];
+    userId,
+    pageType,
+    profileImage,
+    name,
+    status,
+    profileInfo,
+    categoryId,
+    pageCoverImage,
+    inviteFriendsIds,
+    pageNotification,
+    marketingPromotionalEmails,
+  ];
 }
-

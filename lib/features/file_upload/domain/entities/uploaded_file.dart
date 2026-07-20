@@ -18,5 +18,3 @@ class UploadedFile {
   final String bucket;
   final String etag;
 }
-
-

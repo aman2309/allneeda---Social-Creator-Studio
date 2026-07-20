@@ -32,13 +32,17 @@ class ChatMessageModel extends ChatMessage {
 
     return ChatMessageModel(
       chatId: json['Chat_id'] as int? ?? json['chat_id'] as int? ?? 0,
-      userName: json['UserName'] as String? ?? json['userName'] as String? ?? '',
+      userName:
+          json['UserName'] as String? ?? json['userName'] as String? ?? '',
       userId: json['User_id'] as int? ?? json['user_id'] as int? ?? 0,
-      textMessage: json['TextMessage'] as String? ?? json['textMessage'] as String?,
+      textMessage:
+          json['TextMessage'] as String? ?? json['textMessage'] as String?,
       fileImage: json['fileImage'] as String?,
       emozi: json['emozi'] as String?,
       receiverId: json['receiverId'] as int?,
-      createdAt: parseDateTime(json['created_at'] ?? json['timestamp']) ?? DateTime.now(),
+      createdAt:
+          parseDateTime(json['created_at'] ?? json['timestamp']) ??
+          DateTime.now(),
       timestamp: parseDateTime(json['timestamp'] ?? json['created_at']),
     );
   }
@@ -57,4 +61,3 @@ class ChatMessageModel extends ChatMessage {
     };
   }
 }
-

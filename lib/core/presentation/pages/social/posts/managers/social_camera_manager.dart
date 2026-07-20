@@ -16,13 +16,16 @@ class SocialCameraManager extends ChangeNotifier {
   bool _isCameraInitialized = false;
   bool _hasCameraPermission = false;
   bool _isFlashOn = false;
+  bool _isDisposing = false;
 
   // Getters
   CameraController? get cameraController => _cameraController;
-  CameraController? get cameraControllerForVideo => _cameraController; // Alias for compatibility
+  CameraController? get cameraControllerForVideo =>
+      _cameraController; // Alias for compatibility
   bool get isCameraInitialized => _isCameraInitialized;
   bool get hasCameraPermission => _hasCameraPermission;
   bool get isFlashOn => _isFlashOn;
+  bool get isDisposing => _isDisposing;
 
   /// Check camera permission (no request - use PermissionHelper). Returns true if granted.
   Future<bool> checkCameraPermission(BuildContext context) async {
@@ -61,19 +64,17 @@ class SocialCameraManager extends ChangeNotifier {
     bool force = false,
     CameraLensDirection preferredLensDirection = CameraLensDirection.back,
   }) async {
+    // If a disposal is already happening, wait for it to finish.
+    while (_isDisposing) {
+      debugPrint('SocialCameraManager: Waiting for disposal to finish...');
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+
     if (_isCameraInitialized && !force) return true;
 
-    // If force reinitializing, drop UI reference before native dispose.
+    // If force reinitializing, dispose properly first.
     if (force && _cameraController != null) {
-      final old = _cameraController;
-      _cameraController = null;
-      _isCameraInitialized = false;
-      notifyListeners();
-      try {
-        await old?.dispose();
-      } catch (e) {
-        debugPrint('Error disposing camera during force reinit: $e');
-      }
+      await disposeCamera();
     }
 
     try {
@@ -126,9 +127,10 @@ class SocialCameraManager extends ChangeNotifier {
 
     if (oldController != null) {
       try {
+        debugPrint('SocialCameraManager: Disposing old camera for switch...');
         await oldController.dispose();
       } catch (e) {
-        debugPrint('Error disposing camera during switch: $e');
+        debugPrint('SocialCameraManager: Error disposing camera during switch: $e');
       }
     }
 
@@ -171,17 +173,26 @@ class SocialCameraManager extends ChangeNotifier {
   /// Dispose camera controller
   Future<void> disposeCamera() async {
     final controller = _cameraController;
-    if (controller == null) return;
+    if (controller == null || _isDisposing) return;
 
-    _cameraController = null;
+    debugPrint('SocialCameraManager: Disposing camera controller...');
+    _isDisposing = true;
+
+    // 1. Mark as uninitialized immediately to prevent UI from accessing it
     _isCameraInitialized = false;
     _isFlashOn = false;
     notifyListeners();
 
     try {
+      // 2. Perform native disposal and wait for it
       await controller.dispose();
+      debugPrint('SocialCameraManager: Native camera disposal complete.');
     } catch (e) {
-      debugPrint('Error disposing camera: $e');
+      debugPrint('SocialCameraManager: Error during native disposal: $e');
+    } finally {
+      // 3. Finally clear the reference and flag
+      _cameraController = null;
+      _isDisposing = false;
     }
   }
 
@@ -191,15 +202,14 @@ class SocialCameraManager extends ChangeNotifier {
   /// Dispose all camera resources
   @override
   void dispose() {
+    _isCameraInitialized = false;
     final controller = _cameraController;
     _cameraController = null;
-    _isCameraInitialized = false;
     if (controller != null) {
-      unawaited(
-        controller.dispose().catchError(
-          (Object e) => debugPrint('Error disposing camera in manager: $e'),
-        ),
-      );
+      // For object disposal, we still fire and forget but log it
+      controller.dispose().catchError((e) {
+        debugPrint('SocialCameraManager: Error in final dispose: $e');
+      });
     }
     super.dispose();
   }

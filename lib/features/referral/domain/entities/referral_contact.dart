@@ -27,15 +27,15 @@ class ReferralContact extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        userId,
-        name,
-        firstName,
-        lastName,
-        username,
-        phoneNo,
-        countryCode,
-        image,
-        isSelected,
-      ];
+    id,
+    userId,
+    name,
+    firstName,
+    lastName,
+    username,
+    phoneNo,
+    countryCode,
+    image,
+    isSelected,
+  ];
 }

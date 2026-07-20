@@ -7,6 +7,7 @@ import '../entities/live_viewer.dart';
 import '../entities/social_media_live.dart';
 import '../entities/live_settings.dart';
 import '../entities/live_comment.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_recording.dart';
 
 abstract class SocialMediaLiveRepository {
   Future<({List<SocialMediaLive> data, int currentPage, bool hasMore})>
@@ -31,6 +32,8 @@ abstract class SocialMediaLiveRepository {
   Future<List<InviteGuest>> getInviteGuestList({required String liveId});
 
   Future<List<GuestRequest>> getGuestRequests({required String liveId});
+
+  Future<void> requestToJoinLive({required String liveId});
 
   Future<void> acceptGuestRequest({
     required String liveId,
@@ -71,6 +74,10 @@ abstract class SocialMediaLiveRepository {
     required LiveSettings settings,
   });
 
+  Future<void> leaveCohost({required String liveId});
+
+  Future<void> removeCohost({required String liveId, required String userId});
+
   Future<bool> sendLiveLike({required int liveId, required bool status});
 
   Future<bool> sendLiveComment({
@@ -88,4 +95,28 @@ abstract class SocialMediaLiveRepository {
     required String giftId,
     required int quantity,
   });
+
+  Future<({String token, int uid})> getCoHostToken({
+    required String liveId,
+    required String userId,
+  });
+
+  Future<String?> startCloudRecording({
+    required String liveId,
+    required String channelName,
+    required int hostAgoraUid,
+  });
+
+  Future<bool> stopCloudRecording({required String liveId});
+
+  Future<bool> publishLiveReplay({
+    required String liveId,
+    String? localFilePath,
+    String? title,
+    String? description,
+  });
+
+  Future<bool> discardLiveRecording({required String liveId});
+
+  Future<LiveRecordingStatus> getLiveRecordingStatus(String liveId);
 }

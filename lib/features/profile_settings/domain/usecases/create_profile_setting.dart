@@ -15,4 +15,3 @@ class CreateProfileSetting {
     return await repository.createProfileSetting(profileSetting);
   }
 }
-

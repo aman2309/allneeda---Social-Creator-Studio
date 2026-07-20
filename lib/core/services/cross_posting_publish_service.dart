@@ -9,15 +9,16 @@ import 'package:mr_amani_customer_app/features/file_upload/domain/usecases/uploa
 /// Publishes a post to external platforms via cross-posting API (no [BuildContext]).
 class CrossPostingPublishService {
   CrossPostingPublishService({Dio? dio})
-      : _dio = dio ??
-            Dio(
-              BaseOptions(
-                connectTimeout: const Duration(seconds: 30),
-                receiveTimeout: const Duration(seconds: 120),
-                sendTimeout: const Duration(seconds: 120),
-                headers: {'Content-Type': 'application/json'},
-              ),
-            );
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              connectTimeout: const Duration(seconds: 30),
+              receiveTimeout: const Duration(seconds: 120),
+              sendTimeout: const Duration(seconds: 120),
+              headers: {'Content-Type': 'application/json'},
+            ),
+          );
 
   final Dio _dio;
 
@@ -51,9 +52,12 @@ class CrossPostingPublishService {
     }
 
     try {
-      final resolvedTitle = title.trim().isEmpty ? 'Allneeda Video' : title.trim();
-      final publishContent =
-          caption.trim().isEmpty ? resolvedTitle : caption.trim();
+      final resolvedTitle = title.trim().isEmpty
+          ? 'Allneeda Video'
+          : title.trim();
+      final publishContent = caption.trim().isEmpty
+          ? resolvedTitle
+          : caption.trim();
 
       var workingTargets = List<Map<String, String>>.from(
         targets.map((e) => Map<String, String>.from(e)),
@@ -62,8 +66,9 @@ class CrossPostingPublishService {
       String? remoteVideoPath;
       if (videoLocalOrRemotePath != null &&
           videoLocalOrRemotePath.trim().isNotEmpty) {
-        remoteVideoPath =
-            await _resolveRemoteVideoPath(videoLocalOrRemotePath.trim());
+        remoteVideoPath = await _resolveRemoteVideoPath(
+          videoLocalOrRemotePath.trim(),
+        );
       }
 
       final needsVideo = workingTargets.any(
@@ -97,11 +102,12 @@ class CrossPostingPublishService {
           _log('TikTok skipped — video URL required');
           tiktokOk = false;
         } else {
-          tiktokOk = await CrossPostingTiktokPublishService(dio: _dio).postToTiktok(
-            title: resolvedTitle,
-            caption: publishContent,
-            videoLocalOrRemotePath: remoteVideoPath,
-          );
+          tiktokOk = await CrossPostingTiktokPublishService(dio: _dio)
+              .postToTiktok(
+                title: resolvedTitle,
+                caption: publishContent,
+                videoLocalOrRemotePath: remoteVideoPath,
+              );
         }
       }
 
@@ -137,8 +143,7 @@ class CrossPostingPublishService {
       );
 
       _log('status=${response.statusCode} body=${response.data}');
-      final otherOk =
-          response.statusCode == 200 || response.statusCode == 201;
+      final otherOk = response.statusCode == 200 || response.statusCode == 201;
       return tiktokOk && otherOk;
     } on DioException catch (e, stack) {
       _log(

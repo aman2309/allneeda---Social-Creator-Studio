@@ -21,11 +21,11 @@ class FriendRequest extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        sender,
-        receiver,
-        status,
-        createdAt,
-        updatedAt,
-      ];
+    id,
+    sender,
+    receiver,
+    status,
+    createdAt,
+    updatedAt,
+  ];
 }

@@ -20,18 +20,15 @@ class RewardCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12,vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xff171717),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: Colors.white10,
-        ),
+        border: Border.all(color: Colors.white10),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           Container(
             width: 38.w,
             height: 48.w,
@@ -40,11 +37,7 @@ class RewardCard extends StatelessWidget {
               color: Colors.white.withOpacity(.04),
               borderRadius: BorderRadius.circular(12.r),
             ),
-            child: Icon(
-              Icons.card_giftcard,
-              color: Colors.white,
-              size: 22.sp,
-            ),
+            child: Icon(Icons.card_giftcard, color: Colors.white, size: 22.sp),
           ),
 
           SizedBox(width: 4.w),
@@ -53,7 +46,6 @@ class RewardCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 Text(
                   title,
                   style: TextStyle(
@@ -81,7 +73,6 @@ class RewardCard extends StatelessWidget {
 
           Row(
             children: [
-
               InkWell(
                 onTap: onEdit,
                 child: Icon(

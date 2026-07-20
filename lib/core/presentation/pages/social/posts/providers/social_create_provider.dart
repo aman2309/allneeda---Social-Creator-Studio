@@ -47,7 +47,8 @@ class SocialCreateProvider extends ChangeNotifier {
   // Live streaming state
   bool _isLiveWithAudio = false;
   bool _isLiveWithVideo = false;
-  bool _useRestream = false; // Deprecated - kept for compatibility; use useAntMedia
+  bool _useRestream =
+      false; // Deprecated - kept for compatibility; use useAntMedia
   bool _useAntMedia = false; // true = Ant Media flow, false = Agora flow
   final TextEditingController _liveTitleController = TextEditingController();
   final TextEditingController _titleController = TextEditingController();
@@ -288,7 +289,6 @@ class SocialCreateProvider extends ChangeNotifier {
   bool _liveCaptionsEnabled = false;
   bool _liveGiftsEnabled = true;
 
-
   // ===== NEW LIVE SETTINGS =====
 
   bool _aboutMeEnabled = true;
@@ -301,15 +301,12 @@ class SocialCreateProvider extends ChangeNotifier {
 
   String _muteDuration = "Entire LIVE";
 
-
   bool _potentiallyUnkindComments = true;
   bool _communityFlaggedComments = false;
 
-  bool get potentiallyUnkindComments =>
-      _potentiallyUnkindComments;
+  bool get potentiallyUnkindComments => _potentiallyUnkindComments;
 
-  bool get communityFlaggedComments =>
-      _communityFlaggedComments;
+  bool get communityFlaggedComments => _communityFlaggedComments;
 
   void setPotentiallyUnkindComments(bool value) {
     _potentiallyUnkindComments = value;
@@ -323,13 +320,9 @@ class SocialCreateProvider extends ChangeNotifier {
 
   final List<String> _blockedKeywords = [];
 
-  final TextEditingController blockKeywordController =
-  TextEditingController();
+  final TextEditingController blockKeywordController = TextEditingController();
 
-
-
-  final TextEditingController _aboutMeController =
-  TextEditingController();
+  final TextEditingController _aboutMeController = TextEditingController();
 
   bool get aboutMeEnabled => _aboutMeEnabled;
   bool get rankingEnabled => _rankingEnabled;
@@ -341,11 +334,9 @@ class SocialCreateProvider extends ChangeNotifier {
 
   String get muteDuration => _muteDuration;
 
-  List<String> get blockedKeywords =>
-      List.unmodifiable(_blockedKeywords);
+  List<String> get blockedKeywords => List.unmodifiable(_blockedKeywords);
 
-  TextEditingController get aboutMeController =>
-      _aboutMeController;
+  TextEditingController get aboutMeController => _aboutMeController;
 
   /// Camera facing for live: false = back, true = front. Updated when Flip is tapped in practice mode.
   bool _liveUseFrontCamera = false;
@@ -543,14 +534,10 @@ class SocialCreateProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-
-
-
   Future<bool> updateLiveSettings({
     required BuildContext context,
     required String liveId,
   }) async {
-
     debugPrint("");
     debugPrint("=========== BUILD LIVE SETTINGS REQUEST ===========");
 
@@ -578,14 +565,12 @@ class SocialCreateProvider extends ChangeNotifier {
 
     debugPrint(request.toJson().toString());
 
-    final liveProvider =
-    Provider.of<SocialMediaLiveProvider>(
+    final liveProvider = Provider.of<SocialMediaLiveProvider>(
       context,
       listen: false,
     );
 
-    final result =
-    await liveProvider.updateLiveCommentSettings(
+    final result = await liveProvider.updateLiveCommentSettings(
       liveId: liveId,
       request: request,
     );
@@ -596,6 +581,7 @@ class SocialCreateProvider extends ChangeNotifier {
 
     return result;
   }
+
   @override
   void dispose() {
     _liveTitleController.dispose();

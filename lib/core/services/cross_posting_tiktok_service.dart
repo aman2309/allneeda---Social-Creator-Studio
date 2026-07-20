@@ -53,9 +53,7 @@ class CrossPostingTiktokService {
     final error = data['error']?.toString();
     if (error == null || error.isEmpty) return;
     final description = data['error_description']?.toString();
-    throw Exception(
-      description?.isNotEmpty == true ? description! : error,
-    );
+    throw Exception(description?.isNotEmpty == true ? description! : error);
   }
 
   static Map<String, dynamic> _redactJsonMap(Map<String, dynamic> data) {
@@ -95,7 +93,9 @@ class CrossPostingTiktokService {
   Future<Uri> authenticate() async {
     _log('[STEP 1] generateTiktokAuthUrl — start');
     final authUrl = await fetchAuthUrl();
-    _log('[STEP 2] open TikTok OAuth — authUrl host=${Uri.tryParse(authUrl)?.host}');
+    _log(
+      '[STEP 2] open TikTok OAuth — authUrl host=${Uri.tryParse(authUrl)?.host}',
+    );
     final result = await FlutterWebAuth2.authenticate(
       url: authUrl,
       callbackUrlScheme: 'allneeda',
@@ -139,9 +139,7 @@ class CrossPostingTiktokService {
     final error = callbackUri.queryParameters['error'];
     if (error != null && error.isNotEmpty) {
       _log('[STEP 4] FAILED — callback error=$error');
-      throw Exception(
-        callbackUri.queryParameters['message'] ?? error,
-      );
+      throw Exception(callbackUri.queryParameters['message'] ?? error);
     }
 
     final status = callbackUri.queryParameters['status'];
@@ -207,7 +205,9 @@ class CrossPostingTiktokService {
     }
     _log('[STEP 5] OK — verify success');
 
-    final verified = ApiEndpoints.parseTiktokVerifyResponse(verifyResponse.data);
+    final verified = ApiEndpoints.parseTiktokVerifyResponse(
+      verifyResponse.data,
+    );
     _log(
       '[STEP 5] parsed => openId=${verified?.openId}, '
       '${_redact(verified?.accessToken, label: 'accessToken')}, '
@@ -246,8 +246,9 @@ class CrossPostingTiktokService {
       _log('[STEP 6] no existing TikTok connection — will create');
     }
 
-    final existingId =
-        existingRow != null ? _connectionRowId(existingRow) : null;
+    final existingId = existingRow != null
+        ? _connectionRowId(existingRow)
+        : null;
 
     final saveEndpoint = ApiEndpoints.crossPostingConnections;
     final savePayload = <String, dynamic>{
@@ -263,7 +264,8 @@ class CrossPostingTiktokService {
       },
       if (scope != null && scope.isNotEmpty) 'scope': scope,
       'status': 'active',
-      if (existingId != null && existingId.isNotEmpty) 'connectionId': existingId,
+      if (existingId != null && existingId.isNotEmpty)
+        'connectionId': existingId,
     };
 
     _log('[STEP 7] POST $saveEndpoint');
@@ -286,8 +288,7 @@ class CrossPostingTiktokService {
       _log('[STEP 7] FAILED — HTTP $saveStatus $msg');
       throw Exception(msg ?? 'Failed to save TikTok connection');
     }
-    if (saveResponse.data is Map &&
-        saveResponse.data['success'] == false) {
+    if (saveResponse.data is Map && saveResponse.data['success'] == false) {
       final msg = saveResponse.data['message']?.toString();
       _log('[STEP 7] FAILED — $msg');
       throw Exception(msg ?? 'Failed to save TikTok connection');
@@ -342,12 +343,15 @@ class CrossPostingTiktokService {
     );
   }
 
-  Future<Map<String, dynamic>?> _findTiktokConnection(String mongoUserId) async {
+  Future<Map<String, dynamic>?> _findTiktokConnection(
+    String mongoUserId,
+  ) async {
     final connections = await fetchConnections(mongoUserId);
     if (connections == null) return null;
     for (final row in connections) {
-      final platform =
-          ApiEndpoints.normalizeCrossPostingPlatformId(row['platform']?.toString());
+      final platform = ApiEndpoints.normalizeCrossPostingPlatformId(
+        row['platform']?.toString(),
+      );
       if (platform == 'tiktok') {
         return row;
       }
@@ -367,7 +371,9 @@ class CrossPostingTiktokService {
     );
   }
 
-  Future<List<Map<String, dynamic>>?> fetchConnections(String mongoUserId) async {
+  Future<List<Map<String, dynamic>>?> fetchConnections(
+    String mongoUserId,
+  ) async {
     final url = '${ApiEndpoints.crossPostingConnections}/$mongoUserId';
     _log('GET $url');
 
@@ -396,6 +402,5 @@ class TiktokConnectionMeta {
   final String? externalUserId;
   final String? accountName;
 
-  bool get isComplete =>
-      connectionId != null && connectionId!.isNotEmpty;
+  bool get isComplete => connectionId != null && connectionId!.isNotEmpty;
 }

@@ -115,7 +115,8 @@ class SocialReelCommentRepositoryImpl implements SocialReelCommentRepository {
 
   @override
   Future<Either<Failure, Unit>> dislikeReelComment(
-      int realPostCommentId) async {
+    int realPostCommentId,
+  ) async {
     if (!await networkInfo.isConnected) {
       return const Left(NetworkFailure(message: 'No internet connection'));
     }

@@ -32,12 +32,16 @@ class SocialLiveViewingPage extends StatelessWidget {
 
     // Ant Media logic
     final platform = (liveStream.platform ?? '').trim().toLowerCase();
-    final isAntMedia = platform == 'antmedia' && (liveStream.antmediaStreamId ?? '').trim().isNotEmpty;
-    final antMediaRoomId = isAntMedia ? (liveStream.antmediaRoomId ?? '').trim() : null;
+    final isAntMedia =
+        platform == 'antmedia' &&
+        (liveStream.antmediaStreamId ?? '').trim().isNotEmpty;
+    final antMediaRoomId = isAntMedia
+        ? (liveStream.antmediaRoomId ?? '').trim()
+        : null;
     final antMediaStreamId = isAntMedia
         ? (antMediaRoomId != null && antMediaRoomId.isNotEmpty
-            ? antMediaRoomId
-            : (liveStream.antmediaStreamId ?? '').trim())
+              ? antMediaRoomId
+              : (liveStream.antmediaStreamId ?? '').trim())
         : null;
 
     return Scaffold(
@@ -76,7 +80,8 @@ class SocialLiveViewingPage extends StatelessWidget {
             if (userId == null || userId.isEmpty) return;
 
             final profileProvider = context.read<ProfileProvider>();
-            final myId = profileProvider.userProfile?.id ??
+            final myId =
+                profileProvider.userProfile?.id ??
                 profileProvider.userProfile?.userId?.toString();
             final isOwnProfile = myId == userId;
 

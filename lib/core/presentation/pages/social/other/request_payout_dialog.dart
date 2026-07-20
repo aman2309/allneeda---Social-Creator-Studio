@@ -62,7 +62,9 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
       insetPadding: EdgeInsets.symmetric(horizontal: 19.w),
       child: Container(
         width: 337.w,
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.7),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.7,
+        ),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16.r),
@@ -76,83 +78,83 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
         ),
         child: Stack(
           children: [
-                // Close button
-                Positioned(
-                  right: 17.96.w,
-                  top: 17.96.h,
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
-                    child: Container(
-                      width: 32.w,
-                      height: 32.h,
-                      decoration: BoxDecoration(
-                        color: Colors.transparent,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.close,
-                        size: 20.w,
-                        color: const Color(0xFF030213),
+            // Close button
+            Positioned(
+              right: 17.96.w,
+              top: 17.96.h,
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Container(
+                  width: 32.w,
+                  height: 32.h,
+                  decoration: BoxDecoration(
+                    color: Colors.transparent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.close,
+                    size: 20.w,
+                    color: const Color(0xFF030213),
+                  ),
+                ),
+              ),
+            ),
+            // Content
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(height: 33.96.h),
+                  // Title
+                  Text(
+                    'Request Payout',
+                    style: GoogleFonts.poppins(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF030213),
+                      height: 1.0,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 16.h),
+                  // Description
+                  Text(
+                    'Enter your payout details below. Funds typically arrive within 3-5 business days.',
+                    style: GoogleFonts.poppins(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF030213).withOpacity(0.5),
+                      height: 1.0,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 20.h),
+                  // Form fields
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          SizedBox(height: 5.h),
+                          // Amount field
+                          _buildAmountField(),
+                          SizedBox(height: 16.h),
+                          // Payment Type dropdown
+                          _buildPaymentTypeDropdown(),
+                          SizedBox(height: 16.h),
+                          // Account Information field
+                          _buildAccountInfoField(),
+                        ],
                       ),
                     ),
                   ),
-                ),
-                // Content
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      SizedBox(height: 33.96.h),
-                      // Title
-                      Text(
-                        'Request Payout',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
-                          color: const Color(0xFF030213),
-                          height: 1.0,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: 16.h),
-                      // Description
-                      Text(
-                        'Enter your payout details below. Funds typically arrive within 3-5 business days.',
-                        style: GoogleFonts.poppins(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFF030213).withOpacity(0.5),
-                          height: 1.0,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: 20.h),
-                      // Form fields
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: Column(
-                            children: [
-                              SizedBox(height: 5.h),
-                              // Amount field
-                              _buildAmountField(),
-                              SizedBox(height: 16.h),
-                              // Payment Type dropdown
-                              _buildPaymentTypeDropdown(),
-                              SizedBox(height: 16.h),
-                              // Account Information field
-                              _buildAccountInfoField(),
-                            ],
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 20.h),
-                      // Submit button
-                      _buildSubmitButton(),
-                      SizedBox(height: 20.h),
-                    ],
-                  ),
-                ),
+                  SizedBox(height: 20.h),
+                  // Submit button
+                  _buildSubmitButton(),
+                  SizedBox(height: 20.h),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -182,7 +184,10 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
     if (accountInfo.isEmpty) {
       accountInfoError = 'Account information is required';
     } else {
-      final validationError = _validateAccountInfo(accountInfo, _selectedPaymentType);
+      final validationError = _validateAccountInfo(
+        accountInfo,
+        _selectedPaymentType,
+      );
       if (validationError != null) {
         accountInfoError = validationError;
       }
@@ -193,7 +198,9 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
       _paymentTypeError = paymentTypeError;
       _accountInfoError = accountInfoError;
     });
-    return amountError == null && paymentTypeError == null && accountInfoError == null;
+    return amountError == null &&
+        paymentTypeError == null &&
+        accountInfoError == null;
   }
 
   /// Validates account info based on selected payment type
@@ -214,7 +221,9 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
         break;
       case 'Digital Wallet':
         // Email or phone for digital wallets
-        final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+        final emailRegex = RegExp(
+          r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+        );
         final phoneRegex = RegExp(r'^\+?[0-9\s\-]{10,20}$');
         if (!emailRegex.hasMatch(trimmed) && !phoneRegex.hasMatch(trimmed)) {
           return 'Enter a valid email or phone number';
@@ -235,7 +244,9 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
         break;
       default:
         // Generic: email or alphanumeric account
-        final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+        final emailRegex = RegExp(
+          r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+        );
         final accountRegex = RegExp(r'^[a-zA-Z0-9\-]{6,34}$');
         if (!emailRegex.hasMatch(trimmed) && !accountRegex.hasMatch(trimmed)) {
           return 'Enter a valid email or account number';
@@ -263,7 +274,9 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
           hintText: 'enter amount',
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           height: 40.h,
-          borderColor: _amountError != null ? Colors.red : const Color(0xFFCCCCCC),
+          borderColor: _amountError != null
+              ? Colors.red
+              : const Color(0xFFCCCCCC),
           fillColor: Colors.white,
           textColor: const Color(0xFF030213),
           onChanged: (_) {
@@ -274,10 +287,7 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
           SizedBox(height: 4.h),
           Text(
             _amountError!,
-            style: GoogleFonts.poppins(
-              fontSize: 10.sp,
-              color: Colors.red,
-            ),
+            style: GoogleFonts.poppins(fontSize: 10.sp, color: Colors.red),
           ),
         ],
       ],
@@ -304,7 +314,9 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
           decoration: BoxDecoration(
             color: Colors.white,
             border: Border.all(
-              color: _paymentTypeError != null ? Colors.red : const Color(0xFFCCCCCC),
+              color: _paymentTypeError != null
+                  ? Colors.red
+                  : const Color(0xFFCCCCCC),
               width: 1.w,
             ),
             borderRadius: BorderRadius.circular(6.r),
@@ -352,10 +364,7 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
           SizedBox(height: 4.h),
           Text(
             _paymentTypeError!,
-            style: GoogleFonts.poppins(
-              fontSize: 10.sp,
-              color: Colors.red,
-            ),
+            style: GoogleFonts.poppins(fontSize: 10.sp, color: Colors.red),
           ),
         ],
       ],
@@ -381,21 +390,21 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
           hintText: 'email or account number',
           keyboardType: TextInputType.emailAddress,
           height: 40.h,
-          borderColor: _accountInfoError != null ? Colors.red : const Color(0xFFCCCCCC),
+          borderColor: _accountInfoError != null
+              ? Colors.red
+              : const Color(0xFFCCCCCC),
           fillColor: Colors.white,
           textColor: const Color(0xFF030213),
           onChanged: (_) {
-            if (_accountInfoError != null) setState(() => _accountInfoError = null);
+            if (_accountInfoError != null)
+              setState(() => _accountInfoError = null);
           },
         ),
         if (_accountInfoError != null) ...[
           SizedBox(height: 4.h),
           Text(
             _accountInfoError!,
-            style: GoogleFonts.poppins(
-              fontSize: 10.sp,
-              color: Colors.red,
-            ),
+            style: GoogleFonts.poppins(fontSize: 10.sp, color: Colors.red),
           ),
         ],
       ],
@@ -456,10 +465,7 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
         decoration: BoxDecoration(
           gradient: _isSubmitting
               ? LinearGradient(
-                  colors: [
-                    Colors.grey.shade400,
-                    Colors.grey.shade500,
-                  ],
+                  colors: [Colors.grey.shade400, Colors.grey.shade500],
                 )
               : const LinearGradient(
                   colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
@@ -487,4 +493,3 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
     );
   }
 }
-

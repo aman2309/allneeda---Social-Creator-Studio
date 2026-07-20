@@ -33,12 +33,10 @@ class _HeartAnimationWidgetState extends State<HeartAnimationWidget>
       ),
     );
 
-    _yAnimation = Tween<double>(begin: 0, end: -150).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeOut,
-      ),
-    );
+    _yAnimation = Tween<double>(
+      begin: 0,
+      end: -150,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
     _controller.forward().then((_) {
       if (mounted) widget.onComplete();
@@ -64,11 +62,7 @@ class _HeartAnimationWidgetState extends State<HeartAnimationWidget>
                 opacity: _opacityAnimation.value,
                 child: Container(
                   padding: EdgeInsets.all(16.w),
-                  child: Icon(
-                    Icons.favorite,
-                    color: Colors.red,
-                    size: 64.w,
-                  ),
+                  child: Icon(Icons.favorite, color: Colors.red, size: 64.w),
                 ),
               ),
             ),

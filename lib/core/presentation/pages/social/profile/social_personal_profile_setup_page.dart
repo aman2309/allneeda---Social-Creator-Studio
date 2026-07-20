@@ -104,7 +104,9 @@ class _SocialPersonalProfileSetupPageState
             _isSubmitting = false;
           });
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('User ID not found. Please login again.')),
+            const SnackBar(
+              content: Text('User ID not found. Please login again.'),
+            ),
           );
         }
         return;
@@ -117,7 +119,9 @@ class _SocialPersonalProfileSetupPageState
             _isSubmitting = false;
           });
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Invalid user ID. Please login again.')),
+            const SnackBar(
+              content: Text('Invalid user ID. Please login again.'),
+            ),
           );
         }
         return;
@@ -182,9 +186,7 @@ class _SocialPersonalProfileSetupPageState
               // Show error if response is not successful
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(
-                    response.message ?? 'Failed to create profile',
-                  ),
+                  content: Text(response.message ?? 'Failed to create profile'),
                 ),
               );
             }
@@ -196,9 +198,9 @@ class _SocialPersonalProfileSetupPageState
         setState(() {
           _isSubmitting = false;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('An error occurred: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('An error occurred: $e')));
       }
     }
   }
@@ -585,7 +587,10 @@ class _SocialPersonalProfileSetupPageState
                                     ? SizedBox(
                                         width: 20.w,
                                         height: 20.w,
-                                        child: const ThemedLoader(useLightColor: true, strokeWidth: 2),
+                                        child: const ThemedLoader(
+                                          useLightColor: true,
+                                          strokeWidth: 2,
+                                        ),
                                       )
                                     : Text(
                                         nextButtonLabel,

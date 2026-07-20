@@ -339,7 +339,6 @@ class CrossPostPlatform {
   bool isConnecting;
   Map<String, dynamic>? meta;
 
-
   CrossPostPlatform({
     required this.id,
     required this.name,
@@ -350,7 +349,6 @@ class CrossPostPlatform {
     this.isConnected = false,
     this.isConnecting = false,
     this.meta, // ✅ ADD
-
   });
 
   CrossPostPlatform copy() {
@@ -363,7 +361,6 @@ class CrossPostPlatform {
       isConnected: isConnected,
       isConnecting: isConnecting,
       meta: meta, // ✅ ADD
-
     );
   }
 }
@@ -374,7 +371,8 @@ class CrossPostTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onConnect;
 
-  const CrossPostTile({super.key,
+  const CrossPostTile({
+    super.key,
     required this.platform,
     required this.onTap,
     this.onConnect,
@@ -468,21 +466,21 @@ class CrossPostTile extends StatelessWidget {
                   ),
                   child: platform.isConnecting
                       ? SizedBox(
-                    width: 16.w,
-                    height: 16.w,
-                    child: const CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
+                          width: 16.w,
+                          height: 16.w,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : Text(
-                    'Connect',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                          'Connect',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               )
             else
@@ -503,11 +501,7 @@ class CrossPostTile extends StatelessWidget {
                     ),
                   ),
                   child: platform.isSelected
-                      ? Icon(
-                    Icons.check,
-                    size: 16.sp,
-                    color: Colors.white,
-                  )
+                      ? Icon(Icons.check, size: 16.sp, color: Colors.white)
                       : null,
                 ),
               ),
@@ -548,11 +542,7 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
       name: 'TikTok',
       icon: 'assets/images/share/tiktok.png',
     ),
-    CrossPostPlatform(
-      id: 'x',
-      name: 'X',
-      icon: 'assets/images/share/x.png',
-    ),
+    CrossPostPlatform(id: 'x', name: 'X', icon: 'assets/images/share/x.png'),
     // CrossPostPlatform(
     //   id: 'snapchat',
     //   name: 'Snapchat',
@@ -563,7 +553,6 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
       name: 'YouTube',
       icon: 'assets/images/share/snapchat.png',
     ),
-
   ];
 
   // List<String> selectedPlatformIds = ['allneeda'];
@@ -612,7 +601,7 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
           builder: (context, setModalState) {
             final bool allSelected =
                 localPlatforms.isNotEmpty &&
-                    localPlatforms.every((e) => e.isSelected);
+                localPlatforms.every((e) => e.isSelected);
 
             void toggleSelectAll() {
               final newValue = !allSelected;
@@ -706,7 +695,7 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
                           child: Column(
                             children: [
                               ...localPlatforms.map(
-                                    (item) => CrossPostTile(
+                                (item) => CrossPostTile(
                                   platform: item,
                                   onTap: () {
                                     item.isSelected = !item.isSelected;
@@ -753,8 +742,9 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
                                         ),
                                         child: Center(
                                           child: ClipRRect(
-                                            borderRadius:
-                                            BorderRadius.circular(100.r),
+                                            borderRadius: BorderRadius.circular(
+                                              100.r,
+                                            ),
                                             child: Image.asset(
                                               'assets/images/share/telegram.png',
                                               width: 62.w,
@@ -768,7 +758,7 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               'Telegram',
@@ -793,8 +783,9 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
                                       Container(
                                         decoration: BoxDecoration(
                                           color: const Color(0xFFE11D2E),
-                                          borderRadius:
-                                          BorderRadius.circular(22.r),
+                                          borderRadius: BorderRadius.circular(
+                                            22.r,
+                                          ),
                                         ),
                                         child: TextButton(
                                           onPressed: () {
@@ -808,8 +799,8 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
                                               vertical: 10.h,
                                             ),
                                             minimumSize: Size.zero,
-                                            tapTargetSize:
-                                            MaterialTapTargetSize.shrinkWrap,
+                                            tapTargetSize: MaterialTapTargetSize
+                                                .shrinkWrap,
                                           ),
                                           child: Text(
                                             'Connect',
@@ -845,11 +836,13 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: const Color(0xFFE91E63),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                        BorderRadius.circular(14.r),
+                                        borderRadius: BorderRadius.circular(
+                                          14.r,
+                                        ),
                                       ),
-                                      padding:
-                                      EdgeInsets.symmetric(vertical: 14.h),
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 14.h,
+                                      ),
                                     ),
                                     child: Text(
                                       'Done',
@@ -909,11 +902,7 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
                     ),
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right,
-                  color: Colors.white54,
-                  size: 24.w,
-                ),
+                Icon(Icons.chevron_right, color: Colors.white54, size: 24.w),
               ],
             ),
           ),
@@ -924,10 +913,7 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
         if (selectedNames.isNotEmpty)
           Text(
             'Selected: $selectedNames',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 12.sp,
-            ),
+            style: TextStyle(color: Colors.white70, fontSize: 12.sp),
           ),
       ],
     );

@@ -5,10 +5,7 @@ import '../repositories/notification_repository.dart';
 
 /// Parameters for getting notifications
 class GetNotificationsParams {
-  const GetNotificationsParams({
-    this.page = 1,
-    this.limit = 10,
-  });
+  const GetNotificationsParams({this.page = 1, this.limit = 10});
 
   final int page;
   final int limit;
