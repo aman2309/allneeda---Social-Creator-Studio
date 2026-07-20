@@ -152,7 +152,7 @@ class PreviewBottomUser extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(right: 12.w),
             child: Text(
-              "#${hasTag}"??"",
+              "$hasTag",
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

@@ -4,10 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/business_challenge_preview_widget.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/local_challenge_preview_widget.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/opinion_challenge_preview_widget.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/preview_bottom_user.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/preview_vote_widget.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/prview_action.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_preview_controller.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/rating_challenge_preview_widget.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/vs_challenge_preview_widget.dart';
 
 class ChallengePreviewScreen extends StatefulWidget {
   const ChallengePreviewScreen({super.key});
@@ -61,21 +67,27 @@ class _ChallengePreviewScreenState extends State<ChallengePreviewScreen> {
         backgroundColor: Colors.black,
         body: Stack(
           children: [
-            /// IMAGE
-            Positioned.fill(
-              child: model.image.isEmpty
-                  ? Container(color: Colors.grey.shade900)
-                  : model.image.startsWith("http")
-                  ? Image.network(
-                model.image,
-                fit: BoxFit.cover,
+            /// IMAGE / VS IMAGE
+            if (model.type == ChallengeType.vsChallenge)
+              Positioned.fill(
+                child: VsChallengePreviewWidget(
+                  model: model,
+                ),
               )
-                  : Image.file(
-                File(model.image),
-                fit: BoxFit.cover,
+            else
+              Positioned.fill(
+                child: model.image.isEmpty
+                    ? Container(color: Colors.grey.shade900)
+                    : model.image.startsWith("http")
+                    ? Image.network(
+                  model.image,
+                  fit: BoxFit.cover,
+                )
+                    : Image.file(
+                  File(model.image),
+                  fit: BoxFit.cover,
+                ),
               ),
-            ),
-
             /// TOP GRADIENT
             Positioned(
               top: 0,
@@ -118,10 +130,31 @@ class _ChallengePreviewScreenState extends State<ChallengePreviewScreen> {
 
             PreviewActionBar(),
 
-            PreviewVoteWidget(
-              options: model.options,
-              question: model.question,
-            ),
+            if (model.type == ChallengeType.quickVote)
+              PreviewVoteWidget(
+                options: model.options,
+                question: model.question,
+              ),
+
+            if (model.type == ChallengeType.rating)
+              RatingChallengePreviewWidget(
+                model: model,
+              ),
+
+            if (model.type == ChallengeType.opinion)
+              OpinionChallengePreviewWidget(
+                model: model,
+              ),
+
+            if (model.type == ChallengeType.local)
+              LocalChallengePreviewWidget(
+                model: model,
+              ),
+
+            if (model.type == ChallengeType.business)
+              BusinessChallengePreviewWidget(
+                model: model,
+              ),
 
             PreviewBottomUser(
               profileImage: profileImage,

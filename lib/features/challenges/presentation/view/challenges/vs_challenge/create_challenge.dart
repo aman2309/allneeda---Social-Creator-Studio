@@ -2076,14 +2076,18 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
             onPreview: () {
 
               final model = ChallengePreviewModel(
-                type: widget.challengeType ?? ChallengeType.quickVote,
+                type: widget.challengeType,
 
-                title: controller.vsTitle1Controller.text.trim(),
+                /// VS Images
+                image1: controller.vsImage1Url.value,
+                image2: controller.vsImage2Url.value,
 
-                image: controller.vsImage1Url.value,
+                /// VS Titles
+                title1: controller.vsTitle1Controller.text.trim(),
+                title2: controller.vsTitle2Controller.text.trim(),
 
+                /// Common
                 caption: controller.vsCaptionController.text.trim(),
-
                 hashtag: controller.vsHashtagController.text.trim(),
 
                 location: _location ?? "",
@@ -2091,15 +2095,9 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                 duration: controller.selectedDurationApi.value.isEmpty
                     ? 0
                     : int.tryParse(
-                  controller.selectedDurationApi.value
-                      .split("_")
-                      .first,
+                  controller.selectedDurationApi.value.split("_").first,
                 ) ??
                     0,
-
-                question: "",
-
-                options: const [],
 
                 mention: _taggedFriends
                     .map((e) => e.fullName ?? "")
@@ -2107,7 +2105,6 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
                 link: _links.join(", "),
               );
-
               previewController.setPreview(model);
 
               Navigator.push(

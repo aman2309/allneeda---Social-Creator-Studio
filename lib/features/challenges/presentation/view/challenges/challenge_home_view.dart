@@ -85,30 +85,42 @@ class ChallengeHomeView extends StatelessWidget {
                 children: [
                   SizedBox(height: 12.h),
 
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      const int crossAxisCount = 4;
 
-                    itemCount: _items.length,
-                    gridDelegate:
-                    SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 4,
-                      mainAxisSpacing: 1.h,
-                      crossAxisSpacing: 10.w,
-                      childAspectRatio: .70,
-                    ),
-                    itemBuilder: (_, index) {
-                      final item = _items[index];
+                      const double horizontalPadding = 0;
+                      final double spacing = 10.w;
 
-                      return _ChallengeItem(
-                        item: item,
-                        onTap: () {
-                          onItemTap?.call(item.type);
+                      final double itemWidth =
+                          (constraints.maxWidth -
+                              horizontalPadding -
+                              ((crossAxisCount - 1) * spacing)) /
+                              crossAxisCount;
+
+                      return GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: _items.length,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: crossAxisCount,
+                          crossAxisSpacing: spacing,
+                          mainAxisSpacing: 0.8.h,
+                          childAspectRatio: itemWidth / (itemWidth + 28.h),
+                        ),
+                        itemBuilder: (_, index) {
+                          final item = _items[index];
+                          return _ChallengeItem(
+                            item: item,
+                            itemSize: itemWidth,
+                            onTap: () {
+                              onItemTap?.call(item.type);
+                            },
+                          );
                         },
                       );
                     },
                   ),
-
                   SizedBox(height: 12.h),
 
                   _ManageChallengeCard(),
@@ -155,23 +167,28 @@ class _ChallengeItemData {
 class _ChallengeItem extends StatelessWidget {
   final _ChallengeItemData item;
   final VoidCallback onTap;
+  final double itemSize;
 
   const _ChallengeItem({
     required this.item,
     required this.onTap,
+    required this.itemSize,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final double circleSize = itemSize.clamp(56.0, 72.0);
+    final double imageSize = circleSize * .55;
+
+    return InkWell(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
+      borderRadius: BorderRadius.circular(100),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 72.w,
-            height: 72.w,
+            width: circleSize,
+            height: circleSize,
             decoration: BoxDecoration(
               color: item.backgroundColor,
               shape: BoxShape.circle,
@@ -179,8 +196,8 @@ class _ChallengeItem extends StatelessWidget {
             child: Center(
               child: Image.asset(
                 item.image,
-                width: 40.w,
-                height: 40.w,
+                width: imageSize,
+                height: imageSize,
                 fit: BoxFit.contain,
               ),
             ),
@@ -188,17 +205,18 @@ class _ChallengeItem extends StatelessWidget {
 
           SizedBox(height: 8.h),
 
-          SizedBox(
-            height: 34.h,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 2.w),
             child: Text(
               item.title,
               textAlign: TextAlign.center,
-              // maxLines: 2,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.poppins(
                 color: Colors.white,
-                fontSize: 11.sp,
+                fontSize: 11.sp.clamp(10.0, 12.0),
                 fontWeight: FontWeight.w500,
+                height: 1.2,
               ),
             ),
           ),
@@ -207,7 +225,6 @@ class _ChallengeItem extends StatelessWidget {
     );
   }
 }
-
 class _ChallengeHeader extends StatelessWidget {
   const _ChallengeHeader({
     super.key,
