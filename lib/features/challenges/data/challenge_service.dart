@@ -139,4 +139,36 @@ class ChallengeService {
       rethrow;
     }
   }
+
+
+  Future<Response> voteChallenge({
+    required int challengeId,
+    required int optionIndex,
+    required String? token,
+  }) async {
+    try {
+      final url =
+          "${ChallengeApiConstants.baseUrl}"
+          "${ChallengeApiConstants.voteChallenge}/$challengeId";
+
+      final response = await dio.post(
+        url,
+        data: {
+          "optionIndex": optionIndex,
+        },
+        options: Options(
+          headers: {
+            "Authorization": "Bearer $token",
+            "Content-Type": "application/json",
+          },
+        ),
+      );
+
+      return response;
+    } on DioException {
+      rethrow;
+    } catch (_) {
+      rethrow;
+    }
+  }
 }

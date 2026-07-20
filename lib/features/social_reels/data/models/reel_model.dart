@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:flutter/cupertino.dart';
 import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
 import 'package:mr_amani_customer_app/core/utils/location_address_formatter.dart';
+import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel_challenge_model.dart';
 
 import '../../domain/entities/reel.dart';
 import '../../domain/entities/reel_business_tag.dart';
@@ -80,6 +82,14 @@ class ReelModel extends Reel {
     super.pinVideo,
     super.audienceControl,
     super.viewCount,
+    super.options,
+    super.vsItem1,
+    super.vsItem2,
+    super.challengeType,
+    super.question,
+    super.duration,
+    super.expiresAt,
+    super.allowMultipleAnswers,
   });
 
   static const Object _copyWithUnset = Object();
@@ -166,6 +176,14 @@ class ReelModel extends Reel {
       pinVideo: pinVideo,
       audienceControl: audienceControl,
       viewCount: viewCount ?? this.viewCount,
+      options: options,
+      vsItem1: vsItem1,
+      vsItem2: vsItem2,
+      challengeType: challengeType,
+      question: question,
+      duration: duration,
+      expiresAt: expiresAt,
+      allowMultipleAnswers: allowMultipleAnswers,
     );
   }
 
@@ -463,197 +481,339 @@ class ReelModel extends Reel {
       }
     }
 
-    return ReelModel(
-      id: json['_id'] as String? ?? '',
-      title: json['title'] as String? ?? '',
-      description: json['Discription'] as String? ?? '',
-      image: _parseMediaList(
-        json['image'] ?? json['Image'] ?? json['images'] ?? json['Images'],
-      ),
-      emoji: json['emozi'] as String? ?? '',
-      videoUrl: _parseMediaList(
-        json['VideoUrl'] ??
-            json['videoUrl'] ??
-            json['video_url'] ??
-            json['videos'] ??
-            json['video'],
-      ),
-      coverImage: _parseFirstMediaString([
-        json['Coverimage'],
-        json['CoverImage'],
-        json['coverImage'],
-        json['cover_image'],
-        json['thumbnailUrl'],
-        json['thumbnail_url'],
-        json['thumbnail'],
-        json['thumb'],
-      ]),
-      status: json['Status'] as bool? ?? false,
-      createdAt: json['created_at'] != null
-          ? DateTime.parse(json['created_at'] as String)
-          : DateTime.now(),
-      updatedAt: json['updated_at'] != null
-          ? DateTime.parse(json['updated_at'] as String)
-          : DateTime.now(),
-      reelType: json['ReelType'] as String?,
-      // songs: (json['Songs'] ?? json['songs'] ?? json['song']) as String?,
-      songs: (() {
-        final value = json['Songs'] ?? json['songs'] ?? json['song'];
+    try {
+      return ReelModel(
+        id: json['_id'] as String? ?? '',
+        title: json['title'] as String? ?? '',
+        description: json['Discription'] as String? ?? '',
+        image: _parseMediaList(
+          json['image'] ?? json['Image'] ?? json['images'] ?? json['Images'],
+        ),
+        emoji: json['emozi'] as String? ?? '',
+        videoUrl: _parseMediaList(
+          json['VideoUrl'] ??
+              json['videoUrl'] ??
+              json['video_url'] ??
+              json['videos'] ??
+              json['video'],
+        ),
+        coverImage: _parseFirstMediaString([
+          json['Coverimage'],
+          json['CoverImage'],
+          json['coverImage'],
+          json['cover_image'],
+          json['thumbnailUrl'],
+          json['thumbnail_url'],
+          json['thumbnail'],
+          json['thumb'],
+        ]),
+        status: json['Status'] as bool? ?? false,
+        createdAt: json['created_at'] != null
+            ? DateTime.parse(json['created_at'] as String)
+            : DateTime.now(),
+        updatedAt: json['updated_at'] != null
+            ? DateTime.parse(json['updated_at'] as String)
+            : DateTime.now(),
+        // reelType: json['ReelType'] as String?,
+        reelType: json['ReelType']?.toString(),
+        // songs: (json['Songs'] ?? json['songs'] ?? json['song']) as String?,
+        songs: (() {
+          final value = json['Songs'] ?? json['songs'] ?? json['song'];
 
-        if (value == null) return null;
+          if (value == null) return null;
 
-        if (value is String) return value;
+          if (value is String) return value;
 
-        if (value is Map<String, dynamic>) {
-          return value['title']?.toString() ??
-              value['name']?.toString() ??
-              value['song']?.toString();
-        }
+          if (value is Map<String, dynamic>) {
+            return value['title']?.toString() ??
+                value['name']?.toString() ??
+                value['song']?.toString();
+          }
 
-        return value.toString();
-      })(),
-      trackId:
-          (json['trackId'] ?? json['TrackId'] ?? json['track_id']) as String?,
-      songImage: AudioPostUtils.resolveSongImageFromJson(json),
-      // caption: json['capiton'] as String?,
-      caption: (json['caption'] ?? json['capiton'] ?? json['Caption'])
-          ?.toString(),
-      hashtag: _parseHashtag(json['hashtag'] ?? json['Hashtag']),
-      businessTags: _parseBusinessTags(
-        json['businessTag'] ?? json['businessTags'] ?? json['BusinessTag'],
-      ),
-      createdBy: createdByValue,
-      qrCode: json['qrCode'] as String? ?? json['QrCode'] ?? json['qr_code'],
+          return value.toString();
+        })(),
+        // trackId:
+        //     (json['trackId'] ?? json['TrackId'] ?? json['track_id']) as String?,
+        trackId: (() {
+          final value =
+              json['trackId'] ??
+                  json['TrackId'] ??
+                  json['track_id'];
 
-      // updatedBy: json['updated_by'] != null
-      //     ? (json['updated_by'] is Map<String, dynamic>
-      //           ? json['updated_by']['user_id'] as int?
-      //           : json['updated_by'] as int?)
-      //     : null,
-      updatedBy: (() {
-        final value = json['updated_by'];
+          if (value == null) return null;
+          if (value is String) return value;
+          if (value is Map<String, dynamic>) {
+            return value['_id']?.toString() ??
+                value['id']?.toString();
+          }
+          return value.toString();
+        })(),
+        songImage: AudioPostUtils.resolveSongImageFromJson(json),
+        // caption: json['capiton'] as String?,
+        caption: (json['caption'] ?? json['capiton'] ?? json['Caption'])
+            ?.toString(),
+        hashtag: _parseHashtag(json['hashtag'] ?? json['Hashtag']),
+        businessTags: _parseBusinessTags(
+          json['businessTag'] ?? json['businessTags'] ?? json['BusinessTag'],
+        ),
+        createdBy: createdByValue,
 
-        if (value == null) return null;
+        qrCode: (json['qrCode'] ??
+            json['QrCode'] ??
+            json['qr_code'])
+            ?.toString(),
 
-        if (value is Map<String, dynamic>) {
-          final id = value['user_id'];
-          if (id is int) return id;
-          if (id is String) return int.tryParse(id);
+        // updatedBy: json['updated_by'] != null
+        //     ? (json['updated_by'] is Map<String, dynamic>
+        //           ? json['updated_by']['user_id'] as int?
+        //           : json['updated_by'] as int?)
+        //     : null,
+        updatedBy: (() {
+          final value = json['updated_by'];
+
+          if (value == null) return null;
+
+          if (value is Map<String, dynamic>) {
+            final id = value['user_id'];
+            if (id is int) return id;
+            if (id is String) return int.tryParse(id);
+            return null;
+          }
+
+          if (value is int) return value;
+
+          if (value is String) return int.tryParse(value);
+
           return null;
-        }
+        })(),
+        realPostId: json['Real_Post_id'] as int?,
+        totalRemix: _parseInt(
+          json['TotalRemix'] ?? json['totalRemix'] ?? json['total_remix'],
+        ),
+        totalLike: _parseInt(
+          json['TotalLike'] ??
+              json['totalLike'] ??
+              json['likeCount'] ??
+              json['total_like'],
+        ),
+        totalComment: _parseInt(
+          json['TotalComment'] ??
+              json['totalComment'] ??
+              json['commentCount'] ??
+              json['total_comment'],
+        ),
+        totalGifts: _parseInt(
+          json['TotalGifts'] ?? json['totalGifts'] ?? json['total_gifts'],
+        ),
+        totalShare: _parseInt(
+          json['TotalShare'] ??
+              json['totalShare'] ??
+              json['reShare'] ??
+              json['total_share'],
+        ),
+        totalSaves: _parseTotalSaves(json),
+        savedUser: _parseSavedUser(json['savedUser']),
+        senderName: json['SenderName']?.toString(),
+        senderLogo: json['SenderLogo']?.toString(),
+        senderBio: json['SenderBio']?.toString(),
 
-        if (value is int) return value;
+        isFollowedByMe:
+        json['isFollowedByMe'] as bool? ??
+            json['SenderIsFollowed'] as bool? ??
+            json['is_followed_by_me'] as bool?,
+        challenName: (json['ChallenName'] ?? json['challenName']) as String?,
+        isProductToBuy: json['isProductToBuy'] as bool? ?? false,
+        postType: (json['PostType'] ?? json['post_type'])?.toString(),
 
-        if (value is String) return int.tryParse(value);
+        reShare: _parseInt(json['reShare'] ?? json['ReShare']),
+        roseCount: json['roseCount'] as int? ?? 0,
+        diamondCount: json['diamondCount'] as int? ?? 0,
+        likedByMe: json['likedByMe'] as bool?,
+        realPostLikeId: json['Real_Post_Like_id'] as int?,
+        voteEnabled: json['vote_enabled'] as bool?,
+        // voteOptions: (json['vote_options'] as List<dynamic>?)
+        //     ?.map((e) => e as String)
+        //     .toList(),
+        // voteExpiry: json['vote_expiry'] as String?,
+        // voteCount: json['voteCount'] as int?,
+        // votedByMe: json['votedByMe'] as bool?,
+        // totalVote: json['totalVote'] as int?,
+        // myVote: json['myVote'] as String?,
+        voteOptions: (json['vote_options'] as List?)
+            ?.map((e) {
+          if (e is String) return e;
 
-        return null;
-      })(),
-      realPostId: json['Real_Post_id'] as int?,
-      totalRemix: _parseInt(
-        json['TotalRemix'] ?? json['totalRemix'] ?? json['total_remix'],
-      ),
-      totalLike: _parseInt(
-        json['TotalLike'] ??
-            json['totalLike'] ??
-            json['likeCount'] ??
-            json['total_like'],
-      ),
-      totalComment: _parseInt(
-        json['TotalComment'] ??
-            json['totalComment'] ??
-            json['commentCount'] ??
-            json['total_comment'],
-      ),
-      totalGifts: _parseInt(
-        json['TotalGifts'] ?? json['totalGifts'] ?? json['total_gifts'],
-      ),
-      totalShare: _parseInt(
-        json['TotalShare'] ??
-            json['totalShare'] ??
-            json['reShare'] ??
-            json['total_share'],
-      ),
-      totalSaves: _parseTotalSaves(json),
-      savedUser: _parseSavedUser(json['savedUser']),
-      senderName: json['SenderName'] as String?,
-      senderLogo: json['SenderLogo'] as String?,
-      senderBio: json['SenderBio'] as String?,
-      isFollowedByMe:
-          json['isFollowedByMe'] as bool? ??
-          json['SenderIsFollowed'] as bool? ??
-          json['is_followed_by_me'] as bool?,
-      challenName: (json['ChallenName'] ?? json['challenName']) as String?,
-      isProductToBuy: json['isProductToBuy'] as bool? ?? false,
-      postType: (json['PostType'] ?? json['post_type']) as String?,
-      reShare: _parseInt(json['reShare'] ?? json['ReShare']),
-      roseCount: json['roseCount'] as int? ?? 0,
-      diamondCount: json['diamondCount'] as int? ?? 0,
-      likedByMe: json['likedByMe'] as bool?,
-      realPostLikeId: json['Real_Post_Like_id'] as int?,
-      voteEnabled: json['vote_enabled'] as bool?,
-      voteOptions: (json['vote_options'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList(),
-      voteExpiry: json['vote_expiry'] as String?,
-      voteCount: json['voteCount'] as int?,
-      votedByMe: json['votedByMe'] as bool?,
-      totalVote: json['totalVote'] as int?,
-      myVote: json['myVote'] as String?,
-      voteSummary: _parseVoteSummary(json['voteSummary']),
-      contentType:
-          (json['contentType'] ?? json['content_type'] ?? json['ContentType'])
-              as String?,
-      emotionTag: (json['emotionTag'] ?? json['emotion_tag']) as String?,
-      isEffectApplied: json['IsEffectApplied'] as bool?,
-      effectName: (json['EffectName'] ?? json['effectName']) as String?,
-      effectImage: json['EffectImage'] as String?,
-      challengeEffectName:
-          (json['challenge_effect_name'] ??
-                  json['challengeEffectName'] ??
-                  json['ChallengeEffectName'])
-              as String?,
-      textPostContent:
-          (json['textPostContent'] ?? json['text_post_content']) as String?,
-      // location: json['location'] as Map<String, dynamic>?,
-      location: json['location'] is Map<String, dynamic>
-          ? json['location'] as Map<String, dynamic>
-          : null,
+          if (e is Map<String, dynamic>) {
+            return e['title']?.toString() ??
+                e['name']?.toString() ??
+                e['option']?.toString() ??
+                e['text']?.toString() ??
+                '';
+          }
 
-      locationAddress: _parseLocationAddress(json),
-      isVisibility:
-          json['isVisibility'] as bool? ??
-          json['is_visibility'] as bool? ??
-          (json['visibility'] != null ? json['visibility'] as bool : null),
-      policies: json['policies'] as String?,
-      allowComments: _parseAllowComments(json),
-      allowReuseOfContent: _parseNullableBool(
-        json['allowReuseOfContent'] ?? json['allow_reuse_of_content'],
-      ),
-      contentDisclosureAds: _parseNullableBool(
-        json['contentDisclosureAds'] ?? json['content_disclosure_ads'],
-      ),
-      alternativeText:
-          (json['alternativeText'] ?? json['alternative_text']) as String?,
-      aiGeneratedContent: _parseNullableBool(
-        json['aiGeneratedContent'] ?? json['ai_generated_content'],
-      ),
-      identifySimilarProducts: _parseNullableBool(
-        json['identifySimilarProducts'] ?? json['identify_similar_products'],
-      ),
-      allowVisualSearch: _parseNullableBool(
-        json['allowVisualSearch'] ?? json['allow_visual_search'],
-      ),
-      saveToDevice: _parseNullableBool(
-        json['saveToDevice'] ?? json['save_to_device'],
-      ),
-      saveWithWatermark: _parseNullableBool(
-        json['saveWithWatermark'] ?? json['save_with_watermark'],
-      ),
-      pinVideo: json['pinVideo'] as bool?,
-      audienceControl:
-          (json['audienceControl'] ?? json['audience_control']) as String?,
-      viewCount: _parseViewCount(json),
-    );
+          return e.toString();
+        })
+            .where((e) => e.isNotEmpty)
+            .toList(),
+
+        voteExpiry: json['vote_expiry']?.toString(),
+
+        voteCount: (() {
+          final value = json['voteCount'];
+          if (value == null) return null;
+          if (value is int) return value;
+          if (value is num) return value.toInt();
+          if (value is String) return int.tryParse(value);
+          return null;
+        })(),
+
+        votedByMe: (() {
+          final value = json['votedByMe'];
+          if (value == null) return null;
+          if (value is bool) return value;
+          if (value is num) return value != 0;
+          if (value is String) {
+            final v = value.toLowerCase();
+            return v == 'true' || v == '1';
+          }
+          return null;
+        })(),
+
+        totalVote: (() {
+          final value = json['totalVote'];
+          if (value == null) return null;
+          if (value is int) return value;
+          if (value is num) return value.toInt();
+          if (value is String) return int.tryParse(value);
+          return null;
+        })(),
+
+        myVote: (() {
+          final value = json['myVote'];
+          if (value == null) return null;
+
+          if (value is String) return value;
+
+          if (value is Map<String, dynamic>) {
+            return value['option']?.toString() ??
+                value['title']?.toString() ??
+                value['name']?.toString() ??
+                value['value']?.toString();
+          }
+
+          return value.toString();
+        })(),
+        voteSummary: _parseVoteSummary(json['voteSummary']),
+
+        contentType:
+        (json['contentType'] ??
+            json['content_type'] ??
+            json['ContentType'])
+            ?.toString(),
+
+        emotionTag:
+        (json['emotionTag'] ??
+            json['emotion_tag'])
+            ?.toString(),
+
+        isEffectApplied: json['IsEffectApplied'] as bool?,
+
+        // effectName: (json['EffectName'] ?? json['effectName']) as String?,
+        // effectImage: json['EffectImage'] as String?,
+        effectName:
+        (json['EffectName'] ??
+            json['effectName'])
+            ?.toString(),
+
+        effectImage: json['EffectImage']?.toString(),
+
+        // challengeEffectName:
+        // (json['challenge_effect_name'] ??
+        //     json['challengeEffectName'] ??
+        //     json['ChallengeEffectName'])
+        // as String?,
+        textPostContent:
+        (json['textPostContent'] ?? json['text_post_content']) as String?,
+        // location: json['location'] as Map<String, dynamic>?,
+        location: json['location'] is Map<String, dynamic>
+            ? json['location'] as Map<String, dynamic>
+            : null,
+
+        locationAddress: _parseLocationAddress(json),
+        isVisibility:
+        json['isVisibility'] as bool? ??
+            json['is_visibility'] as bool? ??
+            (json['visibility'] != null ? json['visibility'] as bool : null),
+        policies: json['policies']?.toString(),
+        allowComments: _parseAllowComments(json),
+        allowReuseOfContent: _parseNullableBool(
+          json['allowReuseOfContent'] ?? json['allow_reuse_of_content'],
+        ),
+        contentDisclosureAds: _parseNullableBool(
+          json['contentDisclosureAds'] ?? json['content_disclosure_ads'],
+        ),
+
+        alternativeText:
+        (json['alternativeText'] ??
+            json['alternative_text'])
+            ?.toString(),
+
+        aiGeneratedContent: _parseNullableBool(
+          json['aiGeneratedContent'] ?? json['ai_generated_content'],
+        ),
+        identifySimilarProducts: _parseNullableBool(
+          json['identifySimilarProducts'] ?? json['identify_similar_products'],
+        ),
+        allowVisualSearch: _parseNullableBool(
+          json['allowVisualSearch'] ?? json['allow_visual_search'],
+        ),
+        saveToDevice: _parseNullableBool(
+          json['saveToDevice'] ?? json['save_to_device'],
+        ),
+        saveWithWatermark: _parseNullableBool(
+          json['saveWithWatermark'] ?? json['save_with_watermark'],
+        ),
+        pinVideo: json['pinVideo'] as bool?,
+        audienceControl:
+        (json['audienceControl'] ?? json['audience_control']) as String?,
+        viewCount: _parseViewCount(json),
+
+        challengeType: json['challengeType']?.toString(),
+
+        question: json['question']?.toString(),
+
+        duration: json['duration']?.toString(),
+
+        expiresAt: json['expiresAt']?.toString(),
+
+        allowMultipleAnswers: json['allowMultipleAnswers'] as bool?,
+
+        options: (json['options'] as List?)
+            ?.map(
+              (e) => ReelVoteOption.fromJson(
+            Map<String, dynamic>.from(e),
+          ),
+        )
+            .toList(),
+
+        vsItem1: json['vsItem1'] is Map
+            ? ReelVsItem.fromJson(
+          Map<String, dynamic>.from(json['vsItem1']),
+        )
+            : null,
+
+        vsItem2: json['vsItem2'] is Map
+            ? ReelVsItem.fromJson(
+          Map<String, dynamic>.from(json['vsItem2']),
+        )
+            : null,
+      );
+    }catch (e, s) {
+      debugPrint("ERROR => $e");
+      debugPrint("$s");
+      rethrow;
+    }
+
   }
 
   Map<String, dynamic> toJson() {
@@ -712,6 +872,19 @@ class ReelModel extends Reel {
         'challenge_effect_name': challengeEffectName,
       if (textPostContent != null) 'textPostContent': textPostContent,
       if (viewCount != null) 'viewCount': viewCount,
+
+      if (challengeType != null) 'challengeType': challengeType,
+      if (question != null) 'question': question,
+      if (duration != null) 'duration': duration,
+      if (expiresAt != null) 'expiresAt': expiresAt,
+      if (allowMultipleAnswers != null)
+        'allowMultipleAnswers': allowMultipleAnswers,
+      if (options != null)
+        'options': options!.map((e) => e.toJson()).toList(),
+      if (vsItem1 != null)
+        'vsItem1': vsItem1!.toJson(),
+      if (vsItem2 != null)
+        'vsItem2': vsItem2!.toJson(),
     };
   }
 
@@ -788,6 +961,15 @@ class ReelModel extends Reel {
       pinVideo: pinVideo,
       audienceControl: audienceControl,
       viewCount: viewCount,
+
+      options: options,
+      vsItem1: vsItem1,
+      vsItem2: vsItem2,
+      challengeType: challengeType,
+      question: question,
+      duration: duration,
+      expiresAt: expiresAt,
+      allowMultipleAnswers: allowMultipleAnswers,
     );
   }
 }

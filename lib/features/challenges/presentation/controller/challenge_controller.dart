@@ -128,6 +128,10 @@ class ChallengeController extends GetxController {
 
   final Rx<PostPrivacy> postPrivacy = PostPrivacy.everyone.obs;
 
+  /// Vote Section
+  RxBool isVoteLoading = false.obs;
+  RxMap<String, dynamic> latestVote = <String, dynamic>{}.obs;
+
   /// Manage Challenges
   final RxBool isManageLoading = false.obs;
 
@@ -403,6 +407,37 @@ class ChallengeController extends GetxController {
       manageError.value = e.toString();
     } finally {
       isManageLoading.value = false;
+    }
+  }
+
+  Future<bool> voteChallenge({
+    required int challengeId,
+    required int optionIndex,
+  }) async {
+    try {
+      isVoteLoading.value = true;
+
+      final token = await TokenStorage.getAccessToken();
+
+      final response = await service.voteChallenge(
+        challengeId: challengeId,
+        optionIndex: optionIndex,
+        token: token,
+      );
+
+      if (response.data["success"] == true) {
+        latestVote.value =
+        Map<String, dynamic>.from(response.data);
+
+        return true;
+      }
+
+      return false;
+    } catch (e) {
+      debugPrint(e.toString());
+      return false;
+    } finally {
+      isVoteLoading.value = false;
     }
   }
 
