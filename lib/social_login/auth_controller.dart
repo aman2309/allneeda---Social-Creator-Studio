@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/services/deep_link_service.dart';
 import 'package:mr_amani_customer_app/core/utils/app_session.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
+import 'package:mr_amani_customer_app/core/services/firebase_push_notification_service.dart';
 import 'package:mr_amani_customer_app/social_login/social_auth_api_service.dart';
 import 'package:mr_amani_customer_app/social_login/social_auth_service.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -131,6 +132,7 @@ class AuthController extends GetxController {
 
       if (accessToken != null) {
         await TokenStorage.saveAccessToken(accessToken);
+        await FirebasePushNotificationService.instance.registerCurrentToken();
         print("🔐 ACCESS TOKEN SAVED");
       }
 

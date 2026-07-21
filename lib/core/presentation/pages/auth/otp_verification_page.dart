@@ -18,6 +18,7 @@ import 'package:mr_amani_customer_app/core/utils/otp_service.dart';
 import 'package:mr_amani_customer_app/core/utils/phone_formatter.dart';
 import 'package:mr_amani_customer_app/core/utils/app_session.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
+import 'package:mr_amani_customer_app/core/services/firebase_push_notification_service.dart';
 import 'package:mr_amani_customer_app/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/entities/verify_otp_response.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/resend_otp.dart';
@@ -521,6 +522,9 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
           await TokenStorage.saveMongoUserId(verifyResponse!.mongoId!);
           debugPrint('✅ mongoId saved: ${verifyResponse!.mongoId}');
         }
+
+        // Registration is idempotent and now runs only after auth is available.
+        await FirebasePushNotificationService.instance.registerCurrentToken();
 
         /// ---------------- VERIFY SAVED VALUES ----------------
 

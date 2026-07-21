@@ -12,4 +12,6 @@ class ChallengeApiConstants {
   static const String uploadImage = "/v2/upload/loadfile";
 
   static const String getMyChallenges = "/v2/challenge/getByAuth";
+
+  static const String voteChallenge = "/v2/challenge/vote";
 }

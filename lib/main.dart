@@ -22,6 +22,8 @@ import 'core/localization/app_localizations.dart';
 import 'core/navigation/app_router.dart';
 import 'core/navigation/app_routes.dart';
 import 'core/services/deep_link_service.dart';
+import 'core/services/firebase_push_notification_service.dart';
+import 'core/network/dio_client.dart';
 import 'core/utils/token_storage.dart';
 import 'core/presentation/pages/social/other/providers/other_users_provider.dart';
 import 'core/presentation/providers/profile/change_dob_id_flow_provider.dart';
@@ -39,6 +41,7 @@ import 'features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'features/social_reels/presentation/providers/story_provider.dart';
 import 'features/social_rooms/presentation/providers/room_category_provider.dart';
 import 'social_login/social_auth_service.dart';
+import 'firebase_options.dart';
 
 const MethodChannel _deepLinkIntentChannel = MethodChannel(
   'com.amani.group/deeplink',
@@ -114,6 +117,22 @@ void _initDeepLinkListener({String? skipInitialUri}) {
   });
 }
 
+Future<void> _ensureFirebaseInitialized() async {
+  if (Firebase.apps.isNotEmpty) return;
+
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } on FirebaseException catch (error) {
+    // Android may auto-create [DEFAULT] from google-services.json before Dart
+    // Firebase.apps is hydrated. Reuse it instead of crashing app startup.
+    if (error.code != 'duplicate-app') rethrow;
+    Firebase.app();
+    debugPrint('[FIREBASE][INIT] Reusing existing default app');
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -134,7 +153,7 @@ void main() async {
     debugPrint('🔗 Normal launch — cleared deep-link state');
   }
 
-  await Firebase.initializeApp();
+  await _ensureFirebaseInitialized();
 
   try {
     await SocialAuthService.ensureGoogleSignInInitialized();
@@ -149,6 +168,14 @@ void main() async {
     await di.init();
   } catch (e) {
     debugPrint('Dependency injection initialization error: $e');
+  }
+
+  try {
+    await FirebasePushNotificationService.instance.initialize(
+      dioClient: di.sl<DioClient>(),
+    );
+  } catch (e) {
+    debugPrint('[PUSH][INIT_ERROR] $e');
   }
 
   try {
@@ -178,6 +205,9 @@ void main() async {
   };
 
   runApp(const MyApp());
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    FirebasePushNotificationService.instance.handlePendingInitialMessage();
+  });
 }
 
 class MyApp extends StatelessWidget {

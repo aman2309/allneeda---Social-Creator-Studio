@@ -32,7 +32,14 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
   @override
   void initState() {
     super.initState();
-    _initializeAndFetch();
+    // Dashboard creates this page while its tab Stack/Positioned widgets are
+    // still building. loadLiveStreams() immediately notifies the shared
+    // provider, so starting it synchronously from initState causes
+    // "markNeedsBuild called during build" when the user opens Live.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_initializeAndFetch());
+    });
   }
 
   Future<void> _initializeAndFetch() async {
@@ -130,6 +137,22 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
               : null;
 
           final activeStreams = provider.liveStreams.where((live) {
+            final replayUrl = live.recording?.playbackUrl?.trim() ?? '';
+            final isPlayableReplay =
+                live.contentType == LiveContentType.recordedReplay &&
+                replayUrl.isNotEmpty;
+
+            // Never open an ended Agora session as an active viewer. The API
+            // occasionally returns Status:false records without recording data;
+            // those previously joined an ended RTC channel and showed black.
+            if (!live.status && !isPlayableReplay) {
+              debugPrint(
+                '[LIVE_FEED][SKIP_ENDED_WITHOUT_REPLAY] '
+                'liveId=${live.socialMediaLiveId} mongoId=${live.id}',
+              );
+              return false;
+            }
+
             final hostId = live.createdBy?.id;
             final hostNumericId = live.createdBy?.userId;
 
@@ -410,10 +433,7 @@ class LiveStreamCard extends StatelessWidget {
         : 'Host';
 
     if (liveStream.contentType == LiveContentType.recordedReplay) {
-      return RecordedLivePlayer(
-        liveStream: liveStream,
-        isActive: isActive,
-      );
+      return RecordedLivePlayer(liveStream: liveStream, isActive: isActive);
     }
 
     return Stack(

@@ -7,6 +7,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
@@ -16,6 +18,9 @@ import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/home/explore_page.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/reels/quick_vote_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/reels/quick_vote_overlay.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_streams_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_comments_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/providers/people_you_may_know_provider.dart';
@@ -51,6 +56,7 @@ import 'package:mr_amani_customer_app/core/utils/video_duration_helper.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/story_model.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
+import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel_challenge_model.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/utils/reel_allow_comments_lookup.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/story_provider.dart';
@@ -1830,6 +1836,71 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         !_isVideoInitialized;
   }
 
+
+  List<ReelVoteOption> get _quickVoteOptions {
+    return widget.data.options ?? const [];
+  }
+
+  double _votePercent(int voteCount) {
+    final total = _quickVoteOptions.fold<int>(
+      0,
+          (sum, e) => sum + (e.voteCount ?? 0),
+    );
+
+    if (total == 0) return 0;
+
+    return voteCount / total;
+  }
+
+  Future<void> _openQuickVoteSheet() async {
+
+    if (_quickVoteOptions.isEmpty) return;
+
+    showModalBottomSheet(
+
+      context: context,
+
+      isScrollControlled: true,
+
+      shape: const RoundedRectangleBorder(
+
+        borderRadius: BorderRadius.vertical(
+
+          top: Radius.circular(25),
+
+        ),
+
+      ),
+
+      builder: (_) {
+
+        return QuickVoteBottomSheet(
+          question: widget.data.question ?? "",
+          options: _quickVoteOptions,
+          onSubmit: (index) async {
+            print("widget.data.realPostId>>>>${widget.data.realPostId}");
+
+            final ChallengeController controller =
+            Get.isRegistered<ChallengeController>()
+                ? Get.find<ChallengeController>()
+                : Get.put(ChallengeController());
+
+            final success = await controller.voteChallenge(
+              challengeId: widget.data.realPostId ?? 0,
+              optionIndex: index,
+            );
+
+            if (!success) return;
+
+            Navigator.pop(context);
+          },
+        );
+
+      },
+
+    );
+
+  }
   void forceStopAudio() {
     try {
       if (_isMusicInitialized) {
@@ -4439,6 +4510,11 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     // final creatorChipBottom = hasCaptionOrTitle ? 120.h : 80.h;
     final creatorChipBottom = hasCaptionOrTitle ? 0.h : 0.h;
 
+
+    final bool isQuickVote =
+        (widget.data.challengeType?.toLowerCase() == 'quickvote');
+            // || (widget.data.reelType?.toLowerCase() == 'quickvote');
+
     return Padding(
       padding: EdgeInsets.zero,
       child: ClipRRect(
@@ -4594,6 +4670,19 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                   voteExpiry: widget.data.voteExpiry,
                   myVote: widget.data.myVote,
                   voteSummary: widget.data.voteSummary,
+                ),
+              ),
+
+
+            // -------------------- QUICK VOTE --------------------
+            if (!isClearDisplay && isQuickVote)
+              Positioned(
+                left: 18.w,
+                right: 82.w,
+                bottom: 105.h,
+                child: QuickVoteOverlay(
+                  reel: widget.data,
+                  onVoteTap: _openQuickVoteSheet,
                 ),
               ),
             if (!isClearDisplay && hasStories)
@@ -7388,6 +7477,7 @@ DashboardFeedItemData mapReelToDashboardFeedItem(
     songImage: reel.songImage,
     createdAt: reel.createdAt,
     reShare: reel.reShare ?? 0,
+    realPostId: reel.realPostId ?? 0,
     roseCount: reel.roseCount ?? 0,
     diamondCount: reel.diamondCount ?? 0,
     isLiked: reel.likedByMe,
@@ -7417,6 +7507,16 @@ DashboardFeedItemData mapReelToDashboardFeedItem(
     alternativeText: reel.alternativeText,
     aiGeneratedContent: reel.aiGeneratedContent ?? false,
     isPendingUpload: SocialReelProvider.isOptimisticReelId(reel.id),
+
+    challengeType: reel.challengeType,
+    question: reel.question,
+    duration: reel.duration,
+    expiresAt: reel.expiresAt,
+    allowMultipleAnswers: reel.allowMultipleAnswers,
+    options: reel.options,
+    vsItem1: reel.vsItem1,
+    vsItem2: reel.vsItem2,
+
     isAudioPost: isAudioReel,
   );
 }
@@ -7498,6 +7598,7 @@ class DashboardFeedItemData {
     this.songImage,
     this.createdAt,
     this.reShare,
+    this.realPostId,
     this.roseCount,
     this.diamondCount,
     this.isLiked,
@@ -7528,11 +7629,35 @@ class DashboardFeedItemData {
     this.aiGeneratedContent = false,
     this.isPendingUpload = false,
     this.isAudioPost = false,
+    this.challengeType,
+    this.question,
+    this.duration,
+    this.expiresAt,
+    this.allowMultipleAnswers,
+    this.options,
+    this.vsItem1,
+    this.vsItem2,
   });
 
   final List<String> imageAssets;
   final bool isPendingUpload;
   final bool isAudioPost;
+
+  final String? challengeType;
+
+  final String? question;
+
+  final String? duration;
+
+  final String? expiresAt;
+
+  final bool? allowMultipleAnswers;
+
+  final List<ReelVoteOption>? options;
+
+  final ReelVsItem? vsItem1;
+
+  final ReelVsItem? vsItem2;
 
   /// Get the first/primary image asset for backwards compatibility
   String get imageAsset => imageAssets.isNotEmpty ? imageAssets.first : '';
@@ -7563,6 +7688,7 @@ class DashboardFeedItemData {
   final String? trackId;
   final String? songImage;
   final DateTime? createdAt;
+  final int? realPostId;
   final int? reShare;
   final int? roseCount;
   final int? diamondCount;

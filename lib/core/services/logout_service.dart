@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
+import 'firebase_push_notification_service.dart';
 import '../navigation/app_routes.dart';
 import '../utils/profile_storage.dart';
 import '../utils/token_storage.dart';
@@ -31,6 +32,9 @@ class LogoutService {
 
   /// Clears all local storage: tokens, SharedPreferences, image cache.
   static Future<void> clearAllOnLogout() async {
+    // Backend unregister requires the bearer token, so this must happen before
+    // secure authentication storage is cleared.
+    await FirebasePushNotificationService.instance.unregisterCurrentToken();
     await ProfileStorage.clearSelectedProfile();
     await TokenStorage.clearAll();
 

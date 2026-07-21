@@ -7,7 +7,7 @@ import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../../../themes/app_typography.dart';
 import '../../../../utils/app_snackbar.dart';
-import '../../../../utils/token_storage.dart';
+import '../../../../services/logout_service.dart';
 import 'social_deactivate_account_processing_page.dart';
 import 'social_deactivate_account_reason_page.dart';
 
@@ -227,7 +227,7 @@ class _DeactivateButtonState extends State<_DeactivateButton> {
         reason: extra.reason,
       );
 
-      await TokenStorage.clearAll();
+      await LogoutService.clearAllOnLogout();
 
       if (context.mounted) {
         Navigator.of(context).pop();

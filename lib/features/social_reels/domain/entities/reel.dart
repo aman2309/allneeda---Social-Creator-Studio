@@ -1,3 +1,5 @@
+import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel_challenge_model.dart';
+
 import 'reel_business_tag.dart';
 
 /// Reel entity
@@ -74,6 +76,14 @@ class Reel {
     this.pinVideo,
     this.audienceControl,
     this.viewCount, // ✅ ADD HERE (LAST SAFE)
+    this.options,
+    this.vsItem1,
+    this.vsItem2,
+    this.challengeType,
+    this.question,
+    this.duration,
+    this.expiresAt,
+    this.allowMultipleAnswers,
   });
 
   /// Whether the post is visible to others (false = private).
@@ -169,4 +179,16 @@ class Reel {
 
   /// Display name/address for location (e.g. "Central Park, NYC")
   final String? locationAddress;
+
+  final List<ReelVoteOption>? options;
+
+  final ReelVsItem? vsItem1;
+  final ReelVsItem? vsItem2;
+
+  final String? challengeType;
+  final String? question;
+  final String? duration;
+  final String? expiresAt;
+
+  final bool? allowMultipleAnswers;
 }
