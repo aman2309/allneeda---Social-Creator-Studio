@@ -10,6 +10,7 @@ import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/network/dio_client.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/widgets/inbox_notification_card.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_messages_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 import 'package:mr_amani_customer_app/features/live/data/datasources/agora_live_service.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
@@ -18,6 +19,7 @@ import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/core/widgets/error/error_widget.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/providers/chat_provider.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/entities/notification.dart'
     as NotificationEntity;
 import 'package:mr_amani_customer_app/features/notifications/presentation/providers/notification_provider.dart';
@@ -41,6 +43,11 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   final LiveStreamingService _liveStreamingService =
       LiveStreamingService.instance;
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController _notificationSearchController =
+      TextEditingController();
+  final GlobalKey _messagesKey = GlobalKey();
+  int _selectedTab = 0;
+  bool _notificationsLoaded = false;
 
   /// Blocks duplicate taps while a notification is opening.
   int? _processingNotificationId;
@@ -49,14 +56,25 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   void initState() {
     super.initState();
     _notificationProvider = di.sl<NotificationProvider>();
+    _notificationProvider.addListener(_onNotificationProviderChanged);
     _scrollController.addListener(_onScroll);
+    _notificationSearchController.addListener(_onNotificationSearchChanged);
   }
 
   @override
   void dispose() {
+    _notificationProvider.removeListener(_onNotificationProviderChanged);
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _notificationSearchController.removeListener(_onNotificationSearchChanged);
+    _notificationSearchController.dispose();
     super.dispose();
+  }
+
+  void _onNotificationSearchChanged() => setState(() {});
+
+  void _onNotificationProviderChanged() {
+    if (mounted) setState(() {});
   }
 
   void _onScroll() {
@@ -68,7 +86,11 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   /// Called when this page becomes visible (e.g. from bottom nav).
   void loadPageData() {
-    _notificationProvider.loadNotifications();
+    (_messagesKey.currentState as dynamic)?.loadPageData();
+    if (_selectedTab == 1 && !_notificationsLoaded) {
+      _notificationsLoaded = true;
+      _notificationProvider.loadNotifications();
+    }
   }
 
   /// Get numeric user_id for accept/reject API (backend expects numeric string).
@@ -111,7 +133,11 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   /// Called when user navigates to this tab to refresh list.
   void refreshData() {
-    _notificationProvider.refreshNotifications();
+    if (_selectedTab == 0) {
+      (_messagesKey.currentState as dynamic)?.refreshData();
+    } else {
+      _notificationProvider.refreshNotifications();
+    }
   }
 
   String _formatTimeAgo(DateTime date) {
@@ -769,194 +795,277 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildHeader(title),
+              _buildTabs(),
               Expanded(
-                child: Consumer<NotificationProvider>(
-                  builder: (context, provider, _) {
-                    // if (provider.isLoading && provider.notifications.isEmpty) {
-                    //   return const Center(
-                    //     child: LoadingIndicator(),
-                    //   );
-                    // }
-                    if (provider.isLoading && provider.notifications.isEmpty) {
-                      return const InboxShimmer();
-                    }
-                    if (provider.error != null &&
-                        provider.notifications.isEmpty) {
-                      return Padding(
-                        padding: EdgeInsets.all(16.w),
-                        child: AppErrorWidget(
-                          failure: provider.error!,
-                          onRetry: () => provider.loadNotifications(),
-                        ),
-                      );
-                    }
-                    if (provider.notifications.isEmpty) {
-                      return Center(
-                        child: Text(
-                          localizations.translate('dashboardNoPosts') ??
-                              'No notifications',
-                          style: AppTypography.bodyMedium.copyWith(
-                            color: AppColors.textSecondaryDark,
+                child: IndexedStack(
+                  index: _selectedTab,
+                  children: [
+                    SocialMessagesPage(key: _messagesKey, embedded: true),
+                    Column(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+                          child: TextField(
+                            controller: _notificationSearchController,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: Colors.white,
+                              fontSize: 12.sp,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Search notifications',
+                              hintStyle: AppTypography.bodySmall.copyWith(
+                                color: Colors.white38,
+                                fontSize: 12.sp,
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.search_rounded,
+                                color: Colors.white,
+                              ),
+                              filled: true,
+                              fillColor: const Color(0xFF171717),
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 14.w,
+                                vertical: 12.h,
+                              ),
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide.none,
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                            ),
                           ),
                         ),
-                      );
-                    }
-
-                    return RefreshIndicator(
-                      onRefresh: () => provider.refreshNotifications(),
-                      color: Colors.white,
-                      backgroundColor: AppColors.inboxCardBackground,
-                      // child: ListView.builder(
-                      //   padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
-                      //   itemCount: provider.notifications.length,
-                      //   itemBuilder: (context, index) {
-                      //     final notification = provider.notifications[index];
-                      //     final actions =
-                      //         _buildActionsForNotification(context, notification);
-                      //     return Padding(
-                      //       padding: EdgeInsets.only(bottom: 12.h),
-                      //       child: InboxNotificationCard(
-                      //         avatarInitials:
-                      //             _getAvatarInitials(notification.notification),
-                      //         message: notification.notification,
-                      //         timeAgo: _formatTimeAgo(notification.createdAt),
-                      //         actions: actions,
-                      //         onKebabTap: () =>
-                      //             _showCardOptions(context, notification),
-                      //         onAvatarTap: notification.userId.isNotEmpty
-                      //             ? () {
-                      //           print("tapped Here>>>>${notification.id}");
-                      //           print("tapped Here>>>>${notification.userId}");
-                      //           print("tapped Main user Id>>>>${notification.mainUserId}");
-                      //           print("tapped Main user Id>>>>${notification.notification}");
-                      //           print("tapped Main user Id>>>>${notification.createdBy}");
-                      //           print("tapped Main user Id>>>>${notification.friendRequestId}");
-                      //           print("tapped Main user Id>>>>${notification.friendRequestId}");
-                      //                 context.push(
-                      //                   AppRoutes.socialUserProfile,
-                      //                   extra: {
-                      //                     'userId': "${notification.mainUserId}",
-                      //                     'userName': '',
-                      //                     'userAvatar': '',
-                      //                   },
-                      //                 );
-                      //               }
-                      //             : null,
-                      //       ),
-                      //     );
-                      //   },
-                      // ),
-                      child: Builder(
-                        builder: (context) {
-                          final filteredNotifications = provider.notifications
-                              .where((notification) {
-                                // ❌ hide started live sessions
-                                return !(notification.isLiveNotification &&
-                                    (notification.notification
-                                            .toLowerCase()
-                                            .contains('started') ||
-                                        notification.notification
-                                            .toLowerCase()
-                                            .contains('live started')));
-                              })
-                              .toList();
-
-                          final showLoadMoreFooter =
-                              provider.hasNextPage || provider.isLoadingMore;
-
-                          return ListView.builder(
-                            controller: _scrollController,
-                            padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
-                            itemCount:
-                                filteredNotifications.length +
-                                (showLoadMoreFooter ? 1 : 0),
-                            itemBuilder: (context, index) {
-                              if (index >= filteredNotifications.length) {
+                        Expanded(
+                          child: Consumer<NotificationProvider>(
+                            builder: (context, provider, _) {
+                              // if (provider.isLoading && provider.notifications.isEmpty) {
+                              //   return const Center(
+                              //     child: LoadingIndicator(),
+                              //   );
+                              // }
+                              if (provider.isLoading &&
+                                  provider.notifications.isEmpty) {
+                                return const InboxShimmer();
+                              }
+                              if (provider.error != null &&
+                                  provider.notifications.isEmpty) {
                                 return Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 16.h),
-                                  child: Center(
-                                    child: provider.isLoadingMore
-                                        ? SizedBox(
-                                            width: 24.w,
-                                            height: 24.w,
-                                            child:
-                                                const CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  color: Colors.white54,
-                                                ),
-                                          )
-                                        : const SizedBox.shrink(),
+                                  padding: EdgeInsets.all(16.w),
+                                  child: AppErrorWidget(
+                                    failure: provider.error!,
+                                    onRetry: () => provider.loadNotifications(),
+                                  ),
+                                );
+                              }
+                              if (provider.notifications.isEmpty) {
+                                return Center(
+                                  child: Text(
+                                    localizations.translate(
+                                          'dashboardNoPosts',
+                                        ) ??
+                                        'No notifications',
+                                    style: AppTypography.bodyMedium.copyWith(
+                                      color: AppColors.textSecondaryDark,
+                                    ),
                                   ),
                                 );
                               }
 
-                              final notification = filteredNotifications[index];
-                              final actions = _buildActionsForNotification(
-                                context,
-                                notification,
-                              );
+                              return RefreshIndicator(
+                                onRefresh: () =>
+                                    provider.refreshNotifications(),
+                                color: Colors.white,
+                                backgroundColor: AppColors.inboxCardBackground,
+                                // child: ListView.builder(
+                                //   padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
+                                //   itemCount: provider.notifications.length,
+                                //   itemBuilder: (context, index) {
+                                //     final notification = provider.notifications[index];
+                                //     final actions =
+                                //         _buildActionsForNotification(context, notification);
+                                //     return Padding(
+                                //       padding: EdgeInsets.only(bottom: 12.h),
+                                //       child: InboxNotificationCard(
+                                //         avatarInitials:
+                                //             _getAvatarInitials(notification.notification),
+                                //         message: notification.notification,
+                                //         timeAgo: _formatTimeAgo(notification.createdAt),
+                                //         actions: actions,
+                                //         onKebabTap: () =>
+                                //             _showCardOptions(context, notification),
+                                //         onAvatarTap: notification.userId.isNotEmpty
+                                //             ? () {
+                                //           print("tapped Here>>>>${notification.id}");
+                                //           print("tapped Here>>>>${notification.userId}");
+                                //           print("tapped Main user Id>>>>${notification.mainUserId}");
+                                //           print("tapped Main user Id>>>>${notification.notification}");
+                                //           print("tapped Main user Id>>>>${notification.createdBy}");
+                                //           print("tapped Main user Id>>>>${notification.friendRequestId}");
+                                //           print("tapped Main user Id>>>>${notification.friendRequestId}");
+                                //                 context.push(
+                                //                   AppRoutes.socialUserProfile,
+                                //                   extra: {
+                                //                     'userId': "${notification.mainUserId}",
+                                //                     'userName': '',
+                                //                     'userAvatar': '',
+                                //                   },
+                                //                 );
+                                //               }
+                                //             : null,
+                                //       ),
+                                //     );
+                                //   },
+                                // ),
+                                child: Builder(
+                                  builder: (context) {
+                                    final query = _notificationSearchController
+                                        .text
+                                        .trim()
+                                        .toLowerCase();
+                                    final filteredNotifications = provider
+                                        .notifications
+                                        .where((notification) {
+                                          // ❌ hide started live sessions
+                                          final isVisible =
+                                              !(notification
+                                                      .isLiveNotification &&
+                                                  (notification.notification
+                                                          .toLowerCase()
+                                                          .contains(
+                                                            'started',
+                                                          ) ||
+                                                      notification.notification
+                                                          .toLowerCase()
+                                                          .contains(
+                                                            'live started',
+                                                          )));
+                                          return isVisible &&
+                                              (query.isEmpty ||
+                                                  notification.notification
+                                                      .toLowerCase()
+                                                      .contains(query));
+                                        })
+                                        .toList();
 
-                              final tapAction = _tapActionForNotification(
-                                notification,
-                              );
-                              final isBusy = _processingNotificationId != null;
-                              final isProcessing =
-                                  _processingNotificationId ==
-                                  notification.notificationId;
-                              final canOpenProfile =
-                                  _profileUserIdStringFromNotification(
-                                    notification,
-                                  ) !=
-                                  null;
-                              final canOpenLiveAvatar =
-                                  notification.isLiveNotification &&
-                                  (notification.socialMediaLiveId?.isNotEmpty ??
-                                      false);
+                                    final showLoadMoreFooter =
+                                        provider.hasNextPage ||
+                                        provider.isLoadingMore;
 
-                              return Padding(
-                                padding: EdgeInsets.only(bottom: 12.h),
-                                child: InboxNotificationCard(
-                                  avatarInitials: _getAvatarInitials(
-                                    notification.notification,
-                                  ),
-                                  message: notification.notification,
-                                  timeAgo: _formatTimeAgo(
-                                    notification.createdAt,
-                                  ),
-                                  actions: actions,
-                                  isLoading: isProcessing,
-                                  onAvatarTap:
-                                      !isBusy &&
-                                          (canOpenProfile || canOpenLiveAvatar)
-                                      ? () => _handleAvatarTap(
-                                          context,
-                                          notification,
-                                        )
-                                      : null,
-                                  onKebabTap: isBusy
-                                      ? null
-                                      : () => _showCardOptions(
-                                          context,
-                                          notification,
-                                        ),
-                                  onCardTap:
-                                      tapAction ==
-                                              _InboxNotificationTapAction
-                                                  .none ||
-                                          isBusy
-                                      ? null
-                                      : () => _handleNotificationTap(
-                                          context,
-                                          notification,
-                                        ),
+                                    return ListView.builder(
+                                      controller: _scrollController,
+                                      padding: EdgeInsets.fromLTRB(
+                                        16.w,
+                                        8.h,
+                                        16.w,
+                                        24.h,
+                                      ),
+                                      itemCount:
+                                          filteredNotifications.length +
+                                          (showLoadMoreFooter ? 1 : 0),
+                                      itemBuilder: (context, index) {
+                                        if (index >=
+                                            filteredNotifications.length) {
+                                          return Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              vertical: 16.h,
+                                            ),
+                                            child: Center(
+                                              child: provider.isLoadingMore
+                                                  ? SizedBox(
+                                                      width: 24.w,
+                                                      height: 24.w,
+                                                      child:
+                                                          const CircularProgressIndicator(
+                                                            strokeWidth: 2,
+                                                            color:
+                                                                Colors.white54,
+                                                          ),
+                                                    )
+                                                  : const SizedBox.shrink(),
+                                            ),
+                                          );
+                                        }
+
+                                        final notification =
+                                            filteredNotifications[index];
+                                        final actions =
+                                            _buildActionsForNotification(
+                                              context,
+                                              notification,
+                                            );
+
+                                        final tapAction =
+                                            _tapActionForNotification(
+                                              notification,
+                                            );
+                                        final isBusy =
+                                            _processingNotificationId != null;
+                                        final isProcessing =
+                                            _processingNotificationId ==
+                                            notification.notificationId;
+                                        final canOpenProfile =
+                                            _profileUserIdStringFromNotification(
+                                              notification,
+                                            ) !=
+                                            null;
+                                        final canOpenLiveAvatar =
+                                            notification.isLiveNotification &&
+                                            (notification
+                                                    .socialMediaLiveId
+                                                    ?.isNotEmpty ??
+                                                false);
+
+                                        return Padding(
+                                          padding: EdgeInsets.only(
+                                            bottom: 12.h,
+                                          ),
+                                          child: InboxNotificationCard(
+                                            avatarInitials: _getAvatarInitials(
+                                              notification.notification,
+                                            ),
+                                            message: notification.notification,
+                                            timeAgo: _formatTimeAgo(
+                                              notification.createdAt,
+                                            ),
+                                            actions: actions,
+                                            isLoading: isProcessing,
+                                            onAvatarTap:
+                                                !isBusy &&
+                                                    (canOpenProfile ||
+                                                        canOpenLiveAvatar)
+                                                ? () => _handleAvatarTap(
+                                                    context,
+                                                    notification,
+                                                  )
+                                                : null,
+                                            onKebabTap: isBusy
+                                                ? null
+                                                : () => _showCardOptions(
+                                                    context,
+                                                    notification,
+                                                  ),
+                                            onCardTap:
+                                                tapAction ==
+                                                        _InboxNotificationTapAction
+                                                            .none ||
+                                                    isBusy
+                                                ? null
+                                                : () => _handleNotificationTap(
+                                                    context,
+                                                    notification,
+                                                  ),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  },
                                 ),
                               );
                             },
-                          );
-                        },
-                      ),
-                    );
-                  },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -968,16 +1077,99 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   Widget _buildHeader(String title) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 16.h),
-      child: Text(
-        title,
-        style: AppTypography.h3.copyWith(
-          color: AppColors.textPrimaryDark,
-          fontWeight: FontWeight.bold,
-          fontSize: 24.sp,
+      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 12.h),
+      child: Center(
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+          decoration: BoxDecoration(
+            color: const Color(0xFF242424),
+            borderRadius: BorderRadius.circular(10.r),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                style: AppTypography.bodyMedium.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13.sp,
+                ),
+              ),
+              SizedBox(width: 5.w),
+              Container(
+                width: 6.r,
+                height: 6.r,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF34C759),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              SizedBox(width: 5.w),
+              Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 14.r,
+                color: Colors.white70,
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  Widget _buildTabs() {
+    final unreadMessages = context
+        .watch<ChatProvider>()
+        .conversations
+        .fold<int>(0, (sum, item) => sum + item.unreadCount);
+    final unreadNotifications =
+        _notificationProvider.unreadNotifications.length;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 6.h),
+      child: Container(
+        height: 42.h,
+        decoration: BoxDecoration(
+          color: const Color(0xFF121212),
+          borderRadius: BorderRadius.circular(18.r),
+          border: Border.all(color: Colors.white12),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: _InboxTabButton(
+                label: 'Messages',
+                count: unreadMessages,
+                selected: _selectedTab == 0,
+                onTap: () => _selectTab(0),
+              ),
+            ),
+            Expanded(
+              child: _InboxTabButton(
+                label: 'Notifications',
+                count: unreadNotifications,
+                selected: _selectedTab == 1,
+                onTap: () => _selectTab(1),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _selectTab(int index) {
+    if (_selectedTab == index) return;
+    setState(() => _selectedTab = index);
+    if (index == 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        (_messagesKey.currentState as dynamic)?.loadPageData();
+      });
+    } else if (!_notificationsLoaded) {
+      _notificationsLoaded = true;
+      _notificationProvider.loadNotifications();
+    }
   }
 
   void _showCardOptions(
@@ -1086,6 +1278,87 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
           ),
         );
       },
+    );
+  }
+}
+
+class _InboxTabButton extends StatelessWidget {
+  const _InboxTabButton({
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$label tab',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(17.r),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          margin: EdgeInsets.all(2.r),
+          decoration: BoxDecoration(
+            gradient: selected
+                ? const LinearGradient(
+                    colors: [Color(0xFF32A9FF), Color(0xFFFF126F)],
+                  )
+                : null,
+            borderRadius: BorderRadius.circular(16.r),
+          ),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: Colors.white,
+                    fontSize: 12.sp,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                  ),
+                ),
+              ),
+              if (count > 0) ...[
+                SizedBox(width: 6.w),
+                Container(
+                  constraints: BoxConstraints(minWidth: 18.r, minHeight: 18.r),
+                  padding: EdgeInsets.symmetric(horizontal: 5.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(
+                      alpha: selected ? 0.24 : 0.12,
+                    ),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    count > 99 ? '99+' : '$count',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: Colors.white,
+                      fontSize: 9.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

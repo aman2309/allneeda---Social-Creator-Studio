@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/feed_video_surface.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/social_media_live.dart';
 import 'package:mr_amani_customer_app/core/utils/url_util.dart';
@@ -26,15 +25,19 @@ class RecordedLivePlayer extends StatefulWidget {
   State<RecordedLivePlayer> createState() => _RecordedLivePlayerState();
 }
 
-class _RecordedLivePlayerState extends State<RecordedLivePlayer> {
+class _RecordedLivePlayerState extends State<RecordedLivePlayer>
+    with WidgetsBindingObserver {
   VideoPlayerController? _controller;
   bool _isInitialized = false;
   bool _hasError = false;
+  String? _errorMessage;
+  bool _wasPlayingBeforeBackground = false;
   late final CommentManager _commentManager;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _commentManager = sl<CommentManager>();
     _initializeController();
     _initializeComments();
@@ -52,51 +55,138 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer> {
     super.didUpdateWidget(oldWidget);
     if (widget.isActive != oldWidget.isActive) {
       if (widget.isActive) {
-        _controller?.play();
+        unawaited(_controller?.play());
       } else {
-        _controller?.pause();
+        unawaited(_controller?.pause());
       }
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return;
+
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      _wasPlayingBeforeBackground = controller.value.isPlaying;
+      unawaited(controller.pause());
+    } else if (state == AppLifecycleState.resumed &&
+        widget.isActive &&
+        _wasPlayingBeforeBackground) {
+      unawaited(controller.play());
     }
   }
 
   Future<void> _initializeController() async {
     final rawUrl = widget.liveStream.recording?.playbackUrl;
     if (rawUrl == null || rawUrl.isEmpty) {
-      setState(() => _hasError = true);
+      if (mounted) {
+        setState(() {
+          _hasError = true;
+          _errorMessage = 'Replay URL is unavailable';
+        });
+      }
       return;
     }
 
     final url = UrlUtil.fixDigitalOceanUrl(rawUrl);
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+      if (mounted) {
+        setState(() {
+          _hasError = true;
+          _errorMessage = 'Replay URL is invalid';
+        });
+      }
+      return;
+    }
+
+    debugPrint(
+      '[LIVE_REPLAY][INIT] liveId=${widget.liveStream.id} '
+      'host=${uri.host} path=${uri.path}',
+    );
 
     try {
-      _controller = VideoPlayerController.networkUrl(Uri.parse(url));
-      await _controller!.initialize();
-      _controller!.setLooping(true);
+      final isHls = uri.path.toLowerCase().endsWith('.m3u8');
+      final controller = VideoPlayerController.networkUrl(
+        uri,
+        formatHint: isHls ? VideoFormat.hls : null,
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
+      _controller = controller;
+      await controller.initialize().timeout(const Duration(seconds: 20));
+      await controller.setLooping(true);
+      await controller.setVolume(1);
 
-      _controller!.addListener(_onControllerUpdate);
-      
-      if (mounted) {
-        setState(() => _isInitialized = true);
-        if (widget.isActive) {
-          _controller!.play();
-        }
-      }
+      controller.addListener(_onControllerUpdate);
+      if (!mounted) return;
+
+      setState(() {
+        _isInitialized = true;
+        _hasError = false;
+        _errorMessage = null;
+      });
+      if (widget.isActive) await controller.play();
+      debugPrint(
+        '[LIVE_REPLAY][READY] liveId=${widget.liveStream.id} '
+        'duration=${controller.value.duration} size=${controller.value.size} '
+        'playing=${controller.value.isPlaying}',
+      );
     } catch (e) {
-      debugPrint('Error initializing video player: $e');
+      debugPrint(
+        '[LIVE_REPLAY][INIT_ERROR] liveId=${widget.liveStream.id} error=$e',
+      );
+      await _controller?.dispose();
+      _controller = null;
       if (mounted) {
-        setState(() => _hasError = true);
+        setState(() {
+          _isInitialized = false;
+          _hasError = true;
+          _errorMessage = e is TimeoutException
+              ? 'Replay took too long to load'
+              : 'Replay could not be played';
+        });
       }
     }
   }
 
   void _onControllerUpdate() {
-    if (mounted) {
-      setState(() {});
+    final controller = _controller;
+    if (controller == null || !mounted) return;
+    if (controller.value.hasError && !_hasError) {
+      debugPrint(
+        '[LIVE_REPLAY][PLAYBACK_ERROR] liveId=${widget.liveStream.id} '
+        'error=${controller.value.errorDescription}',
+      );
+      setState(() {
+        _hasError = true;
+        _errorMessage =
+            controller.value.errorDescription ?? 'Replay playback failed';
+      });
+      return;
     }
+    setState(() {});
+  }
+
+  Future<void> _retry() async {
+    final oldController = _controller;
+    oldController?.removeListener(_onControllerUpdate);
+    await oldController?.dispose();
+    if (!mounted) return;
+    setState(() {
+      _controller = null;
+      _isInitialized = false;
+      _hasError = false;
+      _errorMessage = null;
+    });
+    await _initializeController();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller?.removeListener(_onControllerUpdate);
     _controller?.dispose();
     _commentManager.dispose();
@@ -122,8 +212,19 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer> {
               const Icon(Icons.error_outline, color: Colors.white54, size: 48),
               SizedBox(height: 16.h),
               Text(
-                'Could not load replay',
+                _errorMessage ?? 'Could not load replay',
+                textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(color: Colors.white70),
+              ),
+              SizedBox(height: 16.h),
+              OutlinedButton.icon(
+                onPressed: _retry,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Retry'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white38),
+                ),
               ),
             ],
           ),
@@ -132,7 +233,9 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer> {
     }
 
     if (!_isInitialized) {
-      final thumb = widget.liveStream.recording?.thumbnailUrl ?? widget.liveStream.profilePic;
+      final thumb =
+          widget.liveStream.recording?.thumbnailUrl ??
+          widget.liveStream.profilePic;
       return Container(
         color: Colors.black,
         child: Stack(
@@ -240,10 +343,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer> {
               ),
               // Duration
               Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 12.w,
-                  vertical: 6.h,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(25.r),
@@ -300,7 +400,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer> {
               color: Colors.white.withOpacity(0.5),
             ),
           ),
-        
+
         // Video Progress
         Positioned(
           bottom: 0,

@@ -997,7 +997,9 @@ class SocialMediaLiveRemoteDataSourceImpl
       if (localFilePath != null && localFilePath.isNotEmpty) {
         final file = File(localFilePath);
         if (!await file.exists()) {
-          debugPrint('[LIVE_REMOTE][PUBLISH_ERROR] local file not found at $localFilePath');
+          debugPrint(
+            '[LIVE_REMOTE][PUBLISH_ERROR] local file not found at $localFilePath',
+          );
           return false;
         }
 

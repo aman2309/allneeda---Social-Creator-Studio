@@ -17,7 +17,10 @@ class AuthInterceptor extends Interceptor {
       options.headers['Authorization'] = 'Bearer $token';
       if (kDebugMode) {
         debugPrint('🔑 AuthInterceptor: Adding token to request');
-        debugPrint('🔑 Access Token: $token');
+        final suffix = token.length > 6
+            ? token.substring(token.length - 6)
+            : '***';
+        debugPrint('🔑 Access Token: ***$suffix');
         debugPrint('🔑 Request URL: ${options.uri}');
         debugPrint('🔑 Request Method: ${options.method}');
       }

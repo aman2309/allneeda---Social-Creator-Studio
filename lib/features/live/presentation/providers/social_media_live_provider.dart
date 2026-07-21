@@ -1326,6 +1326,18 @@ class SocialMediaLiveProvider extends ChangeNotifier {
         limit: limit,
       );
 
+      for (final live in response.data) {
+        final replayUrl = live.recording?.playbackUrl?.trim() ?? '';
+        if (replayUrl.isEmpty) continue;
+        final replayUri = Uri.tryParse(replayUrl);
+        debugPrint(
+          '[LIVE_REPLAY][GET_ALL] liveId=${live.socialMediaLiveId} '
+          'contentType=${live.contentType.name} '
+          'host=${replayUri?.host ?? 'invalid'} '
+          'path=${replayUri?.path ?? replayUrl}',
+        );
+      }
+
       if (refresh || page == 1) {
         _liveStreams = response.data;
       } else {

@@ -25,7 +25,11 @@ const bool _kEnableChatSocketApis = true;
 
 /// Social messenger inbox page styled according to the social media design.
 class SocialMessagesPage extends StatefulWidget {
-  const SocialMessagesPage({super.key});
+  const SocialMessagesPage({super.key, this.embedded = false});
+
+  /// Removes the page-level scaffold/header when this existing inbox is hosted
+  /// inside the combined Inbox / Notifications screen.
+  final bool embedded;
 
   @override
   State<SocialMessagesPage> createState() => _SocialMessagesPageState();
@@ -603,117 +607,136 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
         )
         .toList(growable: false);
 
-    return Scaffold(
-      backgroundColor: Color(0xff111111),
-      body: SafeArea(
-        bottom: false,
-        child: Consumer<ChatProvider>(
-          builder: (context, provider, _) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _HeaderSection(
-                  controller: _searchController,
-                  title: localizations.translate('socialInboxTitle') ?? 'Inbox',
-                  searchPlaceholder:
-                      localizations.translate('socialSearchPlaceholder') ??
-                      'Search',
-                  onCameraPressed: _openCamera,
-                  onAddPressed: () => _showAddOptionsBottomSheet(context),
-                  showSettingsIcon: _selectedFilterIndex == 0,
-                ),
-                // Inline error banner instead of full-screen error
-                if (provider.error != null && !provider.isConnected)
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: AppErrorWidget(
-                      failure: provider.error!,
-                      onRetry: () {
-                        if (_kEnableChatSocketApis) {
-                          provider.connect();
-                        }
-                      },
+    final content = Consumer<ChatProvider>(
+      builder: (context, provider, _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!widget.embedded)
+              _HeaderSection(
+                controller: _searchController,
+                title: localizations.translate('socialInboxTitle') ?? 'Inbox',
+                searchPlaceholder:
+                    localizations.translate('socialSearchPlaceholder') ??
+                    'Search',
+                onCameraPressed: _openCamera,
+                onAddPressed: () => _showAddOptionsBottomSheet(context),
+                showSettingsIcon: _selectedFilterIndex == 0,
+              )
+            else
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _SearchField(
+                        _searchController,
+                        localizations.translate('socialSearchPlaceholder') ??
+                            'Search',
+                      ),
                     ),
-                  ),
-                if (provider.isConnecting && !provider.isConnected)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8),
-                    child: Center(child: LoadingIndicator()),
-                  ),
-                _FilterSection(
-                  filters: filters,
-                  selectedIndex: _selectedFilterIndex,
-                  onFilterSelected: (index) async {
-                    // If selecting locked chats filter, authenticate first
-                    if (index == 2 && !_isAuthenticated) {
-                      final authenticated = await _authenticateWithBiometrics();
-                      if (!authenticated) {
-                        return; // Don't switch to locked chats if auth fails
-                      }
-                      setState(() {
-                        _isAuthenticated = true;
-                        _selectedFilterIndex = index;
-                      });
-                    } else {
-                      setState(() {
-                        _selectedFilterIndex = index;
-                        // Reset authentication when switching away from locked chats
-                        if (index != 2) {
-                          _isAuthenticated = false;
-                        }
-                      });
+                    SizedBox(width: 8.w),
+                    _CircleActionButton(
+                      icon: Icons.group_add_outlined,
+                      onPressed: () => _showAddOptionsBottomSheet(context),
+                    ),
+                  ],
+                ),
+              ),
+            // Inline error banner instead of full-screen error
+            if (provider.error != null && !provider.isConnected)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: AppErrorWidget(
+                  failure: provider.error!,
+                  onRetry: () {
+                    if (_kEnableChatSocketApis) {
+                      provider.connect();
                     }
                   },
                 ),
-                SizedBox(height: 8.h),
-                if (_selectedFilterIndex == 2) // Locked chats section
-                  _LockedChatsSection(
-                    localizations: localizations,
-                    isEditMode: _isLockedEditMode,
-                    onDonePressed: () {
-                      setState(() {
-                        _isLockedEditMode = false;
-                        _selectedLockedMessages.clear();
-                      });
-                    },
-                    onEditPressed: () {
-                      // Not used - handled by onEditTapDown
-                    },
-                    onEditTapDown: (context, position) {
-                      _showLockedEditOptions(context, localizations, position);
-                    },
-                  ),
-                if (_selectedFilterIndex == 4) // Archived section
-                  _ArchivedSection(
-                    localizations: localizations,
-                    isEditMode: _isArchivedEditMode,
-                    onDonePressed: () {
-                      setState(() {
-                        _isArchivedEditMode = false;
-                        _selectedArchivedMessages.clear();
-                      });
-                    },
-                    onEditPressed: () {
-                      // Not used - handled by onEditTapDown
-                    },
-                    onEditTapDown: (context, position) {
-                      _showArchivedEditOptions(
-                        context,
-                        localizations,
-                        position,
-                      );
-                    },
-                  ),
-                if (_selectedFilterIndex == 4) SizedBox(height: 8.h),
-                if (provider.isLoading && provider.conversations.isEmpty)
-                  const Expanded(child: Center(child: LoadingIndicator()))
-                else
-                  Expanded(child: _buildMessagesList(localizations, provider)),
-              ],
-            );
-          },
-        ),
-      ),
+              ),
+            if (provider.isConnecting && !provider.isConnected)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Center(child: LoadingIndicator()),
+              ),
+            if (!widget.embedded)
+              _FilterSection(
+                filters: filters,
+                selectedIndex: _selectedFilterIndex,
+                onFilterSelected: (index) async {
+                  // If selecting locked chats filter, authenticate first
+                  if (index == 2 && !_isAuthenticated) {
+                    final authenticated = await _authenticateWithBiometrics();
+                    if (!authenticated) {
+                      return; // Don't switch to locked chats if auth fails
+                    }
+                    setState(() {
+                      _isAuthenticated = true;
+                      _selectedFilterIndex = index;
+                    });
+                  } else {
+                    setState(() {
+                      _selectedFilterIndex = index;
+                      // Reset authentication when switching away from locked chats
+                      if (index != 2) {
+                        _isAuthenticated = false;
+                      }
+                    });
+                  }
+                },
+              ),
+            if (!widget.embedded) SizedBox(height: 8.h),
+            if (_selectedFilterIndex == 2) // Locked chats section
+              _LockedChatsSection(
+                localizations: localizations,
+                isEditMode: _isLockedEditMode,
+                onDonePressed: () {
+                  setState(() {
+                    _isLockedEditMode = false;
+                    _selectedLockedMessages.clear();
+                  });
+                },
+                onEditPressed: () {
+                  // Not used - handled by onEditTapDown
+                },
+                onEditTapDown: (context, position) {
+                  _showLockedEditOptions(context, localizations, position);
+                },
+              ),
+            if (_selectedFilterIndex == 4) // Archived section
+              _ArchivedSection(
+                localizations: localizations,
+                isEditMode: _isArchivedEditMode,
+                onDonePressed: () {
+                  setState(() {
+                    _isArchivedEditMode = false;
+                    _selectedArchivedMessages.clear();
+                  });
+                },
+                onEditPressed: () {
+                  // Not used - handled by onEditTapDown
+                },
+                onEditTapDown: (context, position) {
+                  _showArchivedEditOptions(context, localizations, position);
+                },
+              ),
+            if (_selectedFilterIndex == 4) SizedBox(height: 8.h),
+            if (provider.isLoading && provider.conversations.isEmpty)
+              const Expanded(child: Center(child: LoadingIndicator()))
+            else
+              Expanded(child: _buildMessagesList(localizations, provider)),
+          ],
+        );
+      },
+    );
+
+    if (widget.embedded) return content;
+
+    return Scaffold(
+      backgroundColor: const Color(0xff111111),
+      body: SafeArea(bottom: false, child: content),
     );
   }
 }

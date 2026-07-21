@@ -126,7 +126,7 @@ class ApiEndpoints {
 
   /// Same endpoint as [getReelById]; accepts numeric `Real_Post_id` or Mongo `_id`.
   static String getReelByIdentifier(String reelId) =>
-      '/api/v2/Reel/getById/$reelId';
+      '/social/api/v2/Reel/getById/$reelId';
 
   static String updateReel(String id) => '/social/api/v2/Reel/update/$id';
   static String deleteReel(String id) => '/social/api/v2/Reel/delete/$id';
@@ -251,9 +251,17 @@ class ApiEndpoints {
   static const String getNotificationsByAuth =
       'user/api/v2/Notification/getByAuth';
   static String deleteNotification(int notificationId) =>
-      '/api/v2/Notification/delete/$notificationId';
+      '/user/api/v2/Notification/delete/$notificationId';
   static String updateNotification(int notificationId) =>
-      '/api/v2/Notification/update/$notificationId';
+      '/user/api/v2/Notification/update/$notificationId';
+
+  // Firebase Cloud Messaging token lifecycle (user-service via API gateway).
+  static String get registerFirebaseToken => AppConstants.useServerApi
+      ? 'user/api/v2/firebase/register-token'
+      : '${AppConstants.localUserOrigin}/api/v2/firebase/register-token';
+  static String get unregisterFirebaseToken => AppConstants.useServerApi
+      ? 'user/api/v2/firebase/unregister-token'
+      : '${AppConstants.localUserOrigin}/api/v2/firebase/unregister-token';
 
   // User Addresses endpoints
   static const String getUserAddressesByAuth = '/api/v2/User_Address/getByAuth';

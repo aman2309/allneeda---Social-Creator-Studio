@@ -469,25 +469,25 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                                   size: 64,
                                 ),
                                 SizedBox(height: 16.h),
-                                Text(
-                                  sessionStatus ==
-                                          LiveSessionStatus.recordingUploading
-                                      ? 'Publishing replay...'
-                                      : (sessionStatus ==
-                                              LiveSessionStatus
-                                                  .recordingProcessing
-                                          ? 'Recording is being processed...'
-                                          : (sessionStatus ==
-                                                  LiveSessionStatus
-                                                      .recordingFailed
-                                              ? 'Failed to post replay'
-                                              : 'Live Session Ended')),
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.white,
-                                    fontSize: 20.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
+                                // Text(
+                                //   sessionStatus ==
+                                //           LiveSessionStatus.recordingUploading
+                                //       ? 'Publishing replay...'
+                                //       : (sessionStatus ==
+                                //               LiveSessionStatus
+                                //                   .recordingProcessing
+                                //           ? 'Recording is being processed...'
+                                //           : (sessionStatus ==
+                                //                   LiveSessionStatus
+                                //                       .recordingFailed
+                                //               ? 'Failed to post replay'
+                                //               : 'Live Session Ended')),
+                                //   style: GoogleFonts.poppins(
+                                //     color: Colors.white,
+                                //     fontSize: 20.sp,
+                                //     fontWeight: FontWeight.w600,
+                                //   ),
+                                // ),
                                 if (sessionStatus ==
                                         LiveSessionStatus.recordingProcessing ||
                                     sessionStatus ==
