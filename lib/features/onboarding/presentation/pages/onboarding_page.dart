@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/onboarding/onboarding_provider.dart';
-import 'package:mr_amani_customer_app/core/presentation/widgets/onboarding/onboarding_screen_widget.dart';
-import 'package:mr_amani_customer_app/core/presentation/widgets/onboarding/page_indicator_widget.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import 'package:mr_amani_customer_app/features/onboarding/presentation/providers/onboarding_provider.dart';
+import 'package:mr_amani_customer_app/features/onboarding/presentation/widgets/onboarding_screen_widget.dart';
+import 'package:mr_amani_customer_app/features/onboarding/presentation/widgets/page_indicator_widget.dart';
 import 'package:provider/provider.dart';
 
 /// Onboarding page with dynamic screens from API

@@ -5,8 +5,8 @@ import 'package:mr_amani_customer_app/core/navigation/app_router.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/services/deep_link_service.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/utils/onboarding_interest_storage.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
+import 'package:mr_amani_customer_app/features/onboarding/data/onboarding_interest_storage.dart';
 
 /// Splash screen page
 class SplashPage extends StatefulWidget {

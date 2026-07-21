@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/home/social_intro_overlay.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
@@ -11,11 +12,15 @@ class SocialBottomNavigationBar extends StatelessWidget {
     required this.currentIndex,
     required this.onItemTap,
     required this.localizations,
+    this.enableIntroShowcase = false,
   });
 
   final int currentIndex;
   final ValueChanged<int> onItemTap;
   final AppLocalizations localizations;
+
+  /// When true, wraps Services with the first-time [Showcase] target.
+  final bool enableIntroShowcase;
 
   static List<SocialNavItemConfig> get _items => [
     SocialNavItemConfig(
@@ -87,27 +92,42 @@ class SocialBottomNavigationBar extends StatelessWidget {
   Widget _buildItem(int index) {
     final config = _items[index];
 
+    Widget item;
     if (config.isPrimary) {
-      return _SocialPrimaryAction(
+      item = _SocialPrimaryAction(
         icon: config.icon ?? Icons.add,
         onTap: () => onItemTap(index),
         iconSize: (config.iconSize ?? 26.0).w,
       );
+    } else {
+      final isActive = index == currentIndex;
+      final label =
+          localizations.translate(config.labelKey ?? '') ??
+          config.labelKey ??
+          '';
+
+      item = _SocialNavButton(
+        iconAsset: isActive
+            ? (config.activeIconAsset ?? config.iconAsset!)
+            : config.iconAsset!,
+        label: label,
+        isActive: isActive,
+        onTap: () => onItemTap(index),
+        gradient: _gradient,
+      );
     }
 
-    final isActive = index == currentIndex;
-    final label =
-        localizations.translate(config.labelKey ?? '') ?? config.labelKey ?? '';
+    if (!enableIntroShowcase) return item;
 
-    return _SocialNavButton(
-      iconAsset: isActive
-          ? (config.activeIconAsset ?? config.iconAsset!)
-          : config.iconAsset!,
-      label: label,
-      isActive: isActive,
-      onTap: () => onItemTap(index),
-      gradient: _gradient,
-    );
+    // 3 = Services
+    if (index == 3) {
+      return SocialIntroTargetAnchor(
+        anchorKey: SocialIntroShowcase.servicesKey,
+        child: item,
+      );
+    }
+
+    return item;
   }
 }
 

@@ -15,7 +15,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/auth/signup_dob_bo
 import 'package:mr_amani_customer_app/core/presentation/widgets/auth/social_login_button.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/utils/phone_formatter.dart';
-import 'package:mr_amani_customer_app/core/utils/onboarding_interest_storage.dart';
+import 'package:mr_amani_customer_app/features/onboarding/data/onboarding_interest_storage.dart';
 import 'package:mr_amani_customer_app/core/utils/validators.dart';
 import 'package:mr_amani_customer_app/core/widgets/inputs/app_phone_field.dart';
 import 'package:mr_amani_customer_app/core/widgets/inputs/app_text_field.dart';

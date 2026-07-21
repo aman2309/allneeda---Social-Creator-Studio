@@ -10,7 +10,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/socia
 import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_profile_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/rooms/social_rooms_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_bottom_navigation_bar.dart';
-import 'package:mr_amani_customer_app/core/presentation/widgets/social_intro_overlay.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/home/social_intro_overlay.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
@@ -60,7 +60,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
   final Set<int> _initializedPages = {};
 
   List<Widget> _pages = [];
-  bool _showIntro = false;
+  bool _introShowcaseEnabled = false;
   int? _openedPostId;
 
   bool get _canResumeDashboardPlayback {
@@ -75,6 +75,16 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       key: GlobalKey(), // <-- IMPORTANT
       shouldRefresh: widget.shouldRefresh,
       initialTabIndex: widget.dashboardInitialTabIndex,
+      enableIntroShowcase: _introShowcaseEnabled,
+    );
+  }
+
+  void _syncDashboardIntroShowcase() {
+    _pages[0] = DashboardPage(
+      key: _dashboardPageKey,
+      shouldRefresh: widget.shouldRefresh,
+      initialTabIndex: widget.dashboardInitialTabIndex,
+      enableIntroShowcase: _introShowcaseEnabled,
     );
   }
 
@@ -88,6 +98,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
         key: _dashboardPageKey,
         shouldRefresh: widget.shouldRefresh,
         initialTabIndex: widget.dashboardInitialTabIndex,
+        enableIntroShowcase: _introShowcaseEnabled,
       ),
       SocialInboxPage(key: _messagesPageKey),
       SocialRoomsPage(key: _roomsPageKey),
@@ -112,22 +123,20 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       });
     }
 
-    // Check if intro overlay should show (first-time user post-auth)
-    // SocialIntroOverlay.shouldShow().then((show) {
-    //   if (mounted && show) {
-    //     setState(() => _showIntro = true);
-    //   }
-    // });
+    // First-time social tour: Scroll → Live arrow → Services arrow
     Future.microtask(() async {
-      final show = await SocialIntroOverlay.shouldShow();
+      final show = await SocialIntroShowcase.shouldShow();
+      if (!mounted || !show) return;
 
-      if (!mounted) return;
+      setState(() {
+        _introShowcaseEnabled = true;
+        _syncDashboardIntroShowcase();
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        SocialIntroShowcase.maybeStart();
+      });
 
-      if (show) {
-        setState(() {
-          _showIntro = true;
-        });
-      }
+      SocialIntroShowcase.phase.addListener(_onIntroPhaseChanged);
     });
 
     // Initialize the initial visible page
@@ -162,8 +171,24 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
 
   @override
   void dispose() {
+    SocialIntroShowcase.phase.removeListener(_onIntroPhaseChanged);
+    SocialIntroShowcase.reset();
     appRouteObserver.unsubscribe(this);
     super.dispose();
+  }
+
+  void _onIntroPhaseChanged() {
+    if (!mounted) return;
+    final phase = SocialIntroShowcase.phase.value;
+    if (phase == SocialIntroPhase.done || phase == SocialIntroPhase.idle) {
+      setState(() {
+        _introShowcaseEnabled = false;
+        _syncDashboardIntroShowcase();
+      });
+    } else {
+      // Rebuild so Live/Services anchors & arrow overlay update.
+      setState(() {});
+    }
   }
 
   @override
@@ -356,22 +381,21 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       }
     });
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: _showIntro
-          ? SocialIntroOverlay(
-              onIntroComplete: () async {
-                await SocialIntroOverlay.markShown(); // 🔥 ensure saved
-                setState(() => _showIntro = false);
-              },
-              child: IndexedStack(index: _displayedPageIndex, children: _pages),
-            )
-          : IndexedStack(index: _displayedPageIndex, children: _pages),
-      bottomNavigationBar: SocialBottomNavigationBar(
-        currentIndex: _currentIndex,
-        onItemTap: _handleNavTap,
-        localizations: localizations,
-      ),
+    return Stack(
+      children: [
+        Scaffold(
+          backgroundColor: Colors.black,
+          body: IndexedStack(index: _displayedPageIndex, children: _pages),
+          bottomNavigationBar: SocialBottomNavigationBar(
+            currentIndex: _currentIndex,
+            onItemTap: _handleNavTap,
+            localizations: localizations,
+            enableIntroShowcase: _introShowcaseEnabled,
+          ),
+        ),
+        if (_introShowcaseEnabled)
+          const Positioned.fill(child: SocialIntroOverlayLayer()),
+      ],
     );
   }
 
@@ -451,6 +475,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
     //   return;
     // }
     if (index == 3) {
+      SocialIntroShowcase.onServicesOpened();
       AppSnackbar.showInfo('Coming Soon');
       return;
     }

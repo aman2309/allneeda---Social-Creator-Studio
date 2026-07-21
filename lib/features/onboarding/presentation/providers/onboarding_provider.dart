@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-
-import '../../models/onboarding_slider_model.dart';
-import '../../../network/api_client.dart';
-import '../../../network/api_endpoints.dart';
+import 'package:mr_amani_customer_app/core/network/api_client.dart';
+import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
+import 'package:mr_amani_customer_app/features/onboarding/presentation/models/onboarding_slider_model.dart';
 
 /// Provider for onboarding state management
 class OnboardingProvider extends ChangeNotifier {

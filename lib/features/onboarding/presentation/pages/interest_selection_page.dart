@@ -6,7 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/core/utils/onboarding_interest_storage.dart';
+import 'package:mr_amani_customer_app/features/onboarding/data/onboarding_interest_storage.dart';
 
 class InterestSelectionPage extends StatefulWidget {
   const InterestSelectionPage({super.key});

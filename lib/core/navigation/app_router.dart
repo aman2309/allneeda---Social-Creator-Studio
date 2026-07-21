@@ -18,11 +18,11 @@ import 'package:mr_amani_customer_app/core/presentation/pages/legal/privacy_poli
 import 'package:mr_amani_customer_app/core/presentation/pages/legal/terms_conditions_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notification_settings_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notifications_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/onboarding/interest_selection_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/onboarding/onboarding_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/onboarding/permissions_request_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/onboarding/splash_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/payment_methods_page.dart';
+import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/interest_selection_page.dart';
+import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/permissions_request_page.dart';
+import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/splash_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/product_payment_success_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/profile/add_address_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/profile/profile_detail_page.dart';

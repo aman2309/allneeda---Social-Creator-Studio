@@ -139,6 +139,21 @@ class AppLocalizations {
       'dashboardNavMessenger': 'Inbox',
       'dashboardNavRoom': 'Services',
       'dashboardNavProfile': 'Profile',
+      'dashboardNavCreate': 'Create',
+      // Social first-time showcase intro
+      'socialIntroScrollTitle': 'Scroll Feed',
+      'socialIntroScrollDesc':
+          'Swipe up to browse the next reels and posts in your feed.',
+      'socialIntroCreateTitle': 'Create Post',
+      'socialIntroCreateDesc':
+          'Record videos, shoot photos, or go live. Share your moment in a tap.',
+      'socialIntroServicesTitle': 'Services',
+      'socialIntroServicesDesc':
+          'Browse and book services — shopping, food, and more.',
+      'socialIntroSkip': 'Skip',
+      'socialIntroNext': 'Next',
+      'socialIntroBack': 'Back',
+      'socialIntroGetStarted': 'Get Started',
       // Social navigation
       'socialMessengerTitle': 'Messenger',
       'socialMessengerDescription':
@@ -1440,6 +1455,20 @@ class AppLocalizations {
       'dashboardNavMessenger': 'الرسائل',
       'dashboardNavRoom': 'الخدمات',
       'dashboardNavProfile': 'الملف الشخصي',
+      'dashboardNavCreate': 'إنشاء',
+      'socialIntroScrollTitle': 'تمرير الخلاصة',
+      'socialIntroScrollDesc':
+          'اسحب لأعلى لتصفح الريلز والمنشورات التالية في خلاصتك.',
+      'socialIntroCreateTitle': 'إنشاء منشور',
+      'socialIntroCreateDesc':
+          'سجّل فيديوهات، التقط صوراً، أو ابدأ بثاً مباشراً. شارك لحظتك بضغطة.',
+      'socialIntroServicesTitle': 'الخدمات',
+      'socialIntroServicesDesc':
+          'تصفح واحجز الخدمات — التسوق والطعام والمزيد.',
+      'socialIntroSkip': 'تخطي',
+      'socialIntroNext': 'التالي',
+      'socialIntroBack': 'رجوع',
+      'socialIntroGetStarted': 'ابدأ الآن',
       // Social navigation
       'socialMessengerTitle': 'الرسائل',
       'socialMessengerDescription': 'ابق على تواصل مع أصدقائك وعملائك.',
