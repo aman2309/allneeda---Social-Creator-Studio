@@ -271,10 +271,19 @@ class _UserProfilePageState extends State<UserProfilePage>
   }
 
   Future<void> _handleFollow(BuildContext context) async {
-    if (widget.userId.isEmpty) return;
+    final routeUserId = widget.userId.trim();
+    if (routeUserId.isEmpty) return;
+
+    setState(() => _isFollowLoading = true);
+    final followingMongoId = await _ensureFollowingMongoId(context);
+    if (mounted) setState(() => _isFollowLoading = false);
+
+    final apiUserId = followingMongoId?.trim() ?? routeUserId;
+    if (apiUserId.isEmpty) return;
+
     setState(() => _isFollowed = true);
     final provider = context.read<FriendRequestProvider>();
-    final success = await provider.followUser(widget.userId);
+    final success = await provider.followUser(apiUserId);
     if (mounted) {
       final alreadySent = provider.isFriendRequestAlreadySent;
       if (success || alreadySent) {

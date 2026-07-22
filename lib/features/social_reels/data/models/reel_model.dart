@@ -82,6 +82,7 @@ class ReelModel extends Reel {
     super.pinVideo,
     super.audienceControl,
     super.viewCount,
+    super.creatorMongoId,
     super.options,
     super.vsItem1,
     super.vsItem2,
@@ -472,10 +473,13 @@ class ReelModel extends Reel {
   factory ReelModel.fromJson(Map<String, dynamic> json) {
     // Handle created_by which can be an object or int
     int? createdByValue;
+    String? creatorMongoId;
     if (json['created_by'] != null) {
       if (json['created_by'] is Map<String, dynamic>) {
-        // If it's an object, extract user_id
-        createdByValue = json['created_by']['user_id'] as int?;
+        final creatorObj = json['created_by'] as Map<String, dynamic>;
+        // If it's an object, extract user_id and mongo _id
+        createdByValue = creatorObj['user_id'] as int?;
+        creatorMongoId = creatorObj['_id']?.toString();
       } else if (json['created_by'] is int) {
         createdByValue = json['created_by'] as int;
       }
@@ -557,6 +561,7 @@ class ReelModel extends Reel {
           json['businessTag'] ?? json['businessTags'] ?? json['BusinessTag'],
         ),
         createdBy: createdByValue,
+        creatorMongoId: creatorMongoId,
 
         qrCode: (json['qrCode'] ??
             json['QrCode'] ??

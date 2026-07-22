@@ -516,19 +516,19 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
                                     sessionStatus ==
                                         LiveSessionStatus.recordingFailed) ...[
                                   SizedBox(height: 8.h),
-                                  Text(
-                                    sessionStatus ==
-                                            LiveSessionStatus.recordingUploading
-                                        ? 'Please wait while we post your replay.'
-                                        : (sessionStatus ==
-                                                LiveSessionStatus.recordingFailed
-                                            ? 'Something went wrong while publishing.'
-                                            : 'Check back shortly for the replay.'),
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.white70,
-                                      fontSize: 14.sp,
-                                    ),
-                                  ),
+                                  // Text(
+                                  //   sessionStatus ==
+                                  //           LiveSessionStatus.recordingUploading
+                                  //       ? 'Please wait while we post your replay.'
+                                  //       : (sessionStatus ==
+                                  //               LiveSessionStatus.recordingFailed
+                                  //           ? 'Something went wrong while publishing.'
+                                  //           : 'Check back shortly for the replay.'),
+                                  //   style: GoogleFonts.poppins(
+                                  //     color: Colors.white70,
+                                  //     fontSize: 14.sp,
+                                  //   ),
+                                  // ),
                                 ],
                                 if (sessionStatus ==
                                         LiveSessionStatus.recordingUploading ||
@@ -661,7 +661,6 @@ class _LiveVideoCommentInputState extends State<_LiveVideoCommentInput> {
               widget.commentController.selection = TextSelection.fromPosition(
                 TextPosition(offset: widget.commentController.text.length),
               );
-              Navigator.pop(ctx);
             },
             onSoundToggle: () {
               setState(() {

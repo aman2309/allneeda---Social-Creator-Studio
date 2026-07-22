@@ -32,6 +32,7 @@ class SocialLiveCommentList extends StatefulWidget {
 
 class _SocialLiveCommentListState extends State<SocialLiveCommentList> {
   final ScrollController _scrollController = ScrollController();
+  bool _isVisible = true;
 
   /// Approximate height used only to size the scrollable viewport. Individual
   /// comments can grow beyond this when their text wraps onto more lines.
@@ -90,26 +91,73 @@ class _SocialLiveCommentListState extends State<SocialLiveCommentList> {
     // index 0 is at the bottom.
     final reversedComments = widget.comments.reversed.toList();
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
-      child: ListView.builder(
-        controller: _scrollController,
-        reverse: true,
-        padding: EdgeInsets.only(bottom: 16.h),
-        physics: widget.scrollable
-            ? const BouncingScrollPhysics()
-            : const NeverScrollableScrollPhysics(),
-        itemCount: reversedComments.length,
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: EdgeInsets.only(bottom: padding.h),
-            child: _CommentItem(
-              comment: reversedComments[index],
-              compact: widget.compact,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () {
+            setState(() {
+              _isVisible = !_isVisible;
+            });
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+            margin: EdgeInsets.only(bottom: 8.h),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.4),
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.1),
+                width: 0.5,
+              ),
             ),
-          );
-        },
-      ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  _isVisible ? Icons.visibility : Icons.visibility_off,
+                  color: Colors.white,
+                  size: 14.w,
+                ),
+                SizedBox(width: 6.w),
+                Text(
+                  _isVisible ? 'Hide Comments' : 'Show Comments',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: Colors.white,
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_isVisible)
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: ListView.builder(
+              controller: _scrollController,
+              reverse: true,
+              shrinkWrap: true,
+              padding: EdgeInsets.only(bottom: 4.h),
+              physics:
+                  widget.scrollable
+                      ? const BouncingScrollPhysics()
+                      : const NeverScrollableScrollPhysics(),
+              itemCount: reversedComments.length,
+              itemBuilder: (context, index) {
+                return Padding(
+                  padding: EdgeInsets.only(bottom: padding.h),
+                  child: _CommentItem(
+                    comment: reversedComments[index],
+                    compact: widget.compact,
+                  ),
+                );
+              },
+            ),
+          ),
+      ],
     );
   }
 }

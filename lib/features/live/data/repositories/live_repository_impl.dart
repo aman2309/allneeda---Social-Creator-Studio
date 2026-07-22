@@ -137,6 +137,16 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
   }
 
   @override
+  Future<void> acceptModeratorInvite({required String liveId}) async {
+    await _remoteDataSource.acceptModeratorInvite(liveId: liveId);
+  }
+
+  @override
+  Future<void> declineModeratorInvite({required String liveId}) async {
+    await _remoteDataSource.declineModeratorInvite(liveId: liveId);
+  }
+
+  @override
   Future<void> removeModerator({
     required String liveId,
     required String userId,

@@ -57,6 +57,15 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
   String? _activeLiveId;
   final Set<String> _activeLiveAliases = <String>{};
+  final Set<String> _requestedLiveIds = <String>{};
+
+  bool hasRequested(String liveId) => _requestedLiveIds.contains(liveId);
+
+  String? _currentUserId;
+  void setCurrentUserId(String? userId) {
+    _currentUserId = userId;
+    notifyListeners();
+  }
 
   bool _matchesActiveLiveId(
     String candidate, {
@@ -259,7 +268,10 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   bool _isViewerLoading = false;
   bool _isRemovingViewer = false;
 
-  List<LiveViewer> get viewers => _filteredViewers;
+  List<LiveViewer> get viewers => _filteredViewers.where((v) {
+    if (_currentUserId == null) return true;
+    return v.userId != _currentUserId && v.user.id != _currentUserId;
+  }).toList();
 
   bool get isViewerLoading => _isViewerLoading;
 
@@ -274,7 +286,24 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   bool get isStatsLoading => _isStatsLoading;
 
   int? _viewerCount;
-  int get viewerCount => _viewerCount ?? _liveStats?.viewerCount ?? 0;
+  int get viewerCount {
+    int count = _viewerCount ?? _liveStats?.viewerCount ?? 0;
+
+    // Check if current user is broadcasting (Host or Co-host)
+    final isBroadcaster = _participants.values.any((p) => p.isLocal);
+
+    // Check if current user is in viewer list
+    final isViewer =
+        _currentUserId != null &&
+        _viewers.any((v) => v.userId == _currentUserId);
+
+    // If I'm broadcasting or in the viewers list, decrement count for display
+    if (isBroadcaster || isViewer) {
+      count = (count - 1).clamp(0, 999999);
+    }
+    return count;
+  }
+
   bool get hasRealtimeStats => _viewerCount != null;
 
   String get liveDuration => _liveStats?.duration ?? "00:00:00";
@@ -1124,11 +1153,15 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     );
 
     // 1. Update status in list if present
-    final index = _liveStreams.indexWhere(
-      (s) => s.id == liveId || s.socialMediaLiveId.toString() == liveId,
-    );
-    if (index != -1) {
-      _liveStreams[index] = _liveStreams[index].copyWith(status: false);
+    try {
+      final index = _liveStreams.indexWhere(
+        (s) => s.id == liveId || s.socialMediaLiveId.toString() == liveId,
+      );
+      if (index != -1) {
+        _liveStreams[index] = _liveStreams[index].copyWith(status: false);
+      }
+    } catch (e) {
+      debugPrint('[LIVE_SESSION][LIST_UPDATE_ERROR] error=$e');
     }
 
     if (_matchesActiveLiveId(liveId, allowWhenNoActiveLive: true)) {
@@ -1339,9 +1372,10 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       }
 
       if (refresh || page == 1) {
-        _liveStreams = response.data;
+        _liveStreams = List<SocialMediaLive>.from(response.data);
       } else {
-        _liveStreams = [..._liveStreams, ...response.data];
+        _liveStreams = List<SocialMediaLive>.from(_liveStreams)
+          ..addAll(response.data);
       }
 
       _currentPage = response.currentPage;
@@ -1668,6 +1702,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
     try {
       await _repository.requestToJoinLive(liveId: liveId);
+      _requestedLiveIds.add(liveId);
       debugPrint('[LIVE_PROVIDER][REQUEST_JOIN] SUCCESS for liveId: $liveId');
       _isRequestingToJoin = false;
       notifyListeners();
@@ -1745,6 +1780,28 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     } catch (e) {
       _error = e.toString();
       _processingRequestUserId = null;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> acceptModeratorInvite({required String liveId}) async {
+    try {
+      await _repository.acceptModeratorInvite(liveId: liveId);
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> declineModeratorInvite({required String liveId}) async {
+    try {
+      await _repository.declineModeratorInvite(liveId: liveId);
+      return true;
+    } catch (e) {
+      _error = e.toString();
       notifyListeners();
       return false;
     }

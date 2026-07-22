@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/domain/entities/notification_setting.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/providers/profile_settings_provider.dart';
 import 'package:provider/provider.dart';
@@ -54,19 +53,13 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
 
     // Use existing values from profile setting if available, otherwise use defaults
     final existingSetting = provider.profileSetting;
-    provider
-        .saveSettings(
-          smsAlerts: existingSetting?.smsAlerts ?? false,
-          appTheme: existingSetting?.appTheme ?? 'Red & White',
-          termsCondition: existingSetting?.termsCondition ?? false,
-          privacyPolicy: existingSetting?.privacyPolicy ?? false,
-          notifications: notifications,
-        )
-        .then((_) {
-          if (provider.error == null) {
-            AppSnackbar.showSuccess('Settings saved successfully');
-          }
-        });
+    provider.saveSettings(
+      smsAlerts: existingSetting?.smsAlerts ?? false,
+      appTheme: existingSetting?.appTheme ?? 'Red & White',
+      termsCondition: existingSetting?.termsCondition ?? false,
+      privacyPolicy: existingSetting?.privacyPolicy ?? false,
+      notifications: notifications,
+    );
   }
 
   @override

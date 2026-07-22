@@ -4752,6 +4752,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                                     ) ??
                                     'Follow',
                                 creatorId: widget.data.creatorId,
+                                creatorMongoId: widget.data.creatorMongoId,
                                 createdAt: widget.data.createdAt,
                                 initialFollowed: isCreatorFollowed,
                                 reelId: widget.data.reelId,
@@ -4984,6 +4985,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                                 ) ??
                                 'Follow',
                             creatorId: widget.data.creatorId,
+                            creatorMongoId: widget.data.creatorMongoId,
                             createdAt: widget.data.createdAt,
                             initialFollowed: isCreatorFollowed,
                             reelId: widget.data.reelId,
@@ -6043,6 +6045,7 @@ class _CreatorChip extends StatefulWidget {
     this.initialFollowed = false,
     this.reelId,
     this.isCompact = false,
+    this.creatorMongoId,
   });
 
   final String avatarAsset;
@@ -6050,6 +6053,7 @@ class _CreatorChip extends StatefulWidget {
   final String creatorSubtitle;
   final String followLabel;
   final String? creatorId;
+  final String? creatorMongoId;
   final DateTime? createdAt;
   final VoidCallback? onTap;
   final bool initialFollowed;
@@ -6378,8 +6382,9 @@ class _CreatorChipState extends State<_CreatorChip> {
                     onTap: _isFollowRequestInProgress
                         ? null
                         : () async {
-                            if (widget.creatorId == null ||
-                                widget.creatorId!.isEmpty) {
+                            final creatorId = widget.creatorMongoId ?? widget.creatorId;
+                            if (creatorId == null ||
+                                creatorId.isEmpty) {
                               return;
                             }
 
@@ -6396,7 +6401,7 @@ class _CreatorChipState extends State<_CreatorChip> {
                                 );
 
                             final success = await friendRequestProvider
-                                .sendRequest(widget.creatorId ?? '');
+                                .sendRequest(creatorId);
 
                             if (!mounted) return;
                             final alreadySent = friendRequestProvider
@@ -6406,7 +6411,7 @@ class _CreatorChipState extends State<_CreatorChip> {
                               context
                                   .read<SocialReelProvider>()
                                   .updateCreatorFollowed(
-                                    widget.creatorId!,
+                                    creatorId,
                                     true,
                                   );
                               if (widget.reelId != null) {
@@ -7518,6 +7523,7 @@ DashboardFeedItemData mapReelToDashboardFeedItem(
     vsItem2: reel.vsItem2,
 
     isAudioPost: isAudioReel,
+    creatorMongoId: reel.creatorMongoId,
   );
 }
 
@@ -7637,6 +7643,7 @@ class DashboardFeedItemData {
     this.options,
     this.vsItem1,
     this.vsItem2,
+    this.creatorMongoId,
   });
 
   final List<String> imageAssets;
@@ -7658,6 +7665,8 @@ class DashboardFeedItemData {
   final ReelVsItem? vsItem1;
 
   final ReelVsItem? vsItem2;
+
+  final String? creatorMongoId;
 
   /// Get the first/primary image asset for backwards compatibility
   String get imageAsset => imageAssets.isNotEmpty ? imageAssets.first : '';

@@ -21,8 +21,11 @@ class Notification extends Equatable {
     this.realPostId,
     this.reelMongoId,
     this.senderUserId,
+    this.senderMongoUserId,
     this.liveHostUserId,
     this.liveHostMongoUserId,
+    this.actionType,
+    this.actionStatus,
   });
 
   final String id;
@@ -48,11 +51,22 @@ class Notification extends Equatable {
   /// Numeric user id of the actor (liker, sharer, commenter).
   final int? senderUserId;
 
+  /// Mongo `_id` of the notification actor when included by the API.
+  final String? senderMongoUserId;
+
   /// Live host numeric user id when [SocialMedia_Live_id] is populated.
   final int? liveHostUserId;
 
   /// Live host Mongo user id when [SocialMedia_Live_id] is populated.
   final String? liveHostMongoUserId;
+
+  /// Backend action discriminator for notification-driven workflows.
+  final String? actionType;
+
+  /// Only pending actions should render Accept/Decline controls.
+  final String? actionStatus;
+
+  bool get hasPendingAction => actionStatus?.toLowerCase() == 'pending';
 
   /// True when this notification is for a live invitation (has SocialMedia_Live_id).
   bool get isLiveNotification =>
@@ -78,7 +92,10 @@ class Notification extends Equatable {
     realPostId,
     reelMongoId,
     senderUserId,
+    senderMongoUserId,
     liveHostUserId,
     liveHostMongoUserId,
+    actionType,
+    actionStatus,
   ];
 }

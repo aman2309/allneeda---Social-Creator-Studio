@@ -97,52 +97,62 @@ class InboxNotificationCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        GestureDetector(
-                          onTap: isLoading ? null : onKebabTap,
-                          behavior: HitTestBehavior.opaque,
-                          child: Padding(
-                            padding: EdgeInsets.all(4.r),
-                            child: Icon(
-                              Icons.more_horiz,
-                              size: 20.r,
-                              color: AppColors.textSecondaryDark,
+                        if (actions.isEmpty)
+                          GestureDetector(
+                            onTap: isLoading ? null : onKebabTap,
+                            behavior: HitTestBehavior.opaque,
+                            child: Padding(
+                              padding: EdgeInsets.all(4.r),
+                              child: Icon(
+                                Icons.more_horiz,
+                                size: 20.r,
+                                color: AppColors.textSecondaryDark,
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: isLoading
-                          ? SizedBox(
-                              width: 18.r,
-                              height: 18.r,
-                              child: const CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.inboxPrimaryAction,
+                    if (actions.isEmpty)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: isLoading
+                            ? SizedBox(
+                                width: 18.r,
+                                height: 18.r,
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.inboxPrimaryAction,
+                                ),
+                              )
+                            : Text(
+                                timeAgo,
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.textSecondaryDark,
+                                  fontSize: 12.sp,
+                                ),
                               ),
-                            )
-                          : Text(
-                              timeAgo,
-                              style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.textSecondaryDark,
-                                fontSize: 12.sp,
+                      ),
+                    if (actions.isNotEmpty) ...[
+                      SizedBox(height: 12.h),
+                      Row(
+                        children: [
+                          for (
+                            var index = 0;
+                            index < actions.length;
+                            index++
+                          ) ...[
+                            if (index > 0) SizedBox(width: 10.w),
+                            Expanded(
+                              child: _InboxActionButton(
+                                label: actions[index].label,
+                                style: actions[index].style,
+                                onPressed: isLoading
+                                    ? null
+                                    : actions[index].onPressed,
                               ),
                             ),
-                    ),
-                    if (actions.isNotEmpty) ...[
-                      Wrap(
-                        spacing: 8.w,
-                        runSpacing: 8.h,
-                        children: actions
-                            .map(
-                              (a) => _InboxActionButton(
-                                label: a.label,
-                                style: a.style,
-                                onPressed: isLoading ? null : a.onPressed,
-                              ),
-                            )
-                            .toList(),
+                          ],
+                        ],
                       ),
                     ],
                   ],
@@ -240,7 +250,7 @@ class _InboxActionButton extends StatelessWidget {
         return _FilledButton(
           label: label,
           // backgroundColor: AppColors.inboxPrimaryAction,
-          backgroundColor: Color(0xFF880084),
+          backgroundColor: const Color(0xFFFF1B6D),
           onPressed: onPressed,
         );
       case InboxActionStyle.outline:
@@ -249,7 +259,7 @@ class _InboxActionButton extends StatelessWidget {
         return _FilledButton(
           label: label,
           // backgroundColor: AppColors.inboxFollowingBg,
-          backgroundColor: Color(0xFF880084),
+          backgroundColor: const Color(0xFFFF1B6D),
           onPressed: onPressed,
         );
     }
@@ -271,18 +281,20 @@ class _FilledButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: backgroundColor,
-      borderRadius: BorderRadius.circular(8.r),
+      borderRadius: BorderRadius.circular(24.r),
       child: InkWell(
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(8.r),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-          child: Text(
-            label,
-            style: AppTypography.labelMedium.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-              fontSize: 12.sp,
+        borderRadius: BorderRadius.circular(24.r),
+        child: SizedBox(
+          height: 44.h,
+          child: Center(
+            child: Text(
+              label,
+              style: AppTypography.labelMedium.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+                fontSize: 14.sp,
+              ),
             ),
           ),
         ),
@@ -301,22 +313,23 @@ class _OutlineButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(8.r),
+      borderRadius: BorderRadius.circular(24.r),
       child: InkWell(
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(8.r),
+        borderRadius: BorderRadius.circular(24.r),
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+          height: 44.h,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8.r),
-            border: Border.all(color: Colors.white, width: 1.5),
+            borderRadius: BorderRadius.circular(24.r),
+            border: Border.all(color: const Color(0xFF3A3A3A)),
           ),
           child: Text(
             label,
             style: AppTypography.labelMedium.copyWith(
               color: Colors.white,
-              fontWeight: FontWeight.w600,
-              fontSize: 12.sp,
+              fontWeight: FontWeight.w500,
+              fontSize: 14.sp,
             ),
           ),
         ),

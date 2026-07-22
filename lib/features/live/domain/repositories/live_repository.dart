@@ -53,6 +53,10 @@ abstract class SocialMediaLiveRepository {
     required String userId,
   });
 
+  Future<void> acceptModeratorInvite({required String liveId});
+
+  Future<void> declineModeratorInvite({required String liveId});
+
   Future<void> removeModerator({
     required String liveId,
     required String userId,

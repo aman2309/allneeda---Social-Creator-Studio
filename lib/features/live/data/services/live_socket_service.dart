@@ -60,6 +60,10 @@ abstract class LiveSocketService {
   Stream<String> get coHostRemoved;
   Stream<LiveCoHostMediaStateEvent> get coHostMediaState;
   Stream<List<LiveCoHostJoinedEvent>> get participantsSnapshot;
+  Stream<Map<String, dynamic>> get moderatorInviteReceived;
+  Stream<Map<String, dynamic>> get moderatorInviteAccepted;
+  Stream<Map<String, dynamic>> get moderatorInviteDeclined;
+  Stream<Map<String, dynamic>> get moderatorAdded;
 
   Future<void> dispose();
 }
@@ -102,6 +106,14 @@ class LiveSocketServiceImpl implements LiveSocketService {
       StreamController<LiveCoHostMediaStateEvent>.broadcast();
   final _participantsSnapshotController =
       StreamController<List<LiveCoHostJoinedEvent>>.broadcast();
+  final _moderatorInviteReceivedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _moderatorInviteAcceptedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _moderatorInviteDeclinedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _moderatorAddedController =
+      StreamController<Map<String, dynamic>>.broadcast();
 
   @override
   Stream<LiveStatsEvent> get stats => _statsController.stream;
@@ -151,6 +163,18 @@ class LiveSocketServiceImpl implements LiveSocketService {
   @override
   Stream<List<LiveCoHostJoinedEvent>> get participantsSnapshot =>
       _participantsSnapshotController.stream;
+  @override
+  Stream<Map<String, dynamic>> get moderatorInviteReceived =>
+      _moderatorInviteReceivedController.stream;
+  @override
+  Stream<Map<String, dynamic>> get moderatorInviteAccepted =>
+      _moderatorInviteAcceptedController.stream;
+  @override
+  Stream<Map<String, dynamic>> get moderatorInviteDeclined =>
+      _moderatorInviteDeclinedController.stream;
+  @override
+  Stream<Map<String, dynamic>> get moderatorAdded =>
+      _moderatorAddedController.stream;
 
   @override
   Future<void> connect({
@@ -426,6 +450,20 @@ class LiveSocketServiceImpl implements LiveSocketService {
       }
     });
 
+    _bindMapEvent(
+      'live:moderator-invite-received',
+      _moderatorInviteReceivedController,
+    );
+    _bindMapEvent(
+      'live:moderator-invite-accepted',
+      _moderatorInviteAcceptedController,
+    );
+    _bindMapEvent(
+      'live:moderator-invite-declined',
+      _moderatorInviteDeclinedController,
+    );
+    _bindMapEvent('live:moderator-added', _moderatorAddedController);
+
     _socket!.off('live:cohost-left');
     _socket!.on('live:cohost-left', (data) {
       debugPrint('[LIVE_SOCKET][COHOST_LEFT] data=$data');
@@ -476,6 +514,21 @@ class LiveSocketServiceImpl implements LiveSocketService {
         _participantsSnapshotController.add(list);
       } catch (e) {
         debugPrint('[LIVE_SOCKET][PARTICIPANTS_SNAPSHOT_PARSE_ERROR] error=$e');
+      }
+    });
+  }
+
+  void _bindMapEvent(
+    String eventName,
+    StreamController<Map<String, dynamic>> controller,
+  ) {
+    _socket!.off(eventName);
+    _socket!.on(eventName, (data) {
+      debugPrint('[LIVE_SOCKET][$eventName] data=$data');
+      try {
+        controller.add(Map<String, dynamic>.from(data as Map));
+      } catch (error) {
+        debugPrint('[LIVE_SOCKET][$eventName][PARSE_ERROR] error=$error');
       }
     });
   }
@@ -705,5 +758,17 @@ class LiveSocketServiceImpl implements LiveSocketService {
     _liveStateChangedController.close();
     _sessionSnapshotController.close();
     _connectionStatusController.close();
+    _guestRequestReceivedController.close();
+    _guestRequestAcceptedController.close();
+    _guestRequestRejectedController.close();
+    _coHostJoinedController.close();
+    _coHostLeftController.close();
+    _coHostRemovedController.close();
+    _coHostMediaStateController.close();
+    _participantsSnapshotController.close();
+    _moderatorInviteReceivedController.close();
+    _moderatorInviteAcceptedController.close();
+    _moderatorInviteDeclinedController.close();
+    _moderatorAddedController.close();
   }
 }

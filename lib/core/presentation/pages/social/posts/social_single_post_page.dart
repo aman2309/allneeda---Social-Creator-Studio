@@ -238,6 +238,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
       myVote: _post!.myVote,
       voteSummary: _post!.voteSummary,
       allowComments: ReelAllowCommentsLookup.instance.commentsEnabled(_post!),
+      creatorMongoId: _post!.creatorMongoId,
     );
   }
 
@@ -1677,6 +1678,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
                                       ) ??
                                       'Follow',
                                   creatorId: creatorId,
+                                  creatorMongoId: _feedData!.creatorMongoId,
                                   createdAt: _feedData!.createdAt,
                                   initialFollowed: initialFollowed,
                                   onTap: () {
@@ -1965,6 +1967,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
                                   localizations.translate('dashboardFollow') ??
                                   'Follow',
                               creatorId: creatorId,
+                              creatorMongoId: _feedData!.creatorMongoId,
                               createdAt: _feedData!.createdAt,
                               initialFollowed: initialFollowed,
                               onTap: () {
@@ -2164,6 +2167,7 @@ class _FeedItemData {
     this.myVote,
     this.voteSummary,
     this.allowComments = true,
+    this.creatorMongoId,
   });
 
   final List<String> imageAssets;
@@ -2173,6 +2177,7 @@ class _FeedItemData {
   final String creatorNameKey;
   final int? reelId;
   final String? creatorId;
+  final String? creatorMongoId;
   final String creatorSubtitleKey;
   final String overlayWordKey;
   final String captionKey;
@@ -2231,6 +2236,7 @@ class _CreatorChip extends StatefulWidget {
     required this.creatorSubtitle,
     required this.followLabel,
     this.creatorId,
+    this.creatorMongoId,
     this.createdAt,
     this.initialFollowed = false,
     this.onTap,
@@ -2241,6 +2247,7 @@ class _CreatorChip extends StatefulWidget {
   final String creatorSubtitle;
   final String followLabel;
   final String? creatorId;
+  final String? creatorMongoId;
   final DateTime? createdAt;
   final bool initialFollowed;
   final VoidCallback? onTap;
@@ -2404,8 +2411,9 @@ class _CreatorChipState extends State<_CreatorChip> {
                     onTap: _isLoading
                         ? null
                         : () async {
-                            if (widget.creatorId != null &&
-                                widget.creatorId!.isNotEmpty) {
+                            final creatorId = widget.creatorMongoId ?? widget.creatorId;
+                            if (creatorId != null &&
+                                creatorId.isNotEmpty) {
                               setState(() {
                                 _isLoading = true;
                               });
@@ -2416,7 +2424,7 @@ class _CreatorChipState extends State<_CreatorChip> {
                                     listen: false,
                                   );
                               final success = await friendRequestProvider
-                                  .sendRequest(widget.creatorId!);
+                                  .sendRequest(creatorId);
 
                               if (mounted) {
                                 final alreadySent = friendRequestProvider

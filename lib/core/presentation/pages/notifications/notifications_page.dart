@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
-import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
@@ -251,7 +250,6 @@ class _NotificationCard extends StatelessWidget {
       ),
       onDismissed: (direction) {
         provider.deleteNotificationById(notification.notificationId);
-        AppSnackbar.showSuccess('Notification deleted', context: context);
       },
       child: GestureDetector(
         onTap: () async {

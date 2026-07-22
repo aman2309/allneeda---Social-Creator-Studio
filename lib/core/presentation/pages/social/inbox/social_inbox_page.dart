@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,13 +10,10 @@ import 'package:mr_amani_customer_app/core/network/dio_client.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/widgets/inbox_notification_card.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_messages_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
-import 'package:mr_amani_customer_app/features/live/data/datasources/agora_live_service.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/core/widgets/error/error_widget.dart';
-import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/providers/chat_provider.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/entities/notification.dart'
@@ -26,6 +22,7 @@ import 'package:mr_amani_customer_app/features/notifications/presentation/provid
 import 'package:mr_amani_customer_app/features/social_reels/data/datasources/social_reel_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/reel_response_model.dart';
 import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/data/datasources/user_profile_remote_data_source.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -40,8 +37,6 @@ class SocialInboxPage extends StatefulWidget {
 
 class _SocialInboxPageState extends State<SocialInboxPage> {
   late final NotificationProvider _notificationProvider;
-  final LiveStreamingService _liveStreamingService =
-      LiveStreamingService.instance;
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _notificationSearchController =
       TextEditingController();
@@ -91,44 +86,6 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
       _notificationsLoaded = true;
       _notificationProvider.loadNotifications();
     }
-  }
-
-  /// Get numeric user_id for accept/reject API (backend expects numeric string).
-  Future<String> _getNumericUserId(BuildContext context) async {
-    final profileProvider = context.read<ProfileProvider>();
-    final userId = profileProvider.userProfile?.userId;
-    if (userId != null && userId > 0) {
-      return userId.toString();
-    }
-    try {
-      final token = await TokenStorage.getAccessToken();
-      if (token != null && token.isNotEmpty) {
-        final parts = token.split('.');
-        if (parts.length == 3) {
-          var payload = parts[1];
-          switch (payload.length % 4) {
-            case 1:
-              payload += '===';
-              break;
-            case 2:
-              payload += '==';
-              break;
-            case 3:
-              payload += '=';
-              break;
-          }
-          final decoded = utf8.decode(base64Url.decode(payload));
-          final json = jsonDecode(decoded) as Map<String, dynamic>;
-          final uid = json['user_id'] as int?;
-          if (uid != null) return uid.toString();
-        }
-      }
-    } catch (_) {}
-    final stored = await TokenStorage.getUserId();
-    if (stored != null && stored.isNotEmpty) {
-      if (RegExp(r'^\d+$').hasMatch(stored)) return stored;
-    }
-    return '';
   }
 
   /// Called when user navigates to this tab to refresh list.
@@ -232,58 +189,42 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     return '${firstName[0]}${lastName[0]}'.toUpperCase();
   }
 
-  bool _isEndedLiveNotification(NotificationEntity.Notification notification) {
-    final message = notification.notification.toLowerCase();
-    return message.contains(' was live') ||
-        message.contains('live ended') ||
-        message.contains('ended live');
-  }
-
-  /// Accept/Reject apply only to live session invitations, not status updates.
-  bool _isLiveInvitationNotification(
-    NotificationEntity.Notification notification,
-  ) {
-    final message = notification.notification.toLowerCase();
-    return message.contains('invited you to') ||
-        message.contains('invited you');
-  }
-
   List<InboxNotificationAction> _buildActionsForNotification(
     BuildContext context,
     NotificationEntity.Notification notification,
   ) {
     final l10n = AppLocalizations.of(context);
 
-    if (notification.isLiveNotification &&
-        _isLiveInvitationNotification(notification) &&
-        !_isEndedLiveNotification(notification) &&
-        notification.socialMediaLiveId != null &&
-        notification.socialMediaLiveId!.isNotEmpty) {
+    if (notification.hasPendingAction &&
+        (notification.actionType == 'live_join_request' ||
+            notification.actionType == 'moderator_invite')) {
       return [
+        InboxNotificationAction(
+          label: l10n?.translate('inboxDecline') ?? 'Decline',
+          style: InboxActionStyle.outline,
+          onPressed: () =>
+              _respondToLiveAction(context, notification, accept: false),
+        ),
         InboxNotificationAction(
           label: l10n?.translate('inboxAccept') ?? 'Accept',
           style: InboxActionStyle.primary,
-          onPressed: () => _handleAcceptLive(context, notification),
-        ),
-        InboxNotificationAction(
-          label: l10n?.translate('inboxReject') ?? 'Reject',
-          style: InboxActionStyle.outline,
-          onPressed: () => _handleRejectLive(context, notification),
+          onPressed: () =>
+              _respondToLiveAction(context, notification, accept: true),
         ),
       ];
     }
 
-    if (notification.friendRequestId != null) {
+    if (notification.friendRequestId?.isNotEmpty ?? false) {
       return [
+        InboxNotificationAction(
+          label: l10n?.translate('inboxDecline') ?? 'Decline',
+          style: InboxActionStyle.outline,
+          onPressed: () => _handleRejectFriendRequest(context, notification),
+        ),
         InboxNotificationAction(
           label: l10n?.translate('inboxAccept') ?? 'Accept',
           style: InboxActionStyle.primary,
           onPressed: () => _handleAcceptFriendRequest(context, notification),
-        ),
-        InboxNotificationAction(
-          label: l10n?.translate('inboxReject') ?? 'Reject',
-          style: InboxActionStyle.outline,
-          onPressed: () => _handleRejectFriendRequest(context, notification),
         ),
       ];
     }
@@ -514,7 +455,6 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     if (!context.mounted) return;
 
     if (profileUserId == null || profileUserId.isEmpty) {
-      AppSnackbar.showError('Unable to open profile', context: context);
       return;
     }
 
@@ -630,7 +570,6 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
           final postId = await _resolvePostIdFromNotification(notification);
           if (!context.mounted) return;
           if (postId == null) {
-            AppSnackbar.showError('Unable to open this post', context: context);
             return;
           }
           if (action == _InboxNotificationTapAction.openPostComments) {
@@ -650,81 +589,68 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     }
   }
 
-  Future<void> _handleAcceptLive(
+  Future<void> _respondToLiveAction(
     BuildContext context,
-    NotificationEntity.Notification notification,
-  ) async {
+    NotificationEntity.Notification notification, {
+    required bool accept,
+  }) async {
     final liveMongoId = notification.socialMediaLiveId;
+    if (liveMongoId == null || liveMongoId.isEmpty) return;
 
-    if (liveMongoId == null || liveMongoId.isEmpty) {
-      if (context.mounted) {
-        AppSnackbar.showError('Unable to accept invitation', context: context);
-      }
-      return;
-    }
-
-    // Accept API expects numeric user_id (e.g. "47"), not Mongo _id
-    final effectiveUserId = await _getNumericUserId(context);
-    if (effectiveUserId.isEmpty) {
-      if (context.mounted) {
-        AppSnackbar.showError('Please sign in to accept', context: context);
-      }
-      return;
-    }
+    if (_processingNotificationId != null) return;
+    setState(() => _processingNotificationId = notification.notificationId);
 
     try {
-      final success = await _liveStreamingService.joinAsCohost(
-        liveMongoId,
-        effectiveUserId,
-      );
-
-      if (!context.mounted) return;
-
-      if (success) {
-        context.push(
-          AppRoutes.socialCreate,
-          extra: {
-            'cohost': true,
-            'liveMongoId': liveMongoId,
-            'isAudioOnly': _liveStreamingService.isCohostAudioOnly,
-            'isAntMedia': _liveStreamingService.isAntMediaCohost,
-            'antMediaRoomId': _liveStreamingService.antMediaRoomId,
-            'antMediaStreamId': _liveStreamingService.antMediaStreamId,
-          },
-        );
+      final liveProvider = di.sl<SocialMediaLiveProvider>();
+      late final bool success;
+      if (notification.actionType == 'moderator_invite') {
+        success = accept
+            ? await liveProvider.acceptModeratorInvite(liveId: liveMongoId)
+            : await liveProvider.declineModeratorInvite(liveId: liveMongoId);
+      } else if (notification.actionType == 'live_join_request') {
+        final requesterMongoId = await _resolveRequesterMongoId(notification);
+        if (requesterMongoId == null) return;
+        success = accept
+            ? await liveProvider.acceptGuestRequest(
+                liveId: liveMongoId,
+                userId: requesterMongoId,
+              )
+            : await liveProvider.rejectGuestRequest(
+                liveId: liveMongoId,
+                userId: requesterMongoId,
+              );
       } else {
-        AppSnackbar.showError('Failed to join live', context: context);
+        return;
       }
-    } catch (e) {
-      if (context.mounted) {
-        AppSnackbar.showError('Error: $e', context: context);
+
+      if (success && context.mounted) {
+        await _notificationProvider.refreshNotifications();
       }
+    } finally {
+      if (mounted) setState(() => _processingNotificationId = null);
     }
   }
 
-  Future<void> _handleRejectLive(
-    BuildContext context,
+  Future<String?> _resolveRequesterMongoId(
     NotificationEntity.Notification notification,
   ) async {
-    final liveMongoId = notification.socialMediaLiveId;
+    final direct = notification.senderMongoUserId?.trim();
+    final mongoPattern = RegExp(r'^[a-f0-9]{24}$', caseSensitive: false);
+    if (direct != null && mongoPattern.hasMatch(direct)) return direct;
 
-    if (liveMongoId == null || liveMongoId.isEmpty) return;
-
-    // Reject API expects numeric user_id (e.g. "47"), not Mongo _id
-    final effectiveUserId = await _getNumericUserId(context);
-    if (effectiveUserId.isEmpty) return;
-
-    final success = await _liveStreamingService.rejectLiveInvitation(
-      liveMongoId,
-      effectiveUserId,
-    );
-    if (context.mounted) {
-      if (success) {
-        _notificationProvider.refreshNotifications();
-        AppSnackbar.showSuccess('Invitation rejected', context: context);
-      } else {
-        AppSnackbar.showError('Failed to reject', context: context);
-      }
+    final numericId = notification.senderUserId ?? notification.createdBy;
+    if (numericId == null || numericId <= 0) return null;
+    try {
+      final response = await di
+          .sl<UserProfileRemoteDataSource>()
+          .getUserProfileById('$numericId');
+      final mongoId = response.data?.id.trim();
+      return mongoId != null && mongoPattern.hasMatch(mongoId) ? mongoId : null;
+    } catch (error) {
+      debugPrint(
+        '[INBOX][LIVE_REQUESTER_RESOLVE_ERROR] userId=$numericId error=$error',
+      );
+      return null;
     }
   }
 
@@ -745,12 +671,6 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
         notification.notificationId,
       );
       await _notificationProvider.refreshNotifications();
-      // AppSnackbar.showSuccess('Now following', context: context);
-    } else {
-      AppSnackbar.showError(
-        friendRequestProvider.error?.message ?? 'Failed to follow',
-        context: context,
-      );
     }
   }
 
@@ -771,13 +691,6 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
         notification.notificationId,
       );
       await _notificationProvider.refreshNotifications();
-      if (!context.mounted) return;
-      AppSnackbar.showSuccess('Removed from requests', context: context);
-    } else {
-      AppSnackbar.showError(
-        friendRequestProvider.error?.message ?? 'Failed to remove',
-        context: context,
-      );
     }
   }
 
@@ -1206,19 +1119,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                     Navigator.pop(modalContext);
                     final success = await _notificationProvider
                         .deleteNotificationById(notification.notificationId);
-                    if (!mounted) return;
-                    if (success) {
-                      AppSnackbar.showSuccess(
-                        'Notification hidden',
-                        context: scaffoldContext,
-                      );
-                    } else {
-                      AppSnackbar.showError(
-                        _notificationProvider.error?.message ??
-                            'Failed to hide',
-                        context: scaffoldContext,
-                      );
-                    }
+                    if (!mounted || !success) return;
                   },
                 ),
                 ListTile(
@@ -1228,9 +1129,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                     size: 22.r,
                   ),
                   title: FutureBuilder<bool>(
-                    future: di.sl<UserBlockProvider>().isUserBlocked(
-                      notification.userId,
-                    ),
+                    future: _isNotificationSenderBlocked(notification),
                     builder: (_, snapshot) {
                       final isBlocked = snapshot.data ?? false;
                       final label = isBlocked ? 'Unblock' : 'Block';
@@ -1247,29 +1146,26 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                   ),
                   onTap: () async {
                     Navigator.pop(modalContext);
+                    final targetMongoId = await _resolveBlockTargetMongoId(
+                      notification,
+                    );
+                    if (!mounted) return;
+                    if (targetMongoId == null) {
+                      return;
+                    }
                     final blockProvider = di.sl<UserBlockProvider>();
                     final isBlocked = await blockProvider.isUserBlocked(
-                      notification.userId,
+                      targetMongoId,
                     );
                     final success = isBlocked
-                        ? await blockProvider.unblockUser(notification.userId)
-                        : await blockProvider.blockUser(notification.userId);
+                        ? await blockProvider.unblockUser(targetMongoId)
+                        : await blockProvider.blockUser(targetMongoId);
                     if (!mounted) return;
                     if (success) {
                       await _notificationProvider.deleteNotificationById(
                         notification.notificationId,
                       );
                       _notificationProvider.refreshNotifications();
-                      AppSnackbar.showSuccess(
-                        isBlocked ? 'User unblocked' : 'User blocked',
-                        context: scaffoldContext,
-                      );
-                    } else {
-                      AppSnackbar.showError(
-                        blockProvider.error ??
-                            'Failed to ${isBlocked ? 'unblock' : 'block'}',
-                        context: scaffoldContext,
-                      );
                     }
                   },
                 ),
@@ -1279,6 +1175,44 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
         );
       },
     );
+  }
+
+  Future<bool> _isNotificationSenderBlocked(
+    NotificationEntity.Notification notification,
+  ) async {
+    final mongoId = await _resolveBlockTargetMongoId(notification);
+    if (mongoId == null) return false;
+    return di.sl<UserBlockProvider>().isUserBlocked(mongoId);
+  }
+
+  Future<String?> _resolveBlockTargetMongoId(
+    NotificationEntity.Notification notification,
+  ) async {
+    final directCandidates = <String?>[
+      notification.liveHostMongoUserId,
+      notification.senderMongoUserId,
+      notification.userId,
+    ];
+    final mongoPattern = RegExp(r'^[a-f0-9]{24}$', caseSensitive: false);
+    for (final candidate in directCandidates) {
+      final value = candidate?.trim();
+      if (value != null && mongoPattern.hasMatch(value)) return value;
+    }
+
+    final numericId = _profileUserIdFromNotification(notification);
+    if (numericId == null || numericId <= 0) return null;
+    try {
+      final response = await di
+          .sl<UserProfileRemoteDataSource>()
+          .getUserProfileById('$numericId');
+      final mongoId = response.data?.id.trim();
+      if (mongoId != null && mongoPattern.hasMatch(mongoId)) return mongoId;
+    } catch (error) {
+      debugPrint(
+        '[INBOX][BLOCK_TARGET_RESOLVE_ERROR] userId=$numericId error=$error',
+      );
+    }
+    return null;
   }
 }
 

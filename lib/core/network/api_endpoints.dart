@@ -375,6 +375,12 @@ class ApiEndpoints {
   static String inviteModerator(String liveId) =>
       "/social/api/v2/SocialMedia_Live/moderators/invite/$liveId";
 
+  static String acceptModeratorInvite(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/moderators/accept/$liveId";
+
+  static String declineModeratorInvite(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/moderators/decline/$liveId";
+
   static String removeModerator(String liveId) =>
       "/social/api/v2/SocialMedia_Live/moderators/$liveId";
 

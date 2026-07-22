@@ -1041,8 +1041,7 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                                 onTap: _isFollowLoading
                                     ? null
                                     : () async {
-                                        final creatorId = widget.reel.createdBy
-                                            ?.toString();
+                                        final creatorId = widget.reel.creatorMongoId ?? widget.reel.createdBy?.toString();
                                         if (creatorId != null &&
                                             creatorId.isNotEmpty) {
                                           setState(

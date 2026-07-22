@@ -2165,24 +2165,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
       hideEndingProgress();
 
-      // The session is now terminal for all participants. Replay processing is
-      // a separate post-live decision and must never delay live termination.
-      bool shouldPublish = false;
-      if (mounted) {
-        final result = await LiveEndDialogs.showPublishReplayDialog(context);
-        shouldPublish = result == true;
-      }
-
-      // Handle publishing if chosen.
-      if (shouldPublish && liveId != null) {
-        debugPrint('[LIVE_REPLAY][PUBLISH_START]');
-        final success = await provider
-            .publishReplay(); // Calls recording/publish
-        if (success && mounted) {
-          AppSnackbar.showSuccess('Replay published successfully.');
-        }
-      }
-
       await _exitLiveVideoMode();
     } catch (e, s) {
       debugPrint('[LIVE_REPLAY][END_ERROR] error=$e');
@@ -3537,224 +3519,199 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           _provider,
           // if (_provider.useAntMedia) _antMediaService,
         ]),
-        builder: (context, _) => SocialLiveWithVideoView(
-          titleController: _provider.titleController,
-          selectedFriends: _provider.selectedFriends,
-          cameraPreview: cameraPreview,
-          commentManager: _liveStreamingManager.commentManager,
-          socialMediaLiveId: _liveStreamingService.currentLiveId,
-          audienceCount: _liveStreamingService.audienceCount,
-          selectedSongTitle: _provider.selectedSong?.title,
-          onRemoveSong: () => _provider.setSelectedSong(null),
-          onRemoveFriend: (index) {
-            _provider.removeFriend(index);
+        builder: (context, _) => PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return;
+            _handleLiveVideoCloseOrEnd();
           },
-          onMusicTap: () async {
-            final song = await AddSongBottomSheet.show(context);
-            if (song != null) {
-              _provider.setSelectedSong(song);
-            }
-          },
-          onEndLive: _handleLiveVideoCloseOrEnd,
-          onEffectsTap: () async {
-            final EffectItem? selected = await EffectsBottomSheet.show(context);
-            if (selected != null) {
-              await _applySelectedEffect(selected);
-            }
-          },
-          onShareTap: () {
-            LiveShareBottomSheet.show(
-              context,
-              shareText: "liveUrl",
-              liveId: _liveStreamingService.currentLiveMongoId.toString(),
-              title: "Live Stream",
-            );
-          },
-          onMoreTap: () {
-            LiveSettingsBottomSheet.show(
-              context,
-              provider: _provider,
-              liveId: _liveStreamingService.currentLiveMongoId.toString(),
-            );
-          },
-          onClose: _handleLiveVideoCloseOrEnd,
-          // onBringFriendsTap: () async {
-          //   // final selectedFriends = await BringFriendsBottomSheet.show(context);
-          //   final selectedFriends = await BringFriendsV2BottomSheet.show(context);
-          //   if (selectedFriends != null && selectedFriends.isNotEmpty) {
-          //     // Send invite for each selected friend (one API call per user)
-          //     for (final friend in selectedFriends) {
-          //       await _inviteFriendToLive(friend);
-          //     }
-          //     _provider.setSelectedFriends(selectedFriends);
-          //   }
-          // },
-
-          // onBringFriendsTap: () async {
-          //
-          //   final invited =
-          //   await BringFriendsV2BottomSheet.show(
-          //     context,
-          //     liveId: _liveStreamingService.currentLiveMongoId??''
-          //   );
-          //
-          //   if (invited == true) {
-          //
-          //     context
-          //         .read<SocialMediaLiveProvider>()
-          //         .getInviteGuestList(
-          //       liveId: _liveStreamingService.currentLiveMongoId ??'',
-          //     );
-          //
-          //   }
-          //
-          // },
-          onBringFriendsTap: () async {
-            final liveProvider = context.read<SocialMediaLiveProvider>();
-
-            final invited = await BringFriendsV2BottomSheet.show(
-              context,
-              liveId: _liveStreamingService.currentLiveMongoId ?? '',
-              provider: liveProvider,
-            );
-
-            if (invited == true) {
-              liveProvider.getInviteGuestList(
-                liveId: _liveStreamingService.currentLiveMongoId ?? '',
-              );
-            }
-          },
-
-          onRecordTap: () async {
-            if (_provider.isRecording) {
-              await _handleLiveVideoCloseOrEnd();
-            } else {
-              await _startLiveStreaming();
-            }
-          },
-          isRecording: _provider.isRecording,
-          isStartingLive: _provider.isStartingLive,
-          recordingDuration: _provider.recordingDuration,
-          selectedModeIndex: _provider.selectedModeIndex,
-          modeLabels: modeLabels,
-          onModeTap: (index) async {
-            _provider.setSelectedModeIndex(index);
-            // Stop recording if switching modes
-            if (_provider.isRecording) {
-              _stopRecording();
-            }
-            // Navigate to Audio Record page when Audio mode is selected (index 6)
-            if (index == 6) {
-              context.push(AppRoutes.socialAudioRecord);
-            }
-            // Show Live options bottom sheet when Live is clicked (index 5)
-            if (index == 5) {
-              final option = await LiveOptionsBottomSheet.show(context);
-              if (option == LiveOptionType.video) {
-                // Check microphone permission (no request - use PermissionHelper)
-                if (!mounted) return;
-                final hasMic = await PermissionHelper.instance.checkForFeature(
-                  context,
-                  permission: Permission.microphone,
-                  featureName: 'live streaming',
-                );
-                if (!hasMic) return;
-                // Ask if user wants to use Agora or Ant Media
-                if (mounted) {
-                  final choice = await RestreamChoiceBottomSheet.show(context);
-                  if (choice == null) return; // User cancelled
-
-                  _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
-                  _provider.setUseRestream(false);
-
-                  if (_provider.useAntMedia) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Connecting to Ant Media...'),
-                        duration: Duration(seconds: 1),
-                      ),
-                    );
-                  } else {
-                    _restreamService.clear();
-                  }
-                }
-
-                // Initialize Agora with video preview before setting live mode (only when not using Ant Media)
-                if (!_provider.useAntMedia &&
-                    !_liveStreamingService.isInitialized) {
-                  debugPrint(
-                    'Initializing Agora before entering live video mode...',
-                  );
-                  try {
-                    await _liveStreamingService.initialize();
-                    await _liveStreamingService.ensureVideoPreview(
-                      useFrontCamera: _provider.liveUseFrontCamera,
-                    );
-                    debugPrint(
-                      'Agora initialized with video preview before live mode',
-                    );
-                  } catch (e) {
-                    debugPrint(
-                      'Failed to initialize Agora before live mode: $e',
-                    );
-                    // Continue anyway - will initialize when starting live
-                  }
-                }
-
-                // Set Live with Video mode
-                _provider.setLiveWithVideo(true);
-                _provider.setLiveWithAudio(false);
-                _provider.setSelectedModeIndex(5); // Keep Live selected
-              } else if (option == LiveOptionType.audio) {
-                // Ask if user wants Agora or Ant Media (same as video)
-                if (mounted) {
-                  final choice = await RestreamChoiceBottomSheet.show(context);
-                  if (choice == null) return;
-                  _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
-                  _provider.setUseRestream(false);
-                  if (_provider.useAntMedia) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Ant Media audio live ready'),
-                        duration: Duration(seconds: 1),
-                      ),
-                    );
-                  }
-                }
-                _provider.setLiveWithAudio(true);
-                _provider.setLiveWithVideo(false);
-                _provider.setMicExpanded(true);
-                _provider.setSelectedModeIndex(5); // Keep Live selected
-              } else {
-                // User cancelled, reset to previous mode
-                _provider.setSelectedModeIndex(3); // Reset to Photo
+          child: SocialLiveWithVideoView(
+            titleController: _provider.titleController,
+            selectedFriends: _provider.selectedFriends,
+            cameraPreview: cameraPreview,
+            commentManager: _liveStreamingManager.commentManager,
+            socialMediaLiveId: _liveStreamingService.currentLiveId,
+            audienceCount: _liveStreamingService.audienceCount,
+            selectedSongTitle: _provider.selectedSong?.title,
+            onRemoveSong: () => _provider.setSelectedSong(null),
+            onRemoveFriend: (index) {
+              _provider.removeFriend(index);
+            },
+            onMusicTap: () async {
+              final song = await AddSongBottomSheet.show(context);
+              if (song != null) {
+                _provider.setSelectedSong(song);
               }
-            } else {
-              // Reset Live with Video and Live with Audio when switching to other modes
-              _provider.setLiveWithVideo(false);
-              _provider.setLiveWithAudio(false);
-            }
-            // Show Tag Business bottom sheet when Tag Business is selected (index 8)
-            if (index == 8) {
-              await TagBusinessBottomSheet.show(context);
-            }
-          },
-          onCameraSwitchTap: () async {
-            if (_liveStreamingService.isInitialized) {
-              await _liveStreamingService.switchCamera();
-            } else if (_provider.useDeepARCamera) {
-              await DeepARService.instance.switchCamera();
-            } else {
-              await _cameraManager.switchCamera();
-            }
-            if (_provider.mainTabIndex == 3) {
-              _provider.toggleLiveCameraFacing();
-            }
-          },
-          onFlashTap: _onToggleFlash,
-          isTorchOn: _provider.isTorchOn,
-          useAntMedia: _provider.useAntMedia,
-          onGoalTap: _onGoalTap,
+            },
+            onEndLive: _handleLiveVideoCloseOrEnd,
+            onEffectsTap: () async {
+              final EffectItem? selected = await EffectsBottomSheet.show(context);
+              if (selected != null) {
+                await _applySelectedEffect(selected);
+              }
+            },
+            onShareTap: () {
+              LiveShareBottomSheet.show(
+                context,
+                shareText: "liveUrl",
+                liveId: _liveStreamingService.currentLiveMongoId.toString(),
+                title: "Live Stream",
+              );
+            },
+            onMoreTap: () {
+              LiveSettingsBottomSheet.show(
+                context,
+                provider: _provider,
+                liveId: _liveStreamingService.currentLiveMongoId.toString(),
+              );
+            },
+            onClose: _handleLiveVideoCloseOrEnd,
+            onBringFriendsTap: () async {
+              final liveProvider = context.read<SocialMediaLiveProvider>();
+
+              final invited = await BringFriendsV2BottomSheet.show(
+                context,
+                liveId: _liveStreamingService.currentLiveMongoId ?? '',
+                provider: liveProvider,
+              );
+
+              if (invited == true) {
+                liveProvider.getInviteGuestList(
+                  liveId: _liveStreamingService.currentLiveMongoId ?? '',
+                );
+              }
+            },
+            onRecordTap: () async {
+              if (_provider.isRecording) {
+                await _handleLiveVideoCloseOrEnd();
+              } else {
+                await _startLiveStreaming();
+              }
+            },
+            isRecording: _provider.isRecording,
+            isStartingLive: _provider.isStartingLive,
+            recordingDuration: _provider.recordingDuration,
+            selectedModeIndex: _provider.selectedModeIndex,
+            modeLabels: modeLabels,
+            onModeTap: (index) async {
+              _provider.setSelectedModeIndex(index);
+              // Stop recording if switching modes
+              if (_provider.isRecording) {
+                _stopRecording();
+              }
+              // Navigate to Audio Record page when Audio mode is selected (index 6)
+              if (index == 6) {
+                context.push(AppRoutes.socialAudioRecord);
+              }
+              // Show Live options bottom sheet when Live is clicked (index 5)
+              if (index == 5) {
+                final option = await LiveOptionsBottomSheet.show(context);
+                if (option == LiveOptionType.video) {
+                  // Check microphone permission (no request - use PermissionHelper)
+                  if (!mounted) return;
+                  final hasMic = await PermissionHelper.instance.checkForFeature(
+                    context,
+                    permission: Permission.microphone,
+                    featureName: 'live streaming',
+                  );
+                  if (!hasMic) return;
+                  // Ask if user wants to use Agora or Ant Media
+                  if (mounted) {
+                    final choice = await RestreamChoiceBottomSheet.show(context);
+                    if (choice == null) return; // User cancelled
+
+                    _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+                    _provider.setUseRestream(false);
+
+                    if (_provider.useAntMedia) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Connecting to Ant Media...'),
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
+                    } else {
+                      _restreamService.clear();
+                    }
+                  }
+
+                  // Initialize Agora with video preview before setting live mode (only when not using Ant Media)
+                  if (!_provider.useAntMedia &&
+                      !_liveStreamingService.isInitialized) {
+                    debugPrint(
+                      'Initializing Agora before entering live video mode...',
+                    );
+                    try {
+                      await _liveStreamingService.initialize();
+                      await _liveStreamingService.ensureVideoPreview(
+                        useFrontCamera: _provider.liveUseFrontCamera,
+                      );
+                      debugPrint(
+                        'Agora initialized with video preview before live mode',
+                      );
+                    } catch (e) {
+                      debugPrint(
+                        'Failed to initialize Agora before live mode: $e',
+                      );
+                      // Continue anyway - will initialize when starting live
+                    }
+                  }
+
+                  // Set Live with Video mode
+                  _provider.setLiveWithVideo(true);
+                  _provider.setLiveWithAudio(false);
+                  _provider.setSelectedModeIndex(5); // Keep Live selected
+                } else if (option == LiveOptionType.audio) {
+                  // Ask if user wants Agora or Ant Media (same as video)
+                  if (mounted) {
+                    final choice = await RestreamChoiceBottomSheet.show(context);
+                    if (choice == null) return;
+                    _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+                    _provider.setUseRestream(false);
+                    if (_provider.useAntMedia) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Ant Media audio live ready'),
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
+                    }
+                  }
+                  _provider.setLiveWithAudio(true);
+                  _provider.setLiveWithVideo(false);
+                  _provider.setMicExpanded(true);
+                  _provider.setSelectedModeIndex(5); // Keep Live selected
+                } else {
+                  // User cancelled, reset to previous mode
+                  _provider.setSelectedModeIndex(3); // Reset to Photo
+                }
+              } else {
+                // Reset Live with Video and Live with Audio when switching to other modes
+                _provider.setLiveWithVideo(false);
+                _provider.setLiveWithAudio(false);
+              }
+              // Show Tag Business bottom sheet when Tag Business is selected (index 8)
+              if (index == 8) {
+                await TagBusinessBottomSheet.show(context);
+              }
+            },
+            onCameraSwitchTap: () async {
+              if (_liveStreamingService.isInitialized) {
+                await _liveStreamingService.switchCamera();
+              } else if (_provider.useDeepARCamera) {
+                await DeepARService.instance.switchCamera();
+              } else {
+                await _cameraManager.switchCamera();
+              }
+              if (_provider.mainTabIndex == 3) {
+                _provider.toggleLiveCameraFacing();
+              }
+            },
+            onFlashTap: _onToggleFlash,
+            isTorchOn: _provider.isTorchOn,
+            useAntMedia: _provider.useAntMedia,
+            onGoalTap: _onGoalTap,
+          ),
         ),
       );
     }
@@ -4463,180 +4420,174 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
       return ListenableBuilder(
         listenable: _liveStreamingService,
-        builder: (context, _) => SocialLiveWithAudioView(
-          titleController: _provider.liveTitleController,
-          isMicExpanded: _provider.isMicExpanded,
-          selectedFriends: _provider.selectedFriends,
-          isStartingLive: _provider.isStartingLive,
-          profileImageUrl: userImageUrl,
-          commentManager: _liveStreamingManager.commentManager,
-          socialMediaLiveId: _liveStreamingService.currentLiveId,
-          audienceCount: _liveStreamingService.audienceCount,
-          onRemoveFriend: (index) {
-            _provider.removeFriend(index);
+        builder: (context, _) => PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return;
+            _handleLiveAudioCloseOrEnd();
           },
-          onToggleMic: () {
-            _provider.toggleMicExpanded();
-          },
-          onMusicTap: () async {
-            final song = await AddSongBottomSheet.show(context);
-            if (song != null) {
-              _provider.setSelectedSong(song);
-            }
-          },
-          // onClose: _handleLiveVideoCloseOrEnd,
-          onShareTap: () {
-            LiveShareBottomSheet.show(
-              context,
-              shareText: "liveUrl",
-              liveId: _liveStreamingService.currentLiveMongoId.toString(),
-              title: "Live Stream",
-            );
-          },
-
-          onClose: () async {
-            await _handleLiveAudioCloseOrEnd();
-          },
-          // onBringFriendsTap: () async {
-          //   // final selectedFriends = await BringFriendsBottomSheet.show(context);
-          //   final selectedFriends = await BringFriendsV2BottomSheet.show(context);
-          //   if (selectedFriends != null && selectedFriends.isNotEmpty) {
-          //     // Send invite for each selected friend (one API call per user)
-          //     for (final friend in selectedFriends) {
-          //       await _inviteFriendToLive(friend);
-          //     }
-          //     _provider.setSelectedFriends(selectedFriends);
-          //   }
-          // },
-          onBringFriendsTap: () async {
-            final liveProvider = context.read<SocialMediaLiveProvider>();
-
-            final invited = await BringFriendsV2BottomSheet.show(
-              context,
-              liveId: _liveStreamingService.currentLiveMongoId ?? '',
-              provider: liveProvider,
-            );
-
-            if (invited == true) {
-              liveProvider.getInviteGuestList(
-                liveId: _liveStreamingService.currentLiveMongoId ?? '',
-              );
-            }
-          },
-
-          onRecordTap: () async {
-            // Handle record action for live audio (Agora or Ant Media)
-            if (_provider.isRecording) {
-              await _handleLiveAudioCloseOrEnd();
-            } else {
-              await _startAudioLiveStreaming();
-            }
-          },
-          isRecording: _provider.isRecording,
-          recordingDuration: _provider.recordingDuration,
-          selectedModeIndex: _provider.selectedModeIndex,
-          modeLabels: modeLabels,
-          onModeTap: (index) async {
-            _provider.setSelectedModeIndex(index);
-            // Stop recording if switching modes
-            if (_provider.isRecording) {
-              _stopRecording();
-            }
-            // Navigate to Audio Record page when Audio mode is selected (index 6)
-            if (index == 6) {
-              context.push(AppRoutes.socialAudioRecord);
-            }
-            // Show Live options bottom sheet when Live is clicked (index 5)
-            if (index == 5) {
-              final option = await LiveOptionsBottomSheet.show(context);
-              if (option == LiveOptionType.video) {
-                // Check microphone permission (no request - use PermissionHelper)
-                if (!mounted) return;
-                final hasMic = await PermissionHelper.instance.checkForFeature(
-                  context,
-                  permission: Permission.microphone,
-                  featureName: 'live streaming',
-                );
-                if (!hasMic) return;
-                // Ask if user wants to use Agora or Ant Media
-                if (mounted) {
-                  final choice = await RestreamChoiceBottomSheet.show(context);
-                  if (choice == null) return; // User cancelled
-
-                  _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
-                  _provider.setUseRestream(false);
-
-                  if (_provider.useAntMedia) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Connecting to Ant Media...'),
-                        duration: Duration(seconds: 1),
-                      ),
-                    );
-                  } else {
-                    _restreamService.clear();
-                  }
-                }
-
-                // Initialize Agora when not using Ant Media
-                if (!_provider.useAntMedia &&
-                    !_liveStreamingService.isInitialized) {
-                  try {
-                    await _liveStreamingService.initialize();
-                    await _liveStreamingService.ensureVideoPreview(
-                      useFrontCamera: _provider.liveUseFrontCamera,
-                    );
-                  } catch (e) {
-                    debugPrint('Failed to initialize Agora: $e');
-                  }
-                }
-
-                // Set Live with Video mode
-                _provider.setLiveWithVideo(true);
-                _provider.setLiveWithAudio(false);
-                _provider.setSelectedModeIndex(5); // Keep Live selected
-              } else if (option == LiveOptionType.audio) {
-                // Ask if user wants Agora or Ant Media (same as video)
-                if (mounted) {
-                  final choice = await RestreamChoiceBottomSheet.show(context);
-                  if (choice == null) return;
-                  _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
-                  _provider.setUseRestream(false);
-                  if (_provider.useAntMedia) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Ant Media audio live ready'),
-                        duration: Duration(seconds: 1),
-                      ),
-                    );
-                  }
-                }
-                _provider.setLiveWithAudio(true);
-                _provider.setLiveWithVideo(false);
-                _provider.setMicExpanded(true);
-                _provider.setSelectedModeIndex(5); // Keep Live selected
-              } else {
-                // User cancelled, reset to previous mode
-                _provider.setSelectedModeIndex(3); // Reset to Photo
+          child: SocialLiveWithAudioView(
+            titleController: _provider.liveTitleController,
+            isMicExpanded: _provider.isMicExpanded,
+            selectedFriends: _provider.selectedFriends,
+            isStartingLive: _provider.isStartingLive,
+            profileImageUrl: userImageUrl,
+            commentManager: _liveStreamingManager.commentManager,
+            socialMediaLiveId: _liveStreamingService.currentLiveId,
+            audienceCount: _liveStreamingService.audienceCount,
+            onRemoveFriend: (index) {
+              _provider.removeFriend(index);
+            },
+            onToggleMic: () {
+              _provider.toggleMicExpanded();
+            },
+            onMusicTap: () async {
+              final song = await AddSongBottomSheet.show(context);
+              if (song != null) {
+                _provider.setSelectedSong(song);
               }
-            } else {
-              // Reset Live with Video and Live with Audio when switching to other modes
-              _provider.setLiveWithVideo(false);
-              _provider.setLiveWithAudio(false);
-            }
-            // Show Tag Business bottom sheet when Tag Business is selected (index 8)
-            if (index == 8) {
-              await TagBusinessBottomSheet.show(context);
-            }
-          },
-          onGoalTap: _onGoalTap,
-          onMoreTap: () {
-            LiveSettingsBottomSheet.show(
-              context,
-              provider: _provider,
-              liveId: _liveStreamingService.currentLiveMongoId.toString(),
-            );
-          },
+            },
+            // onClose: _handleLiveVideoCloseOrEnd,
+            onShareTap: () {
+              LiveShareBottomSheet.show(
+                context,
+                shareText: "liveUrl",
+                liveId: _liveStreamingService.currentLiveMongoId.toString(),
+                title: "Live Stream",
+              );
+            },
+            onClose: () async {
+              await _handleLiveAudioCloseOrEnd();
+            },
+            onBringFriendsTap: () async {
+              final liveProvider = context.read<SocialMediaLiveProvider>();
+
+              final invited = await BringFriendsV2BottomSheet.show(
+                context,
+                liveId: _liveStreamingService.currentLiveMongoId ?? '',
+                provider: liveProvider,
+              );
+
+              if (invited == true) {
+                liveProvider.getInviteGuestList(
+                  liveId: _liveStreamingService.currentLiveMongoId ?? '',
+                );
+              }
+            },
+            onRecordTap: () async {
+              // Handle record action for live audio (Agora or Ant Media)
+              if (_provider.isRecording) {
+                await _handleLiveAudioCloseOrEnd();
+              } else {
+                await _startAudioLiveStreaming();
+              }
+            },
+            isRecording: _provider.isRecording,
+            recordingDuration: _provider.recordingDuration,
+            selectedModeIndex: _provider.selectedModeIndex,
+            modeLabels: modeLabels,
+            onModeTap: (index) async {
+              _provider.setSelectedModeIndex(index);
+              // Stop recording if switching modes
+              if (_provider.isRecording) {
+                _stopRecording();
+              }
+              // Navigate to Audio Record page when Audio mode is selected (index 6)
+              if (index == 6) {
+                context.push(AppRoutes.socialAudioRecord);
+              }
+              // Show Live options bottom sheet when Live is clicked (index 5)
+              if (index == 5) {
+                final option = await LiveOptionsBottomSheet.show(context);
+                if (option == LiveOptionType.video) {
+                  // Check microphone permission (no request - use PermissionHelper)
+                  if (!mounted) return;
+                  final hasMic = await PermissionHelper.instance.checkForFeature(
+                    context,
+                    permission: Permission.microphone,
+                    featureName: 'live streaming',
+                  );
+                  if (!hasMic) return;
+                  // Ask if user wants to use Agora or Ant Media
+                  if (mounted) {
+                    final choice = await RestreamChoiceBottomSheet.show(context);
+                    if (choice == null) return; // User cancelled
+
+                    _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+                    _provider.setUseRestream(false);
+
+                    if (_provider.useAntMedia) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Connecting to Ant Media...'),
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
+                    } else {
+                      _restreamService.clear();
+                    }
+                  }
+
+                  // Initialize Agora when not using Ant Media
+                  if (!_provider.useAntMedia &&
+                      !_liveStreamingService.isInitialized) {
+                    try {
+                      await _liveStreamingService.initialize();
+                      await _liveStreamingService.ensureVideoPreview(
+                        useFrontCamera: _provider.liveUseFrontCamera,
+                      );
+                    } catch (e) {
+                      debugPrint('Failed to initialize Agora: $e');
+                    }
+                  }
+
+                  // Set Live with Video mode
+                  _provider.setLiveWithVideo(true);
+                  _provider.setLiveWithAudio(false);
+                  _provider.setSelectedModeIndex(5); // Keep Live selected
+                } else if (option == LiveOptionType.audio) {
+                  // Ask if user wants Agora or Ant Media (same as video)
+                  if (mounted) {
+                    final choice = await RestreamChoiceBottomSheet.show(context);
+                    if (choice == null) return;
+                    _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+                    _provider.setUseRestream(false);
+                    if (_provider.useAntMedia) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Ant Media audio live ready'),
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
+                    }
+                  }
+                  _provider.setLiveWithAudio(true);
+                  _provider.setLiveWithVideo(false);
+                  _provider.setMicExpanded(true);
+                  _provider.setSelectedModeIndex(5); // Keep Live selected
+                } else {
+                  // User cancelled, reset to previous mode
+                  _provider.setSelectedModeIndex(3); // Reset to Photo
+                }
+              } else {
+                // Reset Live with Video and Live with Audio when switching to other modes
+                _provider.setLiveWithVideo(false);
+                _provider.setLiveWithAudio(false);
+              }
+              // Show Tag Business bottom sheet when Tag Business is selected (index 8)
+              if (index == 8) {
+                await TagBusinessBottomSheet.show(context);
+              }
+            },
+            onGoalTap: _onGoalTap,
+            onMoreTap: () {
+              LiveSettingsBottomSheet.show(
+                context,
+                provider: _provider,
+                liveId: _liveStreamingService.currentLiveMongoId.toString(),
+              );
+            },
+          ),
         ),
       );
     }

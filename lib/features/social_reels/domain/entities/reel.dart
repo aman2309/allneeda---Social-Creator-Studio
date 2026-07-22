@@ -76,6 +76,7 @@ class Reel {
     this.pinVideo,
     this.audienceControl,
     this.viewCount, // ✅ ADD HERE (LAST SAFE)
+    this.creatorMongoId, // ✅ ADD MONGODB ID
     this.options,
     this.vsItem1,
     this.vsItem2,
@@ -105,6 +106,9 @@ class Reel {
   /// audienceControl: "public" | "18_plus". Null for old reels.
   final String? audienceControl;
   final int? viewCount;
+
+  /// MongoDB _id of the creator (for follow/unfollow APIs).
+  final String? creatorMongoId;
 
   final String id;
 

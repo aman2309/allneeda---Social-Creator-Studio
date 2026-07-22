@@ -90,7 +90,12 @@ class _ActiveLiveBroadcastOverlayState
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<SocialMediaLiveProvider>().getLiveStats(widget.liveId);
+      final provider = context.read<SocialMediaLiveProvider>();
+      provider.getLiveStats(widget.liveId);
+
+      final profileProvider = context.read<ProfileProvider>();
+      final currentUserId = profileProvider.userProfile?.id;
+      provider.setCurrentUserId(currentUserId);
     });
     if (widget.isRecording) {
       WakelockPlus.enable();
@@ -262,26 +267,17 @@ class _ActiveLiveBroadcastOverlayState
             left: 12.w,
             bottom: 140.h,
             width: 0.58.sw,
-            top: 130.h,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: ListenableBuilder(
-                    listenable: widget.commentManager,
-                    builder: (context, _) {
-                      final comments = widget.commentManager.comments;
-                      if (comments.isEmpty) return const SizedBox.shrink();
-                      return SocialLiveCommentList(
-                        comments: comments,
-                        compact: true,
-                        scrollable: true,
-                      );
-                    },
-                  ),
-                ),
-              ],
+            child: ListenableBuilder(
+              listenable: widget.commentManager,
+              builder: (context, _) {
+                final comments = widget.commentManager.comments;
+                if (comments.isEmpty) return const SizedBox.shrink();
+                return SocialLiveCommentList(
+                  comments: comments,
+                  compact: true,
+                  scrollable: true,
+                );
+              },
             ),
           ),
 

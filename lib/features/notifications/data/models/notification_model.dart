@@ -21,8 +21,11 @@ class NotificationModel extends Notification {
     super.realPostId,
     super.reelMongoId,
     super.senderUserId,
+    super.senderMongoUserId,
     super.liveHostUserId,
     super.liveHostMongoUserId,
+    super.actionType,
+    super.actionStatus,
   });
 
   /// Create model from JSON
@@ -57,13 +60,20 @@ class NotificationModel extends Notification {
           ? DateTime.parse(json['updated_at'] as String)
           : DateTime.now(),
       notificationId: json['Notification_id'] as int? ?? 0,
-      friendRequestId: json['friendRequest_id']?.toString(),
+      friendRequestId:
+          (json['friendRequest_id'] ??
+                  json['friendRequestId'] ??
+                  json['friend_request_id'])
+              ?.toString(),
       socialMediaLiveId: _parseSocialMediaLiveMongoId(json),
       realPostId: _parseRealPostId(json),
       reelMongoId: _parseReelMongoId(json),
       senderUserId: _parseSenderUserId(json) ?? _parseLiveHostUserId(json),
+      senderMongoUserId: _parseSenderMongoUserId(json),
       liveHostUserId: _parseLiveHostUserId(json),
       liveHostMongoUserId: _parseLiveHostMongoUserId(json),
+      actionType: json['actionType']?.toString(),
+      actionStatus: json['actionStatus']?.toString(),
     );
   }
 
@@ -86,6 +96,8 @@ class NotificationModel extends Notification {
       if (friendRequestId != null) 'friendRequest_id': friendRequestId,
       if (socialMediaLiveId != null) 'SocialMedia_Live_id': socialMediaLiveId,
       if (realPostId != null) 'Real_Post_id': realPostId,
+      if (actionType != null) 'actionType': actionType,
+      if (actionStatus != null) 'actionStatus': actionStatus,
     };
   }
 
@@ -137,6 +149,11 @@ class NotificationModel extends Notification {
 
   static int? _parseSenderUserId(Map<String, dynamic> json) {
     final sender = json['sender_id'] ?? json['sender'] ?? json['from_user'];
+    if (sender is int && sender > 0) return sender;
+    if (sender is String) {
+      final parsed = int.tryParse(sender);
+      if (parsed != null && parsed > 0) return parsed;
+    }
     if (sender is Map<String, dynamic>) {
       final uid = sender['user_id'] ?? sender['userId'] ?? sender['id'];
       if (uid is int && uid > 0) return uid;
@@ -149,6 +166,41 @@ class NotificationModel extends Notification {
     if (actorId is String) return int.tryParse(actorId);
 
     return _parseCreatedBy(json);
+  }
+
+  static String? _parseSenderMongoUserId(Map<String, dynamic> json) {
+    final sender =
+        json['sender_id'] ??
+        json['sender'] ??
+        json['from_user'] ??
+        json['actor'];
+    if (sender is Map<String, dynamic>) {
+      final id = sender['_id'] ?? sender['mongoId'] ?? sender['id'];
+      final value = id?.toString().trim();
+      if (value != null &&
+          RegExp(r'^[a-f0-9]{24}$', caseSensitive: false).hasMatch(value)) {
+        return value;
+      }
+    }
+    final value = sender?.toString().trim();
+    if (value != null &&
+        RegExp(r'^[a-f0-9]{24}$', caseSensitive: false).hasMatch(value)) {
+      return value;
+    }
+
+    final createdBy = json['created_by'];
+    if (createdBy is Map<String, dynamic>) {
+      final id = createdBy['_id'] ?? createdBy['mongoId'] ?? createdBy['id'];
+      final createdById = id?.toString().trim();
+      if (createdById != null &&
+          RegExp(
+            r'^[a-f0-9]{24}$',
+            caseSensitive: false,
+          ).hasMatch(createdById)) {
+        return createdById;
+      }
+    }
+    return null;
   }
 
   static String? _parseSocialMediaLiveMongoId(Map<String, dynamic> json) {

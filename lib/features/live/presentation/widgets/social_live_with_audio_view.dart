@@ -488,27 +488,27 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                                 //     fontWeight: FontWeight.w600,
                                 //   ),
                                 // ),
-                                if (sessionStatus ==
-                                        LiveSessionStatus.recordingProcessing ||
-                                    sessionStatus ==
-                                        LiveSessionStatus.recordingUploading ||
-                                    sessionStatus ==
-                                        LiveSessionStatus.recordingFailed) ...[
-                                  SizedBox(height: 8.h),
-                                  Text(
-                                    sessionStatus ==
-                                            LiveSessionStatus.recordingUploading
-                                        ? 'Please wait while we post your replay.'
-                                        : (sessionStatus ==
-                                                LiveSessionStatus.recordingFailed
-                                            ? 'Something went wrong while publishing.'
-                                            : 'Check back shortly for the replay.'),
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.white70,
-                                      fontSize: 14.sp,
-                                    ),
-                                  ),
-                                ],
+                                // if (sessionStatus ==
+                                //         LiveSessionStatus.recordingProcessing ||
+                                //     sessionStatus ==
+                                //         LiveSessionStatus.recordingUploading ||
+                                //     sessionStatus ==
+                                //         LiveSessionStatus.recordingFailed) ...[
+                                //   SizedBox(height: 8.h),
+                                  // Text(
+                                  //   sessionStatus ==
+                                  //           LiveSessionStatus.recordingUploading
+                                  //       ? 'Please wait while we post your replay.'
+                                  //       : (sessionStatus ==
+                                  //               LiveSessionStatus.recordingFailed
+                                  //           ? 'Something went wrong while publishing.'
+                                  //           : 'Check back shortly for the replay.'),
+                                  //   style: GoogleFonts.poppins(
+                                  //     color: Colors.white70,
+                                  //     fontSize: 14.sp,
+                                  //   ),
+                                  // ),
+                                // ],
                                 if (sessionStatus ==
                                         LiveSessionStatus.recordingUploading ||
                                     sessionStatus ==

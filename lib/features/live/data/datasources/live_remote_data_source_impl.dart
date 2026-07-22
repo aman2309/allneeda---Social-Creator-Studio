@@ -548,6 +548,45 @@ class SocialMediaLiveRemoteDataSourceImpl
   }
 
   @override
+  Future<void> acceptModeratorInvite({required String liveId}) async {
+    await _respondToModeratorInvite(
+      endpoint: ApiEndpoints.acceptModeratorInvite(liveId),
+      failureMessage: 'Failed to accept moderator invitation',
+    );
+  }
+
+  @override
+  Future<void> declineModeratorInvite({required String liveId}) async {
+    await _respondToModeratorInvite(
+      endpoint: ApiEndpoints.declineModeratorInvite(liveId),
+      failureMessage: 'Failed to decline moderator invitation',
+    );
+  }
+
+  Future<void> _respondToModeratorInvite({
+    required String endpoint,
+    required String failureMessage,
+  }) async {
+    try {
+      final response = await _dioClient.post(endpoint);
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(failureMessage, statusCode: response.statusCode);
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        throw NetworkException(e.message ?? 'Network Error');
+      }
+      throw ServerException(
+        e.response?.data?["message"] ?? e.message ?? failureMessage,
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
   Future<void> removeModerator({
     required String liveId,
     required String userId,

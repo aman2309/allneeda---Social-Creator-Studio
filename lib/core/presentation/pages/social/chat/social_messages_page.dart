@@ -14,7 +14,6 @@ import '../../../../localization/app_localizations.dart';
 import '../../../../navigation/app_routes.dart';
 import '../../../../themes/app_colors.dart';
 import '../../../../themes/app_typography.dart';
-import '../../../../widgets/error/error_widget.dart';
 import '../../../../widgets/inputs/app_text_field.dart';
 import '../../../../widgets/loaders/loading_indicator.dart';
 import 'social_chat_detail_page.dart' show SocialChatDetailArgs;
@@ -643,90 +642,103 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
                   ],
                 ),
               ),
-            // Inline error banner instead of full-screen error
             if (provider.error != null && !provider.isConnected)
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: AppErrorWidget(
-                  failure: provider.error!,
-                  onRetry: () {
-                    if (_kEnableChatSocketApis) {
-                      provider.connect();
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        color: Colors.white38,
+                        size: 42.r,
+                      ),
+                      SizedBox(height: 12.h),
+                      Text(
+                        'Messages are coming soon',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: Colors.white70,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else ...[
+              if (provider.isConnecting && !provider.isConnected)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Center(child: LoadingIndicator()),
+                ),
+              if (!widget.embedded)
+                _FilterSection(
+                  filters: filters,
+                  selectedIndex: _selectedFilterIndex,
+                  onFilterSelected: (index) async {
+                    // If selecting locked chats filter, authenticate first
+                    if (index == 2 && !_isAuthenticated) {
+                      final authenticated = await _authenticateWithBiometrics();
+                      if (!authenticated) {
+                        return; // Don't switch to locked chats if auth fails
+                      }
+                      setState(() {
+                        _isAuthenticated = true;
+                        _selectedFilterIndex = index;
+                      });
+                    } else {
+                      setState(() {
+                        _selectedFilterIndex = index;
+                        // Reset authentication when switching away from locked chats
+                        if (index != 2) {
+                          _isAuthenticated = false;
+                        }
+                      });
                     }
                   },
                 ),
-              ),
-            if (provider.isConnecting && !provider.isConnected)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Center(child: LoadingIndicator()),
-              ),
-            if (!widget.embedded)
-              _FilterSection(
-                filters: filters,
-                selectedIndex: _selectedFilterIndex,
-                onFilterSelected: (index) async {
-                  // If selecting locked chats filter, authenticate first
-                  if (index == 2 && !_isAuthenticated) {
-                    final authenticated = await _authenticateWithBiometrics();
-                    if (!authenticated) {
-                      return; // Don't switch to locked chats if auth fails
-                    }
+              if (!widget.embedded) SizedBox(height: 8.h),
+              if (_selectedFilterIndex == 2) // Locked chats section
+                _LockedChatsSection(
+                  localizations: localizations,
+                  isEditMode: _isLockedEditMode,
+                  onDonePressed: () {
                     setState(() {
-                      _isAuthenticated = true;
-                      _selectedFilterIndex = index;
+                      _isLockedEditMode = false;
+                      _selectedLockedMessages.clear();
                     });
-                  } else {
+                  },
+                  onEditPressed: () {
+                    // Not used - handled by onEditTapDown
+                  },
+                  onEditTapDown: (context, position) {
+                    _showLockedEditOptions(context, localizations, position);
+                  },
+                ),
+              if (_selectedFilterIndex == 4) // Archived section
+                _ArchivedSection(
+                  localizations: localizations,
+                  isEditMode: _isArchivedEditMode,
+                  onDonePressed: () {
                     setState(() {
-                      _selectedFilterIndex = index;
-                      // Reset authentication when switching away from locked chats
-                      if (index != 2) {
-                        _isAuthenticated = false;
-                      }
+                      _isArchivedEditMode = false;
+                      _selectedArchivedMessages.clear();
                     });
-                  }
-                },
-              ),
-            if (!widget.embedded) SizedBox(height: 8.h),
-            if (_selectedFilterIndex == 2) // Locked chats section
-              _LockedChatsSection(
-                localizations: localizations,
-                isEditMode: _isLockedEditMode,
-                onDonePressed: () {
-                  setState(() {
-                    _isLockedEditMode = false;
-                    _selectedLockedMessages.clear();
-                  });
-                },
-                onEditPressed: () {
-                  // Not used - handled by onEditTapDown
-                },
-                onEditTapDown: (context, position) {
-                  _showLockedEditOptions(context, localizations, position);
-                },
-              ),
-            if (_selectedFilterIndex == 4) // Archived section
-              _ArchivedSection(
-                localizations: localizations,
-                isEditMode: _isArchivedEditMode,
-                onDonePressed: () {
-                  setState(() {
-                    _isArchivedEditMode = false;
-                    _selectedArchivedMessages.clear();
-                  });
-                },
-                onEditPressed: () {
-                  // Not used - handled by onEditTapDown
-                },
-                onEditTapDown: (context, position) {
-                  _showArchivedEditOptions(context, localizations, position);
-                },
-              ),
-            if (_selectedFilterIndex == 4) SizedBox(height: 8.h),
-            if (provider.isLoading && provider.conversations.isEmpty)
-              const Expanded(child: Center(child: LoadingIndicator()))
-            else
-              Expanded(child: _buildMessagesList(localizations, provider)),
+                  },
+                  onEditPressed: () {
+                    // Not used - handled by onEditTapDown
+                  },
+                  onEditTapDown: (context, position) {
+                    _showArchivedEditOptions(context, localizations, position);
+                  },
+                ),
+              if (_selectedFilterIndex == 4) SizedBox(height: 8.h),
+              if (provider.isLoading && provider.conversations.isEmpty)
+                const Expanded(child: Center(child: LoadingIndicator()))
+              else
+                Expanded(child: _buildMessagesList(localizations, provider)),
+            ],
           ],
         );
       },
