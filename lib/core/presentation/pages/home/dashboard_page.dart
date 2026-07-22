@@ -19,8 +19,17 @@ import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/home/explore_page.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/business/reels/business_challenge_overlay.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/local/reels/local_challenge_overlay.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/opinion/reels/opinion_overlay.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/reels/quick_vote_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/reels/quick_vote_overlay.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/rating/reels/media_reply_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/rating/reels/rating_overlay.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/rating/reels/reply_options_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/rating/reels/text_reply_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/vs_challenge/reels/vs_challenge_bottomsheet.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/vs_challenge/reels/vs_challenge_overlay.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_streams_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_comments_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/providers/people_you_may_know_provider.dart';
@@ -1857,23 +1866,16 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     if (_quickVoteOptions.isEmpty) return;
 
     showModalBottomSheet(
-
       context: context,
-
       isScrollControlled: true,
-
       shape: const RoundedRectangleBorder(
-
         borderRadius: BorderRadius.vertical(
-
           top: Radius.circular(25),
-
         ),
 
       ),
 
       builder: (_) {
-
         return QuickVoteBottomSheet(
           question: widget.data.question ?? "",
           options: _quickVoteOptions,
@@ -1892,12 +1894,175 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
 
             if (!success) return;
 
-            Navigator.pop(context);
+            Navigator.pop(context, true);
+
+            if (!mounted) return;
+
+            await context.read<SocialReelProvider>().loadReels(
+              page: 1,
+              limit: 10,
+              search: '',
+              status: true,
+              sortBy: 'created_at',
+              sortOrder: 'desc',
+            );
           },
         );
 
       },
 
+    );
+
+  }
+  void showVsBottomSheet(
+      BuildContext context,
+      DashboardFeedItemData reel,
+      ) async {
+    final result = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => VsChallengeBottomSheet(
+        item1: reel.vsItem1!,
+        item2: reel.vsItem2!,
+        onSubmit: (index) async {
+          final ChallengeController controller =
+          Get.isRegistered<ChallengeController>()
+              ? Get.find<ChallengeController>()
+              : Get.put(ChallengeController());
+
+          return await controller.voteVsChallenge(
+            challengeId: widget.data.realPostId ?? 0,
+            selectedIndex: index,
+          );
+        },
+      ),
+    );
+
+
+    if (result == true && mounted) {
+      await context.read<SocialReelProvider>().loadReels(
+        page: 1,
+        limit: 10,
+        search: '',
+        status: true,
+        sortBy: 'created_at',
+        sortOrder: 'desc',
+      );
+    }
+  }
+
+
+  Future<void> _submitRating(int rating) async {
+
+    final controller =
+    Get.isRegistered<ChallengeController>()
+        ? Get.find<ChallengeController>()
+        : Get.put(ChallengeController());
+
+    final success =
+    await controller.voteRatingChallenge(
+      challengeId: widget.data.realPostId ?? 0,
+      starRating: rating,
+    );
+
+    if (!mounted) return;
+
+    await context.read<SocialReelProvider>().loadReels(
+      page: 1,
+      limit: 10,
+      search: '',
+      status: true,
+      sortBy: 'created_at',
+      sortOrder: 'desc',
+    );
+  }
+
+  void _showReplyOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) {
+        return ReplyOptionsBottomSheet(
+          onTextReply: () {
+            _showTextReplySheet();
+          },
+          onMediaReply: () {
+            _showMediaReplySheet();
+          },
+        );
+      },
+    );
+  }
+  void _showTextReplySheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) {
+        return TextReplyBottomSheet(
+          onSubmit: (text) async {
+
+            final controller =
+            Get.isRegistered<ChallengeController>()
+                ? Get.find<ChallengeController>()
+                : Get.put(ChallengeController());
+
+            final success =
+            await controller.replyChallenge(
+              challengeId: widget.data.realPostId ?? 0,
+              replyType: "text",
+              textContent: text,
+            );
+
+            if (!success) return;
+
+            await context
+                .read<SocialReelProvider>()
+                .loadReels(
+              page: 1,
+              limit: 10,
+              search: "",
+              status: true,
+              sortBy: "created_at",
+              sortOrder: "desc",
+            );
+          },
+        );
+      },
+    );
+  }
+  void _showMediaReplySheet(){
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_){
+        return MediaReplyBottomSheet(
+          onSubmit: (file, type) async{
+            final controller =
+            Get.isRegistered<ChallengeController>()
+                ? Get.find<ChallengeController>()
+                : Get.put(ChallengeController());
+
+            final mediaUrl =
+            await controller.uploadImage(file);
+
+            if (mediaUrl == null) return;
+
+            final success =
+            await controller.replyChallenge(
+              challengeId: widget.data.realPostId ?? 0,
+              replyType: type, // image or video
+              mediaUrl: mediaUrl,
+            );
+
+            if (!success) return;
+          },
+        );
+
+      },
     );
 
   }
@@ -4513,7 +4678,17 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
 
     final bool isQuickVote =
         (widget.data.challengeType?.toLowerCase() == 'quickvote');
-            // || (widget.data.reelType?.toLowerCase() == 'quickvote');
+
+    final bool isVsChallenge =
+        (widget.data.challengeType?.toLowerCase() == 'vschallenge');
+    final bool isRating =
+        (widget.data.challengeType?.toLowerCase() == 'rating');
+    final bool isOpinion =
+        (widget.data.challengeType?.toLowerCase() == 'opinion');
+    final bool isLocal =
+        (widget.data.challengeType?.toLowerCase() == 'local');
+    final bool isBusiness =
+        (widget.data.challengeType?.toLowerCase() == 'business');
 
     return Padding(
       padding: EdgeInsets.zero,
@@ -4685,6 +4860,72 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                   onVoteTap: _openQuickVoteSheet,
                 ),
               ),
+            // -------------------- Vs Challenge --------------------
+            if (!isClearDisplay && isVsChallenge)
+              Positioned(
+                left: 18.w,
+                right: 82.w,
+                bottom: 105.h,
+                child: VsChallengeOverlay(
+                  reel: widget.data,
+                  onVoteTap: () {
+                    showVsBottomSheet(context, widget.data);
+                  },
+                ),
+              ),
+
+            // -------------------- Rating --------------------
+            if (!isClearDisplay && isRating)
+              Positioned(
+                left: 18.w,
+                right: 82.w,
+                bottom: 100.h,
+                child: RatingOverlay(
+                  reel: widget.data,
+                  onStarTap: (rating) async {
+                    await _submitRating(rating);
+                  },
+                ),
+              ),
+
+            // -------------------- Opinion --------------------
+            if (!isClearDisplay && isOpinion)
+              Positioned(
+                left: 18.w,
+                right: 82.w,
+                bottom: 100.h,
+                child:OpinionOverlay(
+                  reel: widget.data,
+                  onReplyTap: () {
+                    _showReplyOptions();
+                  },
+                ),
+              ),
+
+            // -------------------- Local --------------------
+            if (!isClearDisplay && isLocal)
+              Positioned(
+                left: 18.w,
+                right: 82.w,
+                bottom: 105.h,
+                child:LocalChallengeOverlay(
+                  data: widget.data,
+                  // onReplyTap: () {
+                  //   _showReplyOptions();
+                  // },
+                ),
+              ),
+            // -------------------- Business --------------------
+            if (!isClearDisplay && isBusiness)
+              Positioned(
+                left: 18.w,
+                right: 82.w,
+                bottom: 105.h,
+                child:BusinessChallengeOverlay(
+                  data: widget.data,
+                ),
+              ),
+
             if (!isClearDisplay && hasStories)
               Positioned(
                 top: 0,
@@ -7517,10 +7758,21 @@ DashboardFeedItemData mapReelToDashboardFeedItem(
     question: reel.question,
     duration: reel.duration,
     expiresAt: reel.expiresAt,
+
+    averageRating: reel.averageRating,
+    totalRatings: reel.totalRatings,
+    myStarRating: reel.myStarRating,
+
     allowMultipleAnswers: reel.allowMultipleAnswers,
     options: reel.options,
     vsItem1: reel.vsItem1,
     vsItem2: reel.vsItem2,
+    reward: reel.rewardTitle,
+    usage: reel.rewardUsage,
+    rules: reel.rules,
+    currentParticipants: reel.participantCount,
+
+    maxParticipants: reel.maxParticipants,
 
     isAudioPost: isAudioReel,
     creatorMongoId: reel.creatorMongoId,
@@ -7639,10 +7891,19 @@ class DashboardFeedItemData {
     this.question,
     this.duration,
     this.expiresAt,
+    this.averageRating,
+    this.totalRatings,
+    this.myStarRating,
     this.allowMultipleAnswers,
     this.options,
     this.vsItem1,
     this.vsItem2,
+
+    this.reward,
+    this.usage,
+    this.rules,
+    this.maxParticipants,
+    this.currentParticipants,
     this.creatorMongoId,
   });
 
@@ -7658,6 +7919,10 @@ class DashboardFeedItemData {
 
   final String? expiresAt;
 
+  final int? averageRating;
+  final int? totalRatings;
+  final int? myStarRating;
+
   final bool? allowMultipleAnswers;
 
   final List<ReelVoteOption>? options;
@@ -7665,6 +7930,15 @@ class DashboardFeedItemData {
   final ReelVsItem? vsItem1;
 
   final ReelVsItem? vsItem2;
+
+  final String? reward;
+  final String? usage;
+
+  final String? rules;
+
+  final int? maxParticipants;
+
+  final int? currentParticipants;
 
   final String? creatorMongoId;
 

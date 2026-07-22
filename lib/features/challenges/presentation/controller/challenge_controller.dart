@@ -132,6 +132,19 @@ class ChallengeController extends GetxController {
   RxBool isVoteLoading = false.obs;
   RxMap<String, dynamic> latestVote = <String, dynamic>{}.obs;
 
+  final RxString voteMessage = "".obs;
+
+  final RxInt selectedRating = 0.obs;
+
+  final RxBool ratingSubmitted = false.obs;
+
+  final RxBool isReplySubmitting = false.obs;
+
+  final RxString replyMessage = "".obs;
+
+  final RxBool isSubmitLoading = false.obs;
+
+  final RxString submitMessage = "".obs;
   /// Manage Challenges
   final RxBool isManageLoading = false.obs;
 
@@ -441,13 +454,222 @@ class ChallengeController extends GetxController {
     }
   }
 
+
+  Future<bool> voteVsChallenge({
+    required int challengeId,
+    required int selectedIndex,
+  }) async {
+    try {
+      isVoteLoading.value = true;
+      voteMessage.value = "";
+
+      final token = await TokenStorage.getAccessToken();
+
+      final response = await service.voteVsChallenge(
+        challengeId: challengeId,
+        vsChoice: selectedIndex == 0 ? "item1" : "item2",
+        token: token,
+      );
+
+      final body = response.data as Map<String, dynamic>;
+
+      // if (response.statusCode == 200 && body["success"] == true) {
+      if ((response.statusCode == 200 || response.statusCode == 201) &&
+          body["success"] == true) {
+        latestVote.value = Map<String, dynamic>.from(body);
+        voteMessage.value = "Vote Submitted";
+        return true;
+      }
+
+      voteMessage.value =
+          body["message"]?.toString() ?? "Something went wrong";
+
+      return false;
+    } catch (e) {
+      voteMessage.value = "Something went wrong";
+      return false;
+    } finally {
+      isVoteLoading.value = false;
+    }
+  }
+
+  Future<bool> voteRatingChallenge({
+    required int challengeId,
+    required int starRating,
+  }) async {
+    try {
+      if (ratingSubmitted.value) {
+        return false;
+      }
+
+      isVoteLoading.value = true;
+      voteMessage.value = "";
+
+      final token = await TokenStorage.getAccessToken();
+
+      final response = await service.voteRatingChallenge(
+        challengeId: challengeId,
+        starRating: starRating,
+        token: token,
+      );
+
+      final body = Map<String, dynamic>.from(response.data);
+
+      if ((response.statusCode == 200 ||
+          response.statusCode == 201) &&
+          body["success"] == true) {
+
+        latestVote.value = body;
+
+        selectedRating.value = starRating;
+
+        ratingSubmitted.value = true;
+
+        voteMessage.value =
+            body["message"]?.toString() ?? "";
+
+        return true;
+      }
+
+      /// Already voted
+      if (body["message"]
+          ?.toString()
+          .toLowerCase()
+          .contains("already voted") ==
+          true) {
+
+        ratingSubmitted.value = true;
+
+        voteMessage.value =
+            body["message"].toString();
+
+        return false;
+      }
+
+      voteMessage.value =
+          body["message"]?.toString() ??
+              "Something went wrong";
+
+      return false;
+    } catch (e) {
+      voteMessage.value = "Something went wrong";
+      return false;
+    } finally {
+      isVoteLoading.value = false;
+    }
+  }
+
+  Future<String?> uploadImage(File file) async {
+    try {
+      isUploadingImage.value = true;
+
+      final token = await TokenStorage.getAccessToken();
+
+      final url = await service.uploadImage(
+        file: file,
+        token: token,
+      );
+
+      return url;
+    } catch (e) {
+      debugPrint("Upload Error: $e");
+      return null;
+    } finally {
+      isUploadingImage.value = false;
+    }
+  }
+
+
+  Future<bool> replyChallenge({
+    required int challengeId,
+    required String replyType,
+    String? textContent,
+    String? mediaUrl,
+  }) async {
+    try {
+      isReplySubmitting.value = true;
+
+      final token = await TokenStorage.getAccessToken();
+
+      final response = await service.replyChallenge(
+        challengeId: challengeId,
+        replyType: replyType,
+        textContent: textContent,
+        mediaUrl: mediaUrl,
+        token: token,
+      );
+
+      final body = response.data;
+
+      if ((response.statusCode == 200 ||
+          response.statusCode == 201) &&
+          body["success"] == true) {
+        replyMessage.value = body["message"] ?? "";
+
+        return true;
+      }
+
+      replyMessage.value =
+          body["message"]?.toString() ??
+              "Something went wrong";
+
+      return false;
+    } catch (e) {
+      replyMessage.value = e.toString();
+      return false;
+    } finally {
+      isReplySubmitting.value = false;
+    }
+  }
+
+  Future<bool> submitChallenge({
+    required int challengeId,
+    required String mediaUrl,
+    required String contentType,
+    required String remarks,
+  }) async {
+    try {
+      isSubmitLoading.value = true;
+      submitMessage.value = "";
+
+      final token = await TokenStorage.getAccessToken();
+
+      final response = await service.submitChallenge(
+        challengeId: challengeId,
+        mediaUrl: mediaUrl,
+        contentType: contentType,
+        remarks: remarks,
+        token: token,
+      );
+
+      final body = Map<String, dynamic>.from(response.data);
+
+      if ((response.statusCode == 200 ||
+          response.statusCode == 201) &&
+          body["success"] == true) {
+        submitMessage.value =
+            body["message"]?.toString() ?? "";
+
+        return true;
+      }
+
+      submitMessage.value =
+          body["message"]?.toString() ??
+              "Something went wrong";
+
+      return false;
+    } catch (e) {
+      submitMessage.value = e.toString();
+      return false;
+    } finally {
+      isSubmitLoading.value = false;
+    }
+  }
+
   void clearGroup() {
     groupNameController.clear();
-
     selectedGroupImage.value = null;
-
     groupCoverImage.value = "";
-
     createdGroup.value = null;
   }
 

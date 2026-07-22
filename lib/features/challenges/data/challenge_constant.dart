@@ -14,4 +14,8 @@ class ChallengeApiConstants {
   static const String getMyChallenges = "/v2/challenge/getByAuth";
 
   static const String voteChallenge = "/v2/challenge/vote";
+
+  static const String replyChallenge = "/v2/challenge/reply";
+
+  static const String submitChallenge = "/v2/challenge/submit";
 }

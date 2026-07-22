@@ -90,7 +90,19 @@ class ReelModel extends Reel {
     super.question,
     super.duration,
     super.expiresAt,
+
+    super.averageRating,
+    super.totalRatings,
+    super.myStarRating,
+
+    super.rules,
+    super.rewardTitle,
+    super.rewardUsage,
+    super.participantCount,
+    super.maxParticipants,
+
     super.allowMultipleAnswers,
+
   });
 
   static const Object _copyWithUnset = Object();
@@ -102,6 +114,17 @@ class ReelModel extends Reel {
     bool? likedByMe,
     Object? realPostLikeId = _copyWithUnset,
     int? viewCount,
+
+    // ADD THESE
+    int? averageRating,
+    int? totalRatings,
+    int? myStarRating,
+
+    String? rules,
+    String? rewardTitle,
+    String? rewardUsage,
+    int? participantCount,
+    int? maxParticipants,
   }) {
     return ReelModel(
       id: id,
@@ -184,7 +207,25 @@ class ReelModel extends Reel {
       question: question,
       duration: duration,
       expiresAt: expiresAt,
+
+      averageRating: averageRating ?? this.averageRating,
+      totalRatings: totalRatings ?? this.totalRatings,
+      myStarRating: myStarRating ?? this.myStarRating,
+
+      rules: rules ?? this.rules,
+
+      rewardTitle: rewardTitle ?? this.rewardTitle,
+
+      rewardUsage: rewardUsage ?? this.rewardUsage,
+
+      participantCount:
+      participantCount ?? this.participantCount,
+
+      maxParticipants:
+      maxParticipants ?? this.maxParticipants,
+
       allowMultipleAnswers: allowMultipleAnswers,
+
     );
   }
 
@@ -783,6 +824,39 @@ class ReelModel extends Reel {
         (json['audienceControl'] ?? json['audience_control']) as String?,
         viewCount: _parseViewCount(json),
 
+        averageRating: (() {
+          final value = json['averageRating'] ?? json['AverageRating'];
+
+          if (value == null) return null;
+          if (value is int) return value;
+          if (value is num) return value.toInt();
+          if (value is String) return int.tryParse(value);
+
+          return null;
+        })(),
+
+        totalRatings: (() {
+          final value = json['totalRatings'] ?? json['TotalRatings'];
+
+          if (value == null) return null;
+          if (value is int) return value;
+          if (value is num) return value.toInt();
+          if (value is String) return int.tryParse(value);
+
+          return null;
+        })(),
+
+        myStarRating: (() {
+          final value = json['myStarRating'];
+
+          if (value == null) return null;
+          if (value is int) return value;
+          if (value is num) return value.toInt();
+          if (value is String) return int.tryParse(value);
+
+          return null;
+        })(),
+
         challengeType: json['challengeType']?.toString(),
 
         question: json['question']?.toString(),
@@ -790,6 +864,38 @@ class ReelModel extends Reel {
         duration: json['duration']?.toString(),
 
         expiresAt: json['expiresAt']?.toString(),
+
+        rules: json["Rules"]?.toString(),
+
+        rewardTitle:
+        json["RewardInfo"]?["title"]?.toString(),
+
+        rewardUsage:
+        json["RewardInfo"]?["usage"]?.toString(),
+
+        participantCount: (() {
+          final value = json["ParticipantCount"];
+
+          if (value == null) return null;
+
+          if (value is int) return value;
+
+          if (value is num) return value.toInt();
+
+          return int.tryParse(value.toString());
+        })(),
+
+        maxParticipants: (() {
+          final value = json["MaxParticipants"];
+
+          if (value == null) return null;
+
+          if (value is int) return value;
+
+          if (value is num) return value.toInt();
+
+          return int.tryParse(value.toString());
+        })(),
 
         allowMultipleAnswers: json['allowMultipleAnswers'] as bool?,
 
@@ -882,6 +988,26 @@ class ReelModel extends Reel {
       if (question != null) 'question': question,
       if (duration != null) 'duration': duration,
       if (expiresAt != null) 'expiresAt': expiresAt,
+
+      if (averageRating != null) 'averageRating': averageRating,
+      if (totalRatings != null) 'totalRatings': totalRatings,
+      if (myStarRating != null) 'myStarRating': myStarRating,
+
+      if (rules != null)
+        "Rules": rules,
+
+      if (rewardTitle != null || rewardUsage != null)
+        "RewardInfo": {
+          "title": rewardTitle,
+          "usage": rewardUsage,
+        },
+
+      if (participantCount != null)
+        "ParticipantCount": participantCount,
+
+      if (maxParticipants != null)
+        "MaxParticipants": maxParticipants,
+
       if (allowMultipleAnswers != null)
         'allowMultipleAnswers': allowMultipleAnswers,
       if (options != null)
@@ -974,6 +1100,11 @@ class ReelModel extends Reel {
       question: question,
       duration: duration,
       expiresAt: expiresAt,
+
+      averageRating: averageRating,
+      totalRatings: totalRatings,
+      myStarRating: myStarRating,
+
       allowMultipleAnswers: allowMultipleAnswers,
     );
   }

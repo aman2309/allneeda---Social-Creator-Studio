@@ -1069,9 +1069,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
       description: controller.localDescriptionController.text.trim(),
       hashtag: controller.localHashtagController.text.trim(),
       rewardTitle: controller.rewardTitleController.text.trim(),
-
       rewardUsage: controller.rewardUsageController.text.trim(),
-
       rules: controller.localRulesController.text.trim(),
       duration: controller.selectedDurationApi.value,
       location: _location,

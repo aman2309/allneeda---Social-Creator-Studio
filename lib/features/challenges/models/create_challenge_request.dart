@@ -103,7 +103,7 @@ class CreateChallengeRequest {
       json["taggedBusiness"] = taggedBusiness!.toJson();
     }
     add("title", title);
-    add("title", description);
+    add("description", description);
     add("rewardTitle", rewardTitle);
     add("rewardUsage", rewardUsage);
     add("rules", rules);

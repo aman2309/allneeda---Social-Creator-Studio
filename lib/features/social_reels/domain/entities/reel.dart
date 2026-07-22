@@ -84,6 +84,16 @@ class Reel {
     this.question,
     this.duration,
     this.expiresAt,
+    this.averageRating,
+    this.totalRatings,
+    this.myStarRating,
+
+    this.rules,
+    this.rewardTitle,
+    this.rewardUsage,
+    this.participantCount,
+    this.maxParticipants,
+
     this.allowMultipleAnswers,
   });
 
@@ -193,6 +203,20 @@ class Reel {
   final String? question;
   final String? duration;
   final String? expiresAt;
+
+  final int? averageRating;
+  final int? totalRatings;
+  final int? myStarRating;
+
+  final String? rules;
+
+  final String? rewardTitle;
+
+  final String? rewardUsage;
+
+  final int? participantCount;
+
+  final int? maxParticipants;
 
   final bool? allowMultipleAnswers;
 }
