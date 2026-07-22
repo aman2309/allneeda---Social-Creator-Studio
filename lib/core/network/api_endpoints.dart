@@ -172,7 +172,7 @@ class ApiEndpoints {
       '/social/api/v2/reelComment/getById/$id';
   static String getRepliesByCommentId(int commentId) =>
       '/social/api/v2/reelComment/getByCommentId/$commentId';
-  static const String createReelComment = '/api/v2/reelComment/create';
+  static const String createReelComment = '/social/api/v2/reelComment/create';
   static String likeReelComment(int realPostCommentId) =>
       '/social/api/v2/reelComment/giveLikeOnComment/$realPostCommentId';
   static String dislikeReelComment(int realPostCommentId) =>

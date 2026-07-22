@@ -5529,6 +5529,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                           SocialCommentsBottomSheet(
                             realPostId: widget.data.reelId,
                             onCommentAdded: () {
+                              if (!mounted) return;
                               setState(() {
                                 _currentComments =
                                     (_currentComments ?? widget.data.comments) +

@@ -447,7 +447,6 @@ class ChallengeController extends GetxController {
 
       return false;
     } catch (e) {
-      debugPrint(e.toString());
       return false;
     } finally {
       isVoteLoading.value = false;

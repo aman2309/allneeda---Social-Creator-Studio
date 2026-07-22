@@ -549,7 +549,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                               backgroundColor: Colors.transparent,
                               isScrollControlled: true,
                               builder: (context) =>
-                                  const SocialCommentsBottomSheet(),
+                                   SocialCommentsBottomSheet(),
                             );
                           },
                         ),

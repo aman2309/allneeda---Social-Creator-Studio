@@ -558,7 +558,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                       context: context,
                       backgroundColor: Colors.transparent,
                       isScrollControlled: true,
-                      builder: (context) => const SocialCommentsBottomSheet(),
+                      builder: (context) =>  SocialCommentsBottomSheet(),
                     );
                   },
                 ),
