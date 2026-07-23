@@ -16,4 +16,15 @@ class InviteGuest {
   });
 
   String get fullName => "$firstName $lastName".trim();
+
+  InviteGuest copyWith({String? inviteStatus}) {
+    return InviteGuest(
+      id: id,
+      userId: userId,
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      inviteStatus: inviteStatus ?? this.inviteStatus,
+    );
+  }
 }

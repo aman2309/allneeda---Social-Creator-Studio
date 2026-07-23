@@ -37,6 +37,10 @@ class CommentManager extends ChangeNotifier {
   int get heartCount =>
       _comments.where((c) => c.type == LiveInteractionType.heart).length;
 
+  /// Count of stickers
+  int get stickerCount =>
+      _comments.where((c) => c.type == LiveInteractionType.sticker).length;
+
   /// Count of gifts (derived from comments where type is gift)
   int get giftCount =>
       _comments.where((c) => c.type == LiveInteractionType.gift).length;
@@ -111,22 +115,26 @@ class CommentManager extends ChangeNotifier {
       final commentIdStr = event.commentId.toString();
       final exists = _comments.any((c) => c.id == commentIdStr);
       if (!exists) {
+        final isSticker = event.commentText.startsWith('[sticker]');
+        final stickerUrl = isSticker ? event.commentText.replaceFirst('[sticker]', '') : null;
+
         final comment = LiveComment(
           id: commentIdStr,
           userName: '${event.firstName} ${event.lastName}'.trim(),
-          message: event.commentText,
+          message: isSticker ? 'sent a sticker' : event.commentText,
           userAvatarUrl: event.userImage,
           userId: event.userId,
-          type: LiveInteractionType.comment,
+          type: isSticker ? LiveInteractionType.sticker : LiveInteractionType.comment,
+          stickerUrl: stickerUrl,
         );
 
-        // Remove any optimistic temp comment from same user if it exists
+        // Remove any optimistic temp comment/sticker from same user if it exists
         _comments.removeWhere(
           (c) =>
               c.id.startsWith('temp_') &&
               (c.userId == event.userId ||
                   (c.userName == comment.userName &&
-                      c.message == event.commentText)),
+                      (isSticker ? c.stickerUrl == stickerUrl : c.message == event.commentText))),
         );
 
         _comments.add(comment);
@@ -348,6 +356,44 @@ class CommentManager extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('Failed to send gift: $e');
+      _comments.removeWhere((c) => c.id == tempId);
+      notifyListeners();
+    }
+  }
+
+  /// Send a sticker reaction via REST API
+  Future<void> sendSticker({
+    required String userName,
+    required String stickerUrl,
+    String? userAvatarUrl,
+    String? userId,
+  }) async {
+    if (!_isInitialized || _socialMediaLiveId == null) {
+      throw Exception('Comment manager not initialized');
+    }
+
+    final tempId = 'temp_sticker_${DateTime.now().millisecondsSinceEpoch}';
+    final localSticker = LiveComment(
+      id: tempId,
+      userName: userName,
+      message: 'sent a sticker',
+      userAvatarUrl: userAvatarUrl,
+      userId: userId,
+      type: LiveInteractionType.sticker,
+      stickerUrl: stickerUrl,
+    );
+
+    try {
+      _comments.add(localSticker);
+      notifyListeners();
+
+      await _socialMediaLiveRepository.sendLiveComment(
+        liveId: _socialMediaLiveId!,
+        commentId: 0,
+        commentText: '[sticker]$stickerUrl',
+      );
+    } catch (e) {
+      debugPrint('Failed to send sticker: $e');
       _comments.removeWhere((c) => c.id == tempId);
       notifyListeners();
     }

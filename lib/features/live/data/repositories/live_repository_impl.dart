@@ -17,6 +17,7 @@ import '../models/moderator_control_model.dart';
 import '../models/send_live_like_request.dart';
 import '../models/send_live_comment_request.dart';
 import '../../domain/entities/live_comment.dart';
+import '../../domain/entities/guest_invite_accept_result.dart';
 
 class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
   SocialMediaLiveRepositoryImpl(this._remoteDataSource);
@@ -47,6 +48,26 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
       request: InviteLiveGuestRequestModel(userIds: userIds),
     );
     return response.success;
+  }
+
+  @override
+  Future<void> inviteLiveGuest({
+    required String liveId,
+    required String userId,
+  }) {
+    return _remoteDataSource.inviteLiveGuest(liveId: liveId, userId: userId);
+  }
+
+  @override
+  Future<GuestInviteAcceptResult> acceptLiveGuestInvite({
+    required String liveId,
+  }) {
+    return _remoteDataSource.acceptLiveGuestInvite(liveId: liveId);
+  }
+
+  @override
+  Future<void> declineLiveGuestInvite({required String liveId}) {
+    return _remoteDataSource.declineLiveGuestInvite(liveId: liveId);
   }
 
   @override
@@ -240,13 +261,22 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
     final response = await _remoteDataSource.getAllLiveComments(liveId);
     return response.data.map((e) {
       final user = e.commentBy ?? e.createdBy;
+
+      final isSticker = e.commentText.startsWith('[sticker]');
+      final stickerUrl =
+          isSticker ? e.commentText.replaceFirst('[sticker]', '') : null;
+
       return LiveComment(
         id: e.id,
         userName: user?.fullName ?? 'User',
         userAvatarUrl: user?.userImage,
-        message: e.commentText,
+        message: isSticker ? 'sent a sticker' : e.commentText,
         userId: user?.id ?? '',
-        type: LiveInteractionType.comment,
+        type:
+            isSticker
+                ? LiveInteractionType.sticker
+                : LiveInteractionType.comment,
+        stickerUrl: stickerUrl,
       );
     }).toList();
   }

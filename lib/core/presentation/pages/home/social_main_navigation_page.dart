@@ -27,11 +27,15 @@ class SocialMainNavigationPage extends StatefulWidget {
     this.dashboardInitialTabIndex,
     this.openPostId,
     this.resumePlaybackToken,
+    this.inboxInitialTab = 0,
+    this.inboxRefreshToken,
   });
 
   final int initialIndex;
   final bool shouldRefresh;
   final int? dashboardInitialTabIndex;
+  final int inboxInitialTab;
+  final String? inboxRefreshToken;
 
   /// One-time post to open from deep link (not stored in URL).
   final int? openPostId;
@@ -100,7 +104,11 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
         initialTabIndex: widget.dashboardInitialTabIndex,
         enableIntroShowcase: _introShowcaseEnabled,
       ),
-      SocialInboxPage(key: _messagesPageKey),
+      SocialInboxPage(
+        key: _messagesPageKey,
+        initialTab: widget.inboxInitialTab,
+        notificationRefreshToken: widget.inboxRefreshToken,
+      ),
       SocialRoomsPage(key: _roomsPageKey),
       SocialProfilePage(key: _profilePageKey),
     ];
@@ -220,6 +228,15 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
   @override
   void didUpdateWidget(covariant SocialMainNavigationPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.inboxInitialTab != widget.inboxInitialTab ||
+        oldWidget.inboxRefreshToken != widget.inboxRefreshToken) {
+      _pages[1] = SocialInboxPage(
+        key: _messagesPageKey,
+        initialTab: widget.inboxInitialTab,
+        notificationRefreshToken: widget.inboxRefreshToken,
+      );
+    }
 
     _rebuildDashboardPage();
     // Handle refresh parameter change - switch to dashboard and trigger full reel refresh

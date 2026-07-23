@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,6 +12,8 @@ import 'package:mr_amani_customer_app/features/live/presentation/providers/comme
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/social_live_comment_list.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 
 class RecordedLivePlayer extends StatefulWidget {
   final SocialMediaLive liveStream;
@@ -33,6 +37,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
   String? _errorMessage;
   bool _wasPlayingBeforeBackground = false;
   late final CommentManager _commentManager;
+  bool _isMuted = false;
 
   @override
   void initState() {
@@ -118,7 +123,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
       _controller = controller;
       await controller.initialize().timeout(const Duration(seconds: 20));
       await controller.setLooping(true);
-      await controller.setVolume(1);
+      await controller.setVolume(_isMuted ? 0 : 1);
 
       controller.addListener(_onControllerUpdate);
       if (!mounted) return;
@@ -170,6 +175,41 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
     setState(() {});
   }
 
+  void _toggleMute() {
+    setState(() {
+      _isMuted = !_isMuted;
+    });
+    _controller?.setVolume(_isMuted ? 0 : 1);
+  }
+
+  void _navigateToProfile() {
+    final hostUserId = widget.liveStream.createdBy?.userId;
+    final hostMongoId = widget.liveStream.createdBy?.id;
+    final hostIdStr = hostMongoId?.isNotEmpty == true
+        ? hostMongoId
+        : hostUserId?.toString();
+
+    if (hostIdStr == null || hostIdStr.isEmpty) return;
+
+    final profileProvider = context.read<ProfileProvider>();
+    final myId = profileProvider.userProfile?.id ??
+        profileProvider.userProfile?.userId?.toString();
+    final isOwnProfile = myId == hostIdStr;
+
+    context.push(
+      AppRoutes.socialUserProfile,
+      extra: {
+        'userId': hostIdStr,
+        'userName': widget.liveStream.createdBy != null
+            ? '${widget.liveStream.createdBy!.firstName} ${widget.liveStream.createdBy!.lastName}'
+            : 'Host',
+        'userAvatar': widget.liveStream.createdBy?.userImage ?? '',
+        'isFollowed': widget.liveStream.isFollowedByMe ?? false,
+        'isOwnProfile': isOwnProfile,
+      },
+    );
+  }
+
   Future<void> _retry() async {
     final oldController = _controller;
     oldController?.removeListener(_onControllerUpdate);
@@ -194,10 +234,17 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
   }
 
   String _formatDuration(Duration duration) {
-    final hours = duration.inHours.toString().padLeft(2, '0');
-    final minutes = (duration.inMinutes % 60).toString().padLeft(2, '0');
-    final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
-    return '$hours:$minutes:$seconds';
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes % 60;
+    final seconds = duration.inSeconds % 60;
+
+    if (hours > 0) {
+      return '${hours}h ${minutes}m ${seconds}s';
+    } else if (minutes > 0) {
+      return '${minutes}m ${seconds}s';
+    } else {
+      return '${seconds}s';
+    }
   }
 
   @override
@@ -283,22 +330,25 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
           child: Row(
             children: [
               // Avatar
-              Container(
-                width: 52.w,
-                height: 52.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.5),
-                ),
-                child: ClipOval(
-                  child: avatarUrl != null && avatarUrl.isNotEmpty
-                      ? AppCachedNetworkImage(
-                          imageUrl: UrlUtil.fixDigitalOceanUrl(avatarUrl),
-                          fit: BoxFit.cover,
-                          errorWidget: (context, url, error) =>
-                              _buildAvatarPlaceholder(size: 24.w),
-                        )
-                      : _buildAvatarPlaceholder(size: 24.w),
+              GestureDetector(
+                onTap: _navigateToProfile,
+                child: Container(
+                  width: 52.w,
+                  height: 52.w,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 1.5),
+                  ),
+                  child: ClipOval(
+                    child: avatarUrl != null && avatarUrl.isNotEmpty
+                        ? AppCachedNetworkImage(
+                            imageUrl: UrlUtil.fixDigitalOceanUrl(avatarUrl),
+                            fit: BoxFit.cover,
+                            errorWidget: (context, url, error) =>
+                                _buildAvatarPlaceholder(size: 24.w),
+                          )
+                        : _buildAvatarPlaceholder(size: 24.w),
+                  ),
                 ),
               ),
               SizedBox(width: 12.w),
@@ -308,13 +358,16 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      hostName,
-                      style: GoogleFonts.inter(
-                        color: Colors.white,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w700,
-                        height: 1.1,
+                    GestureDetector(
+                      onTap: _navigateToProfile,
+                      child: Text(
+                        hostName,
+                        style: GoogleFonts.inter(
+                          color: Colors.white,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                        ),
                       ),
                     ),
                     Row(
@@ -358,6 +411,22 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
                     color: Colors.white,
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              SizedBox(width: 8.w),
+              GestureDetector(
+                onTap: _toggleMute,
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    _isMuted ? Icons.volume_off : Icons.volume_up,
+                    color: Colors.white,
+                    size: 18,
                   ),
                 ),
               ),

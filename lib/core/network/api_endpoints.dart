@@ -304,6 +304,12 @@ class ApiEndpoints {
   static String inviteLiveGuests(String liveId) =>
       '/social/api/v2/SocialMedia_Live/guests/invite/$liveId';
 
+  static String acceptLiveGuestInvite(String liveId) =>
+      '/social/api/v2/SocialMedia_Live/guests/invite/accept/$liveId';
+
+  static String declineLiveGuestInvite(String liveId) =>
+      '/social/api/v2/SocialMedia_Live/guests/invite/decline/$liveId';
+
   /// liveId: MongoDB ObjectId (24 hex chars) - API expects Mongo _id in path
   static String addUserToSocialMediaLive(String liveMongoId) =>
       '/social/api/v2/SocialMedia_Live/addUser/$liveMongoId';

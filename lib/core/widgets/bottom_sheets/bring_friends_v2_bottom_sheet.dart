@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
@@ -205,6 +206,8 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
 
   String? _errorMessage;
 
+  StreamSubscription? _onAcceptedSubscription;
+
   @override
   void initState() {
     super.initState();
@@ -218,15 +221,22 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
 
     /// New Invite Guest API
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<SocialMediaLiveProvider>().getInviteGuestList(
+      final provider = context.read<SocialMediaLiveProvider>();
+      provider.getInviteGuestList(
         liveId: widget.liveId,
       );
-      context.read<SocialMediaLiveProvider>().getGuestRequests(
+      provider.getGuestRequests(
         liveId: widget.liveId,
       );
-      context.read<SocialMediaLiveProvider>().getModerators(
+      provider.getModerators(
         liveId: widget.liveId,
       );
+
+      _onAcceptedSubscription = provider.onAccepted.listen((event) {
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
+      });
     });
 
     _searchController.addListener(_filterFriends);
@@ -299,6 +309,7 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
   void dispose() {
     _tabController.dispose();
     _searchController.removeListener(_filterFriends);
+    _onAcceptedSubscription?.cancel();
 
     _searchController.dispose();
 
@@ -692,181 +703,92 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
 
         return Column(
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 14.h),
-
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      "Select all",
-
-                      style: GoogleFonts.poppins(
-                        color: Colors.white70,
-
-                        fontSize: 15.sp,
-
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-
-                  GestureDetector(
-                    onTap: () {
-                      provider.selectAllGuests();
-                    },
-
-                    child: _buildCheckBox(
-                      provider.inviteGuests.isNotEmpty &&
-                          provider.selectedGuestIds.length ==
-                              provider.inviteGuests.length,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
             Expanded(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: ListView.builder(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 20.w,
+              child: ListView.builder(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 20.w,
+                  vertical: 16.h,
+                ),
+                itemCount: provider.inviteGuests.length,
+                itemBuilder: (context, index) {
+                  final friend = provider.inviteGuests[index];
+                  final bool isInvited =
+                      friend.inviteStatus == "pending" ||
+                      friend.inviteStatus == "invited";
+                  final isSending = provider.isSendingGuestInvite(friend.id);
 
-                        vertical: 16.h,
-                      ),
-
-                      itemCount: provider.inviteGuests.length,
-
-                      itemBuilder: (context, index) {
-                        final friend = provider.inviteGuests[index];
-
-                        final selected = provider.isGuestSelected(friend.id);
-
-                        return GestureDetector(
-                          onTap:
-                              // friend.inviteStatus
-                              //     ? null
-                              //     :
-                              () {
-                                provider.toggleGuestSelection(friend.id);
-                              },
-
-                          child: Opacity(
-                            opacity:
-                                // friend.isInvited
-                                //     ? .55
-                                //     :
-                                1,
-
-                            child: Padding(
-                              padding: EdgeInsets.only(bottom: 18.h),
-
-                              child: Row(
-                                children: [
-                                  // _avatarPlaceholder(),
-                                  _buildAvatar(
-                                    // imageUrl: friend.image,
-                                  ),
-                                  SizedBox(width: 14.w),
-
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-
-                                      children: [
-                                        Text(
-                                          friend.fullName,
-
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.white,
-
-                                            fontWeight: FontWeight.w600,
-
-                                            fontSize: 16.sp,
-                                          ),
-                                        ),
-
-                                        // SizedBox(
-                                        //   height: 5.h,
-                                        // ),
-                                        //
-                                        // Text(
-                                        //
-                                        //   friend.email ?? "",
-                                        //
-                                        //   style:
-                                        //   GoogleFonts.poppins(
-                                        //
-                                        //     color:
-                                        //     Colors.white54,
-                                        //
-                                        //     fontSize: 13.sp,
-                                        //
-                                        //   ),
-                                        //
-                                        // ),
-                                      ],
-                                    ),
-                                  ),
-
-                                  SizedBox(width: 10.w),
-                                  // friend.isInvited
-                                  //
-                                  //     ? Container(
-                                  //
-                                  //   padding: EdgeInsets.symmetric(
-                                  //     horizontal: 14.w,
-                                  //     vertical: 7.h,
-                                  //   ),
-                                  //
-                                  //   decoration: BoxDecoration(
-                                  //
-                                  //     color: const Color(0xff3D3D3D),
-                                  //
-                                  //     borderRadius:
-                                  //     BorderRadius.circular(18.r),
-                                  //
-                                  //   ),
-                                  //
-                                  //   child: Text(
-                                  //
-                                  //     friend.inviteStatus ==
-                                  //         "pending"
-                                  //         ? "Pending"
-                                  //         : "Invited",
-                                  //
-                                  //     style:
-                                  //     GoogleFonts.poppins(
-                                  //
-                                  //       color: Colors.white,
-                                  //
-                                  //       fontWeight:
-                                  //       FontWeight.w500,
-                                  //
-                                  //       fontSize: 12.sp,
-                                  //
-                                  //     ),
-                                  //
-                                  //   ),
-                                  //
-                                  // )
-                                  //
-                                  //     :
-                                  _buildCheckBox(selected),
-                                ],
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: 18.h),
+                    child: Row(
+                      children: [
+                        _buildAvatar(),
+                        SizedBox(width: 14.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                friend.fullName,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16.sp,
+                                ),
                               ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: 10.w),
+                        GestureDetector(
+                          onTap: isInvited || isSending
+                              ? null
+                              : () async {
+                                  await provider.sendGuestInvite(
+                                    liveId: widget.liveId,
+                                    userId: friend.id,
+                                  );
+                                },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 250),
+                            width: 90.w,
+                            height: 38.h,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20.r),
+                              color: isInvited
+                                  ? const Color(0xffFF2F7B)
+                                  : Colors.transparent,
+                              border: isInvited
+                                  ? null
+                                  : Border.all(
+                                      color: const Color(0xffFF2F7B),
+                                      width: 1.5,
+                                    ),
+                            ),
+                            child: Center(
+                              child: isSending
+                                  ? SizedBox(
+                                      width: 18.w,
+                                      height: 18.w,
+                                      child: const CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : Text(
+                                      isInvited ? "Invited" : "Invite",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13.sp,
+                                      ),
+                                    ),
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
-                  ),
-
-                  _buildInviteButton(provider),
-                ],
+                  );
+                },
               ),
             ),
           ],
@@ -908,7 +830,7 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
                     if (!mounted) return;
 
                     if (success) {
-                      Navigator.pop(context, true);
+                      // Navigator.pop(context, true);
                     }
                   },
 

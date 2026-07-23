@@ -8,11 +8,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../firebase_options.dart';
+import '../di/injection_container.dart' as di;
 import '../navigation/app_router.dart';
 import '../navigation/app_routes.dart';
 import '../network/api_endpoints.dart';
 import '../network/dio_client.dart';
+import '../presentation/pages/social/chat/social_chat_detail_page.dart';
 import '../utils/token_storage.dart';
+import '../../features/live/data/datasources/live_remote_data_source.dart';
 
 /// Must remain top-level so Android can invoke it in a background isolate.
 @pragma('vm:entry-point')
@@ -259,19 +262,44 @@ class FirebasePushNotificationService {
   void _navigateFromPayload(Map<String, dynamic> data) {
     debugPrint('[PUSH][TAP] dataKeys=${data.keys.join(',')}');
 
-    final backendRoute = (data['route'] ?? data['routes'])?.toString().trim();
-    if (backendRoute != null && backendRoute.isNotEmpty) {
-      if (_navigateFromBackendRoute(backendRoute)) return;
+    final actionType = data['actionType']?.toString().trim();
+    final actionStatus = data['actionStatus']?.toString().trim();
+    const actionableTypes = <String>{
+      'guest_invite',
+      'live_join_request',
+      'moderator_invite',
+      'friend_request',
+    };
+
+    // Pending actions must open the in-app notification list where their
+    // Accept/Decline controls live. Backend live routes are not Flutter routes.
+    if (actionStatus == 'pending' && actionableTypes.contains(actionType)) {
+      _openNotificationInbox(data['notificationId']?.toString());
+      return;
     }
 
+    final otherUserId = _positiveInt(
+      data['otherUserId'] ?? data['senderId'] ?? data['sender_id'],
+    );
     final conversationId =
         data['Conversation_id'] ??
         data['conversationId'] ??
         data['conversation_id'];
     if (conversationId != null && conversationId.toString().isNotEmpty) {
-      // The current chat route expects an other-user ID, not a conversation ID.
-      // Open the existing message inbox until backend supplies that user ID.
-      AppRouter.router.go(AppRoutes.socialMessages);
+      if (otherUserId != null) {
+        AppRouter.router.go(
+          AppRoutes.socialMessageDetail,
+          extra: SocialChatDetailArgs(
+            contactName:
+                data['senderName']?.toString().trim().isNotEmpty == true
+                ? data['senderName'].toString().trim()
+                : 'Chat',
+            otherUserId: otherUserId,
+          ),
+        );
+      } else {
+        AppRouter.router.go(AppRoutes.socialMessages);
+      }
       return;
     }
 
@@ -281,6 +309,19 @@ class FirebasePushNotificationService {
     if (postId != null) {
       AppRouter.openSharedPost(postId);
       return;
+    }
+
+    final liveId = (data['SocialMedia_Live_id'] ?? data['socialMediaLiveId'])
+        ?.toString()
+        .trim();
+    if (liveId != null && liveId.isNotEmpty) {
+      unawaited(_openLiveStream(liveId));
+      return;
+    }
+
+    final backendRoute = (data['route'] ?? data['routes'])?.toString().trim();
+    if (backendRoute != null && backendRoute.isNotEmpty) {
+      if (_navigateFromBackendRoute(backendRoute)) return;
     }
 
     final title = (data['_notificationTitle'] ?? data['title'])
@@ -316,6 +357,10 @@ class FirebasePushNotificationService {
       AppRouter.router.go(AppRoutes.socialMessages);
       return true;
     }
+    if (normalized.toLowerCase().startsWith('/friendrequest')) {
+      _openNotificationInbox();
+      return true;
+    }
     if (normalized.toLowerCase().startsWith('/live')) {
       AppRouter.router.go(AppRoutes.socialLiveStreams);
       return true;
@@ -325,6 +370,46 @@ class FirebasePushNotificationService {
       return true;
     }
     return false;
+  }
+
+  void _openNotificationInbox([String? notificationId]) {
+    final refreshToken = notificationId?.trim().isNotEmpty == true
+        ? notificationId!.trim()
+        : DateTime.now().microsecondsSinceEpoch.toString();
+    AppRouter.router.go(
+      '${AppRoutes.socialNavigation}?index=1&inboxTab=1'
+      '&notificationTap=${Uri.encodeQueryComponent(refreshToken)}',
+    );
+  }
+
+  Future<void> _openLiveStream(String liveId) async {
+    try {
+      final liveStream = await di
+          .sl<SocialMediaLiveRemoteDataSource>()
+          .getSocialMediaLive(liveId);
+      if (!liveStream.status) {
+        AppRouter.router.go(AppRoutes.socialLiveStreams);
+        return;
+      }
+
+      AppRouter.router.go(
+        AppRoutes.socialLiveViewing,
+        extra: <String, dynamic>{
+          'liveStream': liveStream,
+          'isFollowed': liveStream.isFollowedByMe ?? false,
+          'onHostOffline': () {
+            if (AppRouter.router.canPop()) {
+              AppRouter.router.pop();
+            } else {
+              AppRouter.router.go(AppRoutes.socialLiveStreams);
+            }
+          },
+        },
+      );
+    } catch (error) {
+      debugPrint('[PUSH][LIVE_TAP_ERROR] $error');
+      AppRouter.router.go(AppRoutes.socialLiveStreams);
+    }
   }
 
   int? _positiveInt(Object? value) {

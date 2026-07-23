@@ -49,21 +49,27 @@ class _LiveReactionEffectsOverlayState
 
     for (final c in widget.commentManager.comments) {
       if (c.type == LiveInteractionType.heart ||
-          c.type == LiveInteractionType.gift) {
+          c.type == LiveInteractionType.gift ||
+          c.type == LiveInteractionType.sticker) {
         if (!_seenReactionIds.contains(c.id)) {
           _seenReactionIds.add(c.id);
-          _addFloatingEffect(c.type, c.giftType);
+          _addFloatingEffect(c.type, c.giftType, c.stickerUrl);
         }
       }
     }
   }
 
-  void _addFloatingEffect(LiveInteractionType type, String? giftType) {
+  void _addFloatingEffect(
+    LiveInteractionType type,
+    String? giftType,
+    String? stickerUrl,
+  ) {
     final id = DateTime.now().microsecondsSinceEpoch.toString();
     final effect = _FloatingEffect(
       id: id,
       type: type,
       giftType: giftType,
+      stickerUrl: stickerUrl,
       offset: (_activeEffects.length % 3 - 1) * 40.0,
       onComplete: () {
         if (mounted) {
@@ -95,6 +101,7 @@ class _FloatingEffect {
     required this.id,
     required this.type,
     this.giftType,
+    this.stickerUrl,
     this.offset = 0,
     required this.onComplete,
   });
@@ -102,6 +109,7 @@ class _FloatingEffect {
   final String id;
   final LiveInteractionType type;
   final String? giftType;
+  final String? stickerUrl;
   final double offset;
   final VoidCallback onComplete;
 }
@@ -163,9 +171,12 @@ class _FloatingEffectWidgetState extends State<_FloatingEffectWidget>
               offset: Offset(widget.effect.offset, _yAnimation.value),
               child: Opacity(
                 opacity: _opacityAnimation.value,
-                child: widget.effect.type == LiveInteractionType.heart
-                    ? _buildHeartEffect()
-                    : _buildGiftEffect(),
+                child: switch (widget.effect.type) {
+                  LiveInteractionType.heart => _buildHeartEffect(),
+                  LiveInteractionType.gift => _buildGiftEffect(),
+                  LiveInteractionType.sticker => _buildStickerEffect(),
+                  LiveInteractionType.comment => const SizedBox.shrink(),
+                },
               ),
             ),
           ),
@@ -178,6 +189,19 @@ class _FloatingEffectWidgetState extends State<_FloatingEffectWidget>
     return Container(
       padding: EdgeInsets.all(16.w),
       child: Icon(Icons.favorite, color: Colors.red, size: 64.w),
+    );
+  }
+
+  Widget _buildStickerEffect() {
+    if (widget.effect.stickerUrl == null) return const SizedBox.shrink();
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      child: Image.network(
+        widget.effect.stickerUrl!,
+        width: 80.w,
+        height: 80.w,
+        fit: BoxFit.contain,
+      ),
     );
   }
 

@@ -7,6 +7,7 @@ import '../entities/live_viewer.dart';
 import '../entities/social_media_live.dart';
 import '../entities/live_settings.dart';
 import '../entities/live_comment.dart';
+import '../entities/guest_invite_accept_result.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_recording.dart';
 
 abstract class SocialMediaLiveRepository {
@@ -17,6 +18,17 @@ abstract class SocialMediaLiveRepository {
     required String liveId,
     required List<String> userIds,
   });
+
+  Future<void> inviteLiveGuest({
+    required String liveId,
+    required String userId,
+  });
+
+  Future<GuestInviteAcceptResult> acceptLiveGuestInvite({
+    required String liveId,
+  });
+
+  Future<void> declineLiveGuestInvite({required String liveId});
 
   Future<List<LiveViewer>> getLiveAudience(String liveId);
 

@@ -20,6 +20,7 @@ import 'package:mr_amani_customer_app/features/live/domain/repositories/live_str
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_bottom_sheet.dart'
     show FriendItem;
 
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_sticker_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -98,6 +99,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
 
   bool _isMuted = false;
   bool _showCommentInput = true;
+  bool _isSocketInitializing = false;
 
   @override
   void initState() {
@@ -125,11 +127,13 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
         widget.socialMediaLiveId.toString(),
         socialMediaLiveId: widget.socialMediaLiveId!,
       );
-      _initSocket();
+      unawaited(_initSocket());
     }
   }
 
   Future<void> _initSocket() async {
+    if (_isSocketInitializing) return;
+    _isSocketInitializing = true;
     try {
       final token = await TokenStorage.getAccessToken();
       if (token != null && mounted && widget.socialMediaLiveId != null) {
@@ -138,10 +142,14 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
           baseUrl: AppConstants.baseUrl,
           accessToken: token,
         );
-        await provider.joinLiveRoom(widget.socialMediaLiveId.toString());
+        if (mounted && widget.socialMediaLiveId != null) {
+          await provider.joinLiveRoom(widget.socialMediaLiveId.toString());
+        }
       }
     } catch (e) {
       debugPrint('SocialLiveWithAudioView: Socket init error - $e');
+    } finally {
+      _isSocketInitializing = false;
     }
   }
 
@@ -357,6 +365,29 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
     }
   }
 
+  Future<void> _sendSticker(String stickerUrl) async {
+    final profileProvider =
+        Provider.of<ProfileProvider>(context, listen: false);
+    final userProfile = profileProvider.userProfile;
+    final baseName = (profileProvider.profileName).trim();
+    final displayName = baseName.isNotEmpty
+        ? baseName
+        : (userProfile != null
+            ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
+            : 'Host');
+
+    try {
+      await widget.commentManager.sendSticker(
+        userName: displayName,
+        stickerUrl: stickerUrl,
+        userAvatarUrl: profileProvider.profileImagePath,
+        userId: userProfile?.userId.toString(),
+      );
+    } catch (e) {
+      debugPrint('SocialLiveWithAudioView: Failed to send sticker: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Selector<SocialMediaLiveProvider, (LiveSessionStatus, List<LiveParticipant>)>(
@@ -425,105 +456,109 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                               onSendComment: (message) async {
                                 await _sendComment(message);
                               },
+                              onSendSticker: (url) async {
+                                await _sendSticker(url);
+                              },
+                              canInteract: sessionStatus.canInteract,
                             );
                           },
                         ),
                       ),
-                    if (sessionStatus.isTerminal)
-                      Positioned.fill(
-                        child: Container(
-                          color: Colors.black.withOpacity(0.8),
-                          child: Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  sessionStatus ==
-                                              LiveSessionStatus
-                                                  .recordingProcessing ||
-                                          sessionStatus ==
-                                              LiveSessionStatus
-                                                  .recordingUploading ||
-                                          sessionStatus ==
-                                              LiveSessionStatus
-                                                  .recordingFinalizing
-                                      ? Icons.timer_outlined
-                                      : (sessionStatus ==
-                                              LiveSessionStatus.recordingFailed
-                                          ? Icons.error_outline
-                                          : Icons.check_circle_outline),
-                                  color: sessionStatus ==
-                                              LiveSessionStatus
-                                                  .recordingProcessing ||
-                                          sessionStatus ==
-                                              LiveSessionStatus
-                                                  .recordingUploading ||
-                                          sessionStatus ==
-                                              LiveSessionStatus
-                                                  .recordingFinalizing
-                                      ? Colors.blue
-                                      : (sessionStatus ==
-                                              LiveSessionStatus.recordingFailed
-                                          ? Colors.red
-                                          : Colors.green),
-                                  size: 64,
-                                ),
-                                SizedBox(height: 16.h),
-                                // Text(
-                                //   sessionStatus ==
-                                //           LiveSessionStatus.recordingUploading
-                                //       ? 'Publishing replay...'
-                                //       : (sessionStatus ==
-                                //               LiveSessionStatus
-                                //                   .recordingProcessing
-                                //           ? 'Recording is being processed...'
-                                //           : (sessionStatus ==
-                                //                   LiveSessionStatus
-                                //                       .recordingFailed
-                                //               ? 'Failed to post replay'
-                                //               : 'Live Session Ended')),
-                                //   style: GoogleFonts.poppins(
-                                //     color: Colors.white,
-                                //     fontSize: 20.sp,
-                                //     fontWeight: FontWeight.w600,
-                                //   ),
-                                // ),
-                                // if (sessionStatus ==
-                                //         LiveSessionStatus.recordingProcessing ||
-                                //     sessionStatus ==
-                                //         LiveSessionStatus.recordingUploading ||
-                                //     sessionStatus ==
-                                //         LiveSessionStatus.recordingFailed) ...[
-                                //   SizedBox(height: 8.h),
-                                  // Text(
-                                  //   sessionStatus ==
-                                  //           LiveSessionStatus.recordingUploading
-                                  //       ? 'Please wait while we post your replay.'
-                                  //       : (sessionStatus ==
-                                  //               LiveSessionStatus.recordingFailed
-                                  //           ? 'Something went wrong while publishing.'
-                                  //           : 'Check back shortly for the replay.'),
-                                  //   style: GoogleFonts.poppins(
-                                  //     color: Colors.white70,
-                                  //     fontSize: 14.sp,
-                                  //   ),
-                                  // ),
-                                // ],
-                                if (sessionStatus ==
-                                        LiveSessionStatus.recordingUploading ||
-                                    sessionStatus ==
-                                        LiveSessionStatus.recordingFinalizing)
-                                  Padding(
-                                    padding: EdgeInsets.only(top: 24.h),
-                                    child: const CircularProgressIndicator(
-                                      color: Colors.blue,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                    // if (sessionStatus.isTerminal)
+                    //   Positioned.fill(
+                    //     child: Container(
+                    //       color: Colors.black.withOpacity(0.8),
+                    //       child: Center(
+                    //         child: Column(
+                    //           mainAxisAlignment: MainAxisAlignment.center,
+                    //           children: [
+                    //             Icon(
+                    //               sessionStatus ==
+                    //                           LiveSessionStatus
+                    //                               .recordingProcessing ||
+                    //                       sessionStatus ==
+                    //                           LiveSessionStatus
+                    //                               .recordingUploading ||
+                    //                       sessionStatus ==
+                    //                           LiveSessionStatus
+                    //                               .recordingFinalizing
+                    //                   ? Icons.timer_outlined
+                    //                   : (sessionStatus ==
+                    //                           LiveSessionStatus.recordingFailed
+                    //                       ? Icons.error_outline
+                    //                       : Icons.check_circle_outline),
+                    //               color: sessionStatus ==
+                    //                           LiveSessionStatus
+                    //                               .recordingProcessing ||
+                    //                       sessionStatus ==
+                    //                           LiveSessionStatus
+                    //                               .recordingUploading ||
+                    //                       sessionStatus ==
+                    //                           LiveSessionStatus
+                    //                               .recordingFinalizing
+                    //                   ? Colors.blue
+                    //                   : (sessionStatus ==
+                    //                           LiveSessionStatus.recordingFailed
+                    //                       ? Colors.red
+                    //                       : Colors.green),
+                    //               size: 64,
+                    //             ),
+                    //             SizedBox(height: 16.h),
+                    //             // Text(
+                    //             //   sessionStatus ==
+                    //             //           LiveSessionStatus.recordingUploading
+                    //             //       ? 'Publishing replay...'
+                    //             //       : (sessionStatus ==
+                    //             //               LiveSessionStatus
+                    //             //                   .recordingProcessing
+                    //             //           ? 'Recording is being processed...'
+                    //             //           : (sessionStatus ==
+                    //             //                   LiveSessionStatus
+                    //             //                       .recordingFailed
+                    //             //               ? 'Failed to post replay'
+                    //             //               : 'Live Session Ended')),
+                    //             //   style: GoogleFonts.poppins(
+                    //             //     color: Colors.white,
+                    //             //     fontSize: 20.sp,
+                    //             //     fontWeight: FontWeight.w600,
+                    //             //   ),
+                    //             // ),
+                    //             // if (sessionStatus ==
+                    //             //         LiveSessionStatus.recordingProcessing ||
+                    //             //     sessionStatus ==
+                    //             //         LiveSessionStatus.recordingUploading ||
+                    //             //     sessionStatus ==
+                    //             //         LiveSessionStatus.recordingFailed) ...[
+                    //             //   SizedBox(height: 8.h),
+                    //               // Text(
+                    //               //   sessionStatus ==
+                    //               //           LiveSessionStatus.recordingUploading
+                    //               //       ? 'Please wait while we post your replay.'
+                    //               //       : (sessionStatus ==
+                    //               //               LiveSessionStatus.recordingFailed
+                    //               //           ? 'Something went wrong while publishing.'
+                    //               //           : 'Check back shortly for the replay.'),
+                    //               //   style: GoogleFonts.poppins(
+                    //               //     color: Colors.white70,
+                    //               //     fontSize: 14.sp,
+                    //               //   ),
+                    //               // ),
+                    //             // ],
+                    //             if (sessionStatus ==
+                    //                     LiveSessionStatus.recordingUploading ||
+                    //                 sessionStatus ==
+                    //                     LiveSessionStatus.recordingFinalizing)
+                    //               Padding(
+                    //                 padding: EdgeInsets.only(top: 24.h),
+                    //                 child: const CircularProgressIndicator(
+                    //                   color: Colors.blue,
+                    //                 ),
+                    //               ),
+                    //           ],
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ),
                     if (isMultiHost)
                       Positioned.fill(
                         bottom: 120.h,
@@ -596,11 +631,24 @@ class _LiveAudioCommentInput extends StatelessWidget {
     required this.commentController,
     required this.comments,
     required this.onSendComment,
+    required this.onSendSticker,
+    this.canInteract = true,
   });
 
   final TextEditingController commentController;
   final List<LiveComment> comments;
   final Future<void> Function(String message) onSendComment;
+  final Future<void> Function(String url) onSendSticker;
+  final bool canInteract;
+
+  void _showStickerBottomSheet(BuildContext context) {
+    LiveStickerBottomSheet.show(
+      context,
+      onStickerSelected: (sticker) {
+        onSendSticker(sticker.url);
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -625,6 +673,7 @@ class _LiveAudioCommentInput extends StatelessWidget {
               Expanded(
                 child: TextField(
                   controller: commentController,
+                  enabled: canInteract,
                   style:
                       GoogleFonts.poppins(fontSize: 16.sp, color: Colors.white),
                   decoration: InputDecoration(
@@ -640,12 +689,25 @@ class _LiveAudioCommentInput extends StatelessWidget {
                 ),
               ),
               GestureDetector(
-                onTap: () async {
-                  final message = commentController.text.trim();
-                  if (message.isEmpty) return;
-                  FocusScope.of(context).unfocus();
-                  await onSendComment(message);
-                },
+                onTap: canInteract ? () => _showStickerBottomSheet(context) : null,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w),
+                  child: Icon(
+                    Icons.sticky_note_2_outlined,
+                    color: Colors.white.withOpacity(0.8),
+                    size: 20.w,
+                  ),
+                ),
+              ),
+              GestureDetector(
+                onTap: canInteract
+                    ? () async {
+                        final message = commentController.text.trim();
+                        if (message.isEmpty) return;
+                        FocusScope.of(context).unfocus();
+                        await onSendComment(message);
+                      }
+                    : null,
                 child: Container(
                   width: 40.w,
                   height: 40.w,

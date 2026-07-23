@@ -10,6 +10,7 @@ import 'package:mr_amani_customer_app/core/network/dio_client.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/widgets/inbox_notification_card.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_messages_page.dart';
+import 'package:mr_amani_customer_app/features/live/data/datasources/live_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
@@ -29,7 +30,15 @@ import 'package:shimmer/shimmer.dart';
 /// Inbox screen matching Figma design (Social-Media-With-Changes).
 /// Displays notifications from API with Accept/Reject for live invitations.
 class SocialInboxPage extends StatefulWidget {
-  const SocialInboxPage({super.key});
+  const SocialInboxPage({
+    super.key,
+    this.initialTab = 0,
+    this.notificationRefreshToken,
+  });
+
+  /// 0 = messages, 1 = notifications.
+  final int initialTab;
+  final String? notificationRefreshToken;
 
   @override
   State<SocialInboxPage> createState() => _SocialInboxPageState();
@@ -41,7 +50,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   final TextEditingController _notificationSearchController =
       TextEditingController();
   final GlobalKey _messagesKey = GlobalKey();
-  int _selectedTab = 0;
+  late int _selectedTab;
   bool _notificationsLoaded = false;
 
   /// Blocks duplicate taps while a notification is opening.
@@ -50,10 +59,28 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   @override
   void initState() {
     super.initState();
+    _selectedTab = widget.initialTab == 1 ? 1 : 0;
     _notificationProvider = di.sl<NotificationProvider>();
     _notificationProvider.addListener(_onNotificationProviderChanged);
     _scrollController.addListener(_onScroll);
     _notificationSearchController.addListener(_onNotificationSearchChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant SocialInboxPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final tabChanged = oldWidget.initialTab != widget.initialTab;
+    final refreshRequested =
+        oldWidget.notificationRefreshToken != widget.notificationRefreshToken;
+    if (!tabChanged && !refreshRequested) return;
+
+    _selectedTab = widget.initialTab == 1 ? 1 : 0;
+    if (_selectedTab == 1) {
+      _notificationsLoaded = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _notificationProvider.refreshNotifications();
+      });
+    }
   }
 
   @override
@@ -196,7 +223,8 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     final l10n = AppLocalizations.of(context);
 
     if (notification.hasPendingAction &&
-        (notification.actionType == 'live_join_request' ||
+        (notification.actionType == 'guest_invite' ||
+            notification.actionType == 'live_join_request' ||
             notification.actionType == 'moderator_invite')) {
       return [
         InboxNotificationAction(
@@ -238,8 +266,16 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   ) {
     final message = notification.notification.toLowerCase();
 
-    if (notification.isLiveNotification ||
-        notification.friendRequestId != null) {
+    if (notification.isLiveNotification) {
+      if (message.contains('started a live') ||
+          message.contains('live started')) {
+        return _InboxNotificationTapAction.openLive;
+      }
+      // For other live notifications, allow opening profile as a basic action
+      return _InboxNotificationTapAction.openProfile;
+    }
+
+    if (notification.friendRequestId != null) {
       return _InboxNotificationTapAction.none;
     }
     if (message.contains('liked your post') ||
@@ -441,6 +477,42 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     return null;
   }
 
+  Future<void> _handleLiveTap(
+    BuildContext context,
+    NotificationEntity.Notification notification,
+  ) async {
+    final liveMongoId = notification.socialMediaLiveId;
+    if (liveMongoId == null || liveMongoId.isEmpty) return;
+
+    try {
+      final liveStream = await di
+          .sl<SocialMediaLiveRemoteDataSource>()
+          .getSocialMediaLive(liveMongoId);
+
+      if (!context.mounted) return;
+
+      if (!liveStream.status) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('This live stream has ended')),
+        );
+        return;
+      }
+
+      context.push(
+        AppRoutes.socialLiveViewing,
+        extra: {
+          'liveStream': liveStream,
+          'isFollowed': liveStream.isFollowedByMe ?? false,
+          'onHostOffline': () {
+            if (context.mounted && context.canPop()) context.pop();
+          },
+        },
+      );
+    } catch (e) {
+      debugPrint('[INBOX][LIVE_TAP_ERROR] $e');
+    }
+  }
+
   Future<void> _handleAvatarTap(
     BuildContext context,
     NotificationEntity.Notification notification,
@@ -579,6 +651,10 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
           } else {
             context.push('${AppRoutes.socialSinglePost}?postId=$postId');
           }
+          return;
+        case _InboxNotificationTapAction.openLive:
+          await _handleLiveTap(context, notification);
+          return;
       }
     } finally {
       if (mounted) {
@@ -619,6 +695,13 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                 liveId: liveMongoId,
                 userId: requesterMongoId,
               );
+      } else if (notification.actionType == 'guest_invite') {
+        success = await _respondToHostGuestInvitation(
+          context,
+          liveProvider,
+          liveMongoId,
+          accept: accept,
+        );
       } else {
         return;
       }
@@ -629,6 +712,40 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     } finally {
       if (mounted) setState(() => _processingNotificationId = null);
     }
+  }
+
+  Future<bool> _respondToHostGuestInvitation(
+    BuildContext context,
+    SocialMediaLiveProvider liveProvider,
+    String liveMongoId, {
+    required bool accept,
+  }) async {
+    if (!accept) {
+      return liveProvider.declineLiveGuestInvite(liveId: liveMongoId);
+    }
+
+    final credentials = await liveProvider.acceptLiveGuestInvite(
+      liveId: liveMongoId,
+    );
+    if (credentials == null || !context.mounted) return false;
+
+    final liveStream = await di
+        .sl<SocialMediaLiveRemoteDataSource>()
+        .getSocialMediaLive(liveMongoId);
+    if (!context.mounted || !liveStream.status) return false;
+
+    context.push(
+      AppRoutes.socialLiveViewing,
+      extra: {
+        'liveStream': liveStream,
+        'isFollowed': liveStream.isFollowedByMe ?? false,
+        'invitedCohostCredentials': credentials,
+        'onHostOffline': () {
+          if (context.mounted && context.canPop()) context.pop();
+        },
+      },
+    );
+    return true;
   }
 
   Future<String?> _resolveRequesterMongoId(
@@ -837,25 +954,10 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                                     final filteredNotifications = provider
                                         .notifications
                                         .where((notification) {
-                                          // ❌ hide started live sessions
-                                          final isVisible =
-                                              !(notification
-                                                      .isLiveNotification &&
-                                                  (notification.notification
-                                                          .toLowerCase()
-                                                          .contains(
-                                                            'started',
-                                                          ) ||
-                                                      notification.notification
-                                                          .toLowerCase()
-                                                          .contains(
-                                                            'live started',
-                                                          )));
-                                          return isVisible &&
-                                              (query.isEmpty ||
-                                                  notification.notification
-                                                      .toLowerCase()
-                                                      .contains(query));
+                                          return query.isEmpty ||
+                                              notification.notification
+                                                  .toLowerCase()
+                                                  .contains(query);
                                         })
                                         .toList();
 
@@ -1302,6 +1404,7 @@ enum _InboxNotificationTapAction {
   openPost,
   openPostComments,
   openProfile,
+  openLive,
 }
 
 class InboxShimmer extends StatelessWidget {

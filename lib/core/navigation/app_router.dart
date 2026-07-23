@@ -59,6 +59,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social
 import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_explore_page.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_streams_page.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_viewing_page.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/guest_invite_accept_result.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_search_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/marketing/allneeda_marketing_hub_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/notfication/social_notifications_page.dart';
@@ -340,6 +341,11 @@ class AppRouter {
           final dashboardTabIndex = int.tryParse(
             state.uri.queryParameters['tab'] ?? '',
           );
+          final inboxInitialTab = int.tryParse(
+            state.uri.queryParameters['inboxTab'] ?? '',
+          );
+          final inboxRefreshToken =
+              state.uri.queryParameters['notificationTap'];
           final extra = state.extra;
           final openPostId = extra is Map<String, dynamic>
               ? extra['openPostId'] as int?
@@ -349,6 +355,8 @@ class AppRouter {
             initialIndex: initialIndex,
             shouldRefresh: shouldRefresh,
             dashboardInitialTabIndex: dashboardTabIndex,
+            inboxInitialTab: inboxInitialTab ?? 0,
+            inboxRefreshToken: inboxRefreshToken,
             openPostId: openPostId,
             resumePlaybackToken: resumePlaybackToken,
           );
@@ -1063,6 +1071,8 @@ class AppRouter {
             isFollowed: args['isFollowed'] as bool? ?? false,
             onFollowTap: args['onFollowTap'] as VoidCallback?,
             onHostOffline: args['onHostOffline'] as VoidCallback,
+            invitedCohostCredentials:
+                args['invitedCohostCredentials'] as GuestInviteAcceptResult?,
           );
         },
       ),

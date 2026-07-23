@@ -60,6 +60,9 @@ abstract class LiveSocketService {
   Stream<String> get coHostRemoved;
   Stream<LiveCoHostMediaStateEvent> get coHostMediaState;
   Stream<List<LiveCoHostJoinedEvent>> get participantsSnapshot;
+  Stream<Map<String, dynamic>> get guestInviteReceived;
+  Stream<Map<String, dynamic>> get guestInviteAccepted;
+  Stream<Map<String, dynamic>> get guestInviteDeclined;
   Stream<Map<String, dynamic>> get moderatorInviteReceived;
   Stream<Map<String, dynamic>> get moderatorInviteAccepted;
   Stream<Map<String, dynamic>> get moderatorInviteDeclined;
@@ -106,6 +109,12 @@ class LiveSocketServiceImpl implements LiveSocketService {
       StreamController<LiveCoHostMediaStateEvent>.broadcast();
   final _participantsSnapshotController =
       StreamController<List<LiveCoHostJoinedEvent>>.broadcast();
+  final _guestInviteReceivedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _guestInviteAcceptedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _guestInviteDeclinedController =
+      StreamController<Map<String, dynamic>>.broadcast();
   final _moderatorInviteReceivedController =
       StreamController<Map<String, dynamic>>.broadcast();
   final _moderatorInviteAcceptedController =
@@ -163,6 +172,15 @@ class LiveSocketServiceImpl implements LiveSocketService {
   @override
   Stream<List<LiveCoHostJoinedEvent>> get participantsSnapshot =>
       _participantsSnapshotController.stream;
+  @override
+  Stream<Map<String, dynamic>> get guestInviteReceived =>
+      _guestInviteReceivedController.stream;
+  @override
+  Stream<Map<String, dynamic>> get guestInviteAccepted =>
+      _guestInviteAcceptedController.stream;
+  @override
+  Stream<Map<String, dynamic>> get guestInviteDeclined =>
+      _guestInviteDeclinedController.stream;
   @override
   Stream<Map<String, dynamic>> get moderatorInviteReceived =>
       _moderatorInviteReceivedController.stream;
@@ -450,6 +468,18 @@ class LiveSocketServiceImpl implements LiveSocketService {
       }
     });
 
+    _bindMapEvent(
+      'live:guest-invite-received',
+      _guestInviteReceivedController,
+    );
+    _bindMapEvent(
+      'live:guest-invite-accepted',
+      _guestInviteAcceptedController,
+    );
+    _bindMapEvent(
+      'live:guest-invite-declined',
+      _guestInviteDeclinedController,
+    );
     _bindMapEvent(
       'live:moderator-invite-received',
       _moderatorInviteReceivedController,
@@ -766,6 +796,9 @@ class LiveSocketServiceImpl implements LiveSocketService {
     _coHostRemovedController.close();
     _coHostMediaStateController.close();
     _participantsSnapshotController.close();
+    _guestInviteReceivedController.close();
+    _guestInviteAcceptedController.close();
+    _guestInviteDeclinedController.close();
     _moderatorInviteReceivedController.close();
     _moderatorInviteAcceptedController.close();
     _moderatorInviteDeclinedController.close();

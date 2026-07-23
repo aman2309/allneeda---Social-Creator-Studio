@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../models/live_recording_model.dart';
 import '../../domain/entities/live_recording.dart';
+import '../../domain/entities/guest_invite_accept_result.dart';
 import '../models/send_live_like_request.dart';
 import '../models/send_live_like_response.dart';
 import '../models/send_live_comment_request.dart';
@@ -134,6 +135,90 @@ class SocialMediaLiveRemoteDataSourceImpl
 
       throw ServerException(
         e.response?.data?['message'] ?? e.message ?? "Server Error",
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<void> inviteLiveGuest({
+    required String liveId,
+    required String userId,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.inviteLiveGuests(liveId),
+        data: {
+          'userIds': [userId],
+        },
+      );
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          'Failed to invite guest',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] ?? e.message ?? 'Failed to invite guest',
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<GuestInviteAcceptResult> acceptLiveGuestInvite({
+    required String liveId,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.acceptLiveGuestInvite(liveId),
+      );
+      final body = response.data;
+      final data = body is Map<String, dynamic>
+          ? body['data']
+          : null;
+      if ((response.statusCode == 200 || response.statusCode == 201) &&
+          data is Map<String, dynamic>) {
+        final result = GuestInviteAcceptResult.fromJson(data);
+        if (result.token.isNotEmpty &&
+            result.channelName.isNotEmpty &&
+            result.appId.isNotEmpty &&
+            result.uid > 0) {
+          return result;
+        }
+      }
+      throw ServerException(
+        'Invalid guest invitation credentials',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] ??
+            e.message ??
+            'Failed to accept guest invitation',
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<void> declineLiveGuestInvite({required String liveId}) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.declineLiveGuestInvite(liveId),
+      );
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          'Failed to decline guest invitation',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] ??
+            e.message ??
+            'Failed to decline guest invitation',
         statusCode: e.response?.statusCode,
       );
     }

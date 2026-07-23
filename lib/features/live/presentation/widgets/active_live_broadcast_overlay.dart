@@ -105,10 +105,6 @@ class _ActiveLiveBroadcastOverlayState
 
   @override
   Widget build(BuildContext context) {
-    if (widget.isRecording) {
-      WakelockPlus.enable();
-    }
-
     return Stack(
       children: [
         Positioned(
@@ -346,7 +342,11 @@ class _ActiveLiveBroadcastOverlayState
             child: Row(
               children: [
                 if (!widget.isAudioLive) ...[
-                  _toolbarButton(Icons.auto_fix_high, widget.onEffectsTap),
+                  _toolbarButton(
+                    Icons.auto_fix_high,
+                    widget.onEffectsTap,
+                    enabled: !widget.isLivePaused,
+                  ),
                   SizedBox(width: 12.w),
                 ],
 
@@ -359,6 +359,7 @@ class _ActiveLiveBroadcastOverlayState
                 _toolbarButton(
                   widget.isMuted ? Icons.mic_off : Icons.mic,
                   widget.onMicTap,
+                  enabled: !widget.isLivePaused,
                 ),
                 SizedBox(width: 12.w),
 
@@ -366,6 +367,7 @@ class _ActiveLiveBroadcastOverlayState
                   _toolbarButtonImage(
                     "assets/icons/live/flip.png",
                     widget.onFlipCameraTap,
+                    enabled: !widget.isLivePaused,
                   ),
                   SizedBox(width: 12.w),
                 ],
@@ -373,19 +375,36 @@ class _ActiveLiveBroadcastOverlayState
                 _toolbarButtonImage(
                   "assets/icons/live/goal.png",
                   widget.onGoalTap,
+                  enabled: !widget.isLivePaused,
                 ),
                 SizedBox(width: 12.w),
 
-                _toolbarButton(Icons.people_outline, widget.onBringFriendsTap),
+                _toolbarButton(
+                  Icons.people_outline,
+                  widget.onBringFriendsTap,
+                  enabled: !widget.isLivePaused,
+                ),
                 SizedBox(width: 12.w),
 
-                _toolbarButton(Icons.near_me_outlined, widget.onShareTap),
+                _toolbarButton(
+                  Icons.near_me_outlined,
+                  widget.onShareTap,
+                  enabled: !widget.isLivePaused,
+                ),
                 SizedBox(width: 12.w),
 
-                _toolbarButton(Icons.chat_bubble_outline, widget.onChatTap),
+                _toolbarButton(
+                  Icons.chat_bubble_outline,
+                  widget.onChatTap,
+                  enabled: !widget.isLivePaused,
+                ),
                 SizedBox(width: 12.w),
 
-                _toolbarButton(Icons.more_horiz, widget.onMoreTap),
+                _toolbarButton(
+                  Icons.more_horiz,
+                  widget.onMoreTap,
+                  enabled: !widget.isLivePaused,
+                ),
               ],
             ),
           ),
@@ -414,28 +433,49 @@ class _ActiveLiveBroadcastOverlayState
     );
   }
 
-  Widget _toolbarButton(IconData icon, VoidCallback? onTap) {
+  Widget _toolbarButton(
+    IconData icon,
+    VoidCallback? onTap, {
+    bool enabled = true,
+  }) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       child: Container(
         width: 48.w,
         height: 48.w,
-        decoration: BoxDecoration(color: Colors.black, shape: BoxShape.circle),
-        child: Icon(icon, color: Colors.white, size: 22.w),
+        decoration: BoxDecoration(
+          color: enabled ? Colors.black : Colors.black.withOpacity(0.3),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon,
+          color: enabled ? Colors.white : Colors.white.withOpacity(0.3),
+          size: 22.w,
+        ),
       ),
     );
   }
 
-  Widget _toolbarButtonImage(String image, VoidCallback? onTap) {
+  Widget _toolbarButtonImage(
+    String image,
+    VoidCallback? onTap, {
+    bool enabled = true,
+  }) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       child: Container(
         width: 48.w,
         height: 48.w,
-        decoration: BoxDecoration(color: Colors.black, shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: enabled ? Colors.black : Colors.black.withOpacity(0.3),
+          shape: BoxShape.circle,
+        ),
         child: Padding(
           padding: const EdgeInsets.all(12.0),
-          child: Image.asset(image, height: 22, width: 22),
+          child: Opacity(
+            opacity: enabled ? 1.0 : 0.3,
+            child: Image.asset(image, height: 22, width: 22),
+          ),
         ),
       ),
     );

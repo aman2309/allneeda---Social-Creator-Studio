@@ -1,5 +1,5 @@
-/// Type of live interaction (comment, heart, gift)
-enum LiveInteractionType { comment, heart, gift }
+/// Type of live interaction (comment, heart, gift, sticker)
+enum LiveInteractionType { comment, heart, gift, sticker }
 
 /// Simple comment/reaction data model for live stream
 class LiveComment {
@@ -11,6 +11,7 @@ class LiveComment {
     this.userId,
     this.type = LiveInteractionType.comment,
     this.giftType,
+    this.stickerUrl,
   });
 
   final String id;
@@ -19,9 +20,12 @@ class LiveComment {
   final String? userAvatarUrl;
   final String? userId;
 
-  /// Interaction type: comment (text), heart (like), gift
+  /// Interaction type: comment (text), heart (like), gift, sticker
   final LiveInteractionType type;
 
   /// For gift type: e.g. 'rose', 'diamond'
   final String? giftType;
+
+  /// For sticker type: URL of the sticker image
+  final String? stickerUrl;
 }

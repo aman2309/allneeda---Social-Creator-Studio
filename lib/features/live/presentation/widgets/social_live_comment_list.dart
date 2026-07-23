@@ -227,34 +227,66 @@ class _CommentItem extends StatelessWidget {
         ),
         SizedBox(width: compact ? 6.w : 8.w),
         Expanded(
-          child: RichText(
-            softWrap: true,
-            overflow: TextOverflow.visible,
-            text: TextSpan(
-              children: [
-                TextSpan(
-                  text: '${comment.userName} ',
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontSize: fontSize,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-                TextSpan(
-                  text: switch (comment.type) {
-                    LiveInteractionType.heart => 'sent a heart ❤️',
-                    LiveInteractionType.gift => _formatGiftMessage(
-                      comment.giftType,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RichText(
+                softWrap: true,
+                overflow: TextOverflow.visible,
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '${comment.userName} ',
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontSize: fontSize,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
                     ),
-                    LiveInteractionType.comment => comment.message,
-                  },
-                  style: AppTypography.bodySmall.copyWith(
-                    fontSize: subFontSize,
-                    color: Colors.white.withValues(alpha: 0.9),
+                    TextSpan(
+                      text: switch (comment.type) {
+                        LiveInteractionType.heart => 'sent a heart ❤️',
+                        LiveInteractionType.gift => _formatGiftMessage(
+                          comment.giftType,
+                        ),
+                        LiveInteractionType.sticker => 'sent a sticker',
+                        LiveInteractionType.comment => comment.message,
+                      },
+                      style: AppTypography.bodySmall.copyWith(
+                        fontSize: subFontSize,
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (comment.type == LiveInteractionType.sticker &&
+                  comment.stickerUrl != null)
+                Padding(
+                  padding: EdgeInsets.only(top: 4.h),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8.r),
+                    child: AppCachedNetworkImage(
+                      imageUrl: _fixUrl(comment.stickerUrl!),
+                      width: 60.w,
+                      height: 60.w,
+                      fit: BoxFit.contain,
+                      placeholder: (context, url) => Container(
+                        width: 60.w,
+                        height: 60.w,
+                        color: Colors.white10,
+                        child: const Center(
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white30,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ],
-            ),
+            ],
           ),
         ),
       ],

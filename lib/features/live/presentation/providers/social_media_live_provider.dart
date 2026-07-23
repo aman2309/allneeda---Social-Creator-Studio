@@ -9,6 +9,7 @@ import 'package:mr_amani_customer_app/features/live/domain/entities/live_session
 import '../../domain/repositories/live_repository.dart';
 import '../../domain/entities/guest_request.dart';
 import '../../domain/entities/invite_guest.dart';
+import '../../domain/entities/guest_invite_accept_result.dart';
 import '../../domain/entities/moderator_control.dart';
 import '../../domain/entities/moderator.dart';
 import '../../domain/entities/live_stats.dart';
@@ -328,6 +329,10 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   bool _inviteGuestLoading = false;
 
   bool get inviteGuestLoading => _inviteGuestLoading;
+
+  final Set<String> _sendingGuestInviteIds = <String>{};
+  bool isSendingGuestInvite(String userId) =>
+      _sendingGuestInviteIds.contains(userId);
 
   Set<String> _selectedGuestIds = {};
 
@@ -1657,6 +1662,66 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     notifyListeners();
 
     return false;
+  }
+
+  Future<bool> sendGuestInvite({
+    required String liveId,
+    required String userId,
+  }) async {
+    if (_sendingGuestInviteIds.contains(userId)) return false;
+    _sendingGuestInviteIds.add(userId);
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _repository.inviteLiveGuest(liveId: liveId, userId: userId);
+      _updateGuestInviteStatus(userId, 'pending');
+      return true;
+    } catch (e) {
+      _error = e is ServerException ? e.message : e.toString();
+      return false;
+    } finally {
+      _sendingGuestInviteIds.remove(userId);
+      notifyListeners();
+    }
+  }
+
+  Future<GuestInviteAcceptResult?> acceptLiveGuestInvite({
+    required String liveId,
+  }) async {
+    try {
+      return await _repository.acceptLiveGuestInvite(liveId: liveId);
+    } catch (e) {
+      _error = e is ServerException ? e.message : e.toString();
+      notifyListeners();
+      return null;
+    }
+  }
+
+  Future<bool> declineLiveGuestInvite({required String liveId}) async {
+    try {
+      await _repository.declineLiveGuestInvite(liveId: liveId);
+      return true;
+    } catch (e) {
+      _error = e is ServerException ? e.message : e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  void _updateGuestInviteStatus(String userId, String status) {
+    _inviteGuests = _inviteGuests
+        .map(
+          (guest) =>
+              guest.id == userId ? guest.copyWith(inviteStatus: status) : guest,
+        )
+        .toList();
+    _filteredInviteGuests = _filteredInviteGuests
+        .map(
+          (guest) =>
+              guest.id == userId ? guest.copyWith(inviteStatus: status) : guest,
+        )
+        .toList();
   }
 
   void searchInviteGuest(String keyword) {

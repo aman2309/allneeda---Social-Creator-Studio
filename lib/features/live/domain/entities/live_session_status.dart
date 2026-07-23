@@ -16,8 +16,7 @@ enum LiveSessionStatus {
 }
 
 extension LiveSessionStatusExtension on LiveSessionStatus {
-  bool get canInteract =>
-      this == LiveSessionStatus.active || this == LiveSessionStatus.paused;
+  bool get canInteract => this == LiveSessionStatus.active;
   bool get isTerminal =>
       this == LiveSessionStatus.ended ||
       this == LiveSessionStatus.failed ||

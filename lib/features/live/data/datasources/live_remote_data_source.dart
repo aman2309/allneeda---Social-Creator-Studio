@@ -5,6 +5,7 @@ import '../models/send_live_comment_response.dart';
 import '../models/get_live_comments_response.dart';
 import '../models/invite_live_guest_request.dart';
 import '../models/invite_live_guest_response.dart';
+import '../../domain/entities/guest_invite_accept_result.dart';
 import '../models/live_comment_settings_request_model.dart';
 import '../models/live_comment_settings_response_model.dart';
 import '../models/moderator_control_model.dart';
@@ -89,6 +90,17 @@ abstract class SocialMediaLiveRemoteDataSource {
     required String liveId,
     required InviteLiveGuestRequestModel request,
   });
+
+  Future<void> inviteLiveGuest({
+    required String liveId,
+    required String userId,
+  });
+
+  Future<GuestInviteAcceptResult> acceptLiveGuestInvite({
+    required String liveId,
+  });
+
+  Future<void> declineLiveGuestInvite({required String liveId});
 
   Future<LiveViewerResponseModel> getLiveAudience(String liveId);
 
