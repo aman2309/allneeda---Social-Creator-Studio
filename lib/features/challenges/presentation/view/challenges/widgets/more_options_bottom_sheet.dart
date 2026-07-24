@@ -138,18 +138,18 @@ class MoreOptionsBottomSheet {
 
                     SizedBox(height: 10.h),
 
-                    _tile(
-                      icon: Icons.auto_awesome_outlined,
-                      title: "Ai generated content",
-                      subtitle:
-                          "Add this label to tell your viewers that this content is generated or edited with Ai",
-                      value: value.aiGeneratedContent,
-                      onChanged: (v) {
-                        setState(() {
-                          value = value.copyWith(aiGeneratedContent: v);
-                        });
-                      },
-                    ),
+                    // _tile(
+                    //   icon: Icons.auto_awesome_outlined,
+                    //   title: "Ai generated content",
+                    //   subtitle:
+                    //       "Add this label to tell your viewers that this content is generated or edited with Ai",
+                    //   value: value.aiGeneratedContent,
+                    //   onChanged: (v) {
+                    //     setState(() {
+                    //       value = value.copyWith(aiGeneratedContent: v);
+                    //     });
+                    //   },
+                    // ),
 
                     _tile(
                       icon: Icons.download_outlined,

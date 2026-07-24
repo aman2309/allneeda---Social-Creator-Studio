@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_instance/src/extension_instance.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel_challenge_model.dart';
 
 class QuickVoteBottomSheet extends StatefulWidget {
@@ -13,8 +16,8 @@ class QuickVoteBottomSheet extends StatefulWidget {
   final String question;
   final List<ReelVoteOption> options;
 
-  final Function(int index) onSubmit;
 
+  final Future<bool> Function(int index) onSubmit;
   @override
   State<QuickVoteBottomSheet> createState() =>
       _QuickVoteBottomSheetState();
@@ -25,7 +28,8 @@ class _QuickVoteBottomSheetState
 
 
   int? selectedIndex;
-  bool _isSubmitting = false;
+  bool isSubmitting = false;
+  String message = "";
 
   @override
   Widget build(BuildContext context) {
@@ -43,23 +47,65 @@ class _QuickVoteBottomSheetState
           mainAxisSize: MainAxisSize.min,
           children: [
 
+            SizedBox(height: 10.h),
+
             Container(
-              width: 45.w,
+              width: 60.w,
               height: 5.h,
               decoration: BoxDecoration(
-                color: Colors.grey.shade500,
-                borderRadius: BorderRadius.circular(20),
+                color: Colors.grey.shade700,
+                borderRadius: BorderRadius.circular(20.r),
               ),
             ),
 
-            SizedBox(height: 22.h),
+            SizedBox(height: 18.h),
 
-            Text(
-              widget.question,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.bold,
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 18.w),
+              child: Row(
+                children: [
+                  Text(
+                    "Vote",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  InkWell(
+                    onTap: () => Navigator.pop(context),
+                    child: Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: 26.sp,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            SizedBox(height: 12.h),
+
+            const Divider(
+              color: Colors.white10,
+              height: 1,
+            ),
+
+            SizedBox(height: 28.h),
+
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
+              child: Text(
+                widget.question,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
 
@@ -74,49 +120,62 @@ class _QuickVoteBottomSheetState
                 final selected = selectedIndex == index;
 
                 return GestureDetector(
-                  onTap: _isSubmitting
+                  onTap: isSubmitting
                       ? null
                       : () async {
                     setState(() {
                       selectedIndex = index;
-                      _isSubmitting = true;
+                      isSubmitting = true;
+                      message = "";
                     });
 
                     await Future.delayed(
-                      const Duration(milliseconds: 220),
+                      const Duration(milliseconds: 350),
                     );
 
-                    widget.onSubmit(index);
+                    final success = await widget.onSubmit(index);
+
+                    if (!mounted) return;
+
+                    final controller =
+                    Get.isRegistered<ChallengeController>()
+                        ? Get.find<ChallengeController>()
+                        : Get.put(ChallengeController());
+
+                    if (success) {
+                      setState(() {
+                        message = controller.voteMessage.value;
+                      });
+
+                      await Future.delayed(
+                        const Duration(milliseconds: 700),
+                      );
+
+                      if (mounted) {
+                        Navigator.pop(context, true);
+                      }
+                    } else {
+                      setState(() {
+                        selectedIndex = null;
+                        isSubmitting = false;
+                        message = controller.voteMessage.value;
+                      });
+                    }
                   },
                   child: AnimatedScale(
                     duration: const Duration(milliseconds: 250),
                     scale: selected ? 1.08 : 1,
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 250),
-                      width: 120.w,
-                      padding: EdgeInsets.symmetric(
-                        vertical: 14.h,
-                        horizontal: 10.w,
-                      ),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? Colors.white.withOpacity(.08)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(18.r),
-                        border: Border.all(
-                          color: selected
-                              ? Colors.white
-                              : Colors.white.withOpacity(.12),
-                          width: selected ? 1.8 : 1,
-                        ),
-                      ),
+                      width: MediaQuery.of(context).size.width * 0.38,
+
                       child: Column(
                         children: [
 
                           AnimatedContainer(
                             duration: const Duration(milliseconds: 250),
-                            width: 74.w,
-                            height: 74.w,
+                            width: 60.w,
+                            height: 60.w,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
@@ -137,10 +196,30 @@ class _QuickVoteBottomSheetState
                             child: ClipOval(
                               child: Container(
                                 color: Colors.white12,
-                                child: Icon(
-                                  Icons.how_to_vote_rounded,
-                                  color: Colors.white70,
-                                  size: 32.sp,
+                                child:Container(
+                                  width: 58.w,
+                                  height: 58.w,
+                                  decoration: BoxDecoration(
+                                    color: option.text.toLowerCase() == "yes"
+                                        ? Colors.green.withOpacity(.15)
+                                        : option.text.toLowerCase() == "no"
+                                        ? Colors.red.withOpacity(.15)
+                                        : Colors.white12,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    option.text.toLowerCase() == "yes"
+                                        ? Icons.check
+                                        : option.text.toLowerCase() == "no"
+                                        ? Icons.close
+                                        : Icons.how_to_vote_rounded,
+                                    color: option.text.toLowerCase() == "yes"
+                                        ? Colors.green
+                                        : option.text.toLowerCase() == "no"
+                                        ? Colors.red
+                                        : Colors.white70,
+                                    size: 28.sp,
+                                  ),
                                 ),
                               ),
                             ),
@@ -148,13 +227,20 @@ class _QuickVoteBottomSheetState
 
                           SizedBox(height: 12.h),
 
-                          Text(
-                            option.text ?? "",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 18.sp,
+
+                          SizedBox(
+                            width: double.infinity,
+                            child: Text(
+                              option.text ?? "",
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 15.sp,
+                                height: 1.3,
+                              ),
                             ),
                           ),
                         ],
@@ -164,6 +250,31 @@ class _QuickVoteBottomSheetState
                 );
               }),
             ),
+
+            SizedBox(height: 20.h),
+
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: message.isEmpty
+                  ? const SizedBox.shrink()
+                  : Padding(
+                key: ValueKey(message),
+                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: message.toLowerCase().contains("submitted")
+                        ? Colors.green
+                        : Colors.orange,
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+
+            SizedBox(height: 30.h),
 
             SizedBox(height: 15.h),
           ],

@@ -465,26 +465,27 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
                     onTap: _isGeocoding ? null : _onConfirm,
                     child: Container(
                       width: double.infinity,
-                      height: 55.h,
+                      height: 52.h,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
+                        gradient: const LinearGradient(
                           begin: Alignment.centerLeft,
                           end: Alignment.centerRight,
                           colors: [
-                            const Color(0xFFFF467E),
-                            const Color(0xFFFF9557),
+                            Color(0xFF299FF1),
+                            Color(0xFFB33BC2),
+                            Color(0xFFF9246B),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(10.r),
+                        borderRadius: BorderRadius.circular(14.r),
                       ),
-                      child: Center(
-                        child: Text(
-                          'Select Address',
-                          style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        "Select location",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.2,
                         ),
                       ),
                     ),

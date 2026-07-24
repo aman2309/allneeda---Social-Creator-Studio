@@ -363,9 +363,27 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
         TextFormField(
           controller: controller.localTitleController,
+          maxLines: null,
+
+          maxLength: 50,
+          buildCounter: (
+              BuildContext context, {
+                required int currentLength,
+                required bool isFocused,
+                required int? maxLength,
+              }) {
+            return Text(
+              "$currentLength/$maxLength",
+              style: TextStyle(
+                color: Colors.grey,
+                fontSize: 12.sp,
+              ),
+            );
+          },
           onChanged: (_) {
             validation.clearTitle();
           },
+
           style: TextStyle(color: Colors.white, fontSize: 16.sp),
 
           decoration: InputDecoration(
@@ -431,6 +449,21 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
         TextFormField(
           controller: controller.localDescriptionController,
+          maxLength: 300,
+          buildCounter: (
+              BuildContext context, {
+                required int currentLength,
+                required bool isFocused,
+                required int? maxLength,
+              }) {
+            return Text(
+              "$currentLength/$maxLength",
+              style: TextStyle(
+                color: Colors.grey,
+                fontSize: 12.sp,
+              ),
+            );
+          },
           onChanged: (_) {
             validation.clearDescription();
           },
@@ -590,6 +623,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
         SizedBox(height: 10.h),
 
         TextFormField(
+          maxLines: null,
           controller: controller.localHashtagController,
 
           style: TextStyle(color: Colors.white, fontSize: 16.sp),

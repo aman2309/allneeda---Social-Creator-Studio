@@ -72,7 +72,7 @@ class _VsChallengeBottomSheetState
                     "Vote",
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 18.sp,
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -93,7 +93,7 @@ class _VsChallengeBottomSheetState
               ),
             ),
 
-            SizedBox(height: 18.h),
+            SizedBox(height: 12.h),
 
             Divider(
               color: Colors.white10,
@@ -106,7 +106,7 @@ class _VsChallengeBottomSheetState
               "Which one you like ?",
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 25.sp,
+                fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -227,12 +227,12 @@ class _VsChallengeBottomSheetState
               child: ClipOval(
                 child: CachedNetworkImage(
                   imageUrl: item.image,
-                  width: 70.w,
-                  height: 70.w,
+                  width: 60.w,
+                  height: 60.w,
                   fit: BoxFit.cover,
                   placeholder: (_, __) => Container(
-                    width: 70.w,
-                    height: 70.w,
+                    width: 60.w,
+                    height: 60.w,
                     color: Colors.grey.shade800,
                     child: const Center(
                       child: CircularProgressIndicator(
@@ -241,8 +241,8 @@ class _VsChallengeBottomSheetState
                     ),
                   ),
                   errorWidget: (_, __, ___) => Container(
-                    width: 120.w,
-                    height: 120.w,
+                    width: 90.w,
+                    height: 90.w,
                     color: Colors.grey.shade800,
                     child: const Icon(
                       Icons.image,
@@ -256,16 +256,22 @@ class _VsChallengeBottomSheetState
 
           SizedBox(height: 12.h),
 
-          Text(
-            item.title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-              fontSize: 17.sp,
+
+          SizedBox(
+            width: 100.w,
+            child: Text(
+              item.title,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 15.sp,
+                height: 1.3,
+              ),
             ),
           ),
-
         ],
       ),
     );

@@ -55,9 +55,12 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
   bool _isLoading = true;
   String? _errorMessage;
 
+  final Set<int> _selectedIds = {};
+
   @override
   void initState() {
     super.initState();
+    _selectedIds.addAll(widget.initialSelectedIds);
     _loadBusinessTags();
   }
 
@@ -95,20 +98,32 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
     );
   }
 
-  void _selectAndClose(BusinessTag tag) {
-    if (!mounted) return;
+  // void _selectAndClose(BusinessTag tag) {
+  //   if (!mounted) return;
+  //
+  //   if (tag.name.trim().isEmpty) {
+  //     AppSnackbar.showError(
+  //       'Unable to tag this business. Please try again.',
+  //       context: context,
+  //     );
+  //     return;
+  //   }
+  //
+  //   Navigator.of(
+  //     context,
+  //   ).pop(TagBusinessSheetResult(selected: <BusinessTag>[tag]));
+  // }
 
-    if (tag.name.trim().isEmpty) {
-      AppSnackbar.showError(
-        'Unable to tag this business. Please try again.',
-        context: context,
-      );
-      return;
-    }
-
-    Navigator.of(
-      context,
-    ).pop(TagBusinessSheetResult(selected: <BusinessTag>[tag]));
+  void _toggleSelection(BusinessTag tag) {
+    setState(() {
+      if (_selectedIds.contains(tag.id)) {
+        _selectedIds.remove(tag.id);
+      } else {
+        _selectedIds
+          ..clear()
+          ..add(tag.id);
+      }
+    });
   }
 
   Color _parseColor(String? hex) {
@@ -309,11 +324,27 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
                       shrinkWrap: true,
                       itemBuilder: (context, index) {
                         final tag = visibleTags[index];
+                        final isSelected = _selectedIds.contains(tag.id);
+                        debugPrint(
+                          "Index: $index | id: ${tag.id} | name: ${tag.name}",
+                        );
 
                         return InkWell(
-                          onTap: () => _selectAndClose(tag),
+                          // onTap: () => _selectAndClose(tag),
+                          onTap: () => _toggleSelection(tag),
                           borderRadius: BorderRadius.circular(12.r),
                           child: Container(
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? Colors.white.withOpacity(0.06)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12.r),
+                              border: Border.all(
+                                color: isSelected
+                                    ? Colors.green
+                                    : Colors.transparent,
+                              ),
+                            ),
                             padding: EdgeInsets.symmetric(
                               horizontal: 4.w,
                               vertical: 4.h,
@@ -381,7 +412,18 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
                                     ],
                                   ),
                                 ),
-                                Icon(
+                                // Icon(
+                                //   Icons.chevron_right,
+                                //   color: Colors.white.withValues(alpha: 0.5),
+                                //   size: 22.w,
+                                // ),
+                                isSelected
+                                    ? Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                  size: 22.w,
+                                )
+                                    : Icon(
                                   Icons.chevron_right,
                                   color: Colors.white.withValues(alpha: 0.5),
                                   size: 22.w,
@@ -403,67 +445,4 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
     );
   }
 
-  Widget _buildNoResultsView() {
-    final searchText = _searchController.text;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(height: 8.h),
-        SizedBox(
-          width: 334.w,
-          child: Text(
-            "Sorry, but '$searchText' is not yet registered on the Allneeda app.",
-            textAlign: TextAlign.center,
-            style: GoogleFonts.roboto(
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w400,
-              color: Colors.white,
-              letterSpacing: 0.12,
-              height: 1.4,
-            ),
-          ),
-        ),
-        SizedBox(height: 20.h),
-        GestureDetector(
-          onTap: () {},
-          child: Container(
-            width: 181.w,
-            height: 44.h,
-            padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 3.h),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [Color(0xFFFF467E), Color(0xFFFF9557)],
-              ),
-              borderRadius: BorderRadius.circular(14.r),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset(
-                  'assets/icons/social/tag_business_google.png',
-                  width: 26.w,
-                  height: 26.w,
-                  errorBuilder: (context, error, stackTrace) =>
-                      SizedBox(width: 26.w, height: 26.w),
-                ),
-                SizedBox(width: 10.w),
-                Text(
-                  'Try Google Search',
-                  style: GoogleFonts.roboto(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                    letterSpacing: 0.2,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }

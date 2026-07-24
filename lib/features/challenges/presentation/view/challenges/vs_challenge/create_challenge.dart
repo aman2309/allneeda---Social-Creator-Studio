@@ -2200,6 +2200,23 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                   SizedBox(height: 8.h),
                   TextField(
                     controller: controller.vsTitle1Controller,
+                    maxLines: null,
+
+                    maxLength: 50,
+                    buildCounter: (
+                        BuildContext context, {
+                          required int currentLength,
+                          required bool isFocused,
+                          required int? maxLength,
+                        }) {
+                      return Text(
+                        "$currentLength/$maxLength",
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12.sp,
+                        ),
+                      );
+                    },
                     onChanged: (_) {
                       validation.clearTitle1();
                     },
@@ -2321,6 +2338,21 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
                   TextField(
                     controller: controller.vsTitle2Controller,
+                    maxLines: null,
+                    buildCounter: (
+                        BuildContext context, {
+                          required int currentLength,
+                          required bool isFocused,
+                          required int? maxLength,
+                        }) {
+                      return Text(
+                        "$currentLength/$maxLength",
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12.sp,
+                        ),
+                      );
+                    },
                     onChanged: (_) {
                       validation.clearTitle2();
                     },

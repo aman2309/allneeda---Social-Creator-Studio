@@ -429,6 +429,7 @@ class ChallengeController extends GetxController {
   }) async {
     try {
       isVoteLoading.value = true;
+      voteMessage.value = "";
 
       final token = await TokenStorage.getAccessToken();
 
@@ -438,21 +439,36 @@ class ChallengeController extends GetxController {
         token: token,
       );
 
-      if (response.data["success"] == true) {
-        latestVote.value =
-        Map<String, dynamic>.from(response.data);
+
+      final body = Map<String, dynamic>.from(response.data);
+
+      if ((response.statusCode == 200 || response.statusCode == 201) &&
+          body["success"] == true) {
+        latestVote.value = body;
+
+        voteMessage.value =
+            body["message"]?.toString() ?? "Vote Submitted";
+
+        debugPrint("Message : ${voteMessage.value}");
 
         return true;
       }
 
+      voteMessage.value =
+          body["message"]?.toString() ?? "Something went wrong";
+
+      debugPrint("Message : ${voteMessage.value}");
+
       return false;
-    } catch (e) {
+    } catch (e, s) {
+      voteMessage.value = "Something went wrong";
+
+
       return false;
     } finally {
       isVoteLoading.value = false;
     }
   }
-
 
   Future<bool> voteVsChallenge({
     required int challengeId,

@@ -1892,10 +1892,8 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
           question: widget.data.question ?? "",
           options: _quickVoteOptions,
           onSubmit: (index) async {
-            print("widget.data.realPostId>>>>${widget.data.realPostId}");
-
-            final ChallengeController controller =
-                Get.isRegistered<ChallengeController>()
+            final controller =
+            Get.isRegistered<ChallengeController>()
                 ? Get.find<ChallengeController>()
                 : Get.put(ChallengeController());
 
@@ -1904,20 +1902,18 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
               optionIndex: index,
             );
 
-            if (!success) return;
+            if (success) {
+              await context.read<SocialReelProvider>().loadReels(
+                page: 1,
+                limit: 10,
+                search: '',
+                status: true,
+                sortBy: 'created_at',
+                sortOrder: 'desc',
+              );
+            }
 
-            Navigator.pop(context, true);
-
-            if (!mounted) return;
-
-            await context.read<SocialReelProvider>().loadReels(
-              page: 1,
-              limit: 10,
-              search: '',
-              status: true,
-              sortBy: 'created_at',
-              sortOrder: 'desc',
-            );
+            return success;
           },
         );
       },

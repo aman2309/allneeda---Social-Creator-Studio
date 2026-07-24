@@ -32,4 +32,15 @@ class AppValidator {
 
     return null;
   }
+
+  static String? maxLength(
+      String? value,
+      int max,
+      String field,
+      ) {
+    if ((value ?? "").trim().length > max) {
+      return "$field cannot exceed $max characters";
+    }
+    return null;
+  }
 }

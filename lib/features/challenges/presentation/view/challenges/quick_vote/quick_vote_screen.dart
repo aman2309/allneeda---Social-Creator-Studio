@@ -167,10 +167,17 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
       "Please upload an image",
     );
 
-    validation.errors.question = AppValidator.required(
-      questionController.text,
-      "Please enter your question",
-    );
+    validation.errors.question =
+        AppValidator.required(
+          questionController.text,
+          "Please enter your question",
+        ) ??
+            AppValidator.maxLength(
+              questionController.text,
+              100,
+              "Question",
+            );
+
 
     final optionCount = optionControllers
         .where((e) => e.text.trim().isNotEmpty)
@@ -178,10 +185,16 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
 
     validation.errors.option = AppValidator.minimumOptions(optionCount);
 
-    validation.errors.caption = AppValidator.required(
-      captionController.text,
-      "Please enter caption",
-    );
+    validation.errors.caption =
+        AppValidator.required(
+          captionController.text,
+          "Please enter caption",
+        ) ??
+            AppValidator.maxLength(
+              captionController.text,
+              300,
+              "Caption",
+            );
 
     if (validation.errors.image != null ||
         validation.errors.question != null ||
@@ -289,6 +302,22 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                 SizedBox(height: 10.h),
                 TextField(
                   controller: questionController,
+                  maxLength: 100,
+                  maxLines: null,
+                  buildCounter: (
+                      BuildContext context, {
+                        required int currentLength,
+                        required bool isFocused,
+                        required int? maxLength,
+                      }) {
+                    return Text(
+                      "$currentLength/$maxLength",
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 12.sp,
+                      ),
+                    );
+                  },
                   onChanged: (_) {
                     validation.clearQuestion();
                   },

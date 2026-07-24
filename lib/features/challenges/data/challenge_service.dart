@@ -162,17 +162,18 @@ class ChallengeService {
             "Authorization": "Bearer $token",
             "Content-Type": "application/json",
           },
+          validateStatus: (status) => status != null && status < 500,
         ),
       );
 
+      debugPrint("Status : ${response.statusCode}");
+      debugPrint("Response : ${response.data}");
+
       return response;
-    } on DioException {
-      rethrow;
-    } catch (_) {
+    } on DioException catch (e) {
       rethrow;
     }
   }
-
   Future<Response> voteVsChallenge({
     required int challengeId,
     required String vsChoice,

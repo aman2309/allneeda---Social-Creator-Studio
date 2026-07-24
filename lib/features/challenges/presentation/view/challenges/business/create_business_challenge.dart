@@ -364,6 +364,24 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
 
         TextFormField(
           controller: controller.businessTitleController,
+          maxLines: null,
+
+          maxLength: 50,
+          buildCounter: (
+              BuildContext context, {
+                required int currentLength,
+                required bool isFocused,
+                required int? maxLength,
+              }) {
+            return Text(
+              "$currentLength/$maxLength",
+              style: TextStyle(
+                color: Colors.grey,
+                fontSize: 12.sp,
+              ),
+            );
+          },
+
           onChanged: (_) {
             validation.clearTitle();
           },
@@ -427,7 +445,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
 
         TextFormField(
           controller: controller.businessHashtagController,
-
+          maxLines: null,
           style: TextStyle(color: Colors.white, fontSize: 16.sp),
 
           decoration: InputDecoration(
