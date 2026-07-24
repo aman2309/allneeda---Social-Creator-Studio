@@ -60,6 +60,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/soc
 import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_streams_page.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_viewing_page.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/guest_invite_accept_result.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/moderator_control.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_search_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/marketing/allneeda_marketing_hub_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/notfication/social_notifications_page.dart';
@@ -104,6 +105,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/socia
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_item.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_text_post_compose_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_text_post_style_select_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_remake_style_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_remix_page.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_posts_scroll_page.dart';
@@ -136,6 +138,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/soc
 import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_change_dob_success_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_profile_settings_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/user_profile_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_connections_page.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/live_music_room_page.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_rooms_search_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/rooms/social_music_room_page.dart';
@@ -621,10 +624,21 @@ class AppRouter {
         },
       ),
       GoRoute(
+        path: AppRoutes.socialRemakeStyle,
+        name: 'socialRemakeStyle',
+        builder: (context, state) {
+          return SocialRemakeStylePage(
+            remakeContext: state.extra as Map<String, dynamic>?,
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.socialRemix,
         name: 'socialRemix',
         builder: (context, state) {
-          return const SocialRemixPage();
+          return SocialRemixPage(
+            remakeContext: state.extra as Map<String, dynamic>?,
+          );
         },
       ),
       GoRoute(
@@ -1073,6 +1087,7 @@ class AppRouter {
             onHostOffline: args['onHostOffline'] as VoidCallback,
             invitedCohostCredentials:
                 args['invitedCohostCredentials'] as GuestInviteAcceptResult?,
+            moderatorControls: args['moderatorControls'] as ModeratorControl?,
           );
         },
       ),
@@ -1195,6 +1210,19 @@ class AppRouter {
             totalEarn: args?['totalEarn'],
             isFollowed: args?['isFollowed'] ?? false,
             isOwnProfile: args?['isOwnProfile'] ?? false,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.socialConnections,
+        name: 'socialConnections',
+        builder: (context, state) {
+          final args = state.extra as Map<String, dynamic>? ?? const {};
+          return SocialConnectionsPage(
+            userMongoId: args['userMongoId']?.toString() ?? '',
+            followersCount: args['followersCount'] as int? ?? 0,
+            followingCount: args['followingCount'] as int? ?? 0,
+            initialTab: args['initialTab'] as int? ?? 0,
           );
         },
       ),

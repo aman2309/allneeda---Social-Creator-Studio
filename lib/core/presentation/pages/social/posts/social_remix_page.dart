@@ -7,7 +7,9 @@ import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
 class SocialRemixPage extends StatefulWidget {
-  const SocialRemixPage({super.key});
+  const SocialRemixPage({super.key, this.remakeContext});
+
+  final Map<String, dynamic>? remakeContext;
 
   @override
   State<SocialRemixPage> createState() => _SocialRemixPageState();
@@ -231,13 +233,9 @@ class _SocialRemixPageState extends State<SocialRemixPage> {
                 Container(
                   width: 34.w,
                   height: 34.w,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     color: Colors.black,
-                    image: const DecorationImage(
-                      image: AssetImage(_avatarEllipsePath),
-                      fit: BoxFit.cover,
-                    ),
                   ),
                 ),
                 SvgPicture.asset(

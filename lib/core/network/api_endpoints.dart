@@ -218,6 +218,10 @@ class ApiEndpoints {
   static String followUser(String userId) => '/social/api/v2/follow/$userId';
   static String unfollowUser(String userId) =>
       '/social/api/v2/unfollow/$userId';
+  static String followers(String userMongoId) =>
+      '/social/api/v2/follow/$userMongoId/followers';
+  static String following(String userMongoId) =>
+      '/social/api/v2/follow/$userMongoId/following';
 
   /// Get audience list by Live Mongo Id
   static String getLiveAudience(String liveMongoId) =>

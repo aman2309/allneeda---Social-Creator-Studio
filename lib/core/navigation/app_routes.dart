@@ -99,6 +99,7 @@ class AppRoutes {
   static const String socialContactUs = '/social/contact-us';
   static const String socialProfileEdit = '/social/profile-edit';
   static const String socialUserProfile = '/social/user-profile';
+  static const String socialConnections = '/social/connections';
   static const String socialCreateProfile = '/social/create-profile';
   static const String socialCreate = '/social/create';
   static const String socialCreatePost = '/social/create-post';
@@ -112,6 +113,7 @@ class AppRoutes {
   static const String socialTextPostStyleSelect =
       '/social/text-post-style-select';
   static const String socialStoryView = '/social/story-view';
+  static const String socialRemakeStyle = '/social/remake/style';
   static const String socialRemix = '/social/remix';
   static const String socialEmotions = '/social/emotions';
   static const String socialEmotionResult = '/social/emotions/result';

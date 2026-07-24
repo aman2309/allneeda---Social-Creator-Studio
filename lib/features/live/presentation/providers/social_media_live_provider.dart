@@ -390,6 +390,10 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
   ModeratorControl? get moderatorControls => _moderatorControls;
 
+  void clearModeratorControls() {
+    _moderatorControls = null;
+  }
+
   bool _controlsLoading = false;
 
   bool get controlsLoading => _controlsLoading;
@@ -484,10 +488,14 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
   StreamSubscription? _viewerMutedSub;
 
-  Future<void> joinLiveRoom(String liveId) async {
+  Future<void> joinLiveRoom(
+    String liveId, {
+    Iterable<String> aliases = const <String>[],
+  }) async {
     debugPrint('[LIVE_PROVIDER] joinLiveRoom request: $liveId');
     if (_activeLiveId == liveId &&
         _connectionState == LiveSocketConnectionState.connected) {
+      _activeLiveAliases.addAll(aliases.where((id) => id.isNotEmpty));
       debugPrint(
         '[LIVE_PROVIDER] Already joined and connected to live room: $liveId',
       );
@@ -501,7 +509,8 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _activeLiveId = liveId;
     _activeLiveAliases
       ..clear()
-      ..add(liveId);
+      ..add(liveId)
+      ..addAll(aliases.where((id) => id.isNotEmpty));
     _error = null;
     _sessionStatus = LiveSessionStatus.starting;
     _viewerCount = null; // Reset to uninitialized state
@@ -697,12 +706,17 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     });
 
     _liveStateChangedSub = _socketService.liveStateChanged.listen((event) {
-      if (!_matchesActiveLiveId(event.liveId)) {
+      final numericId = event.socialMediaLiveId?.toString();
+      if (!_matchesActiveLiveId(event.liveId, alternateId: numericId)) {
         debugPrint(
-          '[LIVE_PROVIDER][STATE_CHANGED_IGNORED] liveId mismatch: event=${event.liveId} active=$_activeLiveId',
+          '[LIVE_PROVIDER][STATE_CHANGED_IGNORED] liveId mismatch: '
+          'event=${event.liveId} socialMediaLiveId=$numericId '
+          'active=$_activeLiveId aliases=$_activeLiveAliases',
         );
         return;
       }
+      _activeLiveAliases.add(event.liveId);
+      if (numericId != null) _activeLiveAliases.add(numericId);
       debugPrint('[LIVE_PROVIDER][STATE_CHANGED] status=${event.status}');
 
       final socketStatus = _statusFromSocket(event.status);

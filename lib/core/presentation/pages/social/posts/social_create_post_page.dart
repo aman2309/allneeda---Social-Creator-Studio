@@ -17,6 +17,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/provi
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_audio_text_overlay_preview_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_camera_text_editor_page.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
+import 'package:mr_amani_customer_app/core/utils/url_util.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -1643,10 +1644,11 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       if (mounted) setState(() {});
       return;
     }
-    final isNetwork = path.startsWith('http');
+    final fixedPath = UrlUtil.fixDigitalOceanUrl(path);
+    final isNetwork = fixedPath.startsWith('http');
     final controller = isNetwork
-        ? VideoPlayerController.networkUrl(Uri.parse(path))
-        : VideoPlayerController.file(File(path));
+        ? VideoPlayerController.networkUrl(Uri.parse(fixedPath))
+        : VideoPlayerController.file(File(fixedPath));
     _previewVideoPath = path;
     _previewVideoController = controller;
     if (mounted) setState(() {});

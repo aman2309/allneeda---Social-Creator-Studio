@@ -20,14 +20,20 @@ import '../../../features/live/presentation/providers/social_media_live_provider
 import 'bring_friends_bottom_sheet.dart';
 
 class BringFriendsV2BottomSheet extends StatefulWidget {
-  const BringFriendsV2BottomSheet({super.key, required this.liveId});
+  const BringFriendsV2BottomSheet({
+    super.key,
+    required this.liveId,
+    this.moderatorControls,
+  });
 
   final String liveId;
+  final ModeratorControl? moderatorControls;
 
   static Future<bool?> show(
     BuildContext context, {
     required String liveId,
     required SocialMediaLiveProvider provider,
+    ModeratorControl? moderatorControls,
   }) {
     return showModalBottomSheet<bool>(
       context: context,
@@ -39,7 +45,10 @@ class BringFriendsV2BottomSheet extends StatefulWidget {
       builder: (_) {
         return ChangeNotifierProvider.value(
           value: provider,
-          child: BringFriendsV2BottomSheet(liveId: liveId),
+          child: BringFriendsV2BottomSheet(
+            liveId: liveId,
+            moderatorControls: moderatorControls,
+          ),
         );
       },
     );
@@ -186,6 +195,16 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
+  List<String> get _visibleTabs {
+    final controls = widget.moderatorControls;
+    if (controls == null) return const ['invite', 'requests', 'moderators'];
+    return [
+      if (controls.canInviteGuests) 'invite',
+      if (controls.canAcceptGuestRequests) 'requests',
+      if (controls.canAddModerator) 'moderators',
+    ];
+  }
+
   final TextEditingController _searchController = TextEditingController();
 
   /// Existing (Keep - don't remove)
@@ -214,7 +233,7 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
 
     // _provider = sl<SocialMediaLiveProvider>();
 
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: _visibleTabs.length, vsync: this);
 
     /// Existing Friend API (don't remove)
     // _loadFriends();
@@ -222,15 +241,15 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
     /// New Invite Guest API
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = context.read<SocialMediaLiveProvider>();
-      provider.getInviteGuestList(
-        liveId: widget.liveId,
-      );
-      provider.getGuestRequests(
-        liveId: widget.liveId,
-      );
-      provider.getModerators(
-        liveId: widget.liveId,
-      );
+      if (_visibleTabs.contains('invite')) {
+        provider.getInviteGuestList(liveId: widget.liveId);
+      }
+      if (_visibleTabs.contains('requests')) {
+        provider.getGuestRequests(liveId: widget.liveId);
+      }
+      if (_visibleTabs.contains('moderators')) {
+        provider.getModerators(liveId: widget.liveId);
+      }
 
       _onAcceptedSubscription = provider.onAccepted.listen((event) {
         if (mounted) {
@@ -285,7 +304,7 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
 
   void _filterFriends() {
     /// Invite Guest Tab
-    if (_tabController.index == 0) {
+    if (_visibleTabs[_tabController.index] == 'invite') {
       _provider.searchInviteGuest(_searchController.text);
 
       return;
@@ -390,13 +409,17 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
                     fontWeight: FontWeight.w400,
                   ),
 
-                  tabs: const [
-                    Tab(text: "Invite guests"),
-
-                    Tab(text: "Requests"),
-
-                    Tab(text: "Moderators"),
-                  ],
+                  tabs: _visibleTabs
+                      .map(
+                        (tab) => Tab(
+                          text: switch (tab) {
+                            'invite' => 'Invite guests',
+                            'requests' => 'Requests',
+                            _ => 'Moderators',
+                          },
+                        ),
+                      )
+                      .toList(),
                 ),
               ),
             ),
@@ -406,13 +429,15 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
             Expanded(
               child: TabBarView(
                 controller: _tabController,
-                children: [
-                  _buildInviteTab(),
-
-                  _buildRequestTab(),
-
-                  _buildModeratorTab(),
-                ],
+                children: _visibleTabs
+                    .map(
+                      (tab) => switch (tab) {
+                        'invite' => _buildInviteTab(),
+                        'requests' => _buildRequestTab(),
+                        _ => _buildModeratorTab(),
+                      },
+                    )
+                    .toList(),
               ),
             ),
           ],
@@ -705,10 +730,7 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
           children: [
             Expanded(
               child: ListView.builder(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 20.w,
-                  vertical: 16.h,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
                 itemCount: provider.inviteGuests.length,
                 itemBuilder: (context, index) {
                   final friend = provider.inviteGuests[index];

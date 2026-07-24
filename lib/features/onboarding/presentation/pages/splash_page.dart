@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_router.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/services/deep_link_service.dart';
+import 'package:mr_amani_customer_app/core/services/firebase_push_notification_service.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/features/onboarding/data/onboarding_interest_storage.dart';
@@ -69,6 +70,9 @@ class _SplashPageState extends State<SplashPage>
           AppRouter.openSharedPost(deepLinkPostId);
         } else {
           context.go(AppRoutes.socialNavigation);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            FirebasePushNotificationService.instance.handlePendingNavigation();
+          });
         }
       } else {
         if (deepLinkPostId != null) {

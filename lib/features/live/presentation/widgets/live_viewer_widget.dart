@@ -18,8 +18,10 @@ import 'package:mr_amani_customer_app/features/live/presentation/providers/socia
 import 'package:mr_amani_customer_app/features/live/data/services/live_socket_service.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/emoji_picker_widget.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_v2_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_viewer.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/moderator_control.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/live_viewer_rtc_controller.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/multi_guest/adaptive_live_video_grid.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
@@ -29,6 +31,7 @@ import '../../../../core/utils/app_snackbar.dart';
 import '../../../../core/widgets/app_cached_network_image.dart';
 import 'social_live_comment_list.dart';
 import 'live_reaction_effects_overlay.dart';
+import 'live_inline_emoji_picker.dart';
 import '../../domain/entities/guest_invite_accept_result.dart';
 
 /// Live viewer widget for users watching live streams
@@ -65,6 +68,7 @@ class LiveViewerWidget extends StatefulWidget {
     this.onFollowTap,
     this.isFollowed = false,
     this.invitedCohostCredentials,
+    this.moderatorControls,
   });
 
   final String liveId;
@@ -112,6 +116,9 @@ class LiveViewerWidget extends StatefulWidget {
   final VoidCallback? onFollowTap;
   final bool isFollowed;
   final GuestInviteAcceptResult? invitedCohostCredentials;
+  final ModeratorControl? moderatorControls;
+
+  bool get isModerator => moderatorControls != null;
 
   @override
   State<LiveViewerWidget> createState() => _LiveViewerWidgetState();
@@ -123,7 +130,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   late final CommentManager _commentManager;
   late final LiveViewerRtcController _rtcController;
   SocialMediaLiveProvider? _liveProvider;
-  bool _isSoundEnabled = true;
+  bool _showEmojiPicker = false;
   final FocusNode _commentFocusNode = FocusNode();
 
   bool _isJoined = false;
@@ -148,6 +155,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
 
   StreamSubscription? _onAcceptedSub;
   StreamSubscription? _onRemovedSub;
+  Timer? _moderatorControlsRefreshTimer;
   bool _invitedCohostPromotionStarted = false;
 
   @override
@@ -171,6 +179,12 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         _liveProvider = context.read<SocialMediaLiveProvider>();
         _liveProvider?.setCurrentUserId(_userMongoId);
         _liveProvider?.addListener(_onLiveProviderUpdate);
+        if (widget.isModerator) {
+          _moderatorControlsRefreshTimer = Timer.periodic(
+            const Duration(seconds: 15),
+            (_) => _refreshModeratorControls(),
+          );
+        }
         _tryStartInvitedCohost();
 
         _onAcceptedSub = _liveProvider?.onAccepted.listen((event) {
@@ -235,6 +249,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
 
   void _onLiveProviderUpdate() {
     if (_liveProvider != null) {
+      if (mounted) {
+        setState(() {});
+      }
       final status = _liveProvider!.sessionStatus;
       _rtcController.onSessionStatusChanged(status);
 
@@ -245,6 +262,22 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         }
       }
     }
+  }
+
+  Future<void> _refreshModeratorControls() async {
+    final provider = _liveProvider;
+    final userId = _userMongoId;
+    if (!mounted ||
+        provider == null ||
+        userId == null ||
+        userId.isEmpty ||
+        provider.controlsLoading) {
+      return;
+    }
+    await provider.getModeratorControls(
+      liveId: widget.liveMongoId,
+      userId: userId,
+    );
   }
 
   Future<void> _initSocket() async {
@@ -264,7 +297,14 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         );
         if (widget.externalIsPaused == false ||
             widget.externalIsPaused == null) {
-          await provider.joinLiveRoom(roomId);
+          await provider.joinLiveRoom(
+            roomId,
+            aliases: <String>[
+              widget.liveMongoId,
+              if (widget.socialMediaLiveId != null)
+                widget.socialMediaLiveId.toString(),
+            ],
+          );
         }
       }
     } catch (e) {
@@ -503,6 +543,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     _liveProvider?.removeListener(_onLiveProviderUpdate);
     _onAcceptedSub?.cancel();
     _onRemovedSub?.cancel();
+    _moderatorControlsRefreshTimer?.cancel();
     _rtcController.removeListener(_onRtcUpdate);
     _rtcController.dispose();
     try {
@@ -528,7 +569,14 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
               ? widget.socialMediaLiveId.toString()
               : widget.liveMongoId;
           if (widget.externalIsPaused == false) {
-            provider.joinLiveRoom(roomId);
+            provider.joinLiveRoom(
+              roomId,
+              aliases: <String>[
+                widget.liveMongoId,
+                if (widget.socialMediaLiveId != null)
+                  widget.socialMediaLiveId.toString(),
+              ],
+            );
           }
         }
       }
@@ -543,34 +591,13 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     } catch (_) {}
   }
 
-  void _showEmojiBottomSheet() {
-    _commentFocusNode.unfocus();
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setBottomSheetState) {
-          return EmojiPickerWidget(
-            onEmojiSelected: (emoji) {
-              _commentController.text += emoji;
-              _commentController.selection = TextSelection.fromPosition(
-                TextPosition(offset: _commentController.text.length),
-              );
-            },
-            onSoundToggle: () {
-              if (mounted) {
-                setState(() {
-                  _isSoundEnabled = !_isSoundEnabled;
-                });
-                setBottomSheetState(() {});
-              }
-            },
-            isSoundEnabled: _isSoundEnabled,
-          );
-        },
-      ),
-    );
+  void _toggleEmojiPicker() {
+    setState(() => _showEmojiPicker = !_showEmojiPicker);
+    if (_showEmojiPicker) {
+      _commentFocusNode.unfocus();
+    } else {
+      _commentFocusNode.requestFocus();
+    }
   }
 
   void _showStickerBottomSheet() {
@@ -587,7 +614,12 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     final trimmed = message.trim();
     if (trimmed.isEmpty) return;
     _commentController.clear();
-    if (mounted) setState(() => _isTyping = false);
+    if (mounted) {
+      setState(() {
+        _isTyping = false;
+        _showEmojiPicker = false;
+      });
+    }
     FocusScope.of(context).unfocus();
     try {
       final profileProvider = Provider.of<ProfileProvider?>(
@@ -724,6 +756,210 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     );
   }
 
+  void _showModeratorGuestControls(BuildContext context) {
+    final controls =
+        context.read<SocialMediaLiveProvider>().moderatorControls ??
+        widget.moderatorControls;
+    if (controls == null) return;
+    BringFriendsV2BottomSheet.show(
+      context,
+      liveId: widget.liveMongoId,
+      provider: context.read<SocialMediaLiveProvider>(),
+      moderatorControls: controls,
+    );
+  }
+
+  void _showModeratorViewers(BuildContext context) {
+    final controls = widget.moderatorControls;
+    if (controls?.canRemoveViewers != true) return;
+    final provider = context.read<SocialMediaLiveProvider>();
+    provider.getLiveAudience(widget.liveMongoId);
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF121212),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height * .72,
+          child: Column(
+            children: [
+              SizedBox(height: 12.h),
+              Container(
+                width: 58.w,
+                height: 5.h,
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.all(20.w),
+                child: Text(
+                  'Viewers',
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Divider(color: Colors.white12, height: 1),
+              Expanded(
+                child: Consumer<SocialMediaLiveProvider>(
+                  builder: (_, liveProvider, __) {
+                    if (liveProvider.isViewerLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final viewers = liveProvider.viewers;
+                    if (viewers.isEmpty) {
+                      return const Center(
+                        child: Text(
+                          'No viewers found',
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                      );
+                    }
+                    return ListView.separated(
+                      padding: EdgeInsets.all(20.w),
+                      itemCount: viewers.length,
+                      separatorBuilder: (_, __) => SizedBox(height: 14.h),
+                      itemBuilder: (_, index) => _moderatorViewerTile(
+                        sheetContext,
+                        viewers[index],
+                        liveProvider,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _moderatorViewerTile(
+    BuildContext context,
+    LiveViewer viewer,
+    SocialMediaLiveProvider provider,
+  ) {
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 20.r,
+          child: Text(
+            viewer.user.firstName.isEmpty ? '?' : viewer.user.firstName[0],
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: Text(
+            viewer.user.fullName,
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: provider.isRemovingViewer
+              ? null
+              : () async {
+                  final removed = await provider.removeLiveAudience(
+                    liveId: widget.liveMongoId,
+                    userId: viewer.userId,
+                  );
+                  if (!removed && context.mounted) {
+                    AppSnackbar.showError(
+                      provider.error ?? 'Unable to remove viewer',
+                      context: context,
+                    );
+                  }
+                },
+          child: const Text(
+            'Remove',
+            style: TextStyle(color: Colors.redAccent),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildModeratorToolbar(
+    BuildContext context,
+    SocialMediaLiveProvider provider,
+  ) {
+    final controls = provider.moderatorControls ?? widget.moderatorControls!;
+    final isHostCameraEnabled = provider.participants
+        .firstWhere(
+          (p) => p.role == LiveParticipantRole.host,
+          orElse: () => provider.participants.isNotEmpty
+              ? provider.participants.first
+              : LiveParticipant(
+                  appUserId: '',
+                  agoraUid: 0,
+                  liveId: '',
+                  role: LiveParticipantRole.host,
+                  seatIndex: 0,
+                  displayName: '',
+                  connectionState: LiveParticipantConnectionState.connected,
+                  joinedAt: DateTime.now(),
+                ),
+        )
+        .isCameraEnabled;
+
+    final canManageGuests =
+        controls.canInviteGuests ||
+        controls.canAcceptGuestRequests ||
+        controls.canAddModerator;
+    final enabled = provider.sessionStatus.canInteract && isHostCameraEnabled;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (controls.canAddEffects) ...[
+          _ActionColumn(
+            icon: Icons.auto_fix_high,
+            label: 'Effects',
+            onTap: _showStickerBottomSheet,
+            enabled: enabled,
+          ),
+          SizedBox(width: 18.w),
+        ],
+        _ActionColumn(
+          icon: _isMuted ? Icons.volume_off : Icons.volume_up,
+          label: 'Sound',
+          onTap: _toggleMute,
+          enabled: enabled,
+        ),
+        if (canManageGuests) ...[
+          SizedBox(width: 18.w),
+          _ActionColumn(
+            icon: Icons.people_outline,
+            label: 'Guests',
+            onTap: () => _showModeratorGuestControls(context),
+            enabled: enabled,
+          ),
+        ],
+        if (controls.canShareLive) ...[
+          SizedBox(width: 18.w),
+          _ActionColumn(
+            icon: Icons.send_rounded,
+            label: 'Share',
+            onTap: () => _showShareSheet(context),
+            enabled: enabled,
+          ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!widget.isEnded) {
@@ -766,18 +1002,44 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                   child: Consumer<SocialMediaLiveProvider>(
                     builder: (context, provider, _) {
                       final isTerminal = provider.sessionStatus.isTerminal;
+                      final isHostCameraEnabled = provider.participants
+                          .firstWhere(
+                            (p) => p.role == LiveParticipantRole.host,
+                            orElse: () => provider.participants.isNotEmpty
+                                ? provider.participants.first
+                                : LiveParticipant(
+                                    appUserId: '',
+                                    agoraUid: 0,
+                                    liveId: '',
+                                    role: LiveParticipantRole.host,
+                                    seatIndex: 0,
+                                    displayName: '',
+                                    connectionState:
+                                        LiveParticipantConnectionState
+                                            .connected,
+                                    joinedAt: DateTime.now(),
+                                  ),
+                          )
+                          .isCameraEnabled;
+                      final canInteract =
+                          provider.sessionStatus.canInteract &&
+                          isHostCameraEnabled;
+
                       return Row(
                         children: [
                           GestureDetector(
-                            onTap: () =>
-                                widget.onAvatarTap?.call(widget.hostId),
+                            onTap: canInteract
+                                ? () => widget.onAvatarTap?.call(widget.hostId)
+                                : null,
                             child: Container(
                               width: 52.w,
                               height: 52.w,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Colors.white,
+                                  color: Colors.white.withOpacity(
+                                    canInteract ? 1.0 : 0.5,
+                                  ),
                                   width: 1.5,
                                 ),
                               ),
@@ -785,13 +1047,18 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                   widget.hostAvatarUrl != null &&
                                       widget.hostAvatarUrl!.isNotEmpty
                                   ? ClipOval(
-                                      child: AppCachedNetworkImage(
-                                        imageUrl: _fixUrl(
-                                          widget.hostAvatarUrl!,
+                                      child: Opacity(
+                                        opacity: canInteract ? 1.0 : 0.5,
+                                        child: AppCachedNetworkImage(
+                                          imageUrl: _fixUrl(
+                                            widget.hostAvatarUrl!,
+                                          ),
+                                          fit: BoxFit.cover,
+                                          errorWidget: (context, url, error) =>
+                                              _buildAvatarPlaceholder(
+                                                size: 24.w,
+                                              ),
                                         ),
-                                        fit: BoxFit.cover,
-                                        errorWidget: (context, url, error) =>
-                                            _buildAvatarPlaceholder(size: 24.w),
                                       ),
                                     )
                                   : _buildAvatarPlaceholder(size: 24.w),
@@ -804,34 +1071,120 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 GestureDetector(
-                                  onTap: () =>
-                                      widget.onAvatarTap?.call(widget.hostId),
-                                  child: Text(
-                                    widget.hostName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.white,
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.1,
+                                  onTap: canInteract
+                                      ? () => widget.onAvatarTap?.call(
+                                          widget.hostId,
+                                        )
+                                      : null,
+                                  child: Opacity(
+                                    opacity: canInteract ? 1.0 : 0.5,
+                                    child: Text(
+                                      widget.hostName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.inter(
+                                        color: Colors.white,
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.w700,
+                                        height: 1.1,
+                                      ),
                                     ),
                                   ),
                                 ),
                                 if (!isTerminal) ...[
-                                  Row(
-                                    children: [
-                                      Container(
-                                        width: 6.w,
-                                        height: 6.w,
-                                        decoration: const BoxDecoration(
-                                          color: Colors.red,
-                                          shape: BoxShape.circle,
+                                  Opacity(
+                                    opacity: canInteract ? 1.0 : 0.5,
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 6.w,
+                                          height: 6.w,
+                                          decoration: const BoxDecoration(
+                                            color: Colors.red,
+                                            shape: BoxShape.circle,
+                                          ),
                                         ),
+                                        SizedBox(width: 4.w),
+                                        Text(
+                                          'Join LIVE',
+                                          style: GoogleFonts.inter(
+                                            color: Colors.white,
+                                            fontSize: 12.sp,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          if (!isTerminal) ...[
+                            Opacity(
+                              opacity: canInteract ? 1.0 : 0.5,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8.w,
+                                  vertical: 6.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.15),
+                                  borderRadius: BorderRadius.circular(25.r),
+                                  border: Border.all(
+                                    color: Colors.white.withOpacity(0.1),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: LiveSessionTimer(
+                                  style: GoogleFonts.inter(
+                                    color: Colors.white,
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 10.w),
+                            GestureDetector(
+                              onTap:
+                                  canInteract &&
+                                      (provider.moderatorControls ??
+                                                  widget.moderatorControls)
+                                              ?.canRemoveViewers ==
+                                          true
+                                  ? () => _showModeratorViewers(context)
+                                  : null,
+                              child: Opacity(
+                                opacity: canInteract ? 1.0 : 0.5,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 8.w,
+                                    vertical: 6.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.15),
+                                    borderRadius: BorderRadius.circular(25.r),
+                                    border: Border.all(
+                                      color: Colors.white.withOpacity(0.1),
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.remove_red_eye_outlined,
+                                        color: Colors.white,
+                                        size: 14.w,
                                       ),
-                                      SizedBox(width: 4.w),
+                                      SizedBox(width: 6.w),
                                       Text(
-                                        'Join LIVE',
+                                        _formatCount(
+                                          provider.viewerCount > 0
+                                              ? provider.viewerCount
+                                              : widget.audienceCount,
+                                        ),
                                         style: GoogleFonts.inter(
                                           color: Colors.white,
                                           fontSize: 12.sp,
@@ -840,84 +1193,26 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                       ),
                                     ],
                                   ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          if (!isTerminal) ...[
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8.w,
-                                vertical: 6.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(25.r),
-                                border: Border.all(
-                                  color: Colors.white.withOpacity(0.1),
-                                  width: 1,
                                 ),
-                              ),
-                              child: LiveSessionTimer(
-                                style: GoogleFonts.inter(
-                                  color: Colors.white,
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 10.w),
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8.w,
-                                vertical: 6.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(25.r),
-                                border: Border.all(
-                                  color: Colors.white.withOpacity(0.1),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.remove_red_eye_outlined,
-                                    color: Colors.white,
-                                    size: 14.w,
-                                  ),
-                                  SizedBox(width: 6.w),
-                                  Text(
-                                    _formatCount(
-                                      provider.viewerCount > 0
-                                          ? provider.viewerCount
-                                          : widget.audienceCount,
-                                    ),
-                                    style: GoogleFonts.inter(
-                                      color: Colors.white,
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
                               ),
                             ),
                           ],
                           SizedBox(width: 8.w),
                           GestureDetector(
-                            onTap: _toggleMute,
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.15),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                _isMuted ? Icons.volume_off : Icons.volume_up,
-                                color: Colors.white,
-                                size: 18,
+                            onTap: canInteract ? _toggleMute : null,
+                            child: Opacity(
+                              opacity: canInteract ? 1.0 : 0.5,
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.15),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  _isMuted ? Icons.volume_off : Icons.volume_up,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
                               ),
                             ),
                           ),
@@ -964,6 +1259,29 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                         _commentFocusNode.unfocus();
                       return const SizedBox.shrink();
                     }
+
+                    final isHostCameraEnabled = provider.participants
+                        .firstWhere(
+                          (p) => p.role == LiveParticipantRole.host,
+                          orElse: () => provider.participants.isNotEmpty
+                              ? provider.participants.first
+                              : LiveParticipant(
+                                  appUserId: '',
+                                  agoraUid: 0,
+                                  liveId: '',
+                                  role: LiveParticipantRole.host,
+                                  seatIndex: 0,
+                                  displayName: '',
+                                  connectionState:
+                                      LiveParticipantConnectionState.connected,
+                                  joinedAt: DateTime.now(),
+                                ),
+                        )
+                        .isCameraEnabled;
+                    final canInteract =
+                        provider.sessionStatus.canInteract &&
+                        isHostCameraEnabled;
+
                     return Positioned(
                       left: 0,
                       right: 0,
@@ -986,204 +1304,234 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              padding: EdgeInsets.symmetric(horizontal: 16.w),
-                              physics: const BouncingScrollPhysics(),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 180.w,
-                                    height: 48.h,
-                                    margin: EdgeInsets.only(bottom: 6.h),
+                            widget.isModerator
+                                ? _buildModeratorToolbar(context, provider)
+                                : SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
                                     padding: EdgeInsets.symmetric(
-                                      horizontal: 14.w,
+                                      horizontal: 16.w,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withOpacity(0.4),
-                                      borderRadius: BorderRadius.circular(23.r),
-                                      border: Border.all(
-                                        color: Colors.white.withOpacity(0.12),
-                                      ),
-                                    ),
+                                    physics: const BouncingScrollPhysics(),
                                     child: Row(
                                       children: [
-                                        Expanded(
-                                          child: TextField(
-                                            controller: _commentController,
-                                            focusNode: _commentFocusNode,
-                                            enabled: provider
-                                                .sessionStatus
-                                                .canInteract,
-                                            style: AppTypography.bodySmall
-                                                .copyWith(
-                                                  color: Colors.white,
-                                                  fontSize: 14.sp,
-                                                ),
-                                            decoration: InputDecoration(
-                                              hintText: 'Comment',
-                                              hintStyle: AppTypography.bodySmall
-                                                  .copyWith(
-                                                    color: Colors.white
-                                                        .withOpacity(0.5),
-                                                    fontSize: 14.sp,
+                                        Container(
+                                          width: 180.w,
+                                          height: 48.h,
+                                          margin: EdgeInsets.only(bottom: 6.h),
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 14.w,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withOpacity(
+                                              0.4,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              23.r,
+                                            ),
+                                            border: Border.all(
+                                              color: Colors.white.withOpacity(
+                                                0.12,
+                                              ),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: TextField(
+                                                  controller:
+                                                      _commentController,
+                                                  focusNode: _commentFocusNode,
+                                                  enabled: canInteract,
+                                                  onTap: () {
+                                                    if (_showEmojiPicker) {
+                                                      setState(
+                                                        () => _showEmojiPicker =
+                                                            false,
+                                                      );
+                                                    }
+                                                  },
+                                                  style: AppTypography.bodySmall
+                                                      .copyWith(
+                                                        color: Colors.white,
+                                                        fontSize: 14.sp,
+                                                      ),
+                                                  decoration: InputDecoration(
+                                                    hintText: 'Comment',
+                                                    hintStyle: AppTypography
+                                                        .bodySmall
+                                                        .copyWith(
+                                                          color: Colors.white
+                                                              .withOpacity(0.5),
+                                                          fontSize: 14.sp,
+                                                        ),
+                                                    border: InputBorder.none,
+                                                    enabledBorder:
+                                                        InputBorder.none,
+                                                    focusedBorder:
+                                                        InputBorder.none,
+                                                    errorBorder:
+                                                        InputBorder.none,
+                                                    disabledBorder:
+                                                        InputBorder.none,
+                                                    isDense: true,
                                                   ),
-                                              border: InputBorder.none,
-                                              enabledBorder: InputBorder.none,
-                                              focusedBorder: InputBorder.none,
-                                              errorBorder: InputBorder.none,
-                                              disabledBorder: InputBorder.none,
-                                              isDense: true,
-                                            ),
-                                            onSubmitted: (val) =>
-                                                _sendComment(val, context),
+                                                  onSubmitted: (val) =>
+                                                      _sendComment(
+                                                        val,
+                                                        context,
+                                                      ),
+                                                ),
+                                              ),
+                                              SizedBox(width: 8.w),
+                                              GestureDetector(
+                                                onTap: canInteract
+                                                    ? _toggleEmojiPicker
+                                                    : null,
+                                                child: Icon(
+                                                  _showEmojiPicker
+                                                      ? Icons.keyboard_rounded
+                                                      : Icons
+                                                            .sentiment_satisfied_alt,
+                                                  color: _showEmojiPicker
+                                                      ? const Color(0xFFFF467E)
+                                                      : Colors.white
+                                                            .withOpacity(0.8),
+                                                  size: 20.w,
+                                                ),
+                                              ),
+                                              SizedBox(width: 8.w),
+                                              GestureDetector(
+                                                onTap: canInteract
+                                                    ? _showStickerBottomSheet
+                                                    : null,
+                                                child: Icon(
+                                                  Icons.sticky_note_2_outlined,
+                                                  color: Colors.white
+                                                      .withOpacity(0.8),
+                                                  size: 20.w,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        SizedBox(width: 8.w),
-                                        GestureDetector(
-                                          onTap:
-                                              provider.sessionStatus.canInteract
-                                              ? _showEmojiBottomSheet
-                                              : null,
-                                          child: Icon(
-                                            Icons.sentiment_satisfied_alt,
-                                            color: Colors.white.withOpacity(
-                                              0.8,
+                                        if (_isTyping) ...[
+                                          SizedBox(width: 10.w),
+                                          GestureDetector(
+                                            onTap: canInteract
+                                                ? () => _sendComment(
+                                                    _commentController.text,
+                                                    context,
+                                                  )
+                                                : null,
+                                            child: Container(
+                                              width: 44.w,
+                                              height: 44.w,
+                                              decoration: const BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                gradient: LinearGradient(
+                                                  colors: [
+                                                    Color(0xFF27A7FF),
+                                                    Color(0xFFFF2F7B),
+                                                  ],
+                                                  begin: Alignment.bottomLeft,
+                                                  end: Alignment.topRight,
+                                                ),
+                                              ),
+                                              child: Icon(
+                                                Icons.arrow_upward,
+                                                color: Colors.white,
+                                                size: 22.w,
+                                              ),
                                             ),
-                                            size: 20.w,
                                           ),
+                                        ],
+                                        SizedBox(width: 14.w),
+                                        if (_rtcController.currentRole ==
+                                            LiveParticipantRole.coHost) ...[
+                                          _ActionColumn(
+                                            icon:
+                                                _rtcController.isMicrophoneMuted
+                                                ? Icons.mic_off
+                                                : Icons.mic,
+                                            label: 'Mute',
+                                            onTap: () => _rtcController
+                                                .toggleLocalMicrophone(),
+                                            enabled: canInteract,
+                                          ),
+                                          SizedBox(width: 16.w),
+                                          _ActionColumn(
+                                            icon: _rtcController.isCameraEnabled
+                                                ? Icons.videocam
+                                                : Icons.videocam_off,
+                                            label: 'Camera',
+                                            onTap: () => _rtcController
+                                                .toggleLocalCamera(),
+                                            enabled: canInteract,
+                                          ),
+                                          SizedBox(width: 16.w),
+                                          _ActionColumn(
+                                            icon: Icons.cameraswitch,
+                                            label: 'Flip',
+                                            onTap: () =>
+                                                _rtcController.switchCamera(),
+                                            enabled: canInteract,
+                                          ),
+                                          SizedBox(width: 16.w),
+                                          _ActionColumn(
+                                            icon: Icons.logout,
+                                            label: 'Leave',
+                                            onTap: () => _rtcController
+                                                .demoteToAudience(),
+                                            enabled: canInteract,
+                                          ),
+                                        ] else ...[
+                                          _ActionColumn(
+                                            icon: Icons.favorite_border,
+                                            iconColor: Colors.white,
+                                            label: _formatCount(
+                                              _commentManager.heartCount > 0
+                                                  ? _commentManager.heartCount
+                                                  : 0,
+                                            ),
+                                            onTap: () => _sendHeart(context),
+                                            listenable: _commentManager,
+                                            enabled: canInteract,
+                                          ),
+                                          SizedBox(width: 16.w),
+                                          _ActionColumn(
+                                            icon: Icons.add,
+                                            label: 'Request',
+                                            onTap: () =>
+                                                _showRequestJoinSheet(context),
+                                            enabled: canInteract,
+                                          ),
+                                        ],
+                                        SizedBox(width: 16.w),
+                                        _ActionColumn(
+                                          icon: Icons.card_giftcard,
+                                          label: 'Gifts',
+                                          onTap: () => _showGiftPicker(context),
+                                          enabled: canInteract,
                                         ),
-                                        SizedBox(width: 8.w),
-                                        GestureDetector(
-                                          onTap:
-                                              provider.sessionStatus.canInteract
-                                              ? _showStickerBottomSheet
-                                              : null,
-                                          child: Icon(
-                                            Icons.sticky_note_2_outlined,
-                                            color: Colors.white.withOpacity(
-                                              0.8,
-                                            ),
-                                            size: 20.w,
-                                          ),
+                                        SizedBox(width: 16.w),
+                                        _ActionColumn(
+                                          icon: Icons.send_rounded,
+                                          label: 'Share',
+                                          onTap: () => _showShareSheet(context),
+                                          enabled: canInteract,
                                         ),
                                       ],
                                     ),
                                   ),
-                                  if (_isTyping) ...[
-                                    SizedBox(width: 10.w),
-                                    GestureDetector(
-                                      onTap: provider.sessionStatus.canInteract
-                                          ? () => _sendComment(
-                                              _commentController.text,
-                                              context,
-                                            )
-                                          : null,
-                                      child: Container(
-                                        width: 44.w,
-                                        height: 44.w,
-                                        decoration: const BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              Color(0xFF27A7FF),
-                                              Color(0xFFFF2F7B),
-                                            ],
-                                            begin: Alignment.bottomLeft,
-                                            end: Alignment.topRight,
-                                          ),
-                                        ),
-                                        child: Icon(
-                                          Icons.arrow_upward,
-                                          color: Colors.white,
-                                          size: 22.w,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                  SizedBox(width: 14.w),
-                                  if (_rtcController.currentRole ==
-                                      LiveParticipantRole.coHost) ...[
-                                    _ActionColumn(
-                                      icon: _rtcController.isMicrophoneMuted
-                                          ? Icons.mic_off
-                                          : Icons.mic,
-                                      label: 'Mute',
-                                      onTap: () => _rtcController
-                                          .toggleLocalMicrophone(),
-                                      enabled:
-                                          provider.sessionStatus.canInteract,
-                                    ),
-                                    SizedBox(width: 16.w),
-                                    _ActionColumn(
-                                      icon: _rtcController.isCameraEnabled
-                                          ? Icons.videocam
-                                          : Icons.videocam_off,
-                                      label: 'Camera',
-                                      onTap: () =>
-                                          _rtcController.toggleLocalCamera(),
-                                      enabled:
-                                          provider.sessionStatus.canInteract,
-                                    ),
-                                    SizedBox(width: 16.w),
-                                    _ActionColumn(
-                                      icon: Icons.cameraswitch,
-                                      label: 'Flip',
-                                      onTap: () =>
-                                          _rtcController.switchCamera(),
-                                      enabled:
-                                          provider.sessionStatus.canInteract,
-                                    ),
-                                    SizedBox(width: 16.w),
-                                    _ActionColumn(
-                                      icon: Icons.logout,
-                                      label: 'Leave',
-                                      onTap: () =>
-                                          _rtcController.demoteToAudience(),
-                                      enabled:
-                                          provider.sessionStatus.canInteract,
-                                    ),
-                                  ] else ...[
-                                    _ActionColumn(
-                                      icon: Icons.favorite_border,
-                                      iconColor: Colors.white,
-                                      label: _formatCount(
-                                        _commentManager.heartCount > 0
-                                            ? _commentManager.heartCount
-                                            : 0,
-                                      ),
-                                      onTap: () => _sendHeart(context),
-                                      listenable: _commentManager,
-                                      enabled:
-                                          provider.sessionStatus.canInteract,
-                                    ),
-                                    SizedBox(width: 16.w),
-                                    _ActionColumn(
-                                      icon: Icons.add,
-                                      label: 'Request',
-                                      onTap: () =>
-                                          _showRequestJoinSheet(context),
-                                      enabled:
-                                          provider.sessionStatus.canInteract,
-                                    ),
-                                  ],
-                                  SizedBox(width: 16.w),
-                                  _ActionColumn(
-                                    icon: Icons.card_giftcard,
-                                    label: 'Gifts',
-                                    onTap: () => _showGiftPicker(context),
-                                    enabled: provider.sessionStatus.canInteract,
-                                  ),
-                                  SizedBox(width: 16.w),
-                                  _ActionColumn(
-                                    icon: Icons.send_rounded,
-                                    label: 'share',
-                                    onTap: () => _showShareSheet(context),
-                                    enabled: provider.sessionStatus.canInteract,
-                                  ),
-                                ],
+                            if (_showEmojiPicker) ...[
+                              SizedBox(height: 8.h),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                                child: LiveInlineEmojiPicker(
+                                  controller: _commentController,
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
@@ -1191,6 +1539,93 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                   },
                 ),
               ],
+              Positioned.fill(
+                child: Consumer<SocialMediaLiveProvider>(
+                  builder: (context, provider, _) {
+                    final isHostCameraEnabled = provider.participants
+                        .firstWhere(
+                          (p) => p.role == LiveParticipantRole.host,
+                          orElse: () => provider.participants.isNotEmpty
+                              ? provider.participants.first
+                              : LiveParticipant(
+                                  appUserId: '',
+                                  agoraUid: 0,
+                                  liveId: '',
+                                  role: LiveParticipantRole.host,
+                                  seatIndex: 0,
+                                  displayName: '',
+                                  connectionState:
+                                      LiveParticipantConnectionState.connected,
+                                  joinedAt: DateTime.now(),
+                                ),
+                        )
+                        .isCameraEnabled;
+
+                    final isLivePaused =
+                        provider.sessionStatus == LiveSessionStatus.paused ||
+                        !isHostCameraEnabled;
+
+                    if (!isLivePaused) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return AbsorbPointer(
+                      child: Container(
+                        color: Colors.black.withOpacity(0.9),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 24.w,
+                                  vertical: 12.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.2),
+                                  borderRadius: BorderRadius.circular(30.r),
+                                  border: Border.all(
+                                    color: Colors.white30,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.pause_circle_filled,
+                                      color: Colors.white,
+                                      size: 28.w,
+                                    ),
+                                    SizedBox(width: 12.w),
+                                    Text(
+                                      'Live Paused',
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white,
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(height: 16.h),
+                              Text(
+                                'This live is paused',
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             ],
           ),
         ),
@@ -1203,51 +1638,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       builder: (context, provider, _) {
         final joined = _rtcController.isJoined;
         final isHostOnline = !provider.sessionStatus.isTerminal;
-        final isHostPaused = provider.sessionStatus == LiveSessionStatus.paused;
-        if (isHostPaused) {
-          return Container(
-            color: Colors.black,
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(20.w),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.pause_circle_filled,
-                      color: Colors.white,
-                      size: 64.w,
-                    ),
-                  ),
-                  SizedBox(height: 24.h),
-                  Text(
-                    'Live Paused',
-                    style: AppTypography.h5.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 12.h),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 40.w),
-                    child: Text(
-                      'The host has temporarily paused the stream. Please stay tuned!',
-                      style: AppTypography.bodyLarge.copyWith(
-                        color: Colors.white70,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
         if (widget.isAudioOnly) {
           return Container(
             color: Colors.black,
@@ -1368,13 +1758,36 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
             ),
           );
         }
+        final isHostCameraEnabled = provider.participants
+            .firstWhere(
+              (p) => p.role == LiveParticipantRole.host,
+              orElse: () => provider.participants.isNotEmpty
+                  ? provider.participants.first
+                  : LiveParticipant(
+                      appUserId: '',
+                      agoraUid: 0,
+                      liveId: '',
+                      role: LiveParticipantRole.host,
+                      seatIndex: 0,
+                      displayName: '',
+                      connectionState: LiveParticipantConnectionState.connected,
+                      joinedAt: DateTime.now(),
+                    ),
+            )
+            .isCameraEnabled;
+
+        final isLivePaused =
+            provider.sessionStatus == LiveSessionStatus.paused ||
+            !isHostCameraEnabled;
+
         return Stack(
           children: [
             if (_rtcController.engine != null)
               AdaptiveLiveVideoGrid(
                 participants: participants,
                 engine: _rtcController.engine!,
-                channelName: _rtcController.currentChannelName ??
+                channelName:
+                    _rtcController.currentChannelName ??
                     _joinedChannelName ??
                     widget.channelName,
                 localUid: _rtcController.localAgoraUid ?? 0,
@@ -1382,6 +1795,61 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
               )
             else
               Container(color: Colors.black),
+            if (isLivePaused)
+              Positioned.fill(
+                child: Container(
+                  color: Colors.black.withOpacity(0.9),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 24.w,
+                            vertical: 12.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(30.r),
+                            border: Border.all(
+                              color: Colors.white30,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.pause_circle_filled,
+                                color: Colors.white,
+                                size: 28.w,
+                              ),
+                              SizedBox(width: 12.w),
+                              Text(
+                                'Live Paused',
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 16.h),
+                        Text(
+                          'This live is paused',
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             if (!joined && isHostOnline)
               Container(
                 color: Colors.black45,

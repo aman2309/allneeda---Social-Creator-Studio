@@ -40,6 +40,7 @@ class SocialReelCommentProvider extends ChangeNotifier {
   final Map<int, bool> _repliesLoadingMap = {};
   // Map to track which comment IDs are replies (key: reply comment ID, value: parent comment ID)
   final Map<int, int> _replyToParentMap = {};
+  int _optimisticTopLevelCount = 0;
 
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
@@ -48,6 +49,53 @@ class SocialReelCommentProvider extends ChangeNotifier {
   String? get createError => _createError;
   List<ReelComment> get comments => _comments;
   PaginationModel? get pagination => _pagination;
+  int get totalCommentCount =>
+      (_pagination?.totalItems ?? _comments.length) + _optimisticTopLevelCount;
+
+  List<ReelComment> _topLevelNewestFirst(Iterable<ReelComment> comments) {
+    final result = comments.where((comment) => !comment.isReply).toList();
+    result.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return result;
+  }
+
+  bool _isServerVersionOf(ReelComment pending, ReelComment server) {
+    if (pending.commentText != server.commentText ||
+        pending.commentId != server.commentId ||
+        (pending.url.isNotEmpty && pending.url != server.url) ||
+        (pending.emozi.isNotEmpty && pending.emozi != server.emozi)) {
+      return false;
+    }
+    return server.createdAt.difference(pending.createdAt).abs() <
+        const Duration(minutes: 2);
+  }
+
+  List<ReelComment> _reconcilePending(
+    List<ReelComment> current,
+    List<ReelComment> server,
+  ) {
+    final pending = current
+        .where((comment) => comment.id.startsWith('pending-'))
+        .toList();
+    final availableServerItems = [...server];
+    final unmatchedPending = <ReelComment>[];
+    var reconciledCount = 0;
+    for (final candidate in pending) {
+      final matchIndex = availableServerItems.indexWhere(
+        (item) => _isServerVersionOf(candidate, item),
+      );
+      if (matchIndex < 0) {
+        unmatchedPending.add(candidate);
+        continue;
+      }
+      availableServerItems.removeAt(matchIndex);
+      if (candidate.commentId == null) reconciledCount++;
+    }
+    if (reconciledCount > 0) {
+      _optimisticTopLevelCount = (_optimisticTopLevelCount - reconciledCount)
+          .clamp(0, 1 << 30);
+    }
+    return [...unmatchedPending, ...server];
+  }
 
   Future<void> loadComments({
     int? realPostId,
@@ -88,7 +136,10 @@ class SocialReelCommentProvider extends ChangeNotifier {
         }
       },
       (response) {
-        _comments = response.data;
+        final serverComments = _topLevelNewestFirst(response.data);
+        _comments = _topLevelNewestFirst(
+          _reconcilePending(_comments, serverComments),
+        );
         _pagination = response.pagination;
         if (!silent) {
           _isLoading = false;
@@ -130,7 +181,12 @@ class SocialReelCommentProvider extends ChangeNotifier {
         _isLoadingMore = false;
       },
       (response) {
-        _comments.addAll(response.data);
+        final knownIds = _comments.map((comment) => comment.id).toSet();
+        _comments.addAll(
+          _topLevelNewestFirst(
+            response.data.where((comment) => !knownIds.contains(comment.id)),
+          ),
+        );
         _pagination = response.pagination;
         _isLoadingMore = false;
       },
@@ -177,7 +233,8 @@ class SocialReelCommentProvider extends ChangeNotifier {
         notifyListeners();
       },
       (_) async {
-        // If this is a reply, clear and reload the parent comment's replies
+        // Keep optimistic rows visible until the refreshed server response
+        // contains their persisted counterpart.
         if (commentId != null) {
           await reloadReplies(commentId);
         }
@@ -219,64 +276,38 @@ class SocialReelCommentProvider extends ChangeNotifier {
     );
   }
 
-  Future<void> likeComment(
+  Future<bool> likeComment(
     int realPostCommentId, {
     String? currentUserId,
   }) async {
     final result = await _likeReelComment(realPostCommentId);
 
-    result.fold(
-      (failure) {
+    return result.fold(
+      (failure) async {
         _error = failure;
         notifyListeners();
+        return false;
       },
       (_) async {
-        final parentCommentId = _replyToParentMap[realPostCommentId];
-        if (parentCommentId != null) {
-          await reloadReplies(parentCommentId);
-        }
-        if (_currentRealPostId != null) {
-          loadComments(
-            realPostId: _currentRealPostId,
-            page: 1,
-            limit: 20,
-            status: true,
-            sortBy: 'created_at',
-            sortOrder: 'desc',
-            silent: true,
-          );
-        }
+        return true;
       },
     );
   }
 
-  Future<void> dislikeComment(
+  Future<bool> dislikeComment(
     int realPostCommentId, {
     String? currentUserId,
   }) async {
     final result = await _dislikeReelComment(realPostCommentId);
 
-    result.fold(
-      (failure) {
+    return result.fold(
+      (failure) async {
         _error = failure;
         notifyListeners();
+        return false;
       },
       (_) async {
-        final parentCommentId = _replyToParentMap[realPostCommentId];
-        if (parentCommentId != null) {
-          await reloadReplies(parentCommentId);
-        }
-        if (_currentRealPostId != null) {
-          loadComments(
-            realPostId: _currentRealPostId,
-            page: 1,
-            limit: 20,
-            status: true,
-            sortBy: 'created_at',
-            sortOrder: 'desc',
-            silent: true,
-          );
-        }
+        return true;
       },
     );
   }
@@ -319,8 +350,11 @@ class SocialReelCommentProvider extends ChangeNotifier {
           }
         }
 
-        // Store fresh replies data
-        _repliesMap[commentId] = response.data;
+        // Keep optimistic replies in-place until their server version arrives.
+        _repliesMap[commentId] = _reconcilePending(
+          _repliesMap[commentId] ?? const [],
+          response.data,
+        );
         _repliesLoadingMap[commentId] = false;
 
         // Track which comments are replies (store reply comment ID -> parent comment ID mapping)
@@ -336,19 +370,7 @@ class SocialReelCommentProvider extends ChangeNotifier {
 
   /// Force reload replies for a specific comment (clears cache first)
   Future<void> reloadReplies(int commentId) async {
-    // Clear the cache for this comment's replies
-    final oldReplies = _repliesMap[commentId] ?? [];
-    _repliesMap.remove(commentId);
-    _repliesLoadingMap.remove(commentId);
-
-    // Clear reply-to-parent mappings for all replies of this comment
-    for (final reply in oldReplies) {
-      if (reply.realPostCommentId != null) {
-        _replyToParentMap.remove(reply.realPostCommentId);
-      }
-    }
-
-    // Load replies again with force reload (this will fetch fresh data and rebuild the mappings)
+    // Refresh in place so an expanded thread never flashes empty.
     await loadReplies(commentId, forceReload: true);
   }
 
@@ -390,13 +412,21 @@ class SocialReelCommentProvider extends ChangeNotifier {
       ),
     );
     _comments.insert(0, optimisticComment);
+    _optimisticTopLevelCount++;
     notifyListeners();
     return tempId;
   }
 
   /// Remove optimistic comment on API failure.
   void removeOptimisticComment(String tempId) {
+    final removed = _comments.where((comment) => comment.id == tempId).length;
     _comments.removeWhere((c) => c.id == tempId);
+    if (removed > 0) {
+      _optimisticTopLevelCount = (_optimisticTopLevelCount - removed).clamp(
+        0,
+        1 << 30,
+      );
+    }
     notifyListeners();
   }
 

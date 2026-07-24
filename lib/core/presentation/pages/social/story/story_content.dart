@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/story_model.dart';
+import 'package:mr_amani_customer_app/core/utils/url_util.dart';
 import 'package:video_player/video_player.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 
@@ -112,7 +113,7 @@ class _StoryContentState extends State<StoryContent> {
     );
 
     _videoController = VideoPlayerController.networkUrl(
-      Uri.parse(videoUrl),
+      Uri.parse(UrlUtil.fixDigitalOceanUrl(videoUrl)),
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: hasMusic),
     );
 

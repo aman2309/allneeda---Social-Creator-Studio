@@ -20,6 +20,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/share_reel_bottom_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:mr_amani_customer_app/core/utils/url_util.dart';
 import 'package:video_player/video_player.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 
@@ -657,7 +658,8 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
 
   Future<void> _initializeVideo(String videoUrl) async {
     try {
-      _videoController = VideoPlayerController.networkUrl(Uri.parse(videoUrl));
+      _videoController = VideoPlayerController.networkUrl(
+          Uri.parse(UrlUtil.fixDigitalOceanUrl(videoUrl)));
       await _videoController!.initialize();
       _videoController!.setLooping(true);
       _videoController!.setVolume(_isMuted ? 0.0 : 1.0);

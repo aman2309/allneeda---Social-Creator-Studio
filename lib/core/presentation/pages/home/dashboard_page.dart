@@ -46,7 +46,6 @@ import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/services/global_video_controller.dart';
 import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
-import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_gift_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/services/audius_service.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart'
     show Song;
@@ -61,6 +60,7 @@ import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
 import 'package:mr_amani_customer_app/core/utils/location_address_formatter.dart';
 import 'package:mr_amani_customer_app/core/utils/business_tag_display_helper.dart';
 import 'package:mr_amani_customer_app/features/business_tag/data/business_tag_lookup.dart';
+import 'package:mr_amani_customer_app/core/utils/url_util.dart';
 import 'package:mr_amani_customer_app/core/utils/video_duration_helper.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/story_model.dart';
@@ -78,15 +78,7 @@ import 'package:video_player/video_player.dart';
 import 'package:mr_amani_customer_app/core/widgets/user_initials_avatar.dart';
 import 'dart:async';
 
-String _fixMediaUrl(String? url) {
-  if (url == null || url.isEmpty) return '';
-
-  // already correct
-  if (url.startsWith('http')) return url;
-
-  // temporary fix for broken backend URL
-  return 'https://amani-dev.$url';
-}
+String _fixMediaUrl(String? url) => UrlUtil.fixDigitalOceanUrl(url);
 
 /// Main dashboard page with social media feed
 class DashboardPage extends StatefulWidget {
@@ -127,6 +119,7 @@ class _DashboardPageState extends State<DashboardPage>
   bool _hasScheduledInitialLoad = false; // Track if initial load is scheduled
   bool _hasScheduledRefresh = false; // Track if refresh is scheduled
   bool _hasScheduledTabLoad = false; // Track if tab load is scheduled
+  bool _isFeedScrolling = false;
 
   // Notifier to control video playback
   final ValueNotifier<bool> _isVideoPlayingNotifier = ValueNotifier<bool>(true);
@@ -552,7 +545,8 @@ class _DashboardPageState extends State<DashboardPage>
     _currentVideoIndexNotifier.value = index;
     // After create-post, [_isPageVisible] can stay false until an explicit resume.
     // Tab switches call [resumeVideos]; scrolling must do the same.
-    if (_selectedTabIndex == 0 || _selectedTabIndex == 2) {
+    if (!_isFeedScrolling &&
+        (_selectedTabIndex == 0 || _selectedTabIndex == 2)) {
       resumeVideos();
     }
     _prefetchAdjacentFeedVideos(reelProvider, index, feedLength);
@@ -561,6 +555,25 @@ class _DashboardPageState extends State<DashboardPage>
         _isLoadingMoreReels = false;
       }
     });
+  }
+
+  bool _onFeedScrollNotification(ScrollNotification notification) {
+    // Ignore horizontal media carousels nested inside a feed card.
+    if (notification.depth != 0) return false;
+
+    if (notification is ScrollStartNotification) {
+      _isFeedScrolling = true;
+      // Pausing decoder playback while the PageView is moving reduces texture
+      // and audio work during the gesture. The initialized surface stays on
+      // screen, so the swipe does not flash or rebuild the post.
+      _isVideoPlayingNotifier.value = false;
+    } else if (notification is ScrollEndNotification) {
+      _isFeedScrolling = false;
+      if (_selectedTabIndex == 0 || _selectedTabIndex == 2) {
+        resumeVideos();
+      }
+    }
+    return false;
   }
 
   void _prefetchAdjacentFeedVideos(
@@ -960,13 +973,8 @@ class _DashboardPageState extends State<DashboardPage>
 
     // Use providers from app-level MultiProvider (main.dart)
     // This allows context.read to work from state methods like refreshData()
-    return Consumer4<
-      SocialReelProvider,
-      StoryProvider,
-      ProfileProvider,
-      FriendRequestProvider
-    >(
-      builder: (context, reelProvider, storyProvider, profileProvider, friendProvider, _) {
+    return Consumer3<SocialReelProvider, StoryProvider, ProfileProvider>(
+      builder: (context, reelProvider, storyProvider, profileProvider, _) {
         // Convert API stories to _StoryData format
         // Group stories by user (separating user's own stories from others)
         final storiesByUser = <int, List<StoryModel>>{};
@@ -1083,17 +1091,6 @@ class _DashboardPageState extends State<DashboardPage>
 
         // Map reels to feed items if available
         final currentUserIdInt = profileProvider.userProfile?.userId;
-        debugPrint("=========== DASHBOARD ===========");
-        debugPrint("Provider reels = ${reelProvider.reels.length}");
-
-        for (final e in reelProvider.reels) {
-          debugPrint(
-            "id=${e.realPostId} "
-            "title=${e.title} "
-            "postType=${e.postType} "
-            "reelType=${e.reelType}",
-          );
-        }
         final apiFeedItems = reelProvider.reels.isNotEmpty
             ? reelProvider.reels
                   .map(
@@ -1124,6 +1121,9 @@ class _DashboardPageState extends State<DashboardPage>
                     child: DashboardHeader(
                       tabs: _tabs,
                       localizations: localizations,
+                      decoration: const BoxDecoration(
+                        color: Colors.transparent,
+                      ),
                       onServicesTap: () =>
                           context.push(AppRoutes.mainNavigation),
                       onTabSelected: _onTabSelected,
@@ -1205,7 +1205,7 @@ class _DashboardPageState extends State<DashboardPage>
                 else
                   // Main reels feed - positioned below tab bar
                   Positioned(
-                    top: 65.h,
+                    top: 0,
                     left: 0,
                     right: 0,
                     bottom: 0,
@@ -1265,36 +1265,43 @@ class _DashboardPageState extends State<DashboardPage>
                                 ),
                               ),
                             )
-                          : PageView.builder(
-                              controller: _pageController,
-                              scrollDirection: Axis.vertical,
-                              physics: const PageScrollPhysics(
-                                parent: ClampingScrollPhysics(),
-                              ),
-                              allowImplicitScrolling: false,
-                              itemCount: currentFeed.length,
-                              onPageChanged: (index) => _onFeedPageChanged(
-                                index,
-                                reelProvider,
-                                currentFeed.length,
-                              ),
-                              itemBuilder: (context, index) => DashboardFeedCard(
-                                // Use unique key based on reelId to force widget recreation
-                                // when data changes (e.g., after creating a new post)
-                                key: ValueKey<String>(
-                                  'feed_${currentFeed[index].reelId ?? 'local_$index'}',
+                          : NotificationListener<ScrollNotification>(
+                              onNotification: _onFeedScrollNotification,
+                              child: PageView.builder(
+                                key: const PageStorageKey<String>(
+                                  'dashboard_feed_page_view',
                                 ),
-                                data: currentFeed[index],
-                                localizations: localizations,
-                                numberFormat: numberFormat,
-                                stories: null,
-                                allUserStories: null,
-                                isFirstPost: index == 0,
-                                selectedTabIndex: _selectedTabIndex,
-                                isVideoPlayingNotifier: _isVideoPlayingNotifier,
-                                currentVideoIndexNotifier:
-                                    _currentVideoIndexNotifier,
-                                cardIndex: index,
+                                controller: _pageController,
+                                scrollDirection: Axis.vertical,
+                                physics: const PageScrollPhysics(
+                                  parent: ClampingScrollPhysics(),
+                                ),
+                                allowImplicitScrolling: false,
+                                itemCount: currentFeed.length,
+                                onPageChanged: (index) => _onFeedPageChanged(
+                                  index,
+                                  reelProvider,
+                                  currentFeed.length,
+                                ),
+                                itemBuilder: (context, index) => DashboardFeedCard(
+                                  // Use unique key based on reelId to force widget recreation
+                                  // when data changes (e.g., after creating a new post)
+                                  key: ValueKey<String>(
+                                    'feed_${currentFeed[index].reelId ?? 'local_$index'}',
+                                  ),
+                                  data: currentFeed[index],
+                                  localizations: localizations,
+                                  numberFormat: numberFormat,
+                                  stories: null,
+                                  allUserStories: null,
+                                  isFirstPost: index == 0,
+                                  selectedTabIndex: _selectedTabIndex,
+                                  isVideoPlayingNotifier:
+                                      _isVideoPlayingNotifier,
+                                  currentVideoIndexNotifier:
+                                      _currentVideoIndexNotifier,
+                                  cardIndex: index,
+                                ),
                               ),
                             ),
                     ),
@@ -1325,6 +1332,16 @@ class _DashboardPageState extends State<DashboardPage>
                     child: DashboardHeader(
                       tabs: _tabs,
                       localizations: localizations,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withValues(alpha: 0.42),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
                       onServicesTap: () =>
                           context.push(AppRoutes.mainNavigation),
                       onTabSelected: _onTabSelected,
@@ -1845,7 +1862,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         !_isVideoInitialized;
   }
 
-
   List<ReelVoteOption> get _quickVoteOptions {
     return widget.data.options ?? const [];
   }
@@ -1853,7 +1869,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   double _votePercent(int voteCount) {
     final total = _quickVoteOptions.fold<int>(
       0,
-          (sum, e) => sum + (e.voteCount ?? 0),
+      (sum, e) => sum + (e.voteCount ?? 0),
     );
 
     if (total == 0) return 0;
@@ -1862,17 +1878,13 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   }
 
   Future<void> _openQuickVoteSheet() async {
-
     if (_quickVoteOptions.isEmpty) return;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(25),
-        ),
-
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
 
       builder: (_) {
@@ -1883,7 +1895,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
             print("widget.data.realPostId>>>>${widget.data.realPostId}");
 
             final ChallengeController controller =
-            Get.isRegistered<ChallengeController>()
+                Get.isRegistered<ChallengeController>()
                 ? Get.find<ChallengeController>()
                 : Get.put(ChallengeController());
 
@@ -1908,16 +1920,14 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
             );
           },
         );
-
       },
-
     );
-
   }
+
   void showVsBottomSheet(
-      BuildContext context,
-      DashboardFeedItemData reel,
-      ) async {
+    BuildContext context,
+    DashboardFeedItemData reel,
+  ) async {
     final result = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -1927,7 +1937,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         item2: reel.vsItem2!,
         onSubmit: (index) async {
           final ChallengeController controller =
-          Get.isRegistered<ChallengeController>()
+              Get.isRegistered<ChallengeController>()
               ? Get.find<ChallengeController>()
               : Get.put(ChallengeController());
 
@@ -1938,7 +1948,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         },
       ),
     );
-
 
     if (result == true && mounted) {
       await context.read<SocialReelProvider>().loadReels(
@@ -1952,16 +1961,12 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     }
   }
 
-
   Future<void> _submitRating(int rating) async {
-
-    final controller =
-    Get.isRegistered<ChallengeController>()
+    final controller = Get.isRegistered<ChallengeController>()
         ? Get.find<ChallengeController>()
         : Get.put(ChallengeController());
 
-    final success =
-    await controller.voteRatingChallenge(
+    final success = await controller.voteRatingChallenge(
       challengeId: widget.data.realPostId ?? 0,
       starRating: rating,
     );
@@ -1995,6 +2000,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       },
     );
   }
+
   void _showTextReplySheet() {
     showModalBottomSheet(
       context: context,
@@ -2003,14 +2009,11 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       builder: (_) {
         return TextReplyBottomSheet(
           onSubmit: (text) async {
-
-            final controller =
-            Get.isRegistered<ChallengeController>()
+            final controller = Get.isRegistered<ChallengeController>()
                 ? Get.find<ChallengeController>()
                 : Get.put(ChallengeController());
 
-            final success =
-            await controller.replyChallenge(
+            final success = await controller.replyChallenge(
               challengeId: widget.data.realPostId ?? 0,
               replyType: "text",
               textContent: text,
@@ -2018,9 +2021,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
 
             if (!success) return;
 
-            await context
-                .read<SocialReelProvider>()
-                .loadReels(
+            await context.read<SocialReelProvider>().loadReels(
               page: 1,
               limit: 10,
               search: "",
@@ -2033,26 +2034,24 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       },
     );
   }
-  void _showMediaReplySheet(){
+
+  void _showMediaReplySheet() {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (_){
+      builder: (_) {
         return MediaReplyBottomSheet(
-          onSubmit: (file, type) async{
-            final controller =
-            Get.isRegistered<ChallengeController>()
+          onSubmit: (file, type) async {
+            final controller = Get.isRegistered<ChallengeController>()
                 ? Get.find<ChallengeController>()
                 : Get.put(ChallengeController());
 
-            final mediaUrl =
-            await controller.uploadImage(file);
+            final mediaUrl = await controller.uploadImage(file);
 
             if (mediaUrl == null) return;
 
-            final success =
-            await controller.replyChallenge(
+            final success = await controller.replyChallenge(
               challengeId: widget.data.realPostId ?? 0,
               replyType: type, // image or video
               mediaUrl: mediaUrl,
@@ -2061,11 +2060,10 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
             if (!success) return;
           },
         );
-
       },
     );
-
   }
+
   void forceStopAudio() {
     try {
       if (_isMusicInitialized) {
@@ -3353,43 +3351,54 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     _videoInitRetryDebounce?.cancel();
     _stopProgressTimer();
 
-    if (_videoController != null) {
-      GlobalVideoController.unregister(_videoController!);
-      _videoController!.removeListener(_onVideoControllerUpdate);
-      await _videoController!.dispose();
-      _videoController = null;
-    }
+    // Capture controllers to dispose after the UI has been updated
+    final controllerToDispose = _videoController;
+    final otherControllers = _videoControllers.values.toList();
 
-    for (final controller in _videoControllers.values.toList()) {
-      GlobalVideoController.unregister(controller);
-      await controller.dispose();
-    }
+    // Nullify references before calling setState to ensure VideoPlayer widgets are removed
+    _videoController = null;
     _videoControllers.clear();
     _videoInitialized.clear();
     _resolvedCarouselDurations.clear();
-
     _playbackStartedAt = null;
     _playbackStartPosition = Duration.zero;
     _videoProgressNotifier.value = 0;
 
-    if (!mounted) return;
+    if (mounted) {
+      setState(() {
+        _isVideoInitialized = false;
+        _isVideoInitInProgress = false;
+        _isVideoLoading = true;
+        _videoInitFailed = false;
+        _resolvedVideoDuration = null;
+      });
+      // Wait for the frame to render so VideoPlayer widgets are removed
+      await Future.delayed(Duration.zero);
+    }
 
-    setState(() {
-      _isVideoInitialized = false;
-      _isVideoInitInProgress = false;
-      _isVideoLoading = true;
-      _videoInitFailed = false;
-      _resolvedVideoDuration = null;
-    });
+    if (controllerToDispose != null) {
+      GlobalVideoController.unregister(controllerToDispose);
+      controllerToDispose.removeListener(_onVideoControllerUpdate);
+      unawaited(controllerToDispose.dispose());
+    }
+
+    for (final controller in otherControllers) {
+      GlobalVideoController.unregister(controller);
+      unawaited(controller.dispose());
+    }
   }
 
   void _disposeCarouselVideoAt(int index) {
     final controller = _videoControllers.remove(index);
     if (controller == null) return;
     GlobalVideoController.unregister(controller);
-    controller.dispose();
     _videoInitialized.remove(index);
     _resolvedCarouselDurations.remove(index);
+    // Dispose after the current frame to avoid "Bad state: No active player" error
+    // if the VideoPlayer widget is still being built or rendered.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.dispose();
+    });
   }
 
   Future<void> _initializeVideos() async {
@@ -4675,7 +4684,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     // final creatorChipBottom = hasCaptionOrTitle ? 120.h : 80.h;
     final creatorChipBottom = hasCaptionOrTitle ? 0.h : 0.h;
 
-
     final bool isQuickVote =
         (widget.data.challengeType?.toLowerCase() == 'quickvote');
 
@@ -4685,8 +4693,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         (widget.data.challengeType?.toLowerCase() == 'rating');
     final bool isOpinion =
         (widget.data.challengeType?.toLowerCase() == 'opinion');
-    final bool isLocal =
-        (widget.data.challengeType?.toLowerCase() == 'local');
+    final bool isLocal = (widget.data.challengeType?.toLowerCase() == 'local');
     final bool isBusiness =
         (widget.data.challengeType?.toLowerCase() == 'business');
 
@@ -4848,7 +4855,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                 ),
               ),
 
-
             // -------------------- QUICK VOTE --------------------
             if (!isClearDisplay && isQuickVote)
               Positioned(
@@ -4894,7 +4900,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                 left: 18.w,
                 right: 82.w,
                 bottom: 100.h,
-                child:OpinionOverlay(
+                child: OpinionOverlay(
                   reel: widget.data,
                   onReplyTap: () {
                     _showReplyOptions();
@@ -4908,7 +4914,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                 left: 18.w,
                 right: 82.w,
                 bottom: 105.h,
-                child:LocalChallengeOverlay(
+                child: LocalChallengeOverlay(
                   data: widget.data,
                   // onReplyTap: () {
                   //   _showReplyOptions();
@@ -4921,9 +4927,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                 left: 18.w,
                 right: 82.w,
                 bottom: 105.h,
-                child:BusinessChallengeOverlay(
-                  data: widget.data,
-                ),
+                child: BusinessChallengeOverlay(data: widget.data),
               ),
 
             if (!isClearDisplay && hasStories)
@@ -5398,8 +5402,8 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
             // Action rail (like, comment, share, etc.) - stick to bottom, compact
             if (!isClearDisplay)
               Positioned(
-                right: 10.w,
-                bottom: 60.h,
+                right: 12.w,
+                bottom: 20.h,
                 child: _ActionRail(
                   data: widget.data,
                   numberFormat: widget.numberFormat,
@@ -5412,34 +5416,19 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                   currentRemix: _currentRemix,
                   isSaved: _isSaved,
                   isReposted: _isReposted, // ✅ IMPORTANT
-                  onGiftTap: () {
+                  onRemakeTap: () {
                     setState(() {
                       _isEmojiPickerOpen = false;
                     });
-                    if (widget.data.reelId != null) {
-                      final profileProvider = context.read<ProfileProvider>();
-                      final balance =
-                          profileProvider.userProfile?.virtualCoin ?? 0;
-                      LiveGiftBottomSheet.show(
-                        context,
-                        reelId: widget.data.reelId!,
-                        userBalance: balance,
-                        onGiftSent: (gift) {
-                          if (!context.mounted) return;
-                          LiveGiftBottomSheet.showGiftSentOverlay(
-                            context,
-                            gift,
-                          );
-                          final reelProvider = Provider.of<SocialReelProvider>(
-                            context,
-                            listen: false,
-                          );
-                          reelProvider.incrementReelGiftCount(
-                            widget.data.reelId!,
-                          );
-                        },
-                      );
-                    }
+                    context.push(
+                      AppRoutes.socialRemakeStyle,
+                      extra: <String, dynamic>{
+                        'reelId': widget.data.reelId,
+                        'videoUrl': widget.data.videoUrl,
+                        'imageAsset': widget.data.imageAsset,
+                        'creatorId': widget.data.creatorId,
+                      },
+                    );
                   },
                   onLikeTap: _handleLikeTap,
                   onSaveTap: () async {
@@ -5890,7 +5879,7 @@ class _PictureInPictureReelPlayerState
 
     try {
       final controller = VideoPlayerController.networkUrl(
-        Uri.parse(urls.first),
+        Uri.parse(_fixMediaUrl(urls.first)),
         videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
       );
       _controller = controller;
@@ -6624,9 +6613,9 @@ class _CreatorChipState extends State<_CreatorChip> {
                     onTap: _isFollowRequestInProgress
                         ? null
                         : () async {
-                            final creatorId = widget.creatorMongoId ?? widget.creatorId;
-                            if (creatorId == null ||
-                                creatorId.isEmpty) {
+                            final creatorId =
+                                widget.creatorMongoId ?? widget.creatorId;
+                            if (creatorId == null || creatorId.isEmpty) {
                               return;
                             }
 
@@ -6641,6 +6630,8 @@ class _CreatorChipState extends State<_CreatorChip> {
                                   context,
                                   listen: false,
                                 );
+                            final reelProvider = context
+                                .read<SocialReelProvider>();
 
                             final success = await friendRequestProvider
                                 .sendRequest(creatorId);
@@ -6650,20 +6641,23 @@ class _CreatorChipState extends State<_CreatorChip> {
                                 .isFriendRequestAlreadySent;
 
                             if (success || alreadySent) {
-                              context
-                                  .read<SocialReelProvider>()
-                                  .updateCreatorFollowed(
-                                    creatorId,
-                                    true,
-                                  );
-                              if (widget.reelId != null) {
-                                context
-                                    .read<SocialReelProvider>()
-                                    .updateReelFollowStatus(
-                                      widget.reelId!,
-                                      true,
-                                    );
+                              final creatorIds = <String>{
+                                creatorId,
+                                if (widget.creatorId?.isNotEmpty == true)
+                                  widget.creatorId!,
+                                if (widget.creatorMongoId?.isNotEmpty == true)
+                                  widget.creatorMongoId!,
+                              };
+                              for (final id in creatorIds) {
+                                reelProvider.updateCreatorFollowed(id, true);
                               }
+                              if (widget.reelId != null) {
+                                reelProvider.updateReelFollowStatus(
+                                  widget.reelId!,
+                                  true,
+                                );
+                              }
+                              setState(() => _isFollowed = true);
 
                               if (alreadySent) {
                                 AppSnackbar.showInfo(
@@ -6926,7 +6920,7 @@ class _ActionRail extends StatelessWidget {
   const _ActionRail({
     required this.data,
     required this.numberFormat,
-    this.onGiftTap,
+    this.onRemakeTap,
     this.onSaveTap,
     this.onLikeTap,
     this.onShareTap,
@@ -6947,7 +6941,7 @@ class _ActionRail extends StatelessWidget {
 
   final DashboardFeedItemData data;
   final NumberFormat numberFormat;
-  final VoidCallback? onGiftTap;
+  final VoidCallback? onRemakeTap;
   final VoidCallback? onSaveTap;
   final VoidCallback? onLikeTap;
   final VoidCallback? onShareTap;
@@ -6965,8 +6959,8 @@ class _ActionRail extends StatelessWidget {
   final bool isSaved;
   final bool isReposted;
 
-  static const double _iconSize = 28.0;
-  static const double _spacing = 2.0;
+  static const double _iconSize = 30.0;
+  static const double _spacing = 7.0;
 
   @override
   Widget build(BuildContext context) {
@@ -6980,40 +6974,40 @@ class _ActionRail extends StatelessWidget {
         (data.trackId != null && data.trackId!.isNotEmpty) ||
         data.songLabelKey.trim().isNotEmpty;
 
-    // Order top to bottom: reshare, like, gift, comment, save, share, three dot
+    // Match the reference rail while retaining every existing action.
     final List<Widget> items = [
       _SideActionButton(
-        iconAsset: 'assets/icons/social/like.svg',
-        filledIconPath: 'assets/icons/social/live_stream_heart_filled_icon.svg',
+        iconAsset: 'assets/icons/social/home_feed/ic_heart.png',
+        filledIconPath: 'assets/icons/social/home_feed/ic_heart_fill.png',
         label: numberFormat.format(currentLikes ?? data.likes),
         onTap: onLikeTap ?? () {},
         isLiked: isLiked,
         iconSize: _iconSize.w,
-        likedIconSize: 22.w,
-      ),
-      _ActionMetric(
-        iconAsset: 'assets/icons/social/gift.svg',
-        value: numberFormat.format(data.gifts),
-        onTap: onGiftTap,
-        iconSize: _iconSize.w,
+        likedIconSize: _iconSize.w,
       ),
       if (data.allowComments)
         _ActionMetric(
-          iconAsset: 'assets/icons/social/comment.svg',
+          iconAsset: 'assets/icons/social/home_feed/ic_comment.png',
           value: numberFormat.format(currentComments ?? data.comments),
           onTap: onCommentTap,
           iconSize: _iconSize.w,
         ),
+      _ActionMetric(
+        iconAsset: 'assets/icons/social/home_feed/ic_remake.png',
+        value: 'Remake',
+        onTap: onRemakeTap,
+        iconSize: _iconSize.w,
+      ),
+      _ActionMetric(
+        iconAsset: 'assets/icons/social/home_feed/ic_share.png',
+        value: numberFormat.format(currentShares ?? data.shares),
+        onTap: onShareTap,
+        iconSize: _iconSize.w,
+      ),
       _SaveActionMetric(
         value: numberFormat.format(currentSaves ?? data.saves),
         isSaved: isSaved,
         onTap: onSaveTap,
-        iconSize: _iconSize.w,
-      ),
-      _ActionMetric(
-        iconAsset: 'assets/icons/social/share.svg',
-        value: numberFormat.format(currentShares ?? data.shares),
-        onTap: onShareTap,
         iconSize: _iconSize.w,
       ),
     ];
@@ -7021,7 +7015,7 @@ class _ActionRail extends StatelessWidget {
     // More (3 dots)
     items.add(
       _ActionMetric(
-        iconAsset: 'assets/icons/social/more_options.svg',
+        iconAsset: 'assets/icons/social/home_feed/ic_threedot.png',
         value: '',
         isIconOnly: true,
         iconSize: _iconSize.w,
@@ -7092,10 +7086,10 @@ class _ActionRail extends StatelessWidget {
     //     ),
     //   );
 
-    // Remix at top - hide for own posts
+    // Repost sits below comments, matching the supplied feed design.
     if (!isOwnPost) {
       items.insert(
-        0,
+        data.allowComments ? 2 : 1,
         GestureDetector(
           onTap: onRemixTap,
           behavior: HitTestBehavior.opaque,
@@ -7112,16 +7106,14 @@ class _ActionRail extends StatelessWidget {
                       child: FadeTransition(opacity: animation, child: child),
                     );
                   },
-                  child: SvgPicture.asset(
-                    'assets/icons/social/dashboard_remix_frame.svg',
-                    fit: BoxFit.fill,
+                  child: Image.asset(
+                    'assets/icons/social/home_feed/ic_repost.png',
+                    fit: BoxFit.contain,
                     key: ValueKey(isReposted),
                     width: _iconSize.w,
                     height: _iconSize.w,
-                    colorFilter: ColorFilter.mode(
-                      isReposted ? const Color(0xFFFF4081) : Colors.white,
-                      BlendMode.srcIn,
-                    ),
+                    color: isReposted ? const Color(0xFFFF4081) : Colors.white,
+                    colorBlendMode: BlendMode.srcIn,
                   ),
                 ),
               ),
@@ -7143,8 +7135,9 @@ class _ActionRail extends StatelessWidget {
     final List<Widget> columnChildren = [];
     for (var i = 0; i < items.length; i++) {
       columnChildren.add(items[i]);
-      if (i < items.length - 1)
+      if (i < items.length - 1) {
         columnChildren.add(SizedBox(height: _spacing.h));
+      }
     }
     return Column(mainAxisSize: MainAxisSize.min, children: columnChildren);
   }
@@ -7178,11 +7171,10 @@ class _ActionMetric extends StatelessWidget {
         children: [
           Padding(
             padding: EdgeInsets.all(2.w),
-            child: SvgPicture.asset(
-              iconAsset,
-              width: size,
-              height: size,
-              colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+            child: _FeedActionAsset(
+              assetPath: iconAsset,
+              size: size,
+              color: iconColor,
             ),
           ),
           SizedBox(height: 1.h),
@@ -7228,8 +7220,14 @@ class _SaveActionMetric extends StatelessWidget {
           Padding(
             padding: EdgeInsets.all(2.w),
             child: isSaved
-                ? Icon(Icons.bookmark, size: size, color: Colors.white)
-                : Icon(Icons.bookmark_border, size: size, color: Colors.white),
+                ? _FeedActionAsset(
+                    assetPath: 'assets/icons/social/home_feed/ic_fav_fill.png',
+                    size: size,
+                  )
+                : _FeedActionAsset(
+                    assetPath: 'assets/icons/social/home_feed/ic_fav.png',
+                    size: size,
+                  ),
           ),
           SizedBox(height: 1.h),
           Text(
@@ -7293,14 +7291,13 @@ class _SideActionButton extends StatelessWidget {
                   ),
                 ],
               ),
-              child: SvgPicture.asset(
-                isLiked && filledIconPath != null ? filledIconPath! : iconAsset,
-                width: size,
-                height: size,
-                colorFilter: ColorFilter.mode(
-                  isLiked ? const Color(0xFFFF4081) : iconColor,
-                  BlendMode.srcIn,
-                ),
+              child: _FeedActionAsset(
+                assetPath: isLiked && filledIconPath != null
+                    ? filledIconPath!
+                    : iconAsset,
+                size: size,
+                // Preserve the supplied filled heart's native pink.
+                color: isLiked ? null : iconColor,
               ),
             ),
           ),
@@ -7317,6 +7314,41 @@ class _SideActionButton extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _FeedActionAsset extends StatelessWidget {
+  const _FeedActionAsset({
+    required this.assetPath,
+    required this.size,
+    this.color = Colors.white,
+  });
+
+  final String assetPath;
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    if (assetPath.toLowerCase().endsWith('.svg')) {
+      return SvgPicture.asset(
+        assetPath,
+        width: size,
+        height: size,
+        colorFilter: color == null
+            ? null
+            : ColorFilter.mode(color!, BlendMode.srcIn),
+      );
+    }
+    return Image.asset(
+      assetPath,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      color: color,
+      colorBlendMode: color == null ? null : BlendMode.srcIn,
+      filterQuality: FilterQuality.high,
     );
   }
 }
@@ -7824,7 +7856,7 @@ VideoPlayerController _createFeedVideoController(
     );
   }
   return VideoPlayerController.networkUrl(
-    Uri.parse(videoUrl),
+    Uri.parse(_fixMediaUrl(videoUrl)),
     videoPlayerOptions: VideoPlayerOptions(mixWithOthers: mixWithOthers),
   );
 }

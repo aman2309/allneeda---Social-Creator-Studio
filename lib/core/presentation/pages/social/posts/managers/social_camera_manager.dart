@@ -17,6 +17,7 @@ class SocialCameraManager extends ChangeNotifier {
   bool _hasCameraPermission = false;
   bool _isFlashOn = false;
   bool _isDisposing = false;
+  bool _isInitializing = false;
 
   // Getters
   CameraController? get cameraController => _cameraController;
@@ -26,6 +27,7 @@ class SocialCameraManager extends ChangeNotifier {
   bool get hasCameraPermission => _hasCameraPermission;
   bool get isFlashOn => _isFlashOn;
   bool get isDisposing => _isDisposing;
+  bool get isInitializing => _isInitializing;
 
   /// Check camera permission (no request - use PermissionHelper). Returns true if granted.
   Future<bool> checkCameraPermission(BuildContext context) async {
@@ -56,6 +58,11 @@ class SocialCameraManager extends ChangeNotifier {
         list.first;
   }
 
+  // Static cache and lock for available cameras to prevent repeated native calls
+  // and concurrent access that trigger CameraX assertion errors.
+  static List<CameraDescription>? _cachedCameras;
+  static bool _isFetchingCameras = false;
+
   /// Initialize camera (for both photo and video modes)
   /// Set [force] to true to reinitialize even if already initialized
   ///
@@ -64,6 +71,10 @@ class SocialCameraManager extends ChangeNotifier {
     bool force = false,
     CameraLensDirection preferredLensDirection = CameraLensDirection.back,
   }) async {
+    // If already initializing or disposing, skip to avoid multiple
+    // simultaneous native calls that can trigger CameraX assertion errors.
+    if (_isInitializing && !force) return true;
+
     // If a disposal is already happening, wait for it to finish.
     while (_isDisposing) {
       debugPrint('SocialCameraManager: Waiting for disposal to finish...');
@@ -72,15 +83,36 @@ class SocialCameraManager extends ChangeNotifier {
 
     if (_isCameraInitialized && !force) return true;
 
+    _isInitializing = true;
+    notifyListeners();
+
     // If force reinitializing, dispose properly first.
     if (force && _cameraController != null) {
       await disposeCamera();
     }
 
     try {
-      _availableCameras = await availableCameras();
+      if (_cachedCameras == null || force) {
+        // Double-check lock for fetching cameras
+        while (_isFetchingCameras) {
+          await Future.delayed(const Duration(milliseconds: 50));
+        }
+        
+        if (_cachedCameras == null || force) {
+          _isFetchingCameras = true;
+          try {
+            _cachedCameras = await availableCameras();
+          } finally {
+            _isFetchingCameras = false;
+          }
+        }
+      }
+      _availableCameras = _cachedCameras;
+
       if (_availableCameras == null || _availableCameras!.isEmpty) {
         debugPrint('No cameras available');
+        _isInitializing = false;
+        notifyListeners();
         return false;
       }
 
@@ -94,11 +126,17 @@ class SocialCameraManager extends ChangeNotifier {
 
       await _cameraController!.initialize();
       _isCameraInitialized = true;
+      _isInitializing = false;
       notifyListeners();
       return true;
     } catch (e) {
       debugPrint('Failed to initialize camera: $e');
+      _isInitializing = false;
+      _isCameraInitialized = false;
+      notifyListeners();
       return false;
+    } finally {
+      _isInitializing = false;
     }
   }
 
@@ -172,6 +210,13 @@ class SocialCameraManager extends ChangeNotifier {
 
   /// Dispose camera controller
   Future<void> disposeCamera() async {
+    // If initialization is in progress, wait for it to finish before disposing
+    // to avoid CameraX "Observer.onChanged was null" assertion error.
+    while (_isInitializing) {
+      debugPrint('SocialCameraManager: Waiting for initialization to finish before disposal...');
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+
     final controller = _cameraController;
     if (controller == null || _isDisposing) return;
 

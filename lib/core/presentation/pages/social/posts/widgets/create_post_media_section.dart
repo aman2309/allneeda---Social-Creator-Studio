@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_item.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_preview_layer.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/utils/url_util.dart';
 import 'package:video_player/video_player.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 
@@ -702,10 +703,11 @@ class _VideoPreviewDialogState extends State<_VideoPreviewDialog> {
   @override
   void initState() {
     super.initState();
+    final fixedPath = UrlUtil.fixDigitalOceanUrl(widget.videoPath);
     // Handle both local files and network URLs
-    if (widget.videoPath.startsWith('http')) {
+    if (fixedPath.startsWith('http')) {
       _controller =
-          VideoPlayerController.networkUrl(Uri.parse(widget.videoPath))
+          VideoPlayerController.networkUrl(Uri.parse(fixedPath))
             ..initialize()
                 .then((_) {
                   if (mounted) {

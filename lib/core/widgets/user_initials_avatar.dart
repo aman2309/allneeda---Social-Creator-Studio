@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:mr_amani_customer_app/core/utils/url_util.dart';
 
 import '../themes/app_colors.dart';
 
@@ -25,36 +26,9 @@ class UserInitialsAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasValidImage =
-        imageUrl != null &&
-        imageUrl!.isNotEmpty &&
-        imageUrl!.toLowerCase().startsWith('http');
+    final fixedUrl = UrlUtil.fixDigitalOceanUrl(imageUrl);
+    final hasValidImage = fixedUrl.isNotEmpty && fixedUrl.startsWith('http');
 
-    // if (hasValidImage) {
-    //   return Container(
-    //     width: size,
-    //     height: size,
-    //     decoration: BoxDecoration(
-    //       gradient: const LinearGradient(
-    //         colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
-    //       ),
-    //       shape: BoxShape.circle,
-    //     ),
-    //     child: Padding(
-    //       padding: EdgeInsets.all(size * 0.05),
-    //       child: ClipOval(
-    //         child: CachedNetworkImage(
-    //           imageUrl: imageUrl!,
-    //           fit: BoxFit.cover,
-    //           width: double.infinity,
-    //           height: double.infinity,
-    //           placeholder: (_, __) => _buildInitialsPlaceholder(),
-    //           errorWidget: (_, __, ___) => _buildInitialsPlaceholder(),
-    //         ),
-    //       ),
-    //     ),
-    //   );
-    // }
     if (hasValidImage) {
       final avatar = Container(
         width: size,
@@ -68,7 +42,7 @@ class UserInitialsAvatar extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(size * 0.05),
           child: ClipOval(
-            child: CachedNetworkImage(imageUrl: imageUrl!, fit: BoxFit.cover),
+            child: CachedNetworkImage(imageUrl: fixedUrl, fit: BoxFit.cover),
           ),
         ),
       );

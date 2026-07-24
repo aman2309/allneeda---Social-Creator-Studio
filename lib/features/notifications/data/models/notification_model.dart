@@ -49,7 +49,13 @@ class NotificationModel extends Notification {
 
       notification: json['Notification']?.toString() ?? '',
       routes: json['routes']?.toString() ?? '',
-      isRead: json['isRead'] as bool? ?? false,
+      isRead: _parseBool(
+        json['isRead'] ??
+            json['is_read'] ??
+            json['IsRead'] ??
+            json['read'] ??
+            json['read_status'],
+      ),
       status: json['Status'] as bool? ?? true,
       createdBy: _parseCreatedBy(json),
       updatedBy: json['updated_by'] as int?,
@@ -244,6 +250,27 @@ class NotificationModel extends Notification {
       if (uid is String) return int.tryParse(uid);
     }
     return null;
+  }
+
+  static bool _parseBool(dynamic value) {
+    if (value is bool) return value;
+    if (value is num) return value != 0;
+    if (value is String) {
+      switch (value.trim().toLowerCase()) {
+        case 'true':
+        case '1':
+        case 'yes':
+        case 'read':
+          return true;
+        case 'false':
+        case '0':
+        case 'no':
+        case 'unread':
+        case '':
+          return false;
+      }
+    }
+    return false;
   }
 }
 

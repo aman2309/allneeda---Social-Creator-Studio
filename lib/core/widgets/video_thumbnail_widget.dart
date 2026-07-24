@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
 import 'loaders/themed_loader.dart';
+import 'package:mr_amani_customer_app/core/utils/url_util.dart';
 import 'package:video_player/video_player.dart';
 
 /// Widget that displays a thumbnail extracted from a video URL
@@ -38,7 +39,7 @@ class _VideoThumbnailWidgetState extends State<VideoThumbnailWidget> {
   Future<void> _initializeVideo() async {
     try {
       _controller = VideoPlayerController.networkUrl(
-        Uri.parse(widget.videoUrl),
+        Uri.parse(UrlUtil.fixDigitalOceanUrl(widget.videoUrl)),
       );
 
       await _controller!.initialize();

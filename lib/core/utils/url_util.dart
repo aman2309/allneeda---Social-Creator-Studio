@@ -27,7 +27,13 @@ class UrlUtil {
 
     // Shape: relative URL already missing just the bucket subdomain.
     if (u.contains('digitaloceanspaces.com/')) {
-       return 'https://$bucket.$u';
+      return 'https://$bucket.$u';
+    }
+
+    // Generic fallback: if it looks like a network URL (contains a dot and no
+    // leading slash/protocol), ensure it has https:// prefix.
+    if (!u.startsWith('/') && !u.startsWith('file:') && u.contains('.')) {
+      return 'https://$u';
     }
 
     return u;

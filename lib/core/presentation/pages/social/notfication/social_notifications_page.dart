@@ -7,7 +7,7 @@ import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/widgets/error/error_widget.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/entities/notification.dart'
-    as NotificationEntity;
+    as notification_entity;
 import 'package:mr_amani_customer_app/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:provider/provider.dart';
@@ -156,7 +156,7 @@ class _NotificationRow extends StatelessWidget {
     this.onTap,
   });
 
-  final NotificationEntity.Notification notification;
+  final notification_entity.Notification notification;
   final NotificationProvider notificationProvider;
   final VoidCallback? onTap;
 
@@ -180,12 +180,12 @@ class _NotificationRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: notification.isRead
               ? const Color(0xFF2A2A2A)
-              : const Color(0xFF2A2A2A).withOpacity(0.8),
+              : const Color(0xFF2A2A2A).withValues(alpha: 0.8),
           borderRadius: BorderRadius.circular(14.r),
           border: notification.isRead
               ? null
               : Border.all(
-                  color: const Color(0xFF880084).withOpacity(0.3),
+                  color: const Color(0xFF880084).withValues(alpha: 0.3),
                   width: 1,
                 ),
         ),

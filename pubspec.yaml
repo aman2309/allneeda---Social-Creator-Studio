@@ -222,6 +222,7 @@ flutter:
     - assets/icons/dashboard/
     - assets/icons/live/
     - assets/icons/social/
+    - assets/icons/social/home_feed/
     - assets/icons/social/feed/
     - assets/icons/social/whatsupp.svg
     - assets/icons/social/studio/

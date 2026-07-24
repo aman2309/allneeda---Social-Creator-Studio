@@ -49,6 +49,7 @@ class FirebasePushNotificationService {
   DioClient? _dioClient;
   RemoteMessage? _pendingInitialMessage;
   Map<String, dynamic>? _pendingLocalNotificationPayload;
+  Map<String, dynamic>? _pendingNavigationPayload;
   AuthorizationStatus? _authorizationStatus;
   bool _initialized = false;
 
@@ -101,7 +102,19 @@ class FirebasePushNotificationService {
 
     final localPayload = _pendingLocalNotificationPayload;
     _pendingLocalNotificationPayload = null;
-    if (localPayload != null) _navigateFromPayload(localPayload);
+    if (localPayload != null) _dispatchOrQueueTap(localPayload);
+
+    handlePendingNavigation();
+  }
+
+  /// Retries a notification tap after splash/login navigation has completed.
+  void handlePendingNavigation() {
+    final payload = _pendingNavigationPayload;
+    if (payload == null || !_routerCanHandleTap) return;
+
+    _pendingNavigationPayload = null;
+    debugPrint('[PUSH][TAP_DEQUEUED] ${_tapDebugSummary(payload)}');
+    _navigateFromPayload(payload);
   }
 
   /// Safe to call after every successful login; backend registration is idempotent.
@@ -172,7 +185,7 @@ class FirebasePushNotificationService {
         try {
           final decoded = jsonDecode(payload);
           if (decoded is Map<String, dynamic>) {
-            _navigateFromPayload(decoded);
+            _dispatchOrQueueTap(decoded);
           }
         } catch (error) {
           debugPrint('[PUSH][LOCAL_TAP_ERROR] $error');
@@ -253,10 +266,74 @@ class FirebasePushNotificationService {
   }
 
   void _handleRemoteMessageTap(RemoteMessage message) {
-    _navigateFromPayload(<String, dynamic>{
-      ...message.data,
+    _dispatchOrQueueTap(<String, dynamic>{
+      ..._normalizePayload(message.data),
       '_notificationTitle': message.notification?.title,
     });
+  }
+
+  void _dispatchOrQueueTap(Map<String, dynamic> rawData) {
+    final data = _normalizePayload(rawData);
+    debugPrint('[PUSH][TAP_RECEIVED] ${_tapDebugSummary(data)}');
+
+    if (!_routerCanHandleTap) {
+      _pendingNavigationPayload = data;
+      final currentPath =
+          AppRouter.router.routerDelegate.currentConfiguration.uri.path;
+      debugPrint('[PUSH][TAP_QUEUED] currentPath=$currentPath');
+      return;
+    }
+
+    _navigateFromPayload(data);
+  }
+
+  bool get _routerCanHandleTap {
+    final path = AppRouter.router.routerDelegate.currentConfiguration.uri.path;
+    return path != AppRoutes.splash &&
+        path != AppRoutes.login &&
+        path != AppRoutes.auth &&
+        path != AppRoutes.onboarding &&
+        path != AppRoutes.interestSelection;
+  }
+
+  Map<String, dynamic> _normalizePayload(Map<String, dynamic> rawData) {
+    final normalized = <String, dynamic>{...rawData};
+    final nested = rawData['data'];
+    if (nested is Map) {
+      normalized.addAll(
+        nested.map((key, value) => MapEntry(key.toString(), value)),
+      );
+    } else if (nested is String && nested.trim().startsWith('{')) {
+      try {
+        final decoded = jsonDecode(nested);
+        if (decoded is Map) {
+          normalized.addAll(
+            decoded.map((key, value) => MapEntry(key.toString(), value)),
+          );
+        }
+      } catch (error) {
+        debugPrint('[PUSH][PAYLOAD_NORMALIZE_ERROR] $error');
+      }
+    }
+    return normalized;
+  }
+
+  String _tapDebugSummary(Map<String, dynamic> data) {
+    const keys = <String>[
+      'notificationId',
+      'route',
+      'routes',
+      'actionType',
+      'actionStatus',
+      'Real_Post_id',
+      'SocialMedia_Live_id',
+      'Conversation_id',
+      'otherUserId',
+    ];
+    return keys
+        .where((key) => data[key]?.toString().trim().isNotEmpty == true)
+        .map((key) => '$key=${data[key]}')
+        .join(' ');
   }
 
   void _navigateFromPayload(Map<String, dynamic> data) {

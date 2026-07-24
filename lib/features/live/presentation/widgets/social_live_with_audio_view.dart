@@ -23,6 +23,7 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_b
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_sticker_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import 'live_inline_emoji_picker.dart';
 
 /// Live with Audio view - shown when Live with Audio mode is selected.
 class SocialLiveWithAudioView extends StatefulWidget {
@@ -121,8 +122,10 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
 
   void _checkInitializeCommentManager() {
     if (widget.socialMediaLiveId != null) {
-      debugPrint('SocialLiveWithAudioView: checkInitializeCommentManager '
-          'liveId=${widget.socialMediaLiveId}');
+      debugPrint(
+        'SocialLiveWithAudioView: checkInitializeCommentManager '
+        'liveId=${widget.socialMediaLiveId}',
+      );
       widget.commentManager.initializeForLive(
         widget.socialMediaLiveId.toString(),
         socialMediaLiveId: widget.socialMediaLiveId!,
@@ -158,9 +161,11 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
     if (!widget.isRecording) return;
     final provider = context.read<SocialMediaLiveProvider>();
     if (state == AppLifecycleState.paused) {
-      if (provider.sessionStatus != LiveSessionStatus.paused) _toggleLivePause();
+      if (provider.sessionStatus != LiveSessionStatus.paused)
+        _toggleLivePause();
     } else if (state == AppLifecycleState.resumed) {
-      if (provider.sessionStatus == LiveSessionStatus.paused) _toggleLivePause();
+      if (provider.sessionStatus == LiveSessionStatus.paused)
+        _toggleLivePause();
     }
   }
 
@@ -221,7 +226,10 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
               SizedBox(width: 12.w),
               Expanded(
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF2A2A2A),
                     borderRadius: BorderRadius.circular(8.r),
@@ -342,15 +350,17 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
   Future<void> _sendComment(String message) async {
     if (message.trim().isEmpty) return;
 
-    final profileProvider =
-        Provider.of<ProfileProvider>(context, listen: false);
+    final profileProvider = Provider.of<ProfileProvider>(
+      context,
+      listen: false,
+    );
     final userProfile = profileProvider.userProfile;
     final baseName = (profileProvider.profileName).trim();
     final displayName = baseName.isNotEmpty
         ? baseName
         : (userProfile != null
-            ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
-            : 'Host');
+              ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
+              : 'Host');
 
     try {
       await widget.commentManager.addComment(
@@ -366,15 +376,17 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
   }
 
   Future<void> _sendSticker(String stickerUrl) async {
-    final profileProvider =
-        Provider.of<ProfileProvider>(context, listen: false);
+    final profileProvider = Provider.of<ProfileProvider>(
+      context,
+      listen: false,
+    );
     final userProfile = profileProvider.userProfile;
     final baseName = (profileProvider.profileName).trim();
     final displayName = baseName.isNotEmpty
         ? baseName
         : (userProfile != null
-            ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
-            : 'Host');
+              ? '${userProfile.firstName} ${userProfile.lastName}'.trim()
+              : 'Host');
 
     try {
       await widget.commentManager.sendSticker(
@@ -390,13 +402,21 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
 
   @override
   Widget build(BuildContext context) {
-    return Selector<SocialMediaLiveProvider, (LiveSessionStatus, List<LiveParticipant>)>(
-      selector: (_, provider) => (provider.sessionStatus, provider.participants),
-      shouldRebuild: (prev, next) => prev.$1 != next.$1 || !listEquals(prev.$2, next.$2),
+    return Selector<
+      SocialMediaLiveProvider,
+      (LiveSessionStatus, List<LiveParticipant>)
+    >(
+      selector: (_, provider) =>
+          (provider.sessionStatus, provider.participants),
+      shouldRebuild: (prev, next) =>
+          prev.$1 != next.$1 || !listEquals(prev.$2, next.$2),
       builder: (context, data, _) {
         final sessionStatus = data.$1;
         final participants = data.$2;
-        final isMultiHost = widget.isRecording && (participants.isNotEmpty || _liveStreamingService.remoteUids.isNotEmpty);
+        final isMultiHost =
+            widget.isRecording &&
+            (participants.isNotEmpty ||
+                _liveStreamingService.remoteUids.isNotEmpty);
 
         return Scaffold(
           backgroundColor: const Color(0xFF111111),
@@ -427,7 +447,9 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                         },
                         isMuted: _isMuted,
                         onChatTap: () {
-                          setState(() => _showCommentInput = !_showCommentInput);
+                          setState(
+                            () => _showCommentInput = !_showCommentInput,
+                          );
                           if (_showCommentInput) {
                             _hostCommentFocusNode.requestFocus();
                           }
@@ -442,7 +464,9 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                         isAudioLive: true,
                         liveId: _liveStreamingService.currentLiveMongoId ?? "",
                       ),
-                    if (widget.isRecording && _showCommentInput && !sessionStatus.isTerminal)
+                    if (widget.isRecording &&
+                        _showCommentInput &&
+                        !sessionStatus.isTerminal)
                       Positioned(
                         bottom: 90.h,
                         left: 16.w,
@@ -452,6 +476,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                           builder: (context, child) {
                             return _LiveAudioCommentInput(
                               commentController: _hostCommentController,
+                              focusNode: _hostCommentFocusNode,
                               comments: widget.commentManager.comments,
                               onSendComment: (message) async {
                                 await _sendComment(message);
@@ -562,7 +587,9 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                     if (isMultiHost)
                       Positioned.fill(
                         bottom: 120.h,
-                        child: _buildMultiHostAudioLayout(_liveStreamingService.remoteUids),
+                        child: _buildMultiHostAudioLayout(
+                          _liveStreamingService.remoteUids,
+                        ),
                       )
                     else
                       Positioned.fill(
@@ -626,9 +653,10 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
   }
 }
 
-class _LiveAudioCommentInput extends StatelessWidget {
+class _LiveAudioCommentInput extends StatefulWidget {
   const _LiveAudioCommentInput({
     required this.commentController,
+    required this.focusNode,
     required this.comments,
     required this.onSendComment,
     required this.onSendSticker,
@@ -636,22 +664,44 @@ class _LiveAudioCommentInput extends StatelessWidget {
   });
 
   final TextEditingController commentController;
+  final FocusNode focusNode;
   final List<LiveComment> comments;
   final Future<void> Function(String message) onSendComment;
   final Future<void> Function(String url) onSendSticker;
   final bool canInteract;
 
+  @override
+  State<_LiveAudioCommentInput> createState() => _LiveAudioCommentInputState();
+}
+
+class _LiveAudioCommentInputState extends State<_LiveAudioCommentInput> {
+  bool _showEmojiPicker = false;
+
+  void _toggleEmojiPicker() {
+    setState(() => _showEmojiPicker = !_showEmojiPicker);
+    if (_showEmojiPicker) {
+      widget.focusNode.unfocus();
+    } else {
+      widget.focusNode.requestFocus();
+    }
+  }
+
   void _showStickerBottomSheet(BuildContext context) {
+    widget.focusNode.unfocus();
     LiveStickerBottomSheet.show(
       context,
       onStickerSelected: (sticker) {
-        onSendSticker(sticker.url);
+        widget.onSendSticker(sticker.url);
       },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final commentController = widget.commentController;
+    final comments = widget.comments;
+    final canInteract = widget.canInteract;
+    final onSendComment = widget.onSendComment;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -673,9 +723,17 @@ class _LiveAudioCommentInput extends StatelessWidget {
               Expanded(
                 child: TextField(
                   controller: commentController,
+                  focusNode: widget.focusNode,
                   enabled: canInteract,
-                  style:
-                      GoogleFonts.poppins(fontSize: 16.sp, color: Colors.white),
+                  onTap: () {
+                    if (_showEmojiPicker) {
+                      setState(() => _showEmojiPicker = false);
+                    }
+                  },
+                  style: GoogleFonts.poppins(
+                    fontSize: 16.sp,
+                    color: Colors.white,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Add comment',
                     hintStyle: const TextStyle(color: Colors.white54),
@@ -689,7 +747,24 @@ class _LiveAudioCommentInput extends StatelessWidget {
                 ),
               ),
               GestureDetector(
-                onTap: canInteract ? () => _showStickerBottomSheet(context) : null,
+                onTap: canInteract ? _toggleEmojiPicker : null,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w),
+                  child: Icon(
+                    _showEmojiPicker
+                        ? Icons.keyboard_rounded
+                        : Icons.sentiment_satisfied_alt,
+                    color: _showEmojiPicker
+                        ? const Color(0xFFFF467E)
+                        : Colors.white.withOpacity(0.8),
+                    size: 20.w,
+                  ),
+                ),
+              ),
+              GestureDetector(
+                onTap: canInteract
+                    ? () => _showStickerBottomSheet(context)
+                    : null,
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8.w),
                   child: Icon(
@@ -705,6 +780,7 @@ class _LiveAudioCommentInput extends StatelessWidget {
                         final message = commentController.text.trim();
                         if (message.isEmpty) return;
                         FocusScope.of(context).unfocus();
+                        setState(() => _showEmojiPicker = false);
                         await onSendComment(message);
                       }
                     : null,
@@ -724,6 +800,10 @@ class _LiveAudioCommentInput extends StatelessWidget {
             ],
           ),
         ),
+        if (_showEmojiPicker) ...[
+          SizedBox(height: 8.h),
+          LiveInlineEmojiPicker(controller: commentController),
+        ],
       ],
     );
   }

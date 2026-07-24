@@ -233,6 +233,7 @@ class LiveEndedEvent {
 
 class LiveStateChangedEvent {
   final String liveId;
+  final int? socialMediaLiveId;
   final String status; // 'active' or 'paused'
   final String? changedBy;
   final DateTime? pausedAt;
@@ -242,6 +243,7 @@ class LiveStateChangedEvent {
 
   LiveStateChangedEvent({
     required this.liveId,
+    this.socialMediaLiveId,
     required this.status,
     this.changedBy,
     this.pausedAt,
@@ -251,9 +253,15 @@ class LiveStateChangedEvent {
   });
 
   factory LiveStateChangedEvent.fromJson(Map<String, dynamic> json) {
+    final socialMediaLiveId = _asInt(json['socialMediaLiveId']);
     return LiveStateChangedEvent(
-      liveId: json['liveId']?.toString() ?? '',
-      status: json['status']?.toString() ?? 'active',
+      liveId:
+          json['liveId']?.toString() ??
+          json['id']?.toString() ??
+          socialMediaLiveId?.toString() ??
+          '',
+      socialMediaLiveId: socialMediaLiveId,
+      status: json['status']?.toString().toLowerCase() ?? 'active',
       changedBy: json['changedBy']?.toString(),
       pausedAt: json['pausedAt'] != null
           ? DateTime.tryParse(json['pausedAt'])

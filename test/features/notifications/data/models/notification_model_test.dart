@@ -37,4 +37,41 @@ void main() {
       expect(model.hasPendingAction, isFalse);
     });
   });
+
+  group('NotificationModel read state', () {
+    test('parses supported backend read-state keys and value types', () {
+      final cases = <Map<String, dynamic>>[
+        {'isRead': true},
+        {'is_read': 1},
+        {'IsRead': 'true'},
+        {'read': 'read'},
+        {'read_status': 'yes'},
+      ];
+
+      for (final json in cases) {
+        expect(
+          NotificationModel.fromJson(json).isRead,
+          isTrue,
+          reason: 'Expected $json to represent a read notification',
+        );
+      }
+    });
+
+    test('keeps explicit unread values unread', () {
+      final cases = <Map<String, dynamic>>[
+        {'isRead': false},
+        {'is_read': 0},
+        {'IsRead': 'false'},
+        {'read': 'unread'},
+      ];
+
+      for (final json in cases) {
+        expect(
+          NotificationModel.fromJson(json).isRead,
+          isFalse,
+          reason: 'Expected $json to represent an unread notification',
+        );
+      }
+    });
+  });
 }

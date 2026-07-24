@@ -72,6 +72,34 @@ class Notification extends Equatable {
   bool get isLiveNotification =>
       socialMediaLiveId != null && socialMediaLiveId!.isNotEmpty;
 
+  Notification copyWith({String? routes, bool? isRead, String? actionStatus}) {
+    return Notification(
+      id: id,
+      notificationTypeId: notificationTypeId,
+      userId: userId,
+      mainUserId: mainUserId,
+      notification: notification,
+      routes: routes ?? this.routes,
+      isRead: isRead ?? this.isRead,
+      status: status,
+      createdBy: createdBy,
+      updatedBy: updatedBy,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      notificationId: notificationId,
+      friendRequestId: friendRequestId,
+      socialMediaLiveId: socialMediaLiveId,
+      realPostId: realPostId,
+      reelMongoId: reelMongoId,
+      senderUserId: senderUserId,
+      senderMongoUserId: senderMongoUserId,
+      liveHostUserId: liveHostUserId,
+      liveHostMongoUserId: liveHostMongoUserId,
+      actionType: actionType,
+      actionStatus: actionStatus ?? this.actionStatus,
+    );
+  }
+
   @override
   List<Object?> get props => [
     id,

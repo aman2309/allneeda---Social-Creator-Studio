@@ -4,6 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
+import 'package:provider/provider.dart';
 
 class LiveParticipantTile extends StatelessWidget {
   final LiveParticipant participant;
@@ -25,37 +27,46 @@ class LiveParticipantTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      key: ValueKey('tile_${participant.agoraUid}'),
-      color: const Color(0xFF1A1A1A),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Video
-          if (participant.isVideoAvailable && participant.isCameraEnabled)
-            _buildVideo()
-          else
-            _buildPlaceholder(),
+    return Consumer<SocialMediaLiveProvider>(
+      builder: (context, provider, _) {
+        final isHostPaused = provider.participants
+            .any((p) => p.role == LiveParticipantRole.host && !p.isCameraEnabled);
+        final isSelfPaused = participant.role == LiveParticipantRole.host && !participant.isCameraEnabled;
+        final showPausedOverlay = isSelfPaused || (participant.role == LiveParticipantRole.host && isHostPaused);
 
-          // Overlay Info
-          Positioned(bottom: 8.h, left: 8.w, child: _buildBadge()),
+        return Container(
+          key: ValueKey('tile_${participant.agoraUid}'),
+          color: const Color(0xFF1A1A1A),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Video
+              if (participant.isVideoAvailable && participant.isCameraEnabled)
+                _buildVideo()
+              else
+                _buildPlaceholder(showPausedOverlay),
 
-          // Muted Indicator
-          if (participant.isMicrophoneMuted)
-            Positioned(top: 8.h, right: 8.w, child: _buildMutedIndicator()),
+              // Overlay Info
+              Positioned(bottom: 8.h, left: 8.w, child: _buildBadge()),
 
-          // Remove Button
-          if (showRemoveButton &&
-              !participant.isLocal &&
-              participant.role != LiveParticipantRole.host)
-            Positioned(top: 8.h, left: 8.w, child: _buildRemoveButton()),
+              // Muted Indicator
+              if (participant.isMicrophoneMuted)
+                Positioned(top: 8.h, right: 8.w, child: _buildMutedIndicator()),
 
-          // Connecting Overlay
-          if (participant.connectionState ==
-              LiveParticipantConnectionState.connecting)
-            _buildConnectingOverlay(),
-        ],
-      ),
+              // Remove Button
+              if (showRemoveButton &&
+                  !participant.isLocal &&
+                  participant.role != LiveParticipantRole.host)
+                Positioned(top: 8.h, left: 8.w, child: _buildRemoveButton()),
+
+              // Connecting Overlay
+              if (participant.connectionState ==
+                  LiveParticipantConnectionState.connecting)
+                _buildConnectingOverlay(),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -88,7 +99,7 @@ class LiveParticipantTile extends StatelessWidget {
     }
   }
 
-  Widget _buildPlaceholder() {
+  Widget _buildPlaceholder(bool isPaused) {
     return Container(
       color: const Color(0xFF2A2A2A),
       child: Stack(
@@ -106,16 +117,16 @@ class LiveParticipantTile extends StatelessWidget {
                 )
               : _buildInitials(),
           if (!participant.isCameraEnabled)
-            Positioned(
-              bottom: 24.h,
+            Center(
               child: Container(
+                margin: EdgeInsets.only(top: 20.h),
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                 decoration: BoxDecoration(
                   color: Colors.black54,
                   borderRadius: BorderRadius.circular(4.r),
                 ),
                 child: Text(
-                  'Camera is off',
+                  isPaused ? 'This live has paused' : 'Camera is off',
                   style: GoogleFonts.poppins(
                     color: Colors.white70,
                     fontSize: 10.sp,

@@ -76,7 +76,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
 
   void _rebuildDashboardPage() {
     _pages[0] = DashboardPage(
-      key: GlobalKey(), // <-- IMPORTANT
+      key: _dashboardPageKey,
       shouldRefresh: widget.shouldRefresh,
       initialTabIndex: widget.dashboardInitialTabIndex,
       enableIntroShowcase: _introShowcaseEnabled,
@@ -238,7 +238,12 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       );
     }
 
-    _rebuildDashboardPage();
+    final dashboardConfigurationChanged =
+        oldWidget.shouldRefresh != widget.shouldRefresh ||
+        oldWidget.dashboardInitialTabIndex != widget.dashboardInitialTabIndex;
+    if (dashboardConfigurationChanged) {
+      _rebuildDashboardPage();
+    }
     // Handle refresh parameter change - switch to dashboard and trigger full reel refresh
     // (e.g. after posting a reel so the new post appears at the top)
     if (widget.shouldRefresh) {
@@ -506,8 +511,12 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
     });
     _syncSocialTabLocation(index);
 
-    // When tapping Home, ensure dashboard shows For Me tab
-    if (index == 0 && _dashboardPageKey.currentState != null) {
+    // A second tap on an already-visible Home tab keeps the existing behavior
+    // of returning to For Me. Returning from another bottom tab must preserve
+    // the dashboard tab, feed order, and current page.
+    if (index == 0 &&
+        previousPageIndex == 0 &&
+        _dashboardPageKey.currentState != null) {
       (_dashboardPageKey.currentState as dynamic).switchToForMeTab();
     }
 
@@ -520,9 +529,12 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       _resumeDashboardVideos();
     }
 
-    // Lazy-load on first visit; refresh whenever the tab is selected again.
+    // Lazy-load on first visit. Existing IndexedStack pages retain their data
+    // and scroll position; only the newly selected non-dashboard page refreshes.
     _initializePage(newPageIndex);
-    _refreshPageData(newPageIndex);
+    if (newPageIndex != 0) {
+      _refreshPageData(newPageIndex);
+    }
 
     // Rooms is no longer a bottom-nav destination (Services took its place).
   }

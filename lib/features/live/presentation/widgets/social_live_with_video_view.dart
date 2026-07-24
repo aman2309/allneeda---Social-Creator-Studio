@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
@@ -21,9 +20,9 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_b
     show FriendItem;
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_sticker_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/emoji_picker_widget.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import 'live_inline_emoji_picker.dart';
 
 /// Live with Video view - shown when Live with Video mode is selected.
 class SocialLiveWithVideoView extends StatefulWidget {
@@ -655,7 +654,7 @@ class _LiveVideoCommentInput extends StatefulWidget {
 
 class _LiveVideoCommentInputState extends State<_LiveVideoCommentInput> {
   bool _isTyping = false;
-  bool _isSoundEnabled = true;
+  bool _showEmojiPicker = false;
 
   @override
   void initState() {
@@ -678,32 +677,13 @@ class _LiveVideoCommentInputState extends State<_LiveVideoCommentInput> {
     }
   }
 
-  void _showEmojiBottomSheet() {
-    widget.focusNode.unfocus();
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setBottomSheetState) {
-          return EmojiPickerWidget(
-            onEmojiSelected: (emoji) {
-              widget.commentController.text += emoji;
-              widget.commentController.selection = TextSelection.fromPosition(
-                TextPosition(offset: widget.commentController.text.length),
-              );
-            },
-            onSoundToggle: () {
-              setState(() {
-                _isSoundEnabled = !_isSoundEnabled;
-              });
-              setBottomSheetState(() {});
-            },
-            isSoundEnabled: _isSoundEnabled,
-          );
-        },
-      ),
-    );
+  void _toggleEmojiPicker() {
+    setState(() => _showEmojiPicker = !_showEmojiPicker);
+    if (_showEmojiPicker) {
+      widget.focusNode.unfocus();
+    } else {
+      widget.focusNode.requestFocus();
+    }
   }
 
   void _showStickerBottomSheet() {
@@ -718,111 +698,127 @@ class _LiveVideoCommentInputState extends State<_LiveVideoCommentInput> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        // Comment Input Container
-        Expanded(
-          child: Container(
-            height: 48.h,
-            padding: EdgeInsets.symmetric(horizontal: 14.w),
-            decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.4),
-              borderRadius: BorderRadius.circular(23.r),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.12),
-              ),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: widget.commentController,
-                    focusNode: widget.focusNode,
-                    enabled: widget.canInteract,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: Colors.white,
-                      fontSize: 14.sp,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: 'Comment',
-                      hintStyle: AppTypography.bodySmall.copyWith(
-                        color: Colors.white.withOpacity(0.5),
-                        fontSize: 14.sp,
+        Row(
+          children: [
+            // Comment Input Container
+            Expanded(
+              child: Container(
+                height: 48.h,
+                padding: EdgeInsets.symmetric(horizontal: 14.w),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.4),
+                  borderRadius: BorderRadius.circular(23.r),
+                  border: Border.all(color: Colors.white.withOpacity(0.12)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: widget.commentController,
+                        focusNode: widget.focusNode,
+                        enabled: widget.canInteract,
+                        onTap: () {
+                          if (_showEmojiPicker) {
+                            setState(() => _showEmojiPicker = false);
+                          }
+                        },
+                        style: AppTypography.bodySmall.copyWith(
+                          color: Colors.white,
+                          fontSize: 14.sp,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'Comment',
+                          hintStyle: AppTypography.bodySmall.copyWith(
+                            color: Colors.white.withOpacity(0.5),
+                            fontSize: 14.sp,
+                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          isDense: true,
+                        ),
+                        onSubmitted: (val) {
+                          if (widget.canInteract && val.trim().isNotEmpty) {
+                            widget.commentController.clear();
+                            widget.focusNode.unfocus();
+                            widget.onSendComment(val);
+                          }
+                        },
                       ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
-                      isDense: true,
                     ),
-                    onSubmitted: (val) {
-                      if (widget.canInteract && val.trim().isNotEmpty) {
-                        widget.commentController.clear();
-                        widget.focusNode.unfocus();
-                        widget.onSendComment(val);
-                      }
-                    },
-                  ),
-                ),
-                SizedBox(width: 8.w),
-                GestureDetector(
-                  onTap: widget.canInteract ? _showEmojiBottomSheet : null,
-                  child: Icon(
-                    Icons.sentiment_satisfied_alt,
-                    color: Colors.white.withOpacity(0.8),
-                    size: 20.w,
-                  ),
-                ),
-                SizedBox(width: 8.w),
-                GestureDetector(
-                  onTap: widget.canInteract ? _showStickerBottomSheet : null,
-                  child: Icon(
-                    Icons.sticky_note_2_outlined,
-                    color: Colors.white.withOpacity(0.8),
-                    size: 20.w,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        if (_isTyping) ...[
-          SizedBox(width: 10.w),
-          // Send Button with gradient
-          GestureDetector(
-            onTap: widget.canInteract
-                ? () {
-                    final text = widget.commentController.text;
-                    if (text.trim().isNotEmpty) {
-                      widget.commentController.clear();
-                      widget.focusNode.unfocus();
-                      widget.onSendComment(text);
-                    }
-                  }
-                : null,
-            child: Container(
-              width: 44.w,
-              height: 44.w,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [
-                    Color(0xFF27A7FF),
-                    Color(0xFFFF2F7B),
+                    SizedBox(width: 8.w),
+                    GestureDetector(
+                      onTap: widget.canInteract ? _toggleEmojiPicker : null,
+                      child: Icon(
+                        _showEmojiPicker
+                            ? Icons.keyboard_rounded
+                            : Icons.sentiment_satisfied_alt,
+                        color: _showEmojiPicker
+                            ? const Color(0xFFFF467E)
+                            : Colors.white.withOpacity(0.8),
+                        size: 20.w,
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    GestureDetector(
+                      onTap: widget.canInteract
+                          ? _showStickerBottomSheet
+                          : null,
+                      child: Icon(
+                        Icons.sticky_note_2_outlined,
+                        color: Colors.white.withOpacity(0.8),
+                        size: 20.w,
+                      ),
+                    ),
                   ],
-                  begin: Alignment.bottomLeft,
-                  end: Alignment.topRight,
                 ),
               ),
-              child: Icon(
-                Icons.arrow_upward,
-                color: Colors.white,
-                size: 22.w,
-              ),
             ),
-          ),
+
+            if (_isTyping) ...[
+              SizedBox(width: 10.w),
+              // Send Button with gradient
+              GestureDetector(
+                onTap: widget.canInteract
+                    ? () {
+                        final text = widget.commentController.text;
+                        if (text.trim().isNotEmpty) {
+                          widget.commentController.clear();
+                          widget.focusNode.unfocus();
+                          setState(() => _showEmojiPicker = false);
+                          widget.onSendComment(text);
+                        }
+                      }
+                    : null,
+                child: Container(
+                  width: 44.w,
+                  height: 44.w,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF27A7FF), Color(0xFFFF2F7B)],
+                      begin: Alignment.bottomLeft,
+                      end: Alignment.topRight,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.arrow_upward,
+                    color: Colors.white,
+                    size: 22.w,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (_showEmojiPicker) ...[
+          SizedBox(height: 8.h),
+          LiveInlineEmojiPicker(controller: widget.commentController),
         ],
       ],
     );

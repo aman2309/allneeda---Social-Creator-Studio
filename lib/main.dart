@@ -8,6 +8,7 @@ import 'package:mr_amani_customer_app/features/social_reel_analytics/data/reel_a
 import 'core/utils/ant_media_platform.dart'
     if (dart.library.io) 'core/utils/ant_media_platform_io.dart'
     as ant_media_platform;
+import 'package:camera/camera.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -135,6 +136,12 @@ Future<void> _ensureFirebaseInitialized() async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Warm up camera plugin to prevent CameraX "Observer.onChanged was null" assertion error
+  // on some Android devices when initializing later in the app lifecycle.
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    availableCameras().catchError((e) => <CameraDescription>[]);
+  }
 
   String? launchUri;
   final launchDeepLink = await _isLaunchDeepLink();

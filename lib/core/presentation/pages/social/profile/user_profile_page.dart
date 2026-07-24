@@ -572,12 +572,34 @@ class _UserProfilePageState extends State<UserProfilePage>
         label:
             localizations.translate('socialProfileStatFollowers') ??
             'Followers',
+        onTap: _profile == null
+            ? null
+            : () => context.push(
+                AppRoutes.socialConnections,
+                extra: {
+                  'userMongoId': _profile!.id,
+                  'followersCount': _profile!.followersCount ?? 0,
+                  'followingCount': _profile!.followingCount ?? 0,
+                  'initialTab': 1,
+                },
+              ),
       ),
       _ProfileStatData(
         value: _formatCount(_profile?.followingCount ?? 0),
         label:
             localizations.translate('socialProfileStatFollowings') ??
             'Followings',
+        onTap: _profile == null
+            ? null
+            : () => context.push(
+                AppRoutes.socialConnections,
+                extra: {
+                  'userMongoId': _profile!.id,
+                  'followersCount': _profile!.followersCount ?? 0,
+                  'followingCount': _profile!.followingCount ?? 0,
+                  'initialTab': 0,
+                },
+              ),
       ),
     ];
     String? firstName;
@@ -802,15 +824,17 @@ class _UserProfilePageState extends State<UserProfilePage>
           ],
         ),
       ),
-      bottomNavigationBar: SocialBottomNavigationBar(
-        currentIndex: _currentNavIndex,
-        onItemTap: (index) {
-          if (index != _currentNavIndex) {
-            context.go('${AppRoutes.socialNavigation}?index=$index');
-          }
-        },
-        localizations: localizations,
-      ),
+      bottomNavigationBar: widget.isOwnProfile
+          ? SocialBottomNavigationBar(
+              currentIndex: _currentNavIndex,
+              onItemTap: (index) {
+                if (index != _currentNavIndex) {
+                  context.go('${AppRoutes.socialNavigation}?index=$index');
+                }
+              },
+              localizations: localizations,
+            )
+          : null,
     );
   }
 
@@ -1081,10 +1105,15 @@ class _ProfileStatsRow extends StatelessWidget {
 }
 
 class _ProfileStatData {
-  const _ProfileStatData({required this.value, required this.label});
+  const _ProfileStatData({
+    required this.value,
+    required this.label,
+    this.onTap,
+  });
 
   final String value;
   final String label;
+  final VoidCallback? onTap;
 }
 
 class _StatTile extends StatelessWidget {
@@ -1094,27 +1123,31 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          stat.value,
-          style: AppTypography.h2.copyWith(
-            fontSize: 20.sp, // Slightly larger value
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
+    return InkWell(
+      onTap: stat.onTap,
+      borderRadius: BorderRadius.circular(8.r),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            stat.value,
+            style: AppTypography.h2.copyWith(
+              fontSize: 20.sp, // Slightly larger value
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-        ),
-        SizedBox(height: 4.h),
-        Text(
-          stat.label,
-          style: AppTypography.bodySmall.copyWith(
-            fontSize: 12.sp,
-            color: const Color(0xFF9E9E9E),
-            fontWeight: FontWeight.w400,
+          SizedBox(height: 4.h),
+          Text(
+            stat.label,
+            style: AppTypography.bodySmall.copyWith(
+              fontSize: 12.sp,
+              color: const Color(0xFF9E9E9E),
+              fontWeight: FontWeight.w400,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

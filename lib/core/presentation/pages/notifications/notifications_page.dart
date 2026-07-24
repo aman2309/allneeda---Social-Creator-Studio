@@ -7,6 +7,8 @@ import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/features/notifications/domain/entities/notification.dart'
+    as notification_entity;
 import 'package:mr_amani_customer_app/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:provider/provider.dart';
@@ -19,15 +21,15 @@ class NotificationsPage extends StatefulWidget {
 }
 
 class _NotificationsPageState extends State<NotificationsPage> {
-  late NotificationProvider _notificationProvider;
+  late final NotificationProvider _notificationProvider;
 
   @override
   void initState() {
     super.initState();
     _notificationProvider = di.sl<NotificationProvider>();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _notificationProvider.loadNotifications();
-    });
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _notificationProvider.loadNotifications(),
+    );
   }
 
   @override
@@ -111,16 +113,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
     AppLocalizations localizations,
   ) {
     final groupedNotifications = provider.notificationsByDay;
-    final widgets = <Widget>[];
-
-    groupedNotifications.forEach((dayLabel, notifications) {
-      widgets.add(
-        _buildSection(context, title: dayLabel, notifications: notifications),
-      );
-      widgets.add(SizedBox(height: 40.h));
-    });
-
-    return widgets;
+    return [
+      for (final entry in groupedNotifications.entries) ...[
+        _buildSection(context, title: entry.key, notifications: entry.value),
+        SizedBox(height: 40.h),
+      ],
+    ];
   }
 
   Widget _buildHeader(BuildContext context, AppLocalizations localizations) {
@@ -181,7 +179,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   Widget _buildSection(
     BuildContext context, {
     required String title,
-    required List<dynamic> notifications,
+    required List<notification_entity.Notification> notifications,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,30 +205,17 @@ class _NotificationsPageState extends State<NotificationsPage> {
 }
 
 class _NotificationCard extends StatelessWidget {
-  final dynamic notification;
-
   const _NotificationCard({required this.notification});
 
-  String _getIconPath(int notificationTypeId) {
-    switch (notificationTypeId) {
-      case 1:
-        return 'assets/icons/notifications_order.svg';
-      case 2:
-        return 'assets/icons/notifications_delivery.svg';
-      case 3:
-        return 'assets/icons/notifications_offer.svg';
-      case 4:
-        return 'assets/icons/notifications_account.svg';
-      case 5:
-        return 'assets/icons/notifications_payment_error.svg';
-      default:
-        return 'assets/icons/notifications_order.svg';
-    }
-  }
+  final notification_entity.Notification notification;
 
-  Color _getBackgroundColor(bool isRead) {
-    return isRead ? Colors.white : const Color(0xFFF1FAFF);
-  }
+  static const _iconPaths = <int, String>{
+    1: 'assets/icons/notifications_order.svg',
+    2: 'assets/icons/notifications_delivery.svg',
+    3: 'assets/icons/notifications_offer.svg',
+    4: 'assets/icons/notifications_account.svg',
+    5: 'assets/icons/notifications_payment_error.svg',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -248,17 +233,14 @@ class _NotificationCard extends StatelessWidget {
         ),
         child: Icon(Icons.delete, color: Colors.white, size: 24.w),
       ),
-      onDismissed: (direction) {
-        provider.deleteNotificationById(notification.notificationId);
-      },
+      confirmDismiss: (_) =>
+          provider.deleteNotificationById(notification.notificationId),
       child: GestureDetector(
         onTap: () async {
-          // Mark as read when tapped
           if (!notification.isRead) {
             await provider.markAsRead(notification.notificationId);
           }
 
-          // Navigate to the specified route if any
           if (context.mounted &&
               notification.routes.isNotEmpty &&
               notification.routes != '/') {
@@ -268,11 +250,11 @@ class _NotificationCard extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.all(16.w),
           decoration: BoxDecoration(
-            color: _getBackgroundColor(notification.isRead),
+            color: notification.isRead ? Colors.white : const Color(0xFFF1FAFF),
             borderRadius: BorderRadius.circular(8.r),
             border: Border.all(
               color: notification.isRead
-                  ? Colors.grey.withOpacity(0.2)
+                  ? Colors.grey.withValues(alpha: 0.2)
                   : Colors.transparent,
             ),
           ),
@@ -288,7 +270,7 @@ class _NotificationCard extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: SvgPicture.asset(
-                  _getIconPath(notification.notificationTypeId),
+                  _iconPaths[notification.notificationTypeId] ?? _iconPaths[1]!,
                   width: 24.w,
                   height: 24.w,
                   colorFilter: const ColorFilter.mode(

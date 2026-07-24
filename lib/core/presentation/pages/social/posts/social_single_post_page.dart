@@ -30,6 +30,7 @@ import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/utils/reel_allow_comments_lookup.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/widgets/social_vote_overlay.dart';
+import 'package:mr_amani_customer_app/core/utils/url_util.dart';
 import 'package:mr_amani_customer_app/core/utils/video_duration_helper.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
 import 'package:mr_amani_customer_app/core/widgets/feed_adaptive_image.dart';
@@ -46,6 +47,8 @@ String _buildCaptionWithHashtag(String base, String? hashtag) {
   if (hashtag == null || hashtag.isEmpty) return base;
   return base.trim().isEmpty ? hashtag : '$base $hashtag';
 }
+
+String _fixMediaUrl(String? url) => UrlUtil.fixDigitalOceanUrl(url);
 
 /// Page to display a single post in detail
 class SocialSinglePostPage extends StatefulWidget {
@@ -354,7 +357,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
       try {
         _videoController =
             VideoPlayerController.networkUrl(
-                Uri.parse(videoUrl),
+                Uri.parse(_fixMediaUrl(videoUrl)),
                 videoPlayerOptions: VideoPlayerOptions(mixWithOthers: hasMusic),
               )
               ..initialize().then((_) {
@@ -386,7 +389,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
         if (mediaItems[i].isVideo) {
           try {
             final controller = VideoPlayerController.networkUrl(
-              Uri.parse(mediaItems[i].url),
+              Uri.parse(_fixMediaUrl(mediaItems[i].url)),
               videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
             );
 

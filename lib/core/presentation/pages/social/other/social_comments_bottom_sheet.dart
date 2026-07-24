@@ -1,10 +1,10 @@
-
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:just_audio/just_audio.dart';
@@ -18,6 +18,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../navigation/app_routes.dart';
 import '../../../../services/permission_helper.dart';
 import 'package:record/record.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/shimmer_list_loader.dart';
@@ -26,7 +27,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:mr_amani_customer_app/core/widgets/user_initials_avatar.dart';
 
 class SocialCommentsBottomSheet extends StatefulWidget {
-   SocialCommentsBottomSheet({
+  const SocialCommentsBottomSheet({
     super.key,
     this.realPostId,
     this.onCommentAdded,
@@ -35,8 +36,7 @@ class SocialCommentsBottomSheet extends StatefulWidget {
 
   final int? realPostId;
   final VoidCallback? onCommentAdded;
-  String ? creatorAvatar;
-
+  final String? creatorAvatar;
 
   @override
   State<SocialCommentsBottomSheet> createState() =>
@@ -52,6 +52,7 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
   String? _replyingToUserName; // Username of comment being replied to
   bool _showEmoji = false;
   bool _showGif = false;
+  final Set<int> _expandedReplyIds = <int>{};
 
   // Image state
   File? _selectedImage;
@@ -98,6 +99,10 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
       final picker = ImagePicker();
       final picked = await picker.pickImage(source: ImageSource.gallery);
       if (picked != null && mounted) {
+        if (_isRecording || _recordedFilePath != null) {
+          await _cancelRecording();
+        }
+        if (!mounted) return;
         setState(() {
           _selectedImage = File(picked.path);
         });
@@ -123,6 +128,7 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
 
   Future<void> _onGifSelected(String gifUrl) async {
     if (widget.realPostId == null) return;
+    final replyParentId = _replyingToCommentId;
 
     final userId = await _getUserIdFromToken();
     if (userId == null) {
@@ -144,10 +150,10 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
       _showGif = false;
     });
 
-    if (_replyingToCommentId != null) {
+    if (replyParentId != null) {
       await commentProvider.createReply(
         realPostId: widget.realPostId!,
-        commentId: _replyingToCommentId!,
+        commentId: replyParentId,
         commentBy: userId.toString(),
         commentText: 'GIF',
         status: true,
@@ -165,9 +171,8 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
         status: true,
         emozi: gifUrl,
       );
+      widget.onCommentAdded?.call();
     }
-
-    widget.onCommentAdded?.call();
   }
 
   @override
@@ -253,6 +258,17 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
     }
   }
 
+  void _scrollToLatestComment() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        _scrollController.position.minScrollExtent,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
   @override
   void dispose() {
     _commentController.dispose();
@@ -287,6 +303,7 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
       await _audioRecorder.start(config, path: filePath);
 
       setState(() {
+        _selectedImage = null;
         _isRecording = true;
         _recordedFilePath = filePath;
         _recordingDuration = Duration.zero;
@@ -367,7 +384,10 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
     }
   }
 
-  Future<void> _uploadAndCreateAudioComment() async {
+  Future<void> _uploadAndCreateAudioComment({
+    required int? replyParentId,
+    required String optimisticId,
+  }) async {
     try {
       if (_recordedFilePath == null) return;
 
@@ -379,20 +399,29 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
 
       await uploadResult.fold(
         (failure) async {
+          if (replyParentId != null) {
+            _commentProvider?.removeOptimisticReply(
+              replyParentId,
+              optimisticId,
+            );
+          } else {
+            _commentProvider?.removeOptimisticComment(optimisticId);
+          }
           debugPrint("❌ Upload failed");
         },
         (uploadedFile) async {
           final commentProvider = _commentProvider;
           if (commentProvider == null) return;
 
-          if (_replyingToCommentId != null) {
+          if (replyParentId != null) {
             await commentProvider.createReply(
               realPostId: widget.realPostId!,
-              commentId: _replyingToCommentId!,
+              commentId: replyParentId,
               commentBy: userId.toString(),
               commentText: 'Audio message',
               status: true,
               url: uploadedFile.url,
+              optimisticId: optimisticId,
             );
           } else {
             await commentProvider.createComment(
@@ -401,10 +430,10 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
               commentText: 'Audio message',
               status: true,
               url: uploadedFile.url,
+              optimisticId: optimisticId,
             );
+            widget.onCommentAdded?.call();
           }
-
-          widget.onCommentAdded?.call();
 
           // cleanup
           if (_recordedFilePath != null) {
@@ -427,11 +456,52 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
     }
   }
 
-  String _formatDuration(Duration duration) {
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
-    final minutes = twoDigits(duration.inMinutes.remainder(60));
-    final seconds = twoDigits(duration.inSeconds.remainder(60));
-    return '$minutes:$seconds';
+  Future<void> _sendRecordedAudio() async {
+    if (_isSendingAudio || _hasSent || _recordedFilePath == null) return;
+    if (_isRecording) {
+      await _stopRecording();
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+    _hasSent = true;
+    setState(() => _isSendingAudio = true);
+
+    final userId = await _getUserIdFromToken();
+    final provider = _commentProvider;
+    if (userId == null || provider == null || widget.realPostId == null) {
+      _resetSendState();
+      return;
+    }
+
+    final replyParentId = _replyingToCommentId;
+    final optimisticId = replyParentId != null
+        ? provider.addOptimisticReply(
+            parentCommentId: replyParentId,
+            commentBy: userId.toString(),
+            commentText: 'Audio message',
+          )
+        : provider.addOptimisticComment(
+            realPostId: widget.realPostId!,
+            commentBy: userId.toString(),
+            commentText: 'Audio message',
+          );
+
+    if (replyParentId != null && mounted) {
+      setState(() {
+        _replyingToCommentId = null;
+        _replyingToUserName = null;
+      });
+    }
+
+    try {
+      await _uploadAndCreateAudioComment(
+        replyParentId: replyParentId,
+        optimisticId: optimisticId,
+      );
+    } finally {
+      _resetSendState();
+    }
   }
 
   @override
@@ -473,11 +543,16 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
 
           final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
           final screenHeight = MediaQuery.of(context).size.height;
-          final maxHeight = screenHeight * 0.65;
+          final maxHeight = screenHeight * 0.92;
           // When keyboard is visible, expand bottom sheet to fill available space above keyboard
           final bottomSheetHeight = keyboardHeight > 0
               ? screenHeight - keyboardHeight
               : maxHeight;
+          final showInitialLoader =
+              widget.realPostId != null &&
+              (commentProvider.isLoading ||
+                  (commentProvider.pagination == null &&
+                      commentProvider.error == null));
 
           return AnimatedPadding(
             padding: EdgeInsets.only(bottom: keyboardHeight),
@@ -495,6 +570,7 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
                 ),
                 child: Column(
                   children: [
+                    SizedBox(height: 8.h),
                     Container(
                       width: 100.w,
                       height: 4.h,
@@ -506,11 +582,10 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
                     // _Header(onClose: () => Navigator.of(context).pop()),
                     _Header(
                       onClose: () => Navigator.pop(context),
-                      totalComments: commentProvider.pagination?.totalItems ??
-                          commentProvider.comments.length,
+                      totalComments: commentProvider.totalCommentCount,
                     ),
                     Expanded(
-                      child: commentProvider.isLoading
+                      child: showInitialLoader
                           ? ShimmerCommentListLoader(
                               itemCount: 8,
                               padding: EdgeInsets.fromLTRB(
@@ -607,8 +682,13 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
                                   final comment =
                                       commentProvider.comments[index];
                                   return _CommentItem(
+                                    key: ValueKey(comment.id),
                                     comment: CommentData(
                                       id: comment.id,
+                                      userId:
+                                          comment.commentByUser?.userId
+                                              ?.toString() ??
+                                          comment.commentBy,
                                       userName: comment.displayName,
                                       avatar:
                                           comment.commentByUser?.userImage ??
@@ -631,10 +711,28 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
                                     disLikeUser: comment.disLikeUser,
                                     commentCount: comment.commentCount,
                                     formatTimestamp: _formatTimestamp,
+                                    initiallyShowReplies:
+                                        comment.realPostCommentId != null &&
+                                        _expandedReplyIds.contains(
+                                          comment.realPostCommentId,
+                                        ),
+                                    onRepliesVisibilityChanged: (isVisible) {
+                                      final id = comment.realPostCommentId;
+                                      if (id == null) return;
+                                      if (isVisible) {
+                                        _expandedReplyIds.add(id);
+                                      } else {
+                                        _expandedReplyIds.remove(id);
+                                      }
+                                    },
                                     onReplyTap: () {
+                                      final id = comment.realPostCommentId;
+                                      if (id != null) {
+                                        _expandedReplyIds.add(id);
+                                        commentProvider.loadReplies(id);
+                                      }
                                       setState(() {
-                                        _replyingToCommentId =
-                                            comment.realPostCommentId;
+                                        _replyingToCommentId = id;
                                         _replyingToUserName =
                                             comment.displayName;
                                       });
@@ -644,238 +742,6 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
                               ),
                             ),
                     ),
-                    // Recording indicator
-                    if (_isRecording ||
-                        (_recordedFilePath != null && !_isRecording))
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.h),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 16.w,
-                            vertical: 12.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2A2A2A),
-                            borderRadius: BorderRadius.circular(8.r),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  if (_isRecording)
-                                    Container(
-                                      width: 12.w,
-                                      height: 12.w,
-                                      decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: Colors.red,
-                                      ),
-                                    ),
-                                  if (_isRecording) SizedBox(width: 12.w),
-                                  Text(
-                                    _isRecording
-                                        ? 'Recording: ${_formatDuration(_recordingDuration)}'
-                                        : 'Audio recorded: ${_formatDuration(_recordingDuration)}',
-                                    style: AppTypography.bodySmall.copyWith(
-                                      fontSize: 13.sp,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                children: [
-
-                                  if (!_isRecording &&
-                                      _recordedFilePath != null) ...[
-                                    GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: () async {
-                                        debugPrint("🟡 Skip clicked");
-
-                                        // Prevent any accidental send trigger
-                                        FocusScope.of(context).unfocus();
-
-                                        await _cancelRecording();
-
-                                        debugPrint(
-                                          "✅ Recording cancelled successfully",
-                                        );
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 16.w,
-                                          vertical: 6.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            color: const Color(0xFFC2C2C2),
-                                            width: 1,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            20.r,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          'Skip',
-                                          style: AppTypography.bodySmall
-                                              .copyWith(
-                                                fontSize: 13.sp,
-                                                color: const Color(0xFFC2C2C2),
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(width: 12.w),
-
-                                    GestureDetector(
-                                      onTap: () async {
-                                        if (_isSendingAudio || _hasSent)
-                                          return; // ❌ block double click
-
-                                        debugPrint("🔵 Send clicked");
-
-                                        // 🟡 If recording → stop only
-                                        if (_isRecording) {
-                                          await _stopRecording();
-                                          return;
-                                        }
-
-                                        // 🟢 If recorded → send
-                                        if (_recordedFilePath != null) {
-                                          _hasSent = true;
-                                          _isSendingAudio = true;
-
-                                          // 🔥 INSTANT UI FEEL (optimistic)
-                                          final userId =
-                                              await _getUserIdFromToken();
-                                          if (userId != null &&
-                                              _commentProvider != null) {
-                                            _commentProvider!
-                                                .addOptimisticComment(
-                                                  realPostId:
-                                                      widget.realPostId!,
-                                                  commentBy: userId.toString(),
-                                                  commentText:
-                                                      "🎤 Audio message",
-                                                );
-                                          }
-
-                                          // 🔥 call API in background (no wait)
-                                          _uploadAndCreateAudioComment()
-                                              .then((_) {
-                                                _resetSendState();
-                                              })
-                                              .catchError((e) {
-                                                _resetSendState();
-                                              });
-                                        }
-                                      },
-                                      child: Opacity(
-                                        opacity: _isSendingAudio
-                                            ? 0.6
-                                            : 1, // UI feedback
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: 16.w,
-                                            vertical: 6.h,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            gradient: const LinearGradient(
-                                              colors: [
-                                                Color(0xFF299FF1),
-                                                Color(0xFFB33BC2),
-                                                Color(0xFFF9246B),
-                                              ],
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              20.r,
-                                            ),
-                                          ),
-                                          child: _isSendingAudio
-                                              ? SizedBox(
-                                                  width: 14.w,
-                                                  height: 14.w,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                        strokeWidth: 2,
-                                                        color: Colors.white,
-                                                      ),
-                                                )
-                                              : Text(
-                                                  'Send',
-                                                  style: AppTypography.bodySmall
-                                                      .copyWith(
-                                                        fontSize: 13.sp,
-                                                        color: Colors.white,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                      ),
-                                                ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                  if (!_isRecording &&
-                                      _recordedFilePath != null)
-
-                                    if (_isRecording) ...[
-                                      SizedBox(width: 12.w),
-                                      GestureDetector(
-                                        onTap: _cancelRecording,
-                                        child: Icon(
-                                          Icons.close,
-                                          size: 20.w,
-                                          color: const Color(0xFFC2C2C2),
-                                        ),
-                                      ),
-                                    ],
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    // Image preview
-                    if (_selectedImage != null && !_isRecording)
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.h),
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8.r),
-                              child: Image.file(
-                                _selectedImage!,
-                                height: 120.h,
-                                width: 120.w,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            Positioned(
-                              top: -8.h,
-                              right: -8.w,
-                              child: GestureDetector(
-                                onTap: _removeImage,
-                                child: Container(
-                                  padding: EdgeInsets.all(4.w),
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Color(0xFF2A2A2A),
-                                  ),
-                                  child: Icon(
-                                    Icons.close,
-                                    size: 16.w,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                     // Replying to indicator
                     if (_replyingToCommentId != null &&
                         _replyingToUserName != null &&
@@ -939,12 +805,17 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
                       onGifTap: _toggleGifPicker,
                       showGifPicker: _showGif,
                       isRecording: _isRecording,
+                      recordedFilePath: _recordedFilePath,
+                      recordingDuration: _recordingDuration,
+                      isSendingAudio: _isSendingAudio,
                       selectedImage: _selectedImage,
                       isUploadingImage: _isUploadingImage,
                       onPickImage: _pickImage,
                       onRemoveImage: _removeImage,
                       onStartRecording: _startRecording,
                       onStopRecording: _stopRecording,
+                      onCancelRecording: _cancelRecording,
+                      onSendRecordedAudio: _sendRecordedAudio,
                       onReplySent: () {
                         setState(() {
                           _replyingToCommentId = null;
@@ -954,16 +825,8 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
                         });
                       },
                       onCommentAdded: () {
-                        if (_scrollController.hasClients) {
-                          _scrollController.animateTo(
-                            0,
-                            duration: const Duration(milliseconds: 250),
-                            curve: Curves.easeOut,
-                          );
-                        }
-                        if (context.mounted) {
-                          // widget.onCommentAdded?.call();
-                        }
+                        _scrollToLatestComment();
+                        widget.onCommentAdded?.call();
                       },
                       onImageCommentSent: () {
                         setState(() {
@@ -1156,12 +1019,8 @@ class _GifPickerSectionState extends State<_GifPickerSection> {
   }
 }
 
-
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.onClose,
-    required this.totalComments,
-  });
+  const _Header({required this.onClose, required this.totalComments});
 
   final VoidCallback onClose;
   final int totalComments;
@@ -1184,7 +1043,6 @@ class _Header extends StatelessWidget {
         color: const Color(0xFF111111),
         child: Stack(
           children: [
-
             /// Close Button
             Positioned(
               top: 18.h,
@@ -1210,7 +1068,6 @@ class _Header extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-
                   Text(
                     "${_formatCount(totalComments)} Comments",
                     style: AppTypography.bodyLarge.copyWith(
@@ -1221,8 +1078,6 @@ class _Header extends StatelessWidget {
                   ),
 
                   SizedBox(height: 8.h),
-
-
                 ],
               ),
             ),
@@ -1232,8 +1087,10 @@ class _Header extends StatelessWidget {
     );
   }
 }
+
 class _CommentItem extends StatefulWidget {
   const _CommentItem({
+    super.key,
     required this.comment,
     this.realPostCommentId,
     this.commentProvider,
@@ -1243,6 +1100,8 @@ class _CommentItem extends StatefulWidget {
     this.commentCount = 0,
     required this.formatTimestamp,
     this.onReplyTap,
+    this.initiallyShowReplies = false,
+    this.onRepliesVisibilityChanged,
     this.parentCommentId, // For replies: the parent comment's Real_Post_Comment_id
   });
 
@@ -1255,6 +1114,8 @@ class _CommentItem extends StatefulWidget {
   final int commentCount;
   final String Function(DateTime) formatTimestamp;
   final VoidCallback? onReplyTap;
+  final bool initiallyShowReplies;
+  final ValueChanged<bool>? onRepliesVisibilityChanged;
   final int?
   parentCommentId; // For replies: the parent comment's Real_Post_Comment_id
 
@@ -1272,9 +1133,45 @@ String _parseCommentNameLast(String name) {
   return parts.length > 1 ? parts.sublist(1).join(' ') : '';
 }
 
-
 class _CommentItemState extends State<_CommentItem> {
-  bool _showReplies = false;
+  late bool _showReplies;
+
+  @override
+  void initState() {
+    super.initState();
+    _showReplies = widget.initiallyShowReplies;
+  }
+
+  @override
+  void didUpdateWidget(covariant _CommentItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.initiallyShowReplies && widget.initiallyShowReplies) {
+      _showReplies = true;
+    }
+  }
+
+  void _openProfile() {
+    final userId = widget.comment.userId.trim();
+    if (userId.isEmpty) return;
+    final router = GoRouter.of(context);
+    final currentUserId = context
+        .read<ProfileProvider>()
+        .userProfile
+        ?.userId
+        .toString();
+    Navigator.of(context).pop();
+    Future<void>.microtask(
+      () => router.push(
+        AppRoutes.socialUserProfile,
+        extra: <String, dynamic>{
+          'userId': userId,
+          'userName': widget.comment.userName,
+          'userAvatar': widget.comment.avatar,
+          'isOwnProfile': userId == currentUserId,
+        },
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1286,20 +1183,23 @@ class _CommentItemState extends State<_CommentItem> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UserInitialsAvatar(
-                size: widget.comment.isReply ? 32.w : 40.w,
-                imageUrl:
-                    widget.comment.avatar.isNotEmpty &&
-                        (widget.comment.avatar.startsWith('http://') ||
-                            widget.comment.avatar.startsWith('https://'))
-                    ? widget.comment.avatar
-                    : null,
-                firstName: _parseCommentNameFirst(widget.comment.userName),
-                lastName: _parseCommentNameLast(widget.comment.userName),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _openProfile,
+                child: UserInitialsAvatar(
+                  size: widget.comment.isReply ? 32.w : 40.w,
+                  imageUrl:
+                      widget.comment.avatar.isNotEmpty &&
+                          (widget.comment.avatar.startsWith('http://') ||
+                              widget.comment.avatar.startsWith('https://'))
+                      ? widget.comment.avatar
+                      : null,
+                  firstName: _parseCommentNameFirst(widget.comment.userName),
+                  lastName: _parseCommentNameLast(widget.comment.userName),
+                ),
               ),
 
               SizedBox(width: 12.w), // 🔥 reduce spacing (16 → 12)
@@ -1309,12 +1209,16 @@ class _CommentItemState extends State<_CommentItem> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     /// 🔥 NAME
-                    Text(
-                      widget.comment.userName,
-                      style: AppTypography.bodyLarge.copyWith(
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _openProfile,
+                      child: Text(
+                        widget.comment.userName,
+                        style: AppTypography.bodyLarge.copyWith(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
 
@@ -1341,7 +1245,6 @@ class _CommentItemState extends State<_CommentItem> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 if (widget.comment.url.isNotEmpty ||
                     widget.comment.emozi.isNotEmpty) ...[
                   if (widget.comment.text.isNotEmpty) SizedBox(height: 8.h),
@@ -1393,6 +1296,7 @@ class _CommentItemState extends State<_CommentItem> {
                         setState(() {
                           _showReplies = !_showReplies;
                         });
+                        widget.onRepliesVisibilityChanged?.call(_showReplies);
                       }
                     },
                     child: Row(
@@ -1440,8 +1344,12 @@ class _CommentItemState extends State<_CommentItem> {
                     return Padding(
                       padding: EdgeInsets.only(left: 0.w, bottom: 8.h),
                       child: _CommentItem(
+                        key: ValueKey(reply.id),
                         comment: CommentData(
                           id: reply.id,
+                          userId:
+                              reply.commentByUser?.userId?.toString() ??
+                              reply.commentBy,
                           userName: reply.displayName,
                           avatar: reply.commentByUser?.userImage ?? '',
                           timestamp: widget.formatTimestamp(reply.createdAt),
@@ -1509,6 +1417,8 @@ class _CommentActionsState extends State<_CommentActions> {
   int _likeCount = 0;
   int _dislikeCount = 0;
   String? _currentUserId;
+  bool _isReacting = false;
+  bool _hasInteracted = false;
 
   @override
   void initState() {
@@ -1535,6 +1445,7 @@ class _CommentActionsState extends State<_CommentActions> {
     final userId = await TokenStorage.getUserId();
     if (userId != null && mounted) {
       _currentUserId = userId;
+      if (_hasInteracted) return;
       setState(() {
         _isLiked = widget.likeUser.contains(userId);
         _isDisliked = widget.disLikeUser.contains(userId);
@@ -1542,10 +1453,19 @@ class _CommentActionsState extends State<_CommentActions> {
     }
   }
 
-  void _handleLike() {
-    if (widget.realPostCommentId == null || widget.commentProvider == null)
+  Future<void> _handleLike() async {
+    if (_isReacting ||
+        widget.realPostCommentId == null ||
+        widget.commentProvider == null) {
       return;
+    }
 
+    final previousLiked = _isLiked;
+    final previousDisliked = _isDisliked;
+    final previousLikeCount = _likeCount;
+    final previousDislikeCount = _dislikeCount;
+    _hasInteracted = true;
+    _isReacting = true;
     setState(() {
       if (_isLiked) {
         _isLiked = false;
@@ -1563,16 +1483,34 @@ class _CommentActionsState extends State<_CommentActions> {
       }
     });
 
-    widget.commentProvider!.likeComment(
+    final succeeded = await widget.commentProvider!.likeComment(
       widget.realPostCommentId!,
       currentUserId: _currentUserId,
     );
+    _isReacting = false;
+    if (!succeeded && mounted) {
+      setState(() {
+        _isLiked = previousLiked;
+        _isDisliked = previousDisliked;
+        _likeCount = previousLikeCount;
+        _dislikeCount = previousDislikeCount;
+      });
+    }
   }
 
-  void _handleDislike() {
-    if (widget.realPostCommentId == null || widget.commentProvider == null)
+  Future<void> _handleDislike() async {
+    if (_isReacting ||
+        widget.realPostCommentId == null ||
+        widget.commentProvider == null) {
       return;
+    }
 
+    final previousLiked = _isLiked;
+    final previousDisliked = _isDisliked;
+    final previousLikeCount = _likeCount;
+    final previousDislikeCount = _dislikeCount;
+    _hasInteracted = true;
+    _isReacting = true;
     setState(() {
       if (_isDisliked) {
         _isDisliked = false;
@@ -1587,10 +1525,19 @@ class _CommentActionsState extends State<_CommentActions> {
       }
     });
 
-    widget.commentProvider!.dislikeComment(
+    final succeeded = await widget.commentProvider!.dislikeComment(
       widget.realPostCommentId!,
       currentUserId: _currentUserId,
     );
+    _isReacting = false;
+    if (!succeeded && mounted) {
+      setState(() {
+        _isLiked = previousLiked;
+        _isDisliked = previousDisliked;
+        _likeCount = previousLikeCount;
+        _dislikeCount = previousDislikeCount;
+      });
+    }
   }
 
   @override
@@ -1618,15 +1565,15 @@ class _CommentActionsState extends State<_CommentActions> {
             children: [
               _isLiked
                   ? Icon(
-                Icons.favorite,
-                color: const Color(0xFFFF467E),
-                size: 22.w,
-              )
+                      Icons.favorite,
+                      color: const Color(0xFFFF467E),
+                      size: 22.w,
+                    )
                   : Icon(
-                Icons.favorite_border,
-                color: Colors.white,
-                size: 22.w,
-              ),
+                      Icons.favorite_border,
+                      color: Colors.white,
+                      size: 22.w,
+                    ),
               SizedBox(width: 4.w),
               Text(
                 _likeCount.toString(),
@@ -1647,11 +1594,11 @@ class _CommentActionsState extends State<_CommentActions> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.thumb_down_alt_outlined,
+                _isDisliked
+                    ? Icons.thumb_down_alt
+                    : Icons.thumb_down_alt_outlined,
                 size: 22.w,
-                color: _isDisliked
-                    ? const Color(0xFFFF467E)
-                    : Colors.white,
+                color: _isDisliked ? const Color(0xFFFF467E) : Colors.white,
               ),
               SizedBox(width: 4.w),
               Text(
@@ -1706,12 +1653,17 @@ class _CommentInputField extends StatelessWidget {
     this.onGifTap,
     this.showGifPicker = false,
     this.isRecording = false,
+    this.recordedFilePath,
+    this.recordingDuration = Duration.zero,
+    this.isSendingAudio = false,
     this.selectedImage,
     this.isUploadingImage = false,
     this.onPickImage,
     this.onRemoveImage,
     this.onStartRecording,
     this.onStopRecording,
+    this.onCancelRecording,
+    this.onSendRecordedAudio,
     this.onReplySent,
     this.onCommentAdded,
     this.onImageCommentSent,
@@ -1730,24 +1682,33 @@ class _CommentInputField extends StatelessWidget {
   final VoidCallback? onGifTap;
   final bool showGifPicker;
   final bool isRecording;
+  final String? recordedFilePath;
+  final Duration recordingDuration;
+  final bool isSendingAudio;
   final File? selectedImage;
   final bool isUploadingImage;
   final VoidCallback? onPickImage;
   final VoidCallback? onRemoveImage;
   final VoidCallback? onStartRecording;
   final VoidCallback? onStopRecording;
+  final VoidCallback? onCancelRecording;
+  final VoidCallback? onSendRecordedAudio;
   final VoidCallback? onReplySent;
   final VoidCallback? onCommentAdded;
   final VoidCallback? onImageCommentSent;
   final VoidCallback? onImageUploadStarted;
   final VoidCallback? onImageUploadFailed;
 
+  String _formatDuration(Duration duration) {
+    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
   @override
   Widget build(BuildContext context) {
-
     return Consumer<ProfileProvider>(
       builder: (context, profileProvider, _) {
-
         final profile = profileProvider.userProfile;
 
         final imageUrl = profile?.userImage ?? '';
@@ -1760,7 +1721,7 @@ class _CommentInputField extends StatelessWidget {
               child: Column(
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(left: 8.0),
@@ -1776,227 +1737,415 @@ class _CommentInputField extends StatelessWidget {
 
                       Expanded(
                         child: Container(
-                          height: 50.h,
-                          padding: EdgeInsets.only(left: 22.w, right: 6.w),
+                          constraints: BoxConstraints(
+                            minHeight: 50.h,
+                            maxHeight: 230.h,
+                          ),
+                          padding: EdgeInsets.only(
+                            left: 12.w,
+                            right: 6.w,
+                            top: 6.h,
+                            bottom: 6.h,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFF171717),
-                            borderRadius: BorderRadius.circular(34.r),
+                            borderRadius: BorderRadius.circular(
+                              selectedImage != null ||
+                                      recordedFilePath != null ||
+                                      isRecording
+                                  ? 22.r
+                                  : 34.r,
+                            ),
                             border: Border.all(
                               color: const Color(0xFF3A3A3A),
                               width: 1.5,
                             ),
                           ),
-                          child: Row(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-
-                              /// TEXT FIELD
-                              Expanded(
-                                child: TextField(
-                                  controller: controller,
-                                  focusNode: focusNode,
-                                  maxLines: 1,
-                                  cursorColor: Colors.white,
-
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 18.sp,
+                              if (selectedImage != null && !isRecording) ...[
+                                Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    4.w,
+                                    4.h,
+                                    4.w,
+                                    8.h,
                                   ),
-
-                                  decoration: InputDecoration(
-                                    isDense: true,
-
-                                    hintText: replyingToCommentId != null
-                                        ? "Write a reply..."
-                                        : "Add your comment",
-
-                                    hintStyle: TextStyle(
-                                      color: const Color(0xFFA6A6A6),
-                                      fontSize: 14.sp,
-                                    ),
-
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    disabledBorder: InputBorder.none,
-                                    errorBorder: InputBorder.none,
-                                    focusedErrorBorder: InputBorder.none,
-
-                                    contentPadding: EdgeInsets.zero,
-                                  ),
-                                ),
-                              ),
-
-                              SizedBox(width: 8.w),
-
-                              GestureDetector(
-                                onTap: onEmojiTap,
-                                child: Icon(
-                                  showEmojiPicker
-                                      ? Icons.keyboard
-                                      : Icons.sentiment_satisfied_alt_outlined,
-                                  color: Colors.white,
-                                  size: 30.sp,
-                                ),
-                              ),
-
-                              SizedBox(width: 14.w),
-
-                              GestureDetector(
-                                onTap: () async {
-                                  final hasText = controller.text.trim().isNotEmpty;
-                                  final hasImage = selectedImage != null;
-
-                                  if ((!hasText && !hasImage) ||
-                                      realPostId == null ||
-                                      isUploadingImage) {
-                                    return;
-                                  }
-
-                                  final commentText = hasText
-                                      ? controller.text.trim()
-                                      : 'Image';
-                                  if (hasText) controller.clear();
-
-                                  final userId = await getUserIdFromToken();
-                                  if (userId == null) {
-                                    if (context.mounted) {
-                                      if (hasText) controller.text = commentText;
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Please login to comment'),
-                                          backgroundColor: Colors.red,
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(
+                                          12.r,
                                         ),
-                                      );
-                                    }
-                                    return;
-                                  }
+                                        child: Image.file(
+                                          selectedImage!,
+                                          width: 88.w,
+                                          height: 88.h,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                      Positioned(
+                                        top: -6.h,
+                                        right: -6.w,
+                                        child: GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: onRemoveImage,
+                                          child: Container(
+                                            width: 24.w,
+                                            height: 24.w,
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFF353535),
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: const Color(0xFF686868),
+                                              ),
+                                            ),
+                                            child: Icon(
+                                              Icons.close_rounded,
+                                              size: 15.w,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              if (isRecording || recordedFilePath != null) ...[
+                                Container(
+                                  margin: EdgeInsets.fromLTRB(
+                                    2.w,
+                                    2.h,
+                                    4.w,
+                                    8.h,
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 12.w,
+                                    vertical: 10.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF242424),
+                                    borderRadius: BorderRadius.circular(14.r),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 32.w,
+                                        height: 32.w,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: isRecording
+                                              ? const Color(
+                                                  0xFFFF467E,
+                                                ).withValues(alpha: 0.18)
+                                              : const Color(0xFF333333),
+                                        ),
+                                        child: Icon(
+                                          isRecording
+                                              ? Icons.fiber_manual_record
+                                              : Icons.mic_rounded,
+                                          size: 18.w,
+                                          color: isRecording
+                                              ? const Color(0xFFFF467E)
+                                              : Colors.white,
+                                        ),
+                                      ),
+                                      SizedBox(width: 10.w),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              isRecording
+                                                  ? 'Recording audio'
+                                                  : 'Voice comment',
+                                              style: AppTypography.bodySmall
+                                                  .copyWith(
+                                                    color: Colors.white,
+                                                    fontSize: 13.sp,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                            ),
+                                            SizedBox(height: 2.h),
+                                            Text(
+                                              _formatDuration(
+                                                recordingDuration,
+                                              ),
+                                              style: AppTypography.bodySmall
+                                                  .copyWith(
+                                                    color: const Color(
+                                                      0xFF9B9B9B,
+                                                    ),
+                                                    fontSize: 12.sp,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: onCancelRecording,
+                                        child: Padding(
+                                          padding: EdgeInsets.all(6.w),
+                                          child: Icon(
+                                            Icons.close_rounded,
+                                            size: 20.w,
+                                            color: const Color(0xFFC2C2C2),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              Row(
+                                children: [
+                                  /// TEXT FIELD
+                                  Expanded(
+                                    child: TextField(
+                                      controller: controller,
+                                      focusNode: focusNode,
+                                      minLines: 1,
+                                      maxLines: 4,
+                                      keyboardType: TextInputType.multiline,
+                                      textInputAction: TextInputAction.newline,
+                                      cursorColor: Colors.white,
 
-                                  if (hasImage && selectedImage != null) {
-                                    onImageUploadStarted?.call();
-                                    final uploadFile = di.sl<UploadFile>();
-                                    final uploadResult = await uploadFile(
-                                      selectedImage!.path,
-                                    );
-                                    uploadResult.fold(
-                                          (failure) {
-                                        onImageUploadFailed?.call();
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 18.sp,
+                                      ),
+
+                                      decoration: InputDecoration(
+                                        isDense: true,
+
+                                        hintText: replyingToCommentId != null
+                                            ? "Write a reply..."
+                                            : "Add your comment",
+
+                                        hintStyle: TextStyle(
+                                          color: const Color(0xFFA6A6A6),
+                                          fontSize: 14.sp,
+                                        ),
+
+                                        border: InputBorder.none,
+                                        enabledBorder: InputBorder.none,
+                                        focusedBorder: InputBorder.none,
+                                        disabledBorder: InputBorder.none,
+                                        errorBorder: InputBorder.none,
+                                        focusedErrorBorder: InputBorder.none,
+
+                                        contentPadding: EdgeInsets.zero,
+                                      ),
+                                    ),
+                                  ),
+
+                                  SizedBox(width: 8.w),
+
+                                  GestureDetector(
+                                    onTap: () async {
+                                      if (isSendingAudio) return;
+                                      if (isRecording) {
+                                        onStopRecording?.call();
+                                        return;
+                                      }
+                                      if (recordedFilePath != null) {
+                                        onSendRecordedAudio?.call();
+                                        return;
+                                      }
+                                      final hasText = controller.text
+                                          .trim()
+                                          .isNotEmpty;
+                                      final hasImage = selectedImage != null;
+
+                                      if ((!hasText && !hasImage) ||
+                                          realPostId == null ||
+                                          isUploadingImage) {
+                                        return;
+                                      }
+                                      focusNode?.unfocus();
+                                      FocusScope.of(context).unfocus();
+
+                                      final commentText = hasText
+                                          ? controller.text.trim()
+                                          : 'Image';
+                                      if (hasText) controller.clear();
+
+                                      final userId = await getUserIdFromToken();
+                                      if (userId == null) {
                                         if (context.mounted) {
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(
+                                          if (hasText) {
+                                            controller.text = commentText;
+                                          }
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            const SnackBar(
                                               content: Text(
-                                                'Failed to upload image: ${failure.message}',
+                                                'Please login to comment',
                                               ),
                                               backgroundColor: Colors.red,
                                             ),
                                           );
                                         }
-                                      },
+                                        return;
+                                      }
+
+                                      if (hasImage && selectedImage != null) {
+                                        onImageUploadStarted?.call();
+                                        final uploadFile = di.sl<UploadFile>();
+                                        final uploadResult = await uploadFile(
+                                          selectedImage!.path,
+                                        );
+                                        uploadResult.fold(
+                                          (failure) {
+                                            onImageUploadFailed?.call();
+                                            if (context.mounted) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    'Failed to upload image: ${failure.message}',
+                                                  ),
+                                                  backgroundColor: Colors.red,
+                                                ),
+                                              );
+                                            }
+                                          },
                                           (uploadedFile) async {
+                                            if (replyingToCommentId != null) {
+                                              await commentProvider.createReply(
+                                                realPostId: realPostId!,
+                                                commentId: replyingToCommentId!,
+                                                commentBy: userId.toString(),
+                                                commentText: commentText,
+                                                status: true,
+                                                url: uploadedFile.url,
+                                              );
+                                              onReplySent?.call();
+                                            } else {
+                                              await commentProvider
+                                                  .createComment(
+                                                    realPostId: realPostId!,
+                                                    commentBy: userId
+                                                        .toString(),
+                                                    commentText: commentText,
+                                                    status: true,
+                                                    url: uploadedFile.url,
+                                                  );
+                                            }
+                                            onImageCommentSent?.call();
+                                            if (replyingToCommentId == null) {
+                                              onCommentAdded?.call();
+                                            }
+                                          },
+                                        );
+                                      } else {
+                                        String? optimisticId;
                                         if (replyingToCommentId != null) {
-                                          await commentProvider.createReply(
+                                          optimisticId = commentProvider
+                                              .addOptimisticReply(
+                                                parentCommentId:
+                                                    replyingToCommentId!,
+                                                commentBy: userId.toString(),
+                                                commentText: commentText,
+                                              );
+                                          onReplySent?.call();
+                                        } else {
+                                          optimisticId = commentProvider
+                                              .addOptimisticComment(
+                                                realPostId: realPostId ?? 0,
+                                                commentBy: userId.toString(),
+                                                commentText: commentText,
+                                              );
+                                        }
+                                        if (replyingToCommentId != null) {
+                                          commentProvider.createReply(
                                             realPostId: realPostId!,
                                             commentId: replyingToCommentId!,
                                             commentBy: userId.toString(),
                                             commentText: commentText,
                                             status: true,
-                                            url: uploadedFile.url,
+                                            optimisticId: optimisticId,
                                           );
-                                          onReplySent?.call();
                                         } else {
-                                          await commentProvider.createComment(
+                                          onCommentAdded?.call();
+                                          commentProvider.createComment(
                                             realPostId: realPostId!,
                                             commentBy: userId.toString(),
                                             commentText: commentText,
                                             status: true,
-                                            url: uploadedFile.url,
+                                            optimisticId: optimisticId,
                                           );
                                         }
-                                        onImageCommentSent?.call();
-                                        onCommentAdded?.call();
-                                      },
-                                    );
-                                  } else {
-                                    String? optimisticId;
-                                    if (replyingToCommentId != null) {
-                                      optimisticId = commentProvider.addOptimisticReply(
-                                        parentCommentId: replyingToCommentId!,
-                                        commentBy: userId.toString(),
-                                        commentText: commentText,
-                                      );
-                                      onReplySent?.call();
-                                    } else {
-                                      optimisticId = commentProvider
-                                          .addOptimisticComment(
-                                        realPostId: realPostId ??0,
-                                        commentBy: userId.toString(),
-                                        commentText: commentText,
-                                      );
-                                    }
-                                    // onCommentAdded?.call();
-                                    if (replyingToCommentId != null) {
-                                      commentProvider.createReply(
-                                        realPostId: realPostId!,
-                                        commentId: replyingToCommentId!,
-                                        commentBy: userId.toString(),
-                                        commentText: commentText,
-                                        status: true,
-                                        optimisticId: optimisticId,
-                                      );
-                                    } else {
-                                      commentProvider.createComment(
-                                        realPostId: realPostId!,
-                                        commentBy: userId.toString(),
-                                        commentText: commentText,
-                                        status: true,
-                                        optimisticId: optimisticId,
-                                      );
-                                    }
-                                  }
-                                },
-                                child: Container(
-                                  width: 44.w,
-                                  height: 44.w,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        Color(0xFF299FF1),
-                                        Color(0xFFB33BC2),
-                                        Color(0xFFF9246B),
-                                      ],
+                                      }
+                                    },
+                                    child: Container(
+                                      width: 44.w,
+                                      height: 44.w,
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [
+                                            Color(0xFF299FF1),
+                                            Color(0xFFB33BC2),
+                                            Color(0xFFF9246B),
+                                          ],
+                                        ),
+                                      ),
+                                      child: isSendingAudio || isUploadingImage
+                                          ? Padding(
+                                              padding: EdgeInsets.all(12.w),
+                                              child:
+                                                  const CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    color: Colors.white,
+                                                  ),
+                                            )
+                                          : Icon(
+                                              isRecording
+                                                  ? Icons.stop_rounded
+                                                  : Icons.arrow_upward_rounded,
+                                              color: Colors.white,
+                                              size: 28.sp,
+                                            ),
                                     ),
                                   ),
-                                  child: Icon(
-                                    Icons.arrow_upward_rounded,
-                                    color: Colors.white,
-                                    size: 28.sp,
-                                  ),
-                                ),
+                                ],
                               ),
                             ],
                           ),
                         ),
-                      )
+                      ),
                     ],
                   ),
                   SizedBox(height: 6.h),
                   //icons
                   Align(
-                    alignment: Alignment.topRight,
+                    alignment: Alignment.centerRight,
                     child: Padding(
-                      padding: const EdgeInsets.only(right: 30.0),
+                      padding: EdgeInsets.only(right: 14.w),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           // Microphone icon - voice comment
                           GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () {
                               if (onStartRecording == null ||
-                                  onStopRecording == null)
+                                  onStopRecording == null) {
                                 return;
+                              }
                               if (isRecording) {
                                 onStopRecording!();
                               } else {
@@ -2004,12 +2153,16 @@ class _CommentInputField extends StatelessWidget {
                               }
                             },
                             child: SizedBox(
-                              width: 36.5.w,
-                              height: 36.5.w,
-                              child: Icon(
-                                isRecording ? Icons.stop : Icons.mic,
-                                size: 20.w,
-                                color: isRecording ? Colors.red : Colors.white,
+                              width: 40.w,
+                              height: 36.h,
+                              child: Center(
+                                child: Icon(
+                                  isRecording ? Icons.stop : Icons.mic,
+                                  size: 20.w,
+                                  color: isRecording
+                                      ? Colors.red
+                                      : Colors.white,
+                                ),
                               ),
                             ),
                           ),
@@ -2017,14 +2170,16 @@ class _CommentInputField extends StatelessWidget {
                           GestureDetector(
                             onTap: isUploadingImage ? null : onPickImage,
                             child: SizedBox(
-                              width: 36.5.w,
-                              height: 36.5.w,
-                              child: Icon(
-                                Icons.image_outlined,
-                                size: 20.w,
-                                color: isUploadingImage
-                                    ? Colors.grey
-                                    : Colors.white,
+                              width: 40.w,
+                              height: 36.h,
+                              child: Center(
+                                child: Icon(
+                                  Icons.image_outlined,
+                                  size: 20.w,
+                                  color: isUploadingImage
+                                      ? Colors.grey
+                                      : Colors.white,
+                                ),
                               ),
                             ),
                           ),
@@ -2032,16 +2187,18 @@ class _CommentInputField extends StatelessWidget {
                           GestureDetector(
                             onTap: onGifTap,
                             child: SizedBox(
-                              width: 36.5.w,
-                              height: 36.5.w,
-                              child: Text(
-                                'GIF',
-                                style: AppTypography.bodyMedium.copyWith(
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: showGifPicker
-                                      ? const Color(0xFFFF467E)
-                                      : Colors.white,
+                              width: 40.w,
+                              height: 36.h,
+                              child: Center(
+                                child: Text(
+                                  'GIF',
+                                  style: AppTypography.bodyMedium.copyWith(
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: showGifPicker
+                                        ? const Color(0xFFFF467E)
+                                        : Colors.white,
+                                  ),
                                 ),
                               ),
                             ),
@@ -2050,14 +2207,18 @@ class _CommentInputField extends StatelessWidget {
                           GestureDetector(
                             onTap: onEmojiTap,
                             child: SizedBox(
-                              width: 36.5.w,
-                              height: 36.5.w,
-                              child: Icon(
-                                showEmojiPicker
-                                    ? Icons.keyboard
-                                    : Icons.emoji_emotions_outlined,
-                                size: 20.w,
-                                color: Colors.white,
+                              width: 40.w,
+                              height: 36.h,
+                              child: Center(
+                                child: Icon(
+                                  showEmojiPicker
+                                      ? Icons.keyboard
+                                      : Icons.emoji_emotions_outlined,
+                                  size: 20.w,
+                                  color: showEmojiPicker
+                                      ? const Color(0xFFFF467E)
+                                      : Colors.white,
+                                ),
                               ),
                             ),
                           ),
@@ -2072,7 +2233,6 @@ class _CommentInputField extends StatelessWidget {
         );
       },
     );
-
   }
 }
 
@@ -2190,7 +2350,6 @@ class _AudioPlayerWidget extends StatefulWidget {
   @override
   State<_AudioPlayerWidget> createState() => _AudioPlayerWidgetState();
 }
-
 
 class _AudioPlayerWidgetState extends State<_AudioPlayerWidget> {
   final AudioPlayer _audioPlayer = AudioPlayer();
@@ -2370,6 +2529,7 @@ class _AudioPlayerWidgetState extends State<_AudioPlayerWidget> {
 class CommentData {
   const CommentData({
     required this.id,
+    required this.userId,
     required this.userName,
     required this.avatar,
     required this.timestamp,
@@ -2382,6 +2542,7 @@ class CommentData {
   });
 
   final String id;
+  final String userId;
   final String userName;
   final String avatar;
   final String timestamp;

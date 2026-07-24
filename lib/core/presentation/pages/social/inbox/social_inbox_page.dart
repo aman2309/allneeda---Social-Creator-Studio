@@ -10,6 +10,7 @@ import 'package:mr_amani_customer_app/core/network/dio_client.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/widgets/inbox_notification_card.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_messages_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 import 'package:mr_amani_customer_app/features/live/data/datasources/live_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
@@ -18,7 +19,7 @@ import 'package:mr_amani_customer_app/core/widgets/error/error_widget.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/providers/chat_provider.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/entities/notification.dart'
-    as NotificationEntity;
+    as notification_entity;
 import 'package:mr_amani_customer_app/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/datasources/social_reel_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/reel_response_model.dart';
@@ -64,6 +65,11 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     _notificationProvider.addListener(_onNotificationProviderChanged);
     _scrollController.addListener(_onScroll);
     _notificationSearchController.addListener(_onNotificationSearchChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _notificationsLoaded = true;
+      _notificationProvider.loadNotifications();
+    });
   }
 
   @override
@@ -218,7 +224,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   List<InboxNotificationAction> _buildActionsForNotification(
     BuildContext context,
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) {
     final l10n = AppLocalizations.of(context);
 
@@ -262,7 +268,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   /// Notification tap targets based on message content.
   _InboxNotificationTapAction _tapActionForNotification(
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) {
     final message = notification.notification.toLowerCase();
 
@@ -308,7 +314,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     return _InboxNotificationTapAction.openProfile;
   }
 
-  int? _postIdFromNotification(NotificationEntity.Notification notification) {
+  int? _postIdFromNotification(notification_entity.Notification notification) {
     if (notification.realPostId != null && notification.realPostId! > 0) {
       return notification.realPostId;
     }
@@ -358,7 +364,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   }
 
   String? _reelMongoIdFromNotification(
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) {
     final reelMongoId = notification.reelMongoId;
     if (reelMongoId != null && reelMongoId.isNotEmpty) return reelMongoId;
@@ -392,7 +398,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   }
 
   int? _profileUserIdFromNotification(
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) {
     if (notification.isLiveNotification) {
       final hostId = notification.liveHostUserId ?? notification.senderUserId;
@@ -425,7 +431,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   }
 
   String? _profileUserIdStringFromNotification(
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) {
     if (notification.isLiveNotification) {
       final hostMongo = notification.liveHostMongoUserId?.trim();
@@ -444,7 +450,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   }
 
   Future<String?> _resolveLiveHostProfileId(
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) async {
     final liveMongoId = notification.socialMediaLiveId;
     if (liveMongoId == null || liveMongoId.isEmpty) return null;
@@ -479,7 +485,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   Future<void> _handleLiveTap(
     BuildContext context,
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) async {
     final liveMongoId = notification.socialMediaLiveId;
     if (liveMongoId == null || liveMongoId.isEmpty) return;
@@ -515,7 +521,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   Future<void> _handleAvatarTap(
     BuildContext context,
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) async {
     var profileUserId = _profileUserIdStringFromNotification(notification);
 
@@ -580,7 +586,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   }
 
   Future<int?> _resolvePostIdFromNotification(
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) async {
     final direct = _postIdFromNotification(notification);
     if (direct != null) return direct;
@@ -615,7 +621,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   Future<void> _handleNotificationTap(
     BuildContext context,
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) async {
     if (_processingNotificationId != null) return;
 
@@ -667,7 +673,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   Future<void> _respondToLiveAction(
     BuildContext context,
-    NotificationEntity.Notification notification, {
+    notification_entity.Notification notification, {
     required bool accept,
   }) async {
     final liveMongoId = notification.socialMediaLiveId;
@@ -683,6 +689,13 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
         success = accept
             ? await liveProvider.acceptModeratorInvite(liveId: liveMongoId)
             : await liveProvider.declineModeratorInvite(liveId: liveMongoId);
+        if (success && accept && context.mounted) {
+          await _openAcceptedModeratorLive(
+            context,
+            liveProvider: liveProvider,
+            liveMongoId: liveMongoId,
+          );
+        }
       } else if (notification.actionType == 'live_join_request') {
         final requesterMongoId = await _resolveRequesterMongoId(notification);
         if (requesterMongoId == null) return;
@@ -712,6 +725,53 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     } finally {
       if (mounted) setState(() => _processingNotificationId = null);
     }
+  }
+
+  Future<void> _openAcceptedModeratorLive(
+    BuildContext context, {
+    required SocialMediaLiveProvider liveProvider,
+    required String liveMongoId,
+  }) async {
+    final profile = context.read<ProfileProvider>();
+    final userMongoId = profile.userProfile?.id.trim();
+    if (userMongoId == null || userMongoId.isEmpty) {
+      throw StateError('Unable to identify the moderator account');
+    }
+
+    liveProvider.clearModeratorControls();
+    await liveProvider.getModeratorControls(
+      liveId: liveMongoId,
+      userId: userMongoId,
+    );
+    final controls = liveProvider.moderatorControls;
+    if (controls == null) {
+      throw StateError(
+        liveProvider.error ?? 'Unable to load moderator permissions',
+      );
+    }
+
+    final liveStream = await di
+        .sl<SocialMediaLiveRemoteDataSource>()
+        .getSocialMediaLive(liveMongoId);
+    if (!context.mounted) return;
+    if (!liveStream.status) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This live stream has ended')),
+      );
+      return;
+    }
+
+    context.push(
+      AppRoutes.socialLiveViewing,
+      extra: {
+        'liveStream': liveStream,
+        'isFollowed': liveStream.isFollowedByMe ?? false,
+        'moderatorControls': controls,
+        'onHostOffline': () {
+          if (context.mounted && context.canPop()) context.pop();
+        },
+      },
+    );
   }
 
   Future<bool> _respondToHostGuestInvitation(
@@ -749,7 +809,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   }
 
   Future<String?> _resolveRequesterMongoId(
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) async {
     final direct = notification.senderMongoUserId?.trim();
     final mongoPattern = RegExp(r'^[a-f0-9]{24}$', caseSensitive: false);
@@ -773,7 +833,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   Future<void> _handleAcceptFriendRequest(
     BuildContext context,
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) async {
     final friendRequestId = notification.friendRequestId;
     if (friendRequestId == null || friendRequestId.isEmpty) return;
@@ -793,7 +853,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   Future<void> _handleRejectFriendRequest(
     BuildContext context,
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) async {
     final friendRequestId = notification.friendRequestId;
     if (friendRequestId == null || friendRequestId.isEmpty) return;
@@ -867,11 +927,6 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                         Expanded(
                           child: Consumer<NotificationProvider>(
                             builder: (context, provider, _) {
-                              // if (provider.isLoading && provider.notifications.isEmpty) {
-                              //   return const Center(
-                              //     child: LoadingIndicator(),
-                              //   );
-                              // }
                               if (provider.isLoading &&
                                   provider.notifications.isEmpty) {
                                 return const InboxShimmer();
@@ -905,46 +960,6 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                                     provider.refreshNotifications(),
                                 color: Colors.white,
                                 backgroundColor: AppColors.inboxCardBackground,
-                                // child: ListView.builder(
-                                //   padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
-                                //   itemCount: provider.notifications.length,
-                                //   itemBuilder: (context, index) {
-                                //     final notification = provider.notifications[index];
-                                //     final actions =
-                                //         _buildActionsForNotification(context, notification);
-                                //     return Padding(
-                                //       padding: EdgeInsets.only(bottom: 12.h),
-                                //       child: InboxNotificationCard(
-                                //         avatarInitials:
-                                //             _getAvatarInitials(notification.notification),
-                                //         message: notification.notification,
-                                //         timeAgo: _formatTimeAgo(notification.createdAt),
-                                //         actions: actions,
-                                //         onKebabTap: () =>
-                                //             _showCardOptions(context, notification),
-                                //         onAvatarTap: notification.userId.isNotEmpty
-                                //             ? () {
-                                //           print("tapped Here>>>>${notification.id}");
-                                //           print("tapped Here>>>>${notification.userId}");
-                                //           print("tapped Main user Id>>>>${notification.mainUserId}");
-                                //           print("tapped Main user Id>>>>${notification.notification}");
-                                //           print("tapped Main user Id>>>>${notification.createdBy}");
-                                //           print("tapped Main user Id>>>>${notification.friendRequestId}");
-                                //           print("tapped Main user Id>>>>${notification.friendRequestId}");
-                                //                 context.push(
-                                //                   AppRoutes.socialUserProfile,
-                                //                   extra: {
-                                //                     'userId': "${notification.mainUserId}",
-                                //                     'userName': '',
-                                //                     'userAvatar': '',
-                                //                   },
-                                //                 );
-                                //               }
-                                //             : null,
-                                //       ),
-                                //     );
-                                //   },
-                                // ),
                                 child: Builder(
                                   builder: (context) {
                                     final query = _notificationSearchController
@@ -1138,8 +1153,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
         .watch<ChatProvider>()
         .conversations
         .fold<int>(0, (sum, item) => sum + item.unreadCount);
-    final unreadNotifications =
-        _notificationProvider.unreadNotifications.length;
+    final unreadNotifications = _notificationProvider.latestUnreadCount;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 6.h),
@@ -1189,7 +1203,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   void _showCardOptions(
     BuildContext scaffoldContext,
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) {
     showModalBottomSheet<void>(
       context: scaffoldContext,
@@ -1280,7 +1294,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   }
 
   Future<bool> _isNotificationSenderBlocked(
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) async {
     final mongoId = await _resolveBlockTargetMongoId(notification);
     if (mongoId == null) return false;
@@ -1288,7 +1302,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   }
 
   Future<String?> _resolveBlockTargetMongoId(
-    NotificationEntity.Notification notification,
+    notification_entity.Notification notification,
   ) async {
     final directCandidates = <String?>[
       notification.liveHostMongoUserId,

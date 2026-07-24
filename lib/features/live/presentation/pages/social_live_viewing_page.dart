@@ -6,6 +6,7 @@ import 'package:mr_amani_customer_app/features/live/data/models/social_media_liv
 import 'package:provider/provider.dart';
 import '../widgets/live_viewer_widget.dart';
 import '../../domain/entities/guest_invite_accept_result.dart';
+import '../../domain/entities/moderator_control.dart';
 
 /// Full interactive live viewing screen.
 class SocialLiveViewingPage extends StatelessWidget {
@@ -21,9 +22,11 @@ class SocialLiveViewingPage extends StatelessWidget {
     this.onFollowTap,
     required this.onHostOffline,
     this.invitedCohostCredentials,
+    this.moderatorControls,
   });
 
   final GuestInviteAcceptResult? invitedCohostCredentials;
+  final ModeratorControl? moderatorControls;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +83,7 @@ class SocialLiveViewingPage extends StatelessWidget {
           endTime: liveStream.status ? null : liveStream.updatedAt,
           isEnded: !liveStream.status,
           invitedCohostCredentials: invitedCohostCredentials,
+          moderatorControls: moderatorControls,
           onAvatarTap: (userId) {
             if (userId == null || userId.isEmpty) return;
 

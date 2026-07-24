@@ -429,6 +429,12 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     bool force = false,
   }) async {
     if (!mounted) return;
+
+    // Small delay to allow route transition to complete and prevent CameraX
+    // "Observer.onChanged was null" assertion error on some Android devices.
+    await Future.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
+
     final hasPermission = await _cameraManager.checkCameraPermission(context);
     if (hasPermission) {
       await _cameraManager.initializeCamera(
@@ -4037,36 +4043,32 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                             ),
                             child: Column(
                               children: [
-                                Positioned(
-                                  left: 16.w,
-                                  top: 10.h,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      _provider.setMainTabIndex(
-                                        0,
-                                      ); // Reset to Post tab
-                                    },
-                                    child: Align(
-                                      alignment: AlignmentGeometry.topLeft,
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 18.0,
-                                          vertical: 20,
+                                GestureDetector(
+                                  onTap: () {
+                                    _provider.setMainTabIndex(
+                                      0,
+                                    ); // Reset to Post tab
+                                  },
+                                  child: Align(
+                                    alignment: AlignmentGeometry.topLeft,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 18.0,
+                                        vertical: 20,
+                                      ),
+                                      child: Container(
+                                        width: 40.w,
+                                        height: 40.h,
+                                        decoration: BoxDecoration(
+                                          color: AppColors
+                                              .cameraSemiTransparentWhite23,
+                                          shape: BoxShape.circle,
                                         ),
-                                        child: Container(
-                                          width: 40.w,
-                                          height: 40.h,
-                                          decoration: BoxDecoration(
-                                            color: AppColors
-                                                .cameraSemiTransparentWhite23,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Center(
-                                            child: Icon(
-                                              Icons.close,
-                                              color: Colors.white,
-                                              size: 20.w,
-                                            ),
+                                        child: Center(
+                                          child: Icon(
+                                            Icons.close,
+                                            color: Colors.white,
+                                            size: 20.w,
                                           ),
                                         ),
                                       ),

@@ -1,12 +1,13 @@
 import 'package:flutter/foundation.dart';
+
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/notification.dart';
 import '../../domain/entities/notifications_list_result.dart';
-import '../../domain/usecases/get_notifications.dart';
 import '../../domain/usecases/delete_notification.dart';
+import '../../domain/usecases/get_notifications.dart';
 import '../../domain/usecases/update_notification.dart';
 
-/// Provider for notification operations
+/// Owns the paginated notification list and its mutation state.
 class NotificationProvider extends ChangeNotifier {
   NotificationProvider(
     this._getNotifications,
@@ -24,49 +25,57 @@ class NotificationProvider extends ChangeNotifier {
   bool _isLoadingMore = false;
   Failure? _error;
   List<Notification> _notifications = [];
+  Set<int> _latestNotificationIds = {};
   NotificationPagination? _pagination;
 
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
   Failure? get error => _error;
-  List<Notification> get notifications => _notifications;
+  List<Notification> get notifications =>
+      List<Notification>.unmodifiable(_notifications);
   NotificationPagination? get pagination => _pagination;
   bool get hasNextPage => _pagination?.hasNextPage ?? false;
 
-  /// Get unread notifications
-  List<Notification> get unreadNotifications {
-    return _notifications.where((n) => !n.isRead).toList();
-  }
+  Iterable<Notification> get unreadNotifications =>
+      _notifications.where((notification) => !notification.isRead);
 
-  /// Get read notifications
-  List<Notification> get readNotifications {
-    return _notifications.where((n) => n.isRead).toList();
-  }
+  Iterable<Notification> get readNotifications =>
+      _notifications.where((notification) => notification.isRead);
+
+  /// Number of unread notifications in the latest API page.
+  ///
+  /// Older unread items loaded through pagination must not inflate the inbox
+  /// badge. The first page is the backend's latest notification window.
+  int get latestUnreadCount => _notifications
+      .where(
+        (notification) =>
+            _latestNotificationIds.contains(notification.notificationId) &&
+            !notification.isRead,
+      )
+      .length;
 
   /// Get notifications grouped by day
   Map<String, List<Notification>> get notificationsByDay {
-    final Map<String, List<Notification>> grouped = {};
+    final grouped = <String, List<Notification>>{};
     final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
 
     for (final notification in _notifications) {
-      final notifDate = notification.createdAt;
-      final difference = now.difference(notifDate).inDays;
+      final createdAt = notification.createdAt.toLocal();
+      final notificationDay = DateTime(
+        createdAt.year,
+        createdAt.month,
+        createdAt.day,
+      );
+      final difference = today.difference(notificationDay).inDays;
 
-      String key;
-      if (difference == 0) {
-        key = 'Today';
-      } else if (difference == 1) {
-        key = 'Yesterday';
-      } else if (difference < 7) {
-        key = '$difference days ago';
-      } else {
-        key = 'Older';
-      }
-
-      if (!grouped.containsKey(key)) {
-        grouped[key] = [];
-      }
-      grouped[key]!.add(notification);
+      final key = switch (difference) {
+        <= 0 => 'Today',
+        1 => 'Yesterday',
+        < 7 => '$difference days ago',
+        _ => 'Older',
+      };
+      grouped.putIfAbsent(key, () => []).add(notification);
     }
 
     return grouped;
@@ -97,9 +106,20 @@ class NotificationProvider extends ChangeNotifier {
       },
       (response) {
         if (isFirstPage) {
-          _notifications = response.notifications;
+          _notifications = List<Notification>.of(response.notifications);
+          _latestNotificationIds = response.notifications
+              .map((notification) => notification.notificationId)
+              .toSet();
         } else {
-          _notifications = [..._notifications, ...response.notifications];
+          final existingIds = _notifications
+              .map((notification) => notification.notificationId)
+              .toSet();
+          _notifications = [
+            ..._notifications,
+            ...response.notifications.where(
+              (notification) => existingIds.add(notification.notificationId),
+            ),
+          ];
         }
         _pagination = response.pagination;
         _isLoading = false;
@@ -134,8 +154,7 @@ class NotificationProvider extends ChangeNotifier {
         return false;
       },
       (_) {
-        // Remove notification from local list
-        _notifications.removeWhere((n) => n.notificationId == notificationId);
+        _removeLocally(notificationId);
         notifyListeners();
         return true;
       },
@@ -146,7 +165,7 @@ class NotificationProvider extends ChangeNotifier {
   /// Use after actions (e.g. friend request accept) where the server may delete
   /// the notification before a mark-as-read update can succeed.
   void removeNotificationLocally(int notificationId) {
-    _notifications.removeWhere((n) => n.notificationId == notificationId);
+    _removeLocally(notificationId);
     notifyListeners();
   }
 
@@ -162,13 +181,16 @@ class NotificationProvider extends ChangeNotifier {
         notifyListeners();
         return false;
       },
-      (updatedNotification) {
-        // Update notification in local list
+      (_) {
         final index = _notifications.indexWhere(
-          (n) => n.notificationId == notificationId,
+          (notification) => notification.notificationId == notificationId,
         );
         if (index != -1) {
-          _notifications[index] = updatedNotification;
+          // Some update endpoints return the pre-update or a partial object.
+          // A successful request is authoritative, so preserve the requested
+          // read state locally instead of allowing a stale response to restore
+          // the unread badge.
+          _notifications[index] = _notifications[index].copyWith(isRead: true);
         }
         notifyListeners();
         return true;
@@ -188,5 +210,12 @@ class NotificationProvider extends ChangeNotifier {
   void clearError() {
     _error = null;
     notifyListeners();
+  }
+
+  void _removeLocally(int notificationId) {
+    _notifications.removeWhere(
+      (notification) => notification.notificationId == notificationId,
+    );
+    _latestNotificationIds.remove(notificationId);
   }
 }

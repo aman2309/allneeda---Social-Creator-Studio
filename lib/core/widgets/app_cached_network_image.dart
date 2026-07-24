@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:mr_amani_customer_app/core/utils/url_util.dart';
 
 /// Wrapper around [CachedNetworkImage] using its built-in cache behaviour.
 class AppCachedNetworkImage extends StatelessWidget {
@@ -26,8 +27,9 @@ class AppCachedNetworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fixedUrl = UrlUtil.fixDigitalOceanUrl(imageUrl);
     final image = CachedNetworkImage(
-      imageUrl: imageUrl,
+      imageUrl: fixedUrl,
       width: width,
       height: height,
       fit: fit ?? BoxFit.cover,
