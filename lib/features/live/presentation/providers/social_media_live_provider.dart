@@ -1847,7 +1847,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       await _repository.rejectGuestRequest(liveId: liveId, userId: userId);
 
       // 1. Optimistically remove from local list
-      _guestRequests.removeWhere((req) => req.userId == userId);
+      _guestRequests = _guestRequests
+          .where((req) => req.userId != userId)
+          .toList();
       _processingRequestUserId = null;
       notifyListeners();
 

@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/services/cross_posting_tiktok_service.dart';
 import 'package:mr_amani_customer_app/core/services/cross_posting_twitter_service.dart';
@@ -79,25 +78,37 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
     CrossPostPlatform(
       id: 'instagram',
       name: 'Instagram',
-      subtitle: 'Connect Instagram for cross posting',
+      subtitle: 'Connect for cross-posting.',
       icon: 'assets/images/share/instagram.png',
     ),
     CrossPostPlatform(
       id: 'tiktok',
-      name: 'TikTok',
-      subtitle: 'Connect TikTok for cross posting',
+      name: 'Tiktok',
+      subtitle: 'Connect for cross-posting.',
       icon: 'assets/images/share/tiktok.png',
     ),
     CrossPostPlatform(
       id: 'x',
       name: 'X',
-      subtitle: 'Connect X for cross posting',
+      subtitle: 'Connect for cross-posting.',
       icon: 'assets/images/share/x.png',
+    ),
+    CrossPostPlatform(
+      id: 'snapchat',
+      name: 'Snapchat',
+      subtitle: 'Connect for cross-posting.',
+      icon: 'assets/images/share/snapchat.png',
+    ),
+    CrossPostPlatform(
+      id: 'telegram',
+      name: 'Telegram',
+      subtitle: 'Connect for cross-posting.',
+      icon: 'assets/images/share/telegram.png',
     ),
     CrossPostPlatform(
       id: 'youtube',
       name: 'YouTube',
-      subtitle: 'Connect YouTube for cross posting',
+      subtitle: 'Connect for cross-posting.',
       icon: 'assets/images/share/y.png',
     ),
   ];
@@ -403,531 +414,241 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
   bool _isPlatformSwitchOn(CrossPostPlatform item) =>
       item.isConnected && item.isSelected;
 
-  /// Connect / Deactivated pill — tap to enable (same as switch on).
-  Widget _buildPlatformActionPill({
-    required CrossPostPlatform item,
-    required List<Color> onGradient,
-    required List<Color> offGradient,
-    required String onLabel,
-    required String offLabel,
-  }) {
-    final isOn = _isPlatformSwitchOn(item);
-    final canEnable = !isOn && !item.isConnecting;
-
-    final pill = Container(
-      height: 36.h,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(100.r),
-        gradient: LinearGradient(colors: isOn ? onGradient : offGradient),
-      ),
-      child: Center(
-        child: item.isConnecting
-            ? SizedBox(
-                width: 16.w,
-                height: 16.w,
-                child: const CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
-              )
-            : Text(
-                isOn ? onLabel : offLabel,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-      ),
-    );
-
-    if (!canEnable) return pill;
-
-    return GestureDetector(
-      onTap: () => _onPlatformSwitchChanged(item, true),
-      child: pill,
-    );
-  }
-
-  /// ===============================================
-  /// UI
-  /// ===============================================
-
   @override
   Widget build(BuildContext context) {
     final connectedPlatforms = _platforms.where((e) => e.isConnected).toList();
-
-    final unConnectedPlatforms = _platforms
-        .where((e) => !e.isConnected)
-        .toList();
+    final otherPlatforms = _platforms.where((e) => !e.isConnected).toList();
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
-          child: Column(
-            children: [
-              SizedBox(height: 10.h),
-
-              /// HEADER
-              Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 38.w,
-                      height: 38.w,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0xFF2A2A2A),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_new,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-
-                  SizedBox(width: 14.w),
-
-                  Text(
-                    "Connect",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -.3,
-                    ),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: 30.h),
-
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      /// CONNECTED
-                      if (connectedPlatforms.isNotEmpty) ...[
-                        // Text(
-                        //   "Connected Platforms",
-                        //   style: TextStyle(
-                        //     color: Colors.white,
-                        //     fontSize: 18.sp,
-                        //     fontWeight: FontWeight.w600,
-                        //   ),
-                        // ),
-                        Text(
-                          "Connected Platforms",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        SizedBox(height: 20.h),
-
-                        ...connectedPlatforms.map(
-                          (e) => _buildConnectedTile(e),
-                        ),
-
-                        SizedBox(height: 8.h),
-                      ],
-
-                      /// POPULAR
-                      Text(
-                        "Popular Platforms",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      SizedBox(height: 20.h),
-
-                      ...unConnectedPlatforms.map((e) => _buildConnectTile(e)),
-                    ],
-                  ),
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          "Connect",
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 18.sp,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 10.h),
+            _buildBanner(),
+            SizedBox(height: 30.h),
+            if (connectedPlatforms.isNotEmpty) ...[
+              Text(
+                "Connected platforms",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
+              SizedBox(height: 16.h),
+              ...connectedPlatforms.map((e) => _buildConnectedCard(e)),
+              SizedBox(height: 30.h),
             ],
-          ),
+            Text(
+              "Other platforms",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            SizedBox(height: 16.h),
+            ...otherPlatforms.map((e) => _buildOtherPlatformTile(e)),
+            SizedBox(height: 20.h),
+          ],
         ),
       ),
     );
   }
 
-  /// ===============================================
-  /// CONNECTED TILE
-  /// ===============================================
-
-  // Widget _buildConnectedTile(
-  //     CrossPostPlatform item,
-  //     ) {
-  //   return Padding(
-  //     padding: EdgeInsets.only(bottom: 24.h),
-  //     child: Row(
-  //       crossAxisAlignment: CrossAxisAlignment.start,
-  //       children: [
-  //         _buildIcon(item.icon),
-  //
-  //         SizedBox(width: 16.w),
-  //
-  //         Expanded(
-  //           child: Column(
-  //             crossAxisAlignment:
-  //             CrossAxisAlignment.start,
-  //             children: [
-  //               Row(
-  //                 children: [
-  //                   Expanded(
-  //                     child: Text(
-  //                       item.name,
-  //                       style: TextStyle(
-  //                         color: Colors.white,
-  //                         fontSize: 20.sp,
-  //                         fontWeight: FontWeight.w700,
-  //                       ),
-  //                     ),
-  //                   ),
-  //
-  //                   Switch(
-  //                     value: item.isSelected,
-  //                     onChanged: (v) {
-  //                       _toggleSelection(item, v);
-  //                     },
-  //                     activeColor: Colors.white,
-  //                     activeTrackColor:
-  //                     const Color(0xFF2BE66B),
-  //                   ),
-  //                 ],
-  //               ),
-  //
-  //               SizedBox(height: 2.h),
-  //
-  //               Text(
-  //                 item.subtitle,
-  //                 style: TextStyle(
-  //                   color: Colors.white70,
-  //                   fontSize: 14.sp,
-  //                 ),
-  //               ),
-  //
-  //               SizedBox(height: 14.h),
-  //
-  //               Container(
-  //                 height: 42.h,
-  //                 decoration: BoxDecoration(
-  //                   borderRadius:
-  //                   BorderRadius.circular(100.r),
-  //                   color: item.isSelected
-  //                       ? const Color(0xFF0FA958)
-  //                       : const Color(0xFF0C6D38),
-  //                 ),
-  //                 child: Center(
-  //                   child: Text(
-  //                     item.isSelected
-  //                         ? "Connected"
-  //                         : "Deactivated",
-  //                     style: TextStyle(
-  //                       color: Colors.white,
-  //                       fontSize: 15.sp,
-  //                       fontWeight: FontWeight.w600,
-  //                     ),
-  //                   ),
-  //                 ),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-  //
-  // /// ===============================================
-  // /// CONNECT TILE
-  // /// ===============================================
-  //
-  // Widget _buildConnectTile(
-  //     CrossPostPlatform item,
-  //     ) {
-  //   return Padding(
-  //     padding: EdgeInsets.only(bottom: 24.h),
-  //     child: Row(
-  //       crossAxisAlignment: CrossAxisAlignment.start,
-  //       children: [
-  //         _buildIcon(item.icon),
-  //
-  //         SizedBox(width: 16.w),
-  //
-  //         Expanded(
-  //           child: Column(
-  //             crossAxisAlignment:
-  //             CrossAxisAlignment.start,
-  //             children: [
-  //               Text(
-  //                 item.name,
-  //                 style: TextStyle(
-  //                   color: Colors.white,
-  //                   fontSize: 20.sp,
-  //                   fontWeight: FontWeight.w700,
-  //                 ),
-  //               ),
-  //
-  //               SizedBox(height: 4.h),
-  //
-  //               Text(
-  //                 item.subtitle,
-  //                 style: TextStyle(
-  //                   color: Colors.white70,
-  //                   fontSize: 14.sp,
-  //                 ),
-  //               ),
-  //
-  //               SizedBox(height: 14.h),
-  //
-  //               GestureDetector(
-  //                 onTap: item.isConnecting
-  //                     ? null
-  //                     : () => _connectPlatform(item),
-  //                 child: Container(
-  //                   height: 32.h,
-  //                   decoration: BoxDecoration(
-  //                     borderRadius:
-  //                     BorderRadius.circular(100.r),
-  //                     color: const Color(0xFFE21B2F),
-  //                   ),
-  //                   child: Center(
-  //                     child: item.isConnecting
-  //                         ? SizedBox(
-  //                       width: 18.w,
-  //                       height: 18.w,
-  //                       child:
-  //                       const CircularProgressIndicator(
-  //                         color: Colors.white,
-  //                         strokeWidth: 2,
-  //                       ),
-  //                     )
-  //                         : Text(
-  //                       "Connect",
-  //                       style: TextStyle(
-  //                         color: Colors.white,
-  //                         fontSize: 15.sp,
-  //                         fontWeight:
-  //                         FontWeight.w600,
-  //                       ),
-  //                     ),
-  //                   ),
-  //                 ),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-  //
-  // /// ===============================================
-  // /// ICON
-  // /// ===============================================
-  //
-  // Widget _buildIcon(String path) {
-  //   return Container(
-  //     width: 74.w,
-  //     height: 74.w,
-  //     decoration: const BoxDecoration(
-  //       shape: BoxShape.circle,
-  //     ),
-  //     child: ClipRRect(
-  //       borderRadius: BorderRadius.circular(100.r),
-  //       child: Image.asset(
-  //         path,
-  //         fit: BoxFit.cover,
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  /// ===============================================
-  /// CONNECTED TILE
-  /// ===============================================
-
-  Widget _buildConnectedTile(CrossPostPlatform item) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 22.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildIcon(item.icon),
-
-          SizedBox(width: 14.w),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        item.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 17.sp,
-                          fontWeight: FontWeight.w700,
-                          height: 1.1,
-                        ),
-                      ),
-                    ),
-
-                    Transform.scale(
-                      scale: 0.82,
-                      child: Switch(
-                        value: _isPlatformSwitchOn(item),
-                        onChanged: item.isConnecting
-                            ? null
-                            : (v) => _onPlatformSwitchChanged(item, v),
-                        activeColor: Colors.white,
-                        activeTrackColor: const Color(0xFF24E26A),
-                        inactiveTrackColor: Colors.white24,
-                      ),
-                    ),
-                  ],
-                ),
-
-                SizedBox(height: 2.h),
-
-                Text(
-                  _isPlatformSwitchOn(item)
-                      ? '${item.name} connected successfully'
-                      : 'Connect ${item.name} for cross posting',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12.5.sp,
-                    fontWeight: FontWeight.w400,
-                    height: 1.35,
-                  ),
-                ),
-
-                SizedBox(height: 12.h),
-
-                _buildPlatformActionPill(
-                  item: item,
-                  onGradient: const [Color(0xFF17C964), Color(0xFF12B857)],
-                  offGradient: const [Color(0xFF0F8A45), Color(0xFF0A6B35)],
-                  onLabel: 'Connected',
-                  offLabel: 'Deactivated',
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// ===============================================
-  /// CONNECT TILE
-  /// ===============================================
-
-  Widget _buildConnectTile(CrossPostPlatform item) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 22.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildIcon(item.icon),
-
-          SizedBox(width: 14.w),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        item.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 17.sp,
-                          fontWeight: FontWeight.w700,
-                          height: 1.1,
-                        ),
-                      ),
-                    ),
-                    Transform.scale(
-                      scale: 0.82,
-                      child: Switch(
-                        value: _isPlatformSwitchOn(item),
-                        onChanged: item.isConnecting
-                            ? null
-                            : (v) => _onPlatformSwitchChanged(item, v),
-                        activeColor: Colors.white,
-                        activeTrackColor: const Color(0xFF24E26A),
-                        inactiveTrackColor: Colors.white24,
-                      ),
-                    ),
-                  ],
-                ),
-
-                SizedBox(height: 4.h),
-
-                Text(
-                  'Connect ${item.name} for cross posting',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12.5.sp,
-                    fontWeight: FontWeight.w400,
-                    height: 1.35,
-                  ),
-                ),
-
-                SizedBox(height: 12.h),
-
-                _buildPlatformActionPill(
-                  item: item,
-                  onGradient: const [Color(0xFF17C964), Color(0xFF12B857)],
-                  offGradient: const [Color(0xFFFF1F44), Color(0xFFE31335)],
-                  onLabel: 'Connected',
-                  offLabel: 'Connect',
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// ===============================================
-  /// ICON
-  /// ===============================================
-
-  Widget _buildIcon(String path) {
+  Widget _buildBanner() {
     return Container(
-      width: 62.w,
-      height: 62.w,
+      width: double.infinity,
+      height: 180.h,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
+        color: const Color(0xFF111111),
+        borderRadius: BorderRadius.circular(16.r),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/privacy_policy_background.png'),
+          fit: BoxFit.cover,
+          opacity: 0.3,
+        ),
+      ),
+      child: Stack(
+        children: [
+          Padding(
+            padding: EdgeInsets.all(20.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 180.w,
+                  child: Text(
+                    "Connect your social accounts",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                SizedBox(
+                  width: 180.w,
+                  child: Text(
+                    "Easily share your content everywhere with cross posting.",
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12.sp,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            right: 10.w,
+            top: 20.h,
+            bottom: 20.h,
+            child: Image.asset(
+              'assets/icons/social/ic_connect.png',
+              width: 120.w,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildConnectedCard(CrossPostPlatform item) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      decoration: BoxDecoration(
+        color: const Color(0xFF111111),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: Colors.white10),
       ),
+      child: Row(
+        children: [
+          _buildIcon(item.icon, size: 40.w),
+          SizedBox(width: 16.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.name,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  "Connected",
+                  style: TextStyle(
+                    color: Colors.green,
+                    fontSize: 12.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right, color: Colors.white54),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOtherPlatformTile(CrossPostPlatform item) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 20.h),
+      child: Row(
+        children: [
+          _buildIcon(item.icon, size: 48.w),
+          SizedBox(width: 16.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.name,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  item.subtitle,
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 12.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: () => _connectPlatform(item),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFF2D73),
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: item.isConnecting
+                  ? SizedBox(
+                      width: 16.w,
+                      height: 16.w,
+                      child: const CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : Text(
+                      "Connect",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIcon(String path, {required double size}) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+      ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(100.r),
+        borderRadius: BorderRadius.circular(size / 2),
         child: Image.asset(path, fit: BoxFit.cover),
       ),
     );

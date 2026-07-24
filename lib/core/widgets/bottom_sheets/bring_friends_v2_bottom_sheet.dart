@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/moderator.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/moderator_control.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/guest_request.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/domain/usecases/get_all_friends.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
@@ -964,27 +965,37 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
   }
 
   Widget _buildRequestTab() {
-    return Consumer<SocialMediaLiveProvider>(
-      builder: (context, provider, _) {
+    return Selector<
+      SocialMediaLiveProvider,
+      ({List<GuestRequest> requests, bool isLoading, String? error})
+    >(
+      selector: (_, provider) => (
+        requests: provider.guestRequests,
+        isLoading: provider.requestLoading,
+        error: provider.error,
+      ),
+      builder: (context, requestState, _) {
+        final provider = context.read<SocialMediaLiveProvider>();
+        final requests = requestState.requests;
         debugPrint(
-          '[STATIC_COHOST][SHEET_BUILD] providerHash=${identityHashCode(provider)} requestCount=${provider.guestRequests.length}',
+          '[STATIC_COHOST][SHEET_BUILD] providerHash=${identityHashCode(provider)} requestCount=${requests.length}',
         );
 
-        if (provider.requestLoading) {
+        if (requestState.isLoading) {
           return const Center(child: ThemedLoader(useLightColor: true));
         }
 
-        if (provider.error != null && provider.guestRequests.isEmpty) {
+        if (requestState.error != null && requests.isEmpty) {
           return Center(
             child: Text(
-              provider.error!,
+              requestState.error!,
 
               style: GoogleFonts.poppins(color: Colors.white),
             ),
           );
         }
 
-        if (provider.guestRequests.isEmpty) {
+        if (requests.isEmpty) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -1027,15 +1038,10 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
         return ListView.builder(
           padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 20.h),
 
-          itemCount: provider.guestRequests.length,
+          itemCount: requests.length,
 
           itemBuilder: (context, index) {
-            final request = provider.guestRequests[index];
-
-            final isProcessing =
-                provider.processingRequestUserId == request.userId;
-
-            final isWaiting = provider.isWaitingForGuest(request.userId);
+            final request = requests[index];
 
             return Padding(
               padding: EdgeInsets.only(bottom: 26.h),
@@ -1086,133 +1092,138 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
                         // ),
                         SizedBox(height: 16.h),
 
-                        if (isProcessing)
-                          const Center(child: CircularProgressIndicator())
-                        else if (isWaiting)
-                          Container(
-                            height: 42.h,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: Colors.white10,
-                              borderRadius: BorderRadius.circular(24.r),
+                        Selector<
+                          SocialMediaLiveProvider,
+                          ({bool isProcessing, bool isWaiting})
+                        >(
+                          selector: (_, provider) => (
+                            isProcessing:
+                                provider.processingRequestUserId ==
+                                request.userId,
+                            isWaiting: provider.isWaitingForGuest(
+                              request.userId,
                             ),
-                            child: Center(
-                              child: Text(
-                                "Waiting for guest...",
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white70,
-                                  fontSize: 14.sp,
+                          ),
+                          builder: (context, actionState, _) {
+                            if (actionState.isProcessing) {
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            }
+
+                            if (actionState.isWaiting) {
+                              return Container(
+                                height: 42.h,
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: Colors.white10,
+                                  borderRadius: BorderRadius.circular(24.r),
                                 ),
-                              ),
-                            ),
-                          )
-                        else
-                          Row(
-                            children: [
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: () async {
-                                    final success = await provider
-                                        .rejectGuestRequest(
-                                          liveId: widget.liveId,
-
-                                          userId: request.userId,
-                                        );
-
-                                    if (success && context.mounted) {
-                                      Navigator.pop(context);
-                                    }
-                                  },
-
-                                  child: Container(
-                                    height: 42.h,
-
-                                    decoration: BoxDecoration(
-                                      color: Colors.transparent,
-
-                                      borderRadius: BorderRadius.circular(24.r),
-
-                                      border: Border.all(color: Colors.white24),
+                                child: Center(
+                                  child: Text(
+                                    "Waiting for guest...",
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white70,
+                                      fontSize: 14.sp,
                                     ),
+                                  ),
+                                ),
+                              );
+                            }
 
-                                    child: Center(
-                                      child: Text(
-                                        "Decline",
+                            return Row(
+                              children: [
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      provider.rejectGuestRequest(
+                                        liveId: widget.liveId,
+                                        userId: request.userId,
+                                      );
+                                      Navigator.pop(context);
+                                    },
 
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.white,
+                                    child: Container(
+                                      height: 42.h,
 
-                                          fontWeight: FontWeight.w500,
+                                      decoration: BoxDecoration(
+                                        color: Colors.transparent,
 
-                                          fontSize: 15.sp,
+                                        borderRadius: BorderRadius.circular(
+                                          24.r,
+                                        ),
+
+                                        border: Border.all(
+                                          color: Colors.white24,
+                                        ),
+                                      ),
+
+                                      child: Center(
+                                        child: Text(
+                                          "Decline",
+
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.white,
+
+                                            fontWeight: FontWeight.w500,
+
+                                            fontSize: 15.sp,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
 
-                              SizedBox(width: 12.w),
+                                SizedBox(width: 12.w),
 
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: isProcessing
-                                      ? null
-                                      : () async {
-                                          debugPrint(
-                                            '[LIVE_ACCEPT][TAP] requestId=${request.requestId} userId=${request.userId}',
-                                          );
-
-                                          final success = await provider
-                                              .acceptGuestRequest(
-                                                liveId: widget.liveId,
-
-                                                userId: request.userId,
-                                              );
-
-                                          debugPrint(
-                                            '[LIVE_ACCEPT][SHEET_ACTION] success=$success',
-                                          );
-
-                                          if (success && context.mounted) {
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: actionState.isProcessing
+                                        ? null
+                                        : () {
                                             debugPrint(
-                                              '[LIVE_ACCEPT][SHEET_CLOSE] reason=api_success',
+                                              '[LIVE_ACCEPT][TAP] requestId=${request.requestId} userId=${request.userId}',
+                                            );
+
+                                            provider.acceptGuestRequest(
+                                              liveId: widget.liveId,
+                                              userId: request.userId,
                                             );
                                             Navigator.pop(context);
-                                          } else if (!success) {
-                                            debugPrint(
-                                              '[LIVE_ACCEPT][SHEET_STAY] reason=api_failure',
-                                            );
-                                          }
-                                        },
+                                          },
 
-                                  child: Container(
-                                    height: 42.h,
+                                    child: Container(
+                                      height: 42.h,
 
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xffFF2D7A),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xffFF2D7A),
 
-                                      borderRadius: BorderRadius.circular(24.r),
-                                    ),
+                                        borderRadius: BorderRadius.circular(
+                                          24.r,
+                                        ),
+                                      ),
 
-                                    child: Center(
-                                      child: Text(
-                                        "Accept",
+                                      child: Center(
+                                        child: Text(
+                                          "Accept",
 
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.white,
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.white,
 
-                                          fontWeight: FontWeight.w600,
+                                            fontWeight: FontWeight.w600,
 
-                                          fontSize: 15.sp,
+                                            fontSize: 15.sp,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            );
+                          },
+                        ),
                       ],
                     ),
                   ),

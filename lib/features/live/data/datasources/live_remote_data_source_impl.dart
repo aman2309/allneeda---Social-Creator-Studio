@@ -175,9 +175,7 @@ class SocialMediaLiveRemoteDataSourceImpl
         ApiEndpoints.acceptLiveGuestInvite(liveId),
       );
       final body = response.data;
-      final data = body is Map<String, dynamic>
-          ? body['data']
-          : null;
+      final data = body is Map<String, dynamic> ? body['data'] : null;
       if ((response.statusCode == 200 || response.statusCode == 201) &&
           data is Map<String, dynamic>) {
         final result = GuestInviteAcceptResult.fromJson(data);
@@ -709,12 +707,45 @@ class SocialMediaLiveRemoteDataSourceImpl
     required String userId,
   }) async {
     try {
-      final response = await _dioClient.get(
-        ApiEndpoints.moderatorControls(liveId, userId),
+      final response = await _dioClient.post(
+        ApiEndpoints.moderatorControlsList(liveId),
+        data: {"userId": userId},
       );
 
       if (response.statusCode == 200) {
-        return ModeratorControlModel.fromJson(response.data["data"]);
+        final responseBody = response.data;
+        if (responseBody is! Map<String, dynamic>) {
+          throw const ServerException("Invalid moderator controls response");
+        }
+
+        final data = responseBody["data"];
+        Map<String, dynamic>? moderatorData;
+
+        if (data is Map<String, dynamic>) {
+          moderatorData = data;
+        } else if (data is List) {
+          for (final item in data) {
+            if (item is! Map<String, dynamic>) continue;
+            if (item["userId"]?.toString() == userId) {
+              moderatorData = item;
+              break;
+            }
+          }
+        }
+
+        if (moderatorData == null) {
+          throw const ServerException(
+            "Moderator controls were not found for this user",
+          );
+        }
+
+        if (moderatorData["status"]?.toString().toLowerCase() != "accepted") {
+          throw const ServerException(
+            "Moderator invitation has not been accepted",
+          );
+        }
+
+        return ModeratorControlModel.fromJson(moderatorData);
       }
 
       throw ServerException(

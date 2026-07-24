@@ -531,7 +531,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/explore_detail_like_icon.svg',
+                  icon: 'assets/icons/social/home_feed/ic_heart.png',
                   label: '396K',
                   onTap: () {
                     // Handle like tap
@@ -539,7 +539,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/explore_detail_dislike_icon.svg',
+                  icon: 'assets/icons/social/home_feed/ic_dislike.png',
                   label: '1K',
                   onTap: () {
                     // Handle dislike tap
@@ -547,7 +547,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/explore_detail_comment_icon.svg',
+                  icon: 'assets/icons/social/home_feed/ic_comment.png',
                   label: '1,115',
                   onTap: () {
                     showModalBottomSheet(
@@ -559,13 +559,13 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                       context: context,
                       backgroundColor: Colors.transparent,
                       isScrollControlled: true,
-                      builder: (context) =>  SocialCommentsBottomSheet(),
+                      builder: (context) => SocialCommentsBottomSheet(),
                     );
                   },
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/explore_detail_repost_icon.svg',
+                  icon: 'assets/icons/social/home_feed/ic_repost.png',
                   label: '1.2K',
                   onTap: () {
                     // Handle repost tap
@@ -573,8 +573,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon:
-                      'assets/icons/social/explore_detail_share_external_icon.svg',
+                  icon: 'assets/icons/social/home_feed/ic_share.png',
                   label: '14.1K',
                   onTap: () {
                     _shareProduct();
@@ -659,7 +658,8 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
   Future<void> _initializeVideo(String videoUrl) async {
     try {
       _videoController = VideoPlayerController.networkUrl(
-          Uri.parse(UrlUtil.fixDigitalOceanUrl(videoUrl)));
+        Uri.parse(UrlUtil.fixDigitalOceanUrl(videoUrl)),
+      );
       await _videoController!.initialize();
       _videoController!.setLooping(true);
       _videoController!.setVolume(_isMuted ? 0.0 : 1.0);
@@ -1043,7 +1043,9 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                                 onTap: _isFollowLoading
                                     ? null
                                     : () async {
-                                        final creatorId = widget.reel.creatorMongoId ?? widget.reel.createdBy?.toString();
+                                        final creatorId =
+                                            widget.reel.creatorMongoId ??
+                                            widget.reel.createdBy?.toString();
                                         if (creatorId != null &&
                                             creatorId.isNotEmpty) {
                                           setState(
@@ -1174,7 +1176,7 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/explore_detail_like_icon.svg',
+                  icon: 'assets/icons/social/home_feed/ic_heart.png',
                   label: '${widget.reel.totalLike ?? 0}',
                   onTap: _handleLike,
                 ),
@@ -1190,7 +1192,7 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                     )) ...[
                   SizedBox(height: 14.h),
                   _ActionButton(
-                    icon: 'assets/icons/social/explore_detail_comment_icon.svg',
+                    icon: 'assets/icons/social/home_feed/ic_comment.png',
                     label: '$_commentCount',
                     onTap: () {
                       showModalBottomSheet(
@@ -1216,14 +1218,13 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                 ],
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/explore_detail_repost_icon.svg',
+                  icon: 'assets/icons/social/home_feed/ic_repost.png',
                   label: '${widget.reel.reShare ?? 0}',
                   onTap: _handleShare,
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon:
-                      'assets/icons/social/explore_detail_share_external_icon.svg',
+                  icon: 'assets/icons/social/home_feed/ic_share.png',
                   label: 'Share',
                   onTap: _shareReel,
                 ),
@@ -1241,7 +1242,7 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/explore_detail_dislike_icon.svg',
+                  icon: 'assets/icons/social/home_feed/ic_dislike.png',
                   label: 'Not Interested',
                   onTap: _handleNotInterested,
                 ),
@@ -1286,7 +1287,16 @@ class _GiftButton extends StatelessWidget {
               height: 40.w,
               decoration: BoxDecoration(shape: BoxShape.circle),
               child: Center(
-                child: SvgPicture.asset(icon, width: 40.w, height: 40.w),
+                child: icon.toLowerCase().endsWith('.svg')
+                    ? SvgPicture.asset(icon, width: 40.w, height: 40.w)
+                    : Image.asset(
+                        icon,
+                        width: 40.w,
+                        height: 40.w,
+                        fit: BoxFit.contain,
+                        color: Colors.white,
+                        colorBlendMode: BlendMode.srcIn,
+                      ),
               ),
             ),
           ),
@@ -1329,7 +1339,16 @@ class _ActionButton extends StatelessWidget {
               height: 40.w,
               decoration: BoxDecoration(shape: BoxShape.circle),
               child: Center(
-                child: SvgPicture.asset(icon, width: 40.w, height: 40.w),
+                child: icon.toLowerCase().endsWith('.svg')
+                    ? SvgPicture.asset(icon, width: 40.w, height: 40.w)
+                    : Image.asset(
+                        icon,
+                        width: 40.w,
+                        height: 40.w,
+                        fit: BoxFit.contain,
+                        color: Colors.white,
+                        colorBlendMode: BlendMode.srcIn,
+                      ),
               ),
             ),
           ),
@@ -1372,13 +1391,16 @@ class _SaveActionButton extends StatelessWidget {
               height: 40.w,
               decoration: BoxDecoration(shape: BoxShape.circle),
               child: Center(
-                child: isSaved
-                    ? Icon(Icons.bookmark, size: 32.w, color: Colors.white)
-                    : Icon(
-                        Icons.bookmark_border,
-                        size: 32.w,
-                        color: Colors.white,
-                      ),
+                child: Image.asset(
+                  isSaved
+                      ? 'assets/icons/social/home_feed/ic_fav_fill.png'
+                      : 'assets/icons/social/home_feed/ic_fav.png',
+                  width: 32.w,
+                  height: 32.w,
+                  fit: BoxFit.contain,
+                  color: Colors.white,
+                  colorBlendMode: BlendMode.srcIn,
+                ),
               ),
             ),
           ),

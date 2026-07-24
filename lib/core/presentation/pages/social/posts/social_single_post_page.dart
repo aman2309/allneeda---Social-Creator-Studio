@@ -2414,9 +2414,9 @@ class _CreatorChipState extends State<_CreatorChip> {
                     onTap: _isLoading
                         ? null
                         : () async {
-                            final creatorId = widget.creatorMongoId ?? widget.creatorId;
-                            if (creatorId != null &&
-                                creatorId.isNotEmpty) {
+                            final creatorId =
+                                widget.creatorMongoId ?? widget.creatorId;
+                            if (creatorId != null && creatorId.isNotEmpty) {
                               setState(() {
                                 _isLoading = true;
                               });
@@ -2611,14 +2611,13 @@ class _ActionRail extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: SvgPicture.asset(
-                      'assets/icons/social/dashboard_remix_frame.svg',
+                    child: Image.asset(
+                      'assets/icons/social/home_feed/ic_repost.png',
                       width: 32.w,
                       height: 32.w,
-                      colorFilter: const ColorFilter.mode(
-                        Colors.white,
-                        BlendMode.srcIn,
-                      ),
+                      fit: BoxFit.contain,
+                      color: Colors.white,
+                      colorBlendMode: BlendMode.srcIn,
                     ),
                   ),
                 ),
@@ -2638,26 +2637,25 @@ class _ActionRail extends StatelessWidget {
           ),
         SizedBox(height: 4.h),
         _SideActionButton(
-          iconAsset: 'assets/icons/social/like.svg',
-          filledIconPath:
-              'assets/icons/social/live_stream_heart_filled_icon.svg',
+          iconAsset: 'assets/icons/social/home_feed/ic_heart.png',
+          filledIconPath: 'assets/icons/social/home_feed/ic_heart_fill.png',
           label: numberFormat.format(currentLikes ?? data.likes),
           onTap: onLikeTap ?? () {},
           isLiked: isLiked,
           iconSize: 32.w,
-          likedIconSize: 24.w,
+          likedIconSize: 32.w,
         ),
         if (data.allowComments) ...[
           SizedBox(height: 4.h),
           _ActionMetric(
-            iconAsset: 'assets/icons/social/comment.svg',
+            iconAsset: 'assets/icons/social/home_feed/ic_comment.png',
             value: numberFormat.format(currentComments ?? data.comments),
             onTap: onCommentTap,
           ),
         ],
         SizedBox(height: 4.h),
         _ActionMetric(
-          iconAsset: 'assets/icons/social/gift.svg',
+          iconAsset: 'assets/icons/social/home_feed/ic_remake.png',
           value: numberFormat.format(data.gifts),
           onTap: onGiftTap,
         ),
@@ -2669,13 +2667,13 @@ class _ActionRail extends StatelessWidget {
         ),
         SizedBox(height: 4.h),
         _ActionMetric(
-          iconAsset: 'assets/icons/social/share.svg',
+          iconAsset: 'assets/icons/social/home_feed/ic_share.png',
           value: numberFormat.format(data.reShare ?? data.shares),
           onTap: onShareTap,
         ),
         SizedBox(height: 4.h),
         _ActionMetric(
-          iconAsset: 'assets/icons/social/more_options.svg',
+          iconAsset: 'assets/icons/social/home_feed/ic_threedot.png',
           value: '',
           isIconOnly: true,
           onTap: onMoreTap,
@@ -2775,17 +2773,16 @@ class _SaveActionMetric extends StatelessWidget {
                   ),
                 ],
               ),
-              child: isSaved
-                  ? Icon(Icons.bookmark, size: 32.w, color: Colors.white)
-                  : SvgPicture.asset(
-                      'assets/icons/social/bookmark.svg',
-                      width: 32.w,
-                      height: 32.w,
-                      colorFilter: const ColorFilter.mode(
-                        Colors.white,
-                        BlendMode.srcIn,
-                      ),
-                    ),
+              child: Image.asset(
+                isSaved
+                    ? 'assets/icons/social/home_feed/ic_fav_fill.png'
+                    : 'assets/icons/social/home_feed/ic_fav.png',
+                width: 32.w,
+                height: 32.w,
+                fit: BoxFit.contain,
+                color: Colors.white,
+                colorBlendMode: BlendMode.srcIn,
+              ),
             ),
           ),
           SizedBox(height: 2.h),
@@ -2837,15 +2834,24 @@ class _ActionMetric extends StatelessWidget {
                   ),
                 ],
               ),
-              child: SvgPicture.asset(
-                iconAsset,
-                width: 32.w,
-                height: 32.w,
-                colorFilter: const ColorFilter.mode(
-                  Colors.white,
-                  BlendMode.srcIn,
-                ),
-              ),
+              child: iconAsset.toLowerCase().endsWith('.svg')
+                  ? SvgPicture.asset(
+                      iconAsset,
+                      width: 32.w,
+                      height: 32.w,
+                      colorFilter: const ColorFilter.mode(
+                        Colors.white,
+                        BlendMode.srcIn,
+                      ),
+                    )
+                  : Image.asset(
+                      iconAsset,
+                      width: 32.w,
+                      height: 32.w,
+                      fit: BoxFit.contain,
+                      color: Colors.white,
+                      colorBlendMode: BlendMode.srcIn,
+                    ),
             ),
           ),
           SizedBox(height: 2.h),
@@ -2909,14 +2915,13 @@ class _SideActionButton extends StatelessWidget {
                   ),
                 ],
               ),
-              child: SvgPicture.asset(
+              child: Image.asset(
                 isLiked && filledIconPath != null ? filledIconPath! : iconAsset,
                 width: size,
                 height: size,
-                colorFilter: ColorFilter.mode(
-                  isLiked ? const Color(0xFFFF4081) : Colors.white,
-                  BlendMode.srcIn,
-                ),
+                fit: BoxFit.contain,
+                color: isLiked ? null : Colors.white,
+                colorBlendMode: isLiked ? null : BlendMode.srcIn,
               ),
             ),
           ),

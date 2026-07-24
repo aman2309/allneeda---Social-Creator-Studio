@@ -292,6 +292,9 @@ class ProfileProvider extends ChangeNotifier {
   /// Policy values: 'Everyone', 'Friends', 'Only Me'
   /// [dob] - when provided, updates date of birth (e.g. from Change DOB flow after image capture).
   Future<bool> updateProfile({
+    String? firstName,
+    String? lastName,
+    String? phoneNo,
     DateTime? dob,
     String? bio,
     String? email,
@@ -317,9 +320,9 @@ class ProfileProvider extends ChangeNotifier {
 
     final params = UpdateUserProfileParams(
       userId: profile.userId,
-      firstName: profile.firstName,
-      lastName: profile.lastName,
-      phoneNo: profile.phoneNo,
+      firstName: firstName ?? profile.firstName,
+      lastName: lastName ?? profile.lastName,
+      phoneNo: phoneNo ?? profile.phoneNo,
       dob: dob ?? profile.dob,
       isAgreeTermsConditions: profile.isAgreeTermsConditions,
       roleId: profile.roleId.roleId,

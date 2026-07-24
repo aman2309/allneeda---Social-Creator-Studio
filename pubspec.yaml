@@ -72,6 +72,8 @@ dependencies:
 
   # Utilities
   equatable: ^2.0.5
+  crypto: ^3.0.3
+  path_provider: ^2.1.5
   url_launcher: ^6.2.5
   ip_country_lookup: ^1.0.3
   wakelock_plus: ^1.2.8

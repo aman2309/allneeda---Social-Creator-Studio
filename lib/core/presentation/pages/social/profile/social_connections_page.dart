@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
@@ -39,6 +40,7 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
   final _states = {
     _ConnectionType.following: _ConnectionState(),
     _ConnectionType.followers: _ConnectionState(),
+    _ConnectionType.suggested: _ConnectionState(),
   };
 
   @override
@@ -50,10 +52,11 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
       vsync: this,
     );
 
-    // Keep both API-backed tabs warm. This avoids replacing an entire tab with
+    // Keep all API-backed tabs warm. This avoids replacing an entire tab with
     // a loader while the TabBarView is animating between pages.
     _load(_ConnectionType.following);
     _load(_ConnectionType.followers);
+    _load(_ConnectionType.suggested);
   }
 
   @override
@@ -67,7 +70,7 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
     bool refresh = false,
     bool nextPage = false,
   }) async {
-    if (type == _ConnectionType.suggested || widget.userMongoId.isEmpty) return;
+    if (type != _ConnectionType.suggested && widget.userMongoId.isEmpty) return;
     final state = _states[type]!;
     if (state.loading || (nextPage && !state.hasNextPage)) return;
     if (!refresh && !nextPage && state.loaded) return;
@@ -81,9 +84,15 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
 
     try {
       final response = await sl<DioClient>().get(
-        type == _ConnectionType.followers
-            ? ApiEndpoints.followers(widget.userMongoId)
-            : ApiEndpoints.following(widget.userMongoId),
+        switch (type) {
+          _ConnectionType.followers => ApiEndpoints.followers(
+            widget.userMongoId,
+          ),
+          _ConnectionType.following => ApiEndpoints.following(
+            widget.userMongoId,
+          ),
+          _ConnectionType.suggested => ApiEndpoints.suggestedUsers,
+        },
         queryParameters: {'page': requestedPage, 'limit': _pageSize},
       );
       final body = response.data;
@@ -168,7 +177,7 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
           tabs: [
             Tab(text: 'Following ${_countFor(_ConnectionType.following)}'),
             Tab(text: 'Followers ${_countFor(_ConnectionType.followers)}'),
-            const Tab(text: 'Suggested'),
+            Tab(text: 'Suggested ${_countFor(_ConnectionType.suggested)}'),
           ],
         ),
       ),
@@ -177,7 +186,7 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
         children: [
           _buildList(_ConnectionType.following),
           _buildList(_ConnectionType.followers),
-          const _ComingSoon(),
+          _buildList(_ConnectionType.suggested),
         ],
       ),
     );
@@ -186,14 +195,16 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
   int _countFor(_ConnectionType type) {
     final state = _states[type]!;
     if (state.loaded) return state.total;
-    return type == _ConnectionType.following
-        ? widget.followingCount
-        : widget.followersCount;
+    return switch (type) {
+      _ConnectionType.following => widget.followingCount,
+      _ConnectionType.followers => widget.followersCount,
+      _ConnectionType.suggested => 0,
+    };
   }
 
   Widget _buildList(_ConnectionType type) {
     final state = _states[type]!;
-    if (widget.userMongoId.isEmpty) {
+    if (type != _ConnectionType.suggested && widget.userMongoId.isEmpty) {
       return _ErrorState(
         message: 'This profile is unavailable.',
         onRetry: () => context.pop(),
@@ -214,14 +225,16 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
         onRefresh: () => _load(type, refresh: true),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          children: const [
-            SizedBox(height: 180),
-            Icon(Icons.people_outline, color: Colors.white54, size: 48),
-            SizedBox(height: 12),
+          children: [
+            const SizedBox(height: 180),
+            const Icon(Icons.people_outline, color: Colors.white54, size: 48),
+            const SizedBox(height: 12),
             Center(
               child: Text(
-                'No users yet',
-                style: TextStyle(color: Colors.white70),
+                type == _ConnectionType.suggested
+                    ? 'No suggestions right now'
+                    : 'No users yet',
+                style: const TextStyle(color: Colors.white70),
               ),
             ),
           ],
@@ -261,7 +274,12 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
                 ),
               );
             }
-            return _UserRow(user: state.items[index], type: type);
+            final user = state.items[index];
+            return _UserRow(
+              key: ValueKey('${type.name}-${user.mongoId}-${user.userId}'),
+              user: user,
+              type: type,
+            );
           },
         ),
       ),
@@ -270,7 +288,7 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
 }
 
 class _UserRow extends StatefulWidget {
-  const _UserRow({required this.user, required this.type});
+  const _UserRow({super.key, required this.user, required this.type});
   final _ConnectionUser user;
   final _ConnectionType type;
 
@@ -281,6 +299,7 @@ class _UserRow extends StatefulWidget {
 class _UserRowState extends State<_UserRow> {
   late bool _followed = widget.user.isFollowedByViewer;
   late String _resolvedMongoId = widget.user.mongoId;
+  bool _muted = false;
   bool _busy = false;
 
   void _openProfile() {
@@ -353,6 +372,39 @@ class _UserRowState extends State<_UserRow> {
       _resolvedMongoId = id;
       return id;
     });
+  }
+
+  Future<void> _showMoreOptions() async {
+    if (_busy) return;
+    final action = await showModalBottomSheet<_ConnectionOption>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.65),
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _ConnectionOptionsSheet(
+        userName: widget.user.fullName,
+        isMuted: _muted,
+        canUnfollow: _followed,
+      ),
+    );
+    if (!mounted || action == null) return;
+
+    switch (action) {
+      case _ConnectionOption.mute:
+        setState(() => _muted = !_muted);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _muted
+                  ? '${widget.user.fullName} muted'
+                  : '${widget.user.fullName} unmuted',
+            ),
+          ),
+        );
+      case _ConnectionOption.unfollow:
+        await _toggleFollow();
+    }
   }
 
   @override
@@ -445,7 +497,7 @@ class _UserRowState extends State<_UserRow> {
             ),
           ),
           SizedBox(width: 12.w),
-          const _VerticalMoreIcon(),
+          _VerticalMoreIcon(onTap: _showMoreOptions),
         ],
       ),
     );
@@ -493,28 +545,6 @@ class _ConnectionState {
   bool loading = false;
   bool loaded = false;
   String? error;
-}
-
-class _ComingSoon extends StatelessWidget {
-  const _ComingSoon();
-  @override
-  Widget build(BuildContext context) => const Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.auto_awesome_outlined, color: Colors.white54, size: 48),
-        SizedBox(height: 14),
-        Text(
-          'Suggested users coming soon',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 class _ErrorState extends StatelessWidget {
@@ -587,22 +617,156 @@ String _getDaySuffix(int day) {
   }
 }
 
-class _VerticalMoreIcon extends StatelessWidget {
-  const _VerticalMoreIcon();
+enum _ConnectionOption { mute, unfollow }
+
+class _ConnectionOptionsSheet extends StatelessWidget {
+  const _ConnectionOptionsSheet({
+    required this.userName,
+    required this.isMuted,
+    required this.canUnfollow,
+  });
+
+  final String userName;
+  final bool isMuted;
+  final bool canUnfollow;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(
-        3,
-        (index) => Container(
-          width: 4.r,
-          height: 4.r,
-          margin: EdgeInsets.symmetric(vertical: 2.h),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
+    return Container(
+      padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 24.h),
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(34.r)),
+        border: Border.all(color: const Color(0xFF292929)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 140.w,
+              height: 6.h,
+              decoration: BoxDecoration(
+                color: const Color(0xFF252525),
+                borderRadius: BorderRadius.circular(99.r),
+              ),
+            ),
+            SizedBox(height: 28.h),
+            _ConnectionOptionTile(
+              icon: SvgPicture.asset(
+                'assets/icons/social/explore_detail_mute_icon.svg',
+                width: 24.r,
+                height: 24.r,
+                colorFilter: const ColorFilter.mode(
+                  Colors.white,
+                  BlendMode.srcIn,
+                ),
+              ),
+              label: '${isMuted ? 'Unmute' : 'Mute'} “$userName”',
+              onTap: () => Navigator.pop(context, _ConnectionOption.mute),
+            ),
+            if (canUnfollow) ...[
+              SizedBox(height: 12.h),
+              _ConnectionOptionTile(
+                icon: Icon(
+                  Icons.person_remove_outlined,
+                  size: 25.r,
+                  color: const Color(0xFFFF3B3B),
+                ),
+                label: 'Unfollow',
+                foregroundColor: const Color(0xFFFF3B3B),
+                onTap: () => Navigator.pop(context, _ConnectionOption.unfollow),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ConnectionOptionTile extends StatelessWidget {
+  const _ConnectionOptionTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.foregroundColor = Colors.white,
+  });
+
+  final Widget icon;
+  final String label;
+  final VoidCallback onTap;
+  final Color foregroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFF121212),
+      borderRadius: BorderRadius.circular(16.r),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16.r),
+        child: Container(
+          width: double.infinity,
+          constraints: BoxConstraints(minHeight: 58.h),
+          padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 11.h),
+          decoration: BoxDecoration(
+            border: Border.all(color: const Color(0xFF303030)),
+            borderRadius: BorderRadius.circular(16.r),
+          ),
+          child: Row(
+            children: [
+              SizedBox.square(
+                dimension: 26.r,
+                child: Center(child: icon),
+              ),
+              SizedBox(width: 13.w),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: foregroundColor,
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _VerticalMoreIcon extends StatelessWidget {
+  const _VerticalMoreIcon({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkResponse(
+      onTap: onTap,
+      radius: 22.r,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 8.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(
+            3,
+            (index) => Container(
+              width: 4.r,
+              height: 4.r,
+              margin: EdgeInsets.symmetric(vertical: 2.h),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+            ),
           ),
         ),
       ),

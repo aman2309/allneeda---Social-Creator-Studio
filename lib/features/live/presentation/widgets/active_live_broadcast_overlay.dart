@@ -5,6 +5,7 @@ import 'package:mr_amani_customer_app/core/presentation/providers/profile/profil
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_session_timer.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/social_live_comment_list.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_viewer.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:provider/provider.dart';
@@ -629,10 +630,7 @@ class _ActiveLiveBroadcastOverlayState
                             itemBuilder: (context, index) {
                               final viewer = viewers[index];
 
-                              return _viewerTile(
-                                viewer: viewer,
-                                liveId: liveId,
-                              );
+                              return _viewerTile(viewer: viewer);
                             },
                           );
                         },
@@ -648,7 +646,23 @@ class _ActiveLiveBroadcastOverlayState
     );
   }
 
-  Widget _viewerTile({required LiveViewer viewer, required String liveId}) {
+  Widget _viewerTile({required LiveViewer viewer}) {
+    final provider = context.watch<SocialMediaLiveProvider>();
+    final viewerIds = <String>{
+      viewer.userId,
+      viewer.user.id,
+      viewer.user.userId.toString(),
+    }..removeWhere((id) => id.isEmpty);
+    LiveParticipant? cohost;
+    for (final participant in provider.participants) {
+      if (participant.role == LiveParticipantRole.coHost &&
+          viewerIds.contains(participant.appUserId)) {
+        cohost = participant;
+        break;
+      }
+    }
+    final cohostUserId = cohost?.appUserId;
+
     return Padding(
       padding: EdgeInsets.only(bottom: 22.h),
       child: Row(
@@ -690,41 +704,41 @@ class _ActiveLiveBroadcastOverlayState
             ),
           ),
 
-          GestureDetector(
-            // onTap: onRemove,
-            onTap: () async {
-              final provider = context.read<SocialMediaLiveProvider>();
+          if (cohostUserId != null)
+            GestureDetector(
+              onTap: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final success = await provider.removeCohost(cohostUserId);
 
-              final success = await provider.removeLiveAudience(
-                liveId: liveId,
-                userId: viewer.userId,
-              );
-
-              if (success && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Viewer removed successfully")),
-                );
-              }
-            },
-            child: Container(
-              width: 89.w,
-              height: 36.h,
-              decoration: BoxDecoration(
-                color: const Color(0xff4A1E1A),
-                borderRadius: BorderRadius.circular(30.r),
-              ),
-              child: Center(
-                child: Text(
-                  "Remove",
-                  style: GoogleFonts.poppins(
-                    color: Colors.redAccent,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 13.sp,
+                if (!success && mounted) {
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        provider.error ?? "Unable to remove co-host",
+                      ),
+                    ),
+                  );
+                }
+              },
+              child: Container(
+                width: 89.w,
+                height: 36.h,
+                decoration: BoxDecoration(
+                  color: const Color(0xff4A1E1A),
+                  borderRadius: BorderRadius.circular(30.r),
+                ),
+                child: Center(
+                  child: Text(
+                    "Remove",
+                    style: GoogleFonts.poppins(
+                      color: Colors.redAccent,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13.sp,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

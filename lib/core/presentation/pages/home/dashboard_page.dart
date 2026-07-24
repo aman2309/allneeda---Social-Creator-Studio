@@ -125,6 +125,10 @@ class _DashboardPageState extends State<DashboardPage>
   final ValueNotifier<bool> _isVideoPlayingNotifier = ValueNotifier<bool>(true);
   // Notifier to track current video index
   final ValueNotifier<int> _currentVideoIndexNotifier = ValueNotifier<int>(0);
+  // 0 on offline/mobile, 1 on Wi-Fi/Ethernet. A depth of 1 produces the
+  // previous/current/next three-controller window.
+  final ValueNotifier<int> _videoPreloadDepthNotifier = ValueNotifier<int>(0);
+  StreamSubscription<List<ConnectivityResult>>? _preloadConnectivitySub;
 
   List<DashboardTab> _tabs = [];
 
@@ -204,6 +208,10 @@ class _DashboardPageState extends State<DashboardPage>
       });
     }
     _pageController.addListener(_onReelPageScroll);
+    unawaited(_refreshVideoPreloadDepth());
+    _preloadConnectivitySub = Connectivity().onConnectivityChanged.listen(
+      _applyVideoPreloadConnectivity,
+    );
 
     _tabs = [
       DashboardTab(
@@ -261,6 +269,24 @@ class _DashboardPageState extends State<DashboardPage>
         }
       } catch (_) {}
     });
+  }
+
+  Future<void> _refreshVideoPreloadDepth() async {
+    try {
+      _applyVideoPreloadConnectivity(await Connectivity().checkConnectivity());
+    } catch (_) {
+      _videoPreloadDepthNotifier.value = 0;
+    }
+  }
+
+  void _applyVideoPreloadConnectivity(List<ConnectivityResult> results) {
+    final fastUnmetered =
+        results.contains(ConnectivityResult.wifi) ||
+        results.contains(ConnectivityResult.ethernet);
+    final depth = fastUnmetered ? 1 : 0;
+    if (_videoPreloadDepthNotifier.value != depth) {
+      _videoPreloadDepthNotifier.value = depth;
+    }
   }
 
   @override
@@ -549,7 +575,6 @@ class _DashboardPageState extends State<DashboardPage>
         (_selectedTabIndex == 0 || _selectedTabIndex == 2)) {
       resumeVideos();
     }
-    _prefetchAdjacentFeedVideos(reelProvider, index, feedLength);
     _loadMoreReelsIfNeeded(reelProvider, index, feedLength).catchError((error) {
       if (mounted) {
         _isLoadingMoreReels = false;
@@ -574,23 +599,6 @@ class _DashboardPageState extends State<DashboardPage>
       }
     }
     return false;
-  }
-
-  void _prefetchAdjacentFeedVideos(
-    SocialReelProvider reelProvider,
-    int index,
-    int feedLength,
-  ) {
-    for (final offset in [1]) {
-      final nextIndex = index + offset;
-      if (nextIndex >= feedLength) break;
-      final reel = reelProvider.reels[nextIndex];
-      if (reel.videoUrl.isEmpty) continue;
-      final url = _fixMediaUrl(reel.videoUrl.first);
-      if (url.isNotEmpty && isNetworkVideoUrl(url)) {
-        FeedVideoSourceCache.warmNetworkSource(url);
-      }
-    }
   }
 
   @override
@@ -644,6 +652,8 @@ class _DashboardPageState extends State<DashboardPage>
     _pageController.dispose();
     _isVideoPlayingNotifier.dispose();
     _currentVideoIndexNotifier.dispose();
+    _videoPreloadDepthNotifier.dispose();
+    _preloadConnectivitySub?.cancel();
     super.dispose();
   }
 
@@ -1276,7 +1286,9 @@ class _DashboardPageState extends State<DashboardPage>
                                 physics: const PageScrollPhysics(
                                   parent: ClampingScrollPhysics(),
                                 ),
-                                allowImplicitScrolling: false,
+                                // Builds the adjacent pages so their paused
+                                // controllers can be initialized ahead of time.
+                                allowImplicitScrolling: true,
                                 itemCount: currentFeed.length,
                                 onPageChanged: (index) => _onFeedPageChanged(
                                   index,
@@ -1300,6 +1312,8 @@ class _DashboardPageState extends State<DashboardPage>
                                       _isVideoPlayingNotifier,
                                   currentVideoIndexNotifier:
                                       _currentVideoIndexNotifier,
+                                  preloadDepthNotifier:
+                                      _videoPreloadDepthNotifier,
                                   cardIndex: index,
                                 ),
                               ),
@@ -1727,6 +1741,7 @@ class DashboardFeedCard extends StatefulWidget {
     required this.selectedTabIndex,
     required this.isVideoPlayingNotifier,
     required this.currentVideoIndexNotifier,
+    required this.preloadDepthNotifier,
     required this.cardIndex,
     this.playbackSource = FeedPlaybackSource.home,
     this.onEngagementChanged,
@@ -1741,6 +1756,7 @@ class DashboardFeedCard extends StatefulWidget {
   final int selectedTabIndex;
   final ValueNotifier<bool> isVideoPlayingNotifier;
   final ValueNotifier<int> currentVideoIndexNotifier;
+  final ValueNotifier<int> preloadDepthNotifier;
   final int cardIndex;
   final FeedPlaybackSource playbackSource;
   final ValueChanged<DashboardFeedEngagementUpdate>? onEngagementChanged;
@@ -1785,12 +1801,22 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   bool get _isCurrentCard =>
       widget.currentVideoIndexNotifier.value == widget.cardIndex;
 
-  bool get _isAdjacentCard {
+  bool get _shouldRetainVideoPlayer {
+    if (_isCurrentCard) return true;
     final current = widget.currentVideoIndexNotifier.value;
-    return (widget.cardIndex - current).abs() <= 1;
+    // Always retain the previous controller for a fast reverse swipe. Preload
+    // the next controller only when the network policy allows it.
+    if (widget.cardIndex == current - 1) return true;
+    return widget.cardIndex == current + 1 &&
+        widget.preloadDepthNotifier.value > 0;
   }
 
-  bool get _shouldRetainVideoPlayer => _isCurrentCard || _isAdjacentCard;
+  bool get _isInPreloadWindow {
+    if (_isCurrentCard) return true;
+    final distance = (widget.cardIndex - widget.currentVideoIndexNotifier.value)
+        .abs();
+    return distance <= widget.preloadDepthNotifier.value;
+  }
 
   bool get _feedPlaybackEnabled {
     if (!widget.isVideoPlayingNotifier.value) return false;
@@ -1829,6 +1855,8 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   bool _showSeekUI = false;
 
   bool _isVideoLoading = true;
+  Stopwatch? _visibleFirstFrameStopwatch;
+  bool _firstFrameMetricSent = false;
   Timer? _progressUpdateTimer;
   bool _isVideoInitInProgress = false;
   bool _videoInitFailed = false;
@@ -2426,6 +2454,9 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       vsync: this,
       duration: const Duration(seconds: 24),
     );
+    if (_isCurrentCard) {
+      _visibleFirstFrameStopwatch = Stopwatch()..start();
+    }
     if (widget.data.trackId != null &&
         widget.data.trackId!.isNotEmpty &&
         _musicRotationController != null) {
@@ -2439,6 +2470,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     // Same notifiers drive video + audio (lazy init when card is current).
     widget.isVideoPlayingNotifier.addListener(_onVideoPlayingChanged);
     widget.currentVideoIndexNotifier.addListener(_onVideoPlayingChanged);
+    widget.preloadDepthNotifier.addListener(_onVideoPlayingChanged);
     _connectivitySub = Connectivity().onConnectivityChanged.listen((result) {
       final offline = result == ConnectivityResult.none;
 
@@ -2979,7 +3011,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     // Avoid native player init on optimistic local files while upload runs.
     if (widget.data.isPendingUpload) return;
 
-    if (_isCurrentCard) {
+    if (_isInPreloadWindow) {
       if (widget.data.hasMultipleMedia) {
         final mediaItems = widget.data.mediaItems;
         if (_currentMediaIndex >= mediaItems.length ||
@@ -2990,23 +3022,23 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       } else {
         if (_isVideoInitialized || _isVideoInitInProgress) return;
       }
-      unawaited(_initializeVideos());
+      unawaited(_initializeVideos(preloadOnly: !_isCurrentCard));
       return;
-    }
-
-    final url = widget.data.videoUrl?.isNotEmpty == true
-        ? widget.data.videoUrl!.first
-        : null;
-    if (_isAdjacentCard && url != null && isNetworkVideoUrl(url)) {
-      FeedVideoSourceCache.warmNetworkSource(url);
     }
   }
 
   void _onVideoPlayingChanged() {
+    if (_isCurrentCard && _visibleFirstFrameStopwatch == null) {
+      _visibleFirstFrameStopwatch = Stopwatch()..start();
+      _firstFrameMetricSent = false;
+    } else if (!_isCurrentCard) {
+      _visibleFirstFrameStopwatch = null;
+      _firstFrameMetricSent = false;
+    }
     if (widget.data.isVideo || widget.data.hasVideo) {
       if (!_shouldRetainVideoPlayer) {
         unawaited(_releaseVideoResources());
-      } else if (_isCurrentCard) {
+      } else if (_isInPreloadWindow) {
         _maybeInitializeVideosIfNeeded();
         if (_canPlayMedia && widget.data.isVideo) {
           _maybeRetryVideoInitWhenVisible();
@@ -3242,6 +3274,19 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     if (!mounted || _videoController == null) return;
 
     final value = _videoController!.value;
+    if (!_firstFrameMetricSent &&
+        _isCurrentCard &&
+        value.isPlaying &&
+        value.position > Duration.zero) {
+      _firstFrameMetricSent = true;
+      final elapsed = _visibleFirstFrameStopwatch?.elapsed;
+      if (elapsed != null) {
+        FeedVideoMetrics.event('first_frame', widget.data.videoUrl!.first, {
+          'elapsedMs': elapsed.inMilliseconds,
+          'cardIndex': widget.cardIndex,
+        });
+      }
+    }
 
     if (value.duration.inMilliseconds > 0) {
       _resolvedVideoDuration = value.duration;
@@ -3373,9 +3418,22 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     }
 
     if (controllerToDispose != null) {
+      final networkUrl = widget.data.videoUrl?.isNotEmpty == true
+          ? widget.data.videoUrl!.first
+          : null;
+      if (networkUrl != null) {
+        FeedVideoSourceCache.markPlaybackInactive(networkUrl);
+      }
       GlobalVideoController.unregister(controllerToDispose);
       controllerToDispose.removeListener(_onVideoControllerUpdate);
-      unawaited(controllerToDispose.dispose());
+      final shouldCacheAfterDispose =
+          networkUrl != null && widget.preloadDepthNotifier.value > 0;
+      unawaited(() async {
+        await controllerToDispose.dispose();
+        if (shouldCacheAfterDispose) {
+          FeedVideoSourceCache.warmNetworkSource(networkUrl);
+        }
+      }());
     }
 
     for (final controller in otherControllers) {
@@ -3397,8 +3455,8 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     });
   }
 
-  Future<void> _initializeVideos() async {
-    if (!_isCurrentCard) return;
+  Future<void> _initializeVideos({bool preloadOnly = false}) async {
+    if (!_isInPreloadWindow) return;
 
     final mediaItems = widget.data.mediaItems;
     final generation = ++_videoInitGeneration;
@@ -3424,15 +3482,13 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
 
       Object? lastError;
       var playbackSource = videoUrl;
+      final initializationStopwatch = Stopwatch()..start();
 
       try {
         if (isNetworkVideoUrl(videoUrl)) {
           playbackSource = await FeedVideoSourceCache.prepareNetworkSource(
             videoUrl,
           );
-          if (playbackSource == videoUrl) {
-            FeedVideoSourceCache.warmNetworkSource(videoUrl);
-          }
         }
         if (!mounted || generation != _videoInitGeneration) return;
 
@@ -3452,6 +3508,9 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
               mixWithOthers: hasMusic,
             );
             GlobalVideoController.register(_videoController!);
+            if (playbackSource == videoUrl && isNetworkVideoUrl(videoUrl)) {
+              FeedVideoSourceCache.markPlaybackActive(videoUrl);
+            }
 
             await _videoController!.initialize().timeout(
               const Duration(seconds: 12),
@@ -3484,6 +3543,15 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
               _videoInitFailed = false;
               _videoInitAutoRetryCount = 0;
             });
+            FeedVideoMetrics.event(
+              preloadOnly ? 'preload_ready' : 'controller_ready',
+              videoUrl,
+              {
+                'elapsedMs': initializationStopwatch.elapsedMilliseconds,
+                'cacheHit': playbackSource != videoUrl,
+                'cardIndex': widget.cardIndex,
+              },
+            );
 
             _startProgressTimer();
             unawaited(_resolveVideoDurationAfterInit(videoUrl, generation));
@@ -3602,8 +3670,9 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
 
   /// Initialize a video controller for a specific carousel index
   Future<void> _initializeCarouselVideo(int index, String videoUrl) async {
-    if (!_isCurrentCard || !mounted) return;
+    if (!_isInPreloadWindow || !mounted) return;
     if (_videoInitialized[index] == true) return;
+    final initializationStopwatch = Stopwatch()..start();
 
     // Check if music is present - if so, use mixWithOthers to prevent audio focus conflicts
     final hasMusic =
@@ -3615,9 +3684,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         playbackSource = await FeedVideoSourceCache.prepareNetworkSource(
           videoUrl,
         );
-        if (playbackSource == videoUrl) {
-          FeedVideoSourceCache.warmNetworkSource(videoUrl);
-        }
       }
 
       var controller = _createFeedVideoController(
@@ -3637,6 +3703,16 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         setState(() {
           _videoInitialized[index] = true;
         });
+        FeedVideoMetrics.event(
+          _isCurrentCard ? 'controller_ready' : 'preload_ready',
+          videoUrl,
+          {
+            'elapsedMs': initializationStopwatch.elapsedMilliseconds,
+            'cacheHit': playbackSource != videoUrl,
+            'cardIndex': widget.cardIndex,
+            'mediaIndex': index,
+          },
+        );
         unawaited(() async {
           final resolvedDuration = await resolveFeedVideoDuration(
             controller: controller,
@@ -3714,6 +3790,21 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         _currentMediaIndex == index) {
       final duration = _effectiveDuration(controller, carouselIndex: index);
       final position = effectiveVideoPosition(controller: controller);
+      if (!_firstFrameMetricSent &&
+          _isCurrentCard &&
+          controller.value.isPlaying &&
+          position > Duration.zero) {
+        _firstFrameMetricSent = true;
+        final elapsed = _visibleFirstFrameStopwatch?.elapsed;
+        final mediaItems = widget.data.mediaItems;
+        if (elapsed != null && index < mediaItems.length) {
+          FeedVideoMetrics.event('first_frame', mediaItems[index].url, {
+            'elapsedMs': elapsed.inMilliseconds,
+            'cardIndex': widget.cardIndex,
+            'mediaIndex': index,
+          });
+        }
+      }
       if (duration.inMilliseconds > 0) {
         if (controller.value.duration.inMilliseconds > 0) {
           _resolvedCarouselDurations[index] = controller.value.duration;
@@ -3805,7 +3896,14 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   void dispose() {
     widget.isVideoPlayingNotifier.removeListener(_onVideoPlayingChanged);
     widget.currentVideoIndexNotifier.removeListener(_onVideoPlayingChanged);
+    widget.preloadDepthNotifier.removeListener(_onVideoPlayingChanged);
     if (_videoController != null) {
+      final networkUrl = widget.data.videoUrl?.isNotEmpty == true
+          ? widget.data.videoUrl!.first
+          : null;
+      if (networkUrl != null) {
+        FeedVideoSourceCache.markPlaybackInactive(networkUrl);
+      }
       GlobalVideoController.unregister(_videoController!);
       _videoController!.removeListener(_onVideoControllerUpdate);
       _videoController!.dispose();

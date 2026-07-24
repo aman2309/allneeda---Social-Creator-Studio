@@ -53,34 +53,39 @@ class SocialRemakeStylePage extends StatelessWidget {
           children: [
             SizedBox(
               height: 78.h,
+              width: double.infinity,
               child: Stack(
-                alignment: Alignment.center,
                 children: [
-                  Positioned(
-                    left: 20.w,
-                    child: GestureDetector(
-                      onTap: () => context.pop(),
-                      child: Container(
-                        width: 40.w,
-                        height: 40.w,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.25),
-                          borderRadius: BorderRadius.circular(1000.r),
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white,
-                          size: 22.w,
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 20.w),
+                      child: GestureDetector(
+                        onTap: () => context.pop(),
+                        child: Container(
+                          width: 40.w,
+                          height: 40.w,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.25),
+                            borderRadius: BorderRadius.circular(1000.r),
+                          ),
+                          child: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: Colors.white,
+                            size: 22.w,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                  Text(
-                    'Choose style',
-                    style: AppTypography.h3.copyWith(
-                      color: Colors.white,
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.w700,
+                  Center(
+                    child: Text(
+                      'Choose style',
+                      style: AppTypography.h3.copyWith(
+                        color: Colors.white,
+                        fontSize: 24.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],

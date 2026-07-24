@@ -11,13 +11,16 @@ class ModeratorControlModel extends ModeratorControl {
   });
 
   factory ModeratorControlModel.fromJson(Map<String, dynamic> json) {
+    final permissions = json["permissions"];
+    final controls = permissions is Map<String, dynamic> ? permissions : json;
+
     return ModeratorControlModel(
-      canRemoveViewers: json["canRemoveViewers"] == true,
-      canAddModerator: json["canAddModerator"] == true,
-      canInviteGuests: json["canInviteGuests"] == true,
-      canAcceptGuestRequests: json["canAcceptGuestRequests"] == true,
-      canAddEffects: json["canAddEffects"] == true,
-      canShareLive: json["canShareLive"] == true,
+      canRemoveViewers: controls["canRemoveViewers"] == true,
+      canAddModerator: controls["canAddModerator"] == true,
+      canInviteGuests: controls["canInviteGuests"] == true,
+      canAcceptGuestRequests: controls["canAcceptGuestRequests"] == true,
+      canAddEffects: controls["canAddEffects"] == true,
+      canShareLive: controls["canShareLive"] == true,
     );
   }
 

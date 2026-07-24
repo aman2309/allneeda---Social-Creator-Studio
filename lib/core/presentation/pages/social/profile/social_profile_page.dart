@@ -970,7 +970,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     final errorMessage = profileProvider.errorMessage;
 
     return Scaffold(
-      backgroundColor: const Color(0xff111111),
+      backgroundColor: Colors.black,
       body: Center(
         child: profileProvider.isLoading
             ? const ThemedLoader()
@@ -1066,7 +1066,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xff111111),
+      backgroundColor: Colors.black,
       body: Stack(
         children: [
           SafeArea(
@@ -1086,65 +1086,60 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                             profileName: name,
                             name: name,
                             bio: bio,
+                            onRefreshTap: () => _refreshProfile(),
+                          ),
+                          SizedBox(height: 18.h),
+                          Divider(
+                            height: 1.h,
+                            thickness: 1,
+                            color: Colors.white.withOpacity(0.16),
+                          ),
+                          SizedBox(height: 18.h),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 4.w),
+                            child: _ProfileOverviewSection(
+                              profileImagePath: hasProfileImage
+                                  ? profileImagePath
+                                  : null,
+                              firstName: firstName,
+                              lastName: lastName,
+                              name: name,
+                              bio: bio,
+                              persona: persona,
+                              editLabel: editLabel,
+                              shareLabel: shareLabel,
+                              onEditTap: () async {
+                                await context.push(AppRoutes.socialProfileEdit);
+                                Future.delayed(
+                                  const Duration(seconds: 2),
+                                  () => profileProvider.loadProfile(
+                                    forceRefresh: true,
+                                  ),
+                                );
+                              },
+                              onShareTap: () {
+                                final shareText =
+                                    'Check out $name${bio != null ? '\n$bio' : ''}';
+                                Share.share(shareText);
+                              },
+                              isInfluencer: userProfile?.influencer != null,
+                              profileProvider: profileProvider,
+                              onSwitchProfilesTap: () =>
+                                  _showProfileSwitcher(profileProvider),
+                            ),
                           ),
                           SizedBox(height: 24.h),
-                          Container(
-                            padding: EdgeInsets.all(20.w),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1A1A1A),
-                              borderRadius: BorderRadius.circular(32.r),
-                            ),
-                            child: Column(
-                              children: [
-                                _ProfileOverviewSection(
-                                  profileImagePath: hasProfileImage
-                                      ? profileImagePath
-                                      : null,
-                                  firstName: firstName,
-                                  lastName: lastName,
-                                  name: name,
-                                  bio: bio,
-                                  persona: persona,
-                                  editLabel: editLabel,
-                                  shareLabel: shareLabel,
-                                  onEditTap: () async {
-                                    await context.push(
-                                      AppRoutes.socialProfileEdit,
-                                    );
-                                    Future.delayed(
-                                      const Duration(seconds: 2),
-                                      () => profileProvider.loadProfile(
-                                        forceRefresh: true,
-                                      ),
-                                    );
-                                  },
-                                  onShareTap: () {
-                                    final shareText =
-                                        'Check out $name${bio != null ? '\n$bio' : ''}';
-                                    Share.share(shareText);
-                                  },
-                                  isInfluencer: userProfile?.influencer != null,
-                                  profileProvider: profileProvider,
-                                ),
-                                SizedBox(height: 16.h),
-                                _BecomeInfluencerButton(
-                                  onTap: () async {
-                                    await context.push(
-                                      AppRoutes.socialBecomeCreator,
-                                    );
-                                    profileProvider.loadProfile(
-                                      forceRefresh: true,
-                                    );
-                                  },
-                                  followersCount: followersCount,
-                                ),
-                                SizedBox(height: 20.h),
-                                _ProfileStatsRow(stats: stats),
-                                SizedBox(height: 20.h),
-                                const _AlneedaStudioButton(),
-                              ],
-                            ),
+                          _ProfileStatsRow(stats: stats),
+                          SizedBox(height: 24.h),
+                          _CreatorProgressCard(
+                            followersCount: followersCount,
+                            onTap: () async {
+                              await context.push(AppRoutes.socialBecomeCreator);
+                              profileProvider.loadProfile(forceRefresh: true);
+                            },
                           ),
+                          SizedBox(height: 24.h),
+                          const _ProfileActionsRow(),
                           SizedBox(height: 24.h),
                         ],
                       ),
@@ -1305,7 +1300,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
         return RefreshIndicator(
           onRefresh: _refreshProfile,
           color: AppColors.dashboardPink,
-          backgroundColor: const Color(0xff111111),
+          backgroundColor: Colors.black,
           child: CustomScrollView(
             key: key,
             physics: const BouncingScrollPhysics(
@@ -1318,50 +1313,186 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     );
   }
 
-  // Widget _buildNestedTabScrollView({
-  //   required Key key,
-  //   required List<Widget> slivers,
-  // }) {
-  //   return Builder(
-  //     builder: (context) {
-  //       final tabSlivers = <Widget>[
-  //         SliverOverlapInjector(
-  //           handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-  //         ),
-  //         ...slivers,
-  //       ];
-  //       if (widget.showBottomNav) {
-  //         tabSlivers.add(SliverToBoxAdapter(child: SizedBox(height: 88.h)));
-  //       }
-  //       return RefreshIndicator(
-  //         onRefresh: _refreshProfile,
-  //         color: AppColors.dashboardPink,
-  //         backgroundColor: const Color(0xff111111),
-  //         child: CustomScrollView(
-  //           key: key,
-  //           physics: const BouncingScrollPhysics(
-  //             parent: AlwaysScrollableScrollPhysics(),
-  //           ),
-  //           slivers: tabSlivers,
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
+  Future<void> _showProfileSwitcher(ProfileProvider profileProvider) async {
+    if (profileProvider.profilePages.isEmpty &&
+        !profileProvider.isLoadingProfilePages) {
+      unawaited(profileProvider.loadProfilePages());
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.65),
+      builder: (_) => ChangeNotifierProvider.value(
+        value: profileProvider,
+        child: _ProfileSwitcherBottomSheet(
+          onProfileSelected: () {
+            _onProfileSessionChanged();
+            loadPageData();
+          },
+          onAccountCenterTap: () =>
+              context.push(AppRoutes.socialAccountSettings),
+        ),
+      ),
+    );
+  }
 }
 
 // ===========================================================================
 // Header widgets
 // ===========================================================================
 
-class _BecomeInfluencerButton extends StatelessWidget {
-  const _BecomeInfluencerButton({
-    required this.onTap,
-    required this.followersCount,
+class _CreatorProgressCard extends StatelessWidget {
+  const _CreatorProgressCard({required this.followersCount, this.onTap});
+  final int followersCount;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final double progress = (followersCount / 500).clamp(0.0, 1.0);
+    final int percentage = (progress * 100).toInt();
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 11.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFF092351),
+              borderRadius: BorderRadius.circular(28.r),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.info_outline, color: Colors.white, size: 18.w),
+                SizedBox(width: 10.w),
+                Flexible(
+                  child: Text(
+                    'Gain 500 followers to become a creator.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 16.h),
+          Stack(
+            children: [
+              Container(
+                height: 8.h,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF202020),
+                  borderRadius: BorderRadius.circular(100.r),
+                ),
+              ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  return Container(
+                    height: 8.h,
+                    width: constraints.maxWidth * progress,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF6366F1), Color(0xFFEC4899)],
+                      ),
+                      borderRadius: BorderRadius.circular(100.r),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+          SizedBox(height: 8.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              RichText(
+                text: TextSpan(
+                  style: TextStyle(color: Colors.white, fontSize: 14.sp),
+                  children: [
+                    TextSpan(
+                      text: '$followersCount/500',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const TextSpan(text: ' followers'),
+                  ],
+                ),
+              ),
+              Text(
+                '$percentage% complete',
+                style: TextStyle(color: Colors.white, fontSize: 14.sp),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileActionsRow extends StatelessWidget {
+  const _ProfileActionsRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _SmallGradientPillButton(
+                label: 'Creator studio',
+                icon: Icons.person_outline,
+                backgroundColor: const Color(0xFFFF2D7A),
+                onTap: () => context.push(AppRoutes.allneedaStudio),
+              ),
+            ),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: _SmallGradientPillButton(
+                label: 'Business Hub',
+                icon: Icons.campaign_outlined,
+                isOutlined: true,
+                onTap: () => context.push(AppRoutes.allneedaMarketingHub),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 12.h),
+        _WideGradientButton(
+          label: 'Creator studio',
+          icon: Icons.handshake_outlined,
+          gradient: const LinearGradient(
+            colors: [Color(0xFF064E3B), Color(0xFF065F46)],
+          ),
+          onTap: () {},
+        ),
+      ],
+    );
+  }
+}
+
+class _WideGradientButton extends StatelessWidget {
+  const _WideGradientButton({
+    required this.label,
+    required this.icon,
+    required this.gradient,
+    this.onTap,
   });
 
-  final VoidCallback onTap;
-  final int followersCount;
+  final String label;
+  final IconData icon;
+  final Gradient gradient;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1371,49 +1502,25 @@ class _BecomeInfluencerButton extends StatelessWidget {
         width: double.infinity,
         padding: EdgeInsets.symmetric(vertical: 12.h),
         decoration: BoxDecoration(
+          gradient: gradient,
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: const Color(0xFFFF2D7A)),
         ),
-        child: Center(
-          child: Text(
-            'Become an influencer',
-            style: TextStyle(
-              color: const Color(0xFFFF2D7A),
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w500,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 20.w, color: Colors.white),
+            SizedBox(width: 8.w),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w500,
+                color: Colors.white,
+              ),
             ),
-          ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class _AlneedaStudioButton extends StatelessWidget {
-  const _AlneedaStudioButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _SmallGradientPillButton(
-            label: 'Alneeda studio',
-            icon: Icons.person_outline,
-            backgroundColor: const Color(0xFFFF2D7A),
-            onTap: () => context.push(AppRoutes.allneedaStudio),
-          ),
-        ),
-        SizedBox(width: 12.w),
-        Expanded(
-          child: _SmallGradientPillButton(
-            label: 'Marketing Hub',
-            icon: Icons.campaign_outlined,
-            isOutlined: true,
-            onTap: () {},
-          ),
-        ),
-      ],
     );
   }
 }
@@ -1475,12 +1582,14 @@ class _ProfileQuickActions extends StatelessWidget {
     required this.profileName,
     this.name,
     this.bio,
+    this.onRefreshTap,
   });
 
   final bool isInfluencer;
   final String profileName;
   final String? name;
   final String? bio;
+  final VoidCallback? onRefreshTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1488,14 +1597,21 @@ class _ProfileQuickActions extends StatelessWidget {
       children: [
         Expanded(
           child: _RoundIconButton(
-            imagePath: 'assets/images/social/wallet.png',
+            imagePath: 'assets/icons/social/ic_earning_summery.png',
+            onTap: () => context.push(AppRoutes.socialInsightAnalytics),
+          ),
+        ),
+        SizedBox(width: 8.w),
+        Expanded(
+          child: _RoundIconButton(
+            imagePath: 'assets/icons/social/ic_wallet.png',
             onTap: () => context.push(AppRoutes.socialEarningsSummary),
           ),
         ),
         SizedBox(width: 8.w),
         Expanded(
           child: _RoundIconButton(
-            imagePath: 'assets/icons/social/share.png',
+            imagePath: 'assets/icons/social/share_icon_profile.png',
             onTap: () {
               final shareText =
                   'Check out ${profileName.isNotEmpty ? profileName : 'my profile'} on Mr Amani!'
@@ -1516,21 +1632,21 @@ class _ProfileQuickActions extends StatelessWidget {
         SizedBox(width: 8.w),
         Expanded(
           child: _RoundIconButton(
-            imagePath: 'assets/images/social/stash_link-solid.png',
+            imagePath: 'assets/icons/social/ic_connect.png',
             onTap: () => context.push(AppRoutes.socialConnectPage),
           ),
         ),
         SizedBox(width: 8.w),
         Expanded(
           child: _RoundIconButton(
-            icon: Icons.qr_code_2,
+            imagePath: 'assets/icons/social/ic_qr.png',
             onTap: () => SocialQrCodeDialog.show(context),
           ),
         ),
         SizedBox(width: 8.w),
         Expanded(
           child: _RoundIconButton(
-            icon: Icons.settings_outlined,
+            imagePath: 'assets/icons/social/ic_setting.png',
             onTap: () => context.push(AppRoutes.socialProfileSettings),
           ),
         ),
@@ -1553,9 +1669,9 @@ class _RoundIconButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 52.w,
+        height: 50.w,
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A1A),
+          color: const Color(0xFF111111),
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(color: Colors.white.withOpacity(0.1)),
         ),
@@ -1597,6 +1713,7 @@ class _ProfileOverviewSection extends StatelessWidget {
     required this.shareLabel,
     this.onEditTap,
     this.onShareTap,
+    this.onSwitchProfilesTap,
     this.isInfluencer = false,
     required this.profileProvider,
   });
@@ -1611,66 +1728,362 @@ class _ProfileOverviewSection extends StatelessWidget {
   final String shareLabel;
   final VoidCallback? onEditTap;
   final VoidCallback? onShareTap;
+  final VoidCallback? onSwitchProfilesTap;
   final bool isInfluencer;
   final ProfileProvider profileProvider;
 
   @override
   Widget build(BuildContext context) {
+    final handle =
+        '@${(firstName ?? '').toLowerCase()}${(lastName ?? '').toLowerCase()}';
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
-          onTap: () {
-            if (profileImagePath != null &&
-                profileImagePath!.isNotEmpty &&
-                profileImagePath!.startsWith('http')) {
-              Navigator.push(
-                context,
-                PageRouteBuilder(
-                  opaque: false,
-                  pageBuilder: (_, __, ___) => FullImageView(
-                    imageUrl: profileImagePath!,
-                    firstName: firstName,
-                    lastName: lastName,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            GestureDetector(
+              onTap: () {
+                if (profileImagePath != null &&
+                    profileImagePath!.isNotEmpty &&
+                    profileImagePath!.startsWith('http')) {
+                  Navigator.push(
+                    context,
+                    PageRouteBuilder(
+                      opaque: false,
+                      pageBuilder: (_, __, ___) => FullImageView(
+                        imageUrl: profileImagePath!,
+                        firstName: firstName,
+                        lastName: lastName,
+                      ),
+                    ),
+                  );
+                }
+              },
+              child: UserInitialsAvatar(
+                firstName: firstName,
+                lastName: lastName,
+                size: 72.w,
+                imageUrl: profileImagePath,
+                heroTag:
+                    profileImagePath != null &&
+                        profileImagePath!.startsWith('http')
+                    ? profileImagePath
+                    : null,
+              ),
+            ),
+            SizedBox(width: 16.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: 6.0),
+                    child: Text(
+                      name,
+                      style: AppTypography.h3.copyWith(
+                        fontSize: 18.sp,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 6.0),
+                    child: Text(
+                      handle,
+                      style: AppTypography.bodySmall.copyWith(
+                        fontSize: 14.sp,
+                        color: const Color(0xFF9E9E9E),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Image.asset(
+                        'assets/icons/social/platinum_badge.png',
+                        width: 36.w,
+                        height: 32.w,
+                        fit: BoxFit.contain,
+                      ),
+                      SizedBox(width: 2.w),
+                      Text(
+                        'Platinum',
+                        style: TextStyle(
+                          color: const Color(0xFF7984DF),
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onSwitchProfilesTap,
+              child: Container(
+                width: 36.w,
+                height: 36.w,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF111111),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.keyboard_arrow_down,
+                  color: Colors.white,
+                  size: 22.w,
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (bio != null && bio!.isNotEmpty) ...[
+          SizedBox(height: 16.h),
+          _ExpandableBio(bio: bio),
+        ],
+      ],
+    );
+  }
+}
+
+class _ProfileSwitcherBottomSheet extends StatelessWidget {
+  const _ProfileSwitcherBottomSheet({
+    required this.onProfileSelected,
+    required this.onAccountCenterTap,
+  });
+
+  final VoidCallback onProfileSelected;
+  final VoidCallback onAccountCenterTap;
+
+  String _handleFor(String name) {
+    final normalized = name.trim().toLowerCase().replaceAll(
+      RegExp(r'[^a-z0-9]+'),
+      '',
+    );
+    return '@${normalized.isEmpty ? 'profile' : normalized}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ProfileProvider>(
+      builder: (context, profileProvider, _) {
+        final user = profileProvider.userProfile;
+        final availableProfiles = profileProvider.getAvailableProfiles();
+        final profiles = <ProfileData>[];
+
+        if (availableProfiles.isEmpty && user != null) {
+          final personalName =
+              '${user.firstName.trim()} ${user.lastName.trim()}'.trim();
+          profiles.add(
+            ProfileData(
+              name: personalName.isEmpty ? 'User' : personalName,
+              avatarPath: user.userImage ?? '',
+            ),
+          );
+        }
+
+        profiles.addAll(availableProfiles);
+
+        if (profiles.isEmpty) {
+          profiles.add(
+            ProfileData(
+              name: profileProvider.profileName.isEmpty
+                  ? 'User'
+                  : profileProvider.profileName,
+              avatarPath: profileProvider.profileImagePath,
+              profilePageId: profileProvider.selectedProfilePageId,
+            ),
+          );
+        }
+
+        return Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.58,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.black,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(34.r)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(height: 14.h),
+              Container(
+                width: 78.w,
+                height: 5.h,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF242424),
+                  borderRadius: BorderRadius.circular(100.r),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(24.w, 24.h, 16.w, 22.h),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Switch profiles',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Icon(Icons.close, color: Colors.white, size: 26.w),
+                    ),
+                  ],
+                ),
+              ),
+              Divider(
+                height: 1,
+                thickness: 1,
+                color: Colors.white.withValues(alpha: 0.13),
+              ),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.fromLTRB(24.w, 22.h, 24.w, 18.h),
+                  itemCount: profiles.length,
+                  separatorBuilder: (_, __) => SizedBox(height: 14.h),
+                  itemBuilder: (context, index) {
+                    final profile = profiles[index];
+                    return _ProfileSwitcherRow(
+                      profile: profile,
+                      handle: _handleFor(profile.name),
+                      onTap: () async {
+                        await profileProvider.setSelectedProfile(
+                          name: profile.name,
+                          imagePath: profile.avatarPath,
+                          profilePageId: profile.profilePageId,
+                        );
+                        if (!context.mounted) return;
+                        Navigator.of(context).pop();
+                        onProfileSelected();
+                      },
+                    );
+                  },
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(24.w, 0, 24.w, 28.h),
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    onAccountCenterTap();
+                  },
+                  child: Container(
+                    height: 60.h,
+                    padding: EdgeInsets.symmetric(horizontal: 18.w),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF5A0828), Color(0xFF150008)],
+                      ),
+                      borderRadius: BorderRadius.circular(14.r),
+                      border: Border.all(
+                        color: const Color(0xFFFF2D7A).withValues(alpha: 0.32),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.person, color: Colors.white, size: 24.w),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Text(
+                            'Account center',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 17.sp,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.arrow_forward,
+                          color: Colors.white,
+                          size: 25.w,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              );
-            }
-          },
-          child: UserInitialsAvatar(
-            firstName: firstName,
-            lastName: lastName,
-            size: 96.w,
-            imageUrl: profileImagePath,
-            heroTag:
-                profileImagePath != null && profileImagePath!.startsWith('http')
-                ? profileImagePath
-                : null,
+              ),
+            ],
           ),
-        ),
-        SizedBox(height: 16.h),
-        Text(
-          name,
-          textAlign: TextAlign.center,
-          style: AppTypography.h3.copyWith(
-            fontSize: 20.sp,
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
+        );
+      },
+    );
+  }
+}
+
+class _ProfileSwitcherRow extends StatelessWidget {
+  const _ProfileSwitcherRow({
+    required this.profile,
+    required this.handle,
+    required this.onTap,
+  });
+
+  final ProfileData profile;
+  final String handle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final nameParts = profile.name.trim().split(RegExp(r'\s+'));
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Row(
+        children: [
+          UserInitialsAvatar(
+            firstName: nameParts.isEmpty ? '' : nameParts.first,
+            lastName: nameParts.length > 1
+                ? nameParts.sublist(1).join(' ')
+                : '',
+            size: 56.w,
+            imageUrl: profile.avatarPath,
           ),
-        ),
-        if (persona != null && persona!.isNotEmpty) ...[
-          SizedBox(height: 4.h),
-          Text(
-            persona!,
-            textAlign: TextAlign.center,
-            style: AppTypography.bodySmall.copyWith(
-              fontSize: 14.sp,
-              color: const Color(0xFF9E9E9E),
+          SizedBox(width: 14.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  profile.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  handle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: const Color(0xFF9E9E9E),
+                    fontSize: 15.sp,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
-        if (bio != null && bio!.isNotEmpty) _ExpandableBio(bio: bio),
-      ],
+      ),
     );
   }
 }
@@ -1887,7 +2300,7 @@ class _ProfileStickyHeaderDelegate extends SliverPersistentHeaderDelegate {
       builder: (context, _) {
         return SizedBox.expand(
           child: ColoredBox(
-            color: const Color(0xff111111),
+            color: Colors.black,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: _ProfileTabBar(controller: tabController),

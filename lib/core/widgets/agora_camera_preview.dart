@@ -27,6 +27,7 @@ class AgoraCameraPreview extends StatelessWidget {
         canvas: const VideoCanvas(
           uid: 0,
           renderMode: RenderModeType.renderModeHidden,
+          mirrorMode: VideoMirrorModeType.videoMirrorModeDisabled,
         ),
       ),
     );

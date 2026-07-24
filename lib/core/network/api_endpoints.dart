@@ -222,6 +222,7 @@ class ApiEndpoints {
       '/social/api/v2/follow/$userMongoId/followers';
   static String following(String userMongoId) =>
       '/social/api/v2/follow/$userMongoId/following';
+  static const String suggestedUsers = '/social/api/v2/follow/suggested';
 
   /// Get audience list by Live Mongo Id
   static String getLiveAudience(String liveMongoId) =>
@@ -396,6 +397,9 @@ class ApiEndpoints {
 
   static String moderatorControls(String liveId, String userId) =>
       "/social/api/v2/SocialMedia_Live/moderators/controls/$liveId/$userId";
+
+  static String moderatorControlsList(String liveId) =>
+      "/social/api/v2/SocialMedia_Live/moderators/controls/list/$liveId";
 
   /// ===============================
   /// LIVE SETTINGS

@@ -15,7 +15,6 @@ import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/constants/toast_messages.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
-import 'package:mr_amani_customer_app/core/utils/upload_notification_service.dart';
 import 'package:mr_amani_customer_app/core/utils/validators.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
@@ -177,47 +176,6 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
         : null;
   }
 
-  /// Uploads profile image in background. Shows notification, does not block UI.
-  Future<void> _uploadProfileImageInBackground({
-    required String filePath,
-    required ProfileProvider profileProvider,
-  }) async {
-    try {
-      final uploadResult = await _uploadFile(filePath);
-      final uploadedFile = uploadResult.fold((failure) => null, (file) => file);
-
-      if (!mounted) return;
-      UploadNotificationService.dismiss();
-
-      if (uploadedFile == null) {
-        AppSnackbar.showError(ToastMessages.uploadError, context: context);
-        return;
-      }
-
-      final imageUrl = uploadedFile.location.isNotEmpty
-          ? uploadedFile.location
-          : uploadedFile.url;
-
-      final success = await profileProvider.updateProfile(userImage: imageUrl);
-      if (mounted) {
-        if (success) {
-          setState(() {
-            _profileImageUrl = imageUrl;
-            _selectedImageFile = null;
-          });
-          AppSnackbar.showSuccess('Profile picture updated', context: context);
-        } else {
-          AppSnackbar.showError(ToastMessages.uploadError, context: context);
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        UploadNotificationService.dismiss();
-        AppSnackbar.showError(ToastMessages.uploadError, context: context);
-      }
-    }
-  }
-
   Future<void> _showPolicySheet(
     String fieldLabel,
     ValueChanged<ProfileFieldVisibility> onChanged,
@@ -287,12 +245,6 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                               _FormFieldWithPolicy(
                                 label: 'Name',
                                 controller: _nameController,
-                                readOnly: true,
-                                suffixIcon: Icon(
-                                  Icons.lock,
-                                  size: 20.w,
-                                  color: Colors.white,
-                                ),
                                 policyVisibility: _firstNamePolicy,
                                 onPolicyTap: () => _showPolicySheet(
                                   'Name',
@@ -426,6 +378,22 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                         if (!mounted) return;
 
                                         // Validate before save
+                                        final fullName = _nameController.text
+                                            .trim();
+                                        if (fullName.isEmpty) {
+                                          AppSnackbar.showError(
+                                            'Name is required',
+                                            context: context,
+                                          );
+                                          return;
+                                        }
+                                        final nameParts = fullName.split(
+                                          RegExp(r'\s+'),
+                                        );
+                                        final firstName = nameParts.first;
+                                        final lastName = nameParts.length > 1
+                                            ? nameParts.sublist(1).join(' ')
+                                            : '';
                                         final email = _emailController.text
                                             .trim();
                                         if (email.isNotEmpty) {
@@ -472,90 +440,58 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                             _selectedImageFile;
 
                                         try {
+                                          var imageUrl = _profileImageUrl;
                                           if (selectedImageFile != null) {
-                                            UploadNotificationService.show(
-                                              message:
-                                                  'Uploading profile picture...',
-                                            );
-                                            final dobToSend = _parseDob();
-                                            final success = await profileProvider
-                                                .updateProfile(
-                                                  dob: dobToSend,
-                                                  bio: _bioController.text
-                                                      .trim(),
-                                                  email: _emailController.text
-                                                      .trim(),
-                                                  address: _addressController
-                                                      .text
-                                                      .trim(),
-                                                  hobbies: _selectedHobbies,
-                                                  personType:
-                                                      _selectedPersonType,
-                                                  userImage: _profileImageUrl,
-                                                  firstNamePolicies:
-                                                      profileVisibilityToPolicy(
-                                                        _firstNamePolicy,
-                                                      ),
-                                                  lastNamePolicies:
-                                                      profileVisibilityToPolicy(
-                                                        _firstNamePolicy,
-                                                      ),
-                                                  phoneNoPolicies:
-                                                      profileVisibilityToPolicy(
-                                                        _phoneNoPolicy,
-                                                      ),
-                                                  dobPolicies:
-                                                      profileVisibilityToPolicy(
-                                                        _dobPolicy,
-                                                      ),
-                                                  emailPolicies:
-                                                      profileVisibilityToPolicy(
-                                                        _emailPolicy,
-                                                      ),
-                                                  addressPolicies:
-                                                      profileVisibilityToPolicy(
-                                                        _addressPolicy,
-                                                      ),
-                                                  hobbyPolicies:
-                                                      profileVisibilityToPolicy(
-                                                        _hobbyPolicy,
-                                                      ),
-                                                  bioPolicies:
-                                                      profileVisibilityToPolicy(
-                                                        _bioPolicy,
-                                                      ),
+                                            final uploadResult =
+                                                await _uploadFile(
+                                                  selectedImageFile.path,
                                                 );
-
-                                            if (mounted) {
+                                            final uploadedFile = uploadResult
+                                                .fold(
+                                                  (failure) => null,
+                                                  (file) => file,
+                                                );
+                                            if (!context.mounted) return;
+                                            if (uploadedFile == null) {
                                               setState(() {
                                                 _isSaving = false;
                                               });
-                                              if (success) {
-                                                AppSnackbar.showSuccess(
-                                                  ToastMessages.profileUpdated,
-                                                  context: context,
-                                                );
-                                              }
+                                              AppSnackbar.showError(
+                                                ToastMessages.uploadError,
+                                                context: context,
+                                              );
+                                              return;
                                             }
-                                            _uploadProfileImageInBackground(
-                                              filePath: selectedImageFile.path,
-                                              profileProvider: profileProvider,
-                                            );
-                                            return;
+                                            imageUrl =
+                                                uploadedFile.location.isNotEmpty
+                                                ? uploadedFile.location
+                                                : uploadedFile.url;
+                                            if (imageUrl.isEmpty) {
+                                              setState(() {
+                                                _isSaving = false;
+                                              });
+                                              AppSnackbar.showError(
+                                                ToastMessages.uploadError,
+                                                context: context,
+                                              );
+                                              return;
+                                            }
                                           }
 
                                           final dobToSend = _parseDob();
                                           final success = await profileProvider
                                               .updateProfile(
+                                                firstName: firstName,
+                                                lastName: lastName,
+                                                phoneNo: phone,
                                                 dob: dobToSend,
                                                 bio: _bioController.text.trim(),
-                                                email: _emailController.text
-                                                    .trim(),
+                                                email: email,
                                                 address: _addressController.text
                                                     .trim(),
                                                 hobbies: _selectedHobbies,
                                                 personType: _selectedPersonType,
-                                                userImage: _profileImageUrl,
+                                                userImage: imageUrl,
                                                 firstNamePolicies:
                                                     profileVisibilityToPolicy(
                                                       _firstNamePolicy,
@@ -590,28 +526,36 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                                     ),
                                               );
 
-                                          if (mounted) {
-                                            setState(() {
-                                              _isSaving = false;
-                                            });
+                                          if (!context.mounted) return;
+                                          setState(() {
+                                            _isSaving = false;
                                             if (success) {
-                                              AppSnackbar.showSuccess(
-                                                ToastMessages.profileUpdated,
-                                                context: context,
-                                              );
-                                              context.pop();
+                                              _profileImageUrl = imageUrl;
+                                              _selectedImageFile = null;
                                             }
-                                          }
-                                        } catch (e) {
-                                          if (mounted) {
-                                            UploadNotificationService.dismiss();
-                                            setState(() {
-                                              _isSaving = false;
-                                            });
+                                          });
+                                          if (success) {
+                                            AppSnackbar.showSuccess(
+                                              ToastMessages.profileUpdated,
+                                              context: context,
+                                            );
+                                            context.pop();
+                                          } else {
                                             AppSnackbar.showError(
-                                              ToastMessages.genericError,
+                                              profileProvider.errorMessage ??
+                                                  ToastMessages.genericError,
+                                              context: context,
                                             );
                                           }
+                                        } catch (e) {
+                                          if (!context.mounted) return;
+                                          setState(() {
+                                            _isSaving = false;
+                                          });
+                                          AppSnackbar.showError(
+                                            ToastMessages.genericError,
+                                            context: context,
+                                          );
                                         }
                                       },
                               ),

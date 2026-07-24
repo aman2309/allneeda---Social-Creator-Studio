@@ -121,6 +121,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/soc
 import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_professional_profile_setting_up_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_professional_profile_setup_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_profile_edit_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_insight_analytics_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_profile_photo_privacy_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/studio/allneeda_studio_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/studio/studio_settings_page.dart';
@@ -1322,6 +1323,11 @@ class AppRouter {
             shares: params['shares'] ?? '230',
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.socialInsightAnalytics,
+        name: 'socialInsightAnalytics',
+        builder: (context, state) => const SocialInsightAnalyticsPage(),
       ),
       GoRoute(
         path: AppRoutes.socialSoundDetail,

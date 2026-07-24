@@ -1,6 +1,5 @@
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
 import 'live_participant_tile.dart';
 
@@ -9,8 +8,6 @@ class AdaptiveLiveVideoGrid extends StatelessWidget {
   final RtcEngine engine;
   final String channelName;
   final int localUid;
-  final bool isHost;
-  final Function(String userId)? onRemoveGuest;
 
   const AdaptiveLiveVideoGrid({
     super.key,
@@ -18,8 +15,6 @@ class AdaptiveLiveVideoGrid extends StatelessWidget {
     required this.engine,
     required this.channelName,
     required this.localUid,
-    this.isHost = false,
-    this.onRemoveGuest,
   });
 
   @override
@@ -162,8 +157,6 @@ class AdaptiveLiveVideoGrid extends StatelessWidget {
       engine: engine,
       isLocal: p.agoraUid == localUid,
       channelName: channelName,
-      showRemoveButton: isHost,
-      onRemove: () => onRemoveGuest?.call(p.appUserId),
     );
   }
 }

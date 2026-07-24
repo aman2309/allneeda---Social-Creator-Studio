@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new/ffprobe_kit.dart';
 import 'package:ffmpeg_kit_flutter_new/return_code.dart';
@@ -20,12 +22,49 @@ class FeedVideoSourceCache {
   static final Map<String, Future<String?>> _downloadFutures = {};
   static Future<void> _remuxChain = Future.value();
   static Future<void> _downloadChain = Future.value();
+  static Future<void> _metadataChain = Future.value();
+  static const int maxCacheBytes = 400 * 1024 * 1024;
+  static const Duration maxCacheAge = Duration(days: 14);
+  static const String _metadataFileName = 'feed_video_cache_v2.json';
+  static final Set<String> _activePlaybackUrls = {};
+  static final Map<String, Timer> _warmTimers = {};
+
+  static void markPlaybackActive(String videoUrl) {
+    if (!isNetworkVideoUrl(videoUrl)) return;
+    _warmTimers.remove(videoUrl)?.cancel();
+    _activePlaybackUrls.add(videoUrl);
+  }
+
+  static void markPlaybackInactive(String videoUrl) {
+    _activePlaybackUrls.remove(videoUrl);
+  }
 
   /// Disk cache only — returns immediately with stream URL when no cache exists.
   static Future<String> prepareNetworkSource(String videoUrl) {
+    final stopwatch = Stopwatch()..start();
     return _prepareFutures.putIfAbsent(videoUrl, () async {
       try {
-        return resolvePlaybackSource(videoUrl);
+        // If a post-playback cache write is already fetching this URL, reuse
+        // that request instead of opening a second native-player HTTP stream.
+        final activeDownload = _downloadFutures[videoUrl];
+        if (activeDownload != null) {
+          final downloaded = await activeDownload;
+          if (downloaded != null) {
+            FeedVideoMetrics.cacheLookup(
+              videoUrl: videoUrl,
+              hit: true,
+              elapsed: stopwatch.elapsed,
+            );
+            return downloaded;
+          }
+        }
+        final source = await resolvePlaybackSource(videoUrl);
+        FeedVideoMetrics.cacheLookup(
+          videoUrl: videoUrl,
+          hit: source != videoUrl,
+          elapsed: stopwatch.elapsed,
+        );
+        return source;
       } finally {
         _prepareFutures.remove(videoUrl);
       }
@@ -35,7 +74,19 @@ class FeedVideoSourceCache {
   /// Background download for the next time this reel is opened.
   static void warmNetworkSource(String videoUrl) {
     if (!isNetworkVideoUrl(videoUrl)) return;
-    unawaited(downloadToCache(videoUrl));
+    // Never fetch a second copy while a native player is streaming this URL.
+    if (_activePlaybackUrls.contains(videoUrl)) {
+      FeedVideoMetrics.event('cache_warm_skipped_active', videoUrl);
+      return;
+    }
+    // Debounce cache writes while the user is rapidly scrolling. If the reel
+    // becomes active again, [markPlaybackActive] cancels this timer.
+    _warmTimers.remove(videoUrl)?.cancel();
+    _warmTimers[videoUrl] = Timer(const Duration(seconds: 3), () {
+      _warmTimers.remove(videoUrl);
+      if (_activePlaybackUrls.contains(videoUrl)) return;
+      unawaited(downloadToCache(videoUrl));
+    });
   }
 
   static Future<String?> remuxToCache(String videoUrl) {
@@ -60,6 +111,125 @@ class FeedVideoSourceCache {
         _downloadFutures.remove(videoUrl);
       }
     });
+  }
+
+  static Future<T> _withMetadataLock<T>(Future<T> Function() action) async {
+    final previous = _metadataChain;
+    final gate = Completer<void>();
+    _metadataChain = gate.future;
+    try {
+      await previous;
+      return await action();
+    } finally {
+      if (!gate.isCompleted) gate.complete();
+    }
+  }
+
+  static Future<File> _metadataFile() async {
+    final tempDir = await getTemporaryDirectory();
+    return File('${tempDir.path}/$_metadataFileName');
+  }
+
+  static Future<Map<String, dynamic>> _readMetadata() async {
+    try {
+      final file = await _metadataFile();
+      if (!await file.exists()) return {};
+      final decoded = jsonDecode(await file.readAsString());
+      return decoded is Map<String, dynamic> ? decoded : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static Future<void> _writeMetadata(Map<String, dynamic> metadata) async {
+    final file = await _metadataFile();
+    final part = File('${file.path}.part');
+    await part.writeAsString(jsonEncode(metadata), flush: true);
+    if (await file.exists()) await file.delete();
+    await part.rename(file.path);
+  }
+
+  static Future<bool> _metadataSaysValid(String videoUrl, File file) async {
+    return _withMetadataLock(() async {
+      final metadata = await _readMetadata();
+      final entry = metadata[videoUrl];
+      if (entry is! Map) return false;
+      final size = entry['size'];
+      final touchedAt = DateTime.tryParse(entry['touchedAt']?.toString() ?? '');
+      final expired =
+          touchedAt == null ||
+          DateTime.now().difference(touchedAt) > maxCacheAge;
+      final invalidSize =
+          size is! int || !await file.exists() || await file.length() != size;
+      if (expired || invalidSize) {
+        metadata.remove(videoUrl);
+        if (await file.exists()) {
+          try {
+            await file.delete();
+          } catch (_) {}
+        }
+        await _writeMetadata(metadata);
+        return false;
+      }
+      entry['touchedAt'] = DateTime.now().toUtc().toIso8601String();
+      await _writeMetadata(metadata);
+      return true;
+    });
+  }
+
+  static Future<void> _recordValidFile(String videoUrl, File file) async {
+    await _withMetadataLock(() async {
+      final metadata = await _readMetadata();
+      metadata[videoUrl] = {
+        'path': file.path,
+        'size': await file.length(),
+        'touchedAt': DateTime.now().toUtc().toIso8601String(),
+      };
+      await _evictLocked(metadata);
+      await _writeMetadata(metadata);
+    });
+  }
+
+  static Future<void> _evictLocked(Map<String, dynamic> metadata) async {
+    final entries = <MapEntry<String, Map<dynamic, dynamic>>>[];
+    for (final entry in metadata.entries) {
+      if (entry.value is Map) {
+        entries.add(MapEntry(entry.key, entry.value as Map));
+      }
+    }
+    entries.sort(
+      (a, b) => (a.value['touchedAt']?.toString() ?? '').compareTo(
+        b.value['touchedAt']?.toString() ?? '',
+      ),
+    );
+    var total = entries.fold<int>(
+      0,
+      (sum, entry) => sum + ((entry.value['size'] as num?)?.toInt() ?? 0),
+    );
+    final cutoff = DateTime.now().subtract(maxCacheAge);
+    for (final entry in entries) {
+      final touched = DateTime.tryParse(
+        entry.value['touchedAt']?.toString() ?? '',
+      );
+      if (total <= maxCacheBytes &&
+          touched != null &&
+          !touched.isBefore(cutoff)) {
+        continue;
+      }
+      final path = entry.value['path']?.toString();
+      final size = (entry.value['size'] as num?)?.toInt() ?? 0;
+      if (path != null) {
+        final file = File(path);
+        if (await file.exists()) {
+          try {
+            await file.delete();
+          } catch (_) {}
+        }
+      }
+      metadata.remove(entry.key);
+      total -= size;
+      FeedVideoMetrics.event('cache_evicted', entry.key);
+    }
   }
 
   /// One download at a time — parallel full-video fetches exhaust heap on Android.
@@ -117,13 +287,13 @@ Future<bool> isFragmentedMp4NetworkUrl(
 
 Future<String> _remuxCachePath(String videoUrl) async {
   final tempDir = await getTemporaryDirectory();
-  final cacheKey = videoUrl.hashCode.abs().toRadixString(16);
+  final cacheKey = sha256.convert(utf8.encode(videoUrl)).toString();
   return '${tempDir.path}/feed_remux_$cacheKey.mp4';
 }
 
 Future<String> _downloadCachePath(String videoUrl) async {
   final tempDir = await getTemporaryDirectory();
-  final cacheKey = videoUrl.hashCode.abs().toRadixString(16);
+  final cacheKey = sha256.convert(utf8.encode(videoUrl)).toString();
   return '${tempDir.path}/feed_dl_$cacheKey.mp4';
 }
 
@@ -156,7 +326,9 @@ Future<String?> downloadNetworkVideoForPlayback(
   final outputPath = await _downloadCachePath(videoUrl);
   final outputFile = File(outputPath);
 
-  if (await _isValidLocalPlaybackFile(outputFile)) {
+  if (await FeedVideoSourceCache._metadataSaysValid(videoUrl, outputFile) ||
+      await _isValidLocalPlaybackFile(outputFile)) {
+    await FeedVideoSourceCache._recordValidFile(videoUrl, outputFile);
     return outputPath;
   }
   if (await outputFile.exists()) {
@@ -173,17 +345,27 @@ Future<String?> downloadNetworkVideoForPlayback(
       return null;
     }
 
-    final sink = outputFile.openWrite();
+    final partFile = File('$outputPath.part');
+    if (await partFile.exists()) await partFile.delete();
+    final sink = partFile.openWrite();
     await response.timeout(timeout).forEach(sink.add).whenComplete(sink.close);
 
-    if (await _isValidLocalPlaybackFile(outputFile)) {
+    if (await _isValidLocalPlaybackFile(partFile)) {
+      await partFile.rename(outputPath);
+      await FeedVideoSourceCache._recordValidFile(videoUrl, outputFile);
       return outputPath;
     }
-    if (await outputFile.exists()) {
-      await outputFile.delete();
+    if (await partFile.exists()) {
+      await partFile.delete();
     }
   } catch (e) {
     debugPrint('downloadNetworkVideoForPlayback failed: $e');
+    final partFile = File('$outputPath.part');
+    if (await partFile.exists()) {
+      try {
+        await partFile.delete();
+      } catch (_) {}
+    }
     if (await outputFile.exists()) {
       try {
         await outputFile.delete();
@@ -257,12 +439,51 @@ Future<String> resolvePlaybackSource(String videoUrl) async {
 
   final downloadPath = await _downloadCachePath(videoUrl);
   final downloadFile = File(downloadPath);
-  if (await downloadFile.exists() &&
-      await _isValidLocalPlaybackFile(downloadFile)) {
+  if (await FeedVideoSourceCache._metadataSaysValid(videoUrl, downloadFile) ||
+      (await downloadFile.exists() &&
+          await _isValidLocalPlaybackFile(downloadFile))) {
+    await FeedVideoSourceCache._recordValidFile(videoUrl, downloadFile);
     return downloadPath;
   }
 
   return videoUrl;
+}
+
+class FeedVideoMetrics {
+  FeedVideoMetrics._();
+
+  /// Production analytics can register a sink without coupling this utility to
+  /// a specific analytics SDK.
+  static void Function(Map<String, Object?> metric)? reporter;
+
+  static void event(
+    String name,
+    String videoUrl, [
+    Map<String, Object?> data = const {},
+  ]) {
+    final metric = <String, Object?>{
+      'metric': 'feed_video',
+      'event': name,
+      'urlHash': sha256
+          .convert(utf8.encode(videoUrl))
+          .toString()
+          .substring(0, 12),
+      ...data,
+    };
+    reporter?.call(metric);
+    if (kDebugMode) debugPrint(jsonEncode(metric));
+  }
+
+  static void cacheLookup({
+    required String videoUrl,
+    required bool hit,
+    required Duration elapsed,
+  }) {
+    event('cache_lookup', videoUrl, {
+      'hit': hit,
+      'elapsedMs': elapsed.inMilliseconds,
+    });
+  }
 }
 
 @Deprecated('Use resolvePlaybackSource')

@@ -31,6 +31,7 @@ class _SocialPostsScrollPageState extends State<SocialPostsScrollPage> {
   late final PageController _pageController;
   final ValueNotifier<bool> _isVideoPlayingNotifier = ValueNotifier(false);
   final ValueNotifier<int> _currentVideoIndexNotifier = ValueNotifier(0);
+  final ValueNotifier<int> _videoPreloadDepthNotifier = ValueNotifier(1);
   final Map<int, Map<String, dynamic>> _engagementUpdates = {};
   final Set<int> _recordedViewPostIds = {};
 
@@ -57,6 +58,7 @@ class _SocialPostsScrollPageState extends State<SocialPostsScrollPage> {
     _pageController.dispose();
     _isVideoPlayingNotifier.dispose();
     _currentVideoIndexNotifier.dispose();
+    _videoPreloadDepthNotifier.dispose();
     super.dispose();
   }
 
@@ -140,6 +142,7 @@ class _SocialPostsScrollPageState extends State<SocialPostsScrollPage> {
                   selectedTabIndex: 0,
                   isVideoPlayingNotifier: _isVideoPlayingNotifier,
                   currentVideoIndexNotifier: _currentVideoIndexNotifier,
+                  preloadDepthNotifier: _videoPreloadDepthNotifier,
                   cardIndex: index,
                   playbackSource: FeedPlaybackSource.overlay,
                   onEngagementChanged: _recordEngagementUpdate,

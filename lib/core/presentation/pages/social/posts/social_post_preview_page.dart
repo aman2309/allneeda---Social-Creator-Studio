@@ -524,7 +524,8 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _SideActionButton(
-                          iconAsset: 'assets/icons/social/like.svg',
+                          iconAsset:
+                              'assets/icons/social/home_feed/ic_heart.png',
                           label: '6.3k',
                           onTap: () {
                             setState(() {
@@ -536,7 +537,8 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                         ),
                         SizedBox(height: 20.h),
                         _SideActionButton(
-                          iconAsset: 'assets/icons/social/comment.svg',
+                          iconAsset:
+                              'assets/icons/social/home_feed/ic_comment.png',
                           label: '3k',
                           onTap: () {
                             showModalBottomSheet(
@@ -548,14 +550,14 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                               context: context,
                               backgroundColor: Colors.transparent,
                               isScrollControlled: true,
-                              builder: (context) =>
-                                   SocialCommentsBottomSheet(),
+                              builder: (context) => SocialCommentsBottomSheet(),
                             );
                           },
                         ),
                         SizedBox(height: 20.h),
                         _SideActionButton(
-                          iconAsset: 'assets/icons/social/gift.svg',
+                          iconAsset:
+                              'assets/icons/social/home_feed/ic_remake.png',
                           label: '200',
                           onTap: () {
                             setState(() {
@@ -566,7 +568,8 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                         ),
                         SizedBox(height: 20.h),
                         _SideActionButton(
-                          iconAsset: 'assets/icons/social/share.svg',
+                          iconAsset:
+                              'assets/icons/social/home_feed/ic_share.png',
                           label: '1.2k',
                           onTap: () async {
                             try {
@@ -591,7 +594,8 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                         ),
                         SizedBox(height: 20.h),
                         _SideActionButton(
-                          iconAsset: 'assets/icons/social/more_options.svg',
+                          iconAsset:
+                              'assets/icons/social/home_feed/ic_threedot.png',
                           onTap: () {
                             showModalBottomSheet(
                               context: context,
@@ -824,15 +828,24 @@ class _SideActionButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(14.r),
             ),
             child: Center(
-              child: SvgPicture.asset(
-                iconAsset,
-                width: 32.w,
-                height: 32.w,
-                colorFilter: const ColorFilter.mode(
-                  Colors.white,
-                  BlendMode.srcIn,
-                ),
-              ),
+              child: iconAsset.toLowerCase().endsWith('.svg')
+                  ? SvgPicture.asset(
+                      iconAsset,
+                      width: 32.w,
+                      height: 32.w,
+                      colorFilter: const ColorFilter.mode(
+                        Colors.white,
+                        BlendMode.srcIn,
+                      ),
+                    )
+                  : Image.asset(
+                      iconAsset,
+                      width: 32.w,
+                      height: 32.w,
+                      fit: BoxFit.contain,
+                      color: Colors.white,
+                      colorBlendMode: BlendMode.srcIn,
+                    ),
             ),
           ),
           SizedBox(height: 3.h),

@@ -12,8 +12,6 @@ class LiveParticipantTile extends StatelessWidget {
   final RtcEngine engine;
   final bool isLocal;
   final String channelName;
-  final VoidCallback? onRemove;
-  final bool showRemoveButton;
 
   const LiveParticipantTile({
     super.key,
@@ -21,18 +19,21 @@ class LiveParticipantTile extends StatelessWidget {
     required this.engine,
     required this.isLocal,
     required this.channelName,
-    this.onRemove,
-    this.showRemoveButton = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Consumer<SocialMediaLiveProvider>(
       builder: (context, provider, _) {
-        final isHostPaused = provider.participants
-            .any((p) => p.role == LiveParticipantRole.host && !p.isCameraEnabled);
-        final isSelfPaused = participant.role == LiveParticipantRole.host && !participant.isCameraEnabled;
-        final showPausedOverlay = isSelfPaused || (participant.role == LiveParticipantRole.host && isHostPaused);
+        final isHostPaused = provider.participants.any(
+          (p) => p.role == LiveParticipantRole.host && !p.isCameraEnabled,
+        );
+        final isSelfPaused =
+            participant.role == LiveParticipantRole.host &&
+            !participant.isCameraEnabled;
+        final showPausedOverlay =
+            isSelfPaused ||
+            (participant.role == LiveParticipantRole.host && isHostPaused);
 
         return Container(
           key: ValueKey('tile_${participant.agoraUid}'),
@@ -52,12 +53,6 @@ class LiveParticipantTile extends StatelessWidget {
               // Muted Indicator
               if (participant.isMicrophoneMuted)
                 Positioned(top: 8.h, right: 8.w, child: _buildMutedIndicator()),
-
-              // Remove Button
-              if (showRemoveButton &&
-                  !participant.isLocal &&
-                  participant.role != LiveParticipantRole.host)
-                Positioned(top: 8.h, left: 8.w, child: _buildRemoveButton()),
 
               // Connecting Overlay
               if (participant.connectionState ==
@@ -81,7 +76,7 @@ class LiveParticipantTile extends StatelessWidget {
           canvas: const VideoCanvas(
             uid: 0,
             renderMode: RenderModeType.renderModeHidden,
-            mirrorMode: VideoMirrorModeType.videoMirrorModeEnabled,
+            mirrorMode: VideoMirrorModeType.videoMirrorModeDisabled,
           ),
         ),
       );
@@ -189,20 +184,6 @@ class LiveParticipantTile extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: Icon(Icons.mic_off, color: Colors.white, size: 14.w),
-    );
-  }
-
-  Widget _buildRemoveButton() {
-    return GestureDetector(
-      onTap: onRemove,
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: const BoxDecoration(
-          color: Colors.red,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(Icons.close, color: Colors.white, size: 14.w),
-      ),
     );
   }
 

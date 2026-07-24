@@ -16,6 +16,7 @@ class AuthInterceptor extends Interceptor {
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
       if (kDebugMode) {
+        debugPrint('🔑 [USER_TOKEN_TRACK]: $token');
         debugPrint('🔑 AuthInterceptor: Adding token to request');
         final suffix = token.length > 6
             ? token.substring(token.length - 6)

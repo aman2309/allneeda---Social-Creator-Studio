@@ -60,6 +60,7 @@ class LiveViewerWidget extends StatefulWidget {
     this.externalIsPaused,
     this.showUI = true,
     this.onClose,
+    this.onLiveEnded,
     this.showCloseButton = true,
     this.topOffset,
     this.startTime,
@@ -99,6 +100,9 @@ class LiveViewerWidget extends StatefulWidget {
 
   /// Callback when the close/exit button is tapped
   final VoidCallback? onClose;
+
+  /// Callback when the active session reaches a terminal state.
+  final VoidCallback? onLiveEnded;
 
   /// Whether to show the close/exit button in the top bar
   final bool showCloseButton;
@@ -157,6 +161,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   StreamSubscription? _onRemovedSub;
   Timer? _moderatorControlsRefreshTimer;
   bool _invitedCohostPromotionStarted = false;
+  bool _terminalExitRequested = false;
+  bool _currentSessionInitialized = false;
+  late final Future<void> _socketInitialization;
 
   @override
   void initState() {
@@ -172,7 +179,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     )?.userProfile?.id;
 
     _initializeComments();
-    _initSocket();
+    _socketInitialization = _initSocket();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -255,11 +262,16 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       final status = _liveProvider!.sessionStatus;
       _rtcController.onSessionStatusChanged(status);
 
-      // Auto-pop when live ends or becomes terminal as requested by the user
-      if (status.isTerminal) {
-        if (mounted && widget.onClose != null) {
-          widget.onClose!();
-        }
+      // A terminal update can be emitted more than once while the provider tears
+      // down the socket/room. Exit only once so a second update cannot pop the
+      // route underneath the live screen and expose a blank page.
+      if (status.isTerminal &&
+          _currentSessionInitialized &&
+          !_terminalExitRequested &&
+          mounted &&
+          (widget.onLiveEnded != null || widget.onClose != null)) {
+        _terminalExitRequested = true;
+        (widget.onLiveEnded ?? widget.onClose)?.call();
       }
     }
   }
@@ -305,6 +317,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                 widget.socialMediaLiveId.toString(),
             ],
           );
+          _currentSessionInitialized = true;
+          _onLiveProviderUpdate();
         }
       }
     } catch (e) {
@@ -371,7 +385,11 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   void _onRtcUpdate() {
     if (mounted) {
       setState(() {
-        _isJoined = _rtcController.isJoined;
+        _isJoined = _isJoined || _rtcController.isJoined;
+        if (_isJoined) {
+          _statusMessage = null;
+          _agoraError = null;
+        }
       });
 
       // joinChannel() returns before Agora emits onJoinChannelSuccess. For an
@@ -398,6 +416,11 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     _isInitializingAgora = true;
 
     try {
+      // Do not inspect the shared provider's status until it has joined this
+      // live. It may still contain the terminal state of a previous session.
+      await _socketInitialization;
+      if (!mounted) return;
+
       if (mounted) {
         setState(() {
           _isJoined = false;
@@ -469,6 +492,16 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
           provider: provider,
           isAudioOnly: widget.isAudioOnly,
         );
+
+        // Agora's join request has been accepted. Keep the RTC controller's
+        // stricter callback-driven state for role promotion, but do not leave
+        // the viewing UI blocked if onJoinChannelSuccess is delayed.
+        if (mounted) {
+          setState(() {
+            _isJoined = true;
+            _statusMessage = null;
+          });
+        }
 
         _registerViewerJoin();
         await _tryStartInvitedCohost();
@@ -1197,25 +1230,29 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                               ),
                             ),
                           ],
-                          SizedBox(width: 8.w),
-                          GestureDetector(
-                            onTap: canInteract ? _toggleMute : null,
-                            child: Opacity(
-                              opacity: canInteract ? 1.0 : 0.5,
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.15),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  _isMuted ? Icons.volume_off : Icons.volume_up,
-                                  color: Colors.white,
-                                  size: 18,
+                          if (!widget.isModerator) ...[
+                            SizedBox(width: 8.w),
+                            GestureDetector(
+                              onTap: canInteract ? _toggleMute : null,
+                              child: Opacity(
+                                opacity: canInteract ? 1.0 : 0.5,
+                                child: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.15),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    _isMuted
+                                        ? Icons.volume_off
+                                        : Icons.volume_up,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                          ],
                         ],
                       );
                     },
@@ -1636,7 +1673,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   Widget _buildLiveContent() {
     return Consumer<SocialMediaLiveProvider>(
       builder: (context, provider, _) {
-        final joined = _rtcController.isJoined;
+        final joined = _isJoined || _rtcController.isJoined;
         final isHostOnline = !provider.sessionStatus.isTerminal;
         if (widget.isAudioOnly) {
           return Container(
@@ -1791,7 +1828,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                     _joinedChannelName ??
                     widget.channelName,
                 localUid: _rtcController.localAgoraUid ?? 0,
-                isHost: false,
               )
             else
               Container(color: Colors.black),

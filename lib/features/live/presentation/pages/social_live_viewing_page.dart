@@ -50,6 +50,24 @@ class SocialLiveViewingPage extends StatelessWidget {
               : (liveStream.antmediaStreamId ?? '').trim())
         : null;
 
+    void handleLiveEnded() {
+      if (!context.mounted) return;
+
+      // Invitation flows may not have a durable page underneath the live route.
+      // Send an invited co-host to a known-good app destination when the host
+      // ends the session, instead of revealing that transient/blank route.
+      if (invitedCohostCredentials != null) {
+        context.go(AppRoutes.dashboard);
+        return;
+      }
+
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(AppRoutes.dashboard);
+      }
+    }
+
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
@@ -78,7 +96,8 @@ class SocialLiveViewingPage extends StatelessWidget {
           useAntMediaStream: isAntMedia,
           antMediaStreamId: antMediaStreamId,
           showUI: true, // Show full interactive UI as per design
-          onClose: () => Navigator.of(context).pop(),
+          onClose: () => context.pop(),
+          onLiveEnded: handleLiveEnded,
           startTime: liveStream.createdAt,
           endTime: liveStream.status ? null : liveStream.updatedAt,
           isEnded: !liveStream.status,

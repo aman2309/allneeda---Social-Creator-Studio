@@ -362,10 +362,6 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
           engine: _liveStreamingService.engine!,
           channelName: _liveStreamingService.currentChannelName ?? '',
           localUid: 0,
-          isHost: true,
-          onRemoveGuest: (userId) {
-            context.read<SocialMediaLiveProvider>().removeCohost(userId);
-          },
         );
       },
     );

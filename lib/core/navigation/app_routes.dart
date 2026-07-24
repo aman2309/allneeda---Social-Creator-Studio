@@ -147,6 +147,7 @@ class AppRoutes {
   static const String socialEarningsDetails = '/social/earnings-details';
   static const String socialTransactionDetail = '/social/transaction-detail';
   static const String socialAnalyticsInsights = '/social/analytics-insights';
+  static const String socialInsightAnalytics = '/social/insight-analytics';
   static const String socialSoundDetail = '/social/sound/detail';
   static const String socialScanQr = '/social/scan-qr';
   static const String socialInviteRefer = '/social/invite-refer';
