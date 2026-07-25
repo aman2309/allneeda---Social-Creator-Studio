@@ -50,7 +50,7 @@ class _SocialNotificationPageState extends State<SocialNotificationPage> {
               Expanded(
                 child: Consumer<NotificationProvider>(
                   builder: (context, provider, _) {
-                    if (provider.isLoading) {
+                    if (provider.isLoading && provider.notifications.isEmpty) {
                       return const Center(child: ThemedLoader());
                     }
 
@@ -62,18 +62,29 @@ class _SocialNotificationPageState extends State<SocialNotificationPage> {
                     }
 
                     if (provider.notifications.isEmpty) {
-                      return Center(
-                        child: Text(
-                          'No notifications',
-                          style: AppTypography.bodyMedium.copyWith(
-                            color: Colors.white,
-                          ),
+                      return RefreshIndicator(
+                        onRefresh: provider.refreshNotifications,
+                        child: ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: [
+                            SizedBox(
+                              height: MediaQuery.sizeOf(context).height * 0.6,
+                              child: Center(
+                                child: Text(
+                                  'No notifications',
+                                  style: AppTypography.bodyMedium.copyWith(
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       );
                     }
 
                     return RefreshIndicator(
-                      onRefresh: () => provider.refreshNotifications(),
+                      onRefresh: provider.refreshNotifications,
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(
                           parent: BouncingScrollPhysics(),

@@ -1506,7 +1506,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
         await _repository.removeLiveAudience(liveId: liveId, userId: userId);
       } catch (e) {
         // If the user is already not in the live session, we ignore the error
-        // to avoid showing a confusing error snackbar to the host.
+        // because this is an expected disconnect during host shutdown.
         if (!e.toString().toLowerCase().contains(
           "user not found in this live session",
         )) {

@@ -702,7 +702,7 @@ class _LiveVideoCommentInputState extends State<_LiveVideoCommentInput> {
             // Comment Input Container
             Expanded(
               child: Container(
-                height: 48.h,
+                constraints: BoxConstraints(minHeight: 48.h, maxHeight: 88.h),
                 padding: EdgeInsets.symmetric(horizontal: 14.w),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.4),
@@ -716,6 +716,10 @@ class _LiveVideoCommentInputState extends State<_LiveVideoCommentInput> {
                         controller: widget.commentController,
                         focusNode: widget.focusNode,
                         enabled: widget.canInteract,
+                        minLines: 1,
+                        maxLines: 3,
+                        keyboardType: TextInputType.multiline,
+                        textInputAction: TextInputAction.newline,
                         onTap: () {
                           if (_showEmojiPicker) {
                             setState(() => _showEmojiPicker = false);
@@ -738,13 +742,6 @@ class _LiveVideoCommentInputState extends State<_LiveVideoCommentInput> {
                           disabledBorder: InputBorder.none,
                           isDense: true,
                         ),
-                        onSubmitted: (val) {
-                          if (widget.canInteract && val.trim().isNotEmpty) {
-                            widget.commentController.clear();
-                            widget.focusNode.unfocus();
-                            widget.onSendComment(val);
-                          }
-                        },
                       ),
                     ),
                     SizedBox(width: 8.w),

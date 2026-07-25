@@ -31,15 +31,15 @@ class SocialCameraBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Show the real camera feed when we're in Photo or Video mode and
-    // camera permission is granted. Otherwise, fall back to the
-    // provided background image (or a plain background color).
+    // Show the real camera feed when it is ready. While permission or camera
+    // initialization is pending, keep the surface plain so a static image does
+    // not flash before the live preview appears.
     return _buildCameraPreview();
   }
 
   Widget _buildCameraPreview() {
     if (!hasCameraPermission) {
-      return _buildFallbackBackground();
+      return _buildPlainBackground();
     }
 
     final controller = _activeController;
@@ -65,11 +65,11 @@ class SocialCameraBackground extends StatelessWidget {
     if (isPhotoMode || isVideoMode) {
       return Container(
         color: AppColors.cameraBackground,
-        child: const Center(child: const ThemedLoader(useLightColor: true)),
+        child: const Center(child: ThemedLoader(useLightColor: true)),
       );
     }
 
-    return _buildFallbackBackground();
+    return _buildPlainBackground();
   }
 
   bool _isControllerReadyForPreview(CameraController controller) {
@@ -80,17 +80,6 @@ class SocialCameraBackground extends StatelessWidget {
     }
   }
 
-  Widget _buildFallbackBackground() {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.cameraBackground,
-        image: backgroundImagePath.isNotEmpty
-            ? DecorationImage(
-                image: AssetImage(backgroundImagePath),
-                fit: BoxFit.cover,
-              )
-            : null,
-      ),
-    );
-  }
+  Widget _buildPlainBackground() =>
+      const ColoredBox(color: AppColors.cameraBackground);
 }

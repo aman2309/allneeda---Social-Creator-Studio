@@ -89,20 +89,6 @@ class _LiveShareSearchPageState extends State<LiveShareSearchPage> {
     if (success) {
       Navigator.pop(context, true);
       Navigator.pop(context, true);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: Colors.green,
-          content: Text("Invitation sent successfully"),
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: Colors.red,
-          content: Text(provider.error ?? "Something went wrong"),
-        ),
-      );
     }
   }
 

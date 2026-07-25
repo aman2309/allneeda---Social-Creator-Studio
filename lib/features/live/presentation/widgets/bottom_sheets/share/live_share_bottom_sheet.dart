@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
-import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/share/live_share_search_page.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/domain/usecases/get_all_friends.dart';
@@ -118,10 +117,6 @@ class _LiveShareBottomSheetState extends State<LiveShareBottomSheet> {
 
   Future<void> copyLink() async {
     await Clipboard.setData(ClipboardData(text: widget.shareText));
-
-    if (!mounted) return;
-
-    AppSnackbar.showSuccess("Copied", context: context);
   }
 
   @override

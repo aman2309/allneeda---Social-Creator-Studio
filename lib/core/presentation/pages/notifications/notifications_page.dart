@@ -47,7 +47,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               Expanded(
                 child: Consumer<NotificationProvider>(
                   builder: (context, provider, _) {
-                    if (provider.isLoading) {
+                    if (provider.isLoading && provider.notifications.isEmpty) {
                       return const Center(child: ThemedLoader());
                     }
 
@@ -73,19 +73,33 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     }
 
                     if (provider.notifications.isEmpty) {
-                      return Center(
-                        child: Text(
-                          'No notifications',
-                          style: AppTypography.bodyMedium.copyWith(
-                            color: Colors.grey,
-                          ),
+                      return RefreshIndicator(
+                        onRefresh: provider.refreshNotifications,
+                        child: ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: [
+                            SizedBox(
+                              height: MediaQuery.sizeOf(context).height * 0.6,
+                              child: Center(
+                                child: Text(
+                                  'No notifications',
+                                  style: AppTypography.bodyMedium.copyWith(
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       );
                     }
 
                     return RefreshIndicator(
-                      onRefresh: () => provider.refreshNotifications(),
+                      onRefresh: provider.refreshNotifications,
                       child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
+                        ),
                         padding: EdgeInsets.symmetric(horizontal: 20.w),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

@@ -707,18 +707,7 @@ class _ActiveLiveBroadcastOverlayState
           if (cohostUserId != null)
             GestureDetector(
               onTap: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                final success = await provider.removeCohost(cohostUserId);
-
-                if (!success && mounted) {
-                  messenger.showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        provider.error ?? "Unable to remove co-host",
-                      ),
-                    ),
-                  );
-                }
+                await provider.removeCohost(cohostUserId);
               },
               child: Container(
                 width: 89.w,

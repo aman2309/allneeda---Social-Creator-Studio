@@ -152,24 +152,12 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
         : (gift as GiftCardModel).coin;
 
     if (widget.userBalance > 0 && coinCost > widget.userBalance) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Insufficient balance. You need $coinCost coins.'),
-          backgroundColor: Colors.red,
-        ),
-      );
       return;
     }
 
     final isLive =
         widget.socialMediaLiveId != null || widget.liveMongoId != null;
     if (!isLive && widget.reelId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to send gift: missing reel or live ID'),
-          backgroundColor: Colors.red,
-        ),
-      );
       return;
     }
 
@@ -199,15 +187,7 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
         Navigator.of(context).pop();
         widget.onGiftSent?.call(gift);
       }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to send gift: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+    } catch (_) {
     } finally {
       if (mounted) {
         setState(() => _isSending = false);

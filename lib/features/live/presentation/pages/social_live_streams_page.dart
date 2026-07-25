@@ -7,7 +7,6 @@ import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
-import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_recording.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/social_media_live.dart';
@@ -78,7 +77,6 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
   /// Removes just that stream from the feed instead of forcing a full refetch.
   void _onHostOffline(String liveMongoId) {
     if (!mounted) return;
-    // AppSnackbar.showInfo('Live stream ended.', context: context);
     // Ideally the provider should handle removing this item from the list
     // For now, we can trigger a refresh or let the UI handle it if we had a local list
     // But since we're using Provider, we'll just let the user pull to refresh or wait for next fetch.
@@ -96,17 +94,6 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
       await friendProvider.refreshFriends();
       if (!mounted) return;
       setState(() {});
-      if (alreadySent) {
-        AppSnackbar.showInfo(
-          friendProvider.sendRequestFailureMessage,
-          context: context,
-        );
-      }
-    } else {
-      AppSnackbar.showError(
-        friendProvider.sendRequestFailureMessage,
-        context: context,
-      );
     }
   }
 

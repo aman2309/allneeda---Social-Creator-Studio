@@ -27,7 +27,6 @@ import 'package:mr_amani_customer_app/features/live/presentation/widgets/multi_g
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_session_timer.dart';
 import 'package:mr_amani_customer_app/core/utils/url_util.dart';
-import '../../../../core/utils/app_snackbar.dart';
 import '../../../../core/widgets/app_cached_network_image.dart';
 import 'social_live_comment_list.dart';
 import 'live_reaction_effects_overlay.dart';
@@ -217,7 +216,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
           if (!mounted) return;
           if (_rtcController.currentRole == LiveParticipantRole.coHost) {
             _rtcController.demoteToAudience();
-            AppSnackbar.showInfo('Host removed you from the stage');
           }
         });
       }
@@ -766,7 +764,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (ctx) => _RequestJoinBottomSheet(
+      builder: (_) => _RequestJoinBottomSheet(
         hostAvatar: widget.hostAvatarUrl,
         userAvatar: userAvatar,
         liveId: widget.liveMongoId,
@@ -774,15 +772,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
           final provider = context.read<SocialMediaLiveProvider>();
           final selfUserId = profileProvider?.userProfile?.id;
           if (selfUserId != null) {
-            final success = await provider.requestToJoinLive(
-              widget.liveMongoId,
-            );
-            if (!success && ctx.mounted) {
-              AppSnackbar.showError(
-                provider.error ?? 'Failed to send request. Please try again.',
-                context: ctx,
-              );
-            }
+            await provider.requestToJoinLive(widget.liveMongoId);
           }
         },
       ),
@@ -904,16 +894,10 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
           onPressed: provider.isRemovingViewer
               ? null
               : () async {
-                  final removed = await provider.removeLiveAudience(
+                  await provider.removeLiveAudience(
                     liveId: widget.liveMongoId,
                     userId: viewer.userId,
                   );
-                  if (!removed && context.mounted) {
-                    AppSnackbar.showError(
-                      provider.error ?? 'Unable to remove viewer',
-                      context: context,
-                    );
-                  }
                 },
           child: const Text(
             'Remove',
@@ -1353,7 +1337,10 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                       children: [
                                         Container(
                                           width: 180.w,
-                                          height: 48.h,
+                                          constraints: BoxConstraints(
+                                            minHeight: 48.h,
+                                            maxHeight: 88.h,
+                                          ),
                                           margin: EdgeInsets.only(bottom: 6.h),
                                           padding: EdgeInsets.symmetric(
                                             horizontal: 14.w,
@@ -1379,6 +1366,12 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                                       _commentController,
                                                   focusNode: _commentFocusNode,
                                                   enabled: canInteract,
+                                                  minLines: 1,
+                                                  maxLines: 3,
+                                                  keyboardType:
+                                                      TextInputType.multiline,
+                                                  textInputAction:
+                                                      TextInputAction.newline,
                                                   onTap: () {
                                                     if (_showEmojiPicker) {
                                                       setState(
@@ -1412,11 +1405,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                                         InputBorder.none,
                                                     isDense: true,
                                                   ),
-                                                  onSubmitted: (val) =>
-                                                      _sendComment(
-                                                        val,
-                                                        context,
-                                                      ),
                                                 ),
                                               ),
                                               SizedBox(width: 8.w),

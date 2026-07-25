@@ -136,6 +136,14 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
     });
   }
 
+  Future<void> _refreshConnections() async {
+    await Future.wait([
+      _load(_ConnectionType.following, refresh: true),
+      _load(_ConnectionType.followers, refresh: true),
+      _load(_ConnectionType.suggested, refresh: true),
+    ]);
+  }
+
   String _apiMessage(DioException error) {
     if (error.type == DioExceptionType.connectionError ||
         error.type == DioExceptionType.connectionTimeout ||
@@ -279,6 +287,7 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
               key: ValueKey('${type.name}-${user.mongoId}-${user.userId}'),
               user: user,
               type: type,
+              onFollowChanged: _refreshConnections,
             );
           },
         ),
@@ -288,9 +297,16 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
 }
 
 class _UserRow extends StatefulWidget {
-  const _UserRow({super.key, required this.user, required this.type});
+  const _UserRow({
+    super.key,
+    required this.user,
+    required this.type,
+    required this.onFollowChanged,
+  });
+
   final _ConnectionUser user;
   final _ConnectionType type;
+  final Future<void> Function() onFollowChanged;
 
   @override
   State<_UserRow> createState() => _UserRowState();
@@ -301,6 +317,18 @@ class _UserRowState extends State<_UserRow> {
   late String _resolvedMongoId = widget.user.mongoId;
   bool _muted = false;
   bool _busy = false;
+
+  @override
+  void didUpdateWidget(covariant _UserRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user.isFollowedByViewer != widget.user.isFollowedByViewer) {
+      _followed = widget.user.isFollowedByViewer;
+    }
+    if (oldWidget.user.mongoId != widget.user.mongoId &&
+        widget.user.mongoId.isNotEmpty) {
+      _resolvedMongoId = widget.user.mongoId;
+    }
+  }
 
   void _openProfile() {
     context.push(
@@ -349,14 +377,18 @@ class _UserRowState extends State<_UserRow> {
         : await provider.followUser(mongoId);
     if (!mounted) return;
     setState(() {
-      _busy = false;
       if (success) _followed = !_followed;
     });
     if (!success) {
+      setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(provider.error?.message ?? 'Please try again.')),
       );
+      return;
     }
+
+    await widget.onFollowChanged();
+    if (mounted) setState(() => _busy = false);
   }
 
   Future<String?> _getMongoId() async {
