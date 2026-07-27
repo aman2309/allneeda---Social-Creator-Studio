@@ -13,6 +13,7 @@ import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/social_live_comment_list.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 
 class RecordedLivePlayer extends StatefulWidget {
@@ -30,12 +31,16 @@ class RecordedLivePlayer extends StatefulWidget {
 }
 
 class _RecordedLivePlayerState extends State<RecordedLivePlayer>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, RouteAware {
   VideoPlayerController? _controller;
   bool _isInitialized = false;
   bool _hasError = false;
   String? _errorMessage;
   bool _wasPlayingBeforeBackground = false;
+  bool _wasPlayingBeforeRouteChange = false;
+  bool _isAppActive = true;
+  bool _isRouteVisible = true;
+  PageRoute<dynamic>? _subscribedRoute;
   late final CommentManager _commentManager;
   bool _isMuted = false;
 
@@ -46,6 +51,19 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
     _commentManager = sl<CommentManager>();
     _initializeController();
     _initializeComments();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute<dynamic> && route != _subscribedRoute) {
+      if (_subscribedRoute != null) {
+        appRouteObserver.unsubscribe(this);
+      }
+      _subscribedRoute = route;
+      appRouteObserver.subscribe(this, route);
+    }
   }
 
   Future<void> _initializeComments() async {
@@ -59,7 +77,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
   void didUpdateWidget(RecordedLivePlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isActive != oldWidget.isActive) {
-      if (widget.isActive) {
+      if (widget.isActive && _isRouteVisible && _isAppActive) {
         unawaited(_controller?.play());
       } else {
         unawaited(_controller?.pause());
@@ -69,6 +87,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isAppActive = state == AppLifecycleState.resumed;
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) return;
 
@@ -79,9 +98,28 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
       unawaited(controller.pause());
     } else if (state == AppLifecycleState.resumed &&
         widget.isActive &&
+        _isRouteVisible &&
         _wasPlayingBeforeBackground) {
       unawaited(controller.play());
     }
+  }
+
+  @override
+  void didPushNext() {
+    _isRouteVisible = false;
+    final controller = _controller;
+    _wasPlayingBeforeRouteChange =
+        controller?.value.isInitialized == true && controller!.value.isPlaying;
+    unawaited(controller?.pause());
+  }
+
+  @override
+  void didPopNext() {
+    _isRouteVisible = true;
+    if (widget.isActive && _isAppActive && _wasPlayingBeforeRouteChange) {
+      unawaited(_controller?.play());
+    }
+    _wasPlayingBeforeRouteChange = false;
   }
 
   Future<void> _initializeController() async {
@@ -133,7 +171,9 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
         _hasError = false;
         _errorMessage = null;
       });
-      if (widget.isActive) await controller.play();
+      if (widget.isActive && _isRouteVisible && _isAppActive) {
+        await controller.play();
+      }
       debugPrint(
         '[LIVE_REPLAY][READY] liveId=${widget.liveStream.id} '
         'duration=${controller.value.duration} size=${controller.value.size} '
@@ -192,8 +232,9 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
     if (hostIdStr == null || hostIdStr.isEmpty) return;
 
     final profileProvider = context.read<ProfileProvider>();
-    final myId = profileProvider.userProfile?.id ??
-        profileProvider.userProfile?.userId?.toString();
+    final myId =
+        profileProvider.userProfile?.id ??
+        profileProvider.userProfile?.userId.toString();
     final isOwnProfile = myId == hostIdStr;
 
     context.push(
@@ -227,6 +268,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    appRouteObserver.unsubscribe(this);
     _controller?.removeListener(_onControllerUpdate);
     _controller?.dispose();
     _commentManager.dispose();
@@ -398,10 +440,10 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
+                  color: Colors.white.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(25.r),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.1),
+                    color: Colors.white.withValues(alpha: 0.1),
                     width: 1,
                   ),
                 ),
@@ -420,7 +462,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
+                    color: Colors.white.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -466,7 +508,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
             child: Icon(
               Icons.play_arrow,
               size: 64.sp,
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha: 0.5),
             ),
           ),
 
@@ -493,7 +535,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
     return Center(
       child: Icon(
         Icons.person,
-        color: Colors.white.withOpacity(0.7),
+        color: Colors.white.withValues(alpha: 0.7),
         size: size ?? 20.w,
       ),
     );

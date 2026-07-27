@@ -212,10 +212,21 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
           }
         });
 
-        _onRemovedSub = _liveProvider?.onRemoved.listen((_) {
+        _onRemovedSub = _liveProvider?.onRemoved.listen((removedUserId) {
           if (!mounted) return;
-          if (_rtcController.currentRole == LiveParticipantRole.coHost) {
-            _rtcController.demoteToAudience();
+          final profile = Provider.of<ProfileProvider?>(context, listen: false);
+          final selfIds = <String>{
+            if (_userMongoId?.isNotEmpty == true) _userMongoId!,
+            if (profile?.userProfile?.id.isNotEmpty == true)
+              profile!.userProfile!.id,
+            if (profile?.userProfile != null)
+              profile!.userProfile!.userId.toString(),
+          };
+          if (_rtcController.currentRole == LiveParticipantRole.coHost &&
+              selfIds.contains(removedUserId)) {
+            // The backend already completed the removal. Only stop local
+            // publication; do not send a second leave mutation.
+            unawaited(_rtcController.demoteToAudience(notifyBackend: false));
           }
         });
       }
@@ -250,6 +261,19 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       return '${(count / 1000).toStringAsFixed(1)}k';
     }
     return count.toString();
+  }
+
+  bool _isHostCameraEnabled(SocialMediaLiveProvider provider) {
+    for (final participant in provider.participants) {
+      if (participant.role == LiveParticipantRole.host) {
+        return participant.isCameraEnabled;
+      }
+    }
+
+    // A participant snapshot can briefly contain only co-hosts. Do not treat a
+    // co-host with their camera off as the host, otherwise the viewer UI is
+    // covered by the live-paused overlay and the co-host cannot turn it on.
+    return true;
   }
 
   void _onLiveProviderUpdate() {
@@ -362,22 +386,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         debugPrint('LiveViewerWidget: Failed to register viewer join: $e');
       }
     });
-  }
-
-  void _registerViewerLeave() {
-    if (widget.liveMongoId.isEmpty) return;
-    final userMongoId = _userMongoId;
-    if (userMongoId == null || userMongoId.isEmpty) return;
-    ApiClient.instance
-        .post(
-          ApiEndpoints.removeUserFromSocialMediaLive(widget.liveMongoId),
-          data: {'userId': userMongoId},
-        )
-        .catchError(
-          (e) => debugPrint(
-            'LiveViewerWidget: Failed to register viewer leave: $e',
-          ),
-        );
   }
 
   void _onRtcUpdate() {
@@ -545,7 +553,12 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (widget.isEnded) return;
-    if (state == AppLifecycleState.paused) {
+    if (state == AppLifecycleState.detached) {
+      // Best-effort graceful departure. A hard process kill may not deliver
+      // this callback, so the backend must still expire presence from
+      // Socket/Agora disconnects.
+      unawaited(_rtcController.leaveSession());
+    } else if (state == AppLifecycleState.paused) {
       if (!_internalIsPaused) {
         if (mounted) {
           setState(() {
@@ -569,7 +582,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _registerViewerLeave();
     WakelockPlus.disable();
     _liveProvider?.removeListener(_onLiveProviderUpdate);
     _onAcceptedSub?.cancel();
@@ -913,23 +925,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     SocialMediaLiveProvider provider,
   ) {
     final controls = provider.moderatorControls ?? widget.moderatorControls!;
-    final isHostCameraEnabled = provider.participants
-        .firstWhere(
-          (p) => p.role == LiveParticipantRole.host,
-          orElse: () => provider.participants.isNotEmpty
-              ? provider.participants.first
-              : LiveParticipant(
-                  appUserId: '',
-                  agoraUid: 0,
-                  liveId: '',
-                  role: LiveParticipantRole.host,
-                  seatIndex: 0,
-                  displayName: '',
-                  connectionState: LiveParticipantConnectionState.connected,
-                  joinedAt: DateTime.now(),
-                ),
-        )
-        .isCameraEnabled;
+    final isHostCameraEnabled = _isHostCameraEnabled(provider);
 
     final canManageGuests =
         controls.canInviteGuests ||
@@ -1019,25 +1015,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                   child: Consumer<SocialMediaLiveProvider>(
                     builder: (context, provider, _) {
                       final isTerminal = provider.sessionStatus.isTerminal;
-                      final isHostCameraEnabled = provider.participants
-                          .firstWhere(
-                            (p) => p.role == LiveParticipantRole.host,
-                            orElse: () => provider.participants.isNotEmpty
-                                ? provider.participants.first
-                                : LiveParticipant(
-                                    appUserId: '',
-                                    agoraUid: 0,
-                                    liveId: '',
-                                    role: LiveParticipantRole.host,
-                                    seatIndex: 0,
-                                    displayName: '',
-                                    connectionState:
-                                        LiveParticipantConnectionState
-                                            .connected,
-                                    joinedAt: DateTime.now(),
-                                  ),
-                          )
-                          .isCameraEnabled;
+                      final isHostCameraEnabled = _isHostCameraEnabled(
+                        provider,
+                      );
                       final canInteract =
                           provider.sessionStatus.canInteract &&
                           isHostCameraEnabled;
@@ -1281,24 +1261,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                       return const SizedBox.shrink();
                     }
 
-                    final isHostCameraEnabled = provider.participants
-                        .firstWhere(
-                          (p) => p.role == LiveParticipantRole.host,
-                          orElse: () => provider.participants.isNotEmpty
-                              ? provider.participants.first
-                              : LiveParticipant(
-                                  appUserId: '',
-                                  agoraUid: 0,
-                                  liveId: '',
-                                  role: LiveParticipantRole.host,
-                                  seatIndex: 0,
-                                  displayName: '',
-                                  connectionState:
-                                      LiveParticipantConnectionState.connected,
-                                  joinedAt: DateTime.now(),
-                                ),
-                        )
-                        .isCameraEnabled;
+                    final isHostCameraEnabled = _isHostCameraEnabled(provider);
                     final canInteract =
                         provider.sessionStatus.canInteract &&
                         isHostCameraEnabled;
@@ -1567,24 +1530,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
               Positioned.fill(
                 child: Consumer<SocialMediaLiveProvider>(
                   builder: (context, provider, _) {
-                    final isHostCameraEnabled = provider.participants
-                        .firstWhere(
-                          (p) => p.role == LiveParticipantRole.host,
-                          orElse: () => provider.participants.isNotEmpty
-                              ? provider.participants.first
-                              : LiveParticipant(
-                                  appUserId: '',
-                                  agoraUid: 0,
-                                  liveId: '',
-                                  role: LiveParticipantRole.host,
-                                  seatIndex: 0,
-                                  displayName: '',
-                                  connectionState:
-                                      LiveParticipantConnectionState.connected,
-                                  joinedAt: DateTime.now(),
-                                ),
-                        )
-                        .isCameraEnabled;
+                    final isHostCameraEnabled = _isHostCameraEnabled(provider);
 
                     final isLivePaused =
                         provider.sessionStatus == LiveSessionStatus.paused ||
@@ -1783,23 +1729,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
             ),
           );
         }
-        final isHostCameraEnabled = provider.participants
-            .firstWhere(
-              (p) => p.role == LiveParticipantRole.host,
-              orElse: () => provider.participants.isNotEmpty
-                  ? provider.participants.first
-                  : LiveParticipant(
-                      appUserId: '',
-                      agoraUid: 0,
-                      liveId: '',
-                      role: LiveParticipantRole.host,
-                      seatIndex: 0,
-                      displayName: '',
-                      connectionState: LiveParticipantConnectionState.connected,
-                      joinedAt: DateTime.now(),
-                    ),
-            )
-            .isCameraEnabled;
+        final isHostCameraEnabled = _isHostCameraEnabled(provider);
 
         final isLivePaused =
             provider.sessionStatus == LiveSessionStatus.paused ||

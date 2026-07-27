@@ -8,6 +8,7 @@ import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/network/dio_client.dart';
+import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/core/widgets/user_initials_avatar.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/user_profile/domain/usecases/get_user_profile_by_id.dart';
@@ -37,6 +38,9 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
     with SingleTickerProviderStateMixin {
   static const _pageSize = 20;
   late final TabController _tabs;
+  int? _currentUserId;
+  String _currentUserMongoId = '';
+  bool _currentUserLoaded = false;
   final _states = {
     _ConnectionType.following: _ConnectionState(),
     _ConnectionType.followers: _ConnectionState(),
@@ -51,12 +55,24 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
       initialIndex: widget.initialTab.clamp(0, 2),
       vsync: this,
     );
+    _loadCurrentUser();
 
     // Keep all API-backed tabs warm. This avoids replacing an entire tab with
     // a loader while the TabBarView is animating between pages.
     _load(_ConnectionType.following);
     _load(_ConnectionType.followers);
     _load(_ConnectionType.suggested);
+  }
+
+  Future<void> _loadCurrentUser() async {
+    final userId = int.tryParse(await TokenStorage.getUserId() ?? '');
+    final mongoId = (await TokenStorage.getMongoUserId() ?? '').trim();
+    if (!mounted) return;
+    setState(() {
+      _currentUserId = userId;
+      _currentUserMongoId = mongoId;
+      _currentUserLoaded = true;
+    });
   }
 
   @override
@@ -283,11 +299,16 @@ class _SocialConnectionsPageState extends State<SocialConnectionsPage>
               );
             }
             final user = state.items[index];
+            final isCurrentUser =
+                (_currentUserId != null && user.userId == _currentUserId) ||
+                (_currentUserMongoId.isNotEmpty &&
+                    user.mongoId == _currentUserMongoId);
             return _UserRow(
               key: ValueKey('${type.name}-${user.mongoId}-${user.userId}'),
               user: user,
               type: type,
               onFollowChanged: _refreshConnections,
+              showActions: _currentUserLoaded && !isCurrentUser,
             );
           },
         ),
@@ -302,11 +323,13 @@ class _UserRow extends StatefulWidget {
     required this.user,
     required this.type,
     required this.onFollowChanged,
+    required this.showActions,
   });
 
   final _ConnectionUser user;
   final _ConnectionType type;
   final Future<void> Function() onFollowChanged;
+  final bool showActions;
 
   @override
   State<_UserRow> createState() => _UserRowState();
@@ -490,46 +513,48 @@ class _UserRowState extends State<_UserRow> {
             ),
           ),
           SizedBox(width: 10.w),
-          SizedBox(
-            height: 38.h,
-            child: FilledButton(
-              onPressed: _busy
-                  ? null
-                  : (_followed ? _openMessage : _toggleFollow),
-              style: FilledButton.styleFrom(
-                backgroundColor: _followed
-                    ? const Color(0xFF1E1E1E)
-                    : const Color(0xFFF9246B),
-                disabledBackgroundColor: const Color(0xFF1E1E1E),
-                padding: EdgeInsets.symmetric(horizontal: 22.w),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20.r),
+          if (widget.showActions) ...[
+            SizedBox(
+              height: 38.h,
+              child: FilledButton(
+                onPressed: _busy
+                    ? null
+                    : (_followed ? _openMessage : _toggleFollow),
+                style: FilledButton.styleFrom(
+                  backgroundColor: _followed
+                      ? const Color(0xFF1E1E1E)
+                      : const Color(0xFFF9246B),
+                  disabledBackgroundColor: const Color(0xFF1E1E1E),
+                  padding: EdgeInsets.symmetric(horizontal: 22.w),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
                 ),
+                child: _busy
+                    ? SizedBox.square(
+                        dimension: 16.r,
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        _followed
+                            ? 'Message'
+                            : (widget.type == _ConnectionType.followers
+                                  ? 'Follow back'
+                                  : 'Follow'),
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
               ),
-              child: _busy
-                  ? SizedBox.square(
-                      dimension: 16.r,
-                      child: const CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(
-                      _followed
-                          ? 'Message'
-                          : (widget.type == _ConnectionType.followers
-                                ? 'Follow back'
-                                : 'Follow'),
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
             ),
-          ),
-          SizedBox(width: 12.w),
-          _VerticalMoreIcon(onTap: _showMoreOptions),
+            SizedBox(width: 12.w),
+            _VerticalMoreIcon(onTap: _showMoreOptions),
+          ],
         ],
       ),
     );

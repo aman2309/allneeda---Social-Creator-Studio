@@ -41,6 +41,8 @@ class LiveViewerRtcController extends ChangeNotifier {
 
   bool _isHostOffline = false;
   bool _terminalCleanupStarted = false;
+  bool _coHostDepartureNotified = false;
+  bool _isDisposed = false;
 
   RtcEngine? get engine => _engine;
   bool get isJoined => _isJoined;
@@ -372,8 +374,8 @@ class LiveViewerRtcController extends ChangeNotifier {
       // 1. Get broadcaster token from backend
       late final String coHostToken;
       late final int coHostUid;
-      final bool usedInviteCredentials = credentials != null &&
-          credentials.channelName == _currentChannelName;
+      final bool usedInviteCredentials =
+          credentials != null && credentials.channelName == _currentChannelName;
 
       // Only use credentials if the channel name matches our active one.
       // If they mismatch, the credentials are for a different room and must be ignored
@@ -481,6 +483,7 @@ class LiveViewerRtcController extends ChangeNotifier {
       _isMicrophoneMuted = false;
       _currentRole = LiveParticipantRole.coHost;
       _joinState = GuestJoinState.coHost;
+      _coHostDepartureNotified = false;
 
       // Add local participant to registry
       final localParticipant = LiveParticipant(
@@ -503,29 +506,29 @@ class LiveViewerRtcController extends ChangeNotifier {
       provider.onLocalParticipantJoined(localParticipant);
       debugPrint('[LIVE_COHOST][REGISTRY_UPDATED]');
 
-      // If we didn't use the invite credentials (or they were null), we must notify the backend
-      // of our actual UID and channel so the host can render us.
-      if (!usedInviteCredentials) {
-        debugPrint('[LIVE_COHOST][NOTIFY_BACKEND_START]');
-        final joinedAck = await _socketService.notifyCoHostJoined(
-          liveId: liveId,
-          userId: userId,
-          agoraUid: coHostUid,
-          seatIndex: seatIndex,
-          role: 'coHost',
-          firstName: userName.split(' ').first,
-          lastName: userName.contains(' ') ? userName.split(' ').last : '',
-          userImage: userAvatar,
-        );
-        if (!joinedAck.success) {
-          if (joinedAck.code == 'LIVE_ENDED') {
-            await provider.handleLiveEnded(liveId: joinedAck.liveId ?? liveId);
-          }
-          throw StateError(
-            'Co-host join was not confirmed: '
-            '${joinedAck.code ?? joinedAck.message}',
-          );
+      // Acceptance only grants permission/credentials. Always confirm the
+      // actual broadcaster join after Agora publication is ready, including
+      // invitation-based joins. The backend should treat this mutation as
+      // idempotent and use it to update presence and recording layout.
+      debugPrint('[LIVE_COHOST][NOTIFY_BACKEND_START]');
+      final joinedAck = await _socketService.notifyCoHostJoined(
+        liveId: liveId,
+        userId: userId,
+        agoraUid: coHostUid,
+        seatIndex: seatIndex,
+        role: 'coHost',
+        firstName: userName.split(' ').first,
+        lastName: userName.contains(' ') ? userName.split(' ').last : '',
+        userImage: userAvatar,
+      );
+      if (!joinedAck.success) {
+        if (joinedAck.code == 'LIVE_ENDED') {
+          await provider.handleLiveEnded(liveId: joinedAck.liveId ?? liveId);
         }
+        throw StateError(
+          'Co-host join was not confirmed: '
+          '${joinedAck.code ?? joinedAck.message}',
+        );
       }
       debugPrint('[LIVE_COHOST][PROMOTION_SUCCESS]');
 
@@ -539,33 +542,30 @@ class LiveViewerRtcController extends ChangeNotifier {
     }
   }
 
-  Future<void> demoteToAudience() async {
+  Future<void> demoteToAudience({bool notifyBackend = true}) async {
     if (_engine == null) return;
 
     _joinState = GuestJoinState.demoting;
     notifyListeners();
 
-    await _engine!.stopPreview();
-    await _engine!.setClientRole(role: ClientRoleType.clientRoleAudience);
-    await _engine!.updateChannelMediaOptions(
-      const ChannelMediaOptions(
-        publishCameraTrack: false,
-        publishMicrophoneTrack: false,
-        clientRoleType: ClientRoleType.clientRoleAudience,
-      ),
-    );
-
-    // Notify backend
-    if (_localAgoraUid != null && _participants.containsKey(_localAgoraUid)) {
-      final p = _participants[_localAgoraUid!]!;
-      final repo = sl<SocialMediaLiveRepository>();
-      await repo.leaveCohost(liveId: p.liveId);
-      await _socketService.notifyCoHostLeft(
-        liveId: p.liveId,
-        userId: p.appUserId,
+    final localParticipant = _localCoHostParticipant;
+    try {
+      await _engine!.stopPreview();
+      await _engine!.updateChannelMediaOptions(
+        const ChannelMediaOptions(
+          publishCameraTrack: false,
+          publishMicrophoneTrack: false,
+          clientRoleType: ClientRoleType.clientRoleAudience,
+        ),
       );
+      await _engine!.setClientRole(role: ClientRoleType.clientRoleAudience);
+    } catch (e) {
+      debugPrint('[LIVE_COHOST][LOCAL_DEMOTION_ERROR] error=$e');
     }
 
+    if (notifyBackend && localParticipant != null) {
+      await _notifyCoHostDeparture(localParticipant);
+    }
     _currentRole = LiveParticipantRole.audience;
     _joinState = GuestJoinState.audience;
 
@@ -574,6 +574,53 @@ class LiveViewerRtcController extends ChangeNotifier {
     }
 
     notifyListeners();
+  }
+
+  LiveParticipant? get _localCoHostParticipant {
+    final uid = _localAgoraUid;
+    if (_currentRole != LiveParticipantRole.coHost || uid == null) return null;
+    return _participants[uid];
+  }
+
+  Future<void> _notifyCoHostDeparture(LiveParticipant participant) async {
+    if (_coHostDepartureNotified) return;
+    _coHostDepartureNotified = true;
+
+    // REST is authoritative and still works when the live socket is
+    // reconnecting. Socket notification is retained for immediate UI updates.
+    await Future.wait<void>([
+      _notifyCoHostDepartureByRest(participant),
+      _notifyCoHostDepartureBySocket(participant),
+    ]);
+  }
+
+  Future<void> _notifyCoHostDepartureByRest(LiveParticipant participant) async {
+    try {
+      await sl<SocialMediaLiveRepository>().leaveCohost(
+        liveId: participant.liveId,
+      );
+    } catch (e) {
+      debugPrint('[LIVE_COHOST][LEAVE_REST_ERROR] error=$e');
+    }
+  }
+
+  Future<void> _notifyCoHostDepartureBySocket(
+    LiveParticipant participant,
+  ) async {
+    try {
+      final ack = await _socketService.notifyCoHostLeft(
+        liveId: participant.liveId,
+        userId: participant.appUserId,
+      );
+      if (!ack.success) {
+        debugPrint(
+          '[LIVE_COHOST][LEAVE_SOCKET_REJECTED] '
+          'code=${ack.code} message=${ack.message}',
+        );
+      }
+    } catch (e) {
+      debugPrint('[LIVE_COHOST][LEAVE_SOCKET_ERROR] error=$e');
+    }
   }
 
   Future<void> toggleLocalMicrophone() async {
@@ -616,28 +663,34 @@ class LiveViewerRtcController extends ChangeNotifier {
     await _engine?.switchCamera();
   }
 
-  Future<void> leaveSession() async {
+  Future<void> leaveSession({bool notifyBackend = true}) async {
     debugPrint(
       '[LIVE_RTC][LEAVE_START] enginePresent=${_engine != null} '
       'role=$_currentRole joined=$_isJoined',
     );
+    final localParticipant = _localCoHostParticipant;
     _isJoined = false;
+    final departureFuture = notifyBackend && localParticipant != null
+        ? _notifyCoHostDeparture(localParticipant)
+        : Future<void>.value();
     if (_engine != null) {
       await _engine!.leaveChannel();
       await _engine!.release();
       _engine = null;
     }
+    await departureFuture;
     _isJoined = false;
     _participants.clear();
     _currentRole = LiveParticipantRole.audience;
     _joinState = GuestJoinState.audience;
     debugPrint('[LIVE_RTC][LEAVE_COMPLETE]');
-    notifyListeners();
+    if (!_isDisposed) notifyListeners();
   }
 
   @override
   void dispose() {
-    leaveSession();
+    _isDisposed = true;
+    unawaited(leaveSession());
     super.dispose();
   }
 }

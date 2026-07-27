@@ -40,6 +40,7 @@ class SocialLiveWithVideoView extends StatefulWidget {
     required this.recordingDuration,
     required this.commentManager,
     this.socialMediaLiveId,
+    this.liveMongoId,
     this.isStartingLive = false,
     required this.selectedModeIndex,
     required this.modeLabels,
@@ -77,6 +78,7 @@ class SocialLiveWithVideoView extends StatefulWidget {
   final ValueChanged<int> onModeTap;
   final CommentManager commentManager;
   final int? socialMediaLiveId;
+  final String? liveMongoId;
 
   // Camera preview widget
   final Widget? cameraPreview;
@@ -117,7 +119,6 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
   late final TextEditingController _hostCommentController;
 
   bool _isMuted = false;
-  bool _showCommentInput = true;
   final FocusNode _hostCommentFocusNode = FocusNode();
 
   @override
@@ -163,7 +164,13 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
           baseUrl: AppConstants.baseUrl,
           accessToken: token,
         );
-        await provider.joinLiveRoom(widget.socialMediaLiveId.toString());
+        await provider.joinLiveRoom(
+          widget.socialMediaLiveId.toString(),
+          aliases: [
+            if (widget.liveMongoId != null && widget.liveMongoId!.isNotEmpty)
+              widget.liveMongoId!,
+          ],
+        );
       }
     } catch (e) {
       debugPrint('SocialLiveWithVideoView: Socket init error - $e');
@@ -175,14 +182,13 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.isRecording && !widget.isRecording) {
       WakelockPlus.disable();
-      _showCommentInput = false;
       _hostCommentController.clear();
     } else if (!oldWidget.isRecording && widget.isRecording) {
       WakelockPlus.enable();
-      _showCommentInput = true;
     }
 
-    if (widget.socialMediaLiveId != oldWidget.socialMediaLiveId) {
+    if (widget.socialMediaLiveId != oldWidget.socialMediaLiveId ||
+        widget.liveMongoId != oldWidget.liveMongoId) {
       _checkInitializeCommentManager();
     }
   }
@@ -259,10 +265,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
         provider.onAgoraUserJoined(uid);
       }
 
-      if (_liveStreamingService.isStreaming) {
-        _showCommentInput = true;
-      } else if (!_liveStreamingService.isStreaming) {
-        _showCommentInput = false;
+      if (!_liveStreamingService.isStreaming) {
         _hostCommentController.clear();
       }
       setState(() {});
@@ -413,7 +416,6 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
                     commentManager: widget.commentManager,
                   ),
                 ),
-              if (widget.isRecording) const _LiveVideoGridOverlay(),
               SafeArea(
                 child: Stack(
                   children: [
@@ -436,14 +438,6 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
                         onRemoveMusic: widget.onRemoveSong,
                         onEffectsTap: widget.onEffectsTap,
                         onShareTap: widget.onShareTap,
-                        onChatTap: () {
-                          setState(
-                            () => _showCommentInput = !_showCommentInput,
-                          );
-                          if (_showCommentInput) {
-                            _hostCommentFocusNode.requestFocus();
-                          }
-                        },
                         onBringFriendsTap: widget.onBringFriendsTap,
                         onMoreTap: widget.onMoreTap,
                         onFlipCameraTap: widget.onCameraSwitchTap,
@@ -453,25 +447,6 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
                         onGoalTap: widget.onGoalTap,
                         isAudioLive: false,
                         liveId: _liveStreamingService.currentLiveMongoId ?? '',
-                      ),
-                    if (widget.isRecording &&
-                        _showCommentInput &&
-                        !sessionStatus.isTerminal)
-                      Positioned(
-                        left: 12.w,
-                        right: 12.w,
-                        bottom: 88.h,
-                        child: _LiveVideoCommentInput(
-                          commentController: _hostCommentController,
-                          focusNode: _hostCommentFocusNode,
-                          onSendComment: (message) async {
-                            await _sendComment(message);
-                          },
-                          onSendSticker: (url) async {
-                            await _sendSticker(url);
-                          },
-                          canInteract: sessionStatus.canInteract,
-                        ),
                       ),
                     // Terminal Overlay for Host (optional, but good for consistency)
                     // if (sessionStatus.isTerminal)
@@ -594,226 +569,6 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
           ),
         );
       },
-    );
-  }
-}
-
-class _LiveVideoGridOverlay extends StatelessWidget {
-  const _LiveVideoGridOverlay();
-  @override
-  Widget build(BuildContext context) {
-    return Positioned.fill(
-      child: CustomPaint(painter: _LiveVideoGridPainter()),
-    );
-  }
-}
-
-class _LiveVideoGridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white.withOpacity(0.3)
-      ..strokeWidth = 1.w
-      ..style = PaintingStyle.stroke;
-    final h1 = size.height * 0.294;
-    final h2 = size.height * 0.646;
-    final v1 = size.width * 0.2;
-    final v2 = size.width * 0.6;
-    canvas.drawLine(Offset(v1, 0), Offset(v1, size.height), paint);
-    canvas.drawLine(Offset(v2, 0), Offset(v2, size.height), paint);
-    canvas.drawLine(Offset(0, h1), Offset(size.width, h1), paint);
-    canvas.drawLine(Offset(0, h2), Offset(size.width, h2), paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _LiveVideoCommentInput extends StatefulWidget {
-  const _LiveVideoCommentInput({
-    required this.commentController,
-    required this.onSendComment,
-    required this.onSendSticker,
-    required this.focusNode,
-    this.canInteract = true,
-  });
-
-  final TextEditingController commentController;
-  final Future<void> Function(String message) onSendComment;
-  final Future<void> Function(String url) onSendSticker;
-  final FocusNode focusNode;
-  final bool canInteract;
-
-  @override
-  State<_LiveVideoCommentInput> createState() => _LiveVideoCommentInputState();
-}
-
-class _LiveVideoCommentInputState extends State<_LiveVideoCommentInput> {
-  bool _isTyping = false;
-  bool _showEmojiPicker = false;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.commentController.addListener(_handleTyping);
-  }
-
-  @override
-  void dispose() {
-    widget.commentController.removeListener(_handleTyping);
-    super.dispose();
-  }
-
-  void _handleTyping() {
-    final isTyping = widget.commentController.text.trim().isNotEmpty;
-    if (isTyping != _isTyping) {
-      setState(() {
-        _isTyping = isTyping;
-      });
-    }
-  }
-
-  void _toggleEmojiPicker() {
-    setState(() => _showEmojiPicker = !_showEmojiPicker);
-    if (_showEmojiPicker) {
-      widget.focusNode.unfocus();
-    } else {
-      widget.focusNode.requestFocus();
-    }
-  }
-
-  void _showStickerBottomSheet() {
-    widget.focusNode.unfocus();
-    LiveStickerBottomSheet.show(
-      context,
-      onStickerSelected: (sticker) {
-        widget.onSendSticker(sticker.url);
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            // Comment Input Container
-            Expanded(
-              child: Container(
-                constraints: BoxConstraints(minHeight: 48.h, maxHeight: 88.h),
-                padding: EdgeInsets.symmetric(horizontal: 14.w),
-                decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.4),
-                  borderRadius: BorderRadius.circular(23.r),
-                  border: Border.all(color: Colors.white.withOpacity(0.12)),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: widget.commentController,
-                        focusNode: widget.focusNode,
-                        enabled: widget.canInteract,
-                        minLines: 1,
-                        maxLines: 3,
-                        keyboardType: TextInputType.multiline,
-                        textInputAction: TextInputAction.newline,
-                        onTap: () {
-                          if (_showEmojiPicker) {
-                            setState(() => _showEmojiPicker = false);
-                          }
-                        },
-                        style: AppTypography.bodySmall.copyWith(
-                          color: Colors.white,
-                          fontSize: 14.sp,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'Comment',
-                          hintStyle: AppTypography.bodySmall.copyWith(
-                            color: Colors.white.withOpacity(0.5),
-                            fontSize: 14.sp,
-                          ),
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    GestureDetector(
-                      onTap: widget.canInteract ? _toggleEmojiPicker : null,
-                      child: Icon(
-                        _showEmojiPicker
-                            ? Icons.keyboard_rounded
-                            : Icons.sentiment_satisfied_alt,
-                        color: _showEmojiPicker
-                            ? const Color(0xFFFF467E)
-                            : Colors.white.withOpacity(0.8),
-                        size: 20.w,
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    GestureDetector(
-                      onTap: widget.canInteract
-                          ? _showStickerBottomSheet
-                          : null,
-                      child: Icon(
-                        Icons.sticky_note_2_outlined,
-                        color: Colors.white.withOpacity(0.8),
-                        size: 20.w,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            if (_isTyping) ...[
-              SizedBox(width: 10.w),
-              // Send Button with gradient
-              GestureDetector(
-                onTap: widget.canInteract
-                    ? () {
-                        final text = widget.commentController.text;
-                        if (text.trim().isNotEmpty) {
-                          widget.commentController.clear();
-                          widget.focusNode.unfocus();
-                          setState(() => _showEmojiPicker = false);
-                          widget.onSendComment(text);
-                        }
-                      }
-                    : null,
-                child: Container(
-                  width: 44.w,
-                  height: 44.w,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF27A7FF), Color(0xFFFF2F7B)],
-                      begin: Alignment.bottomLeft,
-                      end: Alignment.topRight,
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.arrow_upward,
-                    color: Colors.white,
-                    size: 22.w,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-        if (_showEmojiPicker) ...[
-          SizedBox(height: 8.h),
-          LiveInlineEmojiPicker(controller: widget.commentController),
-        ],
-      ],
     );
   }
 }

@@ -25,6 +25,10 @@ class LiveParticipantTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<SocialMediaLiveProvider>(
       builder: (context, provider, _) {
+        final canRenderVideo =
+            participant.isVideoAvailable &&
+            participant.isCameraEnabled &&
+            (isLocal || participant.agoraUid > 0);
         final isHostPaused = provider.participants.any(
           (p) => p.role == LiveParticipantRole.host && !p.isCameraEnabled,
         );
@@ -42,7 +46,7 @@ class LiveParticipantTile extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               // Video
-              if (participant.isVideoAvailable && participant.isCameraEnabled)
+              if (canRenderVideo)
                 _buildVideo()
               else
                 _buildPlaceholder(showPausedOverlay),
@@ -114,18 +118,19 @@ class LiveParticipantTile extends StatelessWidget {
           if (!participant.isCameraEnabled)
             Center(
               child: Container(
-                margin: EdgeInsets.only(top: 20.h),
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                 decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(4.r),
+                  color: Colors.black.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Text(
                   isPaused ? 'This live has paused' : 'Camera is off',
                   style: GoogleFonts.poppins(
-                    color: Colors.white70,
-                    fontSize: 10.sp,
+                    color: Colors.white,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w500,
                   ),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ),

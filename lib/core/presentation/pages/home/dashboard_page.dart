@@ -1857,6 +1857,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   bool _isVideoLoading = true;
   Stopwatch? _visibleFirstFrameStopwatch;
   bool _firstFrameMetricSent = false;
+  bool _hasRenderedFirstFrame = false;
   Timer? _progressUpdateTimer;
   bool _isVideoInitInProgress = false;
   bool _videoInitFailed = false;
@@ -3279,6 +3280,9 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         value.isPlaying &&
         value.position > Duration.zero) {
       _firstFrameMetricSent = true;
+      if (!_hasRenderedFirstFrame) {
+        setState(() => _hasRenderedFirstFrame = true);
+      }
       final elapsed = _visibleFirstFrameStopwatch?.elapsed;
       if (elapsed != null) {
         FeedVideoMetrics.event('first_frame', widget.data.videoUrl!.first, {
@@ -3411,6 +3415,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         _isVideoInitInProgress = false;
         _isVideoLoading = true;
         _videoInitFailed = false;
+        _hasRenderedFirstFrame = false;
         _resolvedVideoDuration = null;
       });
       // Wait for the frame to render so VideoPlayer widgets are removed
@@ -3466,6 +3471,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     _videoInitFailed = false;
     _isVideoInitialized = false;
     _isVideoLoading = true;
+    _hasRenderedFirstFrame = false;
     _resolvedVideoDuration = null;
     _resolvedCarouselDurations.clear();
     _playbackStartedAt = null;
@@ -4124,22 +4130,30 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       fit: StackFit.expand,
       children: [
         _buildVideoPosterLayer(),
-        FeedVideoSurface(
-          key: ValueKey(_videoController),
-          controller: _videoController!,
-          onTap: () {
-            if (_videoController == null || !_isVideoInitialized) return;
+        IgnorePointer(
+          ignoring: !_hasRenderedFirstFrame,
+          child: AnimatedOpacity(
+            opacity: _hasRenderedFirstFrame ? 1 : 0,
+            duration: const Duration(milliseconds: 120),
+            curve: Curves.easeOut,
+            child: FeedVideoSurface(
+              key: ValueKey(_videoController),
+              controller: _videoController!,
+              onTap: () {
+                if (_videoController == null || !_isVideoInitialized) return;
 
-            if (_videoController!.value.isPlaying) {
-              _videoController!.pause();
-              widget.isVideoPlayingNotifier.value = false;
-            } else {
-              _videoController!.play();
-              widget.isVideoPlayingNotifier.value = true;
-              widget.currentVideoIndexNotifier.value = widget.cardIndex;
-            }
-          },
-          onDoubleTap: _handleDoubleTapLike,
+                if (_videoController!.value.isPlaying) {
+                  _videoController!.pause();
+                  widget.isVideoPlayingNotifier.value = false;
+                } else {
+                  _videoController!.play();
+                  widget.isVideoPlayingNotifier.value = true;
+                  widget.currentVideoIndexNotifier.value = widget.cardIndex;
+                }
+              },
+              onDoubleTap: _handleDoubleTapLike,
+            ),
+          ),
         ),
       ],
     );
@@ -5599,36 +5613,40 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                   },
                   onCommentTap: () async {
                     final shouldResume = _shouldResumeAfterOverlay;
-                    await showModalBottomSheet(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(36.r),
-                        ),
-                      ),
-                      context: context,
-                      backgroundColor: Colors.transparent,
-                      isScrollControlled: true,
-                      builder: (bottomSheetContext) =>
-                          SocialCommentsBottomSheet(
-                            realPostId: widget.data.reelId,
-                            onCommentAdded: () {
-                              if (!mounted) return;
-                              setState(() {
-                                _currentComments =
-                                    (_currentComments ?? widget.data.comments) +
-                                    1;
-                              });
-                              _notifyEngagementChanged();
-                              final reelId = widget.data.reelId;
-                              if (reelId != null) {
-                                context
-                                    .read<SocialReelProvider>()
-                                    .incrementReelCommentCount(reelId);
-                              }
-                            },
+                    final resumeAfterComments =
+                        await showModalBottomSheet<bool>(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(36.r),
+                            ),
                           ),
-                    );
-                    await _resumePlaybackAfterOverlay(shouldResume);
+                          context: context,
+                          backgroundColor: Colors.transparent,
+                          isScrollControlled: true,
+                          builder: (bottomSheetContext) =>
+                              SocialCommentsBottomSheet(
+                                realPostId: widget.data.reelId,
+                                onCommentAdded: () {
+                                  if (!mounted) return;
+                                  setState(() {
+                                    _currentComments =
+                                        (_currentComments ??
+                                            widget.data.comments) +
+                                        1;
+                                  });
+                                  _notifyEngagementChanged();
+                                  final reelId = widget.data.reelId;
+                                  if (reelId != null) {
+                                    context
+                                        .read<SocialReelProvider>()
+                                        .incrementReelCommentCount(reelId);
+                                  }
+                                },
+                              ),
+                        );
+                    if (resumeAfterComments != false) {
+                      await _resumePlaybackAfterOverlay(shouldResume);
+                    }
                   },
                   onMoreTap: _showMoreOptionsSheet,
                   onMusicTap:
@@ -7819,6 +7837,7 @@ DashboardFeedItemData mapReelToDashboardFeedItem(
 
   return DashboardFeedItemData(
     imageAssets: imageUrls,
+    videoPosterUrl: reel.coverImage.isNotEmpty ? reel.coverImage : null,
     creatorAvatar: creatorAvatar,
     creatorNameKey: creatorName,
     creatorSubtitleKey: creatorSubtitle,
@@ -7958,6 +7977,7 @@ VideoPlayerController _createFeedVideoController(
 class DashboardFeedItemData {
   const DashboardFeedItemData({
     required this.imageAssets,
+    this.videoPosterUrl,
     required this.creatorAvatar,
     required this.creatorNameKey,
     required this.creatorSubtitleKey,
@@ -8035,6 +8055,7 @@ class DashboardFeedItemData {
   });
 
   final List<String> imageAssets;
+  final String? videoPosterUrl;
   final bool isPendingUpload;
   final bool isAudioPost;
 
@@ -8070,7 +8091,10 @@ class DashboardFeedItemData {
   final String? creatorMongoId;
 
   /// Get the first/primary image asset for backwards compatibility
-  String get imageAsset => imageAssets.isNotEmpty ? imageAssets.first : '';
+  String get imageAsset {
+    if (imageAssets.isNotEmpty) return imageAssets.first;
+    return videoPosterUrl ?? '';
+  }
 
   /// Check if this post has multiple images
   bool get hasMultipleImages => imageAssets.length > 1;

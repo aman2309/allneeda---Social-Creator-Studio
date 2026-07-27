@@ -29,6 +29,7 @@ import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/crea
 import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/update_reel.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/utils/create_reel_text_helper.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
+import 'package:video_thumbnail/video_thumbnail.dart';
 
 class CreatePostService {
   static Map<String, dynamic>? _tiktokOptionsForShareTo(List<String>? shareTo) {
@@ -118,6 +119,64 @@ class CreatePostService {
       return Left(
         ServerFailure(message: 'Failed to load asset image: ${e.toString()}'),
       );
+    }
+  }
+
+  /// Extracts the first frame from [videoPath], uploads it, and returns its URL.
+  static Future<Either<Failure, String>> _uploadVideoCoverImage(
+    String videoPath,
+    UploadFile uploadFileUseCase, {
+    void Function(int percent)? onProgress,
+  }) async {
+    Directory? tempDirectory;
+    try {
+      tempDirectory = await Directory.systemTemp.createTemp(
+        'reel_video_cover_',
+      );
+      final thumbnailPath = await VideoThumbnail.thumbnailFile(
+        video: videoPath,
+        thumbnailPath: tempDirectory.path,
+        imageFormat: ImageFormat.JPEG,
+        maxWidth: 1080,
+        quality: 85,
+        timeMs: 0,
+      );
+
+      if (thumbnailPath == null || thumbnailPath.isEmpty) {
+        return const Left(
+          ServerFailure(message: 'Could not extract the video cover image.'),
+        );
+      }
+
+      final thumbnailFile = File(thumbnailPath);
+      if (!await thumbnailFile.exists()) {
+        return const Left(
+          ServerFailure(message: 'The generated video cover image is missing.'),
+        );
+      }
+
+      final uploadResult = await uploadFileUseCase(
+        thumbnailFile.path,
+        onProgress: onProgress,
+      );
+      return uploadResult.fold(
+        (failure) => Left(failure),
+        (uploadedFile) => Right(uploadedFile.url),
+      );
+    } catch (error) {
+      return Left(
+        ServerFailure(
+          message: 'Failed to create the video cover image: $error',
+        ),
+      );
+    } finally {
+      try {
+        if (tempDirectory != null && await tempDirectory.exists()) {
+          await tempDirectory.delete(recursive: true);
+        }
+      } catch (_) {
+        // Ignore temporary thumbnail cleanup errors.
+      }
     }
   }
 
@@ -709,6 +768,7 @@ class CreatePostService {
 
       // Count total uploads for progress
       int totalUploads = processedImages.length + videosForUpload.length;
+      if (videosForUpload.isNotEmpty) totalUploads++;
       if (isAudioPost) totalUploads++;
       if (effectImage != null &&
           effectImage.isNotEmpty &&
@@ -920,6 +980,30 @@ class CreatePostService {
       }
       if (hasError) return;
 
+      // --------------------- 3A. VIDEO COVER IMAGE UPLOAD ---------------------
+      String? videoCoverImageUrl;
+      if (videosForUpload.isNotEmpty) {
+        final coverUploadResult =
+            await CreatePostService._uploadVideoCoverImage(
+              videosForUpload.first.path,
+              uploadFileUseCase,
+              onProgress: (p) => updateProgress(p),
+            );
+        coverUploadResult.fold(
+          (failure) {
+            AppSnackbar.showError(
+              failure.message ?? 'Failed to upload the video cover image.',
+            );
+            hasError = true;
+          },
+          (url) {
+            videoCoverImageUrl = url;
+            completedUploads++;
+          },
+        );
+      }
+      if (hasError) return;
+
       // --------------------- 4. EFFECT IMAGE UPLOAD ---------------------
       String? effectImageUrl = effectImage;
       if (effectImage != null && effectImage.isNotEmpty) {
@@ -965,9 +1049,11 @@ class CreatePostService {
       }
 
       // --------------------- 5. FINALIZE POST ---------------------
-      final String coverImage = imageUrls.isNotEmpty
-          ? imageUrls.first
-          : (videoUrls.isNotEmpty ? videoUrls.first : '');
+      final String coverImage =
+          videoCoverImageUrl ??
+          (imageUrls.isNotEmpty
+              ? imageUrls.first
+              : (videoUrls.isNotEmpty ? videoUrls.first : ''));
       // final bool isEffectApplied = effectImageUrl != null && effectImageUrl.isNotEmpty;
       // Determine if effect is applied
       final bool isEffectApplied =
@@ -2638,6 +2724,7 @@ class SubmitHelper {
 
       // Count total uploads for progress
       int totalUploads = processedImages.length + videosForUpload.length;
+      if (videosForUpload.isNotEmpty) totalUploads++;
       if (isAudioPost) totalUploads++;
       if (effectImage != null &&
           effectImage.isNotEmpty &&
@@ -2799,6 +2886,30 @@ class SubmitHelper {
       }
       if (hasError) return;
 
+      // --------------------- 3A. VIDEO COVER IMAGE UPLOAD ---------------------
+      String? videoCoverImageUrl;
+      if (videosForUpload.isNotEmpty) {
+        final coverUploadResult =
+            await CreatePostService._uploadVideoCoverImage(
+              videosForUpload.first.path,
+              uploadFileUseCase,
+              onProgress: (p) => updateProgress(p),
+            );
+        coverUploadResult.fold(
+          (failure) {
+            AppSnackbar.showError(
+              failure.message ?? 'Failed to upload the video cover image.',
+            );
+            hasError = true;
+          },
+          (url) {
+            videoCoverImageUrl = url;
+            completedUploads++;
+          },
+        );
+      }
+      if (hasError) return;
+
       // --------------------- 4. EFFECT IMAGE UPLOAD (optional — must not block post) ---------------------
       String? effectImageUrl =
           effectImage != null && effectImage.startsWith('http')
@@ -2846,9 +2957,11 @@ class SubmitHelper {
       }
 
       // --------------------- 5. FINALIZE POST ---------------------
-      final String coverImage = imageUrls.isNotEmpty
-          ? imageUrls.first
-          : (videoUrls.isNotEmpty ? videoUrls.first : '');
+      final String coverImage =
+          videoCoverImageUrl ??
+          (imageUrls.isNotEmpty
+              ? imageUrls.first
+              : (videoUrls.isNotEmpty ? videoUrls.first : ''));
       final bool isEffectApplied =
           (effectName != null && effectName.trim().isNotEmpty) ||
           (effectImageUrl != null && effectImageUrl!.isNotEmpty);

@@ -45,6 +45,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   StreamSubscription? _connectionSub;
   Timer? _sessionReconciliationTimer;
   bool _isReconcilingSession = false;
+  bool _isDisposed = false;
 
   // New co-host subscriptions
   StreamSubscription? _guestRequestReceivedSub;
@@ -65,7 +66,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   String? _currentUserId;
   void setCurrentUserId(String? userId) {
     _currentUserId = userId;
-    notifyListeners();
+    if (!_isDisposed) notifyListeners();
   }
 
   bool _matchesActiveLiveId(
@@ -139,6 +140,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
   // Participant registry
   final Map<int, LiveParticipant> _participants = {};
+  final Map<int, Timer> _participantDisconnectTimers = {};
+  final Set<int> _rtcOfflineParticipantUids = {};
+  static const Duration participantReconnectGracePeriod = Duration(seconds: 10);
   List<LiveParticipant> get participants =>
       _participants.values.toList()
         ..sort((a, b) => a.seatIndex.compareTo(b.seatIndex));
@@ -149,6 +153,8 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   }) {
     debugPrint('[LIVE_PARTICIPANT][JOINED_CALLBACK] uid=$uid role=$role');
     if (uid == 0) return;
+    _rtcOfflineParticipantUids.remove(uid);
+    _participantDisconnectTimers.remove(uid)?.cancel();
     if (!_participants.containsKey(uid)) {
       debugPrint('[LIVE_PARTICIPANT][ADDING_PLACEHOLDER] uid=$uid');
       _participants[uid] = LiveParticipant(
@@ -208,29 +214,35 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   }
 
   void onAgoraUserOffline(int uid) {
-    if (_participants.containsKey(uid)) {
-      final p = _participants[uid]!;
-      if (p.role == LiveParticipantRole.host) {
-        // Handle host offline with grace period
-        _participants[uid] = p.copyWith(
-          connectionState: LiveParticipantConnectionState.reconnecting,
-        );
-        notifyListeners();
+    final participant = _participants[uid];
+    if (participant == null) return;
 
-        // Start grace period
-        Timer(const Duration(seconds: 10), () {
-          if (_participants.containsKey(uid) &&
-              _participants[uid]!.connectionState ==
-                  LiveParticipantConnectionState.reconnecting) {
-            _participants.remove(uid);
-            notifyListeners();
-          }
-        });
-      } else {
-        _participants.remove(uid);
-        notifyListeners();
-      }
-    }
+    _rtcOfflineParticipantUids.add(uid);
+    _participantDisconnectTimers.remove(uid)?.cancel();
+    _participants[uid] = participant.copyWith(
+      connectionState: LiveParticipantConnectionState.reconnecting,
+      isVideoAvailable: false,
+      isAudioAvailable: false,
+    );
+    if (!_isDisposed) notifyListeners();
+
+    // Agora reports the same offline callback for a short network interruption
+    // and for an app/process termination. Keep the seat briefly so a genuine
+    // reconnect is stable, then remove it if Agora never reports a rejoin.
+    _participantDisconnectTimers[uid] = Timer(
+      participantReconnectGracePeriod,
+      () {
+        _participantDisconnectTimers.remove(uid);
+        if (_rtcOfflineParticipantUids.remove(uid)) {
+          debugPrint(
+            '[LIVE_PARTICIPANT][DISCONNECT_EXPIRED] uid=$uid '
+            'role=${participant.role}',
+          );
+          _participants.remove(uid);
+          notifyListeners();
+        }
+      },
+    );
   }
 
   void onLocalParticipantJoined(LiveParticipant participant) {
@@ -244,8 +256,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     required String displayName,
     String? avatarUrl,
   }) {
-    if (_participants.values.any((p) => p.role == LiveParticipantRole.host))
+    if (_participants.values.any((p) => p.role == LiveParticipantRole.host)) {
       return;
+    }
 
     _participants[agoraUid] = LiveParticipant(
       appUserId: userId,
@@ -427,8 +440,8 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   Stream<LiveGuestRejectedEvent> get onRejected => _onRejectedController.stream;
 
   // Observable for co-host removal (self)
-  final _onRemovedController = StreamController<void>.broadcast();
-  Stream<void> get onRemoved => _onRemovedController.stream;
+  final _onRemovedController = StreamController<String>.broadcast();
+  Stream<String> get onRemoved => _onRemovedController.stream;
 
   //=====================================================
   // SOCKET INTEGRATION
@@ -620,8 +633,8 @@ class SocialMediaLiveProvider extends ChangeNotifier {
             serverDuration: duration,
             synchronizedAt: DateTime.now(),
           );
-        } else if (_sessionClock == null) {
-          _sessionClock = LiveSessionClock(
+        } else {
+          _sessionClock ??= LiveSessionClock(
             startedAt: DateTime.now().subtract(duration),
             serverDuration: duration,
             synchronizedAt: DateTime.now(),
@@ -658,8 +671,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     });
 
     _viewerLeftSub = _socketService.viewerLeft.listen((userId) {
-      if (_viewerCount != null && _viewerCount! > 0)
+      if (_viewerCount != null && _viewerCount! > 0) {
         _viewerCount = _viewerCount! - 1;
+      }
       _viewers.removeWhere((v) => v.userId == userId);
       _filteredViewers = List.from(_viewers);
       notifyListeners();
@@ -885,14 +899,11 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     });
 
     _coHostLeftSub = _socketService.coHostLeft.listen((userId) {
-      debugPrint('[LIVE_PROVIDER][COHOST_LEFT] userId=$userId');
-      _removeParticipantByUserId(userId);
+      handleCoHostLeft(userId);
     });
 
     _coHostRemovedSub = _socketService.coHostRemoved.listen((userId) {
-      debugPrint('[LIVE_PROVIDER][COHOST_REMOVED] userId=$userId');
-      _removeParticipantByUserId(userId);
-      _onRemovedController.add(null);
+      handleCoHostRemoved(userId);
     });
 
     _coHostMediaStateSub = _socketService.coHostMediaState.listen((event) {
@@ -934,8 +945,29 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   }
 
   void _removeParticipantByUserId(String userId) {
-    _participants.removeWhere((uid, p) => p.appUserId == userId);
+    final removedUids = _participants.entries
+        .where((entry) => entry.value.appUserId == userId)
+        .map((entry) => entry.key)
+        .toList();
+    for (final uid in removedUids) {
+      _participantDisconnectTimers.remove(uid)?.cancel();
+      _rtcOfflineParticipantUids.remove(uid);
+      _participants.remove(uid);
+    }
     notifyListeners();
+  }
+
+  @visibleForTesting
+  void handleCoHostLeft(String userId) {
+    debugPrint('[LIVE_PROVIDER][COHOST_LEFT] userId=$userId');
+    _removeParticipantByUserId(userId);
+  }
+
+  @visibleForTesting
+  void handleCoHostRemoved(String userId) {
+    debugPrint('[LIVE_PROVIDER][COHOST_REMOVED] userId=$userId');
+    _removeParticipantByUserId(userId);
+    _onRemovedController.add(userId);
   }
 
   void _updateParticipantMediaState(LiveCoHostMediaStateEvent event) {
@@ -945,10 +977,12 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     );
     if (uid != -1) {
       var p = _participants[uid]!;
-      if (event.microphoneMuted != null)
+      if (event.microphoneMuted != null) {
         p = p.copyWith(isMicrophoneMuted: event.microphoneMuted);
-      if (event.cameraEnabled != null)
+      }
+      if (event.cameraEnabled != null) {
         p = p.copyWith(isCameraEnabled: event.cameraEnabled);
+      }
       _participants[uid] = p;
       notifyListeners();
     }
@@ -979,6 +1013,11 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     // 2. Add or update participants from snapshot
     for (var event in snapshot) {
       final existing = _participants[event.agoraUid];
+      if (_rtcOfflineParticipantUids.contains(event.agoraUid)) {
+        // A delayed/stale socket snapshot must not turn an Agora-offline
+        // participant back into a connected tile during the grace period.
+        continue;
+      }
       final role = event.role == 'host'
           ? LiveParticipantRole.host
           : LiveParticipantRole.coHost;
@@ -1052,19 +1091,30 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     await _socketService.leaveLive();
     _activeLiveId = null;
     _activeLiveAliases.clear();
+    _clearParticipantDisconnectTracking();
     _participants.clear();
     _acceptedWaitingForGuest.clear();
     _cancelSocketSubscriptions();
     if (!keepStatus) {
       _sessionStatus = LiveSessionStatus.preparing;
     }
-    notifyListeners();
+    if (!_isDisposed) notifyListeners();
+  }
+
+  void _clearParticipantDisconnectTracking() {
+    for (final timer in _participantDisconnectTimers.values) {
+      timer.cancel();
+    }
+    _participantDisconnectTimers.clear();
+    _rtcOfflineParticipantUids.clear();
   }
 
   @override
   void dispose() {
+    _isDisposed = true;
     _searchDebounce?.cancel();
     _sessionReconciliationTimer?.cancel();
+    _clearParticipantDisconnectTracking();
     leaveLiveRoom();
     _connectionSub?.cancel();
     super.dispose();
@@ -1147,11 +1197,16 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
   Future<bool> removeCohost(String userId) async {
     if (_activeLiveId == null) return false;
+    final liveMongoId = <String>{_activeLiveId!, ..._activeLiveAliases}
+        .firstWhere(
+          (id) => RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(id),
+          orElse: () => _activeLiveId!,
+        );
     try {
       debugPrint(
-        '[LIVE_SESSION][COHOST_REMOVE_REQUEST] liveId=$_activeLiveId target=$userId',
+        '[LIVE_SESSION][COHOST_REMOVE_REQUEST] liveId=$liveMongoId target=$userId',
       );
-      await _repository.removeCohost(liveId: _activeLiveId!, userId: userId);
+      await _repository.removeCohost(liveId: liveMongoId, userId: userId);
       return true;
     } catch (e) {
       debugPrint('[LIVE_SESSION][COHOST_REMOVE_FAILED] error=$e');
@@ -2100,6 +2155,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _currentPage = 1;
     _hasMore = true;
     _error = null;
+    _clearParticipantDisconnectTracking();
     _participants.clear();
     _acceptedWaitingForGuest.clear();
     notifyListeners();

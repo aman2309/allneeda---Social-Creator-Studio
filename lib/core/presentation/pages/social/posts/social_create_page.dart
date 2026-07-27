@@ -264,6 +264,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   bool _isCohostSession = false;
   bool _cohostTerminalCleanupStarted = false;
   SocialMediaLiveProvider? _liveSessionProvider;
+  StreamSubscription<String>? _cohostRemovedSub;
 
   // Visual selection for Live sub-tabs: 0 = video, 1 = audio.
   int _liveVisualSelectedIndex = 0;
@@ -1078,6 +1079,26 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     _processNavigationExtras();
     _liveSessionProvider ??= context.read<SocialMediaLiveProvider>()
       ..addListener(_onLiveSessionProviderUpdate);
+    _cohostRemovedSub ??= _liveSessionProvider?.onRemoved.listen(
+      _onCohostRemoved,
+    );
+  }
+
+  void _onCohostRemoved(String removedUserId) {
+    if (!_isCohostSession || _cohostTerminalCleanupStarted || !mounted) return;
+
+    final profile = context.read<ProfileProvider>().userProfile;
+    final selfIds = <String>{
+      if (profile?.id.isNotEmpty == true) profile!.id,
+      if (profile != null) profile.userId.toString(),
+    };
+    if (!selfIds.contains(removedUserId)) return;
+
+    _cohostTerminalCleanupStarted = true;
+    debugPrint(
+      '[LIVE_COHOST_PAGE][REMOVED] userId=$removedUserId; tearing down RTC',
+    );
+    unawaited(_endInvitedCohostSession());
   }
 
   void _onLiveSessionProviderUpdate() {
@@ -1108,6 +1129,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       }
       await _liveStreamingService.tearDownLiveRtcMedia();
       debugPrint('[LIVE_COHOST_PAGE][RTC_TEARDOWN_COMPLETE]');
+      await _liveSessionProvider?.leaveLiveRoom();
+      debugPrint('[LIVE_COHOST_PAGE][SOCKET_ROOM_LEFT]');
 
       _stopRecording();
       _provider.setLiveWithAudio(false);
@@ -1137,6 +1160,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     _cameraManager.removeListener(_onCameraUpdate);
     _liveStreamingService.removeListener(_onLiveStreamingUpdate);
     _liveSessionProvider?.removeListener(_onLiveSessionProviderUpdate);
+    _cohostRemovedSub?.cancel();
 
     // Dispose managers
     _recordingManager.dispose();
@@ -3537,6 +3561,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             cameraPreview: cameraPreview,
             commentManager: _liveStreamingManager.commentManager,
             socialMediaLiveId: _liveStreamingService.currentLiveId,
+            liveMongoId: _liveStreamingService.currentLiveMongoId,
             audienceCount: _liveStreamingService.audienceCount,
             selectedSongTitle: _provider.selectedSong?.title,
             onRemoveSong: () => _provider.setSelectedSong(null),
@@ -4436,6 +4461,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             profileImageUrl: userImageUrl,
             commentManager: _liveStreamingManager.commentManager,
             socialMediaLiveId: _liveStreamingService.currentLiveId,
+            liveMongoId: _liveStreamingService.currentLiveMongoId,
             audienceCount: _liveStreamingService.audienceCount,
             onRemoveFriend: (index) {
               _provider.removeFriend(index);

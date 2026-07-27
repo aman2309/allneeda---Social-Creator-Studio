@@ -46,6 +46,7 @@ class SocialLiveWithAudioView extends StatefulWidget {
     required this.onModeTap,
     required this.commentManager,
     this.socialMediaLiveId,
+    this.liveMongoId,
     this.isStartingLive = false,
     this.profileImageUrl,
     this.audienceCount = 0,
@@ -74,6 +75,7 @@ class SocialLiveWithAudioView extends StatefulWidget {
   final ValueChanged<int> onModeTap;
   final CommentManager commentManager;
   final int? socialMediaLiveId;
+  final String? liveMongoId;
   final bool isStartingLive;
   final String? profileImageUrl;
   final int audienceCount;
@@ -99,7 +101,6 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
   final FocusNode _hostCommentFocusNode = FocusNode();
 
   bool _isMuted = false;
-  bool _showCommentInput = true;
   bool _isSocketInitializing = false;
 
   @override
@@ -146,7 +147,13 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
           accessToken: token,
         );
         if (mounted && widget.socialMediaLiveId != null) {
-          await provider.joinLiveRoom(widget.socialMediaLiveId.toString());
+          await provider.joinLiveRoom(
+            widget.socialMediaLiveId.toString(),
+            aliases: [
+              if (widget.liveMongoId != null && widget.liveMongoId!.isNotEmpty)
+                widget.liveMongoId!,
+            ],
+          );
         }
       }
     } catch (e) {
@@ -178,7 +185,8 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
       WakelockPlus.enable();
     }
 
-    if (widget.socialMediaLiveId != oldWidget.socialMediaLiveId) {
+    if (widget.socialMediaLiveId != oldWidget.socialMediaLiveId ||
+        widget.liveMongoId != oldWidget.liveMongoId) {
       _checkInitializeCommentManager();
     }
   }
@@ -446,14 +454,6 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                           await _liveStreamingService.toggleMute(_isMuted);
                         },
                         isMuted: _isMuted,
-                        onChatTap: () {
-                          setState(
-                            () => _showCommentInput = !_showCommentInput,
-                          );
-                          if (_showCommentInput) {
-                            _hostCommentFocusNode.requestFocus();
-                          }
-                        },
                         onShareTap: widget.onShareTap,
                         onBringFriendsTap: widget.onBringFriendsTap,
                         onMoreTap: widget.onMoreTap,
@@ -463,31 +463,6 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                         onGoalTap: widget.onGoalTap,
                         isAudioLive: true,
                         liveId: _liveStreamingService.currentLiveMongoId ?? "",
-                      ),
-                    if (widget.isRecording &&
-                        _showCommentInput &&
-                        !sessionStatus.isTerminal)
-                      Positioned(
-                        bottom: 90.h,
-                        left: 16.w,
-                        right: 20.w,
-                        child: ListenableBuilder(
-                          listenable: widget.commentManager,
-                          builder: (context, child) {
-                            return _LiveAudioCommentInput(
-                              commentController: _hostCommentController,
-                              focusNode: _hostCommentFocusNode,
-                              comments: widget.commentManager.comments,
-                              onSendComment: (message) async {
-                                await _sendComment(message);
-                              },
-                              onSendSticker: (url) async {
-                                await _sendSticker(url);
-                              },
-                              canInteract: sessionStatus.canInteract,
-                            );
-                          },
-                        ),
                       ),
                     // if (sessionStatus.isTerminal)
                     //   Positioned.fill(
@@ -649,162 +624,6 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
           ),
         );
       },
-    );
-  }
-}
-
-class _LiveAudioCommentInput extends StatefulWidget {
-  const _LiveAudioCommentInput({
-    required this.commentController,
-    required this.focusNode,
-    required this.comments,
-    required this.onSendComment,
-    required this.onSendSticker,
-    this.canInteract = true,
-  });
-
-  final TextEditingController commentController;
-  final FocusNode focusNode;
-  final List<LiveComment> comments;
-  final Future<void> Function(String message) onSendComment;
-  final Future<void> Function(String url) onSendSticker;
-  final bool canInteract;
-
-  @override
-  State<_LiveAudioCommentInput> createState() => _LiveAudioCommentInputState();
-}
-
-class _LiveAudioCommentInputState extends State<_LiveAudioCommentInput> {
-  bool _showEmojiPicker = false;
-
-  void _toggleEmojiPicker() {
-    setState(() => _showEmojiPicker = !_showEmojiPicker);
-    if (_showEmojiPicker) {
-      widget.focusNode.unfocus();
-    } else {
-      widget.focusNode.requestFocus();
-    }
-  }
-
-  void _showStickerBottomSheet(BuildContext context) {
-    widget.focusNode.unfocus();
-    LiveStickerBottomSheet.show(
-      context,
-      onStickerSelected: (sticker) {
-        widget.onSendSticker(sticker.url);
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final commentController = widget.commentController;
-    final comments = widget.comments;
-    final canInteract = widget.canInteract;
-    final onSendComment = widget.onSendComment;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (comments.isNotEmpty)
-          Container(
-            margin: EdgeInsets.only(bottom: 14.h),
-            constraints: BoxConstraints(maxHeight: 200.h),
-            child: SocialLiveCommentList(comments: comments),
-          ),
-        Container(
-          height: 48.h,
-          decoration: BoxDecoration(
-            color: const Color(0xFF343434),
-            borderRadius: BorderRadius.circular(22.r),
-            border: Border.all(color: const Color(0xFF555555), width: 1),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: commentController,
-                  focusNode: widget.focusNode,
-                  enabled: canInteract,
-                  onTap: () {
-                    if (_showEmojiPicker) {
-                      setState(() => _showEmojiPicker = false);
-                    }
-                  },
-                  style: GoogleFonts.poppins(
-                    fontSize: 16.sp,
-                    color: Colors.white,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Add comment',
-                    hintStyle: const TextStyle(color: Colors.white54),
-                    border: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.only(left: 18.w, bottom: 5.h),
-                  ),
-                ),
-              ),
-              GestureDetector(
-                onTap: canInteract ? _toggleEmojiPicker : null,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w),
-                  child: Icon(
-                    _showEmojiPicker
-                        ? Icons.keyboard_rounded
-                        : Icons.sentiment_satisfied_alt,
-                    color: _showEmojiPicker
-                        ? const Color(0xFFFF467E)
-                        : Colors.white.withOpacity(0.8),
-                    size: 20.w,
-                  ),
-                ),
-              ),
-              GestureDetector(
-                onTap: canInteract
-                    ? () => _showStickerBottomSheet(context)
-                    : null,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w),
-                  child: Icon(
-                    Icons.sticky_note_2_outlined,
-                    color: Colors.white.withOpacity(0.8),
-                    size: 20.w,
-                  ),
-                ),
-              ),
-              GestureDetector(
-                onTap: canInteract
-                    ? () async {
-                        final message = commentController.text.trim();
-                        if (message.isEmpty) return;
-                        FocusScope.of(context).unfocus();
-                        setState(() => _showEmojiPicker = false);
-                        await onSendComment(message);
-                      }
-                    : null,
-                child: Container(
-                  width: 40.w,
-                  height: 40.w,
-                  margin: EdgeInsets.only(right: 4.w),
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF299FF1), Color(0xFFF9246B)],
-                    ),
-                  ),
-                  child: const Icon(Icons.send_rounded, color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (_showEmojiPicker) ...[
-          SizedBox(height: 8.h),
-          LiveInlineEmojiPicker(controller: commentController),
-        ],
-      ],
     );
   }
 }
