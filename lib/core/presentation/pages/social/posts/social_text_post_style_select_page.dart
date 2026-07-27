@@ -15,6 +15,9 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_botto
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
+
 /// Figma text-story style screen: coral shell, glassy top bar (back, music, Aa, palette),
 /// inset rounded 9:16 preview, horizontal style chips with live mini-previews, pill CTAs.
 class SocialTextPostStyleSelectPage extends StatefulWidget {
@@ -81,6 +84,7 @@ enum _StoryArtLayer {
 class _TextStoryTemplate {
   const _TextStoryTemplate({
     required this.base,
+    this.imageAsset,
     this.art = _StoryArtLayer.none,
     this.showDamask = false,
     this.emoji,
@@ -88,27 +92,52 @@ class _TextStoryTemplate {
   });
 
   final _StoryStyle base;
+  final String? imageAsset;
+
   final _StoryArtLayer art;
   final bool showDamask;
   final String? emoji;
   final Alignment emojiAlignment;
 
-  BoxDecoration boxDecoration({BorderRadiusGeometry? borderRadius}) =>
-      base.boxDecoration(borderRadius: borderRadius);
+  // BoxDecoration boxDecoration({BorderRadiusGeometry? borderRadius}) =>
+  //     base.boxDecoration(borderRadius: borderRadius);
+
+
+  BoxDecoration boxDecoration({BorderRadiusGeometry? borderRadius}) {
+    return BoxDecoration(
+      color: base.color,
+      gradient: imageAsset == null ? base.gradient : null,
+      image: imageAsset != null
+          ? DecorationImage(
+        image: AssetImage(imageAsset!),
+        fit: BoxFit.cover,
+      )
+          : null,
+      borderRadius: borderRadius,
+    );
+  }
 
   void paintLayers(Canvas canvas, Rect rect) {
     canvas.save();
     canvas.clipRect(rect);
     canvas.translate(rect.left, rect.top);
+
     final inner = Rect.fromLTWH(0, 0, rect.width, rect.height);
+
     base.paintBackground(canvas, inner);
-    _StoryArtPatterns.paintArt(canvas, inner, art);
+
+    if (art != _StoryArtLayer.none) {
+      _StoryArtPatterns.paintArt(canvas, inner, art);
+    }
+
     if (showDamask) {
       const _DamaskPatternPainter().paint(canvas, inner.size);
     }
+
     canvas.restore();
   }
 }
+
 
 class _SocialTextPostStyleSelectPageState
     extends State<SocialTextPostStyleSelectPage> {
@@ -127,176 +156,40 @@ class _SocialTextPostStyleSelectPageState
     _selectedStyleIndex = widget.initialSelectedStyleIndex;
   }
 
-  /// Story templates aligned with design: charcoal+fox, hills, waterfall, leather+snake,
-  /// ferns, blue texture, cherry blossom, desert arch.
-  static const List<_TextStoryTemplate> _presetTemplates = [
-    _TextStoryTemplate(
-      base: _StoryStyle.gradient(
-        LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF151515), Color(0xFF2E2E2E), Color(0xFF222222)],
-          stops: [0.0, 0.5, 1.0],
-        ),
-      ),
-      showDamask: true,
-      emoji: '🦊',
-      emojiAlignment: Alignment(0, -0.88),
-    ),
-    _TextStoryTemplate(
-      base: _StoryStyle.gradient(
-        LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFFFD4B8),
-            Color(0xFFB8C892),
-            Color(0xFF6B7D52),
-            Color(0xFF3D4A35),
-            Color(0xFF2A3228),
-          ],
-          stops: [0.0, 0.32, 0.58, 0.82, 1.0],
-        ),
-      ),
-      art: _StoryArtLayer.mistyHills,
-    ),
-    _TextStoryTemplate(
-      base: _StoryStyle.gradient(
-        LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFF0A1C18),
-            Color(0xFF143D32),
-            Color(0xFF1E5C4A),
-            Color(0xFF2A6B55),
-            Color(0xFF1A3D30),
-          ],
-          stops: [0.0, 0.25, 0.5, 0.72, 1.0],
-        ),
-      ),
-      art: _StoryArtLayer.waterfall,
-    ),
-    _TextStoryTemplate(
-      base: _StoryStyle.gradient(
-        LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1A3328), Color(0xFF244236), Color(0xFF1E382E)],
-        ),
-      ),
-      art: _StoryArtLayer.leather,
-      emoji: '🐍',
-      emojiAlignment: Alignment(0, 0.82),
-    ),
-    _TextStoryTemplate(
-      base: _StoryStyle.gradient(
-        LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFF0D1A0F),
-            Color(0xFF1B3D24),
-            Color(0xFF2D5A32),
-            Color(0xFF1F4A28),
-          ],
-          stops: [0.0, 0.35, 0.7, 1.0],
-        ),
-      ),
-      art: _StoryArtLayer.ferns,
-    ),
-    _TextStoryTemplate(
-      base: _StoryStyle.gradient(
-        LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFE8F2FA), Color(0xFFD0E4F4), Color(0xFFB8D4EC)],
-        ),
-      ),
-      art: _StoryArtLayer.blueAbstract,
-    ),
-    _TextStoryTemplate(
-      base: _StoryStyle.gradient(
-        LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFFFF6FA),
-            Color(0xFFFFE0EE),
-            Color(0xFFFFC2D8),
-            Color(0xFFE8A8C8),
-          ],
-          stops: [0.0, 0.35, 0.65, 1.0],
-        ),
-      ),
-      art: _StoryArtLayer.cherryBlossom,
-    ),
-    _TextStoryTemplate(
-      base: _StoryStyle.gradient(
-        LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFF87B8E0),
-            Color(0xFFC9A882),
-            Color(0xFFD4B896),
-            Color(0xFFB8956E),
-          ],
-          stops: [0.0, 0.42, 0.68, 1.0],
-        ),
-      ),
-      art: _StoryArtLayer.desertArch,
-    ),
-    // Legacy solid / gradient presets (kept alongside Figma-style story templates).
-    _TextStoryTemplate(
-      base: _StoryStyle.gradient(
-        LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF151515), Color(0xFF2E2E2E), Color(0xFF222222)],
-          stops: [0.0, 0.5, 1.0],
-        ),
-      ),
-      showDamask: true,
-    ),
-    _TextStoryTemplate(
-      base: _StoryStyle.gradient(
-        LinearGradient(
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
-          colors: [
-            Color(0xFF3D2817),
-            Color(0xFF5A7238),
-            Color(0xFF87A878),
-            Color(0xFFD4A574),
-            Color(0xFFFFB366),
-          ],
-          stops: [0.0, 0.28, 0.52, 0.78, 1.0],
-        ),
-      ),
-    ),
-    _TextStoryTemplate(
-      base: _StoryStyle.gradient(
-        LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFF08251F),
-            Color(0xFF124A3C),
-            Color(0xFF1A6B5C),
-            Color(0xFF3A8FA4),
-            Color(0xFF6BB8C9),
-          ],
-        ),
-      ),
-    ),
-    _TextStoryTemplate(base: _StoryStyle.solid(Color(0xFF2D6A4F))),
-    _TextStoryTemplate(base: _StoryStyle.solid(Color(0xFFFF8080))),
-    _TextStoryTemplate(base: _StoryStyle.solid(Color(0xFF1A2744))),
-    _TextStoryTemplate(base: _StoryStyle.solid(Color(0xFF5A2E3A))),
-  ];
 
-  static const Color _kScreenCoral = Color(0xFFFF8080);
+  static const List<_TextStoryTemplate> _presetTemplates = [
+
+    // Black
+    _TextStoryTemplate(
+      base: _StoryStyle.solid(Color(0xFF101010)),
+    ),
+
+    // BG 1
+    _TextStoryTemplate(
+      base: _StoryStyle.solid(Colors.black),
+      imageAsset: "assets/images/social/text_bg/bg1.png",
+    ),
+
+    // BG 2
+    _TextStoryTemplate(
+      base: _StoryStyle.solid(Colors.black),
+      imageAsset: "assets/images/social/text_bg/bg2.png",
+    ),
+
+    // BG 3
+    _TextStoryTemplate(
+      base: _StoryStyle.solid(Colors.black),
+      imageAsset: "assets/images/social/text_bg/bg3.png",
+    ),
+
+    // BG 4
+    _TextStoryTemplate(
+      base: _StoryStyle.solid(Colors.black),
+      imageAsset: "assets/images/social/text_bg/bg4.png",
+    ),
+  ];
+  // static const Color _kScreenCoral = Color(0xFFFF8080);
+  static const Color _kScreenCoral = Color(0xFF101010);
   static const Color _kOverlayDark = Color(0x66000000);
   static const Color _kNextRed = Color(0xFFD32F2F);
   static const Color _kYourStoryGrey = Color(0xFFE0E0E0);
@@ -608,65 +501,47 @@ class _SocialTextPostStyleSelectPageState
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 16.h),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: ValueListenableBuilder<bool>(
-                      valueListenable: _isPostingNotifier,
-                      builder: (_, isPosting, __) => Material(
-                        color: _kYourStoryGrey,
-                        borderRadius: BorderRadius.circular(999),
-                        child: InkWell(
-                          onTap: isPosting ? null : _postToStory,
-                          borderRadius: BorderRadius.circular(999),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16.h),
-                            child: Center(
-                              child: Text(
-                                isPosting
-                                    ? (loc.translate('socialTextPostPosting') ??
-                                          'Posting...')
-                                    : (loc.translate(
-                                            'socialTextPostYourStory',
-                                          ) ??
-                                          'Your Story'),
-                                style: TextStyle(
-                                  color: Colors.black87,
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
+              child: SizedBox(
+                width: double.infinity,
+                height: 52.h,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16.r),
+                    gradient: const LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        Color(0xFF299FF1), // Blue
+                        Color(0xFFB33BC2), // Purple
+                        Color(0xFFF9246B), // Pink
+                      ],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0x40F9246B),
+                        blurRadius: 12,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: _goToCreatePost,
+                      borderRadius: BorderRadius.circular(999.r),
+                      child: Center(
+                        child: Text(
+                          loc.translate('commonNext') ?? 'Post',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: Material(
-                      color: _kNextRed,
-                      borderRadius: BorderRadius.circular(999),
-                      child: InkWell(
-                        onTap: _goToCreatePost,
-                        borderRadius: BorderRadius.circular(999),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16.h),
-                          child: Center(
-                            child: Text(
-                              loc.translate('commonNext') ?? 'Next',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ],
@@ -773,25 +648,49 @@ class _SocialTextPostStyleSelectPageState
       child: Stack(
         fit: StackFit.expand,
         children: [
-          DecoratedBox(decoration: template.boxDecoration()),
-          if (template.art != _StoryArtLayer.none)
-            CustomPaint(painter: _StoryArtLayerPainter(layer: template.art)),
-          if (template.showDamask)
-            const CustomPaint(painter: _DamaskPatternPainter()),
-          if (template.emoji != null)
-            Align(
-              alignment: template.emojiAlignment,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  top: template.emojiAlignment.y < 0 ? 8.h : 0,
-                  bottom: template.emojiAlignment.y > 0 ? 8.h : 0,
-                ),
-                child: Text(template.emoji!, style: TextStyle(fontSize: 36.sp)),
-              ),
-            ),
+          // DecoratedBox(decoration: template.boxDecoration()),
+          DecoratedBox(
+            decoration: template.boxDecoration(),
+          ),
+          // if (template.art != _StoryArtLayer.none)
+          //   CustomPaint(painter: _StoryArtLayerPainter(layer: template.art)),
+          // if (template.showDamask)
+          //   const CustomPaint(painter: _DamaskPatternPainter()),
+          // if (template.emoji != null)
+          //   Align(
+          //     alignment: template.emojiAlignment,
+          //     child: Padding(
+          //       padding: EdgeInsets.only(
+          //         top: template.emojiAlignment.y < 0 ? 8.h : 0,
+          //         bottom: template.emojiAlignment.y > 0 ? 8.h : 0,
+          //       ),
+          //       child: Text(template.emoji!, style: TextStyle(fontSize: 36.sp)),
+          //     ),
+          //   ),
+
+          // Padding(
+          //   padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+          //   child: _buildTextColumn(items, fontScale: 1.0, useScreenUtil: true),
+          // ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
-            child: _buildTextColumn(items, fontScale: 1.0, useScreenUtil: true),
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 18.h),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.center,
+                  child: SizedBox(
+                    width: constraints.maxWidth,
+                    height: constraints.maxHeight,
+                    child: _buildTextColumn(
+                      items,
+                      fontScale: 1.0,
+                      useScreenUtil: true,
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -884,16 +783,33 @@ class _SocialTextPostStyleSelectPageState
     required double fontScale,
     bool useScreenUtil = false,
   }) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (var i = 0; i < items.length; i++)
-          _textBlockForItem(
-            items[i],
-            fontScale: fontScale,
-            useScreenUtil: useScreenUtil,
-          ),
-      ],
+    // return Column(
+    //   mainAxisAlignment: MainAxisAlignment.center,
+    //   children: [
+    //     for (var i = 0; i < items.length; i++)
+    //       _textBlockForItem(
+    //         items[i],
+    //         fontScale: fontScale,
+    //         useScreenUtil: useScreenUtil,
+    //       ),
+    //   ],
+    // );
+    return Center(
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < items.length; i++)
+              _textBlockForItem(
+                items[i],
+                fontScale: fontScale,
+                useScreenUtil: useScreenUtil,
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -921,7 +837,7 @@ class _SocialTextPostStyleSelectPageState
         ? text.toUpperCase()
         : text;
 
-    final rawSize = (fontSize * 1.2 * fontScale).clamp(10.0, 48.0);
+    final rawSize = (fontSize * 1.1 * fontScale).clamp(10.0, 25.0);
     final displaySize = useScreenUtil ? rawSize.sp : rawSize;
 
     final bottomPad = useScreenUtil ? (12 * fontScale).h : 12.0 * fontScale;
@@ -1396,7 +1312,12 @@ class TextPostCoverGenerator {
       final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, size, size));
 
       final bgRect = Rect.fromLTWH(0, 0, size, size);
-      template.paintLayers(canvas, bgRect);
+      // template.paintLayers(canvas, bgRect);
+      await _drawBackground(
+        canvas,
+        bgRect,
+        template,
+      );
       _SocialTextPostStyleSelectPageState._paintEmojiOnCanvas(
         canvas,
         bgRect,
@@ -1408,6 +1329,46 @@ class TextPostCoverGenerator {
       debugPrint('Error generating text post background: $e');
       return null;
     }
+  }
+
+
+  static Future<void> _drawBackground(
+      Canvas canvas,
+      Rect rect,
+      _TextStoryTemplate template,
+      ) async {
+
+    // First template = black
+    if (template.imageAsset == null) {
+      template.paintLayers(canvas, rect);
+      return;
+    }
+
+    final data = await rootBundle.load(template.imageAsset!);
+
+    final bytes = data.buffer.asUint8List();
+
+    final decoded = img.decodeImage(bytes);
+
+    if (decoded == null) {
+      template.paintLayers(canvas, rect);
+      return;
+    }
+
+    final png = img.encodePng(decoded);
+
+    final codec = await ui.instantiateImageCodec(
+      Uint8List.fromList(png),
+    );
+
+    final frame = await codec.getNextFrame();
+
+    paintImage(
+      canvas: canvas,
+      rect: rect,
+      image: frame.image,
+      fit: BoxFit.cover,
+    );
   }
 
   static Future<File?> generate({
@@ -1427,7 +1388,12 @@ class TextPostCoverGenerator {
       final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, size, size));
 
       final bgRect = Rect.fromLTWH(0, 0, size, size);
-      template.paintLayers(canvas, bgRect);
+      // template.paintLayers(canvas, bgRect);
+      await _drawBackground(
+        canvas,
+        bgRect,
+        template,
+      );
       _SocialTextPostStyleSelectPageState._paintEmojiOnCanvas(
         canvas,
         bgRect,

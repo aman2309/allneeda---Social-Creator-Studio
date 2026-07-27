@@ -48,7 +48,8 @@ class CountrySelectionBottomSheet extends StatefulWidget {
       isScrollControlled: true,
       builder: (context) => CountrySelectionBottomSheet(
         selectedCountryCode: selectedCountryCode,
-        useLightTheme: useLightTheme,
+        // useLightTheme: useLightTheme,
+        useLightTheme: false,
       ),
     );
   }

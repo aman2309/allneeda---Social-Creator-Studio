@@ -85,7 +85,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
   final Dio _dio = Dio();
 
   String? _selectedBusiness;
-  int? _selectedBusinessTagId;
+  String? _selectedBusinessPlaceId;
   String? _selectedBusinessName;
 
   List<String> _hashtags = [];
@@ -1044,30 +1044,32 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
   Future<void> _openBusinessSheet() async {
     final result = await TagBusinessBottomSheet.show(
       context,
-      initialSelectedIds: _selectedBusinessTagId != null
-          ? [_selectedBusinessTagId!]
-          : const [],
+      initialSelectedIds: _selectedBusinessPlaceId != null
+          ? <String>[_selectedBusinessPlaceId!]
+          : const <String>[],
     );
 
-    if (result != null && mounted) {
-      final tag = result.selected.isNotEmpty
-          ? result.selected.first
+    if (result == null || !mounted) return;
+
+    final tag = result.selected.isNotEmpty
+        ? result.selected.first
+        : null;
+
+    debugPrint("========== BUSINESS SELECT ==========");
+    debugPrint("Selected Name      : ${tag?.name}");
+    debugPrint("Google Place Id    : ${tag?.googlePlaceId}");
+    debugPrint("Display Label      : ${result.displayLabel}");
+    debugPrint("=====================================");
+
+    setState(() {
+      _selectedBusinessPlaceId = tag?.googlePlaceId;
+
+      _selectedBusinessName = tag?.name.trim();
+
+      _selectedBusiness = result.displayLabel.isNotEmpty
+          ? result.displayLabel
           : null;
-
-      setState(() {
-        _selectedBusinessTagId =
-        tag != null && tag.id > 0
-            ? tag.id
-            : null;
-
-        _selectedBusinessName = tag?.name.trim();
-
-        _selectedBusiness =
-        result.displayLabel.isNotEmpty
-            ? result.displayLabel
-            : null;
-      });
-    }
+    });
   }
   @override
   void initState() {
@@ -1826,10 +1828,16 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                         },
                         child: Container(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14.r),
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF6C63FF), Color(0xFF9D4EDD)],
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: [
+                                Color(0xFF299FF1),
+                                Color(0xFFB33BC2),
+                                Color(0xFFF9246B),
+                              ],
                             ),
+                            borderRadius: BorderRadius.circular(14.r),
                           ),
                           child: Center(
                             child: Text(

@@ -46,7 +46,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
   static const int _maxChars = 1000;
 
   final TextEditingController _textController = TextEditingController();
-  Color _bgColor = const Color(0xFFFF6B6B); // Coral-pink default
+  Color _bgColor = const Color(0xFF101010); // Coral-pink default
   Color _textColor = Colors.white;
   TextAlign _textAlign = TextAlign.center;
   bool _hasBackground = false;
@@ -58,6 +58,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
   bool _showColorOptions = false;
 
   static const List<Color> _bgColorOptions = [
+    Color(0xFF101010),
     Color(0xFFFF6B6B),
     Color(0xFFFF9557),
     Color(0xFF2A2A2A),
@@ -294,7 +295,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                 children: [
                   IconButton(
                     icon: const Icon(
-                      Icons.arrow_back_ios_new,
+                      Icons.arrow_back_outlined,
                       color: Colors.white,
                     ),
                     onPressed: () => context.pop(),
@@ -464,10 +465,6 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                 child: Container(
                   width: double.infinity,
                   color: _bgColor,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 16.h,
-                  ),
                   child: TextField(
                     controller: _textController,
                     onChanged: (_) => setState(() {}),
@@ -475,56 +472,108 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                     maxLines: null,
                     expands: true,
                     textAlign: _textAlign,
+                    textAlignVertical: TextAlignVertical.center,
                     textCapitalization:
-                        _textStylePreset == _TextStylePreset.uppercase
+                    _textStylePreset == _TextStylePreset.uppercase
                         ? TextCapitalization.characters
                         : TextCapitalization.sentences,
-                    style: _getTextStyle(),
-                    decoration: InputDecoration(
-                      hintText: 'Type a message',
-                      hintStyle: _getTextStyle().copyWith(
-                        color: _textColor.withOpacity(0.5),
-                      ),
-                      border: InputBorder.none,
-                      counterText: '',
-                      contentPadding: EdgeInsets.zero,
-                      isDense: true,
+
+                    style: _getTextStyle().copyWith(
+                      fontSize: 30.sp,
+                      height: 1.35,
                     ),
-                    cursorColor: _textColor,
+
+                    cursorColor: Colors.white,
+                    cursorWidth: 2,
+
+                    decoration: InputDecoration(
+                      hintText: "What's on your mind?",
+
+                      hintStyle: GoogleFonts.poppins(
+                        color: Colors.white.withOpacity(.28),
+                        fontSize: 25.sp,
+                        fontWeight: FontWeight.w500,
+                        height: 1.35,
+                      ),
+
+                      filled: true,
+                      fillColor: _bgColor,
+
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 28.w,
+                      ),
+
+                      counterText: "",
+
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+
+                      isCollapsed: true,
+                    ),
                   ),
                 ),
               ),
             ),
             // Bottom bar - Message count + Send (Next) button
             Container(
+              // width: double.infinity,
+              // padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+              // color: const Color(0xFF2A2A2A),
               width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-              color: const Color(0xFF2A2A2A),
+              padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 18.h),
+              decoration: const BoxDecoration(
+                color: Color(0xFF101010),
+                border: Border(
+                  top: BorderSide(
+                    color: Color(0xFF232323),
+                    width: .8,
+                  ),
+                ),
+              ),
               child: Row(
                 children: [
-                  Text(
-                    'Message ($remaining excluded)',
-                    style: TextStyle(color: Colors.white54, fontSize: 12.sp),
-                  ),
+                  // Text(
+                  //   'Message ($remaining excluded)',
+                  //   style: TextStyle(color: Colors.white54, fontSize: 12.sp),
+                  // ),
                   const Spacer(),
-                  GestureDetector(
-                    onTap: _onProceed,
-                    child: Container(
-                      width: 48.w,
-                      height: 48.w,
+                  _textController.text.isNotEmpty? GestureDetector(
+                    onTap: _textController.text.isNotEmpty?
+                    _onProceed:null,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: 56.w,
+                      height: 56.w,
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(18.r),
                         gradient: const LinearGradient(
-                          colors: [Color(0xFFFF6B6B), Color(0xFFFF9557)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFF299FF1),
+                            Color(0xFFB33BC2),
+                            Color(0xFFF9246B),
+                          ],
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0x55FF6B6B),
+                            blurRadius: 16,
+                            offset: Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: Icon(
-                        Icons.send_rounded,
+                        Icons.arrow_forward_rounded,
                         color: Colors.white,
-                        size: 24.sp,
+                        size: 26.sp,
                       ),
                     ),
-                  ),
+                  ):SizedBox.shrink(),
                 ],
               ),
             ),

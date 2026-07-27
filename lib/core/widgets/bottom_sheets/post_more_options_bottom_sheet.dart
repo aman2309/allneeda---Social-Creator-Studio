@@ -109,7 +109,7 @@ class _PostMoreOptionsBottomSheetState
       },
       child: Container(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * .82,
+          maxHeight: MediaQuery.of(context).size.height * .78,
         ),
         decoration: BoxDecoration(
           color: const Color(0xFF000000),
@@ -249,22 +249,21 @@ class _PostMoreOptionsBottomSheetState
         _buildSectionTitle("Advanced settings"),
 
         SizedBox(height: 6.h),
-        _buildOptionCard(
-          icon: Icons.auto_awesome_outlined,
-          title: "AI-generated content",
-          subtitle:
-              "Add this label to tell your viewers\n"
-              "that this content is generated or\n"
-              "edited with AI.",
-          value: _options.aiGeneratedContent,
-          onChanged: (v) {
-            setState(() {
-              _options = _options.copyWith(aiGeneratedContent: v);
-            });
-          },
-        ),
-
-        SizedBox(height: 12.h),
+        // _buildOptionCard(
+        //   icon: Icons.auto_awesome_outlined,
+        //   title: "AI-generated content",
+        //   subtitle:
+        //       "Add this label to tell your viewers\n"
+        //       "that this content is generated or\n"
+        //       "edited with AI.",
+        //   value: _options.aiGeneratedContent,
+        //   onChanged: (v) {
+        //     setState(() {
+        //       _options = _options.copyWith(aiGeneratedContent: v);
+        //     });
+        //   },
+        // ),
+        // SizedBox(height: 12.h),
 
         _buildOptionCard(
           icon: Icons.download_outlined,

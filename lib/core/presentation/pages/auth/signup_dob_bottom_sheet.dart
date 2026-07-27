@@ -63,8 +63,7 @@ class _SignupDobBottomSheetState extends State<SignupDobBottomSheet> {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        // color: Color(0xFF111111),
-        color: Colors.white,
+        color: Color(0xFF111111),
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: SafeArea(
@@ -77,7 +76,7 @@ class _SignupDobBottomSheetState extends State<SignupDobBottomSheet> {
               width: 40.w,
               height: 4.h,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.3),
+                color: Colors.white24,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -90,7 +89,7 @@ class _SignupDobBottomSheetState extends State<SignupDobBottomSheet> {
                     "What's your date of birth?",
                     style: AppTypography.h5.copyWith(
                       fontSize: 18.sp,
-                      color: Colors.black,
+                      color: Colors.white,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -99,7 +98,7 @@ class _SignupDobBottomSheetState extends State<SignupDobBottomSheet> {
                     "Make sure that you enter your real date of birth.",
                     style: AppTypography.bodyMedium.copyWith(
                       fontSize: 13.sp,
-                      color: Colors.black.withOpacity(0.8),
+                      color: Colors.white.withOpacity(0.8),
                       height: 1.23,
                     ),
                   ),
@@ -108,7 +107,7 @@ class _SignupDobBottomSheetState extends State<SignupDobBottomSheet> {
                     DateFormat('d MMMM, yyyy').format(_selectedDob),
                     style: AppTypography.bodyMedium.copyWith(
                       fontSize: 16.sp,
-                      color: Colors.black,
+                      color: Colors.white,
                     ),
                   ),
                   SizedBox(height: 16.h),
@@ -123,7 +122,7 @@ class _SignupDobBottomSheetState extends State<SignupDobBottomSheet> {
                   textTheme: CupertinoTextThemeData(
                     dateTimePickerTextStyle: AppTypography.bodyMedium.copyWith(
                       fontSize: 18.sp,
-                      color: Colors.black,
+                      color: Colors.white,
                     ),
                   ),
                 ),
@@ -161,16 +160,18 @@ class _SignupDobBottomSheetState extends State<SignupDobBottomSheet> {
                   child: Container(
                     width: double.infinity,
                     height: 48.h,
+
                     decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16.r),
                       gradient: const LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
                         colors: [
-                          // AppColors.dashboardPink,
-                          // AppColors.dashboardOrange,
-                          AppColors.brandRed,
-                          AppColors.brandRed,
+                          Color(0xFF299FF1),
+                          Color(0xFFB33BC2),
+                          Color(0xFFF9246B),
                         ],
                       ),
-                      borderRadius: BorderRadius.circular(12.r),
                     ),
                     alignment: Alignment.center,
                     child: Text(

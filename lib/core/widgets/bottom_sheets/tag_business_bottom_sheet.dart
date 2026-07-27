@@ -25,20 +25,24 @@ class TagBusinessSheetResult {
 }
 
 class TagBusinessBottomSheet extends StatefulWidget {
-  const TagBusinessBottomSheet({super.key, this.initialSelectedIds = const []});
+  const TagBusinessBottomSheet({
+    super.key,
+    this.initialSelectedIds = const <String>[],
 
-  final List<int> initialSelectedIds;
+  });
+  final List<String> initialSelectedIds;
 
   static Future<TagBusinessSheetResult?> show(
     BuildContext context, {
-    List<int> initialSelectedIds = const [],
-  }) {
+        List<String> initialSelectedIds = const <String>[],
+      }) {
     return showModalBottomSheet<TagBusinessSheetResult>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) {
-        return TagBusinessBottomSheet(initialSelectedIds: initialSelectedIds);
+        return TagBusinessBottomSheet(
+            initialSelectedIds: initialSelectedIds);
       },
     );
   }
@@ -55,12 +59,16 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
   bool _isLoading = true;
   String? _errorMessage;
 
-  final Set<int> _selectedIds = {};
+  final Set<String> _selectedPlaceIds = {};
 
   @override
   void initState() {
     super.initState();
-    _selectedIds.addAll(widget.initialSelectedIds);
+    for (final id in widget.initialSelectedIds) {
+      _selectedPlaceIds.add(id.toString());
+    }
+    // _selectedPlaceIds.addAll(widget.initialSelectedIds);
+
     _loadBusinessTags();
   }
 
@@ -98,32 +106,40 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
     );
   }
 
-  // void _selectAndClose(BusinessTag tag) {
-  //   if (!mounted) return;
-  //
-  //   if (tag.name.trim().isEmpty) {
-  //     AppSnackbar.showError(
-  //       'Unable to tag this business. Please try again.',
-  //       context: context,
-  //     );
-  //     return;
-  //   }
-  //
-  //   Navigator.of(
-  //     context,
-  //   ).pop(TagBusinessSheetResult(selected: <BusinessTag>[tag]));
-  // }
+
 
   void _toggleSelection(BusinessTag tag) {
-    setState(() {
-      if (_selectedIds.contains(tag.id)) {
-        _selectedIds.remove(tag.id);
-      } else {
-        _selectedIds
-          ..clear()
-          ..add(tag.id);
-      }
-    });
+    final key = tag.googlePlaceId;
+
+    if (key.trim().isEmpty) {
+      AppSnackbar.showError(
+        'Unable to tag this business.',
+        context: context,
+      );
+      return;
+    }
+
+    final isAlreadySelected = _selectedPlaceIds.contains(key);
+
+    if (isAlreadySelected) {
+      _selectedPlaceIds.remove(key);
+
+      Navigator.of(context).pop(
+        const TagBusinessSheetResult(
+          selected: <BusinessTag>[],
+        ),
+      );
+    } else {
+      _selectedPlaceIds
+        ..clear()
+        ..add(key);
+
+      Navigator.of(context).pop(
+        TagBusinessSheetResult(
+          selected: <BusinessTag>[tag],
+        ),
+      );
+    }
   }
 
   Color _parseColor(String? hex) {
@@ -324,11 +340,19 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
                       shrinkWrap: true,
                       itemBuilder: (context, index) {
                         final tag = visibleTags[index];
-                        final isSelected = _selectedIds.contains(tag.id);
+                        final isSelected =
+                        _selectedPlaceIds.contains(tag.googlePlaceId);
                         debugPrint(
                           "Index: $index | id: ${tag.id} | name: ${tag.name}",
                         );
 
+                        debugPrint('--------------------------------------');
+                        debugPrint('Index : $index');
+                        debugPrint('Business : ${tag.name}');
+                        debugPrint('id : ${tag.id}');
+                        debugPrint('google_place_id : ${tag.googlePlaceId}');
+                        debugPrint('Selected : $isSelected');
+                        debugPrint('--------------------------------------');
                         return InkWell(
                           // onTap: () => _selectAndClose(tag),
                           onTap: () => _toggleSelection(tag),
@@ -444,5 +468,4 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
       ),
     );
   }
-
 }

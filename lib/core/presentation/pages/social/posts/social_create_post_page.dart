@@ -199,7 +199,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   String? _titleError;
   String? _captionError;
   String? _selectedBusiness;
-  int? _selectedBusinessTagId;
+  String? _selectedBusinessPlaceId;
   String? _selectedBusinessName;
 
   bool _isTermsAccepted = false;
@@ -1425,8 +1425,10 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   }
 
   List<Object>? _buildBusinessTagPayload() {
-    if (_selectedBusinessTagId != null && _selectedBusinessTagId! > 0) {
-      return <Object>[_selectedBusinessTagId!];
+    final placeId = _selectedBusinessPlaceId?.trim() ?? '';
+
+    if (placeId.isNotEmpty) {
+      return <Object>[placeId];
     }
 
     final name = _selectedBusinessName?.trim() ?? '';
@@ -1441,26 +1443,28 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   Future<void> _openBusinessSheet() async {
     final result = await TagBusinessBottomSheet.show(
       context,
-      initialSelectedIds: _selectedBusinessTagId != null
-          ? [_selectedBusinessTagId!]
-          : const [],
+      initialSelectedIds: _selectedBusinessPlaceId != null
+          ? <String>[_selectedBusinessPlaceId!]
+          : const <String>[],
     );
 
-    if (result != null && mounted) {
-      final tag = result.selected.isNotEmpty ? result.selected.first : null;
+    if (result == null || !mounted) return;
 
-      setState(() {
-        _selectedBusinessTagId = tag != null && tag.id > 0 ? tag.id : null;
+    final tag = result.selected.isNotEmpty
+        ? result.selected.first
+        : null;
 
-        _selectedBusinessName = tag?.name.trim();
 
-        _selectedBusiness = result.displayLabel.isNotEmpty
-            ? result.displayLabel
-            : null;
-      });
-    }
+    setState(() {
+      _selectedBusinessPlaceId = tag?.googlePlaceId;
+
+      _selectedBusinessName = tag?.name.trim();
+
+      _selectedBusiness = result.displayLabel.isNotEmpty
+          ? result.displayLabel
+          : null;
+    });
   }
-
   @override
   void initState() {
     super.initState();
@@ -4202,12 +4206,20 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                           Navigator.pop(context);
                         },
                         child: Container(
+
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14.r),
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF6C63FF), Color(0xFF9D4EDD)],
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: [
+                                Color(0xFF299FF1),
+                                Color(0xFFB33BC2),
+                                Color(0xFFF9246B),
+                              ],
                             ),
+                            borderRadius: BorderRadius.circular(14.r),
                           ),
+
                           child: Center(
                             child: Text(
                               "Add",

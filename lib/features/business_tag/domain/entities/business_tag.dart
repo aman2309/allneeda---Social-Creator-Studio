@@ -1,8 +1,8 @@
-/// Business tag entity for tagging businesses on reels/posts.
 class BusinessTag {
   const BusinessTag({
     required this.id,
     required this.name,
+    required this.googlePlaceId,
     this.category,
     this.title,
     this.description,
@@ -16,7 +16,9 @@ class BusinessTag {
   final int id;
   final String name;
 
-  /// True for in-app master list tags; API expects the [name] string, not [id].
+  /// Unique for Google businesses
+  final String googlePlaceId;
+
   final bool isStatic;
   final String? category;
   final String? title;

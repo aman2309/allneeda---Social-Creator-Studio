@@ -4,6 +4,7 @@ class BusinessTagModel extends BusinessTag {
   const BusinessTagModel({
     required super.id,
     required super.name,
+    required super.googlePlaceId,
     super.category,
     super.title,
     super.description,
@@ -17,17 +18,21 @@ class BusinessTagModel extends BusinessTag {
   factory BusinessTagModel.fromJson(Map<String, dynamic> json) {
     return BusinessTagModel(
       id: _parseId(json),
-      name: json['name'] as String? ?? '',
-      category: json['category'] as String?,
-      title: json['title'] as String?,
+      name: json['name']?.toString() ?? '',
+      googlePlaceId: json['google_place_id']?.toString() ?? '',
+      category: json['category']?.toString(),
+      title: json['title']?.toString(),
       description:
-          json['description'] as String? ?? json['Discription'] as String?,
-      slug: json['slug'] as String?,
-      image: json['image'] as String?,
-      color: json['color'] as String?,
+      json['description']?.toString() ??
+          json['Discription']?.toString(),
+      slug: json['slug']?.toString(),
+      image: json['image']?.toString(),
+      color: json['color']?.toString(),
       status: json['Status'] as bool? ?? json['status'] as bool? ?? true,
       isStatic:
-          json['isStatic'] as bool? ?? json['is_static'] as bool? ?? false,
+      json['isStatic'] as bool? ??
+          json['is_static'] as bool? ??
+          false,
     );
   }
 
@@ -42,14 +47,22 @@ class BusinessTagModel extends BusinessTag {
 
     for (final key in idKeys) {
       final parsed = _coerceToInt(json[key]);
-      if (parsed != null && parsed > 0) return parsed;
+      if (parsed != null && parsed > 0) {
+        return parsed;
+      }
     }
 
     final mongoId = json['_id'];
-    if (mongoId is int && mongoId > 0) return mongoId;
+
+    if (mongoId is int && mongoId > 0) {
+      return mongoId;
+    }
+
     if (mongoId is String) {
       final parsed = int.tryParse(mongoId);
-      if (parsed != null && parsed > 0) return parsed;
+      if (parsed != null && parsed > 0) {
+        return parsed;
+      }
     }
 
     return 0;
@@ -65,6 +78,7 @@ class BusinessTagModel extends BusinessTag {
   Map<String, dynamic> toJson() {
     return {
       'BusinessTag_id': id,
+      'google_place_id': googlePlaceId,
       'name': name,
       if (category != null) 'category': category,
       if (title != null) 'title': title,

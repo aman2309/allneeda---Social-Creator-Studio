@@ -73,9 +73,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
   List<SelectedVideo> _videos = [];
   final Dio _dio = Dio();
 
-  String? _selectedBusiness;
-  int? _selectedBusinessTagId;
-  String? _selectedBusinessName;
 
   List<String> _hashtags = [];
   List<String> _links = [];
@@ -1016,28 +1013,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
     );
   }
 
-  Future<void> _openBusinessSheet() async {
-    final result = await TagBusinessBottomSheet.show(
-      context,
-      initialSelectedIds: _selectedBusinessTagId != null
-          ? [_selectedBusinessTagId!]
-          : const [],
-    );
-
-    if (result != null && mounted) {
-      final tag = result.selected.isNotEmpty ? result.selected.first : null;
-
-      setState(() {
-        _selectedBusinessTagId = tag != null && tag.id > 0 ? tag.id : null;
-
-        _selectedBusinessName = tag?.name.trim();
-
-        _selectedBusiness = result.displayLabel.isNotEmpty
-            ? result.displayLabel
-            : null;
-      });
-    }
-  }
 
   late List<TextEditingController> optionControllers;
 
@@ -1539,10 +1514,16 @@ class _CreateOpinionState extends State<CreateOpinion> {
                         },
                         child: Container(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14.r),
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF6C63FF), Color(0xFF9D4EDD)],
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: [
+                                Color(0xFF299FF1),
+                                Color(0xFFB33BC2),
+                                Color(0xFFF9246B),
+                              ],
                             ),
+                            borderRadius: BorderRadius.circular(14.r),
                           ),
                           child: Center(
                             child: Text(
