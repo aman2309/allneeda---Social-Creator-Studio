@@ -261,27 +261,26 @@ class PermissionHelper {
     if (!await isDeviceLocationAllowed()) return null;
     return Geolocator.getCurrentPosition(desiredAccuracy: desiredAccuracy);
   }
-
-  Future<void> _showDeniedDialog(
-    BuildContext context, {
-    Permission? permission,
-    String? permissionName,
-    String? featureName,
-  }) async {
-    final name = permissionName ?? _permissionDisplayName(permission!);
-
-    final openSettings = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => _buildDeniedSheet(ctx, name, featureName),
-    );
-
-    if (openSettings == true) {
-      await openAppSettings();
-    }
-  }
-
+  //
+  // Future<void> _showDeniedDialog(
+  //   BuildContext context, {
+  //   Permission? permission,
+  //   String? permissionName,
+  //   String? featureName,
+  // }) async {
+  //   final name = permissionName ?? _permissionDisplayName(permission!);
+  //
+  //   final openSettings = await showModalBottomSheet<bool>(
+  //     context: context,
+  //     isScrollControlled: true,
+  //     backgroundColor: Colors.transparent,
+  //     builder: (ctx) => _buildDeniedSheet(ctx, name, featureName),
+  //   );
+  //
+  //   if (openSettings == true) {
+  //     await openAppSettings();
+  //   }
+  // }
   Widget _buildDeniedSheet(BuildContext ctx, String name, String? featureName) {
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -362,6 +361,179 @@ class PermissionHelper {
     );
   }
 
+  Future<void> _showDeniedDialog(
+      BuildContext context, {
+        Permission? permission,
+        String? permissionName,
+        String? featureName,
+      }) async {
+    final name = permissionName ?? _permissionDisplayName(permission!);
+
+    final openSettings = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black.withOpacity(.75),
+      builder: (ctx) => _buildDeniedDialog(
+        ctx,
+        name,
+        featureName,
+      ),
+    );
+
+    if (openSettings == true) {
+      await openAppSettings();
+    }
+  }
+
+  Widget _buildDeniedDialog(
+      BuildContext ctx,
+      String name,
+      String? featureName,
+      ) {
+    return Dialog(
+      elevation: 0,
+      backgroundColor: Colors.transparent,
+      insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(
+          horizontal: 24.w,
+          vertical: 28.h,
+        ),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0E0E0E),
+          borderRadius: BorderRadius.circular(30.r),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+
+            /// Permission Icon
+            Icon(
+              _permissionIcon(name),
+              color: Colors.white,
+              size: 50.sp,
+            ),
+
+            SizedBox(height: 22.h),
+
+            Text(
+              "$name Permission",
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                fontSize: 22.sp,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+
+            SizedBox(height: 12.h),
+
+            Text(
+              featureName != null
+                  ? "Allow access to $name to continue $featureName."
+                  : "Allow access to your $name from device settings.",
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                fontSize: 14.sp,
+                height: 1.6,
+                color: const Color(0xFFBDBDBD),
+              ),
+            ),
+
+            SizedBox(height: 30.h),
+
+            SizedBox(
+              width: double.infinity,
+              height: 58.h,
+              child: OutlinedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: const Color(0xFF171717),
+                  foregroundColor: Colors.white,
+                  side: BorderSide(
+                    color: const Color(0xFF3A3A3A),
+                    width: 1.2,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18.r),
+                  ),
+                  elevation: 0,
+                  padding: EdgeInsets.zero,
+                ),
+                child: Text(
+                  "Open Settings",
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+
+            SizedBox(height: 10.h),
+
+            SizedBox(
+              width: double.infinity,
+              height: 58.h,
+              child: OutlinedButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: const Color(0xFF171717),
+                  foregroundColor: Colors.white,
+                  side: BorderSide(
+                    color: const Color(0xFF3A3A3A),
+                    width: 1.2,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18.r),
+                  ),
+                  elevation: 0,
+                  padding: EdgeInsets.zero,
+                ),
+                child: Text(
+                  "Cancel",
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  IconData _permissionIcon(String permission) {
+    switch (permission.toLowerCase()) {
+      case 'camera':
+        return Icons.camera_alt_outlined;
+
+      case 'microphone':
+        return Icons.mic_none_rounded;
+
+      case 'location':
+        return Icons.location_on_outlined;
+
+      case 'photos & media':
+        return Icons.photo_library_outlined;
+
+      case 'storage':
+        return Icons.folder_outlined;
+
+      case 'notifications':
+        return Icons.notifications_none_rounded;
+
+      case 'camera and microphone':
+        return Icons.videocam_outlined;
+
+      default:
+        return Icons.security_outlined;
+    }
+  }
   String _permissionDisplayName(Permission permission) {
     if (permission == Permission.camera) return 'Camera';
     if (permission == Permission.microphone) return 'Microphone';

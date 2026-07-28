@@ -22,6 +22,7 @@ import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/core/widgets/user_initials_avatar.dart';
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/widgets/video_thumbnail_widget.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/reel_draft/data/models/reel_draft_model.dart';
 import 'package:mr_amani_customer_app/features/reel_draft/domain/repositories/reel_draft_repository.dart';
 import 'package:mr_amani_customer_app/features/reel_draft/domain/usecases/delete_reel_draft.dart';
@@ -47,6 +48,7 @@ extension ReelDraftMapping on ReelDraftModel {
   ReelModel toPreviewReelModel() {
     return ReelModel(
       id: id ?? '',
+      challengeType: challengeType,
       title: title,
       description: description,
       image: image,
@@ -763,18 +765,112 @@ class _SocialProfilePageState extends State<SocialProfilePage>
     );
   }
 
+  // void _handleOpenDraft(BuildContext context, ReelDraftModel draft) {
+  //   // Reuse the existing edit flow in SocialCreatePostPage (it expects a
+  //   // ReelModel for postToEdit), mapped from the draft.
+  //   context.push(
+  //     AppRoutes.socialCreatePost,
+  //     extra: {
+  //       'postToEdit': draft.toPreviewReelModel(),
+  //       'reelDraftPostId': draft.reelDraftPostId,
+  //     },
+  //   );
+  // }
   void _handleOpenDraft(BuildContext context, ReelDraftModel draft) {
-    // Reuse the existing edit flow in SocialCreatePostPage (it expects a
-    // ReelModel for postToEdit), mapped from the draft.
+    /// Challenge Drafts
+    if (draft.challengeType != null && draft.challengeType!.isNotEmpty) {
+      switch (draft.challengeType) {
+        case "QuickVote":
+          context.push(
+            AppRoutes.socialCreateQuickVoteChallenge,
+            extra: {
+              "title": "Quick Vote",
+              "challengeType": ChallengeType.quickVote,
+              "draft": draft,
+              "reelDraftPostId": draft.reelDraftPostId,
+              "isEdit": true,
+            },
+          );
+          return;
+
+        case "VSChallenge":
+          context.push(
+            AppRoutes.socialCreateVsChallenge,
+            extra: {
+              "title": "Vs Challenge",
+              "challengeType": ChallengeType.vsChallenge,
+              "draft": draft,
+              "reelDraftPostId": draft.reelDraftPostId,
+              "isEdit": true,
+            },
+          );
+          return;
+
+        case "Rating":
+          context.push(
+            AppRoutes.createRatingChallenge,
+            extra: {
+              "title": "Rating",
+              "challengeType": ChallengeType.rating,
+              "draft": draft,
+              "reelDraftPostId": draft.reelDraftPostId,
+              "isEdit": true,
+            },
+          );
+          return;
+
+        case "Opinion":
+          context.push(
+            AppRoutes.createOpinion,
+            extra: {
+              "title": "Opinion",
+              "challengeType": ChallengeType.opinion,
+
+              "draft": draft,
+              "reelDraftPostId": draft.reelDraftPostId,
+              "isEdit": true,
+            },
+          );
+          return;
+
+        case "Local":
+          context.push(
+            AppRoutes.createLocal,
+            extra: {
+              "title": "Local",
+              "challengeType": ChallengeType.local,
+
+              "draft": draft,
+              "reelDraftPostId": draft.reelDraftPostId,
+              "isEdit": true,
+            },
+          );
+          return;
+
+        case "Business":
+          context.push(
+            AppRoutes.createBusiness,
+            extra: {
+              "title": "Business",
+              "challengeType": ChallengeType.business,
+              "draft": draft,
+              "reelDraftPostId": draft.reelDraftPostId,
+              "isEdit": true,
+            },
+          );
+          return;
+      }
+    }
+
+    /// Post Draft
     context.push(
       AppRoutes.socialCreatePost,
       extra: {
-        'postToEdit': draft.toPreviewReelModel(),
-        'reelDraftPostId': draft.reelDraftPostId,
+        "postToEdit": draft.toPreviewReelModel(),
+        "reelDraftPostId": draft.reelDraftPostId,
       },
     );
   }
-
   Future<void> _deleteDraft(BuildContext context, ReelDraftModel draft) async {
     final reelDraftPostId = draft.reelDraftPostId;
     if (reelDraftPostId == null) return;

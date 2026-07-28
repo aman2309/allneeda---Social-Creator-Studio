@@ -3382,10 +3382,14 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             onItemTap: (value) async {
               print("Selected Challenge : ${value.name}");
               if (value == ChallengeType.quickVote) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => QuickVoteScreen()),
+                context.push(
+                  AppRoutes.socialCreateQuickVoteChallenge,
+                  extra: {
+                    "title": "Quick Vote",
+                    "challengeType": ChallengeType.quickVote,
+                  },
                 );
+
               }
               if (value == ChallengeType.vsChallenge) {
                 final result = await showVsChallengeBottomSheet(context);

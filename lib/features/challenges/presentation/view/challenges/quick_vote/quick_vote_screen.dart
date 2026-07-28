@@ -16,14 +16,31 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/options_section.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/quick_vote_bottom_buttons.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/quick_vote_header.dart';
+import 'package:mr_amani_customer_app/features/reel_draft/data/models/reel_draft_model.dart';
 
 import '../challenge_preview/challenge_preview_model.dart';
 import 'widgets/upload_image_card.dart';
 
 class QuickVoteScreen extends StatefulWidget {
-  const QuickVoteScreen({super.key});
+  const QuickVoteScreen({
+  super.key,
+  this.title,
+  required this.challengeType,
+    this.draft,
+    this.isEdit = false,
+    this.reelDraftPostId,
+});
 
-  @override
+final String? title;
+final ChallengeType challengeType;
+
+  /// Draft Edit
+  final ReelDraftModel? draft;
+  final bool isEdit;
+  final int? reelDraftPostId;
+
+
+@override
   State<QuickVoteScreen> createState() => _QuickVoteScreenState();
 }
 
@@ -48,9 +65,43 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
   @override
   void initState() {
     optionControllers = [TextEditingController(), TextEditingController()];
+    _fillDraftData();
+
     super.initState();
   }
 
+  void _fillDraftData() {
+    if (!widget.isEdit || widget.draft == null) return;
+
+    final draft = widget.draft!;
+
+    questionController.text = draft.title;
+
+    captionController.text = draft.caption ?? "";
+
+    hashtagController.text = draft.hashtag ?? "";
+
+    controller.coverImage.value = draft.coverImage ?? "";
+
+    // Options
+    final options = draft.challengeDetails?.options ?? [];
+
+    if (options.isNotEmpty) {
+      for (final c in optionControllers) {
+        c.dispose();
+      }
+
+      optionControllers =
+          options
+              .map(
+                (e) => TextEditingController(
+              text: e.text,
+            ),
+          ).toList();
+    }
+
+    setState(() {});
+  }
   @override
   void dispose() {
     questionController.dispose();
@@ -263,12 +314,14 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
 
                 UploadImageCard(
                   imageFile: controller.selectedImage.value,
+                  imageUrl: controller.coverImage.value,
                   isUploading: controller.isUploadingImage.value,
                   onTap: _selectImage,
                   onRemove: () {
                     controller.selectedImage.value = null;
                     controller.coverImage.value = "";
                     validation.clearImage();
+                    setState(() {});
                   },
                 ),
                 GetBuilder<ValidationController>(

@@ -4,6 +4,8 @@ import '../../domain/entities/reel_draft.dart';
 class ReelDraftModel extends ReelDraft {
   const ReelDraftModel({
     super.id,
+    super.challengeId,
+    super.challengeType,
     super.reelDraftPostId,
     required super.title,
     required super.description,
@@ -21,11 +23,15 @@ class ReelDraftModel extends ReelDraft {
     super.effectImage,
     super.effectName,
     super.isEffectApplied,
+    super.challengeDetails,
   });
 
   factory ReelDraftModel.fromJson(Map<String, dynamic> json) {
     return ReelDraftModel(
       id: json['_id'] as String? ?? json['id'] as String?,
+
+      challengeId: json['challenge_id'] as String?,
+      challengeType: json['challengeType'] as String?,
       reelDraftPostId:
           json['ReelDraft_Post_id'] as int? ?? json['reelDraftPostId'] as int?,
       title: json['title'] as String? ?? '',
@@ -62,12 +68,20 @@ class ReelDraftModel extends ReelDraft {
           json['IsEffectApplied'] as bool? ??
           json['isEffectApplied'] as bool? ??
           false,
+      challengeDetails:
+      json["challengeDetails"] == null
+          ? null
+          : ChallengeDetailsModel.fromJson(
+        json["challengeDetails"],
+      ),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       '_id': id,
+      'challenge_id': challengeId,
+      'challengeType': challengeType,
       'ReelDraft_Post_id': reelDraftPostId,
       'title': title,
       'Discription': description,
@@ -148,3 +162,4 @@ class CreateReelDraftParams {
     };
   }
 }
+

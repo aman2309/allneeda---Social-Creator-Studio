@@ -47,6 +47,7 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/privacy_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/vs_upload_card.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
+import 'package:mr_amani_customer_app/features/reel_draft/data/models/reel_draft_model.dart';
 
 
 
@@ -56,10 +57,18 @@ class socialCreateVsChallenge extends StatefulWidget {
     super.key,
     this.title,
     required this.challengeType,
+    this.draft,
+    this.isEdit = false,
+    this.reelDraftPostId,
   });
 
   final String? title;
   final ChallengeType challengeType;
+
+  /// Draft Edit
+  final ReelDraftModel? draft;
+  final bool isEdit;
+  final int? reelDraftPostId;
 
   @override
   State<socialCreateVsChallenge> createState() => _socialCreateVsChallengeState();
@@ -1077,6 +1086,12 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     loadConnectedPlatforms();
 
 
+    if (widget.isEdit && widget.draft != null) {
+      _fillDraftData();
+    }
+
+
+
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _clearLocationIfPermissionDenied();
@@ -2071,6 +2086,103 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     }
   }
 
+
+  String? draftVsImage1;
+  String? draftVsImage2;
+
+  void _fillDraftData() {
+    final draft = widget.draft;
+
+    if (draft == null) return;
+
+    final details = draft.challengeDetails;
+
+    if (details == null) return;
+
+    /// Images
+    draftVsImage1 = details.vsItem1?.image;
+    draftVsImage2 = details.vsItem2?.image;
+
+    controller.vsImage1Url.value = details.vsItem1?.image ?? "";
+    controller.vsImage2Url.value = details.vsItem2?.image ?? "";
+
+    /// Titles
+    controller.vsTitle1Controller.text =
+        details.vsItem1?.title ?? "";
+
+    controller.vsTitle2Controller.text =
+        details.vsItem2?.title ?? "";
+
+    /// Caption
+    controller.vsCaptionController.text =
+        details.caption ?? "";
+
+    /// Hashtag
+    controller.vsHashtagController.text =
+        details.hashtag ?? "";
+
+    /// Duration
+    if (details.duration != null &&
+        details.duration!.isNotEmpty) {
+      try {
+        final item = controller.durationItems.firstWhere(
+              (e) => e["value"] == details.duration,
+        );
+
+        controller.selectDuration(item);
+      } catch (_) {}
+    }
+    /// Privacy
+    switch (details.privacy) {
+      case "everyone":
+        controller.postPrivacy.value = PostPrivacy.everyone;
+        _visibility = "Everyone";
+        break;
+
+      case "friends":
+        controller.postPrivacy.value = PostPrivacy.friends;
+        _visibility = "Friends";
+        break;
+
+      case "only_you":
+        controller.postPrivacy.value = PostPrivacy.onlyMe;
+        _visibility = "Only you";
+        break;
+
+      default:
+        controller.postPrivacy.value = PostPrivacy.everyone;
+        _visibility = "Everyone";
+    }
+    controller.moreOptions.value = PostMoreOptions(
+      allowComments: details.allowComments,
+      allowReuse: details.allowReuse,
+      aiGeneratedContent: details.aiGeneratedContent,
+    );
+
+    /// Business
+    _selectedBusiness =
+        details.taggedBusiness?.name;
+
+    _selectedBusinessName =
+        details.taggedBusiness?.name;
+
+    _selectedBusinessPlaceId =
+        details.taggedBusiness?.businessId;
+
+    /// Location
+    _location = details.location;
+    _hashtags.clear();
+
+    if ((details.hashtag ?? "").isNotEmpty) {
+      _hashtags = details.hashtag!
+          .split(RegExp(r"\s+"))
+          .where((e) => e.startsWith("#"))
+          .toList();
+    }
+
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -2149,6 +2261,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                         children: [
                           VsUploadCard(
                             image:  controller.vsImage1.value,
+                            imageUrl: draftVsImage1,
+
                             isUploading: controller.isUploadingVsImage1.value,
                             title: "Upload image 1",
                             onTap: () async {
@@ -2171,6 +2285,10 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                               controller.removeVsImage(1);
 
                               validation.clearImage1();
+
+                              draftVsImage1 = null;
+
+                              setState(() {});
 
                             },
                           ),
@@ -2283,6 +2401,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                         children: [
                           VsUploadCard(
                             image: controller.vsImage2.value,
+                            imageUrl: draftVsImage2,
                             isUploading: controller.isUploadingVsImage2.value,
                             title: "Upload image 2",
                             onTap: () async {
@@ -2307,6 +2426,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                               controller.removeVsImage(2);
 
                               validation.clearImage2();
+                              draftVsImage2 = null;
+                              setState(() {});
 
                             },
                           ),

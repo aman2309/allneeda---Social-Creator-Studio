@@ -19,6 +19,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/legal/terms_condit
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notification_settings_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notifications_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/payment_methods_page.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/quick_vote_screen.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/interest_selection_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/permissions_request_page.dart';
@@ -107,6 +108,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/socia
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_text_post_style_select_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_remake_style_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_remix_page.dart';
+import 'package:mr_amani_customer_app/features/reel_draft/data/models/reel_draft_model.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_posts_scroll_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_single_post_page.dart';
@@ -507,6 +509,28 @@ class AppRouter {
         },
       ),
       GoRoute(
+        path: AppRoutes.socialCreateQuickVoteChallenge,
+        name: 'socialCreateQuickVoteChallenge',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+
+          final String? title = extra?['title'] as String?;
+          final ChallengeType challengeType =
+              extra?['challengeType'] as ChallengeType;
+
+          print("Router Title => $title");
+          print("Router ChallengeType => ${challengeType.name}");
+
+          return QuickVoteScreen(
+            title: title,
+            challengeType: challengeType,
+            draft: extra?['draft'] as ReelDraftModel?,
+            isEdit: extra?['isEdit'] ?? false,
+            reelDraftPostId: extra?['reelDraftPostId'],
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.socialCreateVsChallenge,
         name: 'socialCreateVsChallenge',
         builder: (context, state) {
@@ -522,6 +546,10 @@ class AppRouter {
           return socialCreateVsChallenge(
             title: title,
             challengeType: challengeType,
+            draft: extra?['draft'] as ReelDraftModel?,
+            isEdit: extra?['isEdit'] ?? false,
+            reelDraftPostId: extra?['reelDraftPostId'],
+
           );
         },
       ),
@@ -541,6 +569,9 @@ class AppRouter {
           return CreateRatingChallenge(
             title: title,
             challengeType: challengeType,
+            draft: extra?['draft'] as ReelDraftModel?,
+            isEdit: extra?['isEdit'] ?? false,
+            reelDraftPostId: extra?['reelDraftPostId'],
           );
         },
       ),
@@ -557,7 +588,14 @@ class AppRouter {
           print("Router Title => $title");
           print("Router ChallengeType => ${challengeType.name}");
 
-          return CreateOpinion(title: title, challengeType: challengeType);
+          return CreateOpinion(
+            title: title,
+            challengeType: challengeType,
+            draft: extra?['draft'] as ReelDraftModel?,
+            isEdit: extra?['isEdit'] ?? false,
+            reelDraftPostId: extra?['reelDraftPostId'],
+
+          );
         },
       ),
       GoRoute(
@@ -576,6 +614,10 @@ class AppRouter {
           return CreateLocalChallenge(
             title: title,
             challengeType: challengeType,
+            draft: extra?['draft'] as ReelDraftModel?,
+            isEdit: extra?['isEdit'] ?? false,
+            reelDraftPostId: extra?['reelDraftPostId'],
+
           );
         },
       ),
@@ -595,6 +637,10 @@ class AppRouter {
           return CreateBusinessChallenge(
             title: title,
             challengeType: challengeType,
+            draft: extra?['draft'] as ReelDraftModel?,
+            isEdit: extra?['isEdit'] ?? false,
+            reelDraftPostId: extra?['reelDraftPostId'],
+
           );
         },
       ),

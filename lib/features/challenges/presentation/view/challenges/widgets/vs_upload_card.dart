@@ -12,11 +12,13 @@ class VsUploadCard extends StatelessWidget {
     required this.isUploading,
     required this.onTap,
     required this.onRemove,
+    this.imageUrl,
   });
 
   final String title;
 
   final File? image;
+  final String? imageUrl;
 
   final bool isUploading;
 
@@ -49,11 +51,18 @@ class VsUploadCard extends StatelessWidget {
                   color: const Color(0xff121212),
                   borderRadius: BorderRadius.circular(18.r),
                 ),
-                child: image == null ? _placeholder() : _preview(),
+                // child: image == null ? _placeholder() : _preview(),
+                child: image != null
+                    ? _buildFilePreview()
+                    : (imageUrl != null && imageUrl!.isNotEmpty)
+                    ? _buildNetworkPreview()
+                    : _placeholder(),
               ),
             ),
 
-            if (image != null)
+            // if (image != null)
+            if (image != null ||
+                (imageUrl != null && imageUrl!.isNotEmpty))
               Positioned(
                 right: 12,
                 top: 12,
@@ -115,7 +124,7 @@ class VsUploadCard extends StatelessWidget {
     );
   }
 
-  Widget _preview() {
+  Widget _buildFilePreview() {
     return ClipRRect(
       borderRadius: BorderRadius.circular(18.r),
       child: Image.file(
@@ -123,6 +132,27 @@ class VsUploadCard extends StatelessWidget {
         width: double.infinity,
         height: double.infinity,
         fit: BoxFit.cover,
+      ),
+    );
+  }
+  Widget _buildNetworkPreview() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18.r),
+      child: Image.network(
+        imageUrl!,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
+        loadingBuilder: (_, child, loading) {
+          if (loading == null) return child;
+
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        },
+        errorBuilder: (_, __, ___) {
+          return _placeholder();
+        },
       ),
     );
   }

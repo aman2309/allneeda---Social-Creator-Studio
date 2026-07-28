@@ -210,7 +210,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   OverlayEntry? _hashtagOverlay;
   final LayerLink _layerLink = LayerLink();
 
-  List<String> _hashtagSuggestions = [
+  final List<String> _hashtagSuggestions = [
     "trending",
     "love",
     "allneeda",
@@ -4936,19 +4936,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
   bool _allowStoryDownload = false; // ✅ default off
   Future<void> _showPostOptionsBottomSheet() async {
-    final title = _titleController.text.trim();
-    final caption = _captionController.text.trim();
-
-    /// 🔒 Guard: Terms not accepted
-    if (title.length > 50) {
-      AppSnackbar.showError("Title max 50 characters", context: context);
-      return;
-    }
-
-    if (caption.length > 200) {
-      AppSnackbar.showError("Caption max 200 characters", context: context);
-      return;
-    }
 
     /// ✅ VIDEO CHECK
     if (_videos.isNotEmpty) {

@@ -103,6 +103,7 @@ class AppRoutes {
   static const String socialCreateProfile = '/social/create-profile';
   static const String socialCreate = '/social/create';
   static const String socialCreatePost = '/social/create-post';
+  static const String socialCreateQuickVoteChallenge = '/social/create-quick-vote-challenge';
   static const String socialCreateVsChallenge = '/social/create-challenge';
   static const String createRatingChallenge = '/social/create-rating-challenge';
   static const String createOpinion = '/social/create-opinion';

@@ -11,9 +11,11 @@ class UploadImageCard extends StatelessWidget {
     required this.isUploading,
     required this.onTap,
     required this.onRemove,
+    this.imageUrl,
   });
 
   final File? imageFile;
+  final String? imageUrl;
   final bool isUploading;
 
   final VoidCallback onTap;
@@ -46,13 +48,20 @@ class UploadImageCard extends StatelessWidget {
                   color: const Color(0xff121212),
                   borderRadius: BorderRadius.circular(18.r),
                 ),
-                child: imageFile == null
-                    ? _buildPlaceholder()
-                    : _buildPreview(),
+                // child: imageFile == null
+                //     ? _buildPlaceholder()
+                //     : _buildPreview(),
+                child: imageFile != null
+                    ? _buildFilePreview()
+                    : (imageUrl != null && imageUrl!.isNotEmpty)
+                    ? _buildNetworkPreview()
+                    : _buildPlaceholder(),
               ),
             ),
 
-            if (imageFile != null)
+            // if (imageFile != null)
+            if (imageFile != null ||
+                (imageUrl != null && imageUrl!.isNotEmpty))
               Positioned(
                 top: 10,
                 right: 10,
@@ -111,8 +120,7 @@ class UploadImageCard extends StatelessWidget {
       ],
     );
   }
-
-  Widget _buildPreview() {
+  Widget _buildFilePreview() {
     return ClipRRect(
       borderRadius: BorderRadius.circular(18.r),
       child: Image.file(
@@ -123,4 +131,26 @@ class UploadImageCard extends StatelessWidget {
       ),
     );
   }
+  Widget _buildNetworkPreview() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18.r),
+      child: Image.network(
+        imageUrl!,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
+        loadingBuilder: (_, child, progress) {
+          if (progress == null) return child;
+
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        },
+        errorBuilder: (_, __, ___) {
+          return _buildPlaceholder();
+        },
+      ),
+    );
+  }
+
 }
