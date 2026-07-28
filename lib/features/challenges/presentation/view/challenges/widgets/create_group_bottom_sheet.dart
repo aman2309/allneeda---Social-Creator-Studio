@@ -97,11 +97,11 @@ class CreateGroupBottomSheet extends StatelessWidget {
 
                   UploadImageCard(
                     imageFile: controller.selectedGroupImage.value,
+                    imageUrl: controller.coverImage.value,
                     isUploading: controller.isUploadingGroupImage.value,
                     onTap: () => _selectImage(context, controller),
                     onRemove: () {
                       controller.selectedGroupImage.value = null;
-
                       controller.groupCoverImage.value = "";
                     },
                   ),

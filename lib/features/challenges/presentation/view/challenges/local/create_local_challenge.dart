@@ -37,6 +37,7 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/privacy_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/reward_section.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
+import 'package:mr_amani_customer_app/features/reel_draft/data/models/reel_draft_model.dart';
 
 /// Page for creating a post after selecting media (images or videos)
 class CreateLocalChallenge extends StatefulWidget {
@@ -44,10 +45,18 @@ class CreateLocalChallenge extends StatefulWidget {
     super.key,
     this.title,
     required this.challengeType,
+    this.draft,
+    this.isEdit = false,
+    this.reelDraftPostId,
   });
 
   final String? title;
   final ChallengeType challengeType;
+
+  /// Draft Edit
+  final ReelDraftModel? draft;
+  final bool isEdit;
+  final int? reelDraftPostId;
 
   @override
   State<CreateLocalChallenge> createState() => _CreateLocalChallengeState();
@@ -114,6 +123,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
           : null;
     });
   }
+
   @override
   void initState() {
     super.initState();
@@ -125,6 +135,11 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     Future.microtask(() async {
       await GlobalAudioController.stopAll();
     });
+    if (widget.isEdit && widget.draft != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _fillDraftData();
+      });
+    }
   }
 
   @override
@@ -1196,6 +1211,94 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     validation.clearImage();
   }
 
+
+  void _fillDraftData() {
+    if (!widget.isEdit || widget.draft == null) return;
+
+    final details = widget.draft!.challengeDetails;
+    if (details == null) return;
+
+    /// ---------------- IMAGE ----------------
+    controller.coverImage.value = details.coverImage ?? "";
+
+    /// ---------------- LOCATION ----------------
+    _location = details.location;
+
+    /// ---------------- TITLE ----------------
+    controller.localTitleController.text =
+        details.title ?? "";
+
+    /// ---------------- DESCRIPTION ----------------
+    controller.localDescriptionController.text =
+        details.description ?? "";
+
+    /// ---------------- HASHTAG ----------------
+    controller.localHashtagController.text =
+        details.hashtag ?? "";
+
+    /// ---------------- RULES ----------------
+    controller.localRulesController.text =
+        details.rules ?? "";
+
+    /// ---------------- REWARD ----------------
+    controller.rewardTitleController.text =
+        details.rewardTitle ?? "";
+
+    controller.rewardUsageController.text =
+        details.rewardUsage ?? "";
+
+    controller.hasReward.value =
+        (details.rewardTitle?.trim().isNotEmpty == true) ||
+            (details.rewardUsage?.trim().isNotEmpty == true);
+
+    /// ---------------- DURATION ----------------
+    if (details.duration != null &&
+        details.duration!.isNotEmpty) {
+      try {
+        final item = controller.durationItems.firstWhere(
+              (e) => e["value"] == details.duration,
+        );
+
+        controller.selectDuration(item);
+      } catch (_) {}
+    }
+
+    /// ---------------- TAG BUSINESS ----------------
+    _selectedBusinessName = details.taggedBusiness?.name;
+    _selectedBusinessPlaceId =
+        details.taggedBusiness?.businessId;
+
+    _selectedBusiness = details.taggedBusiness?.name;
+
+    /// ---------------- PRIVACY ----------------
+    switch ((details.privacy ?? "").toLowerCase()) {
+      case "friends":
+        controller.postPrivacy.value = PostPrivacy.friends;
+        _visibility = "Friends";
+        break;
+
+      case "only_me":
+      case "onlyme":
+        controller.postPrivacy.value = PostPrivacy.onlyMe;
+        _visibility = "Only you";
+        break;
+
+      default:
+        controller.postPrivacy.value = PostPrivacy.everyone;
+        _visibility = "Everyone";
+    }
+
+    /// ---------------- MORE OPTIONS ----------------
+    controller.moreOptions.value = PostMoreOptions(
+      allowComments: details.allowComments,
+      allowReuse: details.allowReuse,
+      aiGeneratedContent: details.aiGeneratedContent,
+    );
+
+    if (mounted) {
+      setState(() {});
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1269,12 +1372,14 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                     SizedBox(height: 12.h),
                     UploadImageCard(
                       imageFile: controller.selectedImage.value,
+                      imageUrl: controller.coverImage.value,
                       isUploading: controller.isUploadingImage.value,
                       onTap: _selectImage,
                       onRemove: () {
                         controller.selectedImage.value = null;
                         controller.coverImage.value = "";
                         validation.clearImage();
+                        setState(() {});
                       },
                     ),
                     GetBuilder<ValidationController>(

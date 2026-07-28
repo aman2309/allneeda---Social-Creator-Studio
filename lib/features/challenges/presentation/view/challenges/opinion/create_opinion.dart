@@ -40,17 +40,32 @@ import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/cross_posting_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_business_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_friends_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/upload_image_card.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/privacy_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
+import 'package:mr_amani_customer_app/features/reel_draft/data/models/reel_draft_model.dart';
+
+import '../widgets/more_options_bottom_sheet.dart';
 
 /// Page for creating a post after selecting media (images or videos)
 class CreateOpinion extends StatefulWidget {
-  const CreateOpinion({super.key, this.title, required this.challengeType});
+  const CreateOpinion({
+    super.key,
+    this.title,
+    required this.challengeType,
+    this.draft,
+    this.isEdit = false,
+    this.reelDraftPostId,
+  });
 
   final String? title;
   final ChallengeType challengeType;
+
+  /// Draft Edit
+  final ReelDraftModel? draft;
+  final bool isEdit;
+  final int? reelDraftPostId;
 
   @override
   State<CreateOpinion> createState() => _CreateOpinionState();
@@ -1029,8 +1044,93 @@ class _CreateOpinionState extends State<CreateOpinion> {
     Future.microtask(() async {
       await GlobalAudioController.stopAll();
     });
+    if (widget.isEdit && widget.draft != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _fillDraftData();
+      });
+    }
   }
 
+  void _fillDraftData() {
+    final details = widget.draft?.challengeDetails;
+
+    if (details == null) return;
+
+    /// IMAGE
+    controller.coverImage.value = details.coverImage ?? "";
+
+    /// CAPTION
+    controller.opinionCaptionController.text =
+        details.caption ?? "";
+
+    /// HASHTAG
+    controller.opinionHashtagController.text =
+        details.hashtag ?? "";
+
+    /// LOCATION
+    _location = details.location;
+
+
+    /// OPTIONS
+    for (final controller in optionControllers) {
+      controller.dispose();
+    }
+
+    optionControllers.clear();
+
+    if (details.options.isNotEmpty) {
+      for (final item in details.options) {
+        optionControllers.add(
+          TextEditingController(
+            text: item.text,
+          ),
+        );
+      }
+    } else {
+      optionControllers.add(TextEditingController());
+      optionControllers.add(TextEditingController());
+    }
+
+    /// DURATION
+    if (details.duration != null) {
+      try {
+        final item = controller.durationItems.firstWhere(
+              (e) => e["value"] == details.duration,
+        );
+
+        controller.selectDuration(item);
+      } catch (_) {}
+    }
+
+    /// PRIVACY
+    switch ((details.privacy ?? "").toLowerCase()) {
+      case "friends":
+        controller.postPrivacy.value = PostPrivacy.friends;
+        _visibility = "Friends";
+        break;
+
+      case "only_me":
+      case "onlyme":
+        controller.postPrivacy.value = PostPrivacy.onlyMe;
+        _visibility = "Only you";
+        break;
+
+      default:
+        controller.postPrivacy.value =
+            PostPrivacy.everyone;
+        _visibility = "Everyone";
+    }
+
+    /// MORE OPTIONS
+    controller.moreOptions.value = PostMoreOptions(
+      allowComments: details.allowComments,
+      allowReuse: details.allowReuse,
+      aiGeneratedContent:
+      details.aiGeneratedContent,
+    );
+
+    setState(() {});
+  }
   @override
   void dispose() {
     _dio.close();
@@ -1775,12 +1875,14 @@ class _CreateOpinionState extends State<CreateOpinion> {
                     SizedBox(height: 12.h),
                     UploadImageCard(
                       imageFile: controller.selectedImage.value,
+                      imageUrl: controller.coverImage.value,
                       isUploading: controller.isUploadingImage.value,
                       onTap: _selectImage,
                       onRemove: () {
                         controller.selectedImage.value = null;
                         controller.coverImage.value = "";
                         validation.clearImage();
+                        setState(() {});
                       },
                     ),
                     GetBuilder<ValidationController>(

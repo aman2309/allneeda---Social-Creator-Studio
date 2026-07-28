@@ -47,6 +47,7 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/more_options_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/privacy_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
+import 'package:mr_amani_customer_app/features/reel_draft/data/models/reel_draft_model.dart';
 
 /// Page for creating a post after selecting media (images or videos)
 class CreateRatingChallenge extends StatefulWidget {
@@ -54,10 +55,18 @@ class CreateRatingChallenge extends StatefulWidget {
     super.key,
     this.title,
     required this.challengeType,
+    this.draft,
+    this.isEdit = false,
+    this.reelDraftPostId,
   });
 
   final String? title;
   final ChallengeType challengeType;
+
+  /// Draft Edit
+  final ReelDraftModel? draft;
+  final bool isEdit;
+  final int? reelDraftPostId;
 
   @override
   State<CreateRatingChallenge> createState() => _CreateRatingChallengeState();
@@ -1054,6 +1063,11 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     super.initState();
     loadConnectedPlatforms();
 
+    if (widget.isEdit && widget.draft != null) {
+      _fillDraftData();
+    }
+
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _clearLocationIfPermissionDenied();
     });
@@ -1964,6 +1978,75 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     validation.clearImage();
   }
 
+
+  void _fillDraftData() {
+    if (!widget.isEdit || widget.draft == null) return;
+
+    final details = widget.draft!.challengeDetails;
+    if (details == null) return;
+
+    /// Cover Image
+    controller.coverImage.value = details.coverImage ?? "";
+
+    /// Caption
+    controller.ratingCaptionController.text =
+        details.caption ?? "";
+
+    /// Hashtag
+    controller.ratingHashtagController.text =
+        details.hashtag ?? "";
+
+    /// Location
+    _location = details.location;
+
+
+    /// Business
+    _selectedBusinessName = details.taggedBusiness?.name;
+    _selectedBusiness = details.taggedBusiness?.name;
+
+    /// Duration
+    if (details.duration != null) {
+      try {
+        final durationItem = controller.durationItems.firstWhere(
+              (e) => e["value"] == details.duration,
+        );
+
+        controller.selectedDuration.value =
+            durationItem["title"] ?? "";
+
+        controller.selectedDurationApi.value =
+            durationItem["value"] ?? "";
+      } catch (_) {}
+    }
+
+    /// Privacy
+    switch ((details.privacy ?? "").toLowerCase()) {
+      case "friends":
+        controller.postPrivacy.value = PostPrivacy.friends;
+        _visibility = "Friends";
+        break;
+
+      case "only_me":
+      case "onlyme":
+        controller.postPrivacy.value = PostPrivacy.onlyMe;
+        _visibility = "Only you";
+        break;
+
+      default:
+        controller.postPrivacy.value = PostPrivacy.everyone;
+        _visibility = "Everyone";
+    }
+
+    /// More Options
+    controller.moreOptions.value = PostMoreOptions(
+      allowComments: details.allowComments,
+      allowReuse: details.allowReuse,
+      aiGeneratedContent: details.aiGeneratedContent,
+    );
+
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -2037,12 +2120,14 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
                     SizedBox(height: 12.h),
                     UploadImageCard(
                       imageFile: controller.selectedImage.value,
+                      imageUrl: controller.coverImage.value,
                       isUploading: controller.isUploadingImage.value,
                       onTap: _selectImage,
                       onRemove: () {
                         controller.selectedImage.value = null;
                         controller.coverImage.value = "";
                         validation.clearImage();
+                        setState(() {});
                       },
                     ),
                     GetBuilder<ValidationController>(
