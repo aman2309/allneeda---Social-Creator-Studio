@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -13,87 +14,6 @@ import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 
-/// Explore page with Instagram-style masonry grid layout (no text on posts)
-// class ExplorePage extends StatefulWidget {
-//   const ExplorePage({super.key, required this.localizations});
-//
-//   final AppLocalizations localizations;
-//
-//   @override
-//   State<ExplorePage> createState() => _ExplorePageState();
-// }
-//
-// class _ExplorePageState extends State<ExplorePage> {
-//   @override
-//   void initState() {
-//     super.initState();
-//     WidgetsBinding.instance.addPostFrameCallback((_) {
-//       context.read<SocialReelProvider>().loadExploreReels();
-//     });
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Container(
-//       color: Colors.black,
-//       padding: EdgeInsets.only(top: 60.h),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.stretch,
-//         children: [
-//           Expanded(
-//             child: Consumer<SocialReelProvider>(
-//               builder: (context, provider, child) {
-//                 if (provider.isLoadingExplore) {
-//                   return const Center(
-//                     child: ThemedLoader(useLightColor: true),
-//                   );
-//                 }
-//
-//                 if (provider.error != null) {
-//                   return Center(
-//                     child: Column(
-//                       mainAxisAlignment: MainAxisAlignment.center,
-//                       children: [
-//                         Text(
-//                           'Error loading explore reels',
-//                           style: TextStyle(color: Colors.white),
-//                         ),
-//                         SizedBox(height: 16.h),
-//                         ElevatedButton(
-//                           onPressed: () => provider.loadExploreReels(),
-//                           child: Text('Retry'),
-//                         ),
-//                       ],
-//                     ),
-//                   );
-//                 }
-//
-//                 final reels = provider.exploreReels;
-//                 if (reels.isEmpty) {
-//                   return Center(
-//                     child: Text(
-//                       'No reels found',
-//                       style: TextStyle(color: Colors.white),
-//                     ),
-//                   );
-//                 }
-//
-//                 return RefreshIndicator(
-//                   onRefresh: () async {
-//                     await provider.loadExploreReels();
-//                   },
-//                   color: Colors.white,
-//                   backgroundColor: Colors.black.withOpacity(0.5),
-//                   child: _ExploreMasonryGrid(reels: reels),
-//                 );
-//               },
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
 
 final Map<String, Future<Uint8List?>> _exploreVideoThumbnailFutures = {};
 
@@ -308,129 +228,12 @@ class _ExplorePageState extends State<ExplorePage> {
     );
   }
 
-  // @override
-  // Widget build(BuildContext context) {
-  //   return Container(
-  //     color: Colors.black,
-  //     padding: EdgeInsets.only(top: 60.h),
-  //     child: Consumer<SocialReelProvider>(
-  //       builder: (context, provider, child) {
-  //         final reels = provider.exploreReels;
-  //
-  //         // ✅ FIRST LOAD SHIMMER
-  //         if (provider.isLoadingExplore && reels.isEmpty) {
-  //           return const ExploreShimmer();
-  //         }
-  //
-  //         if (provider.error != null) {
-  //           return Center(
-  //             child: Text(
-  //               'Error loading',
-  //               style: TextStyle(color: Colors.white),
-  //             ),
-  //           );
-  //         }
-  //
-  //         return RefreshIndicator(
-  //           onRefresh: _refresh,
-  //           child: GridView.builder(
-  //             controller: _scrollController,
-  //             padding: EdgeInsets.only(bottom: 40.h),
-  //             itemCount: reels.length + (provider.isLoadingExplore ? 6 : 0),
-  //             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-  //               crossAxisCount: 3,
-  //               crossAxisSpacing: 2,
-  //               mainAxisSpacing: 2,
-  //               childAspectRatio: 0.9,
-  //             ),
-  //             itemBuilder: (context, index) {
-  //               // ✅ BOTTOM SHIMMER
-  //               if (index >= reels.length) {
-  //                 return const ShimmerBox();
-  //               }
-  //
-  //               final reel = reels[index];
-  //
-  //               return ExploreReelCard(
-  //                 reel: reel,
-  //                 hasVideo: reel.videoUrl != null &&
-  //                     reel.videoUrl.toString().isNotEmpty,
-  //               );
-  //             },
-  //           ),
-  //         );
-  //       },
-  //     ),
-  //   );
-  // }
   @override
   Widget build(BuildContext context) {
     return Container(
       color: Colors.black,
       child: Column(
         children: [
-          /// ✅ SEARCH BAR (same as image) comment for now please
-
-          // Padding(
-          //   padding: EdgeInsets.fromLTRB(16.w, 70.h, 16.w, 12.h),
-          //   child: Container(
-          //     height: 44.h, // ✅ exact height
-          //     width: double.infinity,
-          //     decoration: BoxDecoration(
-          //       color: Colors.white.withOpacity(0.08),
-          //       borderRadius: BorderRadius.circular(22.r), // ✅ exact radius
-          //     ),
-          //     child: Row(
-          //       children: [
-          //         SizedBox(width: 12.w),
-          //
-          //         /// ✅ PNG SEARCH ICON
-          //         Image.asset(
-          //           'assets/icons/social/search.png',
-          //           width: 18.w,
-          //           height: 18.w,
-          //           fit: BoxFit.contain,
-          //         ),
-          //
-          //         SizedBox(width: 10.w),
-          //
-          //         /// ✅ TEXT FIELD
-          //         Expanded(
-          //           child: TextField(
-          //             controller: _searchController,
-          //             style: TextStyle(
-          //               color: Colors.white,
-          //               fontSize: 14.sp,
-          //             ),
-          //             onSubmitted: (value) {
-          //               _page = 1;
-          //
-          //               context.read<SocialReelProvider>().loadExploreReels(
-          //                 page: 1,
-          //                 limit: 20,
-          //                 search: value,
-          //                 isRefresh: true,
-          //               );
-          //             },
-          //             decoration: InputDecoration(
-          //               hintText: 'Search with Meta AI',
-          //               hintStyle: TextStyle(
-          //                 color: Colors.white54,
-          //                 fontSize: 14.sp,
-          //               ),
-          //               border: InputBorder.none,
-          //               isDense: true,
-          //               contentPadding: EdgeInsets.zero,
-          //             ),
-          //           ),
-          //         ),
-          //
-          //         SizedBox(width: 12.w),
-          //       ],
-          //     ),
-          //   ),
-          // ),
-          /// ✅ GRID
           Expanded(
             child: Consumer<SocialReelProvider>(
               builder: (context, provider, child) {
@@ -463,7 +266,7 @@ class _ExplorePageState extends State<ExplorePage> {
                           crossAxisCount: 3,
                           crossAxisSpacing: 2,
                           mainAxisSpacing: 2,
-                          childAspectRatio: 0.9,
+                          childAspectRatio: 0.7,
                         ),
                     itemBuilder: (context, index) {
                       // ✅ BOTTOM SHIMMER
@@ -520,24 +323,6 @@ class _ExplorePageState extends State<ExplorePage> {
   }
 }
 
-// class ExploreShimmer extends StatelessWidget {
-//   const ExploreShimmer({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return GridView.builder(
-//       padding: const EdgeInsets.all(2),
-//       itemCount: 12,
-//       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-//         crossAxisCount: 3,
-//         crossAxisSpacing: 2,
-//         mainAxisSpacing: 2,
-//         childAspectRatio: 0.9,
-//       ),
-//       itemBuilder: (_, __) => const ShimmerBox(),
-//     );
-//   }
-// }
 
 class ExploreShimmer extends StatelessWidget {
   const ExploreShimmer({super.key});
@@ -558,20 +343,6 @@ class ExploreShimmer extends StatelessWidget {
   }
 }
 
-// class ShimmerBox extends StatelessWidget {
-//   const ShimmerBox({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Shimmer.fromColors(
-//       baseColor: const Color(0xFF2A2A2A),
-//       highlightColor: const Color(0xFF3A3A3A),
-//       child: Container(
-//         color: Colors.grey,
-//       ),
-//     );
-//   }
-// }
 class ShimmerBox extends StatelessWidget {
   const ShimmerBox({super.key});
 
@@ -591,182 +362,6 @@ class ShimmerBox extends StatelessWidget {
     );
   }
 }
-
-/// Instagram-style masonry grid: alternating rows of 2 large + 3 small items
-// class _ExploreMasonryGrid extends StatelessWidget {
-//   const _ExploreMasonryGrid({required this.reels});
-//
-//   final List<dynamic> reels;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     const gap = 2.0;
-//     return LayoutBuilder(
-//       builder: (context, constraints) {
-//         final screenWidth = constraints.maxWidth;
-//         final halfGap = gap / 2;
-//         // Row of 2: each item = (width - gap) / 2
-//         final largeItemWidth = (screenWidth - gap) / 2;
-//         // Row of 3: each item = (width - 2*gap) / 3
-//         final smallItemWidth = (screenWidth - 2 * gap) / 3;
-//         final largeAspect = 0.85;
-//         final smallAspect = 0.9;
-//
-//         int index = 0;
-//         final rows = <Widget>[];
-//
-//         while (index < reels.length) {
-//           if (index + 2 <= reels.length) {
-//             // Row of 2 large items
-//             rows.add(
-//               Row(
-//                 crossAxisAlignment: CrossAxisAlignment.start,
-//                 children: [
-//                   SizedBox(
-//                     width: largeItemWidth,
-//                     height: largeItemWidth / largeAspect,
-//                     child: Padding(
-//                       padding: EdgeInsets.only(right: halfGap, bottom: halfGap),
-//                       child: ExploreReelCard(
-//                         reel: reels[index],
-//                         hasVideo: _hasVideo(reels[index]),
-//                       ),
-//                     ),
-//                   ),
-//                   SizedBox(
-//                     width: largeItemWidth,
-//                     height: largeItemWidth / largeAspect,
-//                     child: Padding(
-//                       padding: EdgeInsets.only(left: halfGap, bottom: halfGap),
-//                       child: ExploreReelCard(
-//                         reel: reels[index + 1],
-//                         hasVideo: _hasVideo(reels[index + 1]),
-//                       ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             );
-//             index += 2;
-//           } else if (index < reels.length) {
-//             rows.add(
-//               Row(
-//                 crossAxisAlignment: CrossAxisAlignment.start,
-//                 children: [
-//                   SizedBox(
-//                     width: largeItemWidth,
-//                     height: largeItemWidth / largeAspect,
-//                     child: Padding(
-//                       padding: EdgeInsets.only(right: halfGap, bottom: halfGap),
-//                       child: ExploreReelCard(
-//                         reel: reels[index],
-//                         hasVideo: _hasVideo(reels[index]),
-//                       ),
-//                     ),
-//                   ),
-//                   SizedBox(width: largeItemWidth),
-//                 ],
-//               ),
-//             );
-//             index += 1;
-//           }
-//
-//           if (index + 3 <= reels.length) {
-//             final rowHeight = smallItemWidth / smallAspect;
-//             rows.add(
-//               Row(
-//                 crossAxisAlignment: CrossAxisAlignment.start,
-//                 children: [
-//                   SizedBox(
-//                     width: smallItemWidth,
-//                     height: rowHeight,
-//                     child: Padding(
-//                       padding: EdgeInsets.only(right: halfGap, bottom: halfGap),
-//                       child: ExploreReelCard(
-//                         reel: reels[index],
-//                         hasVideo: _hasVideo(reels[index]),
-//                       ),
-//                     ),
-//                   ),
-//                   SizedBox(
-//                     width: smallItemWidth,
-//                     height: rowHeight,
-//                     child: Padding(
-//                       padding: EdgeInsets.symmetric(
-//                         horizontal: halfGap,
-//                         vertical: halfGap,
-//                       ),
-//                       child: ExploreReelCard(
-//                         reel: reels[index + 1],
-//                         hasVideo: _hasVideo(reels[index + 1]),
-//                       ),
-//                     ),
-//                   ),
-//                   SizedBox(
-//                     width: smallItemWidth,
-//                     height: rowHeight,
-//                     child: Padding(
-//                       padding: EdgeInsets.only(left: halfGap, bottom: halfGap),
-//                       child: ExploreReelCard(
-//                         reel: reels[index + 2],
-//                         hasVideo: _hasVideo(reels[index + 2]),
-//                       ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             );
-//             index += 3;
-//           } else if (index < reels.length) {
-//             final remaining = reels.length - index;
-//             final widths = remaining == 1
-//                 ? [smallItemWidth]
-//                 : remaining == 2
-//                     ? [smallItemWidth, smallItemWidth]
-//                     : [smallItemWidth, smallItemWidth, smallItemWidth];
-//             final rowHeight = smallItemWidth / smallAspect;
-//             rows.add(
-//               Row(
-//                 crossAxisAlignment: CrossAxisAlignment.start,
-//                 children: List.generate(remaining, (i) {
-//                   return SizedBox(
-//                     width: widths[i],
-//                     height: rowHeight,
-//                     child: Padding(
-//                       padding: EdgeInsets.only(
-//                         right: i < remaining - 1 ? halfGap : 0,
-//                         bottom: halfGap,
-//                         left: i > 0 ? halfGap : 0,
-//                       ),
-//                       child: ExploreReelCard(
-//                         reel: reels[index + i],
-//                         hasVideo: _hasVideo(reels[index + i]),
-//                       ),
-//                     ),
-//                   );
-//                 }),
-//               ),
-//             );
-//             index = reels.length;
-//           }
-//         }
-//
-//         return SingleChildScrollView(
-//           physics: const AlwaysScrollableScrollPhysics(),
-//           padding: EdgeInsets.only(bottom: 24.h),
-//           child: Column(
-//             crossAxisAlignment: CrossAxisAlignment.stretch,
-//             children: rows,
-//           ),
-//         );
-//       },
-//     );
-//   }
-//
-//   bool _hasVideo(dynamic reel) {
-//     return reel.videoUrl != null && reel.videoUrl.toString().isNotEmpty;
-//   }
-// }
 
 /// Explore card - media only, no text. Play icon top-right for videos.
 class ExploreReelCard extends StatelessWidget {
@@ -811,11 +406,11 @@ class ExploreReelCard extends StatelessWidget {
       // },
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(4.r),
+          borderRadius: BorderRadius.circular(8.r),
           color: const Color(0xFF2A2A2A),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(4.r),
+          borderRadius: BorderRadius.circular(8.r),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -836,21 +431,20 @@ class ExploreReelCard extends StatelessWidget {
                     ? _ExploreVideoThumbnail(videoUrl: videoUrl)
                     : const _ExploreMediaPlaceholder(),
               ),
+
               if (showVideoBadge)
-                Positioned(
-                  top: 6.h,
-                  right: 6.w,
+                Center(
                   child: Container(
-                    width: 24.w,
-                    height: 24.w,
+                    width: 40.w,
+                    height: 40.w,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.6),
+                      color: Colors.black.withOpacity(0.35), // optional, can remove if Figma has no bg
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      Icons.play_arrow,
-                      size: 16.w,
+                      Icons.play_arrow_rounded,
                       color: Colors.white,
+                      size: 26.sp,
                     ),
                   ),
                 ),
@@ -861,11 +455,8 @@ class ExploreReelCard extends StatelessWidget {
                 bottom: 6.h,
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.remove_red_eye_rounded,
-                      size: 14.sp,
-                      color: Colors.white,
-                    ),
+
+                    SvgPicture.asset("assets/icons/social/eye.svg"),
                     SizedBox(width: 8.w),
                     Text(
                       _formatCount(reel.viewCount ?? 0),
