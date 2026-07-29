@@ -8,6 +8,7 @@ import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/network/dio_client.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_detail_page.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/core/widgets/user_initials_avatar.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
@@ -370,11 +371,11 @@ class _UserRowState extends State<_UserRow> {
   void _openMessage() {
     context.push(
       AppRoutes.socialMessageDetail,
-      extra: {
-        'userId': widget.user.userId.toString(),
-        'userName': widget.user.fullName,
-        'userAvatar': widget.user.image,
-      },
+      extra: SocialChatDetailArgs(
+        contactName: widget.user.fullName,
+        otherUserId: widget.user.userId,
+        avatarAsset: widget.user.image,
+      ),
     );
   }
 

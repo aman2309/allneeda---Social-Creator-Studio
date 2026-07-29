@@ -1,8 +1,25 @@
 import 'chat_message.dart';
 
+class ChatParticipant {
+  const ChatParticipant({
+    required this.userId,
+    required this.name,
+    this.avatar,
+    this.isOwner = false,
+    this.isAdmin = false,
+  });
+
+  final int userId;
+  final String name;
+  final String? avatar;
+  final bool isOwner;
+  final bool isAdmin;
+}
+
 /// Chat conversation entity
 class ChatConversation {
   const ChatConversation({
+    required this.conversationId,
     required this.otherUserId,
     required this.otherUserName,
     this.otherUserAvatar,
@@ -14,8 +31,13 @@ class ChatConversation {
     this.isArchived = false,
     this.isGroup = false,
     this.muted = false,
+    this.isPinned = false,
+    this.isOwner = false,
+    this.isAdmin = false,
+    this.participants = const [],
   });
 
+  final int conversationId;
   final int otherUserId;
   final String otherUserName;
   final String? otherUserAvatar;
@@ -27,4 +49,35 @@ class ChatConversation {
   final bool isArchived;
   final bool isGroup;
   final bool muted;
+  final bool isPinned;
+  final bool isOwner;
+  final bool isAdmin;
+  final List<ChatParticipant> participants;
+
+  ChatConversation copyWith({
+    ChatMessage? lastMessage,
+    DateTime? lastMessageTime,
+    int? unreadCount,
+    bool? muted,
+    bool? isPinned,
+  }) {
+    return ChatConversation(
+      conversationId: conversationId,
+      otherUserId: otherUserId,
+      otherUserName: otherUserName,
+      otherUserAvatar: otherUserAvatar,
+      lastMessage: lastMessage ?? this.lastMessage,
+      lastMessageTime: lastMessageTime ?? this.lastMessageTime,
+      unreadCount: unreadCount ?? this.unreadCount,
+      isOnline: isOnline,
+      isLocked: isLocked,
+      isArchived: isArchived,
+      isGroup: isGroup,
+      muted: muted ?? this.muted,
+      isPinned: isPinned ?? this.isPinned,
+      isOwner: isOwner,
+      isAdmin: isAdmin,
+      participants: participants,
+    );
+  }
 }

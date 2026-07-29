@@ -18,6 +18,8 @@ class AppRoutes {
   static const String socialNavigation = '/social';
   static const String socialMessages = '/social/messages';
   static const String socialMessageDetail = '/social/messages/detail';
+  static const String socialCreateGroup = '/social/messages/create-group';
+  static const String socialGroupInfo = '/social/messages/group-info';
   static const String socialChatSettings = '/social/messages/settings';
   static const String socialChatProfileEdit =
       '/social/messages/settings/profile-edit';

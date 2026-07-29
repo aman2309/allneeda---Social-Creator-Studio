@@ -48,6 +48,7 @@ class AppColors {
   static const Color dashboardPink = Color(0xFF51A2FF);
   static const Color dashboardOrange = Color(0xFFAD46FF);
   static const Color dashboardHighlightYellow = Color(0xFFFFCE00);
+  static const Color socialPrimaryAction = Color(0xFFF9246B);
 
   // Border Colors
   static const Color border = Color(0xFFE0E0E0);

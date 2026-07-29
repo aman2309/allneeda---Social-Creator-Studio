@@ -11,12 +11,12 @@ class GetChatHistory {
   final ChatRepository repository;
 
   Future<Either<Failure, List<ChatMessage>>> call({
-    required int otherUserId,
+    required int conversationId,
     int page = 1,
-    int limit = 50,
-  }) async {
-    return await repository.getChatHistory(
-      otherUserId: otherUserId,
+    int limit = 30,
+  }) {
+    return repository.getChatHistory(
+      conversationId: conversationId,
       page: page,
       limit: limit,
     );

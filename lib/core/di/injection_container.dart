@@ -23,11 +23,16 @@ import '../../features/auth/domain/usecases/update_location.dart';
 import '../../features/auth/domain/usecases/verify_otp.dart';
 import '../../features/chat/data/datasources/socket_data_source.dart';
 import '../../features/chat/data/datasources/socket_data_source_impl.dart';
+import '../../features/chat/data/datasources/chat_remote_data_source.dart';
+import '../../features/chat/data/datasources/chat_remote_data_source_impl.dart';
 import '../../features/chat/data/repositories/chat_repository_impl.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
-import '../../features/chat/domain/usecases/check_user_online.dart';
+import '../../features/chat/domain/usecases/connect_chat.dart';
+import '../../features/chat/domain/usecases/create_chat_conversation.dart';
 import '../../features/chat/domain/usecases/get_chat_history.dart';
-import '../../features/chat/domain/usecases/get_online_users.dart';
+import '../../features/chat/domain/usecases/get_conversations.dart';
+import '../../features/chat/domain/usecases/manage_chat_conversation.dart';
+import '../../features/chat/domain/usecases/search_chat_users.dart';
 import '../../features/chat/domain/usecases/send_message.dart';
 import '../../features/chat/domain/usecases/send_typing_indicator.dart';
 import '../../features/chat/presentation/providers/chat_provider.dart';
@@ -603,27 +608,40 @@ Future<void> init() async {
   sl.registerLazySingleton<SocketDataSource>(
     () => SocketDataSourceImpl(sl<SocketService>()),
   );
+  sl.registerLazySingleton<ChatRemoteDataSource>(
+    () => ChatRemoteDataSourceImpl(sl<DioClient>()),
+  );
 
   // Chat feature - Repositories
   sl.registerLazySingleton<ChatRepository>(
-    () => ChatRepositoryImpl(socketDataSource: sl(), networkInfo: sl()),
+    () => ChatRepositoryImpl(
+      socketDataSource: sl(),
+      remoteDataSource: sl(),
+      networkInfo: sl(),
+    ),
   );
 
   // Chat feature - Use cases
+  sl.registerLazySingleton(() => ConnectChat(sl()));
+  sl.registerLazySingleton(() => CreateChatConversation(sl()));
+  sl.registerLazySingleton(() => GetConversations(sl()));
   sl.registerLazySingleton(() => SendMessage(sl()));
   sl.registerLazySingleton(() => GetChatHistory(sl()));
-  sl.registerLazySingleton(() => GetOnlineUsers(sl()));
-  sl.registerLazySingleton(() => CheckUserOnline(sl()));
+  sl.registerLazySingleton(() => ManageChatConversation(sl()));
+  sl.registerLazySingleton(() => SearchChatUsers(sl()));
   sl.registerLazySingleton(() => SendTypingIndicator(sl()));
 
   // Chat feature - Providers
   sl.registerFactory(
     () => ChatProvider(
       repository: sl(),
+      connectChat: sl(),
+      createChatConversation: sl(),
+      getConversations: sl(),
       sendMessage: sl(),
       getChatHistory: sl(),
-      getOnlineUsers: sl(),
-      checkUserOnline: sl(),
+      manageChatConversation: sl(),
+      searchChatUsers: sl(),
       sendTypingIndicator: sl(),
     ),
   );

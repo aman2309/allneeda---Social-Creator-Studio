@@ -8,9 +8,12 @@ class DeepLinkService {
 
   /// Post ID from a real deep-link launch (icon tap must NOT set this).
   static int? _launchPostId;
+  static String? _launchLiveId;
 
   static int? _lastOpenedPostId;
   static DateTime? _lastOpenedAt;
+  static String? _lastOpenedLiveId;
+  static DateTime? _lastLiveOpenedAt;
 
   static void setLaunchPostId(int postId) {
     _launchPostId = postId;
@@ -23,13 +26,28 @@ class DeepLinkService {
     return id;
   }
 
+  static void setLaunchLiveId(String liveId) {
+    final normalized = liveId.trim();
+    if (normalized.isNotEmpty) _launchLiveId = normalized;
+  }
+
+  static String? takeLaunchLiveId() {
+    final id = _launchLiveId;
+    _launchLiveId = null;
+    return id;
+  }
+
   /// Clears every stored/in-memory deep-link value (normal app icon launch).
   static Future<void> clearAll() async {
     _launchPostId = null;
+    _launchLiveId = null;
     _lastOpenedPostId = null;
     _lastOpenedAt = null;
+    _lastOpenedLiveId = null;
+    _lastLiveOpenedAt = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(AppConstants.pendingDeepLinkPostIdKey);
+    await prefs.remove(AppConstants.pendingDeepLinkLiveIdKey);
   }
 
   /// Saves a pending post ID to open after the user logs in.
@@ -48,6 +66,22 @@ class DeepLinkService {
     return postId;
   }
 
+  static Future<void> setPendingLiveId(String liveId) async {
+    final normalized = liveId.trim();
+    if (normalized.isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(AppConstants.pendingDeepLinkLiveIdKey, normalized);
+  }
+
+  static Future<String?> consumePendingLiveId() async {
+    final prefs = await SharedPreferences.getInstance();
+    final liveId = prefs.getString(AppConstants.pendingDeepLinkLiveIdKey);
+    if (liveId != null) {
+      await prefs.remove(AppConstants.pendingDeepLinkLiveIdKey);
+    }
+    return liveId;
+  }
+
   /// Prevents duplicate opens when platform replays the same link.
   static bool shouldOpenPost(int postId) {
     final now = DateTime.now();
@@ -58,6 +92,20 @@ class DeepLinkService {
     }
     _lastOpenedPostId = postId;
     _lastOpenedAt = now;
+    return true;
+  }
+
+  static bool shouldOpenLive(String liveId) {
+    final normalized = liveId.trim();
+    if (normalized.isEmpty) return false;
+    final now = DateTime.now();
+    if (_lastOpenedLiveId == normalized &&
+        _lastLiveOpenedAt != null &&
+        now.difference(_lastLiveOpenedAt!) < const Duration(seconds: 2)) {
+      return false;
+    }
+    _lastOpenedLiveId = normalized;
+    _lastLiveOpenedAt = now;
     return true;
   }
 
@@ -88,6 +136,22 @@ class DeepLinkService {
     }
 
     return null;
+  }
+
+  /// Parses the Mongo live-session ID from HTTPS or custom-scheme links.
+  static String? parseLiveIdFromUri(Uri uri) {
+    if (uri.scheme == 'allneeda' && uri.host.toLowerCase() == 'live') {
+      if (uri.pathSegments.isEmpty) return null;
+      final id = uri.pathSegments.first.trim();
+      return id.isEmpty ? null : id;
+    }
+
+    final pathSegments = uri.pathSegments;
+    if (pathSegments.length < 2 || pathSegments.first.toLowerCase() != 'live') {
+      return null;
+    }
+    final id = pathSegments[1].trim();
+    return id.isEmpty ? null : id;
   }
 
   /// Parses referral code from web or app deep link.

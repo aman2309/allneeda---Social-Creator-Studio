@@ -11,6 +11,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image/image.dart' as img;
+import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/handlers/social_mode_handler.dart';
@@ -3580,16 +3581,23 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             },
             onEndLive: _handleLiveVideoCloseOrEnd,
             onEffectsTap: () async {
-              final EffectItem? selected = await EffectsBottomSheet.show(context);
+              final EffectItem? selected = await EffectsBottomSheet.show(
+                context,
+              );
               if (selected != null) {
                 await _applySelectedEffect(selected);
               }
             },
             onShareTap: () {
+              final liveId = _liveStreamingService.currentLiveMongoId;
+              if (liveId == null || liveId.trim().isEmpty) return;
               LiveShareBottomSheet.show(
                 context,
-                shareText: "liveUrl",
-                liveId: _liveStreamingService.currentLiveMongoId.toString(),
+                shareText: AppConstants.buildLiveShareText(
+                  liveId,
+                  title: 'Live Stream',
+                ),
+                liveId: liveId,
                 title: "Live Stream",
               );
             },
@@ -3644,18 +3652,23 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                 if (option == LiveOptionType.video) {
                   // Check microphone permission (no request - use PermissionHelper)
                   if (!mounted) return;
-                  final hasMic = await PermissionHelper.instance.checkForFeature(
-                    context,
-                    permission: Permission.microphone,
-                    featureName: 'live streaming',
-                  );
+                  final hasMic = await PermissionHelper.instance
+                      .checkForFeature(
+                        context,
+                        permission: Permission.microphone,
+                        featureName: 'live streaming',
+                      );
                   if (!hasMic) return;
                   // Ask if user wants to use Agora or Ant Media
                   if (mounted) {
-                    final choice = await RestreamChoiceBottomSheet.show(context);
+                    final choice = await RestreamChoiceBottomSheet.show(
+                      context,
+                    );
                     if (choice == null) return; // User cancelled
 
-                    _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+                    _provider.setUseAntMedia(
+                      choice == LiveStreamChoice.antMedia,
+                    );
                     _provider.setUseRestream(false);
 
                     if (_provider.useAntMedia) {
@@ -3699,9 +3712,13 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                 } else if (option == LiveOptionType.audio) {
                   // Ask if user wants Agora or Ant Media (same as video)
                   if (mounted) {
-                    final choice = await RestreamChoiceBottomSheet.show(context);
+                    final choice = await RestreamChoiceBottomSheet.show(
+                      context,
+                    );
                     if (choice == null) return;
-                    _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+                    _provider.setUseAntMedia(
+                      choice == LiveStreamChoice.antMedia,
+                    );
                     _provider.setUseRestream(false);
                     if (_provider.useAntMedia) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -4481,10 +4498,15 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             },
             // onClose: _handleLiveVideoCloseOrEnd,
             onShareTap: () {
+              final liveId = _liveStreamingService.currentLiveMongoId;
+              if (liveId == null || liveId.trim().isEmpty) return;
               LiveShareBottomSheet.show(
                 context,
-                shareText: "liveUrl",
-                liveId: _liveStreamingService.currentLiveMongoId.toString(),
+                shareText: AppConstants.buildLiveShareText(
+                  liveId,
+                  title: 'Live Stream',
+                ),
+                liveId: liveId,
                 title: "Live Stream",
               );
             },
@@ -4534,18 +4556,23 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                 if (option == LiveOptionType.video) {
                   // Check microphone permission (no request - use PermissionHelper)
                   if (!mounted) return;
-                  final hasMic = await PermissionHelper.instance.checkForFeature(
-                    context,
-                    permission: Permission.microphone,
-                    featureName: 'live streaming',
-                  );
+                  final hasMic = await PermissionHelper.instance
+                      .checkForFeature(
+                        context,
+                        permission: Permission.microphone,
+                        featureName: 'live streaming',
+                      );
                   if (!hasMic) return;
                   // Ask if user wants to use Agora or Ant Media
                   if (mounted) {
-                    final choice = await RestreamChoiceBottomSheet.show(context);
+                    final choice = await RestreamChoiceBottomSheet.show(
+                      context,
+                    );
                     if (choice == null) return; // User cancelled
 
-                    _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+                    _provider.setUseAntMedia(
+                      choice == LiveStreamChoice.antMedia,
+                    );
                     _provider.setUseRestream(false);
 
                     if (_provider.useAntMedia) {
@@ -4580,9 +4607,13 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                 } else if (option == LiveOptionType.audio) {
                   // Ask if user wants Agora or Ant Media (same as video)
                   if (mounted) {
-                    final choice = await RestreamChoiceBottomSheet.show(context);
+                    final choice = await RestreamChoiceBottomSheet.show(
+                      context,
+                    );
                     if (choice == null) return;
-                    _provider.setUseAntMedia(choice == LiveStreamChoice.antMedia);
+                    _provider.setUseAntMedia(
+                      choice == LiveStreamChoice.antMedia,
+                    );
                     _provider.setUseRestream(false);
                     if (_provider.useAntMedia) {
                       ScaffoldMessenger.of(context).showSnackBar(

@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../navigation/app_routes.dart';
 import '../../../themes/app_colors.dart';
-import '../social/chat/social_chat_detail_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_detail_page.dart';
 
 class CameraPage extends StatefulWidget {
   const CameraPage({super.key});

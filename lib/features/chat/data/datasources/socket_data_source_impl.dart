@@ -1,233 +1,123 @@
-import 'dart:async';
-
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/socket_service.dart';
 import '../../domain/entities/chat_message.dart';
-import '../../domain/entities/online_user.dart';
 import '../models/chat_message_model.dart';
-import '../models/online_user_model.dart';
 import 'socket_data_source.dart';
 
-/// Socket data source implementation
 class SocketDataSourceImpl implements SocketDataSource {
-  SocketDataSourceImpl(this._socketService);
+  SocketDataSourceImpl(this._socket);
 
-  final SocketService _socketService;
-
-  // Stream controllers for converting socket events to typed streams
-  final _receiveMessageController = StreamController<ChatMessage>.broadcast();
-  final _chatHistoryController =
-      StreamController<List<ChatMessage>>.broadcast();
-  final _onlineUsersController = StreamController<List<OnlineUser>>.broadcast();
-  final _userOnlineStatusController = StreamController<bool>.broadcast();
-
-  StreamSubscription<Map<String, dynamic>>? _receiveMessageSub;
-  StreamSubscription<Map<String, dynamic>>? _chatHistorySub;
-  StreamSubscription<Map<String, dynamic>>? _onlineUsersSub;
-  StreamSubscription<Map<String, dynamic>>? _userOnlineStatusSub;
-
-  bool _isInitialized = false;
-
-  void _initializeListeners() {
-    if (_isInitialized) return;
-    _isInitialized = true;
-
-    // Listen to receive_message events
-    _receiveMessageSub = _socketService.receiveMessageStream.listen((data) {
-      try {
-        final message = ChatMessageModel.fromJson(data);
-        _receiveMessageController.add(message);
-      } catch (e) {
-        _receiveMessageController.addError(e);
-      }
-    });
-
-    // Listen to chat_history events
-    _chatHistorySub = _socketService.chatHistoryStream.listen((data) {
-      try {
-        if (data['success'] == true && data['data'] != null) {
-          final messages = (data['data'] as List<dynamic>)
-              .map(
-                (item) =>
-                    ChatMessageModel.fromJson(item as Map<String, dynamic>),
-              )
-              .toList();
-          _chatHistoryController.add(messages);
-        }
-      } catch (e) {
-        _chatHistoryController.addError(e);
-      }
-    });
-
-    // Listen to online_users events
-    _onlineUsersSub = _socketService.onlineUsersStream.listen((data) {
-      try {
-        if (data['success'] == true && data['data'] != null) {
-          final users = (data['data'] as List<dynamic>)
-              .map(
-                (item) =>
-                    OnlineUserModel.fromJson(item as Map<String, dynamic>),
-              )
-              .toList();
-          _onlineUsersController.add(users);
-        }
-      } catch (e) {
-        _onlineUsersController.addError(e);
-      }
-    });
-
-    // Listen to user_online_status events
-    _userOnlineStatusSub = _socketService.userOnlineStatusStream.listen((data) {
-      try {
-        final isOnline = data['isOnline'] as bool? ?? false;
-        _userOnlineStatusController.add(isOnline);
-      } catch (e) {
-        _userOnlineStatusController.addError(e);
-      }
-    });
-  }
+  final SocketService _socket;
 
   @override
-  Future<void> connect() async {
-    try {
-      await _socketService.connect();
-      _initializeListeners();
-    } catch (e) {
-      throw NetworkException(
-        'Failed to connect to chat server: ${e.toString()}',
+  bool get isConnected => _socket.isConnected;
+
+  @override
+  Future<void> connect() => _socket.connect();
+
+  @override
+  Future<void> disconnect() => _socket.disconnect();
+
+  @override
+  Future<void> joinConversation(int conversationId) async {
+    final ack = await _socket.emitWithAck('conversation:join', {
+      'conversationId': conversationId,
+    });
+    if (ack['success'] != true) {
+      throw ServerException(
+        ack['message']?.toString() ?? 'Unable to join conversation',
       );
     }
   }
 
   @override
-  Future<void> disconnect() async {
-    await _receiveMessageSub?.cancel();
-    await _chatHistorySub?.cancel();
-    await _onlineUsersSub?.cancel();
-    await _userOnlineStatusSub?.cancel();
-    _socketService.disconnect();
-    _isInitialized = false;
+  void leaveConversation(int conversationId) {
+    if (!_socket.isConnected) return;
+    _socket.emit('conversation:leave', {'conversationId': conversationId});
   }
 
   @override
-  Future<void> sendMessage({
-    required int receiverId,
-    String? message,
-    String? fileImage,
-    String? emozi,
+  Future<int?> sendMessage({
+    required int conversationId,
+    String type = 'text',
+    String? text,
+    String? mediaUrl,
+    int? replyTo,
   }) async {
-    if (!_socketService.isConnected) {
-      throw NetworkException('Not connected to chat server');
-    }
-
-    if (message == null && fileImage == null && emozi == null) {
-      throw ValidationException('Message, file image, or emoji is required');
-    }
-
-    _socketService.emit('send_message', {
-      'receiverId': receiverId,
-      'message': message,
-      'fileImage': fileImage,
-      'emozi': emozi,
+    final ack = await _socket.emitWithAck('message:send', {
+      'conversationId': conversationId,
+      'type': type,
+      if (text != null && text.trim().isNotEmpty) 'text': text.trim(),
+      if (mediaUrl != null && mediaUrl.trim().isNotEmpty)
+        'mediaUrl': mediaUrl.trim(),
+      if (replyTo != null) 'replyTo': replyTo,
     });
+    if (ack['success'] != true) {
+      throw ServerException(
+        ack['message']?.toString() ?? 'Unable to send message',
+      );
+    }
+    final data = ack['data'];
+    if (data is Map) {
+      return _asInt(data['Message_id']);
+    }
+    return null;
   }
 
   @override
-  Future<void> sendTypingIndicator({
-    required int receiverId,
+  void sendTypingIndicator({
+    required int conversationId,
     required bool isTyping,
-  }) async {
-    if (!_socketService.isConnected) {
-      throw NetworkException('Not connected to chat server');
-    }
-
-    _socketService.emit('typing', {
-      'receiverId': receiverId,
+  }) {
+    _socket.emit('message:typing', {
+      'conversationId': conversationId,
       'isTyping': isTyping,
     });
   }
 
   @override
-  Future<void> getChatHistory({
-    required int otherUserId,
-    int page = 1,
-    int limit = 50,
-  }) async {
-    if (!_socketService.isConnected) {
-      throw NetworkException('Not connected to chat server');
-    }
-
-    _socketService.emit('get_chat_history', {
-      'otherUserId': otherUserId,
-      'page': page,
-      'limit': limit,
+  Future<void> markRead(int conversationId) async {
+    final ack = await _socket.emitWithAck('message:read', {
+      'conversationId': conversationId,
     });
-  }
-
-  @override
-  Future<void> getOnlineUsers() async {
-    if (!_socketService.isConnected) {
-      throw NetworkException('Not connected to chat server');
+    if (ack['success'] != true) {
+      throw ServerException(
+        ack['message']?.toString() ?? 'Unable to mark messages as read',
+      );
     }
-
-    _socketService.emit('get_online_users');
-  }
-
-  @override
-  Future<void> checkUserOnline(int userId) async {
-    if (!_socketService.isConnected) {
-      throw NetworkException('Not connected to chat server');
-    }
-
-    _socketService.emit('check_user_online', {'userId': userId});
   }
 
   @override
   Stream<ChatMessage> receiveMessage() {
-    _initializeListeners();
-    return _receiveMessageController.stream;
+    return _socket.messageStream.map(ChatMessageModel.fromJson);
   }
 
   @override
-  Stream<Map<String, dynamic>> userTyping() {
-    return _socketService.userTypingStream;
-  }
+  Stream<Map<String, dynamic>> conversationUpdated() =>
+      _socket.conversationUpdatedStream;
 
   @override
-  Stream<bool> connectionStatus() {
-    return _socketService.connectionStatusStream;
-  }
+  Stream<Map<String, dynamic>> userTyping() => _socket.typingStream;
 
   @override
-  Stream<Map<String, dynamic>> userConnected() {
-    return _socketService.userConnectedStream;
-  }
+  Stream<Map<String, dynamic>> readAcknowledged() => _socket.readAckStream;
 
   @override
-  Stream<Map<String, dynamic>> userDisconnected() {
-    return _socketService.userDisconnectedStream;
-  }
+  Stream<Map<String, dynamic>> messageDeleted() => _socket.messageDeletedStream;
 
   @override
-  Stream<String> errors() {
-    return _socketService.errorStream;
-  }
+  Stream<Map<String, dynamic>> conversationDeleted() =>
+      _socket.conversationDeletedStream;
 
   @override
-  Stream<List<ChatMessage>> chatHistory() {
-    _initializeListeners();
-    return _chatHistoryController.stream;
-  }
+  Stream<bool> connectionStatus() => _socket.connectionStatusStream;
 
   @override
-  Stream<List<OnlineUser>> onlineUsers() {
-    _initializeListeners();
-    return _onlineUsersController.stream;
-  }
+  Stream<String> errors() => _socket.errorStream;
 
-  @override
-  Stream<bool> userOnlineStatus() {
-    _initializeListeners();
-    return _userOnlineStatusController.stream;
+  int? _asInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '');
   }
 }

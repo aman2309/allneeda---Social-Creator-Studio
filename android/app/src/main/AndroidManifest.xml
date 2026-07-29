@@ -119,6 +119,10 @@
                 <data
                     android:scheme="https"
                     android:host="api-dev.allneeda.com"
+                    android:pathPrefix="/live" />
+                <data
+                    android:scheme="https"
+                    android:host="api-dev.allneeda.com"
                     android:pathPrefix="/refer" />
             </intent-filter>
 
@@ -138,6 +142,10 @@
                 <data
                     android:scheme="https"
                     android:host="api-dev.allneeda.com"
+                    android:pathPrefix="/live" />
+                <data
+                    android:scheme="https"
+                    android:host="api-dev.allneeda.com"
                     android:pathPrefix="/refer" />
             </intent-filter>
 
@@ -147,6 +155,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="allneeda" android:host="post" />
+                <data android:scheme="allneeda" android:host="live" />
                 <data android:scheme="allneeda" android:host="refer" />
             </intent-filter>
 

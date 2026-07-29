@@ -1,61 +1,86 @@
-import 'dart:async';
-
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/error/failures.dart';
+import '../entities/chat_conversation.dart';
 import '../entities/chat_message.dart';
 import '../entities/online_user.dart';
 
-/// Repository interface for chat
 abstract class ChatRepository {
-  /// Send a message
-  Future<Either<Failure, void>> sendMessage({
-    required int receiverId,
-    String? message,
-    String? fileImage,
-    String? emozi,
-  });
+  bool get isSocketConnected;
 
-  /// Get chat history with pagination
-  Future<Either<Failure, List<ChatMessage>>> getChatHistory({
-    required int otherUserId,
+  Future<Either<Failure, void>> connect();
+  Future<Either<Failure, void>> disconnect();
+
+  Future<Either<Failure, List<ChatConversation>>> getConversations({
+    required int currentUserId,
     int page = 1,
-    int limit = 50,
+    int limit = 20,
+    String? search,
   });
 
-  /// Get list of online users
-  Future<Either<Failure, List<OnlineUser>>> getOnlineUsers();
+  Future<Either<Failure, ChatConversation>> createOneToOne({
+    required int participantId,
+    required int currentUserId,
+  });
 
-  /// Check if a user is online
-  Future<Either<Failure, bool>> checkUserOnline(int userId);
+  Future<Either<Failure, ChatConversation>> createGroup({
+    required String groupName,
+    required List<int> participantIds,
+    required int currentUserId,
+  });
 
-  /// Send typing indicator
+  Future<Either<Failure, List<ChatMessage>>> getChatHistory({
+    required int conversationId,
+    int page = 1,
+    int limit = 30,
+  });
+
+  Future<Either<Failure, void>> joinConversation(int conversationId);
+  void leaveConversation(int conversationId);
+
+  Future<Either<Failure, ChatMessage?>> sendMessage({
+    required int conversationId,
+    String type = 'text',
+    String? text,
+    String? mediaUrl,
+    int? replyTo,
+  });
+
+  Future<Either<Failure, void>> markRead(int conversationId);
+
+  Future<Either<Failure, void>> setMuted({
+    required int conversationId,
+    required bool muted,
+  });
+
+  Future<Either<Failure, void>> setPinned({
+    required int conversationId,
+    required bool pinned,
+  });
+
+  Future<Either<Failure, void>> reportConversation({
+    required int conversationId,
+    required String reason,
+    String? description,
+  });
+
   Future<Either<Failure, void>> sendTypingIndicator({
-    required int receiverId,
+    required int conversationId,
     required bool isTyping,
   });
 
-  /// Stream of received messages
+  Future<Either<Failure, List<OnlineUser>>> searchUsers({
+    required String query,
+    int page = 1,
+    int limit = 20,
+  });
+
   Stream<ChatMessage> receiveMessage();
-
-  /// Stream of typing indicators
+  Stream<Map<String, dynamic>> conversationUpdated();
   Stream<Map<String, dynamic>> userTyping();
-
-  /// Stream of connection status
+  Stream<Map<String, dynamic>> readAcknowledged();
+  Stream<Map<String, dynamic>> messageDeleted();
+  Stream<Map<String, dynamic>> conversationDeleted();
   Stream<bool> connectionStatus();
-
-  /// Stream of user connected events
-  Stream<Map<String, dynamic>> userConnected();
-
-  /// Stream of user disconnected events
-  Stream<Map<String, dynamic>> userDisconnected();
-
-  /// Stream of errors
   Stream<String> errors();
-
-  /// Connect to socket
-  Future<Either<Failure, void>> connect();
-
-  /// Disconnect from socket
-  Future<Either<Failure, void>> disconnect();
 }

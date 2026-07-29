@@ -42,7 +42,7 @@ class MainActivity : FlutterFragmentActivity() {
         val scheme = data.scheme ?: return false
 
         if (scheme == "allneeda") {
-            return data.host == "post" || data.host == "refer"
+            return data.host == "post" || data.host == "live" || data.host == "refer"
         }
 
         if (scheme == "https" || scheme == "http") {

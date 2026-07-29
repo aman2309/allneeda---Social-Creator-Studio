@@ -81,6 +81,7 @@ dependencies:
   # Image Picker
   image_picker: ^1.0.7
   image_cropper: ^11.0.0
+  file_picker: ^11.0.2
 
   # Cached network images (includes cache manager transitively)
   cached_network_image: ^3.4.1

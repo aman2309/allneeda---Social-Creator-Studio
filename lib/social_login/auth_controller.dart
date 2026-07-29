@@ -198,9 +198,13 @@ class AuthController extends GetxController {
 
       AppSession.onLoginSuccess(context);
 
+      final pendingLiveId = await DeepLinkService.consumePendingLiveId();
       final pendingPostId = await DeepLinkService.consumePendingPostId();
 
-      if (pendingPostId != null) {
+      if (pendingLiveId != null) {
+        print('🚀 Navigating to shared live: $pendingLiveId');
+        await AppRouter.openSharedLive(pendingLiveId);
+      } else if (pendingPostId != null) {
         print('🚀 Navigating to shared reel: $pendingPostId');
         AppRouter.openSharedPost(pendingPostId);
       } else {

@@ -36,32 +36,36 @@ import 'package:mr_amani_customer_app/core/presentation/pages/settings/choose_ap
 import 'package:mr_amani_customer_app/core/presentation/pages/settings/invite_refer_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/settings/invite_send_to_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/settings/language_selection_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_archive_chat_settings_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_audio_call_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_audio_record_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_call_args.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_chat_backup_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_chat_blocked_contacts_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_chat_detail_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_chat_group_privacy_settings_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_chat_last_seen_online_settings_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_chat_lock_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_chat_lock_settings_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_chat_notification_settings_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_chat_privacy_settings_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_chat_profile_edit_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_chat_settings_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_chat_wallpaper_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_choose_wallpaper_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_contact_info_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_messages_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_transfer_chats_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_video_call_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_archive_chat_settings_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_audio_call_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_audio_record_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_call_args.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_backup_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_blocked_contacts_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_detail_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_group_privacy_settings_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_last_seen_online_settings_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_lock_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_lock_settings_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_notification_settings_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_privacy_settings_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_profile_edit_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_settings_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_wallpaper_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_choose_wallpaper_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_contact_info_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_create_group_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_group_info_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_messages_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_transfer_chats_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_video_call_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_explore_page.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_streams_page.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_viewing_page.dart';
+import 'package:mr_amani_customer_app/features/live/data/datasources/live_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/guest_invite_accept_result.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/moderator_control.dart';
+import 'package:mr_amani_customer_app/features/chat/domain/entities/chat_conversation.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_search_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/marketing/allneeda_marketing_hub_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/notfication/social_notifications_page.dart';
@@ -160,7 +164,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/so
 import 'package:mr_amani_customer_app/core/presentation/pages/social/story/story_view_page.dart'
     show StoryViewPage, UserStoryGroup;
 import 'package:mr_amani_customer_app/core/presentation/pages/support/camera_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/support/chat_support_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/support_chat_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/support/contact_support_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/support/faq_detail_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/support/faq_page.dart';
@@ -178,6 +182,7 @@ import 'package:mr_amani_customer_app/features/user_addresses/domain/entities/us
 import 'package:mr_amani_customer_app/social_connect.dart';
 
 import '../../features/live/data/models/social_media_live_model.dart';
+import '../di/injection_container.dart' as di;
 import '../services/deep_link_service.dart';
 import '../utils/app_snackbar.dart';
 import 'app_routes.dart';
@@ -194,6 +199,41 @@ class AppRouter {
     Future.delayed(const Duration(milliseconds: 350), () {
       router.push('${AppRoutes.socialSinglePost}?postId=$postId');
     });
+  }
+
+  /// Resolves a shared live ID and opens its active viewer.
+  static Future<void> openSharedLive(String liveId) async {
+    final normalizedLiveId = liveId.trim();
+    if (!DeepLinkService.shouldOpenLive(normalizedLiveId)) return;
+
+    router.go(AppRoutes.socialNavigation);
+    try {
+      final liveStream = await di
+          .sl<SocialMediaLiveRemoteDataSource>()
+          .getSocialMediaLive(normalizedLiveId);
+      if (!liveStream.status) {
+        router.go(AppRoutes.socialLiveStreams);
+        return;
+      }
+
+      router.push(
+        AppRoutes.socialLiveViewing,
+        extra: <String, dynamic>{
+          'liveStream': liveStream,
+          'isFollowed': liveStream.isFollowedByMe ?? false,
+          'onHostOffline': () {
+            if (router.canPop()) {
+              router.pop();
+            } else {
+              router.go(AppRoutes.socialLiveStreams);
+            }
+          },
+        },
+      );
+    } catch (error) {
+      debugPrint('[DEEP_LINK][LIVE_OPEN_ERROR] $error');
+      router.go(AppRoutes.socialLiveStreams);
+    }
   }
 
   static final GoRouter router = GoRouter(
@@ -230,6 +270,16 @@ class AppRouter {
         },
       ),
       GoRoute(
+        path: '/live/:id',
+        redirect: (context, state) {
+          final id = state.pathParameters['id'];
+          if (id != null && id.isNotEmpty) {
+            return '${AppRoutes.splash}?deepLinkLiveId=${Uri.encodeQueryComponent(id)}';
+          }
+          return null;
+        },
+      ),
+      GoRoute(
         path: AppRoutes.splash,
         name: 'splash',
         builder: (context, state) {
@@ -237,7 +287,11 @@ class AppRouter {
           final deepLinkPostId = deepLinkPostIdStr != null
               ? int.tryParse(deepLinkPostIdStr)
               : null;
-          return SplashPage(initialDeepLinkPostId: deepLinkPostId);
+          final deepLinkLiveId = state.uri.queryParameters['deepLinkLiveId'];
+          return SplashPage(
+            initialDeepLinkPostId: deepLinkPostId,
+            initialDeepLinkLiveId: deepLinkLiveId,
+          );
         },
       ),
       GoRoute(
@@ -866,14 +920,74 @@ class AppRouter {
         path: AppRoutes.socialMessageDetail,
         name: 'socialMessageDetail',
         builder: (context, state) {
-          final args = state.extra as SocialChatDetailArgs?;
+          final extra = state.extra;
+          SocialChatDetailArgs? args;
+          if (extra is SocialChatDetailArgs) {
+            args = extra;
+          } else if (extra is Map) {
+            int? parseId(dynamic value) {
+              if (value is int) return value;
+              if (value is num) return value.toInt();
+              return int.tryParse(value?.toString() ?? '');
+            }
+
+            final map = Map<Object?, Object?>.from(extra);
+            args = SocialChatDetailArgs(
+              contactName:
+                  map['contactName']?.toString() ??
+                  map['userName']?.toString() ??
+                  map['senderName']?.toString() ??
+                  'Chat',
+              conversationId: parseId(
+                map['conversationId'] ??
+                    map['Conversation_id'] ??
+                    map['conversation_id'],
+              ),
+              otherUserId: parseId(
+                map['otherUserId'] ??
+                    map['userId'] ??
+                    map['senderId'] ??
+                    map['sender_id'],
+              ),
+              avatarAsset:
+                  map['avatarAsset']?.toString() ??
+                  map['userAvatar']?.toString() ??
+                  map['senderAvatar']?.toString(),
+              isOnline:
+                  map['isOnline'] == true ||
+                  map['isOnline']?.toString().toLowerCase() == 'true',
+              showSearchBar:
+                  map['showSearchBar'] == true ||
+                  map['showSearchBar']?.toString().toLowerCase() == 'true',
+            );
+          }
           return SocialChatDetailPage(
             contactName: args?.contactName ?? 'John Smith',
+            conversationId: args?.conversationId,
             otherUserId: args?.otherUserId,
             avatarAsset: args?.avatarAsset,
             isOnline: args?.isOnline ?? true,
             showSearchBar: args?.showSearchBar ?? false,
+            isGroup: args?.isGroup ?? false,
+            participants: args?.participants ?? const [],
           );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.socialCreateGroup,
+        name: 'socialCreateGroup',
+        builder: (context, state) => SocialCreateGroupPage(
+          initialParticipant: state.extra is ChatParticipant
+              ? state.extra as ChatParticipant
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.socialGroupInfo,
+        name: 'socialGroupInfo',
+        builder: (context, state) {
+          final args = state.extra as SocialGroupInfoArgs;
+          return SocialGroupInfoPage(args: args);
         },
       ),
       GoRoute(
@@ -883,6 +997,8 @@ class AppRouter {
           final args = state.extra as SocialContactInfoArgs?;
           return SocialContactInfoPage(
             contactName: args?.contactName ?? 'John Smith',
+            conversationId: args?.conversationId,
+            otherUserId: args?.otherUserId,
             avatarAsset: args?.avatarAsset,
             phoneNumber: args?.phoneNumber,
           );

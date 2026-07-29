@@ -11,9 +11,14 @@ import 'package:mr_amani_customer_app/features/onboarding/data/onboarding_intere
 
 /// Splash screen page
 class SplashPage extends StatefulWidget {
-  const SplashPage({super.key, this.initialDeepLinkPostId});
+  const SplashPage({
+    super.key,
+    this.initialDeepLinkPostId,
+    this.initialDeepLinkLiveId,
+  });
 
   final int? initialDeepLinkPostId;
+  final String? initialDeepLinkLiveId;
 
   @override
   State<SplashPage> createState() => _SplashPageState();
@@ -43,14 +48,19 @@ class _SplashPageState extends State<SplashPage>
   void _navigateToHome() async {
     bool isAuthenticated = false;
     int? deepLinkPostId;
+    String? deepLinkLiveId;
 
     try {
       isAuthenticated = await TokenStorage.isAuthenticated();
 
       deepLinkPostId =
           widget.initialDeepLinkPostId ?? DeepLinkService.takeLaunchPostId();
+      deepLinkLiveId =
+          widget.initialDeepLinkLiveId ?? DeepLinkService.takeLaunchLiveId();
 
-      if (deepLinkPostId != null) {
+      if (deepLinkLiveId != null) {
+        debugPrint('🔗 Splash: opening deep link live $deepLinkLiveId');
+      } else if (deepLinkPostId != null) {
         debugPrint('🔗 Splash: opening deep link post $deepLinkPostId');
       } else {
         await DeepLinkService.clearAll();
@@ -59,6 +69,7 @@ class _SplashPageState extends State<SplashPage>
       debugPrint('❌ Splash Screen: Error checking authentication: $e');
       isAuthenticated = false;
       deepLinkPostId = null;
+      deepLinkLiveId = null;
       await DeepLinkService.clearAll();
     }
 
@@ -66,7 +77,9 @@ class _SplashPageState extends State<SplashPage>
       if (!mounted) return;
 
       if (isAuthenticated) {
-        if (deepLinkPostId != null) {
+        if (deepLinkLiveId != null) {
+          await AppRouter.openSharedLive(deepLinkLiveId);
+        } else if (deepLinkPostId != null) {
           AppRouter.openSharedPost(deepLinkPostId);
         } else {
           context.go(AppRoutes.socialNavigation);
@@ -75,7 +88,9 @@ class _SplashPageState extends State<SplashPage>
           });
         }
       } else {
-        if (deepLinkPostId != null) {
+        if (deepLinkLiveId != null) {
+          await DeepLinkService.setPendingLiveId(deepLinkLiveId);
+        } else if (deepLinkPostId != null) {
           await DeepLinkService.setPendingPostId(deepLinkPostId);
         }
         final route = await OnboardingInterestStorage.getNextRoute();

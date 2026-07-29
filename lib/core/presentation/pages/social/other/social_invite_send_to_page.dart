@@ -3,8 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../../features/chat/presentation/pages/social_chat_detail_page.dart';
 import '../../../../navigation/app_routes.dart';
-import '../chat/social_chat_detail_page.dart';
 import 'social_invite_refer_success_dialog.dart';
 
 class SocialInviteSendToPage extends StatefulWidget {

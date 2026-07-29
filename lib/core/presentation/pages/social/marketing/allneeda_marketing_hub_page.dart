@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/marketing/chat_detail_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/marketing_chat_detail_page.dart';
 
 class AllneedaMarketingHubPage extends StatefulWidget {
   const AllneedaMarketingHubPage({super.key});

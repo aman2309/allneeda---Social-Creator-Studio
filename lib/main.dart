@@ -82,7 +82,8 @@ Future<void> _clearAndroidInitialDeepLinkIntent() async {
 
 void _handleDeepLinkUri(Uri uri, {bool fromColdStart = false}) {
   final postId = DeepLinkService.parsePostIdFromUri(uri);
-  if (postId == null) return;
+  final liveId = DeepLinkService.parseLiveIdFromUri(uri);
+  if (postId == null && liveId == null) return;
 
   debugPrint('🔗 Deep link: $uri (coldStart=$fromColdStart)');
   // Clear activity intent immediately after handling a deep link so
@@ -91,11 +92,19 @@ void _handleDeepLinkUri(Uri uri, {bool fromColdStart = false}) {
 
   TokenStorage.isAuthenticated().then((isAuth) async {
     if (isAuth) {
-      AppRouter.openSharedPost(postId);
+      if (liveId != null) {
+        await AppRouter.openSharedLive(liveId);
+      } else {
+        AppRouter.openSharedPost(postId!);
+      }
       return;
     }
 
-    await DeepLinkService.setPendingPostId(postId);
+    if (liveId != null) {
+      await DeepLinkService.setPendingLiveId(liveId);
+    } else {
+      await DeepLinkService.setPendingPostId(postId!);
+    }
     final isInterestDone = await OnboardingInterestStorage.isInterestShown();
     if (isInterestDone) {
       AppRouter.router.go(AppRoutes.login);
@@ -144,14 +153,25 @@ void main() async {
   }
 
   String? launchUri;
-  final launchDeepLink = await _isLaunchDeepLink();
+  var launchDeepLink = await _isLaunchDeepLink();
   if (launchDeepLink) {
     launchUri = await _getLaunchDeepLinkUri();
+  } else if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+    final initialUri = await AppLinks().getInitialLink();
+    launchUri = initialUri?.toString();
+    launchDeepLink = launchUri != null;
+  }
+  if (launchDeepLink) {
     if (launchUri != null) {
-      final postId = DeepLinkService.parsePostIdFromUri(Uri.parse(launchUri));
+      final uri = Uri.parse(launchUri);
+      final postId = DeepLinkService.parsePostIdFromUri(uri);
+      final liveId = DeepLinkService.parseLiveIdFromUri(uri);
       if (postId != null) {
         DeepLinkService.setLaunchPostId(postId);
         debugPrint('🔗 Launch deep link post: $postId');
+      } else if (liveId != null) {
+        DeepLinkService.setLaunchLiveId(liveId);
+        debugPrint('🔗 Launch deep link live: $liveId');
       }
     }
     await _clearAndroidInitialDeepLinkIntent();

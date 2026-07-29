@@ -653,9 +653,13 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
         if (mounted) {
           AppSession.onLoginSuccess(context);
 
+          final pendingLiveId = await DeepLinkService.consumePendingLiveId();
           final pendingPostId = await DeepLinkService.consumePendingPostId();
           if (!mounted) return;
-          if (pendingPostId != null) {
+          if (pendingLiveId != null) {
+            debugPrint('🚀 Navigating to shared live: $pendingLiveId');
+            await AppRouter.openSharedLive(pendingLiveId);
+          } else if (pendingPostId != null) {
             debugPrint('🚀 Navigating to shared reel: $pendingPostId');
             AppRouter.openSharedPost(pendingPostId);
           } else {

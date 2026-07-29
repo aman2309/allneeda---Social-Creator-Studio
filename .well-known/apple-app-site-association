@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "82QMP45Z55.com.amani.group"
+        ],
+        "components": [
+          {
+            "/": "/live/*",
+            "comment": "Open shared Allneeda live sessions"
+          }
+        ]
+      }
+    ]
+  }
+}

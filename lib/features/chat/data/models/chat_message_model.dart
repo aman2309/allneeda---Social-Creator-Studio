@@ -4,6 +4,7 @@ import '../../domain/entities/chat_message.dart';
 class ChatMessageModel extends ChatMessage {
   const ChatMessageModel({
     required super.chatId,
+    required super.conversationId,
     required super.userName,
     required super.userId,
     super.textMessage,
@@ -12,6 +13,9 @@ class ChatMessageModel extends ChatMessage {
     super.receiverId,
     required super.createdAt,
     super.timestamp,
+    super.type,
+    super.replyTo,
+    super.isDeleted,
   });
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
@@ -31,25 +35,68 @@ class ChatMessageModel extends ChatMessage {
     }
 
     return ChatMessageModel(
-      chatId: json['Chat_id'] as int? ?? json['chat_id'] as int? ?? 0,
+      chatId:
+          _asInt(json['Message_id']) ??
+          _asInt(json['Chat_id']) ??
+          _asInt(json['chat_id']) ??
+          0,
+      conversationId:
+          _asInt(json['Conversation_id']) ??
+          _asInt(json['conversationId']) ??
+          0,
       userName:
-          json['UserName'] as String? ?? json['userName'] as String? ?? '',
-      userId: json['User_id'] as int? ?? json['user_id'] as int? ?? 0,
+          _senderName(json['sender']) ??
+          json['UserName'] as String? ??
+          json['userName'] as String? ??
+          '',
+      userId:
+          _asInt(json['senderId']) ??
+          _asInt(json['User_id']) ??
+          _asInt(json['user_id']) ??
+          0,
       textMessage:
-          json['TextMessage'] as String? ?? json['textMessage'] as String?,
-      fileImage: json['fileImage'] as String?,
-      emozi: json['emozi'] as String?,
+          json['text'] as String? ??
+          json['TextMessage'] as String? ??
+          json['textMessage'] as String?,
+      fileImage: json['mediaUrl'] as String? ?? json['fileImage'] as String?,
+      emozi: json['type'] == 'emoji'
+          ? json['text'] as String?
+          : json['emozi'] as String?,
       receiverId: json['receiverId'] as int?,
       createdAt:
-          parseDateTime(json['created_at'] ?? json['timestamp']) ??
+          parseDateTime(
+            json['created_at'] ?? json['sentAt'] ?? json['timestamp'],
+          ) ??
           DateTime.now(),
       timestamp: parseDateTime(json['timestamp'] ?? json['created_at']),
+      type: json['type'] as String? ?? 'text',
+      replyTo: _asInt(json['replyTo']),
+      isDeleted: json['isDeleted'] as bool? ?? false,
     );
+  }
+
+  static int? _asInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '');
+  }
+
+  static String? _senderName(dynamic rawSender) {
+    if (rawSender is! Map) return null;
+    final sender = Map<String, dynamic>.from(rawSender);
+    final business = sender['BusinessName']?.toString().trim() ?? '';
+    if (business.isNotEmpty) return business;
+    final first = sender['firstName']?.toString().trim() ?? '';
+    final last = sender['lastName']?.toString().trim() ?? '';
+    final name = '$first $last'.trim();
+    return name.isEmpty ? null : name;
   }
 
   Map<String, dynamic> toJson() {
     return {
       'Chat_id': chatId,
+      'Message_id': chatId,
+      'Conversation_id': conversationId,
       'UserName': userName,
       'User_id': userId,
       'TextMessage': textMessage,
@@ -58,6 +105,9 @@ class ChatMessageModel extends ChatMessage {
       'receiverId': receiverId,
       'created_at': createdAt.toIso8601String(),
       'timestamp': timestamp?.toIso8601String(),
+      'type': type,
+      'replyTo': replyTo,
+      'isDeleted': isDeleted,
     };
   }
 }

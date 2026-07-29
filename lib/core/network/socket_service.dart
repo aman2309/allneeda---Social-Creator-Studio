@@ -1,292 +1,197 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
-import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../constants/app_constants.dart';
 import '../utils/token_storage.dart';
 
-/// Socket.IO service for managing real-time connections
+/// Socket.IO connection dedicated to chat-service v2.
 class SocketService {
   SocketService._();
 
   static SocketService? _instance;
-  static SocketService get instance {
-    _instance ??= SocketService._();
-    return _instance!;
-  }
+  static SocketService get instance => _instance ??= SocketService._();
 
-  IO.Socket? _socket;
+  io.Socket? _socket;
   bool _isConnected = false;
   bool _isConnecting = false;
+  Completer<void>? _connectCompleter;
 
-  // Stream controllers for socket events
-  final _connectedController =
+  final _messageController = StreamController<Map<String, dynamic>>.broadcast();
+  final _conversationUpdatedController =
       StreamController<Map<String, dynamic>>.broadcast();
-  final _receiveMessageController =
+  final _typingController = StreamController<Map<String, dynamic>>.broadcast();
+  final _readAckController = StreamController<Map<String, dynamic>>.broadcast();
+  final _messageDeletedController =
       StreamController<Map<String, dynamic>>.broadcast();
-  final _messageSentController =
+  final _messageReactionController =
       StreamController<Map<String, dynamic>>.broadcast();
-  final _userTypingController =
+  final _conversationDeletedController =
       StreamController<Map<String, dynamic>>.broadcast();
-  final _chatHistoryController =
-      StreamController<Map<String, dynamic>>.broadcast();
-  final _onlineUsersController =
-      StreamController<Map<String, dynamic>>.broadcast();
-  final _userOnlineStatusController =
-      StreamController<Map<String, dynamic>>.broadcast();
-  final _userConnectedController =
-      StreamController<Map<String, dynamic>>.broadcast();
-  final _userDisconnectedController =
-      StreamController<Map<String, dynamic>>.broadcast();
-  final _errorController = StreamController<String>.broadcast();
   final _connectionStatusController = StreamController<bool>.broadcast();
+  final _errorController = StreamController<String>.broadcast();
 
-  // Public streams
-  Stream<Map<String, dynamic>> get connectedStream =>
-      _connectedController.stream;
-  Stream<Map<String, dynamic>> get receiveMessageStream =>
-      _receiveMessageController.stream;
-  Stream<Map<String, dynamic>> get messageSentStream =>
-      _messageSentController.stream;
-  Stream<Map<String, dynamic>> get userTypingStream =>
-      _userTypingController.stream;
-  Stream<Map<String, dynamic>> get chatHistoryStream =>
-      _chatHistoryController.stream;
-  Stream<Map<String, dynamic>> get onlineUsersStream =>
-      _onlineUsersController.stream;
-  Stream<Map<String, dynamic>> get userOnlineStatusStream =>
-      _userOnlineStatusController.stream;
-  Stream<Map<String, dynamic>> get userConnectedStream =>
-      _userConnectedController.stream;
-  Stream<Map<String, dynamic>> get userDisconnectedStream =>
-      _userDisconnectedController.stream;
-  Stream<String> get errorStream => _errorController.stream;
+  Stream<Map<String, dynamic>> get messageStream => _messageController.stream;
+  Stream<Map<String, dynamic>> get conversationUpdatedStream =>
+      _conversationUpdatedController.stream;
+  Stream<Map<String, dynamic>> get typingStream => _typingController.stream;
+  Stream<Map<String, dynamic>> get readAckStream => _readAckController.stream;
+  Stream<Map<String, dynamic>> get messageDeletedStream =>
+      _messageDeletedController.stream;
+  Stream<Map<String, dynamic>> get messageReactionStream =>
+      _messageReactionController.stream;
+  Stream<Map<String, dynamic>> get conversationDeletedStream =>
+      _conversationDeletedController.stream;
   Stream<bool> get connectionStatusStream => _connectionStatusController.stream;
+  Stream<String> get errorStream => _errorController.stream;
 
   bool get isConnected => _isConnected;
-  IO.Socket? get socket => _socket;
 
-  /// Connect to Socket.IO server
+  /// Completes only after Socket.IO's `connect` event, preventing callers from
+  /// emitting room/message events while the handshake is still in progress.
   Future<void> connect() async {
-    if (_isConnecting || _isConnected) {
-      if (kDebugMode) {
-        debugPrint('SocketService: Already connected or connecting');
-      }
-      return;
+    if (_isConnected) return;
+    if (_isConnecting) return _connectCompleter!.future;
+
+    final token = await TokenStorage.getAccessToken();
+    if (token == null || token.isEmpty) {
+      throw StateError('Access token is required');
     }
 
     _isConnecting = true;
+    _connectCompleter = Completer<void>();
+
+    final socket = io.io(
+      AppConstants.chatSocketUrl,
+      io.OptionBuilder()
+          .setTransports(['websocket'])
+          .setPath(AppConstants.chatSocketPath)
+          .setAuth({'token': token})
+          .setExtraHeaders({'Authorization': 'Bearer $token'})
+          .enableForceNew()
+          .disableAutoConnect()
+          .enableReconnection()
+          .setReconnectionAttempts(5)
+          .setReconnectionDelay(1000)
+          .setReconnectionDelayMax(5000)
+          .build(),
+    );
+    _socket = socket;
+    _registerListeners(socket);
+    socket.connect();
 
     try {
-      final token = await TokenStorage.getAccessToken();
-      if (token == null || token.isEmpty) {
-        throw Exception('No authentication token found');
-      }
-
-      if (kDebugMode) {
-        debugPrint('SocketService: Connecting to ${AppConstants.baseUrl}');
-      }
-
-      _socket = IO.io(
-        AppConstants.baseUrl,
-        IO.OptionBuilder()
-            .setTransports(['websocket', 'polling'])
-            .setAuth({'token': token})
-            .setExtraHeaders({'Authorization': 'Bearer $token'})
-            .enableAutoConnect()
-            .enableReconnection()
-            .setReconnectionAttempts(5)
-            .setReconnectionDelay(1000)
-            .setReconnectionDelayMax(5000)
-            .build(),
-      );
-
-      _setupEventListeners();
-    } catch (e) {
-      _isConnecting = false;
-      if (kDebugMode) {
-        debugPrint('SocketService: Connection error: $e');
-      }
-      _errorController.add(e.toString());
+      await _connectCompleter!.future.timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      _failConnection('Chat connection timed out');
       rethrow;
     }
   }
 
-  /// Setup event listeners
-  void _setupEventListeners() {
-    if (_socket == null) return;
-
-    _socket!.onConnect((_) {
+  void _registerListeners(io.Socket socket) {
+    socket.onConnect((_) {
       _isConnected = true;
       _isConnecting = false;
-      if (kDebugMode) {
-        debugPrint('SocketService: Connected with ID: ${_socket!.id}');
-      }
       _connectionStatusController.add(true);
+      if (!(_connectCompleter?.isCompleted ?? true)) {
+        _connectCompleter!.complete();
+      }
+      if (kDebugMode) {
+        debugPrint('Chat socket connected: ${socket.id}');
+      }
     });
 
-    _socket!.onDisconnect((_) {
+    socket.onDisconnect((_) {
       _isConnected = false;
       _isConnecting = false;
-      if (kDebugMode) {
-        debugPrint('SocketService: Disconnected');
-      }
       _connectionStatusController.add(false);
     });
 
-    _socket!.onConnectError((error) {
-      _isConnected = false;
-      _isConnecting = false;
-      if (kDebugMode) {
-        debugPrint('SocketService: Connection error: $error');
-      }
-      _errorController.add(error.toString());
-      _connectionStatusController.add(false);
+    socket.onConnectError((error) {
+      _failConnection(_errorMessage(error));
     });
+    socket.onError((error) => _errorController.add(_errorMessage(error)));
 
-    _socket!.onError((error) {
-      if (kDebugMode) {
-        debugPrint('SocketService: Error: $error');
-      }
-      _errorController.add(error.toString());
-    });
+    _onMap(socket, 'message:new', _messageController);
+    _onMap(socket, 'conversation:updated', _conversationUpdatedController);
+    _onMap(socket, 'message:typing', _typingController);
+    _onMap(socket, 'message:read:ack', _readAckController);
+    _onMap(socket, 'message:deleted', _messageDeletedController);
+    _onMap(socket, 'message:reaction', _messageReactionController);
+    _onMap(socket, 'conversation:deleted', _conversationDeletedController);
+  }
 
-    // Chat events
-    _socket!.on('connected', (data) {
-      if (kDebugMode) {
-        debugPrint('SocketService: Received connected event: $data');
+  void _onMap(
+    io.Socket socket,
+    String event,
+    StreamController<Map<String, dynamic>> controller,
+  ) {
+    socket.on(event, (data) {
+      if (data is Map) {
+        controller.add(Map<String, dynamic>.from(data));
       }
-      _connectedController.add(
-        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
-      );
-    });
-
-    _socket!.on('receive_message', (data) {
-      if (kDebugMode) {
-        debugPrint('SocketService: Received message: $data');
-      }
-      _receiveMessageController.add(
-        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
-      );
-    });
-
-    _socket!.on('message_sent', (data) {
-      if (kDebugMode) {
-        debugPrint('SocketService: Message sent: $data');
-      }
-      _messageSentController.add(
-        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
-      );
-    });
-
-    _socket!.on('user_typing', (data) {
-      if (kDebugMode) {
-        debugPrint('SocketService: User typing: $data');
-      }
-      _userTypingController.add(
-        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
-      );
-    });
-
-    _socket!.on('chat_history', (data) {
-      if (kDebugMode) {
-        debugPrint('SocketService: Chat history: $data');
-      }
-      _chatHistoryController.add(
-        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
-      );
-    });
-
-    _socket!.on('online_users', (data) {
-      if (kDebugMode) {
-        debugPrint('SocketService: Online users: $data');
-      }
-      _onlineUsersController.add(
-        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
-      );
-    });
-
-    _socket!.on('user_online_status', (data) {
-      if (kDebugMode) {
-        debugPrint('SocketService: User online status: $data');
-      }
-      _userOnlineStatusController.add(
-        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
-      );
-    });
-
-    _socket!.on('user_connected', (data) {
-      if (kDebugMode) {
-        debugPrint('SocketService: User connected: $data');
-      }
-      _userConnectedController.add(
-        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
-      );
-    });
-
-    _socket!.on('user_disconnected', (data) {
-      if (kDebugMode) {
-        debugPrint('SocketService: User disconnected: $data');
-      }
-      _userDisconnectedController.add(
-        data is Map ? Map<String, dynamic>.from(data) : {'data': data},
-      );
-    });
-
-    _socket!.on('error', (data) {
-      final errorMessage = data is Map
-          ? (data['message'] ?? data.toString())
-          : data.toString();
-      if (kDebugMode) {
-        debugPrint('SocketService: Server error: $errorMessage');
-      }
-      _errorController.add(errorMessage);
     });
   }
 
-  /// Emit an event to the server
-  void emit(String event, [dynamic data]) {
+  void _failConnection(String message) {
+    _isConnected = false;
+    _isConnecting = false;
+    _connectionStatusController.add(false);
+    _errorController.add(message);
+    if (!(_connectCompleter?.isCompleted ?? true)) {
+      _connectCompleter!.completeError(StateError(message));
+    }
+  }
+
+  String _errorMessage(dynamic error) {
+    if (error is Map && error['message'] != null) {
+      return error['message'].toString();
+    }
+    return error?.toString() ?? 'Chat socket error';
+  }
+
+  Future<Map<String, dynamic>> emitWithAck(
+    String event,
+    Map<String, dynamic> payload,
+  ) async {
     if (!_isConnected || _socket == null) {
-      if (kDebugMode) {
-        debugPrint('SocketService: Cannot emit - not connected');
-      }
-      return;
+      throw StateError('Chat socket is not connected');
     }
-
-    if (kDebugMode) {
-      debugPrint('SocketService: Emitting $event with data: $data');
-    }
-
-    _socket!.emit(event, data);
+    final completer = Completer<Map<String, dynamic>>();
+    _socket!.emitWithAck(
+      event,
+      payload,
+      ack: (response) {
+        if (completer.isCompleted) return;
+        if (response is Map) {
+          completer.complete(Map<String, dynamic>.from(response));
+        } else {
+          completer.completeError(
+            StateError('Invalid acknowledgement for $event'),
+          );
+        }
+      },
+    );
+    return completer.future.timeout(const Duration(seconds: 10));
   }
 
-  /// Disconnect from server
-  void disconnect() {
-    if (_socket != null) {
-      _socket!.disconnect();
-      _socket!.dispose();
-      _socket = null;
-      _isConnected = false;
-      _isConnecting = false;
-      if (kDebugMode) {
-        debugPrint('SocketService: Disconnected and disposed');
-      }
+  void emit(String event, Map<String, dynamic> payload) {
+    if (!_isConnected || _socket == null) {
+      throw StateError('Chat socket is not connected');
     }
+    _socket!.emit(event, payload);
   }
 
-  /// Dispose all resources
-  void dispose() {
-    disconnect();
-    _connectedController.close();
-    _receiveMessageController.close();
-    _messageSentController.close();
-    _userTypingController.close();
-    _chatHistoryController.close();
-    _onlineUsersController.close();
-    _userOnlineStatusController.close();
-    _userConnectedController.close();
-    _userDisconnectedController.close();
-    _errorController.close();
-    _connectionStatusController.close();
+  Future<void> disconnect() async {
+    final socket = _socket;
+    _socket = null;
+    _isConnected = false;
+    _isConnecting = false;
+    if (socket != null) {
+      socket.disconnect();
+      socket.dispose();
+    }
+    _connectionStatusController.add(false);
   }
 }

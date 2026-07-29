@@ -10,11 +10,11 @@ class SendTypingIndicator {
   final ChatRepository repository;
 
   Future<Either<Failure, void>> call({
-    required int receiverId,
+    required int conversationId,
     required bool isTyping,
-  }) async {
-    return await repository.sendTypingIndicator(
-      receiverId: receiverId,
+  }) {
+    return repository.sendTypingIndicator(
+      conversationId: conversationId,
       isTyping: isTyping,
     );
   }

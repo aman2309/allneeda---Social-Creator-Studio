@@ -5,6 +5,7 @@ import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/error/failures.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_detail_page.dart';
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
@@ -114,6 +115,25 @@ class _UserProfilePageState extends State<UserProfilePage>
         _scrollController.position.maxScrollExtent - 200) {
       _loadMorePosts();
     }
+  }
+
+  void _openChat(String name, String avatar) {
+    final otherUserId = _profile?.userId ?? int.tryParse(widget.userId.trim());
+    if (otherUserId == null || otherUserId <= 0) {
+      AppSnackbar.showError(
+        'Unable to start a chat with this user.',
+        context: context,
+      );
+      return;
+    }
+    context.push(
+      AppRoutes.socialMessageDetail,
+      extra: SocialChatDetailArgs(
+        contactName: name,
+        otherUserId: otherUserId,
+        avatarAsset: avatar,
+      ),
+    );
   }
 
   Future<void> _loadMorePosts() async {
@@ -712,6 +732,7 @@ class _UserProfilePageState extends State<UserProfilePage>
                         isLoading: _isFollowLoading,
                         onFollowTap: () => _handleFollow(context),
                         onUnfollowTap: () => _handleUnfollow(context),
+                        onMessageTap: () => _openChat(name, profileImagePath),
                         stats: stats,
                       ),
                       SizedBox(height: 24.h),
@@ -902,6 +923,7 @@ class _ProfileOverviewSection extends StatelessWidget {
     this.isLoading = false,
     this.onFollowTap,
     this.onUnfollowTap,
+    this.onMessageTap,
     required this.stats,
   });
 
@@ -921,6 +943,7 @@ class _ProfileOverviewSection extends StatelessWidget {
   final bool isLoading;
   final VoidCallback? onFollowTap;
   final VoidCallback? onUnfollowTap;
+  final VoidCallback? onMessageTap;
   final List<_ProfileStatData> stats;
 
   @override
@@ -981,48 +1004,25 @@ class _ProfileOverviewSection extends StatelessWidget {
           _ProfileStatsRow(stats: stats),
           if (!isOwnProfile) ...[
             SizedBox(height: 20.h),
-            GestureDetector(
-              onTap: isLoading
-                  ? null
-                  : (isFollowed ? onUnfollowTap : onFollowTap),
-              child: Container(
-                width: 110.w,
-                padding: EdgeInsets.symmetric(vertical: 12.h),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFF2D7A),
-                  borderRadius: BorderRadius.circular(12.r),
+            Row(
+              children: [
+                Expanded(
+                  child: _ProfileMiniButton(
+                    label: isFollowed ? unfollowLabel : followLabel,
+                    backgroundColor: const Color(0xFFFF2D7A),
+                    isLoading: isLoading,
+                    onTap: isFollowed ? onUnfollowTap : onFollowTap,
+                  ),
                 ),
-                child: Center(
-                  child: isLoading
-                      ? SizedBox(
-                          width: 20.w,
-                          height: 20.w,
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              isFollowed ? Icons.check : Icons.add,
-                              color: Colors.white,
-                              size: 20.w,
-                            ),
-                            SizedBox(width: 8.w),
-                            Text(
-                              isFollowed ? unfollowLabel : followLabel,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: _ProfileMiniButton(
+                    label: messageLabel,
+                    backgroundColor: const Color(0xFF2A2A2A),
+                    onTap: onMessageTap,
+                  ),
                 ),
-              ),
+              ],
             ),
           ],
         ],

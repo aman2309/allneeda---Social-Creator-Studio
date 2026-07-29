@@ -1,14 +1,16 @@
 # Android App Links - Digital Asset Links
 
-This folder contains `assetlinks.json` for [Android App Links](https://developer.android.com/training/app-links/verify-applinks) verification.
+This folder contains the association files for Android App Links and iOS
+Universal Links.
 
 ## Deployment
 
 Host `assetlinks.json` at:
 
 - **api-dev.allneeda.com**: `https://api-dev.allneeda.com/.well-known/assetlinks.json`
+- **api-dev.allneeda.com**: `https://api-dev.allneeda.com/.well-known/apple-app-site-association`
 
-The file must be served with:
+Both files must be served with:
 - `Content-Type: application/json`
 - HTTPS (no redirects)
 

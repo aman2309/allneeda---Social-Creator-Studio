@@ -13,7 +13,7 @@ import '../navigation/app_router.dart';
 import '../navigation/app_routes.dart';
 import '../network/api_endpoints.dart';
 import '../network/dio_client.dart';
-import '../presentation/pages/social/chat/social_chat_detail_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_detail_page.dart';
 import '../utils/token_storage.dart';
 import '../../features/live/data/datasources/live_remote_data_source.dart';
 
@@ -358,25 +358,22 @@ class FirebasePushNotificationService {
     final otherUserId = _positiveInt(
       data['otherUserId'] ?? data['senderId'] ?? data['sender_id'],
     );
-    final conversationId =
-        data['Conversation_id'] ??
-        data['conversationId'] ??
-        data['conversation_id'];
-    if (conversationId != null && conversationId.toString().isNotEmpty) {
-      if (otherUserId != null) {
-        AppRouter.router.go(
-          AppRoutes.socialMessageDetail,
-          extra: SocialChatDetailArgs(
-            contactName:
-                data['senderName']?.toString().trim().isNotEmpty == true
-                ? data['senderName'].toString().trim()
-                : 'Chat',
-            otherUserId: otherUserId,
-          ),
-        );
-      } else {
-        AppRouter.router.go(AppRoutes.socialMessages);
-      }
+    final conversationId = _positiveInt(
+      data['Conversation_id'] ??
+          data['conversationId'] ??
+          data['conversation_id'],
+    );
+    if (conversationId != null) {
+      AppRouter.router.go(
+        AppRoutes.socialMessageDetail,
+        extra: SocialChatDetailArgs(
+          contactName: data['senderName']?.toString().trim().isNotEmpty == true
+              ? data['senderName'].toString().trim()
+              : 'Chat',
+          conversationId: conversationId,
+          otherUserId: otherUserId,
+        ),
+      );
       return;
     }
 

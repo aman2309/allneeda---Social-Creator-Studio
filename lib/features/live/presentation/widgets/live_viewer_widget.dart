@@ -759,8 +759,10 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   void _showShareSheet(BuildContext context) {
     LiveShareBottomSheet.show(
       context,
-      shareText:
-          'Check out this live stream: ${widget.liveTitle}\nJoin here: https://allneeda.com/live/${widget.liveMongoId}',
+      shareText: AppConstants.buildLiveShareText(
+        widget.liveMongoId,
+        title: widget.liveTitle,
+      ),
       liveId: widget.liveMongoId,
       title: widget.liveTitle,
     );

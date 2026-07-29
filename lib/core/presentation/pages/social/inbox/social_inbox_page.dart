@@ -9,12 +9,13 @@ import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/network/dio_client.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/widgets/inbox_notification_card.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/chat/social_messages_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_messages_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 import 'package:mr_amani_customer_app/features/live/data/datasources/live_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
 import 'package:mr_amani_customer_app/core/widgets/error/error_widget.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/providers/chat_provider.dart';
@@ -27,6 +28,7 @@ import 'package:mr_amani_customer_app/features/user_profile/presentation/provide
 import 'package:mr_amani_customer_app/features/user_profile/data/datasources/user_profile_remote_data_source.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Inbox screen matching Figma design (Social-Media-With-Changes).
 /// Displays notifications from API with Accept/Reject for live invitations.
@@ -53,6 +55,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   final GlobalKey _messagesKey = GlobalKey();
   late int _selectedTab;
   bool _notificationsLoaded = false;
+  _ActivityVisibility _activityVisibility = _ActivityVisibility.public;
 
   /// Blocks duplicate taps while a notification is opening.
   int? _processingNotificationId;
@@ -879,7 +882,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     return ChangeNotifierProvider<NotificationProvider>.value(
       value: _notificationProvider,
       child: Scaffold(
-        backgroundColor: AppColors.backgroundDark,
+        backgroundColor: Colors.black,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -897,13 +900,13 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                           padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
                           child: TextField(
                             controller: _notificationSearchController,
-                            style: AppTypography.bodySmall.copyWith(
+                            style: GoogleFonts.sora(
                               color: Colors.white,
                               fontSize: 12.sp,
                             ),
                             decoration: InputDecoration(
                               hintText: 'Search notifications',
-                              hintStyle: AppTypography.bodySmall.copyWith(
+                              hintStyle: GoogleFonts.sora(
                                 color: Colors.white38,
                                 fontSize: 12.sp,
                               ),
@@ -948,7 +951,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                                           'dashboardNoPosts',
                                         ) ??
                                         'No notifications',
-                                    style: AppTypography.bodyMedium.copyWith(
+                                    style: GoogleFonts.sora(
                                       color: AppColors.textSecondaryDark,
                                     ),
                                   ),
@@ -1109,40 +1112,71 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     return Padding(
       padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 12.h),
       child: Center(
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-          decoration: BoxDecoration(
-            color: const Color(0xFF242424),
-            borderRadius: BorderRadius.circular(10.r),
+        child: Semantics(
+          button: true,
+          label: 'Change activity visibility',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _showActivityVisibilitySheet,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+              decoration: BoxDecoration(
+                color: const Color(0xFF171717),
+                borderRadius: BorderRadius.circular(20.r),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.sora(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14.sp,
+                    ),
+                  ),
+                  SizedBox(width: 6.w),
+                  Container(
+                    width: 6.r,
+                    height: 6.r,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF34C759),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  SizedBox(width: 6.w),
+                  Icon(
+                    Icons.arrow_drop_down_rounded,
+                    size: 20.r,
+                    color: Colors.white,
+                  ),
+                ],
+              ),
+            ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title,
-                style: AppTypography.bodyMedium.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13.sp,
-                ),
-              ),
-              SizedBox(width: 5.w),
-              Container(
-                width: 6.r,
-                height: 6.r,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF34C759),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              SizedBox(width: 5.w),
-              Icon(
-                Icons.keyboard_arrow_down_rounded,
-                size: 14.r,
-                color: Colors.white70,
-              ),
-            ],
-          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showActivityVisibilitySheet() async {
+    final profile = context.read<ProfileProvider>();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.55),
+      builder: (sheetContext) => FractionallySizedBox(
+        heightFactor: 0.7,
+        child: _ActivityVisibilitySheet(
+          profileName: profile.profileName,
+          profileImage: profile.profileImagePath,
+          selected: _activityVisibility,
+          onChanged: (visibility) {
+            if (!mounted) return;
+            setState(() => _activityVisibility = visibility);
+          },
         ),
       ),
     );
@@ -1376,30 +1410,28 @@ class _InboxTabButton extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySmall.copyWith(
+                  style: GoogleFonts.sora(
                     color: Colors.white,
-                    fontSize: 12.sp,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                    fontSize: 14.sp,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
               ),
               if (count > 0) ...[
-                SizedBox(width: 6.w),
+                SizedBox(width: 8.w),
                 Container(
-                  constraints: BoxConstraints(minWidth: 18.r, minHeight: 18.r),
-                  padding: EdgeInsets.symmetric(horizontal: 5.w),
+                  constraints: BoxConstraints(minWidth: 20.r, minHeight: 20.r),
+                  padding: EdgeInsets.symmetric(horizontal: 6.w),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(
-                      alpha: selected ? 0.24 : 0.12,
-                    ),
+                    color: Colors.white24,
                     borderRadius: BorderRadius.circular(20.r),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     count > 99 ? '99+' : '$count',
-                    style: AppTypography.bodySmall.copyWith(
+                    style: GoogleFonts.sora(
                       color: Colors.white,
-                      fontSize: 9.sp,
+                      fontSize: 10.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1419,6 +1451,250 @@ enum _InboxNotificationTapAction {
   openPostComments,
   openProfile,
   openLive,
+}
+
+enum _ActivityVisibility { public, friends, noOne }
+
+class _ActivityVisibilitySheet extends StatefulWidget {
+  const _ActivityVisibilitySheet({
+    required this.profileName,
+    required this.profileImage,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final String profileName;
+  final String profileImage;
+  final _ActivityVisibility selected;
+  final ValueChanged<_ActivityVisibility> onChanged;
+
+  @override
+  State<_ActivityVisibilitySheet> createState() =>
+      _ActivityVisibilitySheetState();
+}
+
+class _ActivityVisibilitySheetState extends State<_ActivityVisibilitySheet> {
+  late _ActivityVisibility _selected = widget.selected;
+
+  void _select(_ActivityVisibility visibility) {
+    if (_selected == visibility) return;
+    setState(() => _selected = visibility);
+    widget.onChanged(visibility);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final initial = widget.profileName.trim().isEmpty
+        ? 'U'
+        : widget.profileName.trim()[0].toUpperCase();
+
+    return Material(
+      color: Colors.black,
+      borderRadius: BorderRadius.vertical(top: Radius.circular(36.r)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          SizedBox(height: 12.h),
+          Container(
+            width: 70.w,
+            height: 5.h,
+            decoration: BoxDecoration(
+              color: const Color(0xFF282828),
+              borderRadius: BorderRadius.circular(20.r),
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(22.w, 28.h, 22.w, 24.h),
+              child: Column(
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      ClipOval(
+                        child: SizedBox.square(
+                          dimension: 92.r,
+                          child: widget.profileImage.trim().isEmpty
+                              ? ColoredBox(
+                                  color: const Color(0xFF252525),
+                                  child: Center(
+                                    child: Text(
+                                      initial,
+                                      style: AppTypography.h2.copyWith(
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : AppCachedNetworkImage(
+                                  imageUrl: widget.profileImage,
+                                  fit: BoxFit.cover,
+                                ),
+                        ),
+                      ),
+                      Positioned(
+                        right: 1.r,
+                        bottom: 1.r,
+                        child: Container(
+                          width: 20.r,
+                          height: 20.r,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF34C759),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.black, width: 3.r),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 30.h),
+                  Text(
+                    'Choose who can see when\nyou are active',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.h2.copyWith(
+                      color: Colors.white,
+                      fontSize: 24.sp,
+                      fontWeight: FontWeight.w700,
+                      height: 1.15,
+                    ),
+                  ),
+                  SizedBox(height: 28.h),
+                  _ActivityVisibilityOption(
+                    title: 'Public',
+                    description:
+                        'Anyone on Allneeda can see your activity status.',
+                    selected: _selected == _ActivityVisibility.public,
+                    onTap: () => _select(_ActivityVisibility.public),
+                  ),
+                  SizedBox(height: 10.h),
+                  _ActivityVisibilityOption(
+                    title: 'Friends',
+                    description:
+                        'Followers you follow back can see your activity status. You will see each others activity status only if both of you set it to public or friends.',
+                    selected: _selected == _ActivityVisibility.friends,
+                    onTap: () => _select(_ActivityVisibility.friends),
+                  ),
+                  SizedBox(height: 10.h),
+                  _ActivityVisibilityOption(
+                    title: 'No one',
+                    description:
+                        'No one can see your activity status, but you can see the activity status of users who set it to public.',
+                    selected: _selected == _ActivityVisibility.noOne,
+                    onTap: () => _select(_ActivityVisibility.noOne),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActivityVisibilityOption extends StatelessWidget {
+  const _ActivityVisibilityOption({
+    required this.title,
+    required this.description,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String description;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16.r),
+        child: Ink(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 16.h),
+          decoration: BoxDecoration(
+            color: const Color(0xFF111111),
+            borderRadius: BorderRadius.circular(16.r),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: Colors.white,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(height: 5.h),
+                    Text(
+                      description,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: const Color(0xFFAAAAAA),
+                        fontSize: 13.sp,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 14.w),
+              _ActivityVisibilityIndicator(selected: selected),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActivityVisibilityIndicator extends StatelessWidget {
+  const _ActivityVisibilityIndicator({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!selected) {
+      return Container(
+        width: 22.r,
+        height: 22.r,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white54, width: 1.2),
+        ),
+      );
+    }
+    return Container(
+      width: 22.r,
+      height: 22.r,
+      padding: EdgeInsets.all(6.r),
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.dashboardPink,
+            AppColors.dashboardOrange,
+            AppColors.socialPrimaryAction,
+          ],
+        ),
+      ),
+      child: const DecoratedBox(
+        decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+      ),
+    );
+  }
 }
 
 class InboxShimmer extends StatelessWidget {

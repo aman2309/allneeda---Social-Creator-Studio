@@ -33,6 +33,27 @@ class ApiEndpoints {
       '/auth/api/v2/user/update/$userId';
   static String deleteUser(String userId) => '/auth/api/v2/user/delete/$userId';
   static const String updateLocation = '/auth/api/v2/user/updateLocation';
+
+  // Chat service (absolute URLs intentionally bypass the main API base URL).
+  static String get chatConversations =>
+      '${AppConstants.chatApiBaseUrl}/conversations';
+  static String chatConversation(int conversationId) =>
+      '$chatConversations/$conversationId';
+  static String get chatOneToOne => '$chatConversations/oneToOne';
+  static String get chatGroups => '$chatConversations/group';
+  static String chatConversationPin(int conversationId) =>
+      '${chatConversation(conversationId)}/pin';
+  static String chatConversationMute(int conversationId) =>
+      '${chatConversation(conversationId)}/mute';
+  static String chatConversationReport(int conversationId) =>
+      '${chatConversation(conversationId)}/report';
+  static String get chatMessages => '${AppConstants.chatApiBaseUrl}/messages';
+  static String chatMessageHistory(int conversationId) =>
+      '$chatMessages/$conversationId';
+  static String chatMarkRead(int conversationId) =>
+      '$chatMessages/$conversationId/read';
+  static String get chatUserSearch =>
+      '${AppConstants.chatApiBaseUrl}/users/search';
   static const String getAllUsersOtherThanFriends =
       '/auth/api/v2/user/getAllUsersOtherThanFriends';
   static String blockUser(String userId) =>
