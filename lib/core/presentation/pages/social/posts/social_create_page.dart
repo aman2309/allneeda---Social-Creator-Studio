@@ -303,9 +303,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   // Asset paths
 
   static const String _backgroundImagePath =
-      'assets/images/social/social_create_background.png';
+      'assets/images/social/social_create_background.webp';
   static const String _videoBackgroundImagePath =
-      'assets/images/social/social_create_video_background.png';
+      'assets/images/social/social_create_video_background.webp';
   static const String _liveVideoBackgroundPath =
       'assets/images/social/live_video_background.webp';
 
@@ -2502,7 +2502,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                   ),
                   child: Center(
                     child: Image.asset(
-                      'assets/icons/social/solar_camera_bold.png',
+                      'assets/icons/social/solar_camera_bold.webp',
                       width: 32.w,
                       height: 32.w,
                       fit: BoxFit.contain,
@@ -2767,7 +2767,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                       child: selectedFilter == null
                           ? Center(
                               child: Image.asset(
-                                'assets/icons/social/solar_camera_bold.png',
+                                'assets/icons/social/solar_camera_bold.webp',
                                 width: 36.w,
                                 height: 36.w,
                                 fit: BoxFit.contain,
@@ -3777,9 +3777,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       const flipIconUrl = 'assets/images/social/figma_flip.svg';
       const enhanceIconUrl = 'assets/images/social/figma_enhance.svg';
       const effectsIconUrl = 'assets/images/social/figma_effects.svg';
-      const settingsIconUrl = 'assets/icons/live/setting.png';
+      const settingsIconUrl = 'assets/icons/live/setting.webp';
 
-      const shareIconUrl = 'assets/icons/live/share.png';
+      const shareIconUrl = 'assets/icons/live/share.webp';
 
       // Show Live tab selection UI with sub-tabs + practice overlay and Go LIVE CTA
       return Scaffold(
@@ -4153,7 +4153,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                                           child: Padding(
                                             padding: EdgeInsets.all(12.w),
                                             child: Image.asset(
-                                              "assets/icons/live/mic.png",
+                                              "assets/icons/live/mic.webp",
                                               fit: BoxFit.contain,
                                             ),
                                           ),

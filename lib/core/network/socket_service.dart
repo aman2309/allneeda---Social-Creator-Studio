@@ -27,6 +27,8 @@ class SocketService {
       StreamController<Map<String, dynamic>>.broadcast();
   final _messageReactionController =
       StreamController<Map<String, dynamic>>.broadcast();
+  final _messageDeliveredController =
+      StreamController<Map<String, dynamic>>.broadcast();
   final _conversationDeletedController =
       StreamController<Map<String, dynamic>>.broadcast();
   final _connectionStatusController = StreamController<bool>.broadcast();
@@ -41,6 +43,8 @@ class SocketService {
       _messageDeletedController.stream;
   Stream<Map<String, dynamic>> get messageReactionStream =>
       _messageReactionController.stream;
+  Stream<Map<String, dynamic>> get messageDeliveredStream =>
+      _messageDeliveredController.stream;
   Stream<Map<String, dynamic>> get conversationDeletedStream =>
       _conversationDeletedController.stream;
   Stream<bool> get connectionStatusStream => _connectionStatusController.stream;
@@ -119,6 +123,7 @@ class SocketService {
     _onMap(socket, 'message:read:ack', _readAckController);
     _onMap(socket, 'message:deleted', _messageDeletedController);
     _onMap(socket, 'message:reaction', _messageReactionController);
+    _onMap(socket, 'message:delivered', _messageDeliveredController);
     _onMap(socket, 'conversation:deleted', _conversationDeletedController);
   }
 

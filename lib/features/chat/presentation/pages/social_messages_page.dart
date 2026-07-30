@@ -23,6 +23,7 @@ import 'package:mr_amani_customer_app/core/network/dio_client.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
+import 'package:mr_amani_customer_app/core/widgets/loaders/shimmer_list_loader.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import '../widgets/chat_profile_image.dart';
 import 'social_chat_detail_page.dart' show SocialChatDetailArgs;
@@ -45,28 +46,15 @@ class SocialMessagesPage extends StatefulWidget {
 
 class _SocialMessagesPageState extends State<SocialMessagesPage> {
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _conversationScrollController = ScrollController();
   final ImagePicker _imagePicker = ImagePicker();
   final LocalAuthentication _localAuth = LocalAuthentication();
   Timer? _searchDebounce;
-  int _selectedFilterIndex = 0;
-  bool _isAuthenticated = false;
-  bool _isArchivedEditMode = false;
-  final Set<int> _selectedArchivedMessages = {};
-  bool _isLockedEditMode = false;
-  final Set<int> _selectedLockedMessages = {};
   List<_SuggestedAccount> _suggestedAccounts = const [];
   bool _loadingSuggestions = false;
   bool _suggestionsLoaded = false;
   String? _suggestionsError;
   final Set<String> _followingSuggestions = {};
-
-  static const List<_SocialFilterOption> _filterOptions = [
-    _SocialFilterOption(labelKey: 'socialFilterAll'),
-    _SocialFilterOption(labelKey: 'socialFilterUnread'),
-    _SocialFilterOption(labelKey: 'socialFilterLocked'),
-    _SocialFilterOption(labelKey: 'socialFilterGroups'),
-    _SocialFilterOption(labelKey: 'socialFilterArchived'),
-  ];
 
   bool _hasInitialized = false;
 
@@ -74,7 +62,15 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
   void initState() {
     super.initState();
     _searchController.addListener(_onSearchChanged);
+    _conversationScrollController.addListener(_onConversationScroll);
     loadPageData();
+  }
+
+  void _onConversationScroll() {
+    if (!_conversationScrollController.hasClients) return;
+    final position = _conversationScrollController.position;
+    if (position.extentAfter > 240.h) return;
+    context.read<ChatProvider>().loadMoreConversations();
   }
 
   /// Called when page becomes visible to load data
@@ -212,16 +208,32 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
     });
   }
 
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchController.removeListener(_onSearchChanged);
+    _conversationScrollController.removeListener(_onConversationScroll);
+    _searchController.dispose();
+    _conversationScrollController.dispose();
+    super.dispose();
+  }
+
   List<_SocialMessageData> _convertConversationsToMessageData(
     List<ChatConversation> conversations,
     AppLocalizations localizations,
   ) {
     return conversations.map((conv) {
       final lastMessage = conv.lastMessage;
+      final messageType = lastMessage?.type.trim().toLowerCase();
       final subtitle =
           lastMessage?.textMessage ??
           (lastMessage?.fileImage != null
-              ? 'Image'
+              ? switch (messageType) {
+                  'video' => 'Video',
+                  'audio' || 'voice' || 'voice_message' => 'Voice message',
+                  'file' || 'document' => 'File',
+                  _ => 'Image',
+                }
               : (lastMessage?.emozi ?? ''));
 
       String timeLabel = '';
@@ -266,330 +278,70 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
     }).toList();
   }
 
-  List<_SocialMessageData> _filteredMessages(
-    List<ChatConversation> conversations,
-    AppLocalizations localizations,
-  ) {
-    final messageData = _convertConversationsToMessageData(
-      conversations,
-      localizations,
-    );
-
-    switch (_selectedFilterIndex) {
-      case 0: // All
-        return messageData;
-      case 1: // Unread
-        return messageData.where((msg) => msg.unreadCount > 0).toList();
-      case 2: // Locked chats
-        return messageData.where((msg) => msg.isLocked).toList();
-      case 3: // Groups
-        return messageData.where((msg) => msg.isGroup).toList();
-      case 4: // Archived
-        return messageData.where((msg) => msg.isArchived).toList();
-      default:
-        return messageData;
-    }
-  }
-
-  Future<bool> _authenticateWithBiometrics() async {
-    try {
-      final isAvailable = await _localAuth.canCheckBiometrics;
-      final isDeviceSupported = await _localAuth.isDeviceSupported();
-
-      if (!isAvailable && !isDeviceSupported) {
-        if (mounted) {
-          _showErrorDialog(
-            'Biometric Not Available',
-            'Biometric authentication is not available on this device.',
-          );
-        }
-        return false;
-      }
-
-      final availableBiometrics = await _localAuth.getAvailableBiometrics();
-
-      if (availableBiometrics.isEmpty) {
-        if (mounted) {
-          _showErrorDialog(
-            'Biometric Not Set Up',
-            'Please set up biometric authentication in your device settings.',
-          );
-        }
-        return false;
-      }
-
-      final didAuthenticate = await _localAuth.authenticate(
-        localizedReason: 'Please authenticate to access locked chats',
-      );
-
-      return didAuthenticate;
-    } on PlatformException catch (e) {
-      debugPrint('Biometric authentication error: $e');
-      if (mounted) {
-        _showErrorDialog(
-          'Authentication Error',
-          'An error occurred during authentication. Please try again.',
-        );
-      }
-      return false;
-    } catch (e) {
-      debugPrint('Error during biometric authentication: $e');
-      if (mounted) {
-        _showErrorDialog(
-          'Authentication Error',
-          'An error occurred during authentication. Please try again.',
-        );
-      }
-      return false;
-    }
-  }
-
   Widget _buildMessagesList(
     AppLocalizations localizations,
     ChatProvider provider,
   ) {
-    final filteredMessages = _filteredMessages(
+    final filteredMessages = _convertConversationsToMessageData(
       provider.conversations,
       localizations,
     );
-    final showSuggestions = _selectedFilterIndex == 0;
+    const showSuggestions = true;
 
-    final children = <Widget>[
-      filteredMessages.isEmpty && !showSuggestions
-          ? Center(
-              child: Padding(
-                padding: EdgeInsets.all(40.w),
-                child: Text(
-                  _selectedFilterIndex == 1
-                      ? (localizations.translate('socialFilterUnread') ??
-                            'Unread')
-                      : _selectedFilterIndex == 2
-                      ? (localizations.translate('socialFilterLocked') ??
-                            'Locked chats')
-                      : _selectedFilterIndex == 3
-                      ? (localizations.translate('socialFilterGroups') ??
-                            'Groups')
-                      : _selectedFilterIndex == 4
-                      ? (localizations.translate('socialFilterArchived') ??
-                            'Archived')
-                      : 'No conversations yet',
-                  style: GoogleFonts.sora(
-                    fontSize: 13.sp,
-                    color: const Color(0xFF6A6C6B),
+    return RefreshIndicator(
+      color: AppColors.dashboardPink,
+      backgroundColor: const Color(0xFF171717),
+      onRefresh: refreshData,
+      child: ListView.separated(
+        controller: _conversationScrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+        itemBuilder: (context, index) {
+          if (index == filteredMessages.length && showSuggestions) {
+            return _SuggestedAccountsSection(
+              accounts: _suggestedAccounts,
+              loading: _loadingSuggestions,
+              error: _suggestionsError,
+              followingIds: _followingSuggestions,
+              onFollow: _followSuggestion,
+              onProfileTap: _openSuggestedProfile,
+              onRetry: () => _loadSuggestedAccounts(force: true),
+            );
+          }
+          if (index >= filteredMessages.length + (showSuggestions ? 1 : 0)) {
+            return const ShimmerListLoader(
+              itemCount: 1,
+              itemHeight: 62,
+              padding: EdgeInsets.zero,
+            );
+          }
+          final item = filteredMessages[index];
+          return RepaintBoundary(
+            child: _MessageTile(
+              data: item,
+              timeLabel: item.timeLabel,
+              onTap: () {
+                context.push(
+                  AppRoutes.socialMessageDetail,
+                  extra: SocialChatDetailArgs(
+                    contactName: item.name,
+                    conversationId: item.conversationId,
+                    otherUserId: item.otherUserId,
+                    avatarAsset: item.avatarAsset,
+                    isOnline: item.isOnline,
+                    isGroup: item.isGroup,
+                    participants: item.participants,
                   ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            )
-          : RefreshIndicator(
-              color: AppColors.dashboardPink,
-              backgroundColor: const Color(0xFF171717),
-              onRefresh: refreshData,
-              child: ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-                itemBuilder: (context, index) {
-                  if (index == filteredMessages.length) {
-                    return _SuggestedAccountsSection(
-                      accounts: _suggestedAccounts,
-                      loading: _loadingSuggestions,
-                      error: _suggestionsError,
-                      followingIds: _followingSuggestions,
-                      onFollow: _followSuggestion,
-                      onProfileTap: _openSuggestedProfile,
-                      onRetry: () => _loadSuggestedAccounts(force: true),
-                    );
-                  }
-                  final item = filteredMessages[index];
-                  final timeLabel =
-                      item.timeLabel == localizations.notificationsYesterday
-                      ? localizations.notificationsYesterday
-                      : item.timeLabel;
-                  final isArchivedEditMode =
-                      _selectedFilterIndex == 4 && _isArchivedEditMode;
-                  final isLockedEditMode =
-                      _selectedFilterIndex == 2 && _isLockedEditMode;
-                  final isSelected = isArchivedEditMode
-                      ? _selectedArchivedMessages.contains(index)
-                      : isLockedEditMode
-                      ? _selectedLockedMessages.contains(index)
-                      : false;
-                  return RepaintBoundary(
-                    child: _MessageTile(
-                      data: item,
-                      timeLabel: timeLabel,
-                      isArchivedEditMode:
-                          isArchivedEditMode || isLockedEditMode,
-                      isSelected: isSelected,
-                      onTap: () {
-                        if (isArchivedEditMode) {
-                          // Toggle selection in archived edit mode
-                          setState(() {
-                            if (isSelected) {
-                              _selectedArchivedMessages.remove(index);
-                            } else {
-                              _selectedArchivedMessages.add(index);
-                            }
-                          });
-                        } else if (isLockedEditMode) {
-                          // Toggle selection in locked edit mode
-                          setState(() {
-                            if (isSelected) {
-                              _selectedLockedMessages.remove(index);
-                            } else {
-                              _selectedLockedMessages.add(index);
-                            }
-                          });
-                        } else if (item.isLocked) {
-                          _handleLockedChatTap(item);
-                        } else {
-                          context.push(
-                            AppRoutes.socialMessageDetail,
-                            extra: SocialChatDetailArgs(
-                              contactName: item.name,
-                              conversationId: item.conversationId,
-                              otherUserId: item.otherUserId,
-                              avatarAsset: item.avatarAsset,
-                              isOnline: item.isOnline,
-                              isGroup: item.isGroup,
-                              participants: item.participants,
-                            ),
-                          );
-                        }
-                      },
-                    ),
-                  );
-                },
-                separatorBuilder: (_, __) => SizedBox(height: 18.h),
-                itemCount: filteredMessages.length + (showSuggestions ? 1 : 0),
-              ),
+                );
+              },
             ),
-    ];
-
-    if (_selectedFilterIndex == 4 && _isArchivedEditMode) {
-      children.add(
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: _ArchivedActionBar(
-            onUnarchive: () {
-              // TODO: Implement unarchive
-              setState(() {
-                _isArchivedEditMode = false;
-                _selectedArchivedMessages.clear();
-              });
-            },
-            onReadAll: () {
-              // TODO: Implement read all
-              setState(() {
-                _isArchivedEditMode = false;
-                _selectedArchivedMessages.clear();
-              });
-            },
-            onDelete: () {
-              // TODO: Implement delete
-              setState(() {
-                _isArchivedEditMode = false;
-                _selectedArchivedMessages.clear();
-              });
-            },
-          ),
-        ),
-      );
-    }
-
-    if (_selectedFilterIndex == 2 && _isLockedEditMode) {
-      children.add(
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: _ArchivedActionBar(
-            onUnarchive: () {
-              // TODO: Implement unlock
-              setState(() {
-                _isLockedEditMode = false;
-                _selectedLockedMessages.clear();
-              });
-            },
-            onReadAll: () {
-              // TODO: Implement read all
-              setState(() {
-                _isLockedEditMode = false;
-                _selectedLockedMessages.clear();
-              });
-            },
-            onDelete: () {
-              // TODO: Implement delete
-              setState(() {
-                _isLockedEditMode = false;
-                _selectedLockedMessages.clear();
-              });
-            },
-            firstActionLabel: 'Unlock',
-            secondActionLabel: 'Read all',
-            thirdActionLabel: 'Delete',
-          ),
-        ),
-      );
-    }
-
-    return Stack(children: children);
-  }
-
-  Future<void> _handleLockedChatTap(_SocialMessageData message) async {
-    // Authentication is already done when opening locked chats filter
-    // Just navigate to chat detail
-    if (mounted) {
-      context.push(
-        AppRoutes.socialMessageDetail,
-        extra: SocialChatDetailArgs(
-          contactName: message.name,
-          conversationId: message.conversationId,
-          otherUserId: message.otherUserId,
-          avatarAsset: message.avatarAsset,
-          isOnline: message.isOnline,
-          isGroup: message.isGroup,
-          participants: message.participants,
-        ),
-      );
-    }
-  }
-
-  void _showErrorDialog(String title, String message) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF111111),
-        title: Text(
-          title,
-          style: GoogleFonts.sora(
-            fontSize: 17.sp,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-        content: Text(
-          message,
-          style: GoogleFonts.sora(
-            fontSize: 13.sp,
-            color: const Color(0xFF6A6C6B),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(
-              'OK',
-              style: GoogleFonts.sora(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.dashboardPink,
-              ),
-            ),
-          ),
-        ],
+          );
+        },
+        separatorBuilder: (_, __) => SizedBox(height: 18.h),
+        itemCount:
+            filteredMessages.length +
+            (showSuggestions ? 1 : 0) +
+            (provider.isLoadingMoreConversations ? 1 : 0),
       ),
     );
   }
@@ -615,8 +367,6 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
       );
 
       if (image != null && mounted) {
-        // Handle the captured image
-        // You can navigate to a preview page, upload it, or process it here
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Photo captured: ${image.name}'),
@@ -624,11 +374,11 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
           ),
         );
       }
-    } catch (e) {
+    } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error opening camera: $e'),
+            content: Text('Error opening camera: $error'),
             backgroundColor: Colors.red,
             duration: const Duration(seconds: 3),
           ),
@@ -637,139 +387,9 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
     }
   }
 
-  void _showArchivedEditOptions(
-    BuildContext context,
-    AppLocalizations localizations,
-    Offset tapPosition,
-  ) async {
-    final RenderBox? overlay =
-        Overlay.of(context).context.findRenderObject() as RenderBox?;
-    if (overlay != null) {
-      final RelativeRect position = RelativeRect.fromRect(
-        Rect.fromLTWH(tapPosition.dx, tapPosition.dy, 0, 0),
-        Offset.zero & overlay.size,
-      );
-
-      await showMenu(
-        context: context,
-        position: position,
-        color: Colors.black,
-
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.r),
-        ),
-        elevation: 8,
-        items: [
-          PopupMenuItem(
-            child: _EditOptionTile(
-              label: 'Select Chats',
-              icon: Icons.check_circle_outline,
-              onTap: () {
-                Navigator.of(context).pop();
-                setState(() {
-                  _isArchivedEditMode = true;
-                });
-              },
-            ),
-          ),
-          PopupMenuItem(
-            padding: EdgeInsets.zero,
-            height: 1.h,
-            child: Container(
-              height: 1.h,
-              decoration: const BoxDecoration(color: Colors.white),
-            ),
-          ),
-
-          PopupMenuItem(
-            child: _EditOptionTile(
-              label: 'Edit Archive Settings',
-              icon: Icons.settings_outlined,
-              onTap: () {
-                Navigator.of(context).pop();
-                context.push(AppRoutes.socialArchiveChatSettings);
-              },
-            ),
-          ),
-        ],
-      );
-    }
-  }
-
-  void _showLockedEditOptions(
-    BuildContext context,
-    AppLocalizations localizations,
-    Offset tapPosition,
-  ) async {
-    final RenderBox? overlay =
-        Overlay.of(context).context.findRenderObject() as RenderBox?;
-    if (overlay != null) {
-      final RelativeRect position = RelativeRect.fromRect(
-        Rect.fromLTWH(tapPosition.dx, tapPosition.dy, 0, 0),
-        Offset.zero & overlay.size,
-      );
-
-      await showMenu(
-        context: context,
-        position: position,
-        color: Colors.black,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.r),
-        ),
-        elevation: 8,
-        items: [
-          PopupMenuItem(
-            child: _EditOptionTile(
-              label: 'Select Chats',
-              icon: Icons.check_circle_outline,
-              onTap: () {
-                Navigator.of(context).pop();
-                setState(() {
-                  _isLockedEditMode = true;
-                });
-              },
-            ),
-          ),
-          PopupMenuItem(
-            padding: EdgeInsets.zero,
-            height: 1.h,
-            child: Container(
-              height: 1.h,
-              decoration: const BoxDecoration(color: Colors.white),
-            ),
-          ),
-          PopupMenuItem(
-            child: _EditOptionTile(
-              label: 'Settings',
-              icon: Icons.settings_outlined,
-              onTap: () {
-                Navigator.of(context).pop();
-                context.push(AppRoutes.socialChatLockSettings);
-              },
-            ),
-          ),
-        ],
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _searchDebounce?.cancel();
-    _searchController.removeListener(_onSearchChanged);
-    _searchController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    final filters = _filterOptions
-        .map(
-          (option) =>
-              localizations.translate(option.labelKey) ?? option.labelKey,
-        )
-        .toList(growable: false);
 
     final content = Consumer<ChatProvider>(
       builder: (context, provider, _) {
@@ -785,7 +405,7 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
                     'Search',
                 onCameraPressed: _openCamera,
                 onAddPressed: () => _openAddOptions(context),
-                showSettingsIcon: _selectedFilterIndex == 0,
+                showSettingsIcon: true,
               )
             else
               Padding(
@@ -840,71 +460,15 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
                   padding: EdgeInsets.only(top: 8),
                   child: Center(child: ThemedLoader.small()),
                 ),
-              if (!widget.embedded)
-                _FilterSection(
-                  filters: filters,
-                  selectedIndex: _selectedFilterIndex,
-                  onFilterSelected: (index) async {
-                    // If selecting locked chats filter, authenticate first
-                    if (index == 2 && !_isAuthenticated) {
-                      final authenticated = await _authenticateWithBiometrics();
-                      if (!authenticated) {
-                        return; // Don't switch to locked chats if auth fails
-                      }
-                      setState(() {
-                        _isAuthenticated = true;
-                        _selectedFilterIndex = index;
-                      });
-                    } else {
-                      setState(() {
-                        _selectedFilterIndex = index;
-                        // Reset authentication when switching away from locked chats
-                        if (index != 2) {
-                          _isAuthenticated = false;
-                        }
-                      });
-                    }
-                  },
-                ),
-              if (!widget.embedded) SizedBox(height: 8.h),
-              if (_selectedFilterIndex == 2) // Locked chats section
-                _LockedChatsSection(
-                  localizations: localizations,
-                  isEditMode: _isLockedEditMode,
-                  onDonePressed: () {
-                    setState(() {
-                      _isLockedEditMode = false;
-                      _selectedLockedMessages.clear();
-                    });
-                  },
-                  onEditPressed: () {
-                    // Not used - handled by onEditTapDown
-                  },
-                  onEditTapDown: (context, position) {
-                    _showLockedEditOptions(context, localizations, position);
-                  },
-                ),
-              if (_selectedFilterIndex == 4) // Archived section
-                _ArchivedSection(
-                  localizations: localizations,
-                  isEditMode: _isArchivedEditMode,
-                  onDonePressed: () {
-                    setState(() {
-                      _isArchivedEditMode = false;
-                      _selectedArchivedMessages.clear();
-                    });
-                  },
-                  onEditPressed: () {
-                    // Not used - handled by onEditTapDown
-                  },
-                  onEditTapDown: (context, position) {
-                    _showArchivedEditOptions(context, localizations, position);
-                  },
-                ),
-              if (_selectedFilterIndex == 4) SizedBox(height: 8.h),
               if (provider.isLoadingConversations &&
                   provider.conversations.isEmpty)
-                const Expanded(child: Center(child: ThemedLoader()))
+                const Expanded(
+                  child: ShimmerListLoader(
+                    itemCount: 8,
+                    itemHeight: 66,
+                    padding: EdgeInsets.fromLTRB(16, 12, 16, 24),
+                  ),
+                )
               else
                 Expanded(child: _buildMessagesList(localizations, provider)),
             ],
@@ -1042,77 +606,16 @@ class _CircleActionButton extends StatelessWidget {
   }
 }
 
-class _FilterSection extends StatelessWidget {
-  const _FilterSection({
-    required this.filters,
-    required this.selectedIndex,
-    required this.onFilterSelected,
-  });
-
-  final List<String> filters;
-  final int selectedIndex;
-  final ValueChanged<int> onFilterSelected;
-
-  static const LinearGradient _gradient = LinearGradient(
-    colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 44.h,
-      child: ListView.separated(
-        padding: EdgeInsets.symmetric(horizontal: 20.w),
-        scrollDirection: Axis.horizontal,
-        itemCount: filters.length,
-        separatorBuilder: (_, __) => SizedBox(width: 10.w),
-        itemBuilder: (context, index) {
-          final isSelected = index == selectedIndex;
-          return GestureDetector(
-            onTap: () => onFilterSelected(index),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-              decoration: BoxDecoration(
-                color: isSelected ? null : const Color(0xFF111111),
-                gradient: isSelected ? _gradient : null,
-                borderRadius: BorderRadius.circular(100.r),
-                border: isSelected
-                    ? null
-                    : Border.all(color: const Color(0x33FFFFFF), width: 1.w),
-              ),
-              child: Center(
-                child: Text(
-                  filters[index],
-                  style: AppTypography.bodySmall.copyWith(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : const Color(0xFF6A6C6B),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
 class _MessageTile extends StatelessWidget {
   const _MessageTile({
     required this.data,
     required this.timeLabel,
     required this.onTap,
-    this.isArchivedEditMode = false,
-    this.isSelected = false,
   });
 
   final _SocialMessageData data;
   final String timeLabel;
   final VoidCallback onTap;
-  final bool isArchivedEditMode;
-  final bool isSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -1128,10 +631,6 @@ class _MessageTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            if (isArchivedEditMode) ...[
-              _SelectionCheckbox(isSelected: isSelected),
-              SizedBox(width: 10.w),
-            ],
             _Avatar(data: data),
             SizedBox(width: 14.w),
             Expanded(
@@ -1176,13 +675,7 @@ class _MessageTile extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 7.h),
-                      if (data.badgeLabel != null)
-                        _BadgeLabel(
-                          label: data.badgeLabel!,
-                          backgroundColor:
-                              data.badgeColor ?? AppColors.socialPrimaryAction,
-                        )
-                      else if (data.unreadCount > 0)
+                      if (data.unreadCount > 0)
                         _UnreadBubble(count: data.unreadCount),
                     ],
                   ),
@@ -1243,32 +736,6 @@ class _UnreadBubble extends StatelessWidget {
   }
 }
 
-class _BadgeLabel extends StatelessWidget {
-  const _BadgeLabel({required this.label, required this.backgroundColor});
-
-  final String label;
-  final Color backgroundColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(24.r),
-      ),
-      child: Text(
-        label,
-        style: GoogleFonts.sora(
-          fontSize: 10.sp,
-          fontWeight: FontWeight.w700,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
-}
-
 class _SuggestedAccountsSection extends StatelessWidget {
   const _SuggestedAccountsSection({
     required this.accounts,
@@ -1297,9 +764,11 @@ class _SuggestedAccountsSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _title(),
-            SizedBox(height: 28.h),
-            const Center(
-              child: CircularProgressIndicator(color: AppColors.dashboardPink),
+            SizedBox(height: 12.h),
+            const ShimmerListLoader(
+              itemCount: 3,
+              itemHeight: 58,
+              padding: EdgeInsets.zero,
             ),
           ],
         ),
@@ -1521,12 +990,6 @@ class _SuggestedAccount {
   String get trackingId => mongoId.isNotEmpty ? mongoId : 'user-$userId';
 }
 
-class _SocialFilterOption {
-  const _SocialFilterOption({required this.labelKey});
-
-  final String labelKey;
-}
-
 class _SocialMessageData {
   const _SocialMessageData({
     required this.conversationId,
@@ -1567,337 +1030,6 @@ class _SocialMessageData {
   final bool isGroup;
   final bool isArchived;
   final List<ChatParticipant> participants;
-}
-
-class _SelectionCheckbox extends StatelessWidget {
-  const _SelectionCheckbox({required this.isSelected});
-
-  final bool isSelected;
-
-  static const LinearGradient _gradient = LinearGradient(
-    colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 24.w,
-      height: 24.w,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: isSelected ? AppColors.dashboardPink : const Color(0xFF6A6C6B),
-          width: 2.w,
-        ),
-        gradient: isSelected ? _gradient : null,
-        color: isSelected ? null : Colors.transparent,
-      ),
-      child: isSelected
-          ? Icon(Icons.check, size: 16.w, color: Colors.white)
-          : null,
-    );
-  }
-}
-
-class _ArchivedSection extends StatelessWidget {
-  const _ArchivedSection({
-    required this.localizations,
-    required this.isEditMode,
-    required this.onDonePressed,
-    required this.onEditPressed,
-    required this.onEditTapDown,
-  });
-
-  final AppLocalizations localizations;
-  final bool isEditMode;
-  final VoidCallback onDonePressed;
-  final VoidCallback onEditPressed;
-  final Function(BuildContext, Offset) onEditTapDown;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                localizations.translate('socialFilterArchived') ?? 'Archived',
-                style: AppTypography.h3.copyWith(
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-              if (isEditMode)
-                TextButton(
-                  onPressed: onDonePressed,
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(
-                    'Done',
-                    style: AppTypography.h3.copyWith(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                )
-              else
-                Builder(
-                  builder: (buttonContext) => GestureDetector(
-                    onTapDown: (details) {
-                      onEditTapDown(buttonContext, details.globalPosition);
-                    },
-                    child: Text(
-                      'Edit',
-                      style: AppTypography.h3.copyWith(
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          SizedBox(height: 12.h),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(20.w),
-            decoration: BoxDecoration(
-              color: const Color(0xFF111111),
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-            child: Text(
-              'These chats stay archived when new messages are received. Tap to Change',
-              style: AppTypography.bodyMedium.copyWith(
-                fontSize: 12.sp,
-                color: Colors.white.withValues(alpha: 0.5),
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          SizedBox(height: 12.h),
-        ],
-      ),
-    );
-  }
-}
-
-class _ArchivedActionBar extends StatelessWidget {
-  const _ArchivedActionBar({
-    required this.onUnarchive,
-    required this.onReadAll,
-    required this.onDelete,
-    this.firstActionLabel = 'Unarchive',
-    this.secondActionLabel = 'Read all',
-    this.thirdActionLabel = 'Delete',
-  });
-
-  final VoidCallback onUnarchive;
-  final VoidCallback onReadAll;
-  final VoidCallback onDelete;
-  final String firstActionLabel;
-  final String secondActionLabel;
-  final String thirdActionLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 84.h,
-      decoration: BoxDecoration(
-        color: const Color(0xFF111111),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 10.r,
-            offset: Offset(0, -2.h),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _ActionButton(label: firstActionLabel, onPressed: onUnarchive),
-              _ActionButton(label: secondActionLabel, onPressed: onReadAll),
-              _ActionButton(label: thirdActionLabel, onPressed: onDelete),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextButton(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      child: Text(
-        label,
-        style: AppTypography.bodyMedium.copyWith(
-          fontSize: 15.sp,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
-}
-
-class _EditOptionTile extends StatelessWidget {
-  const _EditOptionTile({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(10.w),
-      child: InkWell(
-        onTap: onTap,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              label,
-              style: AppTypography.bodyMedium.copyWith(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-            SizedBox(
-              width: 24.w,
-              height: 24.w,
-
-              child: Icon(icon, size: 16.w, color: Colors.white),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LockedChatsSection extends StatelessWidget {
-  const _LockedChatsSection({
-    required this.localizations,
-    required this.isEditMode,
-    required this.onDonePressed,
-    required this.onEditPressed,
-    required this.onEditTapDown,
-  });
-
-  final AppLocalizations localizations;
-  final bool isEditMode;
-  final VoidCallback onDonePressed;
-  final VoidCallback onEditPressed;
-  final Function(BuildContext, Offset) onEditTapDown;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                localizations.translate('socialFilterLocked') ?? 'Locked chats',
-                style: AppTypography.h3.copyWith(
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-              if (isEditMode)
-                TextButton(
-                  onPressed: onDonePressed,
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(
-                    'Done',
-                    style: AppTypography.h3.copyWith(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                )
-              else
-                Builder(
-                  builder: (buttonContext) => GestureDetector(
-                    onTapDown: (details) {
-                      onEditTapDown(buttonContext, details.globalPosition);
-                    },
-                    child: Text(
-                      'Edit',
-                      style: AppTypography.h3.copyWith(
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          SizedBox(height: 12.h),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(20.w),
-            decoration: BoxDecoration(
-              color: const Color(0xFF111111),
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-            child: Text(
-              'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-              style: AppTypography.bodyMedium.copyWith(
-                fontSize: 12.sp,
-                color: Colors.white.withValues(alpha: 0.5),
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          SizedBox(height: 12.h),
-        ],
-      ),
-    );
-  }
 }
 
 class _AddOptionsBottomSheet extends StatelessWidget {

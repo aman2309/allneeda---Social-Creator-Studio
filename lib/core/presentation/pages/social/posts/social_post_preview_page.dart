@@ -61,7 +61,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
   }
 
   Widget _buildBaseBackgroundImage(String? imagePath) {
-    final path = imagePath ?? 'assets/images/bg_image.png';
+    final path = imagePath ?? 'assets/images/bg_image.webp';
     if (path.startsWith('assets/')) {
       return Image.asset(
         path,
@@ -92,7 +92,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
             Positioned.fill(
               child: widget.arEffectImagePath != null
                   ? Image.asset(
-                      'assets/images/social/ar_effect_post_background.png',
+                      'assets/images/social/ar_effect_post_background.webp',
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {
                         return _buildBaseBackgroundImage(widget.imagePath);
@@ -327,7 +327,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                         ),
                         child: ClipOval(
                           child: Image.asset(
-                            'assets/images/profile/profile_abhishek_raj.png',
+                            'assets/images/profile/profile_abhishek_raj.webp',
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) {
                               return Icon(
@@ -525,7 +525,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                       children: [
                         _SideActionButton(
                           iconAsset:
-                              'assets/icons/social/home_feed/ic_heart.png',
+                              'assets/icons/social/home_feed/ic_heart.webp',
                           label: '6.3k',
                           onTap: () {
                             setState(() {
@@ -538,7 +538,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                         SizedBox(height: 20.h),
                         _SideActionButton(
                           iconAsset:
-                              'assets/icons/social/home_feed/ic_comment.png',
+                              'assets/icons/social/home_feed/ic_comment.webp',
                           label: '3k',
                           onTap: () {
                             showModalBottomSheet(
@@ -557,7 +557,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                         SizedBox(height: 20.h),
                         _SideActionButton(
                           iconAsset:
-                              'assets/icons/social/home_feed/ic_remake.png',
+                              'assets/icons/social/home_feed/ic_remake.webp',
                           label: '200',
                           onTap: () {
                             setState(() {
@@ -569,7 +569,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                         SizedBox(height: 20.h),
                         _SideActionButton(
                           iconAsset:
-                              'assets/icons/social/home_feed/ic_share.png',
+                              'assets/icons/social/home_feed/ic_share.webp',
                           label: '1.2k',
                           onTap: () async {
                             try {
@@ -595,7 +595,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                         SizedBox(height: 20.h),
                         _SideActionButton(
                           iconAsset:
-                              'assets/icons/social/home_feed/ic_threedot.png',
+                              'assets/icons/social/home_feed/ic_threedot.webp',
                           onTap: () {
                             showModalBottomSheet(
                               context: context,
@@ -690,7 +690,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                 left: -29.w,
                 top: 328.h,
                 child: Image.asset(
-                  'assets/images/social/ar_effect_overlay.png',
+                  'assets/images/social/ar_effect_overlay.webp',
                   width: 419.w,
                   height: 154.h,
                   fit: BoxFit.cover,
@@ -707,12 +707,12 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
               Positioned(
                 left: 40.5.w,
                 top: 348.07.h,
-                child: Image.asset(
-                  'assets/images/social/ar_effect_vector_overlay.png',
+                child: SvgPicture.asset(
+                  'assets/images/social/ar_effect_vector_overlay.svg',
                   width: 296.w,
                   height: 119.481.h,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
+                  placeholderBuilder: (context) {
                     return Container(
                       width: 296.w,
                       height: 119.481.h,

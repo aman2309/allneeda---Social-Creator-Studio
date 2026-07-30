@@ -531,7 +531,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/home_feed/ic_heart.png',
+                  icon: 'assets/icons/social/home_feed/ic_heart.webp',
                   label: '396K',
                   onTap: () {
                     // Handle like tap
@@ -539,7 +539,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/home_feed/ic_dislike.png',
+                  icon: 'assets/icons/social/home_feed/ic_dislike.webp',
                   label: '1K',
                   onTap: () {
                     // Handle dislike tap
@@ -547,7 +547,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/home_feed/ic_comment.png',
+                  icon: 'assets/icons/social/home_feed/ic_comment.webp',
                   label: '1,115',
                   onTap: () {
                     showModalBottomSheet(
@@ -565,7 +565,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/home_feed/ic_repost.png',
+                  icon: 'assets/icons/social/home_feed/ic_repost.webp',
                   label: '1.2K',
                   onTap: () {
                     // Handle repost tap
@@ -573,7 +573,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/home_feed/ic_share.png',
+                  icon: 'assets/icons/social/home_feed/ic_share.webp',
                   label: '14.1K',
                   onTap: () {
                     _shareProduct();
@@ -1176,7 +1176,7 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/home_feed/ic_heart.png',
+                  icon: 'assets/icons/social/home_feed/ic_heart.webp',
                   label: '${widget.reel.totalLike ?? 0}',
                   onTap: _handleLike,
                 ),
@@ -1192,7 +1192,7 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                     )) ...[
                   SizedBox(height: 14.h),
                   _ActionButton(
-                    icon: 'assets/icons/social/home_feed/ic_comment.png',
+                    icon: 'assets/icons/social/home_feed/ic_comment.webp',
                     label: '$_commentCount',
                     onTap: () {
                       showModalBottomSheet(
@@ -1218,13 +1218,13 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                 ],
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/home_feed/ic_repost.png',
+                  icon: 'assets/icons/social/home_feed/ic_repost.webp',
                   label: '${widget.reel.reShare ?? 0}',
                   onTap: _handleShare,
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/home_feed/ic_share.png',
+                  icon: 'assets/icons/social/home_feed/ic_share.webp',
                   label: 'Share',
                   onTap: _shareReel,
                 ),
@@ -1242,7 +1242,7 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                 ),
                 SizedBox(height: 14.h),
                 _ActionButton(
-                  icon: 'assets/icons/social/home_feed/ic_dislike.png',
+                  icon: 'assets/icons/social/home_feed/ic_dislike.webp',
                   label: 'Not Interested',
                   onTap: _handleNotInterested,
                 ),
@@ -1393,8 +1393,8 @@ class _SaveActionButton extends StatelessWidget {
               child: Center(
                 child: Image.asset(
                   isSaved
-                      ? 'assets/icons/social/home_feed/ic_fav_fill.png'
-                      : 'assets/icons/social/home_feed/ic_fav.png',
+                      ? 'assets/icons/social/home_feed/ic_fav_fill.webp'
+                      : 'assets/icons/social/home_feed/ic_fav.webp',
                   width: 32.w,
                   height: 32.w,
                   fit: BoxFit.contain,

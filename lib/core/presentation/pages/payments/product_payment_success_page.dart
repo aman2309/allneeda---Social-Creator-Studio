@@ -22,7 +22,7 @@ class ProductPaymentSuccessPage extends StatelessWidget {
                 child: Opacity(
                   opacity: 0.45,
                   child: Image.asset(
-                    'assets/images/payments/product_payment_success_background.png',
+                    'assets/images/payments/product_payment_success_background.webp',
                     fit: BoxFit.cover,
                     width: 1.sw,
                     height: 1.sh,
@@ -42,7 +42,7 @@ class ProductPaymentSuccessPage extends StatelessWidget {
                     height: 278.h,
                     decoration: BoxDecoration(),
                     child: Image.asset(
-                      'assets/images/payments/product_payment_success_illustration.png',
+                      'assets/images/payments/product_payment_success_illustration.webp',
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {
                         return Container(

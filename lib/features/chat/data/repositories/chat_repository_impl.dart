@@ -38,6 +38,7 @@ class ChatRepositoryImpl implements ChatRepository {
     int page = 1,
     int limit = 20,
     String? search,
+    bool archived = false,
   }) {
     return _guard(
       () => remoteDataSource.getConversations(
@@ -45,6 +46,24 @@ class ChatRepositoryImpl implements ChatRepository {
         page: page,
         limit: limit,
         search: search,
+        archived: archived,
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, List<ChatMessage>>> searchMessages({
+    required int conversationId,
+    required String query,
+    int page = 1,
+    int limit = 30,
+  }) {
+    return _guard(
+      () => remoteDataSource.searchMessages(
+        conversationId: conversationId,
+        query: query,
+        page: page,
+        limit: limit,
       ),
     );
   }
@@ -70,6 +89,23 @@ class ChatRepositoryImpl implements ChatRepository {
   }) {
     return _guard(
       () => remoteDataSource.createGroup(
+        groupName: groupName,
+        participantIds: participantIds,
+        currentUserId: currentUserId,
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, ChatConversation>> addGroupMembers({
+    required int conversationId,
+    required String groupName,
+    required List<int> participantIds,
+    required int currentUserId,
+  }) {
+    return _guard(
+      () => remoteDataSource.addGroupMembers(
+        conversationId: conversationId,
         groupName: groupName,
         participantIds: participantIds,
         currentUserId: currentUserId,
@@ -108,21 +144,43 @@ class ChatRepositoryImpl implements ChatRepository {
     String? text,
     String? mediaUrl,
     int? replyTo,
+    String? clientRequestId,
   }) async {
     if (!await networkInfo.isConnected) {
       return const Left(NetworkFailure(message: 'No internet connection'));
     }
     try {
       if (socketDataSource.isConnected) {
-        await socketDataSource.sendMessage(
-          conversationId: conversationId,
-          type: type,
-          text: text,
-          mediaUrl: mediaUrl,
-          replyTo: replyTo,
-        );
-        // The authoritative full message arrives through `message:new`.
-        return const Right(null);
+        try {
+          final messageId = await socketDataSource.sendMessage(
+            conversationId: conversationId,
+            type: type,
+            text: text,
+            mediaUrl: mediaUrl,
+            replyTo: replyTo,
+            clientRequestId: clientRequestId,
+          );
+          if (messageId != null) {
+            return Right(
+              ChatMessage(
+                chatId: messageId,
+                conversationId: conversationId,
+                userName: '',
+                userId: 0,
+                textMessage: text,
+                fileImage: mediaUrl,
+                createdAt: DateTime.now(),
+                type: type,
+                replyTo: replyTo,
+                clientRequestId: clientRequestId,
+              ),
+            );
+          }
+          return const Right(null);
+        } catch (_) {
+          // Retry through REST with the same idempotency key. The backend
+          // returns the original message if the socket send actually landed.
+        }
       }
       final message = await remoteDataSource.sendMessage(
         conversationId: conversationId,
@@ -130,12 +188,62 @@ class ChatRepositoryImpl implements ChatRepository {
         text: text,
         mediaUrl: mediaUrl,
         replyTo: replyTo,
+        clientRequestId: clientRequestId,
       );
       return Right(message);
     } catch (error) {
       return Left(_failure(error));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> deleteMessage(
+    int messageId, {
+    String scope = 'everyone',
+  }) => _guard(() => remoteDataSource.deleteMessage(messageId, scope: scope));
+
+  @override
+  Future<Either<Failure, void>> setReaction(int messageId, String emoji) =>
+      _guard(() => remoteDataSource.setReaction(messageId, emoji));
+
+  @override
+  Future<Either<Failure, void>> removeReaction(int messageId) =>
+      _guard(() => remoteDataSource.removeReaction(messageId));
+
+  @override
+  Future<Either<Failure, void>> markAllRead({List<int>? conversationIds}) =>
+      _guard(
+        () => remoteDataSource.markAllRead(conversationIds: conversationIds),
+      );
+
+  @override
+  Future<Either<Failure, void>> setArchived({
+    required int conversationId,
+    required bool archived,
+    bool keepArchivedOnNewMessage = false,
+  }) => _guard(
+    () => remoteDataSource.setArchived(
+      conversationId: conversationId,
+      archived: archived,
+      keepArchivedOnNewMessage: keepArchivedOnNewMessage,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, void>> setLocked({
+    required int conversationId,
+    required bool locked,
+  }) => _guard(
+    () => remoteDataSource.setLocked(
+      conversationId: conversationId,
+      locked: locked,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, void>> bulkDeleteConversations(
+    List<int> conversationIds,
+  ) => _guard(() => remoteDataSource.bulkDeleteConversations(conversationIds));
 
   @override
   Future<Either<Failure, void>> markRead(int conversationId) async {
@@ -232,6 +340,14 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   Stream<Map<String, dynamic>> messageDeleted() =>
       socketDataSource.messageDeleted();
+
+  @override
+  Stream<Map<String, dynamic>> messageDelivered() =>
+      socketDataSource.messageDelivered();
+
+  @override
+  Stream<Map<String, dynamic>> messageReaction() =>
+      socketDataSource.messageReaction();
 
   @override
   Stream<Map<String, dynamic>> conversationDeleted() =>

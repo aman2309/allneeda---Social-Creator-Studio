@@ -21,49 +21,49 @@ class ChallengeHomeView extends StatelessWidget {
     _ChallengeItemData(
       type: ChallengeType.quickVote,
       title: "Quick vote",
-      image: "assets/images/social/challenge/quick_vote.png",
+      image: "assets/images/social/challenge/quick_vote.webp",
       backgroundColor: Color(0xFF7115E2),
     ),
 
     _ChallengeItemData(
       type: ChallengeType.vsChallenge,
       title: "VS challenge",
-      image: "assets/images/social/challenge/vs_challenge.png",
+      image: "assets/images/social/challenge/vs_challenge.webp",
       backgroundColor: Colors.white,
     ),
 
     _ChallengeItemData(
       type: ChallengeType.rating,
       title: "Rating",
-      image: "assets/images/social/challenge/rating.png",
+      image: "assets/images/social/challenge/rating.webp",
       backgroundColor: Color(0xFFF6FAC2),
     ),
 
     _ChallengeItemData(
       type: ChallengeType.opinion,
       title: "Opinion",
-      image: "assets/images/social/challenge/opinion.png",
+      image: "assets/images/social/challenge/opinion.webp",
       backgroundColor: Colors.white,
     ),
 
     // _ChallengeItemData(
     //   type: ChallengeType.group,
     //   title: "Group",
-    //   image: "assets/images/social/challenge/group.png",
+    //   image: "assets/images/social/challenge/group.webp",
     //   backgroundColor: Color(0xFF7115E2),
     // ),
 
     _ChallengeItemData(
       type: ChallengeType.local,
       title: "Local",
-      image: "assets/images/social/challenge/local.png",
+      image: "assets/images/social/challenge/local.webp",
       backgroundColor: Colors.white,
     ),
 
     _ChallengeItemData(
       type: ChallengeType.business,
       title: "Business",
-      image: "assets/images/social/challenge/business.png",
+      image: "assets/images/social/challenge/business.webp",
       backgroundColor: Color(0xFFCFEEF2),
     ),
   ];

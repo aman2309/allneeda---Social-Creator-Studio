@@ -19,6 +19,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     int page = 1,
     int limit = 20,
     String? search,
+    bool archived = false,
   }) async {
     final response = await _request(
       () => _client.get(
@@ -26,6 +27,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
         queryParameters: {
           'page': page,
           'limit': limit,
+          'archived': archived,
           if (search != null && search.trim().isNotEmpty)
             'search': search.trim(),
         },
@@ -39,6 +41,24 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
           ),
         )
         .toList(growable: false);
+  }
+
+  @override
+  Future<List<ChatMessageModel>> searchMessages({
+    required int conversationId,
+    required String query,
+    int page = 1,
+    int limit = 30,
+  }) async {
+    final response = await _request(
+      () => _client.get(
+        ApiEndpoints.chatMessageSearch(conversationId),
+        queryParameters: {'q': query.trim(), 'page': page, 'limit': limit},
+      ),
+    );
+    return _dataList(
+      response,
+    ).map(ChatMessageModel.fromJson).toList(growable: false);
   }
 
   @override
@@ -77,6 +97,31 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
   }
 
   @override
+  Future<ChatConversationModel> addGroupMembers({
+    required int conversationId,
+    required String groupName,
+    required List<int> participantIds,
+    required int currentUserId,
+  }) async {
+    // chat-service uses the same group endpoint for creation and membership
+    // updates. Supplying conversationId makes this an update operation.
+    final response = await _request(
+      () => _client.post(
+        ApiEndpoints.chatGroups,
+        data: {
+          'conversationId': conversationId,
+          'name': groupName.trim(),
+          'participantIds': participantIds,
+        },
+      ),
+    );
+    return ChatConversationModel.fromJson(
+      _dataMap(response),
+      currentUserId: currentUserId,
+    );
+  }
+
+  @override
   Future<List<ChatMessageModel>> getMessages({
     required int conversationId,
     int page = 1,
@@ -100,6 +145,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     String? text,
     String? mediaUrl,
     int? replyTo,
+    String? clientRequestId,
   }) async {
     final response = await _request(
       () => _client.post(
@@ -111,6 +157,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
           if (mediaUrl != null && mediaUrl.trim().isNotEmpty)
             'mediaUrl': mediaUrl.trim(),
           if (replyTo != null) 'replyTo': replyTo,
+          if (clientRequestId != null) 'clientRequestId': clientRequestId,
         },
       ),
     );
@@ -118,9 +165,86 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
   }
 
   @override
+  Future<void> deleteMessage(int messageId, {String scope = 'everyone'}) async {
+    await _request(
+      () => _client.delete(
+        ApiEndpoints.chatMessage(messageId),
+        queryParameters: {'scope': scope},
+      ),
+    );
+  }
+
+  @override
+  Future<void> setReaction(int messageId, String emoji) async {
+    await _request(
+      () => _client.put(
+        ApiEndpoints.chatMessageReaction(messageId),
+        data: {'emoji': emoji},
+      ),
+    );
+  }
+
+  @override
+  Future<void> removeReaction(int messageId) async {
+    await _request(
+      () => _client.delete(ApiEndpoints.chatMessageReaction(messageId)),
+    );
+  }
+
+  @override
   Future<void> markRead(int conversationId) async {
     await _request(
       () => _client.patch(ApiEndpoints.chatMarkRead(conversationId)),
+    );
+  }
+
+  @override
+  Future<void> markAllRead({List<int>? conversationIds}) async {
+    await _request(
+      () => _client.patch(
+        ApiEndpoints.chatConversationsRead,
+        data: {if (conversationIds != null) 'conversationIds': conversationIds},
+      ),
+    );
+  }
+
+  @override
+  Future<void> setArchived({
+    required int conversationId,
+    required bool archived,
+    bool keepArchivedOnNewMessage = false,
+  }) async {
+    await _request(
+      () => _client.patch(
+        ApiEndpoints.chatConversationArchive(conversationId),
+        data: {
+          'archived': archived,
+          'keepArchivedOnNewMessage': keepArchivedOnNewMessage,
+        },
+      ),
+    );
+  }
+
+  @override
+  Future<void> setLocked({
+    required int conversationId,
+    required bool locked,
+  }) async {
+    await _request(
+      () => _client.patch(
+        ApiEndpoints.chatConversationLock(conversationId),
+        data: {'locked': locked},
+      ),
+    );
+  }
+
+  @override
+  Future<void> bulkDeleteConversations(List<int> conversationIds) async {
+    await _request(
+      () => _client.delete(
+        ApiEndpoints.chatConversationsBulk,
+        data: {'conversationIds': conversationIds},
+      ),
     );
   }
 

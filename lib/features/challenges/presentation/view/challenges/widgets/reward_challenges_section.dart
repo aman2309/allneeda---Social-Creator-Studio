@@ -12,7 +12,7 @@ class RewardChallengesSection extends StatelessWidget {
       title: "Vote & win \$5",
       subtitle: "Top 100 voters will get \$5 reward.",
       users: "223k users",
-      icon: "assets/images/social/challenge/gift.png",
+      icon: "assets/images/social/challenge/gift.webp",
       gradient: const [Color(0xff2DA8FF), Color(0xff6B45F5), Color(0xffF52F87)],
     ),
 
@@ -20,7 +20,7 @@ class RewardChallengesSection extends StatelessWidget {
       title: "Vote & win \$10",
       subtitle: "Get Extra Reward",
       users: "223k users",
-      icon: "assets/images/social/challenge/gift.png",
+      icon: "assets/images/social/challenge/gift.webp",
       gradient: const [Color(0xff44A300), Color(0xff375DFF)],
     ),
   ];

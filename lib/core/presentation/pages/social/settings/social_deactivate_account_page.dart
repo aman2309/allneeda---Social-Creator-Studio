@@ -440,7 +440,7 @@ class _ShieldIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Image.asset(
-        'assets/icons/social/deactivate_shield.png',
+        'assets/icons/social/deactivate_shield.webp',
         width: 70.w,
         height: 70.w,
         fit: BoxFit.contain,

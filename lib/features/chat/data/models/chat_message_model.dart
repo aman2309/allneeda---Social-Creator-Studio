@@ -16,6 +16,10 @@ class ChatMessageModel extends ChatMessage {
     super.type,
     super.replyTo,
     super.isDeleted,
+    super.clientRequestId,
+    super.deliveredAt,
+    super.deliveredUserIds,
+    super.readAt,
   });
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
@@ -72,6 +76,15 @@ class ChatMessageModel extends ChatMessage {
       type: json['type'] as String? ?? 'text',
       replyTo: _asInt(json['replyTo']),
       isDeleted: json['isDeleted'] as bool? ?? false,
+      clientRequestId: json['clientRequestId']?.toString(),
+      deliveredAt: parseDateTime(json['deliveredAt']),
+      deliveredUserIds:
+          (json['deliveredTo'] as List?)
+              ?.map(_asInt)
+              .whereType<int>()
+              .toList(growable: false) ??
+          const [],
+      readAt: parseDateTime(json['readAt']),
     );
   }
 
@@ -108,6 +121,10 @@ class ChatMessageModel extends ChatMessage {
       'type': type,
       'replyTo': replyTo,
       'isDeleted': isDeleted,
+      'clientRequestId': clientRequestId,
+      'deliveredAt': deliveredAt?.toIso8601String(),
+      'deliveredTo': deliveredUserIds,
+      'readAt': readAt?.toIso8601String(),
     };
   }
 }

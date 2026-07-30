@@ -18,23 +18,23 @@ class _LiveMusicRoomPageState extends State<LiveMusicRoomPage> {
 
   static final List<_ParticipantData> _participants = [
     const _ParticipantData(
-      avatarPath: 'assets/images/social/live_room_participant_1.png',
+      avatarPath: 'assets/images/social/live_room_participant_1.webp',
       name: 'Participant 1',
     ),
     const _ParticipantData(
-      avatarPath: 'assets/images/social/live_room_participant_2.png',
+      avatarPath: 'assets/images/social/live_room_participant_2.webp',
       name: 'Participant 2',
     ),
     const _ParticipantData(
-      avatarPath: 'assets/images/social/live_room_participant_3.png',
+      avatarPath: 'assets/images/social/live_room_participant_3.webp',
       name: 'Participant 3',
     ),
     const _ParticipantData(
-      avatarPath: 'assets/images/social/live_room_participant_2.png',
+      avatarPath: 'assets/images/social/live_room_participant_2.webp',
       name: 'Participant 4',
     ),
     const _ParticipantData(
-      avatarPath: 'assets/images/social/live_room_participant_4.png',
+      avatarPath: 'assets/images/social/live_room_participant_4.webp',
       name: 'Participant 5',
     ),
   ];
@@ -43,33 +43,33 @@ class _LiveMusicRoomPageState extends State<LiveMusicRoomPage> {
     const _CommentData(
       name: 'Bessie Copper',
       message: 'Woohoooo',
-      avatarPath: 'assets/images/social/live_room_comment_avatar_1.png',
+      avatarPath: 'assets/images/social/live_room_comment_avatar_1.webp',
     ),
     const _CommentData(
       name: 'Marvin Mckinney',
       message: 'She played under the starlit sky',
-      avatarPath: 'assets/images/social/live_room_comment_avatar_2.png',
+      avatarPath: 'assets/images/social/live_room_comment_avatar_2.webp',
     ),
     const _CommentData(
       name: 'Guy Hawkins',
       message: 'I\'m ecasttatic about the possibilities ahead!',
-      avatarPath: 'assets/images/social/live_room_host_avatar.png',
+      avatarPath: 'assets/images/social/live_room_host_avatar.webp',
       isDimmed: true,
     ),
     const _CommentData(
       name: 'Devon Lane',
       message: 'Absolutely thrilled to be of assistance!',
-      avatarPath: 'assets/images/social/live_room_comment_avatar_3.png',
+      avatarPath: 'assets/images/social/live_room_comment_avatar_3.webp',
     ),
     const _CommentData(
       name: 'Eleanor Pena',
       message: 'Wow, this is really epic',
-      avatarPath: 'assets/images/social/live_room_comment_avatar_4.png',
+      avatarPath: 'assets/images/social/live_room_comment_avatar_4.webp',
     ),
     const _CommentData(
       name: 'Kristin Watson',
       message: 'Haha that\'s terrifying',
-      avatarPath: 'assets/images/social/live_room_comment_avatar_5.png',
+      avatarPath: 'assets/images/social/live_room_comment_avatar_5.webp',
     ),
   ];
 
@@ -181,7 +181,7 @@ class _RoomHeader extends StatelessWidget {
                 ),
                 child: ClipOval(
                   child: Image.asset(
-                    'assets/images/social/live_room_host_avatar.png',
+                    'assets/images/social/live_room_host_avatar.webp',
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) =>
                         Container(color: Colors.grey),
@@ -325,10 +325,10 @@ class _ParticipantsRow extends StatelessWidget {
                   alignment: Alignment.center,
                   children: [
                     ClipOval(
-                      child: Image.asset(
-                        'assets/images/social/live_room_participant_22plus.png',
+                      child: SvgPicture.asset(
+                        'assets/images/social/live_room_participant_22plus.svg',
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
+                        placeholderBuilder: (context) => Container(
                           color: Colors.grey[800],
                           child: Center(
                             child: Text(
@@ -434,7 +434,7 @@ class _ActiveSpeakerIndicator extends StatelessWidget {
             decoration: BoxDecoration(shape: BoxShape.circle),
             child: ClipOval(
               child: Image.asset(
-                'assets/images/social/live_room_speaker_avatar.png',
+                'assets/images/social/live_room_speaker_avatar.webp',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) =>
                     Container(color: Colors.grey),
@@ -488,7 +488,7 @@ class _MainVideoPlayer extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(14.r),
               child: Image.asset(
-                'assets/images/social/live_room_video_image.png',
+                'assets/images/social/live_room_video_image.webp',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => Container(
                   color: const Color(0xFF1D1D1D),
@@ -868,22 +868,22 @@ class _FriendRequestsBottomSheetState
   late final List<_FriendRequestData> _friendRequests = [
     _FriendRequestData(
       name: 'Jenny Wilson',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
       status: _FriendRequestStatus.joined,
     ),
     _FriendRequestData(
       name: 'Riya Jawed',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
       status: _FriendRequestStatus.pending,
     ),
     _FriendRequestData(
       name: 'Rohan Mehta',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
       status: _FriendRequestStatus.pending,
     ),
     _FriendRequestData(
       name: 'Riya Jawed',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
       status: _FriendRequestStatus.pending,
     ),
   ];
@@ -1099,27 +1099,27 @@ class _MembersBottomSheetState extends State<_MembersBottomSheet> {
   late final List<_MemberData> _members = [
     _MemberData(
       name: 'Jenny Wilson',
-      avatarPath: 'assets/images/social/live_room_participant_1.png',
+      avatarPath: 'assets/images/social/live_room_participant_1.webp',
     ),
     _MemberData(
       name: 'Riya Jawed',
-      avatarPath: 'assets/images/social/live_room_participant_2.png',
+      avatarPath: 'assets/images/social/live_room_participant_2.webp',
     ),
     _MemberData(
       name: 'Rohan Mehta',
-      avatarPath: 'assets/images/social/live_room_participant_3.png',
+      avatarPath: 'assets/images/social/live_room_participant_3.webp',
     ),
     _MemberData(
       name: 'Jenny Wilson',
-      avatarPath: 'assets/images/social/live_room_participant_1.png',
+      avatarPath: 'assets/images/social/live_room_participant_1.webp',
     ),
     _MemberData(
       name: 'Riya Jawed',
-      avatarPath: 'assets/images/social/live_room_participant_2.png',
+      avatarPath: 'assets/images/social/live_room_participant_2.webp',
     ),
     _MemberData(
       name: 'Rohan Mehta',
-      avatarPath: 'assets/images/social/live_room_participant_3.png',
+      avatarPath: 'assets/images/social/live_room_participant_3.webp',
     ),
   ];
 

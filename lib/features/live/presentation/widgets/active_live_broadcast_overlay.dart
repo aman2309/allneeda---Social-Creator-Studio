@@ -273,7 +273,7 @@ class _ActiveLiveBroadcastOverlayState
                           ),
                           SizedBox(width: 5.w),
                           Image.asset(
-                            'assets/icons/live/ic_gift_rocket.png',
+                            'assets/icons/live/ic_gift_rocket.webp',
                             width: 20.w,
                             height: 20.w,
                           ),
@@ -323,7 +323,7 @@ class _ActiveLiveBroadcastOverlayState
                       child: Row(
                         children: [
                           Image.asset(
-                            'assets/icons/live/ic_eye.png',
+                            'assets/icons/live/ic_eye.webp',
                             width: 16.w,
                             height: 16.w,
                           ),
@@ -362,7 +362,7 @@ class _ActiveLiveBroadcastOverlayState
                       ),
                       child: Center(
                         child: Image.asset(
-                          'assets/icons/live/ic_live_close.png',
+                          'assets/icons/live/ic_live_close.webp',
                           width: 28.w,
                           height: 28.w,
                         ),
@@ -623,7 +623,7 @@ class _ActiveLiveBroadcastOverlayState
                       SizedBox(width: 12.w),
                       if (!widget.isAudioLive) ...[
                         _ActionColumn(
-                          iconAsset: "assets/icons/live/flip.png",
+                          iconAsset: "assets/icons/live/flip.webp",
                           label: 'Flip',
                           onTap: widget.onFlipCameraTap,
                           enabled: !widget.isLivePaused,
@@ -631,7 +631,7 @@ class _ActiveLiveBroadcastOverlayState
                         SizedBox(width: 12.w),
                       ],
                       _ActionColumn(
-                        iconAsset: "assets/icons/live/goal.png",
+                        iconAsset: "assets/icons/live/goal.webp",
                         label: 'Goal',
                         onTap: widget.onGoalTap,
                         enabled: !widget.isLivePaused,

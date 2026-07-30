@@ -409,7 +409,7 @@ class _SocialPersonalProfileSetupPageState
                                       ),
                                     )
                                   : Image.asset(
-                                      'assets/icons/social/social_profile.png',
+                                      'assets/icons/social/social_profile.webp',
                                       fit: BoxFit.cover,
                                     ),
                             ),
@@ -1048,7 +1048,7 @@ class _UploadFromBottomSheet extends StatelessWidget {
                           height: 56.w,
                           alignment: Alignment.center,
                           child: Image.asset(
-                            'assets/icons/social/solar_camera_bold.png',
+                            'assets/icons/social/solar_camera_bold.webp',
                             width: 56.w,
                             height: 56.w,
                             color: Colors.white,
@@ -1088,7 +1088,7 @@ class _UploadFromBottomSheet extends StatelessWidget {
                           height: 56.w,
                           alignment: Alignment.center,
                           child: Image.asset(
-                            'assets/icons/social/solar_file_bold.png',
+                            'assets/icons/social/solar_file_bold.webp',
                             width: 56.w,
                             height: 56.w,
                             color: Colors.white,

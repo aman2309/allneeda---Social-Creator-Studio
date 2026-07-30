@@ -275,7 +275,7 @@ class _DrawerAvatar extends StatelessWidget {
         ),
         child: ClipOval(
           child: Image.asset(
-            'assets/images/logo_ellipse.png',
+            'assets/images/logo_ellipse.webp',
             width: 82.w,
             height: 82.w,
             fit: BoxFit.cover,

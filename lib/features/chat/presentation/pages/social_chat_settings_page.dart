@@ -144,7 +144,7 @@ class _ProfileCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(100.r),
             child: Image.asset(
-              'assets/images/profile/profile_abhishek_raj.png',
+              'assets/images/profile/profile_abhishek_raj.webp',
               width: 62.w,
               height: 62.w,
               fit: BoxFit.cover,
@@ -217,7 +217,7 @@ class _SettingsList extends StatelessWidget {
             iconAsset: 'assets/icons/social/chat_settings_privacy.svg',
             label: 'Privacy',
             onTap: () {
-              context.push(AppRoutes.socialChatPrivacySettings);
+              // context.push(AppRoutes.socialChatPrivacySettings);
             },
           ),
           _Divider(),
@@ -225,7 +225,7 @@ class _SettingsList extends StatelessWidget {
             iconAsset: 'assets/icons/social/chat_settings_chats.svg',
             label: 'Chats',
             onTap: () {
-              context.push(AppRoutes.socialArchiveChatSettings);
+              // context.push(AppRoutes.socialArchiveChatSettings);
             },
           ),
           _Divider(),

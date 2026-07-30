@@ -106,28 +106,18 @@ class SocialFilterService {
 
     // Old effects (emotions, vote, ar) - keep original thumbnails
     if (id == 'emotions' || id == 'vote' || id == 'ar') {
-      imagePath = 'assets/images/social/effect_$id.png';
+      imagePath = 'assets/images/social/effect_$id.webp';
     } else {
       // DeepAR effects - use thumbnails from deepar_effects/image folder
       final thumbnailMap = {
-        'beauty': 'flower_face.png',
-        'puppy': 'Elephant_Trunk.png',
-        'rainy': 'burning_effect.png',
-        'hearts': '8bitHearts.png',
-        'fire': 'Fire_Effect.png',
-        'flower': 'flower_face.png',
-        'galaxy': 'Hope.png',
-        'hope': 'Hope.png',
-        'humanoid': 'Humanoid.png',
-        'neon_horns': 'Neon_Devil_Horns.png',
-        'pingpong': 'Ping_Pong.png',
-        'snail': 'Snail.png',
-        'splitview': 'Split_View_Look.jpg',
-        'stallone': 'Stallone.png',
-        'vendetta': 'Vendetta_Mask.png',
+        'hearts': '8bitHearts.webp',
+        'fire': 'Fire_Effect.webp',
+        'flower': 'flower_face.webp',
+        'neon_horns': 'Neon_Devil_Horns.webp',
+        'pingpong': 'Ping_Pong.webp',
       };
 
-      final thumbnailFile = thumbnailMap[id] ?? '8bitHearts.png';
+      final thumbnailFile = thumbnailMap[id] ?? '8bitHearts.webp';
       imagePath = 'assets/deepar_effects/image/$thumbnailFile';
     }
 

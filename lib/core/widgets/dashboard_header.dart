@@ -46,11 +46,11 @@ class DashboardHeader extends StatelessWidget {
   final bool enableIntroShowcase;
 
   static const _searchIconPath =
-      'assets/icons/dashboard/dashboard_search_icon.png';
+      'assets/icons/dashboard/dashboard_search_icon.webp';
   static const _liveIconPath =
-      'assets/icons/dashboard/dashboard_live_stream_icon.png';
+      'assets/icons/dashboard/dashboard_live_stream_icon.webp';
   static const _usersIconPath =
-      'assets/icons/dashboard/dashboard_users_icon.png';
+      'assets/icons/dashboard/dashboard_users_icon.webp';
 
   @override
   Widget build(BuildContext context) {

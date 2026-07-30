@@ -243,7 +243,7 @@ class _ChangePasswordOtpPageState extends State<ChangePasswordOtpPage> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(84.r),
                       child: Image.asset(
-                        'assets/images/logo_ellipse.png',
+                        'assets/images/logo_ellipse.webp',
                         width: 143.w,
                         height: 140.928.h,
                         fit: BoxFit.cover,

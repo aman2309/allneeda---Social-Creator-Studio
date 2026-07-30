@@ -73,43 +73,43 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
       id: 'facebook',
       name: 'Facebook',
       subtitle: 'Facebook has been connected',
-      icon: 'assets/images/share/facebook.png',
+      icon: 'assets/images/share/facebook.webp',
     ),
     CrossPostPlatform(
       id: 'instagram',
       name: 'Instagram',
       subtitle: 'Connect for cross-posting.',
-      icon: 'assets/images/share/instagram.png',
+      icon: 'assets/images/share/instagram.webp',
     ),
     CrossPostPlatform(
       id: 'tiktok',
       name: 'Tiktok',
       subtitle: 'Connect for cross-posting.',
-      icon: 'assets/images/share/tiktok.png',
+      icon: 'assets/images/share/tiktok.webp',
     ),
     CrossPostPlatform(
       id: 'x',
       name: 'X',
       subtitle: 'Connect for cross-posting.',
-      icon: 'assets/images/share/x.png',
+      icon: 'assets/images/share/x.webp',
     ),
     CrossPostPlatform(
       id: 'snapchat',
       name: 'Snapchat',
       subtitle: 'Connect for cross-posting.',
-      icon: 'assets/images/share/snapchat.png',
+      icon: 'assets/images/share/snapchat.webp',
     ),
     CrossPostPlatform(
       id: 'telegram',
       name: 'Telegram',
       subtitle: 'Connect for cross-posting.',
-      icon: 'assets/images/share/telegram.png',
+      icon: 'assets/images/share/telegram.webp',
     ),
     CrossPostPlatform(
       id: 'youtube',
       name: 'YouTube',
       subtitle: 'Connect for cross-posting.',
-      icon: 'assets/images/share/y.png',
+      icon: 'assets/images/share/y.webp',
     ),
   ];
 
@@ -484,7 +484,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
         color: const Color(0xFF111111),
         borderRadius: BorderRadius.circular(16.r),
         image: const DecorationImage(
-          image: AssetImage('assets/images/privacy_policy_background.png'),
+          image: AssetImage('assets/images/privacy_policy_background.webp'),
           fit: BoxFit.cover,
           opacity: 0.3,
         ),
@@ -527,7 +527,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
             top: 20.h,
             bottom: 20.h,
             child: Image.asset(
-              'assets/icons/social/ic_connect.png',
+              'assets/icons/social/ic_connect.webp',
               width: 120.w,
               fit: BoxFit.contain,
               errorBuilder: (_, __, ___) => const SizedBox.shrink(),

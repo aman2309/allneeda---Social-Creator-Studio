@@ -124,7 +124,7 @@ class VsChallengePreviewWidget extends StatelessWidget {
           right: 0,
           child: Center(
             child: Image.asset(
-              "assets/images/social/challenge/vs_challenge.png",
+              "assets/images/social/challenge/vs_challenge.webp",
               width: 90.w,
               height: 90.w,
               fit: BoxFit.contain,color: Colors.white,

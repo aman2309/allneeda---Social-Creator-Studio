@@ -927,6 +927,63 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                             ),
                           ),
                         ),
+                        // System Notifications entry
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: GestureDetector(
+                            onTap: () => context.push(AppRoutes.socialNotifications),
+                            child: Container(
+                              padding: EdgeInsets.all(16.w),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF111111),
+                                borderRadius: BorderRadius.circular(16.r),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 44.r,
+                                    height: 44.r,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF222222),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(Icons.notifications_none, color: Colors.white, size: 24.w),
+                                  ),
+                                  SizedBox(width: 14.w),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              'System notifications',
+                                              style: GoogleFonts.sora(
+                                                color: Colors.white,
+                                                fontSize: 14.sp,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                            Icon(Icons.chevron_right, color: Colors.white54, size: 20.w),
+                                          ],
+                                        ),
+                                        Text(
+                                          'Last notification preview here...',
+                                          style: GoogleFonts.sora(
+                                            color: Colors.white54,
+                                            fontSize: 12.sp,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
                         Expanded(
                           child: Consumer<NotificationProvider>(
                             builder: (context, provider, _) {

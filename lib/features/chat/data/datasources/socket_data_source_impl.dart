@@ -43,6 +43,7 @@ class SocketDataSourceImpl implements SocketDataSource {
     String? text,
     String? mediaUrl,
     int? replyTo,
+    String? clientRequestId,
   }) async {
     final ack = await _socket.emitWithAck('message:send', {
       'conversationId': conversationId,
@@ -51,6 +52,7 @@ class SocketDataSourceImpl implements SocketDataSource {
       if (mediaUrl != null && mediaUrl.trim().isNotEmpty)
         'mediaUrl': mediaUrl.trim(),
       if (replyTo != null) 'replyTo': replyTo,
+      if (clientRequestId != null) 'clientRequestId': clientRequestId,
     });
     if (ack['success'] != true) {
       throw ServerException(
@@ -104,6 +106,14 @@ class SocketDataSourceImpl implements SocketDataSource {
 
   @override
   Stream<Map<String, dynamic>> messageDeleted() => _socket.messageDeletedStream;
+
+  @override
+  Stream<Map<String, dynamic>> messageDelivered() =>
+      _socket.messageDeliveredStream;
+
+  @override
+  Stream<Map<String, dynamic>> messageReaction() =>
+      _socket.messageReactionStream;
 
   @override
   Stream<Map<String, dynamic>> conversationDeleted() =>

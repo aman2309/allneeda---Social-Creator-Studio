@@ -14,6 +14,10 @@ class ChatMessage {
     this.type = 'text',
     this.replyTo,
     this.isDeleted = false,
+    this.clientRequestId,
+    this.deliveredAt,
+    this.deliveredUserIds = const [],
+    this.readAt,
   });
 
   final int chatId;
@@ -29,13 +33,24 @@ class ChatMessage {
   final String type;
   final int? replyTo;
   final bool isDeleted;
+  final String? clientRequestId;
+  final DateTime? deliveredAt;
+  final List<int> deliveredUserIds;
+  final DateTime? readAt;
 
-  ChatMessage copyWith({bool? isDeleted}) {
+  ChatMessage copyWith({
+    int? chatId,
+    int? userId,
+    bool? isDeleted,
+    DateTime? deliveredAt,
+    List<int>? deliveredUserIds,
+    DateTime? readAt,
+  }) {
     return ChatMessage(
-      chatId: chatId,
+      chatId: chatId ?? this.chatId,
       conversationId: conversationId,
       userName: userName,
-      userId: userId,
+      userId: userId ?? this.userId,
       textMessage: isDeleted == true ? null : textMessage,
       fileImage: isDeleted == true ? null : fileImage,
       emozi: emozi,
@@ -45,6 +60,10 @@ class ChatMessage {
       type: type,
       replyTo: replyTo,
       isDeleted: isDeleted ?? this.isDeleted,
+      clientRequestId: clientRequestId,
+      deliveredAt: deliveredAt ?? this.deliveredAt,
+      deliveredUserIds: deliveredUserIds ?? this.deliveredUserIds,
+      readAt: readAt ?? this.readAt,
     );
   }
 }

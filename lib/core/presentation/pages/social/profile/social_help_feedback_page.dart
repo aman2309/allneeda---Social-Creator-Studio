@@ -14,7 +14,7 @@ import '../../../../navigation/app_routes.dart';
 import '../../../../themes/app_colors.dart';
 
 /// Help and feedback screen for social profile - matches Figma design exactly.
-/// Flow: FAQs section (from API) + Send feedback, Chat with us, Contact us buttons.
+/// Flow: FAQs section (from API) + feedback and contact actions.
 class SocialHelpFeedbackPage extends StatefulWidget {
   const SocialHelpFeedbackPage({super.key});
 
@@ -61,8 +61,6 @@ class _SocialHelpFeedbackPageState extends State<SocialHelpFeedbackPage> {
               final sendFeedbackLabel =
                   l10n.translate('helpAndFeedbackSendFeedback') ??
                   'Send feedback';
-              final chatLabel =
-                  l10n.translate('helpAndFeedbackChatWithUs') ?? 'Chat with us';
               final contactLabel =
                   l10n.translate('helpAndFeedbackContactUs') ?? 'Contact us';
 
@@ -129,11 +127,6 @@ class _SocialHelpFeedbackPageState extends State<SocialHelpFeedbackPage> {
                           _GradientButton(
                             label: sendFeedbackLabel,
                             onTap: () => context.push(AppRoutes.socialFeedback),
-                          ),
-                          SizedBox(height: 29.h),
-                          _GradientButton(
-                            label: chatLabel,
-                            onTap: () => context.push(AppRoutes.chatSupport),
                           ),
                           SizedBox(height: 29.h),
                           _GradientButton(

@@ -23,22 +23,22 @@ class StudioLiveTabContent extends StatelessWidget {
   ];
 
   static const List<String> _fallbackCreatorImages = [
-    'assets/images/social/bring_friends_profile_1.png',
-    'assets/images/social/bring_friends_profile_2.png',
-    'assets/images/social/bring_friends_profile_3.png',
-    'assets/images/social/bring_friends_profile_4.png',
-    'assets/images/social/bring_friends_profile_5.png',
-    'assets/images/social/bring_friends_profile_6.png',
+    'assets/images/social/bring_friends_profile_1.webp',
+    'assets/images/social/bring_friends_profile_2.webp',
+    'assets/images/social/bring_friends_profile_3.webp',
+    'assets/images/social/bring_friends_profile_4.webp',
+    'assets/images/social/bring_friends_profile_5.webp',
+    'assets/images/social/bring_friends_profile_6.webp',
   ];
 
   static const List<String> _asHeroImages = [
-    'assets/images/social/studio/live_as_letter_a.png',
-    'assets/images/social/studio/live_as_letter_s.png',
+    'assets/images/social/studio/live_as_letter_a.webp',
+    'assets/images/social/studio/live_as_letter_s.webp',
   ];
 
   static const List<String> _asHeroFallbacks = [
-    'assets/images/social/bring_friends_profile_1.png',
-    'assets/images/social/bring_friends_profile_2.png',
+    'assets/images/social/bring_friends_profile_1.webp',
+    'assets/images/social/bring_friends_profile_2.webp',
   ];
 
   @override
@@ -261,9 +261,9 @@ class StudioLiveTabContent extends StatelessWidget {
               'Monetization on Allneeda',
             ];
             const images = [
-              'assets/images/social/studio/creator_academy_film_tv.png',
-              'assets/images/social/studio/creator_academy_creator_spotlight.png',
-              'assets/images/social/studio/creator_academy_monetization.png',
+              'assets/images/social/studio/creator_academy_film_tv.webp',
+              'assets/images/social/studio/creator_academy_creator_spotlight.webp',
+              'assets/images/social/studio/creator_academy_monetization.webp',
             ];
             return _LiveAcademyCard(
               title: titles[index],

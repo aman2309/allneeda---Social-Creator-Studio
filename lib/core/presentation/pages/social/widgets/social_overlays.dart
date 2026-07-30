@@ -131,9 +131,9 @@ class SocialOverlays extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14.r),
                 child: Image.asset(
                   selectedEffect!.id == 'vote'
-                      ? 'assets/images/social/effect_vote_filter.png'
+                      ? 'assets/images/social/effect_vote_filter.webp'
                       : selectedEffect!.id == 'puppy'
-                      ? 'assets/images/social/effect_puppy.png'
+                      ? 'assets/images/social/effect_puppy.webp'
                       : selectedEffect!.imagePath,
                   errorBuilder: (context, error, stackTrace) =>
                       Container(color: const Color(0xFF2A2A2A)),

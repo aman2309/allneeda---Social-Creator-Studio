@@ -32,7 +32,7 @@ class SocialPaymentSuccessPage extends StatelessWidget {
                   ],
                 ),
                 child: Image.asset(
-                  'assets/images/social/payment_success_checkmark.png',
+                  'assets/images/social/payment_success_checkmark.webp',
                   fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(

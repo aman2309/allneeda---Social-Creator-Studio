@@ -272,11 +272,11 @@ class SocialSoundDetailPage extends StatelessWidget {
                       itemBuilder: (context, index) {
                         final imagePaths = [
                           'assets/images/social/social_sound_post_1.webp',
-                          'assets/images/social/social_sound_post_2.png',
-                          'assets/images/social/social_sound_post_3.png',
-                          'assets/images/social/social_sound_post_4.png',
-                          'assets/images/social/social_sound_post_5.png',
-                          'assets/images/social/social_sound_post_6.png',
+                          'assets/images/social/social_sound_post_2.webp',
+                          'assets/images/social/social_sound_post_3.webp',
+                          'assets/images/social/social_sound_post_4.webp',
+                          'assets/images/social/social_sound_post_5.webp',
+                          'assets/images/social/social_sound_post_6.webp',
                         ];
                         return Container(
                           decoration: BoxDecoration(

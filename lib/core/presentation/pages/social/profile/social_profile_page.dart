@@ -1693,21 +1693,21 @@ class _ProfileQuickActions extends StatelessWidget {
       children: [
         Expanded(
           child: _RoundIconButton(
-            imagePath: 'assets/icons/social/ic_earning_summery.png',
+            imagePath: 'assets/icons/social/ic_earning_summery.webp',
             onTap: () => context.push(AppRoutes.socialInsightAnalytics),
           ),
         ),
         SizedBox(width: 8.w),
         Expanded(
           child: _RoundIconButton(
-            imagePath: 'assets/icons/social/ic_wallet.png',
+            imagePath: 'assets/icons/social/ic_wallet.webp',
             onTap: () => context.push(AppRoutes.socialEarningsSummary),
           ),
         ),
         SizedBox(width: 8.w),
         Expanded(
           child: _RoundIconButton(
-            imagePath: 'assets/icons/social/share_icon_profile.png',
+            imagePath: 'assets/icons/social/share_icon_profile.webp',
             onTap: () {
               final shareText =
                   'Check out ${profileName.isNotEmpty ? profileName : 'my profile'} on Mr Amani!'
@@ -1728,21 +1728,21 @@ class _ProfileQuickActions extends StatelessWidget {
         SizedBox(width: 8.w),
         Expanded(
           child: _RoundIconButton(
-            imagePath: 'assets/icons/social/ic_connect.png',
+            imagePath: 'assets/icons/social/ic_connect.webp',
             onTap: () => context.push(AppRoutes.socialConnectPage),
           ),
         ),
         SizedBox(width: 8.w),
         Expanded(
           child: _RoundIconButton(
-            imagePath: 'assets/icons/social/ic_qr.png',
+            imagePath: 'assets/icons/social/ic_qr.webp',
             onTap: () => SocialQrCodeDialog.show(context),
           ),
         ),
         SizedBox(width: 8.w),
         Expanded(
           child: _RoundIconButton(
-            imagePath: 'assets/icons/social/ic_setting.png',
+            imagePath: 'assets/icons/social/ic_setting.webp',
             onTap: () => context.push(AppRoutes.socialProfileSettings),
           ),
         ),
@@ -1901,7 +1901,7 @@ class _ProfileOverviewSection extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Image.asset(
-                        'assets/icons/social/platinum_badge.png',
+                        'assets/icons/social/platinum_badge.webp',
                         width: 36.w,
                         height: 32.w,
                         fit: BoxFit.contain,

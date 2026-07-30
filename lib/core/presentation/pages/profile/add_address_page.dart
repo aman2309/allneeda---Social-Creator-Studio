@@ -601,7 +601,7 @@ class _MapPreview extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: const Color(0xFFE6E6E6)),
         image: const DecorationImage(
-          image: AssetImage('assets/images/misc/add_address_map.png'),
+          image: AssetImage('assets/images/misc/add_address_map.webp'),
           fit: BoxFit.cover,
         ),
       ),

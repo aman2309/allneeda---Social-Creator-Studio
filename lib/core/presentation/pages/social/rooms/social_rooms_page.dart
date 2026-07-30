@@ -38,19 +38,19 @@ class _SocialRoomsPageState extends State<SocialRoomsPage>
   static final List<_TrendingActivityData> _trendingActivities = [
     _TrendingActivityData(
       titleKey: 'socialRoomsTrendingFitness',
-      imagePath: 'assets/images/social/trending_fitness.png',
+      imagePath: 'assets/images/social/trending_fitness.webp',
     ),
     _TrendingActivityData(
       titleKey: 'socialRoomsTrendingGuitar',
-      imagePath: 'assets/images/social/trending_guitar.png',
+      imagePath: 'assets/images/social/trending_guitar.webp',
     ),
     _TrendingActivityData(
       titleKey: 'socialRoomsTrendingArt',
-      imagePath: 'assets/images/social/trending_art.png',
+      imagePath: 'assets/images/social/trending_art.webp',
     ),
     _TrendingActivityData(
       titleKey: 'socialRoomsTrendingCooking',
-      imagePath: 'assets/images/social/trending_cooking.png',
+      imagePath: 'assets/images/social/trending_cooking.webp',
     ),
   ];
 

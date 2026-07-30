@@ -77,7 +77,7 @@ class ProductDetailBottomSheet extends StatelessWidget {
             _ProductImage(
               imagePath:
                   productImage ??
-                  'assets/images/social/product_detail_image.png',
+                  'assets/images/social/product_detail_image.webp',
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(26.w, 0, 26.w, 0),
@@ -109,9 +109,9 @@ class ProductDetailBottomSheet extends StatelessWidget {
                           CheckoutBottomSheet.show(
                             context,
                             productImages: const [
-                              'assets/images/social/product_image_1.png',
-                              'assets/images/social/product_image_2.png',
-                              'assets/images/social/product_image_3.png',
+                              'assets/images/social/product_image_1.webp',
+                              'assets/images/social/product_image_2.webp',
+                              'assets/images/social/product_image_3.webp',
                             ],
                             price: price,
                             color: 'Yellow',

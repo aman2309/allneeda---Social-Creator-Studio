@@ -20,7 +20,7 @@ class _SocialCartPageState extends State<SocialCartPage> {
   final List<CartItem> _cartItems = [
     CartItem(
       id: '1',
-      imagePath: 'assets/images/social/cart_sandwich_maker.png',
+      imagePath: 'assets/images/social/cart_sandwich_maker.webp',
       title: 'Prestige Sandwich Maker – 2 Slice (Black)',
       description: '🔌 700W | Non-stick grill plates',
       price: '₹1,199',
@@ -28,7 +28,7 @@ class _SocialCartPageState extends State<SocialCartPage> {
     ),
     CartItem(
       id: '2',
-      imagePath: 'assets/images/social/cart_iphone.png',
+      imagePath: 'assets/images/social/cart_iphone.webp',
       title: 'iPhone 15 – 128GB (Blue)',
       description: 'Fresh from Himachal',
       price: '₹74,999',
@@ -37,7 +37,7 @@ class _SocialCartPageState extends State<SocialCartPage> {
     ),
     CartItem(
       id: '3',
-      imagePath: 'assets/images/social/cart_shirt.png',
+      imagePath: 'assets/images/social/cart_shirt.webp',
       title:
           'ANNA MONNA Women\'s Linen Blend Shirt | Casual Collared Button Down Shirt for Women | Solid Color Full Sleeve Oversized Fit | Summer Casual & Office Wear Top',
       description: 'Fresh from Himachal',
@@ -48,22 +48,22 @@ class _SocialCartPageState extends State<SocialCartPage> {
 
   final List<RecommendedProduct> _recommendedProducts = [
     RecommendedProduct(
-      imagePath: 'assets/images/social/cart_kettle.png',
+      imagePath: 'assets/images/social/cart_kettle.webp',
       title: 'Pigeon Electric Kettle – 1.5L',
       price: '₹749',
     ),
     RecommendedProduct(
-      imagePath: 'assets/images/social/cart_phone.png',
+      imagePath: 'assets/images/social/cart_phone.webp',
       title: 'OnePlus Nord CE 3 Lite',
       price: '₹18,999',
     ),
     RecommendedProduct(
-      imagePath: 'assets/images/social/cart_tiffin.png',
+      imagePath: 'assets/images/social/cart_tiffin.webp',
       title: 'Milton 3-Tier Tiffin Box',
       price: '₹399',
     ),
     RecommendedProduct(
-      imagePath: 'assets/images/social/cart_knife_set.png',
+      imagePath: 'assets/images/social/cart_knife_set.webp',
       title: 'Wonderchef Knife Set',
       price: '₹899',
     ),

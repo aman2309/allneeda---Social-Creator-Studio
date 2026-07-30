@@ -8,55 +8,25 @@ class DeepAREffects {
   /// Effect mappings from EffectItem IDs to DeepAR effect files
   /// Maps the effect IDs used in EffectsBottomSheet to actual .deepar files
   static const Map<String, String> effectMapping = {
-    // Effects currently shown in UI
-    'beauty': '${assetsEffectsPath}MakeupLook.deepar',
-    'puppy': '${assetsEffectsPath}Elephant_Trunk.deepar',
-    'rainy': '${assetsEffectsPath}burning_effect.deepar',
-    'ar': '${assetsEffectsPath}viking_helmet.deepar',
-    'emotions': '${assetsEffectsPath}Emotion_Meter.deepar',
-    'challenge': '${assetsEffectsPath}Emotions_Exaggerator.deepar',
-
-    // All additional effects available (add UI buttons to use these)
+    // Keep a small, varied sample set for the in-camera DeepAR experience.
     'hearts': '${assetsEffectsPath}8bitHearts.deepar',
     'fire': '${assetsEffectsPath}Fire_Effect.deepar',
     'flower': '${assetsEffectsPath}flower_face.deepar',
-    'galaxy': '${assetsEffectsPath}galaxy_background.deepar',
-    'hope': '${assetsEffectsPath}Hope.deepar',
-    'humanoid': '${assetsEffectsPath}Humanoid.deepar',
     'neon_horns': '${assetsEffectsPath}Neon_Devil_Horns.deepar',
     'pingpong': '${assetsEffectsPath}Ping_Pong.deepar',
-    'snail': '${assetsEffectsPath}Snail.deepar',
-    'splitview': '${assetsEffectsPath}Split_View_Look.deepar',
-    'stallone': '${assetsEffectsPath}Stallone.deepar',
-    'vendetta': '${assetsEffectsPath}Vendetta_Mask.deepar',
-
     'none': '', // No effect - clears any active effect
   };
 
   /// Display names for effects
   static const Map<String, String> effectNames = {
-    // Currently in UI
-    'beauty': 'Makeup Look',
-    'puppy': 'Animal Face',
-    'rainy': 'Fire Effect',
-    'ar': 'Viking Helmet',
     'emotions': 'Emotion Meter',
     'challenge': 'Emotions',
-
-    // Additional effects
+    'vote': 'Quick Vote',
     'hearts': '8-Bit Hearts',
     'fire': 'Fire Effect',
     'flower': 'Flower Face',
-    'galaxy': 'Galaxy Background',
-    'hope': 'Hope',
-    'humanoid': 'Humanoid',
     'neon_horns': 'Neon Horns',
     'pingpong': 'Ping Pong',
-    'snail': 'Snail',
-    'splitview': 'Split View',
-    'stallone': 'Stallone',
-    'vendetta': 'Vendetta Mask',
-
     'none': 'None',
   };
 
@@ -66,7 +36,7 @@ class DeepAREffects {
   }
 
   /// IDs that map to navigation/special flows, not in-camera DeepAR SDK effects.
-  static const Set<String> nonSdkEffectIds = {'none', 'emotions', 'vote', 'ar'};
+  static const Set<String> nonSdkEffectIds = {'none'};
 
   /// True when this filter should use the DeepAR camera (not Try-AR / emotions).
   static bool isSdkEffect(String effectId) {
@@ -91,30 +61,22 @@ class DeepAREffects {
 
   /// Get effects by category
   static List<String> getMaskEffects() {
-    return [
-      'ar',
-      'vendetta',
-      'neon_horns',
-      'puppy',
-      'snail',
-      'humanoid',
-      'stallone',
-    ];
+    return ['neon_horns'];
   }
 
   static List<String> getBeautyEffects() {
-    return ['beauty', 'flower'];
+    return ['flower'];
   }
 
   static List<String> getBackgroundEffects() {
-    return ['rainy', 'fire', 'galaxy', 'splitview'];
+    return ['fire'];
   }
 
   static List<String> getEmotionEffects() {
-    return ['emotions', 'challenge'];
+    return const [];
   }
 
   static List<String> getFunEffects() {
-    return ['hearts', 'hope', 'pingpong'];
+    return ['hearts', 'pingpong'];
   }
 }

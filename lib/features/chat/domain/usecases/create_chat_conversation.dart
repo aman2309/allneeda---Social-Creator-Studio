@@ -30,4 +30,18 @@ class CreateChatConversation {
       currentUserId: currentUserId,
     );
   }
+
+  Future<Either<Failure, ChatConversation>> addGroupMembers({
+    required int conversationId,
+    required String groupName,
+    required List<int> participantIds,
+    required int currentUserId,
+  }) {
+    return repository.addGroupMembers(
+      conversationId: conversationId,
+      groupName: groupName,
+      participantIds: participantIds,
+      currentUserId: currentUserId,
+    );
+  }
 }

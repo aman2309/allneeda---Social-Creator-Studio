@@ -175,7 +175,7 @@ class _SocialEarningsDetailsPageState extends State<SocialEarningsDetailsPage>
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       children: [
         _PostEarningsCard(
-          imagePath: 'assets/images/privacy_policy_background.png',
+          imagePath: 'assets/images/privacy_policy_background.webp',
           totalRevenue: '\$50.00',
           accountReached: '2704',
           accountReachedChange: '+33%',
@@ -184,7 +184,7 @@ class _SocialEarningsDetailsPageState extends State<SocialEarningsDetailsPage>
         ),
         SizedBox(height: 10.h),
         _PostEarningsCard(
-          imagePath: 'assets/images/privacy_policy_background.png',
+          imagePath: 'assets/images/privacy_policy_background.webp',
           totalRevenue: '\$50.00',
           accountReached: '2704',
           accountReachedChange: '+33%',
@@ -193,7 +193,7 @@ class _SocialEarningsDetailsPageState extends State<SocialEarningsDetailsPage>
         ),
         SizedBox(height: 10.h),
         _PostEarningsCard(
-          imagePath: 'assets/images/privacy_policy_background.png',
+          imagePath: 'assets/images/privacy_policy_background.webp',
           totalRevenue: '\$50.00',
           accountReached: '2704',
           accountReachedChange: '+33%',
@@ -202,7 +202,7 @@ class _SocialEarningsDetailsPageState extends State<SocialEarningsDetailsPage>
         ),
         SizedBox(height: 10.h),
         _PostEarningsCard(
-          imagePath: 'assets/images/privacy_policy_background.png',
+          imagePath: 'assets/images/privacy_policy_background.webp',
           totalRevenue: '\$50.00',
           accountReached: '2704',
           accountReachedChange: '+33%',
@@ -211,7 +211,7 @@ class _SocialEarningsDetailsPageState extends State<SocialEarningsDetailsPage>
         ),
         SizedBox(height: 10.h),
         _PostEarningsCard(
-          imagePath: 'assets/images/privacy_policy_background.png',
+          imagePath: 'assets/images/privacy_policy_background.webp',
           totalRevenue: '\$50.00',
           accountReached: '2704',
           accountReachedChange: '+33%',
@@ -220,7 +220,7 @@ class _SocialEarningsDetailsPageState extends State<SocialEarningsDetailsPage>
         ),
         SizedBox(height: 10.h),
         _PostEarningsCard(
-          imagePath: 'assets/images/privacy_policy_background.png',
+          imagePath: 'assets/images/privacy_policy_background.webp',
           totalRevenue: '\$50.00',
           accountReached: '2704',
           accountReachedChange: '+33%',
@@ -412,7 +412,7 @@ class _PostEarningsCard extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(10.r),
                       child: Image.asset(
-                        'assets/images/social/social_earnings_chart.png',
+                        'assets/images/social/social_earnings_chart.webp',
                         fit: BoxFit.cover,
                       ),
                     ),
@@ -632,7 +632,7 @@ class _BrandDealTransactionCard extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(10.r),
                     child: Image.asset(
-                      'assets/images/social/brand_nike_logo.png',
+                      'assets/images/social/brand_nike_logo.webp',
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) {
                         return Icon(

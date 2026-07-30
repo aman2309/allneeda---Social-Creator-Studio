@@ -19,23 +19,23 @@ class _FriendSelectionBottomSheetState
   final List<FriendData> _friends = [
     const FriendData(
       name: 'Jenny Wilson',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     const FriendData(
       name: 'Riya Jawed',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     const FriendData(
       name: 'Rohan Mehta',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     const FriendData(
       name: 'Aditya Birla',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     const FriendData(
       name: 'Ramesh Yadav',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
   ];
 

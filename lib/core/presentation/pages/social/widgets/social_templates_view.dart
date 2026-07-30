@@ -505,11 +505,11 @@ class _TemplatePreviewBottomSheetState
                         // the transition between photos. Primary comes from the
                         // template itself; secondary is a generic template image.
                         const fallbackSecondaryImage =
-                            'assets/images/social/template_2.png';
+                            'assets/images/social/template_2.webp';
                         final primaryImage = widget.template.previewImage;
                         final secondaryImage =
                             primaryImage == fallbackSecondaryImage
-                            ? 'assets/images/social/template_3.png'
+                            ? 'assets/images/social/template_3.webp'
                             : fallbackSecondaryImage;
 
                         // Cross-fade between the two preview images over time.

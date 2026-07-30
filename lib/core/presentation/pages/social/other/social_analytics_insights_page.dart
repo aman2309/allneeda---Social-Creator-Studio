@@ -388,7 +388,7 @@ class SocialAnalyticsInsightsPage extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.only(left: 0, right: 0),
                     child: Image.asset(
-                      'assets/images/social/social_earnings_chart.png',
+                      'assets/images/social/social_earnings_chart.webp',
                     ),
                   ),
                 ),

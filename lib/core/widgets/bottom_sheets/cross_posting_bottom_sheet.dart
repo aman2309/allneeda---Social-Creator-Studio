@@ -20,9 +20,9 @@ import 'package:google_fonts/google_fonts.dart';
 //   // twitter('Twitter / X', Icons.flutter_dash),
 //   // linkedin('LinkedIn', Icons.work_outline);
 //
-//   facebook('Facebook', 'assets/images/share/facebook.png','facebook','Share with your Facebook audience',),
-//   instagram('Instagram', 'assets/images/share/instagram.png','instagram','Post to your Instagram profile',),
-//   twitter('Twitter / X', 'assets/images/share/x.png','twitter','Share as a tweet on X',);
+//   facebook('Facebook', 'assets/images/share/facebook.webp','facebook','Share with your Facebook audience',),
+//   instagram('Instagram', 'assets/images/share/instagram.webp','instagram','Post to your Instagram profile',),
+//   twitter('Twitter / X', 'assets/images/share/x.webp','twitter','Share as a tweet on X',);
 //
 //   const CrossPostPlatform(
 //       this.label,
@@ -524,34 +524,34 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
     // CrossPostPlatform(
     //   id: 'allneeda',
     //   name: 'Allneeda',
-    //   icon: 'assets/images/share/allneeda.png',
+    //   icon: 'assets/images/share/allneeda.webp',
     //   isSelected: true,
     // ),
     CrossPostPlatform(
       id: 'facebook',
       name: 'Facebook',
-      icon: 'assets/images/share/facebook.png',
+      icon: 'assets/images/share/facebook.webp',
     ),
     CrossPostPlatform(
       id: 'instagram',
       name: 'Instagram',
-      icon: 'assets/images/share/instagram.png',
+      icon: 'assets/images/share/instagram.webp',
     ),
     CrossPostPlatform(
       id: 'tiktok',
       name: 'TikTok',
-      icon: 'assets/images/share/tiktok.png',
+      icon: 'assets/images/share/tiktok.webp',
     ),
-    CrossPostPlatform(id: 'x', name: 'X', icon: 'assets/images/share/x.png'),
+    CrossPostPlatform(id: 'x', name: 'X', icon: 'assets/images/share/x.webp'),
     // CrossPostPlatform(
     //   id: 'snapchat',
     //   name: 'Snapchat',
-    //   icon: 'assets/images/share/snapchat.png',
+    //   icon: 'assets/images/share/snapchat.webp',
     // ),
     CrossPostPlatform(
       id: 'youtube',
       name: 'YouTube',
-      icon: 'assets/images/share/snapchat.png',
+      icon: 'assets/images/share/snapchat.webp',
     ),
   ];
 
@@ -746,7 +746,7 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
                                               100.r,
                                             ),
                                             child: Image.asset(
-                                              'assets/images/share/telegram.png',
+                                              'assets/images/share/telegram.webp',
                                               width: 62.w,
                                               height: 62.w,
                                               fit: BoxFit.cover,

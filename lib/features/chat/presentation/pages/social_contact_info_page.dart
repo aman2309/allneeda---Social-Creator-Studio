@@ -3,11 +3,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/features/chat/domain/entities/chat_conversation.dart';
-import 'social_call_args.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/providers/chat_provider.dart';
 import 'social_chat_detail_page.dart';
 
 /// Arguments passed to the social contact info page.
@@ -54,18 +55,52 @@ class _SocialContactInfoPageState extends State<SocialContactInfoPage> {
   bool _lockChatEnabled = false;
   String _disappearingMessageDuration = 'Off';
   final String _muteNotificationDuration = 'No';
+  bool _loadedConversationState = false;
 
-  SocialCallPageArgs get _callArgs => SocialCallPageArgs(
-    contactName: widget.contactName,
-    avatarAsset: widget.avatarAsset,
-  );
-
-  void _openAudioCall(BuildContext context) {
-    context.push(AppRoutes.socialAudioCall, extra: _callArgs);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loadedConversationState) return;
+    _loadedConversationState = true;
+    final id = widget.conversationId;
+    if (id == null) return;
+    final provider = context.read<ChatProvider>();
+    for (final conversation in provider.conversations) {
+      if (conversation.conversationId == id) {
+        _archiveEnabled = conversation.isArchived;
+        _lockChatEnabled = conversation.isLocked;
+        _unreadEnabled = conversation.unreadCount > 0;
+        break;
+      }
+    }
   }
 
-  void _openVideoCall(BuildContext context) {
-    context.push(AppRoutes.socialVideoCall, extra: _callArgs);
+  Future<void> _setArchived(bool value) async {
+    final id = widget.conversationId;
+    if (id == null) return;
+    setState(() => _archiveEnabled = value);
+    final provider = context.read<ChatProvider>();
+    final success = await provider.setConversationArchived(id, value);
+    if (!mounted || success) return;
+    setState(() => _archiveEnabled = !value);
+    _showActionError(provider.error?.message ?? 'Archive was not updated.');
+  }
+
+  Future<void> _setLocked(bool value) async {
+    final id = widget.conversationId;
+    if (id == null) return;
+    setState(() => _lockChatEnabled = value);
+    final provider = context.read<ChatProvider>();
+    final success = await provider.setConversationLocked(id, value);
+    if (!mounted || success) return;
+    setState(() => _lockChatEnabled = !value);
+    _showActionError(provider.error?.message ?? 'Chat lock was not updated.');
+  }
+
+  void _showActionError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: Colors.red),
+    );
   }
 
   void _showMuteNotificationBottomSheet(BuildContext context) {
@@ -242,7 +277,7 @@ class _SocialContactInfoPageState extends State<SocialContactInfoPage> {
             child: ClipOval(
               child: Image.asset(
                 widget.avatarAsset ??
-                    'assets/images/profile/profile_abhishek_raj.png',
+                    'assets/images/profile/profile_abhishek_raj.webp',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
@@ -284,20 +319,6 @@ class _SocialContactInfoPageState extends State<SocialContactInfoPage> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _ActionButton(
-          label: 'Audio',
-          iconAsset: 'assets/icons/social/contact_audio.svg',
-          onTap: () => _openAudioCall(context),
-          isLightMode: isLightMode,
-        ),
-        SizedBox(width: 20.w),
-        _ActionButton(
-          label: 'Video',
-          iconAsset: 'assets/icons/social/contact_video.svg',
-          onTap: () => _openVideoCall(context),
-          isLightMode: isLightMode,
-        ),
-        SizedBox(width: 20.w),
-        _ActionButton(
           label: 'Search',
           iconAsset: 'assets/icons/social/contact_search.svg',
           onTap: () {
@@ -336,9 +357,10 @@ class _SocialContactInfoPageState extends State<SocialContactInfoPage> {
             subtitle: 'Lorem Ipsum is simply dummy text.',
             value: _unreadEnabled,
             onChanged: (value) {
-              setState(() {
-                _unreadEnabled = value;
-              });
+              final id = widget.conversationId;
+              if (id == null) return;
+              setState(() => _unreadEnabled = value);
+              if (!value) context.read<ChatProvider>().markRead(id);
             },
             isLightMode: isLightMode,
           ),
@@ -348,11 +370,7 @@ class _SocialContactInfoPageState extends State<SocialContactInfoPage> {
             iconAsset: 'assets/icons/social/contact_archive.svg',
             title: 'Archive',
             value: _archiveEnabled,
-            onChanged: (value) {
-              setState(() {
-                _archiveEnabled = value;
-              });
-            },
+            onChanged: _setArchived,
             isLightMode: isLightMode,
           ),
           _buildDivider(),
@@ -362,11 +380,7 @@ class _SocialContactInfoPageState extends State<SocialContactInfoPage> {
             title: 'Lock chat',
             subtitle: 'Lorem Ipsum is simply dummy text.',
             value: _lockChatEnabled,
-            onChanged: (value) {
-              setState(() {
-                _lockChatEnabled = value;
-              });
-            },
+            onChanged: _setLocked,
             isLightMode: isLightMode,
           ),
         ],
@@ -451,7 +465,7 @@ class _SocialContactInfoPageState extends State<SocialContactInfoPage> {
               _buildDivider(),
               // Group 1
               _GroupItem(
-                avatarAsset: 'assets/images/profile/profile_abhishek_raj.png',
+                avatarAsset: 'assets/images/profile/profile_abhishek_raj.webp',
                 title: 'Lorem Ipsum Group',
                 subtitle: 'John, Nina, Lisa, You',
                 onTap: () {
@@ -462,7 +476,7 @@ class _SocialContactInfoPageState extends State<SocialContactInfoPage> {
               _buildDivider(),
               // Group 2
               _GroupItem(
-                avatarAsset: 'assets/images/profile/profile_abhishek_raj.png',
+                avatarAsset: 'assets/images/profile/profile_abhishek_raj.webp',
                 title: 'Lorem Ipsum Group',
                 subtitle: 'John, Nina, Lisa, You',
                 onTap: () {
@@ -1548,19 +1562,19 @@ class _CreateGroupBottomSheetState extends State<CreateGroupBottomSheet> {
       id: '1',
       name: 'Mira Rosser',
       subtitle: "Heyy Man, It's been a while",
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     _GroupContactData(
       id: '2',
       name: 'Lydia Kenter',
       subtitle: "Heyy Man, It's been a while",
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     _GroupContactData(
       id: '3',
       name: 'Giana Bator',
       subtitle: "Heyy Man, It's been a while",
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
   ];
 
@@ -1569,61 +1583,61 @@ class _CreateGroupBottomSheetState extends State<CreateGroupBottomSheet> {
       id: '4',
       name: 'Abram Korsgaard',
       subtitle: 'Urgent calls only',
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     _GroupContactData(
       id: '5',
       name: 'Kaiya Rhiel Madsen',
       subtitle: 'Busy',
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     _GroupContactData(
       id: '6',
       name: 'Erin Lipshutz',
       subtitle: 'Battery about to die',
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     _GroupContactData(
       id: '7',
       name: 'Carla Dorwart',
       subtitle: 'Only messages',
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     _GroupContactData(
       id: '8',
       name: 'Lindsey Baptista',
       subtitle: "Heyy Man, It's been a while",
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     _GroupContactData(
       id: '9',
       name: 'Jakob Philips',
       subtitle: "Heyy Man, It's been a while",
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     _GroupContactData(
       id: '10',
       name: 'Roger Franci',
       subtitle: "Heyy Man, It's been a while",
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     _GroupContactData(
       id: '11',
       name: 'Emerson Geidt',
       subtitle: "Heyy Man, It's been a while",
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     _GroupContactData(
       id: '12',
       name: 'Zain Culhane',
       subtitle: "Heyy Man, It's been a while",
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     _GroupContactData(
       id: '13',
       name: 'Lindsey Dokidis',
       subtitle: "Heyy Man, It's been a while",
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
   ];
 

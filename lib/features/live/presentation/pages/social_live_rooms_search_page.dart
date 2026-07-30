@@ -450,9 +450,9 @@ class _ViewersAvatars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final avatarPaths = [
-      'assets/images/social/viewer_avatar_1.png',
-      'assets/images/social/viewer_avatar_2.png',
-      'assets/images/social/viewer_avatar_3.png',
+      'assets/images/social/viewer_avatar_1.webp',
+      'assets/images/social/viewer_avatar_2.webp',
+      'assets/images/social/viewer_avatar_3.webp',
     ];
 
     return SizedBox(

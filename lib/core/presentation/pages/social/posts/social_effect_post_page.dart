@@ -61,11 +61,11 @@ class _SocialEffectPostPageState extends State<SocialEffectPostPage> {
       'assets/icons/social/effect_post_dismiss.svg';
   static const String _hashtagIconPath = 'assets/icons/social/hashtag_icon.svg';
   static const String _beautyEffectOverlayPath =
-      'assets/images/social/effect_beauty_new.png';
+      'assets/images/social/effect_beauty_new.webp';
   static const String _rainyEffectOverlayPath =
-      'assets/images/social/beauty_effect_overlay.png';
+      'assets/images/social/beauty_effect_overlay.webp';
   static const String _puppyMainImagePath =
-      'assets/images/social/puppy_main.png';
+      'assets/images/social/puppy_main.webp';
 
   @override
   void dispose() {
@@ -333,7 +333,7 @@ class _SocialEffectPostPageState extends State<SocialEffectPostPage> {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(14.r),
                         child: Image.asset(
-                          'assets/images/social/effect_vote_filter.png',
+                          'assets/images/social/effect_vote_filter.webp',
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) =>
                               Container(color: const Color(0xFF2A2A2A)),

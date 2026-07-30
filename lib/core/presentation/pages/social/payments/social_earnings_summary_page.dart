@@ -202,7 +202,7 @@ class SocialEarningsSummaryPage extends StatelessWidget {
             top: 151.h,
             child: _EarningsCard(
               iconColor: const Color(0xFFEA466C),
-              icon: "assets/icons/social/gridicons_video.png",
+              icon: "assets/icons/social/gridicons_video.webp",
               label: 'Posts',
               amount: '\$870.20',
               backgroundColor: const Color(0xFF3B1320),
@@ -213,7 +213,7 @@ class SocialEarningsSummaryPage extends StatelessWidget {
             top: 151.h,
             child: _EarningsCard(
               iconColor: const Color(0xFF3379D1),
-              icon: "assets/icons/social/traced_image.png",
+              icon: "assets/icons/social/traced_image.webp",
               label: 'Brand deals',
               amount: '\$782.20',
               backgroundColor: const Color(0xFF101924),

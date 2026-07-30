@@ -4883,7 +4883,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                       ),
                       padding: EdgeInsets.all(12.w),
                       child: Image.asset(
-                        'assets/icons/social/fa7-solid_mobile.png',
+                        'assets/icons/social/fa7-solid_mobile.webp',
                         fit: BoxFit.contain,
                         color: Colors.white,
                         colorBlendMode: BlendMode.srcIn,
@@ -7089,8 +7089,8 @@ class _ActionRail extends StatelessWidget {
     // Match the reference rail while retaining every existing action.
     final List<Widget> items = [
       _SideActionButton(
-        iconAsset: 'assets/icons/social/home_feed/ic_heart.png',
-        filledIconPath: 'assets/icons/social/home_feed/ic_heart_fill.png',
+        iconAsset: 'assets/icons/social/home_feed/ic_heart.webp',
+        filledIconPath: 'assets/icons/social/home_feed/ic_heart_fill.webp',
         label: numberFormat.format(currentLikes ?? data.likes),
         onTap: onLikeTap ?? () {},
         isLiked: isLiked,
@@ -7099,19 +7099,19 @@ class _ActionRail extends StatelessWidget {
       ),
       if (data.allowComments)
         _ActionMetric(
-          iconAsset: 'assets/icons/social/home_feed/ic_comment.png',
+          iconAsset: 'assets/icons/social/home_feed/ic_comment.webp',
           value: numberFormat.format(currentComments ?? data.comments),
           onTap: onCommentTap,
           iconSize: _iconSize.w,
         ),
       _ActionMetric(
-        iconAsset: 'assets/icons/social/home_feed/ic_remake.png',
+        iconAsset: 'assets/icons/social/home_feed/ic_remake.webp',
         value: 'Remake',
         onTap: onRemakeTap,
         iconSize: _iconSize.w,
       ),
       _ActionMetric(
-        iconAsset: 'assets/icons/social/home_feed/ic_share.png',
+        iconAsset: 'assets/icons/social/home_feed/ic_share.webp',
         value: numberFormat.format(currentShares ?? data.shares),
         onTap: onShareTap,
         iconSize: _iconSize.w,
@@ -7127,7 +7127,7 @@ class _ActionRail extends StatelessWidget {
     // More (3 dots)
     items.add(
       _ActionMetric(
-        iconAsset: 'assets/icons/social/home_feed/ic_threedot.png',
+        iconAsset: 'assets/icons/social/home_feed/ic_threedot.webp',
         value: '',
         isIconOnly: true,
         iconSize: _iconSize.w,
@@ -7149,7 +7149,7 @@ class _ActionRail extends StatelessWidget {
               child: RotationTransition(
                 turns: musicRotation!,
                 child: Image.asset(
-                  'assets/icons/social/music_disc.png',
+                  'assets/icons/social/music_disc.webp',
                   width: _iconSize.w,
                   height: _iconSize.w,
                   fit: BoxFit.contain,
@@ -7219,7 +7219,7 @@ class _ActionRail extends StatelessWidget {
                     );
                   },
                   child: Image.asset(
-                    'assets/icons/social/home_feed/ic_repost.png',
+                    'assets/icons/social/home_feed/ic_repost.webp',
                     fit: BoxFit.contain,
                     key: ValueKey(isReposted),
                     width: _iconSize.w,
@@ -7333,11 +7333,11 @@ class _SaveActionMetric extends StatelessWidget {
             padding: EdgeInsets.all(2.w),
             child: isSaved
                 ? _FeedActionAsset(
-                    assetPath: 'assets/icons/social/home_feed/ic_fav_fill.png',
+                    assetPath: 'assets/icons/social/home_feed/ic_fav_fill.webp',
                     size: size,
                   )
                 : _FeedActionAsset(
-                    assetPath: 'assets/icons/social/home_feed/ic_fav.png',
+                    assetPath: 'assets/icons/social/home_feed/ic_fav.webp',
                     size: size,
                   ),
           ),

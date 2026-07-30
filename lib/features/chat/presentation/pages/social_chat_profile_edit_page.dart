@@ -144,7 +144,7 @@ class _ProfilePictureSection extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(100.r),
             child: Image.asset(
-              'assets/images/profile/profile_edit_avatar.png',
+              'assets/images/profile/profile_edit_avatar.webp',
               width: 100.w,
               height: 100.w,
               fit: BoxFit.cover,

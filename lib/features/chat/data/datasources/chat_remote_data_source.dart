@@ -8,6 +8,7 @@ abstract class ChatRemoteDataSource {
     int page = 1,
     int limit = 20,
     String? search,
+    bool archived = false,
   });
 
   Future<ChatConversationModel> createOneToOne({
@@ -21,8 +22,22 @@ abstract class ChatRemoteDataSource {
     required int currentUserId,
   });
 
+  Future<ChatConversationModel> addGroupMembers({
+    required int conversationId,
+    required String groupName,
+    required List<int> participantIds,
+    required int currentUserId,
+  });
+
   Future<List<ChatMessageModel>> getMessages({
     required int conversationId,
+    int page = 1,
+    int limit = 30,
+  });
+
+  Future<List<ChatMessageModel>> searchMessages({
+    required int conversationId,
+    required String query,
     int page = 1,
     int limit = 30,
   });
@@ -33,9 +48,21 @@ abstract class ChatRemoteDataSource {
     String? text,
     String? mediaUrl,
     int? replyTo,
+    String? clientRequestId,
   });
 
   Future<void> markRead(int conversationId);
+  Future<void> markAllRead({List<int>? conversationIds});
+  Future<void> deleteMessage(int messageId, {String scope = 'everyone'});
+  Future<void> setReaction(int messageId, String emoji);
+  Future<void> removeReaction(int messageId);
+  Future<void> setArchived({
+    required int conversationId,
+    required bool archived,
+    bool keepArchivedOnNewMessage = false,
+  });
+  Future<void> setLocked({required int conversationId, required bool locked});
+  Future<void> bulkDeleteConversations(List<int> conversationIds);
 
   Future<void> setMuted({required int conversationId, required bool muted});
 

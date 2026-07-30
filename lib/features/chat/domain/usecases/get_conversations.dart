@@ -14,12 +14,14 @@ class GetConversations {
     int page = 1,
     int limit = 20,
     String? search,
+    bool archived = false,
   }) {
     return repository.getConversations(
       currentUserId: currentUserId,
       page: page,
       limit: limit,
       search: search,
+      archived: archived,
     );
   }
 }

@@ -125,7 +125,7 @@ class _SplashPageState extends State<SplashPage>
                 ClipRRect(
                   borderRadius: BorderRadius.circular(100.r),
                   child: Image.asset(
-                    'assets/images/logo_ellipse.png',
+                    'assets/images/logo_ellipse.webp',
                     height: 120.715.h,
                     fit: BoxFit.contain,
                   ),

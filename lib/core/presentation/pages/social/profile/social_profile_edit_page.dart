@@ -154,7 +154,7 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
 
     // Set profile image only if it's not the default placeholder asset
     const defaultProfileAsset =
-        'assets/images/profile/profile_abhishek_raj.png';
+        'assets/images/profile/profile_abhishek_raj.webp';
     final providerImagePath = profileProvider.profileImagePath;
 
     if (providerImagePath.isNotEmpty &&
@@ -871,7 +871,7 @@ class _FormFieldWithPolicy extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.only(top: 11.h),
                 child: Image.asset(
-                  'assets/icons/eye-lock.png',
+                  'assets/icons/eye-lock.webp',
                   width: 20.w,
                   height: 20.w,
                   color: Colors.white.withOpacity(0.8),
@@ -956,7 +956,7 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.only(top: 11.h),
                 child: Image.asset(
-                  'assets/icons/eye-lock.png',
+                  'assets/icons/eye-lock.webp',
                   width: 20.w,
                   height: 20.w,
                   color: Colors.white.withOpacity(0.8),
@@ -1155,7 +1155,7 @@ class _HobbySectionWithPolicy extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.only(top: 11.h),
                 child: Image.asset(
-                  'assets/icons/eye-lock.png',
+                  'assets/icons/eye-lock.webp',
                   width: 20.w,
                   height: 20.w,
                   color: Colors.white.withOpacity(0.8),
@@ -1441,7 +1441,7 @@ class _UploadFromBottomSheet extends StatelessWidget {
                           height: 56.w,
                           alignment: Alignment.center,
                           child: Image.asset(
-                            'assets/icons/social/solar_camera_bold.png',
+                            'assets/icons/social/solar_camera_bold.webp',
                             width: 56.w,
                             height: 56.w,
                             color: Colors.white,

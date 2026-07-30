@@ -233,7 +233,7 @@ class _LiveShareSearchPageState extends State<LiveShareSearchPage> {
             prefixIcon: Padding(
               padding: EdgeInsets.only(left: 16.w, right: 8.w, top: 12),
               child: Image.asset(
-                "assets/icons/dashboard/dashboard_search_icon.png",
+                "assets/icons/dashboard/dashboard_search_icon.webp",
                 height: 25,
                 width: 25,
               ),

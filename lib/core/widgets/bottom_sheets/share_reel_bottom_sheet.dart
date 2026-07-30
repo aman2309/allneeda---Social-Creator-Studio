@@ -2553,7 +2553,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                           "WhatsApp",
                           _openWhatsApp,
                           bgColor: Colors.green,
-                          imagePath: "assets/icons/social/WhatsApp_icon.png",
+                          imagePath: "assets/icons/social/WhatsApp_icon.webp",
                         ),
 
                         _socialItem(
@@ -2660,7 +2660,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
               // bgColor: Colors.white,
               bgColor: Colors.green,
               svgPath: "assets/icons/social/whatsupp.svg",
-              imagePath: "assets/icons/social/WhatsApp_icon.png",
+              imagePath: "assets/icons/social/WhatsApp_icon.webp",
             ),
 
             _socialItem(
@@ -2695,7 +2695,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
               "Instagram",
               _openInstagram,
               bgColor: const Color(0xFFE1306C), // ✅ insta color
-              imagePath: "assets/icons/social/instagram.png",
+              imagePath: "assets/icons/social/instagram.webp",
               svgPath: "assets/icons/social/insta.svg", // 👈 add asset
             ),
           ],

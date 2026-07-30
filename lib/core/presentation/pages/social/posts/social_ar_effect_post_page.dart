@@ -58,11 +58,11 @@ class _SocialArEffectPostPageState extends State<SocialArEffectPostPage> {
   static const String _dismissIconPath =
       'assets/icons/social/effect_post_dismiss.svg';
   static const String _arEffectHolographicPath =
-      'assets/images/social/ar_effect_holographic.png';
+      'assets/images/social/ar_effect_holographic.webp';
   static const String _locationMapCardPath =
-      'assets/images/social/location_map_card.png';
+      'assets/images/social/location_map_card.webp';
   static const String _arEffectCarPath =
-      'assets/images/social/ar_effect_car.png';
+      'assets/images/social/ar_effect_car.webp';
   @override
   void initState() {
     super.initState();

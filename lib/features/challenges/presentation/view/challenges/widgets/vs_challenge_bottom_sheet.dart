@@ -116,7 +116,7 @@ Future<VsChallengeArgs?> showVsChallengeBottomSheet(BuildContext context) {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Image.asset(
-                        "assets/images/social/challenge/vs_challenge.png",
+                        "assets/images/social/challenge/vs_challenge.webp",
                         width: 28.w,
                         height: 28.w,
                         fit: BoxFit.contain,

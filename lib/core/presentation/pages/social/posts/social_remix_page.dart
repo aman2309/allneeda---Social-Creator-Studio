@@ -16,14 +16,12 @@ class SocialRemixPage extends StatefulWidget {
 }
 
 class _SocialRemixPageState extends State<SocialRemixPage> {
-  static const _remixImagePath = 'assets/images/social/remix_image_54.png';
-  static const _remixImage55Path = 'assets/images/social/remix_image_55.png';
+  static const _remixImagePath = 'assets/images/social/remix_image_54.webp';
+  static const _remixImage55Path = 'assets/images/social/remix_image_55.webp';
   static const _remixImage56Path = 'assets/images/social/remixs_image_56.png';
   static const _remixCompositeImagePath =
-      'assets/images/social/remix_composite_image.png';
+      'assets/images/social/remix_composite_image.webp';
   static const _uploadIconPath = 'assets/icons/social/upload_icon.svg';
-  static const _avatarEllipsePath =
-      'assets/images/social/remix_avatar_ellipse.png';
 
   bool _showFilterView = false;
   bool _showFilterEditing = false;
@@ -576,22 +574,22 @@ class _FriendRequestsBottomSheetState
   late final List<_FriendRequestData> _friendRequests = [
     _FriendRequestData(
       name: 'Jenny Wilson',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
       status: _FriendRequestStatus.joined,
     ),
     _FriendRequestData(
       name: 'Riya Jawed',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
       status: _FriendRequestStatus.pending,
     ),
     _FriendRequestData(
       name: 'Rohan Mehta',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
       status: _FriendRequestStatus.pending,
     ),
     _FriendRequestData(
       name: 'Riya Jawed',
-      avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+      avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
       status: _FriendRequestStatus.pending,
     ),
   ];

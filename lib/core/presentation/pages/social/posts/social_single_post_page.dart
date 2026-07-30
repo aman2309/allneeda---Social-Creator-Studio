@@ -2612,7 +2612,7 @@ class _ActionRail extends StatelessWidget {
                       ],
                     ),
                     child: Image.asset(
-                      'assets/icons/social/home_feed/ic_repost.png',
+                      'assets/icons/social/home_feed/ic_repost.webp',
                       width: 32.w,
                       height: 32.w,
                       fit: BoxFit.contain,
@@ -2637,8 +2637,8 @@ class _ActionRail extends StatelessWidget {
           ),
         SizedBox(height: 4.h),
         _SideActionButton(
-          iconAsset: 'assets/icons/social/home_feed/ic_heart.png',
-          filledIconPath: 'assets/icons/social/home_feed/ic_heart_fill.png',
+          iconAsset: 'assets/icons/social/home_feed/ic_heart.webp',
+          filledIconPath: 'assets/icons/social/home_feed/ic_heart_fill.webp',
           label: numberFormat.format(currentLikes ?? data.likes),
           onTap: onLikeTap ?? () {},
           isLiked: isLiked,
@@ -2648,14 +2648,14 @@ class _ActionRail extends StatelessWidget {
         if (data.allowComments) ...[
           SizedBox(height: 4.h),
           _ActionMetric(
-            iconAsset: 'assets/icons/social/home_feed/ic_comment.png',
+            iconAsset: 'assets/icons/social/home_feed/ic_comment.webp',
             value: numberFormat.format(currentComments ?? data.comments),
             onTap: onCommentTap,
           ),
         ],
         SizedBox(height: 4.h),
         _ActionMetric(
-          iconAsset: 'assets/icons/social/home_feed/ic_remake.png',
+          iconAsset: 'assets/icons/social/home_feed/ic_remake.webp',
           value: numberFormat.format(data.gifts),
           onTap: onGiftTap,
         ),
@@ -2667,13 +2667,13 @@ class _ActionRail extends StatelessWidget {
         ),
         SizedBox(height: 4.h),
         _ActionMetric(
-          iconAsset: 'assets/icons/social/home_feed/ic_share.png',
+          iconAsset: 'assets/icons/social/home_feed/ic_share.webp',
           value: numberFormat.format(data.reShare ?? data.shares),
           onTap: onShareTap,
         ),
         SizedBox(height: 4.h),
         _ActionMetric(
-          iconAsset: 'assets/icons/social/home_feed/ic_threedot.png',
+          iconAsset: 'assets/icons/social/home_feed/ic_threedot.webp',
           value: '',
           isIconOnly: true,
           onTap: onMoreTap,
@@ -2775,8 +2775,8 @@ class _SaveActionMetric extends StatelessWidget {
               ),
               child: Image.asset(
                 isSaved
-                    ? 'assets/icons/social/home_feed/ic_fav_fill.png'
-                    : 'assets/icons/social/home_feed/ic_fav.png',
+                    ? 'assets/icons/social/home_feed/ic_fav_fill.webp'
+                    : 'assets/icons/social/home_feed/ic_fav.webp',
                 width: 32.w,
                 height: 32.w,
                 fit: BoxFit.contain,

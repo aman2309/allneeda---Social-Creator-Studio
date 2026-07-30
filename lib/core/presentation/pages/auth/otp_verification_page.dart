@@ -837,7 +837,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                     borderRadius: BorderRadius.circular(24.r),
                   ),
                   child: Center(
-                    child: Image.asset('assets/images/logo_ellipse.png'),
+                    child: Image.asset('assets/images/logo_ellipse.webp'),
                   ),
                 ),
                 SizedBox(height: 18.h),

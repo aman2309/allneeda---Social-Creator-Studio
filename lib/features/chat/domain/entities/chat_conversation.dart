@@ -55,29 +55,34 @@ class ChatConversation {
   final List<ChatParticipant> participants;
 
   ChatConversation copyWith({
+    String? otherUserName,
+    String? otherUserAvatar,
     ChatMessage? lastMessage,
     DateTime? lastMessageTime,
     int? unreadCount,
     bool? muted,
     bool? isPinned,
+    bool? isLocked,
+    bool? isArchived,
+    List<ChatParticipant>? participants,
   }) {
     return ChatConversation(
       conversationId: conversationId,
       otherUserId: otherUserId,
-      otherUserName: otherUserName,
-      otherUserAvatar: otherUserAvatar,
+      otherUserName: otherUserName ?? this.otherUserName,
+      otherUserAvatar: otherUserAvatar ?? this.otherUserAvatar,
       lastMessage: lastMessage ?? this.lastMessage,
       lastMessageTime: lastMessageTime ?? this.lastMessageTime,
       unreadCount: unreadCount ?? this.unreadCount,
       isOnline: isOnline,
-      isLocked: isLocked,
-      isArchived: isArchived,
+      isLocked: isLocked ?? this.isLocked,
+      isArchived: isArchived ?? this.isArchived,
       isGroup: isGroup,
       muted: muted ?? this.muted,
       isPinned: isPinned ?? this.isPinned,
       isOwner: isOwner,
       isAdmin: isAdmin,
-      participants: participants,
+      participants: participants ?? this.participants,
     );
   }
 }

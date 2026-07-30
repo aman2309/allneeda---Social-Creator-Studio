@@ -47,9 +47,20 @@ class ApiEndpoints {
       '${chatConversation(conversationId)}/mute';
   static String chatConversationReport(int conversationId) =>
       '${chatConversation(conversationId)}/report';
+  static String chatConversationArchive(int conversationId) =>
+      '${chatConversation(conversationId)}/archive';
+  static String chatConversationLock(int conversationId) =>
+      '${chatConversation(conversationId)}/lock';
+  static String get chatConversationsRead => '$chatConversations/read';
+  static String get chatConversationsBulk => '$chatConversations/bulk';
   static String get chatMessages => '${AppConstants.chatApiBaseUrl}/messages';
   static String chatMessageHistory(int conversationId) =>
       '$chatMessages/$conversationId';
+  static String chatMessageSearch(int conversationId) =>
+      '$chatMessages/$conversationId/search';
+  static String chatMessage(int messageId) => '$chatMessages/$messageId';
+  static String chatMessageReaction(int messageId) =>
+      '${chatMessage(messageId)}/reaction';
   static String chatMarkRead(int conversationId) =>
       '$chatMessages/$conversationId/read';
   static String get chatUserSearch =>

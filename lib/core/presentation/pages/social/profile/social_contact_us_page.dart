@@ -4,16 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../navigation/app_routes.dart';
-
 /// Contact us screen for social help flow - matches Figma design.
-/// Shows Phone call, Email, and Chat contact options.
+/// Shows the currently supported contact options.
 class SocialContactUsPage extends StatelessWidget {
   const SocialContactUsPage({super.key});
 
   static const String _phoneNumber = '+1 9456415214';
   static const String _email = 'support@name.in';
-  static const String _chatNumber = '+1 9551541562';
 
   Future<void> _launchUrl(String url) async {
     final uri = Uri.parse(url);
@@ -51,14 +48,6 @@ class SocialContactUsPage extends StatelessWidget {
                       subtitle: 'Get solutions beamed to your inbox',
                       icon: Icons.email_outlined,
                       onTap: () => _launchUrl('mailto:$_email'),
-                    ),
-                    SizedBox(height: 20.h),
-                    _ContactCard(
-                      title: 'Chat',
-                      value: _chatNumber,
-                      subtitle: 'Get solutions beamed to your inbox',
-                      icon: Icons.chat_bubble_outline_rounded,
-                      onTap: () => context.push(AppRoutes.chatSupport),
                     ),
                     SizedBox(height: 24.h),
                   ],

@@ -259,6 +259,75 @@ class ShimmerCommentListLoader extends StatelessWidget {
   }
 }
 
+/// Standard shimmer loader for chat message histories.
+///
+/// Keeps the chat header and composer visible while only the message rows
+/// animate, avoiding a page-wide blocking loader.
+class ShimmerMessageListLoader extends StatelessWidget {
+  const ShimmerMessageListLoader({super.key, this.itemCount = 7, this.padding});
+
+  final int itemCount;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShimmerListLoader(
+      itemCount: itemCount,
+      padding: padding ?? EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 24.h),
+      itemBuilder: (context, index) {
+        final isOwn = index.isOdd;
+        final bubbleWidth = index % 3 == 0 ? 210.w : 150.w;
+        return Padding(
+          padding: EdgeInsets.only(bottom: 14.h),
+          child: Row(
+            mainAxisAlignment: isOwn
+                ? MainAxisAlignment.end
+                : MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (!isOwn) ...[
+                Container(
+                  width: 38.w,
+                  height: 38.w,
+                  decoration: const BoxDecoration(
+                    color: _shimmerChildColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                SizedBox(width: 9.w),
+              ],
+              Column(
+                crossAxisAlignment: isOwn
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: bubbleWidth,
+                    height: index % 3 == 0 ? 72.h : 46.h,
+                    decoration: BoxDecoration(
+                      color: _shimmerChildColor,
+                      borderRadius: BorderRadius.circular(17.r),
+                    ),
+                  ),
+                  SizedBox(height: 5.h),
+                  Container(
+                    width: 52.w,
+                    height: 8.h,
+                    decoration: BoxDecoration(
+                      color: _shimmerChildColor,
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// Shimmer item for song/music list rows (album art + text + duration).
 class ShimmerSongItem extends StatelessWidget {
   const ShimmerSongItem({super.key});

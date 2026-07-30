@@ -33,6 +33,7 @@ import '../../features/chat/domain/usecases/get_chat_history.dart';
 import '../../features/chat/domain/usecases/get_conversations.dart';
 import '../../features/chat/domain/usecases/manage_chat_conversation.dart';
 import '../../features/chat/domain/usecases/search_chat_users.dart';
+import '../../features/chat/domain/usecases/search_chat_messages.dart';
 import '../../features/chat/domain/usecases/send_message.dart';
 import '../../features/chat/domain/usecases/send_typing_indicator.dart';
 import '../../features/chat/presentation/providers/chat_provider.dart';
@@ -629,6 +630,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => GetChatHistory(sl()));
   sl.registerLazySingleton(() => ManageChatConversation(sl()));
   sl.registerLazySingleton(() => SearchChatUsers(sl()));
+  sl.registerLazySingleton(() => SearchChatMessages(sl()));
   sl.registerLazySingleton(() => SendTypingIndicator(sl()));
 
   // Chat feature - Providers
@@ -642,6 +644,7 @@ Future<void> init() async {
       getChatHistory: sl(),
       manageChatConversation: sl(),
       searchChatUsers: sl(),
+      searchChatMessages: sl(),
       sendTypingIndicator: sl(),
     ),
   );

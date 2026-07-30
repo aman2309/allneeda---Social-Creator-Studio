@@ -103,7 +103,7 @@ class LiveEndDialogs {
                 children: [
                   // Logout Icon
                   Image.asset(
-                    "assets/icons/live/logout.png",
+                    "assets/icons/live/logout.webp",
                     width: 52.w,
                     height: 52.w,
                     color: const Color(0xFFFF453A),

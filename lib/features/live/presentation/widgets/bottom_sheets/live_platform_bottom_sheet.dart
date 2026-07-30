@@ -98,7 +98,7 @@ class _LivePlatformBottomSheetState extends State<LivePlatformBottomSheet> {
 
               _platformTile(
                 title: "Allneeda",
-                image: "assets/images/share/allneeda.png",
+                image: "assets/images/share/allneeda.webp",
                 selected: allneedaSelected,
                 onTap: () {
                   setState(() {
@@ -109,7 +109,7 @@ class _LivePlatformBottomSheetState extends State<LivePlatformBottomSheet> {
 
               _platformTile(
                 title: "Facebook",
-                image: "assets/images/share/facebook.png",
+                image: "assets/images/share/facebook.webp",
                 selected: facebookSelected,
                 onTap: () {
                   setState(() {
@@ -120,7 +120,7 @@ class _LivePlatformBottomSheetState extends State<LivePlatformBottomSheet> {
 
               _platformTile(
                 title: "Instagram",
-                image: "assets/images/share/instagram.png",
+                image: "assets/images/share/instagram.webp",
                 selected: instagramSelected,
                 onTap: () {
                   setState(() {
@@ -131,7 +131,7 @@ class _LivePlatformBottomSheetState extends State<LivePlatformBottomSheet> {
 
               _platformTile(
                 title: "TikTok",
-                image: "assets/images/share/tiktok.png",
+                image: "assets/images/share/tiktok.webp",
                 selected: tiktokSelected,
                 onTap: () {
                   setState(() {
@@ -142,7 +142,7 @@ class _LivePlatformBottomSheetState extends State<LivePlatformBottomSheet> {
 
               _platformTile(
                 title: "Twitter",
-                image: "assets/images/share/x.png",
+                image: "assets/images/share/x.webp",
                 selected: twitterSelected,
                 onTap: () {
                   setState(() {

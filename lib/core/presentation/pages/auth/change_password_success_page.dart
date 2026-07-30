@@ -56,7 +56,7 @@ class _ChangePasswordSuccessPageState extends State<ChangePasswordSuccessPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Image.asset(
-                      'assets/images/password/password_reset_success.png',
+                      'assets/images/password/password_reset_success.webp',
                       width: 220.w,
                       height: 220.w,
                       fit: BoxFit.contain,

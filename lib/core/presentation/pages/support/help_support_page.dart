@@ -107,7 +107,6 @@ class HelpSupportPage extends StatelessWidget {
             SizedBox(height: 14.h),
             _buildMenuItem(
               context: context,
-              iconPath: 'assets/icons/support/about_app.svg',
               label: 'About App',
               onTap: () => context.push(AppRoutes.aboutApp),
               useMaterialIcon: true,
@@ -120,7 +119,7 @@ class HelpSupportPage extends StatelessWidget {
 
   Widget _buildMenuItem({
     required BuildContext context,
-    required String iconPath,
+    String? iconPath,
     required String label,
     required VoidCallback onTap,
     bool useMaterialIcon = false,
@@ -146,7 +145,7 @@ class HelpSupportPage extends StatelessWidget {
                         size: 18.w,
                         color: AppColors.brandRed,
                       )
-                    : SvgPicture.asset(iconPath, width: 20.w, height: 20.h),
+                    : SvgPicture.asset(iconPath!, width: 20.w, height: 20.h),
               ),
             ),
             SizedBox(width: 16.w),

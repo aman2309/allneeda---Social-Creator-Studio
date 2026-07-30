@@ -348,7 +348,7 @@ class _LiveShareBottomSheetState extends State<LiveShareBottomSheet> {
           scrollDirection: Axis.horizontal,
           children: [
             ShareItem(
-              imagePath: "assets/icons/social/WhatsApp_icon.png",
+              imagePath: "assets/icons/social/WhatsApp_icon.webp",
               color: Colors.green,
               title: "WhatsApp",
               onTap: _openWhatsApp,

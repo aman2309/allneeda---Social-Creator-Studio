@@ -821,86 +821,48 @@ class SearchCategoryBar extends StatefulWidget {
 class _SearchCategoryBarState extends State<SearchCategoryBar> {
   int selectedIndex = 0;
 
-
   final List<Map<String, dynamic>> categories = [
-    {"key": "all", "label": "All", "icon": Icons.apps},
-    {"key": "users", "label": "Users", "icon": Icons.person_sharp,"image":"assets/images/social/double_user.svg"},
-    {"key": "sounds", "label": "Sounds", "icon": Icons.music_note,"image":"assets/images/social/music.svg"},
-    {"key": "videos", "label": "Videos", "icon": Icons.videocam,"image":"assets/images/social/video.svg"},
-    {"key": "beauty", "label": "Beauty", "icon": Icons.brush},
-    {"key": "live", "label": "Live", "icon": Icons.live_tv_rounded},
-    {"key": "hashtags", "label": "Hashtags", "icon": Icons.tag},
+    {"key": "all", "label": "All"},
+    {"key": "accounts", "label": "Accounts"},
+    {"key": "messages", "label": "Messages"},
   ];
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 32.h,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
-        itemCount: categories.length,
-        separatorBuilder: (_, __) => SizedBox(width: 10.w),
-        itemBuilder: (context, index) {
-          final item = categories[index];
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Row(
+        children: categories.asMap().entries.map((entry) {
+          final index = entry.key;
+          final item = entry.value;
           final isSelected = selectedIndex == index;
 
-          return GestureDetector(
-            onTap: () {
-              setState(() => selectedIndex = index);
-              widget.onTabChange(item["key"]); // 🔥 API KEY PASS
-            },
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
-              height: 30.h,
-              decoration: BoxDecoration(
-                gradient: isSelected
-                    ? const LinearGradient(
-                        colors: [
-                          Color(0xFFF9246B), // 🔥 start
-                          Color(0xFFF9246B), // 🔥 end
-                        ],
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                      )
-                    : null,
-                color: isSelected ? null : const Color(0xFF2A2A2A),
-                borderRadius: BorderRadius.circular(100.r),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+          return Expanded(
+            child: GestureDetector(
+              onTap: () {
+                setState(() => selectedIndex = index);
+                widget.onTabChange(item["key"]);
+              },
+              child: Column(
                 children: [
-                  if (item["image"] != null)
-                    SvgPicture.asset(
-                      item["image"],
-                      width: 18.w,
-                      height: 18.w,
-                      colorFilter: const ColorFilter.mode(
-                        Colors.white,
-                        BlendMode.srcIn,
-                      ),
-                    )
-                  else
-                    Icon(
-                      item["icon"],
-                      size: 20.w,
-                      color: Colors.white,
-                    ),
-
-                  SizedBox(width: 6.w),
                   Text(
                     item["label"],
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w500,
+                      color: isSelected ? Colors.white : Colors.white54,
+                      fontSize: 14.sp,
+                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                     ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Container(
+                    height: 2.h,
+                    color: isSelected ? AppColors.dashboardPink : Colors.transparent,
                   ),
                 ],
               ),
             ),
           );
-        },
+        }).toList(),
       ),
     );
   }

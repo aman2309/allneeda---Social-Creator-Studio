@@ -17,18 +17,18 @@ class StudioCreatorAcademySection extends StatelessWidget {
     _CourseItem(
       title: 'Film & TV Content',
       lessonCount: 6,
-      imagePath: 'assets/images/social/studio/creator_academy_film_tv.png',
+      imagePath: 'assets/images/social/studio/creator_academy_film_tv.webp',
     ),
     _CourseItem(
       title: 'Creator Spotlight',
       lessonCount: 6,
       imagePath:
-          'assets/images/social/studio/creator_academy_creator_spotlight.png',
+          'assets/images/social/studio/creator_academy_creator_spotlight.webp',
     ),
     _CourseItem(
       title: 'Monetization on Allneeda',
       lessonCount: 6,
-      imagePath: 'assets/images/social/studio/creator_academy_monetization.png',
+      imagePath: 'assets/images/social/studio/creator_academy_monetization.webp',
     ),
   ];
 

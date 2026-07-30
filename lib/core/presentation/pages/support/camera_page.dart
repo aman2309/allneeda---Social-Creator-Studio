@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -117,7 +118,7 @@ class _CameraPageState extends State<CameraPage> {
               height: 26.w,
               decoration: BoxDecoration(color: Colors.transparent),
               child: Image.asset(
-                'assets/icons/support/camera_close_icon.png',
+                'assets/icons/support/camera_close_icon.webp',
                 width: 26.w,
                 height: 26.w,
                 fit: BoxFit.contain,
@@ -141,7 +142,7 @@ class _CameraPageState extends State<CameraPage> {
               height: 34.w,
               padding: EdgeInsets.all(5.w),
               child: Image.asset(
-                'assets/icons/support/camera_flash_icon.png',
+                'assets/icons/support/camera_flash_icon.webp',
                 width: 24.w,
                 height: 24.w,
                 fit: BoxFit.contain,
@@ -170,7 +171,7 @@ class _CameraPageState extends State<CameraPage> {
               height: 34.w,
               padding: EdgeInsets.all(5.w),
               child: Image.asset(
-                'assets/icons/support/camera_night_mode_icon.png',
+                'assets/icons/support/camera_night_mode_icon.webp',
                 width: 24.w,
                 height: 24.w,
                 fit: BoxFit.contain,
@@ -194,11 +195,11 @@ class _CameraPageState extends State<CameraPage> {
 
   Widget _buildGalleryStrip() {
     final thumbnails = [
-      'assets/images/support/gallery_thumb_1.png',
-      'assets/images/support/gallery_thumb_2.png',
-      'assets/images/support/gallery_thumb_3.png',
-      'assets/images/support/gallery_thumb_4.png',
-      'assets/images/support/gallery_thumb_5.png',
+      'assets/images/support/gallery_thumb_1.webp',
+      'assets/images/support/gallery_thumb_2.webp',
+      'assets/images/support/gallery_thumb_3.webp',
+      'assets/images/support/gallery_thumb_4.webp',
+      'assets/images/support/gallery_thumb_5.webp',
     ];
 
     return SizedBox(
@@ -265,7 +266,7 @@ class _CameraPageState extends State<CameraPage> {
                   ),
                   child: Center(
                     child: Image.asset(
-                      'assets/icons/support/camera_gallery_icon.png',
+                      'assets/icons/support/camera_gallery_icon.webp',
                       width: 30.w,
                       height: 30.w,
                       fit: BoxFit.contain,
@@ -299,11 +300,11 @@ class _CameraPageState extends State<CameraPage> {
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.black, width: 4.w),
                   ),
-                  child: Image.asset(
-                    'assets/icons/support/camera_capture_button.png',
+                  child: SvgPicture.asset(
+                    'assets/icons/support/camera_capture_button.svg',
                     width: 40.w,
                     height: 40.w,
-                    errorBuilder: (context, error, stackTrace) {
+                    placeholderBuilder: (context) {
                       return const SizedBox.shrink();
                     },
                   ),
@@ -323,7 +324,7 @@ class _CameraPageState extends State<CameraPage> {
                   ),
                   child: Center(
                     child: Image.asset(
-                      'assets/icons/support/camera_flip_icon.png',
+                      'assets/icons/support/camera_flip_icon.webp',
                       width: 30.w,
                       height: 30.w,
                       fit: BoxFit.contain,
@@ -413,7 +414,7 @@ class _CameraPageState extends State<CameraPage> {
                 child: Row(
                   children: [
                     Image.asset(
-                      'assets/icons/support/camera_caption_icon.png',
+                      'assets/icons/support/camera_caption_icon.webp',
                       width: 24.w,
                       height: 24.w,
                       fit: BoxFit.contain,
@@ -507,7 +508,7 @@ class _CameraPageState extends State<CameraPage> {
                         shape: BoxShape.circle,
                       ),
                       child: Image.asset(
-                        'assets/icons/support/camera_send_icon.png',
+                        'assets/icons/support/camera_send_icon.webp',
                         width: 24.w,
                         height: 24.w,
                         fit: BoxFit.contain,

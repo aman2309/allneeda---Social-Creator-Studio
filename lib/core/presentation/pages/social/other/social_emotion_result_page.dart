@@ -28,7 +28,7 @@ class _SocialEmotionResultPageState extends State<SocialEmotionResultPage> {
   EmotionVisibility _visibility = EmotionVisibility.public;
 
   static const String _backgroundImagePath =
-      'assets/images/social/emotions_background.png';
+      'assets/images/social/emotions_background.webp';
 
   static const Map<EmotionLabel, String> _emotionDescriptions = {
     EmotionLabel.happy:
@@ -75,7 +75,7 @@ class _SocialEmotionResultPageState extends State<SocialEmotionResultPage> {
         'effect': const EffectItem(
           id: 'emotions',
           name: 'Emotions',
-          imagePath: 'assets/images/social/effect_emotions.png',
+          imagePath: 'assets/images/social/effect_emotions.webp',
         ),
       },
     );

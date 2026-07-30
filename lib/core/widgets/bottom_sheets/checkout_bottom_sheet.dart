@@ -89,9 +89,9 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final defaultImages = [
-      'assets/images/social/product_image_1.png',
-      'assets/images/social/product_image_2.png',
-      'assets/images/social/product_image_3.png',
+      'assets/images/social/product_image_1.webp',
+      'assets/images/social/product_image_2.webp',
+      'assets/images/social/product_image_3.webp',
     ];
     final images = widget.productImages.isEmpty
         ? defaultImages

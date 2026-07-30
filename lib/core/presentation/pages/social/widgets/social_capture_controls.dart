@@ -147,7 +147,7 @@ class _EffectsButton extends StatelessWidget {
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) => Center(
                         child: Image.asset(
-                          'assets/icons/social/solar_camera_bold.png',
+                          'assets/icons/social/solar_camera_bold.webp',
                           width: 24.w,
                           height: 24.w,
                           fit: BoxFit.contain,
@@ -159,7 +159,7 @@ class _EffectsButton extends StatelessWidget {
                   )
                 : Center(
                     child: Image.asset(
-                      'assets/icons/social/solar_camera_bold.png',
+                      'assets/icons/social/solar_camera_bold.webp',
                       width: 26.w,
                       height: 26.w,
                       fit: BoxFit.contain,
@@ -394,7 +394,7 @@ class _RecordButton extends StatelessWidget {
                     ),
                     child: Center(
                       child: Image.asset(
-                        'assets/icons/social/solar_camera_bold.png',
+                        'assets/icons/social/solar_camera_bold.webp',
                         width: 36.w,
                         height: 36.w,
                         fit: BoxFit.contain,

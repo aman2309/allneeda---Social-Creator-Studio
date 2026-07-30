@@ -30,7 +30,7 @@ class ProfileDetailViewData {
     gender: 'Male',
     preferredLanguage: 'English',
     avatarInitials: 'AR',
-    avatarPath: 'assets/images/profile/profile_abhishek_raj.png',
+    avatarPath: 'assets/images/profile/profile_abhishek_raj.webp',
   );
 
   final String fullName;

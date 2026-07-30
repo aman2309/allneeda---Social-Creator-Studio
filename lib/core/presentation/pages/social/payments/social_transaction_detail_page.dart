@@ -166,7 +166,7 @@ class SocialTransactionDetailPage extends StatelessWidget {
             ),
             child: ClipOval(
               child: Image.asset(
-                'assets/images/social/brand_nike_avatar.png',
+                'assets/images/social/brand_nike_avatar.webp',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
@@ -290,7 +290,7 @@ class SocialTransactionDetailPage extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Image.asset(
-            'assets/icons/social/share_icon.png',
+            'assets/icons/social/share_icon.webp',
             width: 24.w,
             height: 24.w,
             errorBuilder: (context, error, stackTrace) {

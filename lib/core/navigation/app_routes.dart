@@ -20,15 +20,17 @@ class AppRoutes {
   static const String socialMessageDetail = '/social/messages/detail';
   static const String socialCreateGroup = '/social/messages/create-group';
   static const String socialGroupInfo = '/social/messages/group-info';
+  static const String socialEditGroupInfo = '/social/messages/group-info/edit';
+  static const String socialManageGroup = '/social/messages/group-info/manage';
+  static const String socialGroupPermissions =
+      '/social/messages/group-info/permissions';
+  static const String socialGroupMembers =
+      '/social/messages/group-info/members';
+  static const String socialGroupMessageSearch =
+      '/social/messages/group-info/search';
   static const String socialChatSettings = '/social/messages/settings';
   static const String socialChatProfileEdit =
       '/social/messages/settings/profile-edit';
-  static const String socialChatPrivacySettings =
-      '/social/messages/settings/privacy';
-  static const String socialChatBlockedContacts =
-      '/social/messages/settings/privacy/blocked-contacts';
-  static const String socialChatLastSeenOnlineSettings =
-      '/social/messages/settings/privacy/last-seen-online';
   static const String socialAccountSettings =
       '/social/messages/settings/account';
   static const String socialSecurityNotifications =
@@ -49,24 +51,11 @@ class AppRoutes {
       '/social/messages/settings/account/email-address';
   static const String socialProfilePhotoPrivacy =
       '/social/messages/settings/privacy/profile-photo';
-  static const String socialChatGroupPrivacySettings =
-      '/social/messages/settings/privacy/groups';
   static const String socialChatNotificationSettings =
       '/social/messages/settings/notifications';
-  static const String socialArchiveChatSettings =
-      '/social/messages/archive-settings';
-  static const String socialChatWallpaper = '/social/messages/chat-wallpaper';
-  static const String socialChooseWallpaper =
-      '/social/messages/choose-wallpaper';
-  static const String socialChatBackup = '/social/messages/chat-backup';
-  static const String socialChatLockSettings =
-      '/social/messages/chat-lock-settings';
-  static const String socialChatLock = '/social/messages/chat-lock';
-  static const String socialAppLockSettings =
-      '/social/messages/app-lock-settings';
+  static const String socialReportDetails = '/social/report-details';
+  static const String socialForward = '/social/messages/forward';
   static const String socialContactInfo = '/social/contact-info';
-  static const String socialAudioCall = '/social/audio-call';
-  static const String socialVideoCall = '/social/video-call';
   static const String socialBecomeCreator = '/social/become-creator';
   static const String socialNewRoom = '/social/new-room';
   static const String liveMusicRoom = '/social/live-music-room';
@@ -105,7 +94,8 @@ class AppRoutes {
   static const String socialCreateProfile = '/social/create-profile';
   static const String socialCreate = '/social/create';
   static const String socialCreatePost = '/social/create-post';
-  static const String socialCreateQuickVoteChallenge = '/social/create-quick-vote-challenge';
+  static const String socialCreateQuickVoteChallenge =
+      '/social/create-quick-vote-challenge';
   static const String socialCreateVsChallenge = '/social/create-challenge';
   static const String createRatingChallenge = '/social/create-rating-challenge';
   static const String createOpinion = '/social/create-opinion';
@@ -155,7 +145,6 @@ class AppRoutes {
   static const String socialScanQr = '/social/scan-qr';
   static const String socialInviteRefer = '/social/invite-refer';
   static const String socialInviteSendTo = '/social/invite-refer/send-to';
-  static const String socialTransferChats = '/social/messages/transfer-chats';
   static const String socialExplore = '/social/explore';
   static const String exploreDetail = '/explore/detail';
   static const String exploreProductDetail = '/explore/product-detail';
@@ -295,10 +284,4 @@ class AppRoutes {
 
   ///marketing hub
   static const String allneedaMarketingHub = '/social/allneeda-marketing-hub';
-  // static const String allneedaMarketingHub = '/allneedaMarketingHub';
-  // Feature routes (to be added)
-  // static const String homeServices = '/home-services';
-  // static const String stripe_payment_social = '/stripe_payment_social';
-  // static const String shopping = '/shopping';
-  // static const String itServices = '/it-services';
 }

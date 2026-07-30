@@ -23,22 +23,22 @@ class _SocialInviteSendToPageState extends State<SocialInviteSendToPage> {
     ContactData(
       id: '1',
       name: 'John Smith',
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     ContactData(
       id: '2',
       name: 'John Smith',
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     ContactData(
       id: '3',
       name: 'John Smith',
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
     ContactData(
       id: '4',
       name: 'John Smith',
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
     ),
   ];
 
@@ -46,25 +46,25 @@ class _SocialInviteSendToPageState extends State<SocialInviteSendToPage> {
     ContactData(
       id: '5',
       name: 'John Smith',
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
       isSelected: true,
     ),
     ContactData(
       id: '6',
       name: 'John Smith',
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
       isSelected: true,
     ),
     ContactData(
       id: '7',
       name: 'John Smith',
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
       isSelected: true,
     ),
     ContactData(
       id: '8',
       name: 'John Smith',
-      avatar: 'assets/images/profile/profile_abhishek_raj.png',
+      avatar: 'assets/images/profile/profile_abhishek_raj.webp',
       isSelected: true,
     ),
   ];

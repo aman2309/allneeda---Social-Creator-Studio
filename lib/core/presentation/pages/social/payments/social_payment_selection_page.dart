@@ -34,14 +34,14 @@ class _SocialPaymentSelectionPageState
       name: 'Apple Pay',
       icon: Icons.apple,
       type: PaymentMethodType.digitalWallet,
-      imagePath: 'assets/images/social/apple_pay_logo.png',
+      imagePath: 'assets/images/social/apple_pay_logo.webp',
     ),
     PaymentMethod(
       id: 'google_pay',
       name: 'Google Pay',
       icon: Icons.account_balance_wallet,
       type: PaymentMethodType.digitalWallet,
-      imagePath: 'assets/images/social/google_pay_logo.png',
+      imagePath: 'assets/images/social/google_pay_logo.webp',
     ),
     PaymentMethod(
       id: 'mastercard',

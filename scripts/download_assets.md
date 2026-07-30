@@ -492,7 +492,7 @@
 ### Social Create Page Assets (Node 56588:64626):
 - `social_create_background.png` - Background image for social create page (PNG, 1.1MB)
 - `social_create_video_background.png` - Background image for video mode (PNG, 76KB) ✅ DOWNLOADED (2025-01-22)
-  - Location: `assets/images/social/social_create_video_background.png`
+  - Location: `assets/images/social/social_create_video_background.webp`
   - Usage:  also SocialCreatePage - background image when video mode is selected
   - Original Figma URL: https://www.figma.com/api/mcp/asset/d5776ef4-e4bc-4269-9d51-e755afb300b7
 - `social_create_stop_button.png` - Stop button icon for video recording (PNG, 692 bytes - very small, using programmatic implementation instead) ✅ DOWNLOADED (2025-01-22)
@@ -509,7 +509,7 @@
 - `social_create_music.png` - Music control icon (PNG, 808 bytes - small, using Material Icons as fallback)
 
 ### Social Create Page Asset URLs from Figma (Node 56959:78641):
-- Background Image: https://www.figma.com/api/mcp/asset/7a973cba-b4c3-4286-aeb4-b7c7f9ef21f0 -> `assets/images/social/social_create_background.png` (PNG, 1.1MB) ✅ DOWNLOADED
+- Background Image: https://www.figma.com/api/mcp/asset/7a973cba-b4c3-4286-aeb4-b7c7f9ef21f0 -> `assets/images/social/social_create_background.webp` (PNG, 1.1MB) ✅ DOWNLOADED
 - Effects Image: https://www.figma.com/api/mcp/asset/e9364e2d-ae0a-481e-95f7-d064ded76550 -> `assets/images/social/social_create_effects.png` (PNG, 1.6MB) ✅ DOWNLOADED
 - Upload Image: https://www.figma.com/api/mcp/asset/198ef0ca-c9e7-42e2-a285-d0fd3ea41402 -> `assets/images/social/social_create_upload.png` (PNG, 1.0MB) ✅ DOWNLOADED
 - Record Button Icon (SVG, before recording in video mode): https://www.figma.com/api/mcp/asset/d2970fd3-ac2d-479f-b777-e0263dc1eae7?format=svg -> `assets/icons/social/social_create_record_button.svg` (SVG, 702 bytes) ✅ DOWNLOADED (2025-01-22)
@@ -574,15 +574,15 @@
   - Usage: SocialCreatePage - background image when AR effect is selected
   - Original Figma URL: https://www.figma.com/api/mcp/asset/e13018e0-6e9d-4c46-9b40-3fdc5467640c
 - `ar_effect_overlay.png` - AR overlay image (red car on grass) (PNG, 749KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/ar_effect_overlay.png`
+  - Location: `assets/images/social/ar_effect_overlay.webp`
   - Usage: SocialCreatePage - AR overlay image positioned in lower-middle section when AR effect is selected
   - Original Figma URL: https://www.figma.com/api/mcp/asset/b5b35a3d-c2b1-4213-b727-c7733a74f2e6
 - `ar_effect_holographic.png` - AR holographic image for AR effect post page (PNG, 749KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/ar_effect_holographic.png`
+  - Location: `assets/images/social/ar_effect_holographic.webp`
   - Usage: SocialArEffectPostPage - AR holographic image displayed in center of the page (fallback)
   - Original Figma URL: https://www.figma.com/api/mcp/asset/9d1e002d-0bf2-4133-8ce2-824c1a2cb52a
 - `ar_effect_car.png` - AR effect car image for AR effect post page (PNG, 749KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/ar_effect_car.png`
+  - Location: `assets/images/social/ar_effect_car.webp`
   - Usage: SocialArEffectPostPage - AR car image displayed in center of the page
   - Original Figma URL: https://www.figma.com/api/mcp/asset/af1f9f3c-a0a2-49f8-96b8-280792fb990f
 - `ar_effect_captured_background.png` - AR effect captured background image (PNG, 9.7MB) ✅ DOWNLOADED
@@ -595,8 +595,8 @@
   - Original Figma URL: https://www.figma.com/api/mcp/asset/db0b1f58-c38e-4805-81e8-c35e7f99b562
 
 ### Social Personal Profile Setup - Upload Bottom Sheet Icons (Node 57174:94054):
-- Camera Icon (solar:camera-bold): https://www.figma.com/api/mcp/asset/aedbdc49-0320-4640-8d0b-36951a041d57 -> `assets/icons/social/solar_camera_bold.png` ✅ DOWNLOADED
-- File Icon (solar:file-bold): https://www.figma.com/api/mcp/asset/8b12057e-2f1a-4902-9391-1943298dc5e1 -> `assets/icons/social/solar_file_bold.png` ✅ DOWNLOADED
+- Camera Icon (solar:camera-bold): https://www.figma.com/api/mcp/asset/aedbdc49-0320-4640-8d0b-36951a041d57 -> `assets/icons/social/solar_camera_bold.webp` ✅ DOWNLOADED
+- File Icon (solar:file-bold): https://www.figma.com/api/mcp/asset/8b12057e-2f1a-4902-9391-1943298dc5e1 -> `assets/icons/social/solar_file_bold.webp` ✅ DOWNLOADED
 
 ### Dashboard Page Asset URLs from Figma (Node 138:15383):
 - This is a complex social media feed with multiple images and videos
@@ -998,13 +998,13 @@
 ### Social Chat Profile Edit Page Assets (Node 57169-95073):
 - `profile_edit_avatar.png` - Profile avatar image for edit page (PNG, 56731 bytes)
 - Profile image downloaded from Figma design
-- Location: `assets/images/profile/profile_edit_avatar.png`
+- Location: `assets/images/profile/profile_edit_avatar.webp`
 - Usage: SocialChatProfileEditPage - profile picture section
 - Original Figma URL: https://www.figma.com/api/mcp/asset/767432ad-8284-44f1-abff-42b194ff644d
 
 ### Social Chat Wallpaper Page Assets (Node 57152:93917, 57152:93994):
 - `chat_wallpaper_pattern.png` - Chat wallpaper repeating pattern image (PNG, 277467 bytes) ✅ DOWNLOADED
-- Location: `assets/images/social/chat_wallpaper_pattern.png`
+- Location: `assets/images/social/chat_wallpaper_pattern.webp`
 - Usage: SocialChatWallpaperPage - wallpaper background pattern in chat preview
 - Original Figma URL (Node 57152:93994): https://www.figma.com/api/mcp/asset/45536f6d-ae5d-4656-8494-fc12eff4b93b
 - Applied with 40% opacity and ImageRepeat.repeat for seamless tiling
@@ -1026,19 +1026,19 @@
   - Location: `assets/images/social/chat_wallpaper_ocean.png`
   - Original Figma URL: https://www.figma.com/api/mcp/asset/dc9d577a-bc0e-4732-9b0a-40a5ee47f391
 - `chat_wallpaper_road.png` - Night highway wallpaper option (top-middle item)
-  - Location: `assets/images/social/chat_wallpaper_road.png`
+  - Location: `assets/images/social/chat_wallpaper_road.webp`
   - Original Figma URL: https://www.figma.com/api/mcp/asset/0c396293-e752-480e-bd37-28fa6d494358
 - `chat_wallpaper_mountains.png` - Blue mountains wallpaper option (top-right item)
-  - Location: `assets/images/social/chat_wallpaper_mountains.png`
+  - Location: `assets/images/social/chat_wallpaper_mountains.webp`
   - Original Figma URL: https://www.figma.com/api/mcp/asset/eb1d9d33-ea83-49e6-a90b-b998517f828c
 - `chat_wallpaper_flowers.png` - Light floral wallpaper option (middle-left item)
-  - Location: `assets/images/social/chat_wallpaper_flowers.png`
+  - Location: `assets/images/social/chat_wallpaper_flowers.webp`
   - Original Figma URL: https://www.figma.com/api/mcp/asset/7c7cda9c-1a15-46cb-b7f7-46ad8dd48615
 - `chat_wallpaper_space.png` - Purple galaxy wallpaper option (middle-center item)
-  - Location: `assets/images/social/chat_wallpaper_space.png`
+  - Location: `assets/images/social/chat_wallpaper_space.webp`
   - Original Figma URL: https://www.figma.com/api/mcp/asset/57abd5a8-c8f2-48a3-8c1a-0837696e2f37
 - `chat_wallpaper_waves.png` - Purple abstract waves wallpaper option (middle-right / bottom-left items)
-  - Location: `assets/images/social/chat_wallpaper_waves.png`
+  - Location: `assets/images/social/chat_wallpaper_waves.webp`
   - Original Figma URL: https://www.figma.com/api/mcp/asset/eda4958a-c195-4775-8f20-fa91c358e26b
 - `chat_wallpaper_pattern_grid.png` - Dark icon pattern wallpaper option (bottom-center item)
   - Location: `assets/images/social/chat_wallpaper_pattern_grid.png`
@@ -1046,7 +1046,7 @@
 
 ### Social Deactivate Account Page Assets (Node 57165-93939):
 - `deactivate_shield.png` - Shield icon for deactivate account page (PNG, 15857 bytes) ✅ DOWNLOADED
-  - Location: `assets/icons/social/deactivate_shield.png`
+  - Location: `assets/icons/social/deactivate_shield.webp`
   - Usage: SocialDeactivateAccountPage - warning icon displayed above description text
   - Original Figma URL: https://www.figma.com/api/mcp/asset/de8b0b33-6c74-4dc9-838e-0ad4f3e119fe
 - `flag_us.png` - United States flag icon for country selector (PNG, 24631 bytes) ✅ DOWNLOADED
@@ -1107,31 +1107,31 @@
 
 ### Social Music Hour Page - Music Room Images (Node 56588-68572):
 - `music_room_riya.png` - Riya Music room image (PNG, 280273 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/music_room_riya.png`
+  - Location: `assets/images/social/music_room_riya.webp`
   - Usage: SocialMusicRoomPage - room card image for "Riya Music"
   - Original Figma URL: https://www.figma.com/api/mcp/asset/c5f07063-c843-4bce-9d81-e99c1340f2e4
 - `music_room_rishabh.png` - Rishabh Sharma Music room image (PNG, 4281268 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/music_room_rishabh.png`
+  - Location: `assets/images/social/music_room_rishabh.webp`
   - Usage: SocialMusicRoomPage - room card image for "Rishabh Sharma Music"
   - Original Figma URL: https://www.figma.com/api/mcp/asset/9a9817d7-4b1d-412b-9185-4ffac19f2887
 - `music_room_shreya.png` - Shreya Music room image (PNG, 526315 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/music_room_shreya.png`
+  - Location: `assets/images/social/music_room_shreya.webp`
   - Usage: SocialMusicRoomPage - room card image for "Shreya Music"
   - Original Figma URL: https://www.figma.com/api/mcp/asset/9df2249e-adff-4b90-b1ef-826ad838bc49
 - `music_room_diksha.png` - Diksha Music room image (PNG, 497698 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/music_room_diksha.png`
+  - Location: `assets/images/social/music_room_diksha.webp`
   - Usage: SocialMusicRoomPage - room card image for "Diksha Music"
   - Original Figma URL: https://www.figma.com/api/mcp/asset/045f9f50-bac6-425a-98fe-d178d257776a
 - `viewer_avatar_1.png` - Viewer avatar 1 (PNG, 3308 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/viewer_avatar_1.png`
+  - Location: `assets/images/social/viewer_avatar_1.webp`
   - Usage: SocialMusicRoomPage - viewer avatars in room cards
   - Original Figma URL: https://www.figma.com/api/mcp/asset/83cbc0b1-a811-4a2c-ae63-2540871ffc54
 - `viewer_avatar_2.png` - Viewer avatar 2 (PNG, 3277 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/viewer_avatar_2.png`
+  - Location: `assets/images/social/viewer_avatar_2.webp`
   - Usage: SocialMusicRoomPage - viewer avatars in room cards
   - Original Figma URL: https://www.figma.com/api/mcp/asset/3f2b66a3-02eb-4aaf-8c0b-d12dd6000954
 - `viewer_avatar_3.png` - Viewer avatar 3 (PNG, 3372 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/viewer_avatar_3.png`
+  - Location: `assets/images/social/viewer_avatar_3.webp`
   - Usage: SocialMusicRoomPage - viewer avatars in room cards
   - Original Figma URL: https://www.figma.com/api/mcp/asset/24303176-18e6-42ec-83e4-c75dabaa4ef3
 
@@ -1351,7 +1351,7 @@
   - Usage: EffectsBottomSheet - collaboration effect thumbnail
   - Original Figma URL: https://www.figma.com/api/mcp/asset/4bba51d4-dd31-4bb2-87a2-dfd2370da85e
 - `effect_vote.png` - Vote effect thumbnail (PNG, 60KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/effect_vote.png`
+  - Location: `assets/images/social/effect_vote.webp`
   - Usage: EffectsBottomSheet - vote effect thumbnail
   - Original Figma URL: https://www.figma.com/api/mcp/asset/b83c4ad4-a974-4cd6-9334-b1ed97927797
 - `effect_ar.png` - AR effect thumbnail (PNG, 192KB) ✅ DOWNLOADED
@@ -1359,7 +1359,7 @@
   - Usage: EffectsBottomSheet - AR effect thumbnail
   - Original Figma URL: https://www.figma.com/api/mcp/asset/b400b414-4eef-4182-a769-17e9e01b3cda
 - `effect_puppy.png` - Puppy effect thumbnail (PNG, 1.3MB) ✅ DOWNLOADED
-  - Location: `assets/images/social/effect_puppy.png`
+  - Location: `assets/images/social/effect_puppy.webp`
   - Usage: EffectsBottomSheet - puppy effect thumbnail
   - Original Figma URL: https://www.figma.com/api/mcp/asset/7c00a0ba-ae64-4c3b-9226-0b8b45208b9c
 - `effect_beauty.png` - Beauty effect thumbnail (PNG, 751KB) ✅ DOWNLOADED
@@ -1371,11 +1371,11 @@
   - Usage: EffectsBottomSheet - rainy effect thumbnail
   - Original Figma URL: https://www.figma.com/api/mcp/asset/82920d7f-4f72-4dc1-8655-11a5f30a19aa
 - `effect_challenge.png` - Challenge effect thumbnail (PNG, 108KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/effect_challenge.png`
+  - Location: `assets/images/social/effect_challenge.webp`
   - Usage: EffectsBottomSheet - challenge effect thumbnail
   - Original Figma URL: https://www.figma.com/api/mcp/asset/b3a1d409-717a-4c0a-8430-1d7c045dde4d
 - `effect_emotions.png` - Emotions effect thumbnail (PNG, 59KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/effect_emotions.png`
+  - Location: `assets/images/social/effect_emotions.webp`
   - Usage: EffectsBottomSheet - emotions effect thumbnail
 - `emotions_faces.png` - Emotions faces image with three emoji faces (PNG, 2.7MB) ✅ DOWNLOADED
   - Location: `assets/images/social/emotions_faces.png`
@@ -1407,7 +1407,7 @@
   - Usage: SocialCreatePage - full-screen beauty effect background when beauty effect is selected
   - Original Figma URL: https://www.figma.com/api/mcp/asset/22bf4975-acc0-4b09-a589-96a7629be04d
 - `beauty_effect_overlay.png` - Beauty effect full-screen overlay image with filter effects (PNG, ~130KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/beauty_effect_overlay.png`
+  - Location: `assets/images/social/beauty_effect_overlay.webp`
   - Usage: SocialCreatePage - full-screen beauty effect overlay when beauty effect is selected
   - Original Figma URL: https://www.figma.com/api/mcp/asset/7fecdd46-9ad9-4a60-b2d1-3dbd4323f3b3
 - `location_map.png` - Location selection map background (PNG, ~625KB) ✅ DOWNLOADED
@@ -1419,7 +1419,7 @@
   - Usage: SocialArEffectPostPage - location card map display after location selection
   - Original Figma URL: https://www.figma.com/api/mcp/asset/83de1158-be84-4001-8bff-7d8d617d54d5
 - `location_map_card.png` - Location card map background (PNG, ~625KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/location_map_card.png`
+  - Location: `assets/images/social/location_map_card.webp`
   - Usage: SocialArEffectPostPage - location card full map background
   - Original Figma URL: https://www.figma.com/api/mcp/asset/a15385e5-6bab-4b08-b70d-9fc23365c4f5
 - `ar_preview_background.png` - AR preview blurred background (PNG, ~9.7MB) ✅ DOWNLOADED
@@ -1459,15 +1459,15 @@
   - Usage: SocialPostPreviewPage - circular AR effect preview image shown in right side action buttons when AR effect is available
   - Original Figma URL: https://www.figma.com/api/mcp/asset/df43ded0-6fc5-443f-b326-6caff36ddcb5
 - `ar_effect_post_background.png` - AR effect post background image (PNG, ~9.7MB) ✅ DOWNLOADED
-  - Location: `assets/images/social/ar_effect_post_background.png`
+  - Location: `assets/images/social/ar_effect_post_background.webp`
   - Usage: SocialPostPreviewPage - static background image when AR effect is active
   - Original Figma URL: https://www.figma.com/api/mcp/asset/6079fe3b-e4ea-40f0-89d5-26d56885494a
 - `ar_effect_overlay.png` - AR effect overlay image (PNG, ~749KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/ar_effect_overlay.png`
+  - Location: `assets/images/social/ar_effect_overlay.webp`
   - Usage: SocialPostPreviewPage - AR effect overlay positioned on top of background when AR effect is active
   - Original Figma URL: https://www.figma.com/api/mcp/asset/f6f11d96-aa46-4008-9672-bcc43dfc8517
 - `ar_effect_vector_overlay.png` - AR effect vector overlay (PNG, ~1.6KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/ar_effect_vector_overlay.png`
+  - Location: `assets/images/social/ar_effect_vector_overlay.svg`
   - Usage: SocialPostPreviewPage - AR effect vector overlay positioned on top of AR overlay when AR effect is active
   - Original Figma URL: https://www.figma.com/api/mcp/asset/de8b8955-77d0-4373-84a5-4ff09bada8ce
 - `tag_business_close.svg` - Tag business bottom sheet close icon (SVG, ~404 bytes) ✅ DOWNLOADED
@@ -1546,27 +1546,27 @@
 - `bring_friends.png` - Bring Friends button icon for Live with Audio mode (PNG, 945 bytes) ✅ DOWNLOADED
   - Location: `assets/images/social/bring_friends.png`
 - `bring_friends_profile_1.png` - Bring Friends bottom sheet profile image 1 (PNG, ~21KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/bring_friends_profile_1.png`
+  - Location: `assets/images/social/bring_friends_profile_1.webp`
   - Usage: BringFriendsBottomSheet - Emery Rosser profile image
   - Original Figma URL: https://www.figma.com/api/mcp/asset/032568eb-2989-4bbe-bccf-24667006eeee
 - `bring_friends_profile_2.png` - Bring Friends bottom sheet profile image 2 (PNG, ~25KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/bring_friends_profile_2.png`
+  - Location: `assets/images/social/bring_friends_profile_2.webp`
   - Usage: BringFriendsBottomSheet - Mira Schleifer profile image
   - Original Figma URL: https://www.figma.com/api/mcp/asset/b41ffd48-18a1-4674-8b27-88e68b749595
 - `bring_friends_profile_3.png` - Bring Friends bottom sheet profile image 3 (PNG, ~24KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/bring_friends_profile_3.png`
+  - Location: `assets/images/social/bring_friends_profile_3.webp`
   - Usage: BringFriendsBottomSheet - John Smith profile image 1
   - Original Figma URL: https://www.figma.com/api/mcp/asset/99c69850-f50d-4ac8-98b7-eb37ac9b0d32
 - `bring_friends_profile_4.png` - Bring Friends bottom sheet profile image 4 (PNG, ~12KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/bring_friends_profile_4.png`
+  - Location: `assets/images/social/bring_friends_profile_4.webp`
   - Usage: BringFriendsBottomSheet - John Smith profile image 2
   - Original Figma URL: https://www.figma.com/api/mcp/asset/0c1c7a73-19ef-4705-97e5-d9477ffbef33
 - `bring_friends_profile_5.png` - Bring Friends bottom sheet profile image 5 (PNG, ~13KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/bring_friends_profile_5.png`
+  - Location: `assets/images/social/bring_friends_profile_5.webp`
   - Usage: BringFriendsBottomSheet - John Smith profile image 3
   - Original Figma URL: https://www.figma.com/api/mcp/asset/427ef827-6ece-477b-bdcf-5416c068bf81
 - `bring_friends_profile_6.png` - Bring Friends bottom sheet profile image 6 (PNG, ~15KB) ✅ DOWNLOADED
-  - Location: `assets/images/social/bring_friends_profile_6.png`
+  - Location: `assets/images/social/bring_friends_profile_6.webp`
   - Usage: BringFriendsBottomSheet - John Smith profile image 4
   - Original Figma URL: https://www.figma.com/api/mcp/asset/1c355bf8-5658-400c-9ca3-ad167b17a678
 - `bring_friends_profile_7.png` - Bring Friends bottom sheet profile image 7 (PNG, ~24KB) ✅ DOWNLOADED
@@ -1665,8 +1665,8 @@
 
 | Asset | Path | Description |
 |-------|------|-------------|
-| `live_as_letter_a.png` | `assets/images/social/studio/live_as_letter_a.png` | AS hero - Letter A panel (people on sofa) |
-| `live_as_letter_s.png` | `assets/images/social/studio/live_as_letter_s.png` | AS hero - Letter S panel (chef in kitchen) |
+| `live_as_letter_a.png` | `assets/images/social/studio/live_as_letter_a.webp` | AS hero - Letter A panel (people on sofa) |
+| `live_as_letter_s.png` | `assets/images/social/studio/live_as_letter_s.webp` | AS hero - Letter S panel (chef in kitchen) |
 | `live_creator_1.png` | `assets/images/social/studio/live_creator_1.png` | Suggested creator card 1 |
 | `live_creator_2.png` | `assets/images/social/studio/live_creator_2.png` | Suggested creator card 2 |
 | `live_creator_3.png` | `assets/images/social/studio/live_creator_3.png` | Suggested creator card 3 |
@@ -1749,7 +1749,7 @@
   - Figma Node ID: 56997-85931
 
 - `product_detail_image.png` - Product detail image for product bottom sheet (PNG, 44049 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/product_detail_image.png`
+  - Location: `assets/images/social/product_detail_image.webp`
 
 - `product_detail_bottom_sheet_image.png` - Product detail bottom sheet image from Figma design (PNG, 17561 bytes) ✅ DOWNLOADED
   - Location: `assets/images/social/product_detail_bottom_sheet_image.png`
@@ -1760,19 +1760,19 @@
 ### Checkout Bottom Sheet Assets (Node 56724-71652):
 
 - `checkout_product_image_1.png` - Checkout bottom sheet product image 1 (PNG, 6968 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/checkout_product_image_1.png`
+  - Location: `assets/images/social/checkout_product_image_1.webp`
   - Usage: First product image displayed in CheckoutBottomSheet when Buy now button is tapped
   - Original Figma URL: https://www.figma.com/api/mcp/asset/90544b80-fdc6-4a0c-91aa-36c757b93f2a
   - Figma Node ID: 56724-71652
 
 - `checkout_product_image_2.png` - Checkout bottom sheet product image 2 (PNG, 19174 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/checkout_product_image_2.png`
+  - Location: `assets/images/social/checkout_product_image_2.webp`
   - Usage: Second product image displayed in CheckoutBottomSheet when Buy now button is tapped
   - Original Figma URL: https://www.figma.com/api/mcp/asset/1d7042e2-1281-4eb5-81a2-2bbaa4bb91a3
   - Figma Node ID: 56724-71652
 
 - `checkout_product_image_3.png` - Checkout bottom sheet product image 3 (PNG, 15830 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/checkout_product_image_3.png`
+  - Location: `assets/images/social/checkout_product_image_3.webp`
   - Usage: Third product image displayed in CheckoutBottomSheet when Buy now button is tapped
   - Original Figma URL: https://www.figma.com/api/mcp/asset/596bffa8-9967-46d7-a245-0872730034f1
   - Figma Node ID: 56724-71652
@@ -1793,25 +1793,25 @@
   - Figma Node ID: 56997-101593
 
 - `product_image_1.png` - First product image for checkout bottom sheet (PNG, 90581 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/product_image_1.png`
+  - Location: `assets/images/social/product_image_1.webp`
   - Usage: First product image displayed in checkout bottom sheet image gallery
   - Original Figma URL: https://www.figma.com/api/mcp/asset/3e3269bd-c9b2-422e-af4a-3b90c04ee154
   - Figma Node ID: 56997-101891
 
 - `product_image_2.png` - Second product image for checkout bottom sheet (PNG, 104186 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/product_image_2.png`
+  - Location: `assets/images/social/product_image_2.webp`
   - Usage: Second product image displayed in checkout bottom sheet image gallery
   - Original Figma URL: https://www.figma.com/api/mcp/asset/a11fb1ba-15db-4a67-b0de-b51f7e6aac17
   - Figma Node ID: 56997-101891
 
 - `product_image_3.png` - Third product image for checkout bottom sheet (PNG, 95149 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/product_image_3.png`
+  - Location: `assets/images/social/product_image_3.webp`
   - Usage: Third product image displayed in checkout bottom sheet image gallery
   - Original Figma URL: https://www.figma.com/api/mcp/asset/7e4c63ce-1422-467a-961a-5a797dd1aabd
   - Figma Node ID: 56997-101891
 
 - `apple_pay_logo.png` - Apple Pay logo for checkout bottom sheet (PNG, 5206 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/apple_pay_logo.png`
+  - Location: `assets/images/social/apple_pay_logo.webp`
   - Usage: Apple Pay logo displayed on Pay button in checkout bottom sheet
   - Original Figma URL: https://www.figma.com/api/mcp/asset/3a570255-dc0f-4710-ad14-bc443ab6f4b6
   - Figma Node ID: 56997-101891
@@ -1819,43 +1819,43 @@
 ## Social Cart Page Assets
 
 - `cart_sandwich_maker.png` - Prestige Sandwich Maker product image for cart (PNG, 40374 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/cart_sandwich_maker.png`
+  - Location: `assets/images/social/cart_sandwich_maker.webp`
   - Usage: Product image displayed in cart item card for Prestige Sandwich Maker
   - Original Figma URL: https://www.figma.com/api/mcp/asset/d8adffda-0da8-46cd-a00c-0fd71580ff9d
   - Figma Node ID: 56997-105484
 
 - `cart_iphone.png` - iPhone 15 product image for cart (PNG, 27952 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/cart_iphone.png`
+  - Location: `assets/images/social/cart_iphone.webp`
   - Usage: Product image displayed in cart item card for iPhone 15
   - Original Figma URL: https://www.figma.com/api/mcp/asset/d9be7535-665c-4862-ac78-3c9d49804f2b
   - Figma Node ID: 56997-105484
 
 - `cart_shirt.png` - ANNA MONNA Shirt product image for cart (PNG, 74287 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/cart_shirt.png`
+  - Location: `assets/images/social/cart_shirt.webp`
   - Usage: Product image displayed in cart item card for ANNA MONNA Women's Shirt
   - Original Figma URL: https://www.figma.com/api/mcp/asset/abb29fd4-748c-4af3-94f2-1216dbfc30c1
   - Figma Node ID: 56997-105484
 
 - `cart_kettle.png` - Pigeon Electric Kettle product image for recommended section (PNG, 636162 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/cart_kettle.png`
+  - Location: `assets/images/social/cart_kettle.webp`
   - Usage: Product image displayed in "You may also Like" recommended products section
   - Original Figma URL: https://www.figma.com/api/mcp/asset/0d200008-a9f5-446b-9607-8845e9165243
   - Figma Node ID: 56997-105484
 
 - `cart_phone.png` - OnePlus Nord CE 3 Lite product image for recommended section (PNG, 241978 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/cart_phone.png`
+  - Location: `assets/images/social/cart_phone.webp`
   - Usage: Product image displayed in "You may also Like" recommended products section
   - Original Figma URL: https://www.figma.com/api/mcp/asset/c43d5978-2686-47c6-aba3-b0fe7de70e12
   - Figma Node ID: 56997-105484
 
 - `cart_tiffin.png` - Milton 3-Tier Tiffin Box product image for recommended section (PNG, 670544 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/cart_tiffin.png`
+  - Location: `assets/images/social/cart_tiffin.webp`
   - Usage: Product image displayed in "You may also Like" recommended products section
   - Original Figma URL: https://www.figma.com/api/mcp/asset/20bf613a-0daf-49f8-a405-39e96b574d6d
   - Figma Node ID: 56997-105484
 
 - `cart_knife_set.png` - Wonderchef Knife Set product image for recommended section (PNG, 422735 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/cart_knife_set.png`
+  - Location: `assets/images/social/cart_knife_set.webp`
   - Usage: Product image displayed in "You may also Like" recommended products section
   - Original Figma URL: https://www.figma.com/api/mcp/asset/598c4e2d-f5db-4f88-89f5-c93c9e8b6615
   - Figma Node ID: 56997-105484
@@ -2101,19 +2101,19 @@
 
 ### Explore Product Detail Page Assets (Node 56975:82572):
 - `explore_detail_product_pizza.png` - Main product pizza image (PNG, 632840 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/explore_detail_product_pizza.png`
+  - Location: `assets/images/social/explore_detail_product_pizza.webp`
   - Usage: ExploreProductDetailPage - main product image display
   - Original Figma URL: https://www.figma.com/api/mcp/asset/0c04d7e8-c13c-470b-a8e4-b3f1758e990c
   - Figma Node ID: 56975:82087
 
 - `explore_detail_suggested_burger_1.png` - Suggested item burger image 1 (PNG, 122243 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/explore_detail_suggested_burger_1.png`
+  - Location: `assets/images/social/explore_detail_suggested_burger_1.webp`
   - Usage: ExploreProductDetailPage - suggested items carousel
   - Original Figma URL: https://www.figma.com/api/mcp/asset/c8bd8f9f-bd44-4e1a-9c08-51dbbbc2bac9
   - Figma Node ID: 56975:82115
 
 - `explore_detail_suggested_burger_2.png` - Suggested item burger image 2 (PNG, 1524929 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/explore_detail_suggested_burger_2.png`
+  - Location: `assets/images/social/explore_detail_suggested_burger_2.webp`
   - Usage: ExploreProductDetailPage - suggested items carousel
   - Original Figma URL: https://www.figma.com/api/mcp/asset/1ecf0ef4-9814-4adc-b2f7-d99db9f51ef5
   - Figma Node ID: 56975:82124
@@ -2134,19 +2134,19 @@
   - Format: SVG with white stroke, 19x20 viewBox
 
 - `explore_detail_suggested_burger_3.png` - Suggested item burger image 3 (PNG, 2344440 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/explore_detail_suggested_burger_3.png`
+  - Location: `assets/images/social/explore_detail_suggested_burger_3.webp`
   - Usage: ExploreProductDetailPage - suggested items carousel
   - Original Figma URL: https://www.figma.com/api/mcp/asset/fb08dbc7-5aac-47d1-a6b6-a7a4f0420ef3
   - Figma Node ID: 56975:82133
 
 - `explore_detail_suggested_burger_4.png` - Suggested item burger image 4 (PNG, 403630 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/explore_detail_suggested_burger_4.png`
+  - Location: `assets/images/social/explore_detail_suggested_burger_4.webp`
   - Usage: ExploreProductDetailPage - suggested items carousel
   - Original Figma URL: https://www.figma.com/api/mcp/asset/b36f7fdb-6db7-48b2-b9b4-e427871db1cb
   - Figma Node ID: 56975:82142
 
 - `explore_detail_pagination_dots.png` - Pagination dots indicator (PNG, 648 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/explore_detail_pagination_dots.png`
+  - Location: `assets/images/social/explore_detail_pagination_dots.webp`
   - Usage: ExploreProductDetailPage - image carousel pagination indicator
   - Original Figma URL: https://www.figma.com/api/mcp/asset/695d4f57-7b9c-4bac-a19f-a3228a6ac12d
   - Figma Node ID: 56975:82088
@@ -2161,7 +2161,7 @@
   - Note: Small file size, fallback to programmatic widget if needed
 
 - `explore_detail_bottom_bg.png` - Bottom background gradient (PNG, 865 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/explore_detail_bottom_bg.png`
+  - Location: `assets/images/social/explore_detail_bottom_bg.webp`
   - Usage: ExploreProductDetailPage - bottom Buy Now button background
   - Original Figma URL: https://www.figma.com/api/mcp/asset/62fc424f-24b8-44c2-a44c-a25c1e83afa8
   - Figma Node ID: 56975:82187
@@ -2204,14 +2204,14 @@
   - Format: SVG with #9DB2CE stroke, 18x25 viewBox (formatted according to project rules)
 
 - `remix_image_54.png` - Remix page main image (PNG, 1394787 bytes) ✅ DOWNLOADED (REDOWNLOADED)
-  - Location: `assets/images/social/remix_image_54.png`
+  - Location: `assets/images/social/remix_image_54.webp`
   - Usage: SocialRemixPage - Main featured image showing woman on brick wall
   - Original Figma URL: https://www.figma.com/api/mcp/asset/b3438231-76a5-4a27-b002-3b83c1e2e5d0
   - Figma Node ID: 56588:70076
   - Format: PNG image
 
 - `remix_image_55.png` - Remix page bottom image (PNG, 1394787 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/remix_image_55.png`
+  - Location: `assets/images/social/remix_image_55.webp`
   - Usage: SocialRemixPage - Bottom image in filter view state showing woman with blonde hair
   - Original Figma URL: https://www.figma.com/api/mcp/asset/982442cf-b7e2-4264-90b2-da7b39e56ad8
   - Figma Node ID: 56588:70105
@@ -2225,7 +2225,7 @@
   - Format: PNG image
 
 - `remix_composite_image.png` - Remix composite/split image (PNG, 75665 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/remix_composite_image.png`
+  - Location: `assets/images/social/remix_composite_image.webp`
   - Usage: SocialRemixPage - Composite image showing the final remix result, passed to SocialPostPreviewPage
   - Original Figma URL: https://www.figma.com/api/mcp/asset/bb9a0ca9-d9ba-4fa0-bd15-5569124a42be
   - Figma Node ID: 56588:70116
@@ -2302,7 +2302,7 @@
   - Format: SVG with white stroke, 19x17 viewBox (formatted according to project rules)
 
 - `remix_avatar_ellipse.png` - Remix avatar ellipse background (PNG, 255 bytes) ✅ DOWNLOADED
-  - Location: `assets/images/social/remix_avatar_ellipse.png`
+  - Location: `assets/images/social/remix_avatar_ellipse.svg`
   - Usage: SocialRemixPage - Upload button avatar circle background
   - Original Figma URL: https://www.figma.com/api/mcp/asset/2b570a56-4b09-473b-9fc4-4332be00ae2f
   - Figma Node ID: 56588:70085
@@ -2781,7 +2781,7 @@
 - **Figma Node ID**: 279:23958
 - **Format**: PNG
 - **Size**: 3631493 bytes
-- **Note**: Logo uses existing app logo (`assets/images/logo_ellipse.png`) as per user request, not downloaded from Figma
+- **Note**: Logo uses existing app logo (`assets/images/logo_ellipse.webp`) as per user request, not downloaded from Figma
 
 ## Restaurant Profile Page Assets (2025-01-XX)
 

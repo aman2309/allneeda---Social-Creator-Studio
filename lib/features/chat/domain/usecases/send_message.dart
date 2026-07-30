@@ -16,6 +16,7 @@ class SendMessage {
     String? text,
     String? mediaUrl,
     int? replyTo,
+    String? clientRequestId,
   }) {
     return repository.sendMessage(
       conversationId: conversationId,
@@ -23,6 +24,7 @@ class SendMessage {
       text: text,
       mediaUrl: mediaUrl,
       replyTo: replyTo,
+      clientRequestId: clientRequestId,
     );
   }
 }

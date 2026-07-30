@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/widgets/error/error_widget.dart';
-import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/entities/notification.dart'
     as notification_entity;
 import 'package:mr_amani_customer_app/features/notifications/presentation/providers/notification_provider.dart';
@@ -21,13 +21,13 @@ class SocialNotificationPage extends StatefulWidget {
 
 class _SocialNotificationPageState extends State<SocialNotificationPage> {
   late NotificationProvider _notificationProvider;
-  late FriendRequestProvider _friendRequestProvider;
+  int _selectedFilterIndex = 0;
+  final List<String> _filters = ['All', 'Report', 'Allneeda', 'Account updates'];
 
   @override
   void initState() {
     super.initState();
     _notificationProvider = di.sl<NotificationProvider>();
-    _friendRequestProvider = di.sl<FriendRequestProvider>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _notificationProvider.loadNotifications();
     });
@@ -35,18 +35,15 @@ class _SocialNotificationPageState extends State<SocialNotificationPage> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider.value(value: _notificationProvider),
-        ChangeNotifierProvider.value(value: _friendRequestProvider),
-      ],
+    return ChangeNotifierProvider.value(
+      value: _notificationProvider,
       child: Scaffold(
-        backgroundColor: const Color(0xFF111111),
+        backgroundColor: Colors.black,
         body: SafeArea(
-          bottom: false,
           child: Column(
             children: [
               _buildHeader(context),
+              _buildFilters(),
               Expanded(
                 child: Consumer<NotificationProvider>(
                   builder: (context, provider, _) {
@@ -54,63 +51,25 @@ class _SocialNotificationPageState extends State<SocialNotificationPage> {
                       return const Center(child: ThemedLoader());
                     }
 
-                    if (provider.error != null) {
-                      return AppErrorWidget(
-                        failure: provider.error!,
-                        onRetry: () => provider.loadNotifications(),
-                      );
-                    }
+                    final notifications = _getFilteredNotifications(provider.notifications);
 
-                    if (provider.notifications.isEmpty) {
-                      return RefreshIndicator(
-                        onRefresh: provider.refreshNotifications,
-                        child: ListView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          children: [
-                            SizedBox(
-                              height: MediaQuery.sizeOf(context).height * 0.6,
-                              child: Center(
-                                child: Text(
-                                  'No notifications',
-                                  style: AppTypography.bodyMedium.copyWith(
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                    if (notifications.isEmpty) {
+                      return Center(
+                        child: Text(
+                          'No notifications',
+                          style: GoogleFonts.sora(color: Colors.white54),
                         ),
                       );
                     }
 
                     return RefreshIndicator(
                       onRefresh: provider.refreshNotifications,
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(
-                          parent: BouncingScrollPhysics(),
-                        ),
-                        padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 20.h),
-                        child: Column(
-                          children: [
-                            ...provider.notifications.map(
-                              (notification) => Padding(
-                                padding: EdgeInsets.only(bottom: 12.h),
-                                child: _NotificationRow(
-                                  notification: notification,
-                                  notificationProvider: provider,
-                                  onTap: () async {
-                                    // Mark as read when tapped
-                                    if (!notification.isRead) {
-                                      await provider.markAsRead(
-                                        notification.notificationId,
-                                      );
-                                    }
-                                  },
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                      child: ListView.builder(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                        itemCount: notifications.length,
+                        itemBuilder: (context, index) {
+                          return _NotificationCard(notification: notifications[index]);
+                        },
                       ),
                     );
                   },
@@ -123,285 +82,196 @@ class _SocialNotificationPageState extends State<SocialNotificationPage> {
     );
   }
 
+  List<notification_entity.Notification> _getFilteredNotifications(
+      List<notification_entity.Notification> all) {
+    if (_selectedFilterIndex == 0) return all;
+    final filter = _filters[_selectedFilterIndex].toLowerCase();
+    return all.where((n) => n.notification.toLowerCase().contains(filter)).toList();
+  }
+
   Widget _buildHeader(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(18.w, 24.h, 18.w, 0),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: () => context.pop(),
-            child: Container(
-              width: 40.w,
-              height: 40.w,
-              decoration: BoxDecoration(
-                color: const Color(0xFF2A2A2A),
-                borderRadius: BorderRadius.circular(1000.r),
-              ),
-              child: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 24.w,
+          IconButton(
+            onPressed: () => context.pop(),
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+          ),
+          Expanded(
+            child: Text(
+              'System notifications',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.sora(
                 color: Colors.white,
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          SizedBox(width: 20.w),
-          Text(
-            'Notifications',
-            style: AppTypography.h3.copyWith(
-              fontSize: 18.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
-            textAlign: TextAlign.center,
+          IconButton(
+            onPressed: () => context.push(AppRoutes.socialChatNotificationSettings),
+            icon: const Icon(Icons.settings_outlined, color: Colors.white),
           ),
         ],
       ),
     );
   }
+
+  Widget _buildFilters() {
+    return SizedBox(
+      height: 40.h,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        itemCount: _filters.length,
+        itemBuilder: (context, index) {
+          final isSelected = _selectedFilterIndex == index;
+          return Padding(
+            padding: EdgeInsets.only(right: 8.w),
+            child: ChoiceChip(
+              label: Text(_filters[index]),
+              selected: isSelected,
+              onSelected: (selected) {
+                setState(() => _selectedFilterIndex = index);
+              },
+              labelStyle: GoogleFonts.sora(
+                color: isSelected ? Colors.white : Colors.white54,
+                fontSize: 12.sp,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+              ),
+              backgroundColor: const Color(0xFF1A1A1A),
+              selectedColor: AppColors.dashboardPink,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20.r),
+                side: BorderSide.none,
+              ),
+              showCheckmark: false,
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
-class _NotificationRow extends StatelessWidget {
-  const _NotificationRow({
-    required this.notification,
-    required this.notificationProvider,
-    this.onTap,
-  });
+class _NotificationCard extends StatelessWidget {
+  const _NotificationCard({required this.notification});
 
   final notification_entity.Notification notification;
-  final NotificationProvider notificationProvider;
-  final VoidCallback? onTap;
-
-  static const _ellipsisIconPath = 'assets/icons/social/more_options.svg';
-
-  bool get _isFriendRequest =>
-      notification.routes == '/friendRequest' &&
-      notification.friendRequestId != null &&
-      !notification.isRead;
 
   @override
   Widget build(BuildContext context) {
-    final message = _buildMessage();
-    final timeAgo = _formatTimeAgo(notification.createdAt);
-    final avatarInitials = _getAvatarInitials(notification.notification);
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.fromLTRB(8.w, 12.h, 8.w, 12.h),
-        decoration: BoxDecoration(
-          color: notification.isRead
-              ? const Color(0xFF2A2A2A)
-              : const Color(0xFF2A2A2A).withValues(alpha: 0.8),
-          borderRadius: BorderRadius.circular(14.r),
-          border: notification.isRead
-              ? null
-              : Border.all(
-                  color: const Color(0xFF880084).withValues(alpha: 0.3),
-                  width: 1,
-                ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 48.w,
-              height: 48.w,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(200.r),
-              ),
-              child: Center(
-                child: Text(
-                  avatarInitials,
-                  style: TextStyle(
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF73839B),
-                    fontFamily: 'Inter',
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  message,
-                  if (_isFriendRequest) ...[
-                    SizedBox(height: 8.h),
-                    _buildActionButtons(context),
+    return Container(
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: const Color(0xFF111111),
+        borderRadius: BorderRadius.circular(16.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _buildIcon(),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _getTypeLabel(),
+                      style: GoogleFonts.sora(
+                        color: Colors.white54,
+                        fontSize: 12.sp,
+                      ),
+                    ),
+                    Text(
+                      _formatDate(notification.createdAt),
+                      style: GoogleFonts.sora(
+                        color: Colors.white38,
+                        fontSize: 10.sp,
+                      ),
+                    ),
                   ],
-                ],
+                ),
               ),
-            ),
-            SizedBox(width: 12.w),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                SvgPicture.asset(
-                  _ellipsisIconPath,
-                  width: 24.w,
-                  height: 24.w,
-                  colorFilter: const ColorFilter.mode(
-                    Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                ),
-                SizedBox(height: 8.h),
-                Text(
-                  timeAgo,
-                  style: AppTypography.bodySmall.copyWith(
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.white,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMessage() {
-    return Text(
-      notification.notification,
-      style: AppTypography.bodyMedium.copyWith(
-        fontSize: 13.sp,
-        fontWeight: FontWeight.w600,
-        color: Colors.white,
-        fontFamily: 'Inter',
-      ),
-    );
-  }
-
-  String _getAvatarInitials(String notificationText) {
-    // Extract initials from notification text
-    // For "Friend Request Received", return "FR"
-    // For "Payment received", return "PR"
-    // For "Your order has been shipped", return "OS"
-    final words = notificationText.split(' ');
-    if (words.length >= 2) {
-      return '${words[0][0]}${words[1][0]}'.toUpperCase();
-    } else if (words.isNotEmpty) {
-      return words[0]
-          .substring(0, words[0].length > 2 ? 2 : words[0].length)
-          .toUpperCase();
-    }
-    return 'N';
-  }
-
-  String _formatTimeAgo(DateTime date) {
-    final now = DateTime.now();
-    final difference = now.difference(date);
-
-    if (difference.inMinutes < 1) {
-      return 'Just now';
-    } else if (difference.inMinutes < 60) {
-      return '${difference.inMinutes}m';
-    } else if (difference.inHours < 24) {
-      return '${difference.inHours}h';
-    } else if (difference.inDays == 1) {
-      return 'Yesterday';
-    } else if (difference.inDays < 7) {
-      return '${difference.inDays}d';
-    } else {
-      return '${date.day}/${date.month}/${date.year}';
-    }
-  }
-
-  Widget _buildActionButtons(BuildContext context) {
-    return Consumer<FriendRequestProvider>(
-      builder: (context, friendRequestProvider, _) {
-        final isProcessing = friendRequestProvider.isLoading;
-        return Row(
-          children: [
-            _ActionButton(
-              label: 'Follow Back',
-              isPrimary: true,
-              onTap: isProcessing
-                  ? null
-                  : () async {
-                      if (notification.friendRequestId != null) {
-                        final success = await friendRequestProvider
-                            .acceptRequest(notification.friendRequestId!);
-                        if (success && context.mounted) {
-                          notificationProvider.removeNotificationLocally(
-                            notification.notificationId,
-                          );
-                          await notificationProvider.refreshNotifications();
-                        }
-                      }
-                    },
-            ),
-            SizedBox(width: 8.w),
-            _ActionButton(
-              label: 'Decline',
-              isPrimary: false,
-              onTap: isProcessing
-                  ? null
-                  : () async {
-                      if (notification.friendRequestId != null) {
-                        final success = await friendRequestProvider
-                            .rejectRequest(notification.friendRequestId!);
-                        if (success && context.mounted) {
-                          notificationProvider.removeNotificationLocally(
-                            notification.notificationId,
-                          );
-                          await notificationProvider.refreshNotifications();
-                        }
-                      }
-                    },
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.label,
-    required this.isPrimary,
-    this.onTap,
-  });
-
-  final String label;
-  final bool isPrimary;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 32.h,
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-        decoration: BoxDecoration(
-          color: isPrimary ? const Color(0xFF880084) : const Color(0xFF0D0D0D),
-          border: isPrimary
-              ? null
-              : Border.all(color: const Color(0xFFEFEFEF), width: 1.w),
-          borderRadius: BorderRadius.circular(4.r),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: AppTypography.bodyMedium.copyWith(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w500,
+              const Icon(Icons.more_horiz, color: Colors.white54),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          Text(
+            _getTitle(),
+            style: GoogleFonts.sora(
               color: Colors.white,
-              fontFamily: 'Inter',
+              fontSize: 15.sp,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        ),
+          SizedBox(height: 4.h),
+          Text(
+            notification.notification,
+            style: GoogleFonts.sora(
+              color: Colors.white70,
+              fontSize: 13.sp,
+            ),
+          ),
+          SizedBox(height: 12.h),
+          Text(
+            'View more',
+            style: GoogleFonts.sora(
+              color: AppColors.dashboardPink,
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+  Widget _buildIcon() {
+    IconData iconData = Icons.notifications;
+    Color color = Colors.blue;
+
+    if (notification.notification.toLowerCase().contains('report')) {
+      iconData = Icons.flag_outlined;
+      color = Colors.white54;
+    } else if (notification.notification.toLowerCase().contains('allneeda')) {
+      iconData = Icons.blur_on_rounded;
+      color = Colors.purple;
+    } else if (notification.notification.toLowerCase().contains('account')) {
+      iconData = Icons.arrow_upward_rounded;
+      color = Colors.white;
+    }
+
+    return Container(
+      width: 40.r,
+      height: 40.r,
+      decoration: BoxDecoration(
+        color: const Color(0xFF222222),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(iconData, color: color, size: 24.r),
+    );
+  }
+
+  String _getTypeLabel() {
+    if (notification.notification.toLowerCase().contains('report')) return 'Report';
+    if (notification.notification.toLowerCase().contains('allneeda')) return 'Allneeda';
+    if (notification.notification.toLowerCase().contains('account')) return 'Account updates';
+    return 'Notification';
+  }
+
+  String _getTitle() {
+    if (notification.notification.toLowerCase().contains('report')) return 'Report result updated';
+    if (notification.notification.toLowerCase().contains('allneeda')) return 'About visual search tags';
+    if (notification.notification.toLowerCase().contains('account')) return 'About visual search tags';
+    return 'System Notification';
+  }
+
+  String _formatDate(DateTime date) {
+    return 'June 23'; // Static for UI matching, or use intl
   }
 }

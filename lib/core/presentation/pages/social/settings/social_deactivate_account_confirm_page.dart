@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
@@ -100,7 +101,7 @@ class _ShieldIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Image.asset(
-        'assets/icons/social/deactivate_shield.png',
+        'assets/icons/social/deactivate_shield.webp',
         width: 70.w,
         height: 70.w,
         fit: BoxFit.contain,
@@ -113,12 +114,12 @@ class _WarningIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Image.asset(
-        'assets/icons/social/deactivate_warning_ellipse.png',
+      child: SvgPicture.asset(
+        'assets/icons/social/deactivate_warning_ellipse.svg',
         width: 114.w,
         height: 114.w,
         fit: BoxFit.contain,
-        errorBuilder: (context, error, stackTrace) {
+        placeholderBuilder: (context) {
           // Fallback to programmatic warning icon if asset not found
           return Container(
             width: 114.w,

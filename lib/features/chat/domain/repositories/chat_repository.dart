@@ -16,6 +16,7 @@ abstract class ChatRepository {
     int page = 1,
     int limit = 20,
     String? search,
+    bool archived = false,
   });
 
   Future<Either<Failure, ChatConversation>> createOneToOne({
@@ -29,8 +30,22 @@ abstract class ChatRepository {
     required int currentUserId,
   });
 
+  Future<Either<Failure, ChatConversation>> addGroupMembers({
+    required int conversationId,
+    required String groupName,
+    required List<int> participantIds,
+    required int currentUserId,
+  });
+
   Future<Either<Failure, List<ChatMessage>>> getChatHistory({
     required int conversationId,
+    int page = 1,
+    int limit = 30,
+  });
+
+  Future<Either<Failure, List<ChatMessage>>> searchMessages({
+    required int conversationId,
+    required String query,
     int page = 1,
     int limit = 30,
   });
@@ -44,9 +59,29 @@ abstract class ChatRepository {
     String? text,
     String? mediaUrl,
     int? replyTo,
+    String? clientRequestId,
   });
 
   Future<Either<Failure, void>> markRead(int conversationId);
+  Future<Either<Failure, void>> markAllRead({List<int>? conversationIds});
+  Future<Either<Failure, void>> deleteMessage(
+    int messageId, {
+    String scope = 'everyone',
+  });
+  Future<Either<Failure, void>> setReaction(int messageId, String emoji);
+  Future<Either<Failure, void>> removeReaction(int messageId);
+  Future<Either<Failure, void>> setArchived({
+    required int conversationId,
+    required bool archived,
+    bool keepArchivedOnNewMessage = false,
+  });
+  Future<Either<Failure, void>> setLocked({
+    required int conversationId,
+    required bool locked,
+  });
+  Future<Either<Failure, void>> bulkDeleteConversations(
+    List<int> conversationIds,
+  );
 
   Future<Either<Failure, void>> setMuted({
     required int conversationId,
@@ -80,6 +115,8 @@ abstract class ChatRepository {
   Stream<Map<String, dynamic>> userTyping();
   Stream<Map<String, dynamic>> readAcknowledged();
   Stream<Map<String, dynamic>> messageDeleted();
+  Stream<Map<String, dynamic>> messageDelivered();
+  Stream<Map<String, dynamic>> messageReaction();
   Stream<Map<String, dynamic>> conversationDeleted();
   Stream<bool> connectionStatus();
   Stream<String> errors();

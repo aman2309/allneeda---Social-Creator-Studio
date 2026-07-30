@@ -9,13 +9,13 @@ class SocialChooseWallpaperPage extends StatelessWidget {
   const SocialChooseWallpaperPage({super.key});
 
   static const _wallpaperPaths = [
-    'assets/images/social/chat_wallpaper_road.png',
-    'assets/images/social/chat_wallpaper_mountains.png',
-    'assets/images/social/chat_wallpaper_flowers.png',
-    'assets/images/social/chat_wallpaper_space.png',
-    'assets/images/social/chat_wallpaper_waves.png',
+    'assets/images/social/chat_wallpaper_road.webp',
+    'assets/images/social/chat_wallpaper_mountains.webp',
+    'assets/images/social/chat_wallpaper_flowers.webp',
+    'assets/images/social/chat_wallpaper_space.webp',
+    'assets/images/social/chat_wallpaper_waves.webp',
     // Duplicate waves wallpaper to match Figma layout (middle-right & bottom-left)
-    'assets/images/social/chat_wallpaper_waves.png',
+    'assets/images/social/chat_wallpaper_waves.webp',
   ];
 
   @override

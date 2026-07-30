@@ -49,7 +49,7 @@ class GroupScreen extends StatelessWidget {
               children: [
                 /// IMAGE
                 Image.asset(
-                  "assets/images/social/challenge/group.png",
+                  "assets/images/social/challenge/group.webp",
                   width: 95.w,
                   height: 95.w,
                 ),

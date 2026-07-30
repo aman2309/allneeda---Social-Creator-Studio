@@ -256,7 +256,7 @@ class LiveGiftSelectionBottomSheet extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Image.asset(
-                  "assets/icons/live/coin.png",
+                  "assets/icons/live/coin.webp",
                   width: 14.w,
                   height: 14.w,
                 ),

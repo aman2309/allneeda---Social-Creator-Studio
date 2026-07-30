@@ -17,6 +17,39 @@ class ManageChatConversation {
   Future<Either<Failure, void>> markRead(int conversationId) =>
       repository.markRead(conversationId);
 
+  Future<Either<Failure, void>> markAllRead({List<int>? conversationIds}) =>
+      repository.markAllRead(conversationIds: conversationIds);
+
+  Future<Either<Failure, void>> deleteMessage(
+    int messageId, {
+    String scope = 'everyone',
+  }) => repository.deleteMessage(messageId, scope: scope);
+
+  Future<Either<Failure, void>> setReaction(int messageId, String emoji) =>
+      repository.setReaction(messageId, emoji);
+
+  Future<Either<Failure, void>> removeReaction(int messageId) =>
+      repository.removeReaction(messageId);
+
+  Future<Either<Failure, void>> setArchived(
+    int conversationId,
+    bool archived, {
+    bool keepArchivedOnNewMessage = false,
+  }) {
+    return repository.setArchived(
+      conversationId: conversationId,
+      archived: archived,
+      keepArchivedOnNewMessage: keepArchivedOnNewMessage,
+    );
+  }
+
+  Future<Either<Failure, void>> setLocked(int conversationId, bool locked) {
+    return repository.setLocked(conversationId: conversationId, locked: locked);
+  }
+
+  Future<Either<Failure, void>> bulkDelete(List<int> conversationIds) =>
+      repository.bulkDeleteConversations(conversationIds);
+
   Future<Either<Failure, void>> setMuted(int conversationId, bool muted) {
     return repository.setMuted(conversationId: conversationId, muted: muted);
   }

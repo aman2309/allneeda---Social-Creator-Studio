@@ -9,13 +9,13 @@ class SocialMoodsPage extends StatelessWidget {
   const SocialMoodsPage({super.key});
 
   static const String _emojiImagePath =
-      'assets/images/social/mood_emoji_small.png';
+      'assets/images/social/mood_emoji_small.webp';
   static const String _friendAvatar1Path =
-      'assets/images/social/friend_avatar_stephen.png';
+      'assets/images/social/friend_avatar_stephen.webp';
   static const String _friendAvatar2Path =
-      'assets/images/social/friend_avatar_erin.png';
+      'assets/images/social/friend_avatar_erin.webp';
   static const String _friendAvatar3Path =
-      'assets/images/social/friend_avatar_daisy.png';
+      'assets/images/social/friend_avatar_daisy.webp';
 
   @override
   Widget build(BuildContext context) {
@@ -301,7 +301,7 @@ class SocialMoodsPage extends StatelessWidget {
                       mood: 'Sad',
                       intensity: 'High',
                       time: '9:40 AM',
-                      emojiImagePath: 'assets/images/social/sad_emoji.png',
+                      emojiImagePath: 'assets/images/social/sad_emoji.webp',
                       description:
                           'Your words and tone suggest excitement and happiness. You seem motivated and ready for the day',
                       isHighlighted: false,
@@ -314,7 +314,7 @@ class SocialMoodsPage extends StatelessWidget {
                       mood: 'Stressed',
                       intensity: 'High',
                       time: '9:40 AM',
-                      emojiImagePath: 'assets/images/social/sad_emoji.png',
+                      emojiImagePath: 'assets/images/social/sad_emoji.webp',
                       description:
                           'Your words and tone suggest excitement and happiness. You seem motivated and ready for the day',
                       isHighlighted: false,
@@ -328,7 +328,7 @@ class SocialMoodsPage extends StatelessWidget {
                       intensity: 'High',
                       time: '9:40 AM',
                       emojiImagePath:
-                          'assets/images/social/ar_visual_emoji.png',
+                          'assets/images/social/ar_visual_emoji.webp',
                       description:
                           'Your words and tone suggest excitement and happiness. You seem motivated and ready for the day',
                       isHighlighted: true,
@@ -349,7 +349,7 @@ class SocialMoodsPage extends StatelessWidget {
       barrierColor: Colors.black.withOpacity(0.7),
       builder: (context) => const _MoodVisualDialog(
         moodName: 'Joyful',
-        emojiImagePath: 'assets/images/social/ar_visual_emoji.png',
+        emojiImagePath: 'assets/images/social/ar_visual_emoji.webp',
         description:
             'Your words and tone suggest excitement and happiness. You seem motivated and ready for the day',
       ),

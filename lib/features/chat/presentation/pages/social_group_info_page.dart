@@ -10,7 +10,8 @@ import 'package:mr_amani_customer_app/features/chat/presentation/providers/chat_
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
-import 'social_chat_detail_page.dart';
+import 'social_create_group_page.dart';
+import 'social_group_management_pages.dart';
 
 class SocialGroupInfoArgs {
   const SocialGroupInfoArgs({
@@ -76,9 +77,16 @@ class SocialGroupInfoPage extends StatelessWidget {
                     ),
                   ),
                   TextButton(
-                    onPressed: () => _showUnavailable(
-                      context,
-                      'Group editing needs the group-update API.',
+                    onPressed: () => context.push(
+                      AppRoutes.socialEditGroupInfo,
+                      extra: SocialGroupManagementArgs(
+                        conversationId: args.conversationId,
+                        groupName:
+                            conversation?.otherUserName ?? args.groupName,
+                        groupAvatar:
+                            conversation?.otherUserAvatar ?? args.groupAvatar,
+                        participants: participants,
+                      ),
                     ),
                     child: Text(
                       'Edit group info',
@@ -96,9 +104,11 @@ class SocialGroupInfoPage extends StatelessWidget {
                       _RoundAction(
                         icon: Icons.person_add_alt_1_outlined,
                         label: 'Add people',
-                        onTap: () => _showUnavailable(
+                        onTap: () => _openAddMembers(
                           context,
-                          'Adding members needs the group-members API.',
+                          groupName:
+                              conversation?.otherUserName ?? args.groupName,
+                          participants: participants,
                         ),
                       ),
                       SizedBox(width: 26.w),
@@ -113,14 +123,15 @@ class SocialGroupInfoPage extends StatelessWidget {
                         icon: Icons.search,
                         label: 'Search',
                         onTap: () => context.push(
-                          AppRoutes.socialMessageDetail,
-                          extra: SocialChatDetailArgs(
-                            contactName: args.groupName,
+                          AppRoutes.socialGroupMessageSearch,
+                          extra: SocialGroupManagementArgs(
                             conversationId: args.conversationId,
-                            avatarAsset: args.groupAvatar,
-                            isGroup: true,
+                            groupName:
+                                conversation?.otherUserName ?? args.groupName,
+                            groupAvatar:
+                                conversation?.otherUserAvatar ??
+                                args.groupAvatar,
                             participants: participants,
-                            showSearchBar: true,
                           ),
                         ),
                       ),
@@ -130,6 +141,9 @@ class SocialGroupInfoPage extends StatelessWidget {
                   _SettingsCard(
                     muted: conversation?.muted ?? false,
                     pinned: conversation?.isPinned ?? false,
+                    showManage:
+                        conversation?.isOwner == true ||
+                        conversation?.isAdmin == true,
                     onMute: (value) => provider.setConversationMuted(
                       args.conversationId,
                       value,
@@ -142,9 +156,16 @@ class SocialGroupInfoPage extends StatelessWidget {
                       args.conversationId,
                       reason: 'Group report',
                     ),
-                    onManage: () => _showUnavailable(
-                      context,
-                      'Group management needs the group-members API.',
+                    onManage: () => context.push(
+                      AppRoutes.socialManageGroup,
+                      extra: SocialGroupManagementArgs(
+                        conversationId: args.conversationId,
+                        groupName:
+                            conversation?.otherUserName ?? args.groupName,
+                        groupAvatar:
+                            conversation?.otherUserAvatar ?? args.groupAvatar,
+                        participants: participants,
+                      ),
                     ),
                   ),
                   SizedBox(height: 14.h),
@@ -178,41 +199,55 @@ class SocialGroupInfoPage extends StatelessWidget {
     );
   }
 
-  void _showUnavailable(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+  Future<void> _openAddMembers(
+    BuildContext context, {
+    required String groupName,
+    required List<ChatParticipant> participants,
+  }) async {
+    await context.push<bool>(
+      AppRoutes.socialCreateGroup,
+      extra: SocialAddGroupMembersArgs(
+        conversationId: args.conversationId,
+        groupName: groupName,
+        existingParticipants: participants,
+      ),
+    );
   }
 
   Future<void> _confirmLeave(
     BuildContext context,
     ChatProvider provider,
   ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF111111),
-        title: Text(
-          'Leave group?',
-          style: GoogleFonts.poppins(color: Colors.white),
-        ),
-        content: Text(
-          'You will stop receiving messages from this group.',
-          style: GoogleFonts.poppins(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Leave', style: GoogleFonts.poppins(color: Colors.red)),
-          ),
-        ],
-      ),
+    final conversation = provider.conversations
+        .where((item) => item.conversationId == args.conversationId)
+        .firstOrNull;
+    final decision = await showLeaveGroupDialog(
+      context,
+      isOwner: conversation?.isOwner ?? false,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!context.mounted || decision == null) return;
+    if (decision == LeaveGroupDecision.chooseOwner) {
+      final selected = await Navigator.push<List<ChatParticipant>>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => SocialGroupMemberSelectorPage(
+            title: 'Choose group owner',
+            actionLabel: 'Choose',
+            maximumSelection: 1,
+            participants: (conversation?.participants ?? args.participants)
+                .where((participant) => !participant.isOwner)
+                .toList(growable: false),
+          ),
+        ),
+      );
+      if (selected == null || selected.isEmpty || !context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ownership transfer awaits the group-role API.'),
+        ),
+      );
+      return;
+    }
     provider.removeConversationLocally(args.conversationId);
     context.go(AppRoutes.socialMessages);
   }
@@ -261,6 +296,7 @@ class _SettingsCard extends StatelessWidget {
   const _SettingsCard({
     required this.muted,
     required this.pinned,
+    required this.showManage,
     required this.onMute,
     required this.onPin,
     required this.onReport,
@@ -269,6 +305,7 @@ class _SettingsCard extends StatelessWidget {
 
   final bool muted;
   final bool pinned;
+  final bool showManage;
   final ValueChanged<bool> onMute;
   final ValueChanged<bool> onPin;
   final VoidCallback onReport;
@@ -308,11 +345,12 @@ class _SettingsCard extends StatelessWidget {
             label: 'Report',
             onTap: onReport,
           ),
-          _SettingRow(
-            icon: Icons.settings_outlined,
-            label: 'Manage group',
-            onTap: onManage,
-          ),
+          if (showManage)
+            _SettingRow(
+              icon: Icons.settings_outlined,
+              label: 'Manage group',
+              onTap: onManage,
+            ),
         ],
       ),
     );
@@ -384,38 +422,48 @@ class _MemberTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
-      child: Row(
-        children: [
-          _MemberAvatar(member: member, size: 46.w),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Text(
-              member.name,
-              style: GoogleFonts.poppins(color: Colors.white, fontSize: 15.sp),
-            ),
-          ),
-          if (member.isOwner || member.isAdmin)
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-              decoration: BoxDecoration(
-                color: const Color(0xFF111111),
-                borderRadius: BorderRadius.circular(18.r),
+      child: InkWell(
+        onTap: member.userId <= 0
+            ? null
+            : () => context.push(
+                AppRoutes.socialUserProfile,
+                extra: {
+                  'userId': member.userId.toString(),
+                  'userName': member.name,
+                  'userAvatar': member.avatar ?? '',
+                  'isOwnProfile': false,
+                },
               ),
+        borderRadius: BorderRadius.circular(12.r),
+        child: Row(
+          children: [
+            _MemberAvatar(member: member, size: 46.w),
+            SizedBox(width: 12.w),
+            Expanded(
               child: Text(
-                member.isOwner ? 'Owner' : 'Admin',
-                style: GoogleFonts.poppins(color: Colors.white70),
+                member.name,
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: 15.sp,
+                ),
               ),
-            )
-          else
-            OutlinedButton(
-              onPressed: () {},
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white24),
-              ),
-              child: const Text('Message'),
             ),
-        ],
+            if (member.isOwner || member.isAdmin)
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF111111),
+                  borderRadius: BorderRadius.circular(18.r),
+                ),
+                child: Text(
+                  member.isOwner ? 'Owner' : 'Admin',
+                  style: GoogleFonts.poppins(color: Colors.white70),
+                ),
+              )
+            else
+              const Icon(Icons.chevron_right, color: Colors.white54),
+          ],
+        ),
       ),
     );
   }

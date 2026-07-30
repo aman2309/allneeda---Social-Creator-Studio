@@ -91,7 +91,7 @@ class _AuthWelcomePageState extends State<AuthWelcomePage> {
                       width: 300.w,
                       height: 275.h,
                       child: Image.asset(
-                        'assets/images/auth_welcome_shopping_illustration.png',
+                        'assets/images/auth_welcome_shopping_illustration.webp',
                         fit: BoxFit.contain,
                         errorBuilder: (context, error, stackTrace) {
                           return Container(

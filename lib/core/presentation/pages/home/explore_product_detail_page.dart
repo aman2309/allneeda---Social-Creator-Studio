@@ -112,7 +112,7 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
       child: Center(
         child: Image.asset(
           widget.productImage ??
-              'assets/images/social/explore_detail_product_pizza.png',
+              'assets/images/social/explore_detail_product_pizza.webp',
           fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) {
             return Container(
@@ -137,7 +137,7 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
         height: 6.h,
         width: 58.w,
         child: Image.asset(
-          'assets/images/social/explore_detail_pagination_dots.png',
+          'assets/images/social/explore_detail_pagination_dots.webp',
           fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) {
             return Row(
@@ -182,11 +182,11 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
   Widget _buildThumbnailImages() {
     final thumbnails = [
       widget.productImage ??
-          'assets/images/social/explore_detail_product_pizza.png',
+          'assets/images/social/explore_detail_product_pizza.webp',
       widget.productImage ??
-          'assets/images/social/explore_detail_product_pizza.png',
+          'assets/images/social/explore_detail_product_pizza.webp',
       widget.productImage ??
-          'assets/images/social/explore_detail_product_pizza.png',
+          'assets/images/social/explore_detail_product_pizza.webp',
     ];
 
     return Center(
@@ -300,22 +300,22 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
   Widget _buildSuggestedItems() {
     final suggestedItems = [
       {
-        'image': 'assets/images/social/explore_detail_suggested_burger_1.png',
+        'image': 'assets/images/social/explore_detail_suggested_burger_1.webp',
         'name': 'Burger',
         'price': '\$ 19.99',
       },
       {
-        'image': 'assets/images/social/explore_detail_suggested_burger_2.png',
+        'image': 'assets/images/social/explore_detail_suggested_burger_2.webp',
         'name': 'Burger',
         'price': '\$ 19.99',
       },
       {
-        'image': 'assets/images/social/explore_detail_suggested_burger_3.png',
+        'image': 'assets/images/social/explore_detail_suggested_burger_3.webp',
         'name': 'Burger',
         'price': '\$ 19.99',
       },
       {
-        'image': 'assets/images/social/explore_detail_suggested_burger_4.png',
+        'image': 'assets/images/social/explore_detail_suggested_burger_4.webp',
         'name': 'Burger',
         'price': '\$ 19.99',
       },
@@ -514,7 +514,7 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
           children: [
             Positioned.fill(
               child: Image.asset(
-                'assets/images/social/explore_detail_bottom_bg.png',
+                'assets/images/social/explore_detail_bottom_bg.webp',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return Container(color: const Color(0xFF111111));

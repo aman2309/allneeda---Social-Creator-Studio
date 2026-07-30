@@ -596,7 +596,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                                     child: Padding(
                                       padding: EdgeInsets.all(12.w),
                                       child: Image.asset(
-                                        "assets/icons/live/mic.png",
+                                        "assets/icons/live/mic.webp",
                                         fit: BoxFit.contain,
                                       ),
                                     ),

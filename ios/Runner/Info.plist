@@ -52,7 +52,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Camera access is required for AR filters</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Microphone access is required for video recording</string>
+	<string>Microphone access is required for voice messages, calls, and video recording</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app needs access to photo library to select images</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

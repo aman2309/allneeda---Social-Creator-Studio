@@ -11,13 +11,13 @@ class TrendingChallengesSection extends StatelessWidget {
     TrendingChallengeModel(
       title: "Do you like burger ?",
       users: "223k users",
-      image: "assets/images/social/challenge/burger.png",
+      image: "assets/images/social/challenge/burger.webp",
     ),
 
     TrendingChallengeModel(
       title: "Pizza vs Burger",
       users: "223k users",
-      image: "assets/images/social/challenge/pizza.png",
+      image: "assets/images/social/challenge/pizza.webp",
     ),
   ];
 

@@ -36,29 +36,19 @@ import 'package:mr_amani_customer_app/core/presentation/pages/settings/choose_ap
 import 'package:mr_amani_customer_app/core/presentation/pages/settings/invite_refer_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/settings/invite_send_to_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/settings/language_selection_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_archive_chat_settings_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_audio_call_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_audio_record_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_call_args.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_backup_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_blocked_contacts_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_detail_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_group_privacy_settings_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_last_seen_online_settings_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_lock_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_lock_settings_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_notification_settings_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_privacy_settings_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_profile_edit_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_settings_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_wallpaper_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_choose_wallpaper_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_contact_info_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_create_group_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_group_info_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_group_management_pages.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_messages_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_transfer_chats_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_video_call_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_report_details_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_forward_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_explore_page.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_streams_page.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_viewing_page.dart';
@@ -164,7 +154,6 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/so
 import 'package:mr_amani_customer_app/core/presentation/pages/social/story/story_view_page.dart'
     show StoryViewPage, UserStoryGroup;
 import 'package:mr_amani_customer_app/core/presentation/pages/support/camera_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/support_chat_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/support/contact_support_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/support/faq_detail_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/support/faq_page.dart';
@@ -603,7 +592,6 @@ class AppRouter {
             draft: extra?['draft'] as ReelDraftModel?,
             isEdit: extra?['isEdit'] ?? false,
             reelDraftPostId: extra?['reelDraftPostId'],
-
           );
         },
       ),
@@ -648,7 +636,6 @@ class AppRouter {
             draft: extra?['draft'] as ReelDraftModel?,
             isEdit: extra?['isEdit'] ?? false,
             reelDraftPostId: extra?['reelDraftPostId'],
-
           );
         },
       ),
@@ -671,7 +658,6 @@ class AppRouter {
             draft: extra?['draft'] as ReelDraftModel?,
             isEdit: extra?['isEdit'] ?? false,
             reelDraftPostId: extra?['reelDraftPostId'],
-
           );
         },
       ),
@@ -694,7 +680,6 @@ class AppRouter {
             draft: extra?['draft'] as ReelDraftModel?,
             isEdit: extra?['isEdit'] ?? false,
             reelDraftPostId: extra?['reelDraftPostId'],
-
           );
         },
       ),
@@ -976,11 +961,13 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.socialCreateGroup,
         name: 'socialCreateGroup',
-        builder: (context, state) => SocialCreateGroupPage(
-          initialParticipant: state.extra is ChatParticipant
-              ? state.extra as ChatParticipant
-              : null,
-        ),
+        builder: (context, state) {
+          final extra = state.extra;
+          return SocialCreateGroupPage(
+            initialParticipant: extra is ChatParticipant ? extra : null,
+            addMembersArgs: extra is SocialAddGroupMembersArgs ? extra : null,
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.socialGroupInfo,
@@ -988,6 +975,45 @@ class AppRouter {
         builder: (context, state) {
           final args = state.extra as SocialGroupInfoArgs;
           return SocialGroupInfoPage(args: args);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.socialEditGroupInfo,
+        name: 'socialEditGroupInfo',
+        builder: (context, state) => SocialEditGroupInfoPage(
+          args: state.extra as SocialGroupManagementArgs,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.socialManageGroup,
+        name: 'socialManageGroup',
+        builder: (context, state) => SocialManageGroupPage(
+          args: state.extra as SocialGroupManagementArgs,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.socialGroupPermissions,
+        name: 'socialGroupPermissions',
+        builder: (context, state) => SocialGroupPermissionsPage(
+          args: state.extra as SocialGroupManagementArgs,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.socialGroupMembers,
+        name: 'socialGroupMembers',
+        builder: (context, state) => SocialGroupMembersPage(
+          args: state.extra as SocialGroupManagementArgs,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.socialGroupMessageSearch,
+        name: 'socialGroupMessageSearch',
+        builder: (context, state) {
+          final args = state.extra as SocialGroupManagementArgs;
+          return SocialGroupMessageSearchPage(
+            conversationId: args.conversationId,
+            groupName: args.groupName,
+          );
         },
       ),
       GoRoute(
@@ -1005,26 +1031,6 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path: AppRoutes.socialAudioCall,
-        name: 'socialAudioCall',
-        builder: (context, state) {
-          final args =
-              state.extra as SocialCallPageArgs? ??
-              const SocialCallPageArgs(contactName: 'John Smith');
-          return SocialAudioCallPage(args: args);
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.socialVideoCall,
-        name: 'socialVideoCall',
-        builder: (context, state) {
-          final args =
-              state.extra as SocialCallPageArgs? ??
-              const SocialCallPageArgs(contactName: 'John Smith');
-          return SocialVideoCallPage(args: args);
-        },
-      ),
-      GoRoute(
         path: AppRoutes.socialMessages,
         name: 'socialMessages',
         builder: (context, state) => const SocialMessagesPage(),
@@ -1035,35 +1041,22 @@ class AppRouter {
         builder: (context, state) => const SocialChatSettingsPage(),
       ),
       GoRoute(
-        path: AppRoutes.socialChatPrivacySettings,
-        name: 'socialChatPrivacySettings',
-        builder: (context, state) => const SocialChatPrivacySettingsPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialChatBlockedContacts,
-        name: 'socialChatBlockedContacts',
-        builder: (context, state) => const SocialChatBlockedContactsPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialChatGroupPrivacySettings,
-        name: 'socialChatGroupPrivacySettings',
-        builder: (context, state) => const SocialChatGroupPrivacySettingsPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialChatLastSeenOnlineSettings,
-        name: 'socialChatLastSeenOnlineSettings',
-        builder: (context, state) =>
-            const SocialChatLastSeenOnlineSettingsPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialProfilePhotoPrivacy,
-        name: 'socialProfilePhotoPrivacy',
-        builder: (context, state) => const SocialProfilePhotoPrivacyPage(),
-      ),
-      GoRoute(
         path: AppRoutes.socialChatNotificationSettings,
         name: 'socialChatNotificationSettings',
         builder: (context, state) => const SocialChatNotificationSettingsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.socialReportDetails,
+        name: 'socialReportDetails',
+        builder: (context, state) => const SocialReportDetailsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.socialForward,
+        name: 'socialForward',
+        builder: (context, state) {
+          final message = state.extra as String? ?? '';
+          return SocialForwardPage(messageToForward: message);
+        },
       ),
       GoRoute(
         path: AppRoutes.socialAccountSettings,
@@ -1135,51 +1128,6 @@ class AppRouter {
         path: AppRoutes.socialEmailAddress,
         name: 'socialEmailAddress',
         builder: (context, state) => const SocialEmailAddressPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialTransferChats,
-        name: 'socialTransferChats',
-        builder: (context, state) {
-          final title = state.extra as String?;
-          return SocialTransferChatsPage(
-            title: title ?? 'Transfer chats to iPhone',
-          );
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.socialArchiveChatSettings,
-        name: 'socialArchiveChatSettings',
-        builder: (context, state) => const SocialArchiveChatSettingsPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialChatBackup,
-        name: 'socialChatBackup',
-        builder: (context, state) => const SocialChatBackupPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialChatWallpaper,
-        name: 'socialChatWallpaper',
-        builder: (context, state) => const SocialChatWallpaperPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialChooseWallpaper,
-        name: 'socialChooseWallpaper',
-        builder: (context, state) => const SocialChooseWallpaperPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialChatLockSettings,
-        name: 'socialChatLockSettings',
-        builder: (context, state) => const SocialChatLockSettingsPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialChatLock,
-        name: 'socialChatLock',
-        builder: (context, state) => const SocialChatLockPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialAppLockSettings,
-        name: 'socialAppLockSettings',
-        builder: (context, state) => const SocialAppLockSettingsPage(),
       ),
       GoRoute(
         path: AppRoutes.socialChatProfileEdit,
@@ -1630,7 +1578,7 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.chatSupport,
         name: 'chatSupport',
-        builder: (context, state) => const ChatSupportPage(),
+        redirect: (context, state) => AppRoutes.helpSupport,
       ),
       GoRoute(
         path: AppRoutes.camera,

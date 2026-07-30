@@ -163,10 +163,14 @@ void main() {
       expect(message.replyTo, 123);
     });
 
-    test('preserves video and file attachment message types', () {
-      for (final type in ['video', 'file']) {
+    test('preserves media attachment message types', () {
+      for (final type in ['video', 'file', 'audio']) {
         final message = ChatMessageModel.fromJson({
-          'Message_id': type == 'video' ? 301 : 302,
+          'Message_id': switch (type) {
+            'video' => 301,
+            'file' => 302,
+            _ => 303,
+          },
           'Conversation_id': 7,
           'senderId': 42,
           'type': type,

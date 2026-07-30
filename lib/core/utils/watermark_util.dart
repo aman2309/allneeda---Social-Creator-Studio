@@ -25,7 +25,7 @@ import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 //   //     img.Image? logo;
 //   //     try {
 //   //       final ByteData logoData = await rootBundle.load(
-//   //         'assets/images/allneeda_logo_transparent.png',
+//   //         'assets/images/allneeda_logo_transparent.webp',
 //   //       );
 //   //       final Uint8List logoBytes = logoData.buffer.asUint8List();
 //   //       logo = img.decodeImage(logoBytes);
@@ -89,7 +89,7 @@ import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 //       img.Image? logo;
 //       try {
 //         final ByteData logoData = await rootBundle.load(
-//           'assets/images/allneeda_logo_transparent.png',
+//           'assets/images/allneeda_logo_transparent.webp',
 //         );
 //         logo = img.decodeImage(logoData.buffer.asUint8List());
 //       } catch (_) {}
@@ -200,7 +200,7 @@ import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 //       ByteData? logoData;
 //       try {
 //         logoData = await rootBundle.load(
-//           'assets/images/allneeda_logo_transparent.png',
+//           'assets/images/allneeda_logo_transparent.webp',
 //         );
 //       } catch (e) {
 //         print('Watermark logo asset not found, skipping video watermark: $e');
@@ -304,7 +304,7 @@ import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 //       ByteData? logoData;
 //       try {
 //         logoData = await rootBundle.load(
-//           'assets/images/allneeda_logo_transparent.png',
+//           'assets/images/allneeda_logo_transparent.webp',
 //         );
 //       } catch (e) {
 //         print('Watermark logo asset not found, skipping video watermark: $e');
@@ -386,7 +386,7 @@ import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 //       ByteData? logoData;
 //       try {
 //         logoData = await rootBundle.load(
-//           'assets/images/allneeda_logo_transparent.png',
+//           'assets/images/allneeda_logo_transparent.webp',
 //         );
 //       } catch (e) {
 //         print('Logo asset not found for bubble segment: $e');
@@ -631,7 +631,7 @@ class WatermarkUtil {
       img.Image? logo;
       try {
         final ByteData logoData = await rootBundle.load(
-          'assets/images/allneeda_logo_transparent.png',
+          'assets/images/allneeda_logo_transparent.webp',
         );
         logo = img.decodeImage(logoData.buffer.asUint8List());
       } catch (_) {}
@@ -701,7 +701,7 @@ class WatermarkUtil {
       ByteData? logoData;
       try {
         logoData = await rootBundle.load(
-          'assets/images/allneeda_logo_transparent.png',
+          'assets/images/allneeda_logo_transparent.webp',
         );
       } catch (e) {
         print('Logo not found: $e');

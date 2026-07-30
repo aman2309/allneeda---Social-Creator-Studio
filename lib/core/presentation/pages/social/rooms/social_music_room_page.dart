@@ -128,28 +128,28 @@ class _SocialMusicRoomPageState extends State<SocialMusicRoomPage> {
       description: 'Riya is playing guitar',
       timeLeft: '35:00 min Left',
       viewersCount: '10k+',
-      imagePath: 'assets/images/social/music_room_riya.png',
+      imagePath: 'assets/images/social/music_room_riya.webp',
     ),
     _LiveRoomData(
       name: 'Rishabh Sharma Music',
       description: 'Riya is playing guitar',
       timeLeft: '35:00 min Left',
       viewersCount: '10k+',
-      imagePath: 'assets/images/social/music_room_rishabh.png',
+      imagePath: 'assets/images/social/music_room_rishabh.webp',
     ),
     _LiveRoomData(
       name: 'Shreya Music',
       description: 'Diksha is playing guitar',
       timeLeft: '35:00 min Left',
       viewersCount: '10k+',
-      imagePath: 'assets/images/social/music_room_shreya.png',
+      imagePath: 'assets/images/social/music_room_shreya.webp',
     ),
     _LiveRoomData(
       name: 'Diksha Music',
       description: 'Diksha is playing guitar',
       timeLeft: '35:00 min Left',
       viewersCount: '10k+',
-      imagePath: 'assets/images/social/music_room_diksha.png',
+      imagePath: 'assets/images/social/music_room_diksha.webp',
     ),
   ];
 
@@ -262,7 +262,7 @@ class _SocialMusicRoomPageState extends State<SocialMusicRoomPage> {
                 viewersCount: '0', // TODO: Get viewers count if available
                 imagePath: room.coverImage.isNotEmpty
                     ? room.coverImage
-                    : 'assets/images/social/music_room_riya.png',
+                    : 'assets/images/social/music_room_riya.webp',
                 emoji: room.emoji,
               ),
               isPrivateRoom: widget.isPrivateRoom,
@@ -624,9 +624,9 @@ class _ViewersAvatars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final avatarPaths = [
-      'assets/images/social/viewer_avatar_1.png',
-      'assets/images/social/viewer_avatar_2.png',
-      'assets/images/social/viewer_avatar_3.png',
+      'assets/images/social/viewer_avatar_1.webp',
+      'assets/images/social/viewer_avatar_2.webp',
+      'assets/images/social/viewer_avatar_3.webp',
     ];
 
     return SizedBox(

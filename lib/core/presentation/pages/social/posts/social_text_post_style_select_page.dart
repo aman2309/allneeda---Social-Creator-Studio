@@ -167,25 +167,25 @@ class _SocialTextPostStyleSelectPageState
     // BG 1
     _TextStoryTemplate(
       base: _StoryStyle.solid(Colors.black),
-      imageAsset: "assets/images/social/text_bg/bg1.png",
+      imageAsset: "assets/images/social/text_bg/bg1.webp",
     ),
 
     // BG 2
     _TextStoryTemplate(
       base: _StoryStyle.solid(Colors.black),
-      imageAsset: "assets/images/social/text_bg/bg2.png",
+      imageAsset: "assets/images/social/text_bg/bg2.webp",
     ),
 
     // BG 3
     _TextStoryTemplate(
       base: _StoryStyle.solid(Colors.black),
-      imageAsset: "assets/images/social/text_bg/bg3.png",
+      imageAsset: "assets/images/social/text_bg/bg3.webp",
     ),
 
     // BG 4
     _TextStoryTemplate(
       base: _StoryStyle.solid(Colors.black),
-      imageAsset: "assets/images/social/text_bg/bg4.png",
+      imageAsset: "assets/images/social/text_bg/bg4.webp",
     ),
   ];
   // static const Color _kScreenCoral = Color(0xFFFF8080);

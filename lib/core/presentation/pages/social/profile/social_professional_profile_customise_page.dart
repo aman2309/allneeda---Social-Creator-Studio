@@ -69,13 +69,13 @@ class _SocialProfessionalProfileCustomisePageState
   }
 
   final List<String> _defaultCovers = [
-    'assets/images/cover1.png',
-    'assets/images/cover2.png',
-    'assets/images/cover3.png',
-    'assets/images/cover4.png',
-    'assets/images/cover5.png',
-    'assets/images/cover6.png',
-    'assets/images/cover7.png',
+    'assets/images/cover1.webp',
+    'assets/images/cover2.webp',
+    'assets/images/cover3.webp',
+    'assets/images/cover4.webp',
+    'assets/images/cover5.webp',
+    'assets/images/cover6.webp',
+    'assets/images/cover7.webp',
   ];
 
   Future<void> _pickProfileImage() async {
@@ -501,7 +501,7 @@ class _SocialProfessionalProfileCustomisePageState
                                     ),
                                     child: _profileImage == null
                                         ? Image.asset(
-                                            'assets/icons/social/social_profile.png',
+                                            'assets/icons/social/social_profile.webp',
                                             fit: BoxFit.cover,
                                           )
                                         : null,
@@ -714,7 +714,7 @@ class _UploadFromBottomSheet extends StatelessWidget {
                           height: 56.w,
                           alignment: Alignment.center,
                           child: Image.asset(
-                            'assets/icons/social/solar_camera_bold.png',
+                            'assets/icons/social/solar_camera_bold.webp',
                             width: 56.w,
                             height: 56.w,
                             color: Colors.white,
@@ -754,7 +754,7 @@ class _UploadFromBottomSheet extends StatelessWidget {
                           height: 56.w,
                           alignment: Alignment.center,
                           child: Image.asset(
-                            'assets/icons/social/solar_file_bold.png',
+                            'assets/icons/social/solar_file_bold.webp',
                             width: 56.w,
                             height: 56.w,
                             color: Colors.white,

@@ -15,6 +15,7 @@ abstract class SocketDataSource {
     String? text,
     String? mediaUrl,
     int? replyTo,
+    String? clientRequestId,
   });
 
   void sendTypingIndicator({
@@ -29,6 +30,8 @@ abstract class SocketDataSource {
   Stream<Map<String, dynamic>> userTyping();
   Stream<Map<String, dynamic>> readAcknowledged();
   Stream<Map<String, dynamic>> messageDeleted();
+  Stream<Map<String, dynamic>> messageDelivered();
+  Stream<Map<String, dynamic>> messageReaction();
   Stream<Map<String, dynamic>> conversationDeleted();
   Stream<bool> connectionStatus();
   Stream<String> errors();

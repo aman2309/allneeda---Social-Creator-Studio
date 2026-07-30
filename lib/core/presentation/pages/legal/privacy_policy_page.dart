@@ -79,7 +79,7 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
                   top: 25.h,
                   child: Center(
                     child: Image.asset(
-                      'assets/images/privacy_policy_logo.png',
+                      'assets/images/privacy_policy_logo.webp',
                       width: 105.w,
                       height: 105.w,
                       fit: BoxFit.cover,
@@ -308,7 +308,7 @@ class _BackgroundWithImage extends StatelessWidget {
           // Background image
           Positioned.fill(
             child: Image.asset(
-              'assets/images/privacy_policy_background.png',
+              'assets/images/privacy_policy_background.webp',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 // Fallback to gradient if image fails

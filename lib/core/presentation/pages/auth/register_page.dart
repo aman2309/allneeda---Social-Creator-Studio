@@ -485,7 +485,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(100.r),
                       child: Image.asset(
-                        'assets/images/logo_ellipse.png',
+                        'assets/images/logo_ellipse.webp',
                         width: 143.w,
                         height: 150.928.h,
                         // fit: BoxFit.cover,
