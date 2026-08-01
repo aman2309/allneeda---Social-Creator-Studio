@@ -634,7 +634,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => SendTypingIndicator(sl()));
 
   // Chat feature - Providers
-  sl.registerFactory(
+  sl.registerLazySingleton(
     () => ChatProvider(
       repository: sl(),
       connectChat: sl(),

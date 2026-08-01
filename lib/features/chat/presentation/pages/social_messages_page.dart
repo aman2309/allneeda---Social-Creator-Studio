@@ -75,6 +75,7 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
 
   /// Called when page becomes visible to load data
   void loadPageData() {
+    print('[SOCIAL_MESSAGES] loadPageData() called');
     if (_hasInitialized || !mounted) return;
     _hasInitialized = true;
 

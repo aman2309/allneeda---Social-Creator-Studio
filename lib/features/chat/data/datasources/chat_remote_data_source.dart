@@ -52,6 +52,7 @@ abstract class ChatRemoteDataSource {
   });
 
   Future<void> markRead(int conversationId);
+  Future<void> leaveGroup(int conversationId);
   Future<void> markAllRead({List<int>? conversationIds});
   Future<void> deleteMessage(int messageId, {String scope = 'everyone'});
   Future<void> setReaction(int messageId, String emoji);
@@ -62,11 +63,39 @@ abstract class ChatRemoteDataSource {
     bool keepArchivedOnNewMessage = false,
   });
   Future<void> setLocked({required int conversationId, required bool locked});
+  Future<void> deleteConversation(int conversationId);
   Future<void> bulkDeleteConversations(List<int> conversationIds);
 
   Future<void> setMuted({required int conversationId, required bool muted});
 
   Future<void> setPinned({required int conversationId, required bool pinned});
+
+  Future<void> transferOwnership({
+    required int conversationId,
+    required int newOwnerId,
+  });
+
+  Future<void> updateGroupInfo({
+    required int conversationId,
+    String? name,
+    String? description,
+    String? avatarUrl,
+  });
+
+  Future<void> updateGroupSettings({
+    required int conversationId,
+    bool? canEditInfo,
+    bool? canSendMessages,
+    bool? canAddMembers,
+    bool? requireAdminApproval,
+    bool? allowLinkInvites,
+  });
+
+  Future<void> updateMemberRole({
+    required int conversationId,
+    required int userId,
+    required String role,
+  });
 
   Future<void> reportConversation({
     required int conversationId,

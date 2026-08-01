@@ -19,6 +19,7 @@ import '../../domain/usecases/search_chat_users.dart';
 import '../../domain/usecases/search_chat_messages.dart';
 import '../../domain/usecases/send_message.dart';
 import '../../domain/usecases/send_typing_indicator.dart';
+import '../../data/models/chat_message_model.dart';
 
 class ChatProvider extends ChangeNotifier {
   ChatProvider({
@@ -43,7 +44,9 @@ class ChatProvider extends ChangeNotifier {
        _searchChatUsers = searchChatUsers,
        _searchChatMessages = searchChatMessages,
        _sendTypingIndicator = sendTypingIndicator,
-       _currentUserId = initialCurrentUserId;
+       _currentUserId = initialCurrentUserId {
+    print('[CHAT_PROVIDER] Constructor called');
+  }
 
   final ChatRepository _repository;
   final ConnectChat _connectChat;
@@ -96,6 +99,8 @@ class ChatProvider extends ChangeNotifier {
   StreamSubscription<Map<String, dynamic>>? _messageReactionSub;
   StreamSubscription<Map<String, dynamic>>? _readAckSub;
   StreamSubscription<Map<String, dynamic>>? _conversationDeletedSub;
+  StreamSubscription<Map<String, dynamic>>? _roleChangedSub;
+  StreamSubscription<Map<String, dynamic>>? _metadataUpdatedSub;
   StreamSubscription<bool>? _connectionSub;
   StreamSubscription<String>? _errorsSub;
 
@@ -145,20 +150,33 @@ class ChatProvider extends ChangeNotifier {
   String? reactionForMessage(int messageId) => _messageReactions[messageId];
 
   Future<void> initialize({String? search}) async {
+    if (kDebugMode) {
+      debugPrint('[CHAT_PROVIDER] initialize() called');
+    }
     await _loadCurrentUserId();
+    if (kDebugMode) {
+      debugPrint('[CHAT_PROVIDER] currentUserId: $_currentUserId');
+    }
     await Future.wait([loadConversations(search: search), connect()]);
   }
 
   Future<void> _loadCurrentUserId() async {
     if (_currentUserId != null) return;
-    _currentUserId = int.tryParse(await TokenStorage.getUserId() ?? '');
+    final storedId = await TokenStorage.getUserId();
+    _currentUserId = int.tryParse(storedId ?? '');
     if (_currentUserId != null) return;
 
     // Older app sessions may not have persisted the numeric user ID
     // separately, so fall back to the access-token payload.
     final token = await TokenStorage.getAccessToken();
-    final parts = token?.split('.');
-    if (parts == null || parts.length < 2) return;
+    if (token == null) {
+      if (kDebugMode) {
+        debugPrint('[CHAT_PROVIDER] No access token found during ID load');
+      }
+      return;
+    }
+    final parts = token.split('.');
+    if (parts.length < 2) return;
     try {
       final payload = jsonDecode(
         utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
@@ -171,25 +189,35 @@ class ChatProvider extends ChangeNotifier {
               payload['sub'],
         );
       }
-    } catch (_) {
-      // The missing ID is surfaced by loadConversations with a user-safe error.
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[CHAT_PROVIDER] Error parsing JWT: $e');
+      }
     }
   }
 
   Future<void> connect() async {
+    if (kDebugMode) {
+      debugPrint('[CHAT_PROVIDER] connect() requested. State: isConnecting=$_isConnecting, isConnected=$_isConnected');
+    }
     if (_isConnecting || _isConnected) return;
     _setupStreamListeners();
     _isConnecting = true;
     _error = null;
     notifyListeners();
 
+    if (kDebugMode) {
+      debugPrint('[CHAT_PROVIDER] Calling _connectChat() use case');
+    }
     final result = await _connectChat();
     result.fold(
       (failure) {
+        print('[CHAT_PROVIDER] Connection use case FAILED: ${failure.message}');
         _error = failure;
         _isConnecting = false;
       },
       (_) {
+        print('[CHAT_PROVIDER] Connection use case SUCCESS');
         _isConnected = _connectChat.isConnected;
         _isConnecting = false;
       },
@@ -202,9 +230,11 @@ class ChatProvider extends ChangeNotifier {
     _listenersReady = true;
 
     _connectionSub = _repository.connectionStatus().listen((connected) {
+      print('[CHAT_PROVIDER] Socket connection status: $connected');
       _isConnected = connected;
       _isConnecting = false;
       if (connected) {
+        print('[CHAT_PROVIDER] Re-joining ${_joinedConversationIds.length} active rooms');
         for (final id in _joinedConversationIds) {
           unawaited(_manageChatConversation.join(id));
         }
@@ -213,6 +243,7 @@ class ChatProvider extends ChangeNotifier {
     });
 
     _messageSub = _repository.receiveMessage().listen((message) {
+      print('[CHAT_PROVIDER] Received message: ${message.chatId} for conv: ${message.conversationId}');
       _appendMessage(message);
       notifyListeners();
     });
@@ -225,28 +256,21 @@ class ChatProvider extends ChangeNotifier {
       final index = _conversations.indexWhere(
         (item) => item.conversationId == conversationId,
       );
+      final last = data['lastMessage'];
+      ChatMessage? lastMessage;
+      if (last is Map) {
+        final parsed = ChatMessageModel.fromJson(Map<String, dynamic>.from(last));
+        lastMessage = parsed.conversationId == 0
+            ? parsed.copyWith(conversationId: conversationId)
+            : parsed;
+        // Inbox update triggers metadata refresh but we don't append to message list here
+        // to avoid duplication with the dedicated 'message:new' stream.
+      }
       if (index < 0) {
         unawaited(loadConversations());
         return;
       }
       final existing = _conversations[index];
-      final last = data['lastMessage'];
-      ChatMessage? lastMessage;
-      if (last is Map) {
-        final json = Map<String, dynamic>.from(last);
-        lastMessage = ChatMessage(
-          chatId: _asInt(json['Message_id']) ?? 0,
-          conversationId: conversationId,
-          userName: '',
-          userId: _asInt(json['senderId']) ?? 0,
-          textMessage: json['text']?.toString(),
-          fileImage: json['mediaUrl']?.toString(),
-          createdAt:
-              DateTime.tryParse(json['sentAt']?.toString() ?? '') ??
-              DateTime.now(),
-          type: json['type']?.toString() ?? 'text',
-        );
-      }
       _conversations[index] = existing.copyWith(
         lastMessage: lastMessage,
         lastMessageTime: lastMessage?.createdAt,
@@ -281,21 +305,42 @@ class ChatProvider extends ChangeNotifier {
         data['Conversation_id'] ?? data['conversationId'],
       );
       final messageId = _asInt(data['Message_id'] ?? data['messageId']);
-      if (conversationId == null || messageId == null) return;
-      final messages = _messagesByConversationId[conversationId];
-      final index = messages?.indexWhere((item) => item.chatId == messageId);
-      if (messages == null || index == null || index < 0) return;
-      final users =
+      final userIds =
           (data['userIds'] as List?)
               ?.map(_asInt)
               .whereType<int>()
               .toList(growable: false) ??
           const <int>[];
-      messages[index] = messages[index].copyWith(
-        deliveredAt: DateTime.tryParse(data['at']?.toString() ?? ''),
-        deliveredUserIds: users,
-      );
-      notifyListeners();
+      final at = DateTime.tryParse(data['at']?.toString() ?? '');
+
+      if (messageId != null) {
+        final targetConvId = conversationId ?? _findConversationIdForMessage(messageId);
+        if (targetConvId != null) {
+          _updateMessageStatus(
+            targetConvId,
+            messageId,
+            deliveredAt: at,
+            deliveredUserIds: userIds,
+          );
+        }
+      } else if (conversationId != null) {
+        final messages = _messagesByConversationId[conversationId];
+        if (messages != null) {
+          for (var i = 0; i < messages.length; i++) {
+            final m = messages[i];
+            if (m.userId == _currentUserId) {
+              messages[i] = m.copyWith(
+                deliveredAt: at,
+                deliveredUserIds: {
+                  ...m.deliveredUserIds,
+                  ...userIds,
+                }.toList(),
+              );
+            }
+          }
+          notifyListeners();
+        }
+      }
     });
 
     _messageReactionSub = _repository.messageReaction().listen((data) {
@@ -315,19 +360,41 @@ class ChatProvider extends ChangeNotifier {
       final conversationId = _asInt(
         data['Conversation_id'] ?? data['conversationId'],
       );
-      if (conversationId == null) return;
+      final messageId = _asInt(data['Message_id'] ?? data['messageId']);
+      final userId = _asInt(data['userId'] ?? data['User_id']);
       final at = DateTime.tryParse(data['at']?.toString() ?? '');
-      final ids =
-          (data['messageIds'] as List?)?.map(_asInt).whereType<int>().toSet() ??
-          const <int>{};
-      final messages = _messagesByConversationId[conversationId];
-      if (messages == null) return;
-      for (var index = 0; index < messages.length; index++) {
-        if (ids.isEmpty || ids.contains(messages[index].chatId)) {
-          messages[index] = messages[index].copyWith(readAt: at);
+
+      final ids = (data['messageIds'] as List?)?.map(_asInt).whereType<int>().toSet() ??
+          (messageId != null ? {messageId} : const <int>{});
+
+      if (conversationId != null) {
+        final messages = _messagesByConversationId[conversationId];
+        if (messages != null) {
+          for (var i = 0; i < messages.length; i++) {
+            if (ids.isEmpty || ids.contains(messages[i].chatId)) {
+              final m = messages[i];
+              final currentReadIds = m.readUserIds;
+              messages[i] = m.copyWith(
+                readAt: at,
+                readUserIds: userId != null && !currentReadIds.contains(userId)
+                    ? [...currentReadIds, userId]
+                    : currentReadIds,
+              );
+            }
+          }
+          notifyListeners();
+        }
+      } else if (messageId != null) {
+        final targetConvId = _findConversationIdForMessage(messageId);
+        if (targetConvId != null) {
+          _updateMessageStatus(
+            targetConvId,
+            messageId,
+            readAt: at,
+            readUserIds: userId != null ? [userId] : null,
+          );
         }
       }
-      notifyListeners();
     });
 
     _conversationDeletedSub = _repository.conversationDeleted().listen((data) {
@@ -337,6 +404,65 @@ class ChatProvider extends ChangeNotifier {
       _messagesByConversationId.remove(id);
       _historyPageByConversationId.remove(id);
       _hasOlderHistoryByConversationId.remove(id);
+      notifyListeners();
+    });
+
+    _roleChangedSub = _repository.memberRoleChanged().listen((data) {
+      final conversationId = _asInt(
+        data['Conversation_id'] ?? data['conversationId'],
+      );
+      final userId = _asInt(data['userId']);
+      final role = data['role']?.toString().toLowerCase();
+      if (conversationId == null || userId == null || role == null) return;
+
+      final index = _conversations.indexWhere(
+        (item) => item.conversationId == conversationId,
+      );
+      if (index < 0) return;
+
+      final existing = _conversations[index];
+      final isAdmin = role == 'admin' || role == 'owner';
+      final isOwner = role == 'owner';
+
+      final updatedParticipants = existing.participants.map((p) {
+        if (p.userId == userId) {
+          return ChatParticipant(
+            userId: p.userId,
+            name: p.name,
+            avatar: p.avatar,
+            isAdmin: isAdmin,
+            isOwner: isOwner,
+          );
+        }
+        return p;
+      }).toList();
+
+      _conversations[index] = existing.copyWith(
+        participants: updatedParticipants,
+        isAdmin: userId == _currentUserId ? isAdmin : existing.isAdmin,
+        isOwner: userId == _currentUserId ? isOwner : existing.isOwner,
+      );
+      notifyListeners();
+    });
+
+    _metadataUpdatedSub = _repository.groupMetadataUpdated().listen((data) {
+      final conversationId = _asInt(
+        data['Conversation_id'] ?? data['conversationId'],
+      );
+      if (conversationId == null) return;
+
+      final index = _conversations.indexWhere(
+        (item) => item.conversationId == conversationId,
+      );
+      if (index < 0) return;
+
+      final existing = _conversations[index];
+      _conversations[index] = existing.copyWith(
+        otherUserName: data['groupName']?.toString() ?? data['name'],
+        otherUserAvatar: data['groupImage']?.toString() ?? data['avatarUrl'],
+        groupDescription:
+            data['groupDescription']?.toString() ?? data['description'],
+      );
       notifyListeners();
     });
 
@@ -577,6 +703,21 @@ class ChatProvider extends ChangeNotifier {
     _manageChatConversation.leave(conversationId);
   }
 
+  Future<bool> leaveGroup(int conversationId) async {
+    final result = await _manageChatConversation.leaveGroup(conversationId);
+    return result.fold(
+      (failure) {
+        _error = failure;
+        notifyListeners();
+        return false;
+      },
+      (_) {
+        removeConversationLocally(conversationId);
+        return true;
+      },
+    );
+  }
+
   void removeConversationLocally(int conversationId) {
     closeConversation(conversationId);
     _conversations.removeWhere(
@@ -591,6 +732,7 @@ class ChatProvider extends ChangeNotifier {
   void updateConversationLocally(
     int conversationId, {
     String? name,
+    String? description,
     String? avatar,
   }) {
     final index = _conversations.indexWhere(
@@ -599,6 +741,7 @@ class ChatProvider extends ChangeNotifier {
     if (index < 0) return;
     _conversations[index] = _conversations[index].copyWith(
       otherUserName: name,
+      groupDescription: description,
       otherUserAvatar: avatar,
     );
     notifyListeners();
@@ -939,6 +1082,23 @@ class ChatProvider extends ChangeNotifier {
     }, (_) => true);
   }
 
+  Future<bool> deleteConversation(int conversationId) async {
+    final result = await _manageChatConversation.deleteConversation(
+      conversationId,
+    );
+    return result.fold(
+      (failure) {
+        _error = failure;
+        notifyListeners();
+        return false;
+      },
+      (_) {
+        removeConversationLocally(conversationId);
+        return true;
+      },
+    );
+  }
+
   Future<bool> markAllRead({List<int>? conversationIds}) async {
     final ids = conversationIds?.toSet();
     final previous = <int, int>{};
@@ -1051,6 +1211,27 @@ class ChatProvider extends ChangeNotifier {
     );
   }
 
+  Future<bool> transferOwnership({
+    required int conversationId,
+    required int newOwnerId,
+  }) async {
+    final result = await _manageChatConversation.transferOwnership(
+      conversationId: conversationId,
+      newOwnerId: newOwnerId,
+    );
+    return result.fold(
+      (failure) {
+        _error = failure;
+        notifyListeners();
+        return false;
+      },
+      (_) {
+        // Ownership transfer emits member_role_changed which will update the UI
+        return true;
+      },
+    );
+  }
+
   Future<bool> reportConversation(
     int conversationId, {
     required String reason,
@@ -1068,6 +1249,100 @@ class ChatProvider extends ChangeNotifier {
     }, (_) => true);
   }
 
+  Future<bool> updateGroupInfo({
+    required int conversationId,
+    String? name,
+    String? description,
+    String? avatarUrl,
+  }) async {
+    final result = await _manageChatConversation.updateGroupInfo(
+      conversationId: conversationId,
+      name: name,
+      description: description,
+      avatarUrl: avatarUrl,
+    );
+    return result.fold(
+      (failure) {
+        _error = failure;
+        notifyListeners();
+        return false;
+      },
+      (_) {
+        updateConversationLocally(
+          conversationId,
+          name: name,
+          description: description,
+          avatar: avatarUrl,
+        );
+        return true;
+      },
+    );
+  }
+
+  Future<bool> updateGroupSettings({
+    required int conversationId,
+    bool? canEditInfo,
+    bool? canSendMessages,
+    bool? canAddMembers,
+    bool? requireAdminApproval,
+    bool? allowLinkInvites,
+  }) async {
+    final result = await _manageChatConversation.updateGroupSettings(
+      conversationId: conversationId,
+      canEditInfo: canEditInfo,
+      canSendMessages: canSendMessages,
+      canAddMembers: canAddMembers,
+      requireAdminApproval: requireAdminApproval,
+      allowLinkInvites: allowLinkInvites,
+    );
+    return result.fold(
+      (failure) {
+        _error = failure;
+        notifyListeners();
+        return false;
+      },
+      (_) {
+        final index = _conversations.indexWhere(
+          (item) => item.conversationId == conversationId,
+        );
+        if (index >= 0) {
+          _conversations[index] = _conversations[index].copyWith(
+            canEditInfo: canEditInfo,
+            canSendMessages: canSendMessages,
+            canAddMembers: canAddMembers,
+            requireAdminApproval: requireAdminApproval,
+            allowLinkInvites: allowLinkInvites,
+          );
+          notifyListeners();
+        }
+        return true;
+      },
+    );
+  }
+
+  Future<bool> updateMemberRole({
+    required int conversationId,
+    required int userId,
+    required String role,
+  }) async {
+    final result = await _manageChatConversation.updateMemberRole(
+      conversationId: conversationId,
+      userId: userId,
+      role: role,
+    );
+    return result.fold(
+      (failure) {
+        _error = failure;
+        notifyListeners();
+        return false;
+      },
+      (_) {
+        // Role update emits member_role_changed which will update the UI
+        return true;
+      },
+    );
+  }
+
   Future<void> sendTypingIndicator({
     required int conversationId,
     required bool isTyping,
@@ -1079,17 +1354,30 @@ class ChatProvider extends ChangeNotifier {
   }
 
   void _appendMessage(ChatMessage message) {
+    if (message.conversationId <= 0) return;
+
     final messages = _messagesByConversationId.putIfAbsent(
       message.conversationId,
       () => <ChatMessage>[],
     );
+
     final matchingIndex = messages.indexWhere(
       (item) =>
           (message.chatId > 0 && item.chatId == message.chatId) ||
           (message.clientRequestId != null &&
               item.clientRequestId == message.clientRequestId),
     );
+
     if (matchingIndex >= 0) {
+      // Avoid unnecessary updates if the message is identical
+      final existing = messages[matchingIndex];
+      if (existing.chatId == message.chatId &&
+          existing.isDeleted == message.isDeleted &&
+          existing.textMessage == message.textMessage &&
+          existing.deliveredAt == message.deliveredAt &&
+          existing.readAt == message.readAt) {
+        return;
+      }
       messages[matchingIndex] = message;
     } else {
       messages.add(message);
@@ -1164,6 +1452,42 @@ class ChatProvider extends ChangeNotifier {
     });
   }
 
+  void _updateMessageStatus(
+    int conversationId,
+    int messageId, {
+    DateTime? deliveredAt,
+    List<int>? deliveredUserIds,
+    DateTime? readAt,
+    List<int>? readUserIds,
+  }) {
+    final messages = _messagesByConversationId[conversationId];
+    if (messages == null) return;
+    final index = messages.indexWhere((m) => m.chatId == messageId);
+    if (index < 0) return;
+
+    final m = messages[index];
+    messages[index] = m.copyWith(
+      deliveredAt: deliveredAt ?? m.deliveredAt,
+      deliveredUserIds: deliveredUserIds != null
+          ? {...m.deliveredUserIds, ...deliveredUserIds}.toList()
+          : m.deliveredUserIds,
+      readAt: readAt ?? m.readAt,
+      readUserIds: readUserIds != null
+          ? {...m.readUserIds, ...readUserIds}.toList()
+          : m.readUserIds,
+    );
+    notifyListeners();
+  }
+
+  int? _findConversationIdForMessage(int messageId) {
+    for (final entry in _messagesByConversationId.entries) {
+      if (entry.value.any((m) => m.chatId == messageId)) {
+        return entry.key;
+      }
+    }
+    return null;
+  }
+
   int? _asInt(dynamic value) {
     if (value is int) return value;
     if (value is num) return value.toInt();
@@ -1180,6 +1504,8 @@ class ChatProvider extends ChangeNotifier {
     _messageReactionSub?.cancel();
     _readAckSub?.cancel();
     _conversationDeletedSub?.cancel();
+    _roleChangedSub?.cancel();
+    _metadataUpdatedSub?.cancel();
     _connectionSub?.cancel();
     _errorsSub?.cancel();
     unawaited(_connectChat.disconnect());

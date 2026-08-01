@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/socket_service.dart';
 import '../../domain/entities/chat_message.dart';
@@ -118,6 +120,14 @@ class SocketDataSourceImpl implements SocketDataSource {
   @override
   Stream<Map<String, dynamic>> conversationDeleted() =>
       _socket.conversationDeletedStream;
+
+  @override
+  Stream<Map<String, dynamic>> memberRoleChanged() =>
+      _socket.memberRoleChangedStream;
+
+  @override
+  Stream<Map<String, dynamic>> groupMetadataUpdated() =>
+      _socket.groupMetadataUpdatedStream;
 
   @override
   Stream<bool> connectionStatus() => _socket.connectionStatusStream;

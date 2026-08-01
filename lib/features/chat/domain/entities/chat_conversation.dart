@@ -23,6 +23,7 @@ class ChatConversation {
     required this.otherUserId,
     required this.otherUserName,
     this.otherUserAvatar,
+    this.groupDescription,
     this.lastMessage,
     this.lastMessageTime,
     this.unreadCount = 0,
@@ -34,6 +35,11 @@ class ChatConversation {
     this.isPinned = false,
     this.isOwner = false,
     this.isAdmin = false,
+    this.canEditInfo = false,
+    this.canSendMessages = true,
+    this.canAddMembers = true,
+    this.requireAdminApproval = false,
+    this.allowLinkInvites = true,
     this.participants = const [],
   });
 
@@ -41,6 +47,7 @@ class ChatConversation {
   final int otherUserId;
   final String otherUserName;
   final String? otherUserAvatar;
+  final String? groupDescription;
   final ChatMessage? lastMessage;
   final DateTime? lastMessageTime;
   final int unreadCount;
@@ -52,11 +59,17 @@ class ChatConversation {
   final bool isPinned;
   final bool isOwner;
   final bool isAdmin;
+  final bool canEditInfo;
+  final bool canSendMessages;
+  final bool canAddMembers;
+  final bool requireAdminApproval;
+  final bool allowLinkInvites;
   final List<ChatParticipant> participants;
 
   ChatConversation copyWith({
     String? otherUserName,
     String? otherUserAvatar,
+    String? groupDescription,
     ChatMessage? lastMessage,
     DateTime? lastMessageTime,
     int? unreadCount,
@@ -64,6 +77,13 @@ class ChatConversation {
     bool? isPinned,
     bool? isLocked,
     bool? isArchived,
+    bool? isOwner,
+    bool? isAdmin,
+    bool? canEditInfo,
+    bool? canSendMessages,
+    bool? canAddMembers,
+    bool? requireAdminApproval,
+    bool? allowLinkInvites,
     List<ChatParticipant>? participants,
   }) {
     return ChatConversation(
@@ -71,6 +91,7 @@ class ChatConversation {
       otherUserId: otherUserId,
       otherUserName: otherUserName ?? this.otherUserName,
       otherUserAvatar: otherUserAvatar ?? this.otherUserAvatar,
+      groupDescription: groupDescription ?? this.groupDescription,
       lastMessage: lastMessage ?? this.lastMessage,
       lastMessageTime: lastMessageTime ?? this.lastMessageTime,
       unreadCount: unreadCount ?? this.unreadCount,
@@ -80,8 +101,13 @@ class ChatConversation {
       isGroup: isGroup,
       muted: muted ?? this.muted,
       isPinned: isPinned ?? this.isPinned,
-      isOwner: isOwner,
-      isAdmin: isAdmin,
+      isOwner: isOwner ?? this.isOwner,
+      isAdmin: isAdmin ?? this.isAdmin,
+      canEditInfo: canEditInfo ?? this.canEditInfo,
+      canSendMessages: canSendMessages ?? this.canSendMessages,
+      canAddMembers: canAddMembers ?? this.canAddMembers,
+      requireAdminApproval: requireAdminApproval ?? this.requireAdminApproval,
+      allowLinkInvites: allowLinkInvites ?? this.allowLinkInvites,
       participants: participants ?? this.participants,
     );
   }

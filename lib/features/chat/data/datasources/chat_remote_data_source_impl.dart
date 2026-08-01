@@ -103,16 +103,10 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     required List<int> participantIds,
     required int currentUserId,
   }) async {
-    // chat-service uses the same group endpoint for creation and membership
-    // updates. Supplying conversationId makes this an update operation.
     final response = await _request(
       () => _client.post(
-        ApiEndpoints.chatGroups,
-        data: {
-          'conversationId': conversationId,
-          'name': groupName.trim(),
-          'participantIds': participantIds,
-        },
+        ApiEndpoints.chatConversationMembers(conversationId),
+        data: {'participantIds': participantIds},
       ),
     );
     return ChatConversationModel.fromJson(
@@ -178,7 +172,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
   Future<void> setReaction(int messageId, String emoji) async {
     await _request(
       () => _client.put(
-        ApiEndpoints.chatMessageReaction(messageId),
+        ApiEndpoints.chatMessageReactions(messageId),
         data: {'emoji': emoji},
       ),
     );
@@ -187,7 +181,14 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
   @override
   Future<void> removeReaction(int messageId) async {
     await _request(
-      () => _client.delete(ApiEndpoints.chatMessageReaction(messageId)),
+      () => _client.delete(ApiEndpoints.chatMessageReactions(messageId)),
+    );
+  }
+
+  @override
+  Future<void> leaveGroup(int conversationId) async {
+    await _request(
+      () => _client.post(ApiEndpoints.chatConversationLeave(conversationId)),
     );
   }
 
@@ -239,6 +240,11 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
   }
 
   @override
+  Future<void> deleteConversation(int conversationId) async {
+    await _request(() => _client.delete(ApiEndpoints.chatConversation(conversationId)));
+  }
+
+  @override
   Future<void> bulkDeleteConversations(List<int> conversationIds) async {
     await _request(
       () => _client.delete(
@@ -270,6 +276,76 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       () => _client.patch(
         ApiEndpoints.chatConversationPin(conversationId),
         data: {'pinned': pinned},
+      ),
+    );
+  }
+
+  @override
+  Future<void> transferOwnership({
+    required int conversationId,
+    required int newOwnerId,
+  }) async {
+    await _request(
+      () => _client.patch(
+        ApiEndpoints.chatConversationTransferOwnership(conversationId),
+        data: {'newOwnerId': newOwnerId},
+      ),
+    );
+  }
+
+  @override
+  Future<void> updateGroupInfo({
+    required int conversationId,
+    String? name,
+    String? description,
+    String? avatarUrl,
+  }) async {
+    await _request(
+      () => _client.patch(
+        ApiEndpoints.chatConversation(conversationId),
+        data: {
+          if (name != null) 'name': name,
+          if (description != null) 'description': description,
+          if (avatarUrl != null) 'avatarUrl': avatarUrl,
+        },
+      ),
+    );
+  }
+
+  @override
+  Future<void> updateGroupSettings({
+    required int conversationId,
+    bool? canEditInfo,
+    bool? canSendMessages,
+    bool? canAddMembers,
+    bool? requireAdminApproval,
+    bool? allowLinkInvites,
+  }) async {
+    await _request(
+      () => _client.patch(
+        ApiEndpoints.chatConversationSettings(conversationId),
+        data: {
+          if (canEditInfo != null) 'can_edit_info': canEditInfo,
+          if (canSendMessages != null) 'can_send_messages': canSendMessages,
+          if (canAddMembers != null) 'can_add_members': canAddMembers,
+          if (requireAdminApproval != null)
+            'require_admin_approval': requireAdminApproval,
+          if (allowLinkInvites != null) 'allow_link_invites': allowLinkInvites,
+        },
+      ),
+    );
+  }
+
+  @override
+  Future<void> updateMemberRole({
+    required int conversationId,
+    required int userId,
+    required String role,
+  }) async {
+    await _request(
+      () => _client.patch(
+        ApiEndpoints.chatConversationMemberRole(conversationId, userId),
+        data: {'role': role},
       ),
     );
   }

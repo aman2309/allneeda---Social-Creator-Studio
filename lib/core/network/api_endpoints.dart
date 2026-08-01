@@ -45,6 +45,16 @@ class ApiEndpoints {
       '${chatConversation(conversationId)}/pin';
   static String chatConversationMute(int conversationId) =>
       '${chatConversation(conversationId)}/mute';
+  static String chatConversationLeave(int conversationId) =>
+      '${chatConversation(conversationId)}/leave';
+  static String chatConversationSettings(int conversationId) =>
+      '${chatConversation(conversationId)}/settings';
+  static String chatConversationMembers(int conversationId) =>
+      '${chatConversation(conversationId)}/members';
+  static String chatConversationMemberRole(int conversationId, int userId) =>
+      '${chatConversation(conversationId)}/members/$userId/role';
+  static String chatConversationTransferOwnership(int conversationId) =>
+      '${chatConversation(conversationId)}/transfer-ownership';
   static String chatConversationReport(int conversationId) =>
       '${chatConversation(conversationId)}/report';
   static String chatConversationArchive(int conversationId) =>
@@ -59,8 +69,12 @@ class ApiEndpoints {
   static String chatMessageSearch(int conversationId) =>
       '$chatMessages/$conversationId/search';
   static String chatMessage(int messageId) => '$chatMessages/$messageId';
-  static String chatMessageReaction(int messageId) =>
-      '${chatMessage(messageId)}/reaction';
+  static String chatMessageDeleteForEveryone(int messageId) =>
+      '${chatMessage(messageId)}/everyone';
+  static String chatMessageReactions(int messageId) =>
+      '${chatMessage(messageId)}/reactions';
+  // static String chatMessageReactions(int messageId) =>
+  //     '${chatMessage(messageId)}/reactions';
   static String chatMarkRead(int conversationId) =>
       '$chatMessages/$conversationId/read';
   static String get chatUserSearch =>

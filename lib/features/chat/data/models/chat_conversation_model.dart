@@ -9,6 +9,7 @@ class ChatConversationModel extends ChatConversation {
     required super.otherUserId,
     required super.otherUserName,
     super.otherUserAvatar,
+    super.groupDescription,
     super.lastMessage,
     super.lastMessageTime,
     super.unreadCount = 0,
@@ -20,6 +21,11 @@ class ChatConversationModel extends ChatConversation {
     super.isPinned = false,
     super.isOwner = false,
     super.isAdmin = false,
+    super.canEditInfo = false,
+    super.canSendMessages = true,
+    super.canAddMembers = true,
+    super.requireAdminApproval = false,
+    super.allowLinkInvites = true,
     super.participants = const [],
   });
 
@@ -83,6 +89,7 @@ class ChatConversationModel extends ChatConversation {
       otherUserAvatar: _firstNonEmpty([
         json['displayImage'],
         json['groupImage'],
+        json['avatarUrl'],
         profile['user_image'],
         profile['profileImage'],
         profile['profile_image'],
@@ -92,6 +99,7 @@ class ChatConversationModel extends ChatConversation {
         json['otherUserAvatar'],
         json['avatar'],
       ]),
+      groupDescription: json['groupDescription']?.toString() ?? json['description']?.toString(),
       lastMessage: parseLastMessage(json['lastMessage']),
       lastMessageTime: parseDateTime(
         json['lastMessageTime'] ??
@@ -110,6 +118,24 @@ class ChatConversationModel extends ChatConversation {
       isPinned: json['isPinned'] as bool? ?? false,
       isOwner: json['isOwner'] as bool? ?? false,
       isAdmin: json['isAdmin'] as bool? ?? false,
+      canEditInfo:
+          json['canEditInfo'] as bool? ?? json['can_edit_info'] as bool? ?? false,
+      canSendMessages:
+          json['canSendMessages'] as bool? ??
+          json['can_send_messages'] as bool? ??
+          true,
+      canAddMembers:
+          json['canAddMembers'] as bool? ??
+          json['can_add_members'] as bool? ??
+          true,
+      requireAdminApproval:
+          json['requireAdminApproval'] as bool? ??
+          json['require_admin_approval'] as bool? ??
+          false,
+      allowLinkInvites:
+          json['allowLinkInvites'] as bool? ??
+          json['allow_link_invites'] as bool? ??
+          true,
       participants: participants,
     );
   }
@@ -233,6 +259,12 @@ class ChatConversationModel extends ChatConversation {
       'isPinned': isPinned,
       'isOwner': isOwner,
       'isAdmin': isAdmin,
+      'canEditInfo': canEditInfo,
+      'canSendMessages': canSendMessages,
+      'canAddMembers': canAddMembers,
+      'requireAdminApproval': requireAdminApproval,
+      'allowLinkInvites': allowLinkInvites,
+      'groupDescription': groupDescription,
       'participants': participants
           .map(
             (member) => {

@@ -20,6 +20,7 @@ class ChatMessageModel extends ChatMessage {
     super.deliveredAt,
     super.deliveredUserIds,
     super.readAt,
+    super.readUserIds,
   });
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
@@ -38,11 +39,23 @@ class ChatMessageModel extends ChatMessage {
       return null;
     }
 
+    List<int> parseUserIds(dynamic list) {
+      if (list is! List) return const [];
+      return list.map((item) {
+        if (item is Map) {
+          return _asInt(item['userId'] ?? item['User_id'] ?? item['id']);
+        }
+        return _asInt(item);
+      }).whereType<int>().toList(growable: false);
+    }
+
     return ChatMessageModel(
       chatId:
           _asInt(json['Message_id']) ??
+          _asInt(json['messageId']) ??
           _asInt(json['Chat_id']) ??
           _asInt(json['chat_id']) ??
+          _asInt(json['id']) ??
           0,
       conversationId:
           _asInt(json['Conversation_id']) ??
@@ -69,7 +82,7 @@ class ChatMessageModel extends ChatMessage {
       receiverId: json['receiverId'] as int?,
       createdAt:
           parseDateTime(
-            json['created_at'] ?? json['sentAt'] ?? json['timestamp'],
+            json['sentAt'] ?? json['created_at'] ?? json['timestamp'],
           ) ??
           DateTime.now(),
       timestamp: parseDateTime(json['timestamp'] ?? json['created_at']),
@@ -78,13 +91,9 @@ class ChatMessageModel extends ChatMessage {
       isDeleted: json['isDeleted'] as bool? ?? false,
       clientRequestId: json['clientRequestId']?.toString(),
       deliveredAt: parseDateTime(json['deliveredAt']),
-      deliveredUserIds:
-          (json['deliveredTo'] as List?)
-              ?.map(_asInt)
-              .whereType<int>()
-              .toList(growable: false) ??
-          const [],
+      deliveredUserIds: parseUserIds(json['deliveredTo'] ?? json['deliveredUserIds']),
       readAt: parseDateTime(json['readAt']),
+      readUserIds: parseUserIds(json['readBy'] ?? json['readUserIds']),
     );
   }
 
@@ -125,6 +134,7 @@ class ChatMessageModel extends ChatMessage {
       'deliveredAt': deliveredAt?.toIso8601String(),
       'deliveredTo': deliveredUserIds,
       'readAt': readAt?.toIso8601String(),
+      'readBy': readUserIds,
     };
   }
 }

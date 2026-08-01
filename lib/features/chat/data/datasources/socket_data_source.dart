@@ -33,6 +33,8 @@ abstract class SocketDataSource {
   Stream<Map<String, dynamic>> messageDelivered();
   Stream<Map<String, dynamic>> messageReaction();
   Stream<Map<String, dynamic>> conversationDeleted();
+  Stream<Map<String, dynamic>> memberRoleChanged();
+  Stream<Map<String, dynamic>> groupMetadataUpdated();
   Stream<bool> connectionStatus();
   Stream<String> errors();
 }

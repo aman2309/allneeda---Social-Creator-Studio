@@ -1033,7 +1033,7 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.socialMessages,
         name: 'socialMessages',
-        builder: (context, state) => const SocialMessagesPage(),
+        redirect: (context, state) => '${AppRoutes.socialNavigation}?index=1',
       ),
       GoRoute(
         path: AppRoutes.socialChatSettings,

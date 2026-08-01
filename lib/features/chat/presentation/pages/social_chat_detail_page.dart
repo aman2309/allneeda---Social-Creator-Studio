@@ -80,7 +80,7 @@ class SocialChatDetailPage extends StatefulWidget {
   State<SocialChatDetailPage> createState() => _SocialChatDetailPageState();
 }
 
-enum _ChatMenuAction { mute, pin, report, block }
+enum _ChatMenuAction { mute, pin, report, block, leave }
 
 enum _MessageAction { reply, forward, copy, deleteForMe, deleteForEveryone }
 
@@ -154,7 +154,8 @@ class _SocialChatDetailPageState extends State<SocialChatDetailPage> {
         (item) => item.chatId == message.chatId,
       );
       if (index < 0) return;
-      final target = (index * 92.h).clamp(
+      final listIndex = messages.length - 1 - index;
+      final target = (listIndex * 92.h).clamp(
         0.0,
         _scrollController.position.maxScrollExtent,
       );
@@ -181,26 +182,13 @@ class _SocialChatDetailPageState extends State<SocialChatDetailPage> {
     if (provider == null ||
         conversationId == null ||
         !_scrollController.hasClients ||
-        _scrollController.position.pixels > 160.h ||
+        _scrollController.position.pixels <
+            _scrollController.position.maxScrollExtent - 240.h ||
         provider.isLoadingOlderHistory(conversationId) ||
         !provider.hasOlderHistory(conversationId)) {
       return;
     }
-    final previousMaxExtent = _scrollController.position.maxScrollExtent;
-    final previousOffset = _scrollController.offset;
-    final loaded = await provider.loadOlderChatHistory(conversationId);
-    if (!loaded || !mounted) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scrollController.hasClients) return;
-      final addedExtent =
-          _scrollController.position.maxScrollExtent - previousMaxExtent;
-      _scrollController.jumpTo(
-        (previousOffset + addedExtent).clamp(
-          0,
-          _scrollController.position.maxScrollExtent,
-        ),
-      );
-    });
+    await provider.loadOlderChatHistory(conversationId);
   }
 
   Future<void> _initialize() async {
@@ -775,6 +763,9 @@ class _SocialChatDetailPageState extends State<SocialChatDetailPage> {
       case _ChatMenuAction.block:
         await _showBlockDialog();
         break;
+      case _ChatMenuAction.leave:
+        await _showLeaveDialog();
+        break;
     }
   }
 
@@ -949,6 +940,42 @@ class _SocialChatDetailPageState extends State<SocialChatDetailPage> {
     }
   }
 
+  Future<void> _showLeaveDialog() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF111111),
+        title: Text(
+          'Leave Group?',
+          style: GoogleFonts.poppins(color: Colors.white),
+        ),
+        content: Text(
+          'You will no longer receive messages from this group.',
+          style: GoogleFonts.poppins(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text('Leave', style: GoogleFonts.poppins(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final success = await (_chatProvider ?? context.read<ChatProvider>())
+        .leaveGroup(_conversationId!);
+    if (!mounted) return;
+    if (success) {
+      context.pop();
+    } else {
+      _showMessage('Unable to leave this group');
+    }
+  }
+
   InputDecoration _dialogInputDecoration(String label) {
     return InputDecoration(
       labelText: label,
@@ -966,12 +993,15 @@ class _SocialChatDetailPageState extends State<SocialChatDetailPage> {
     if (widget.isGroup) {
       final conversationId = _conversationId;
       if (conversationId == null) return;
+      final provider = _chatProvider ?? context.read<ChatProvider>();
+      final conversation = _conversation(provider);
       context.push(
         AppRoutes.socialGroupInfo,
         extra: SocialGroupInfoArgs(
           conversationId: conversationId,
           groupName: widget.contactName,
           groupAvatar: widget.avatarAsset,
+          description: conversation?.groupDescription ?? '',
           participants: widget.participants,
         ),
       );
@@ -1025,7 +1055,7 @@ class _SocialChatDetailPageState extends State<SocialChatDetailPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
       _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
+        0.0,
         duration: const Duration(milliseconds: 240),
         curve: Curves.easeOut,
       );
@@ -1078,6 +1108,11 @@ class _SocialChatDetailPageState extends State<SocialChatDetailPage> {
             final isTyping =
                 conversationId != null &&
                 provider.isConversationTyping(conversationId);
+            final canSend =
+                conversation == null ||
+                !conversation.isGroup ||
+                conversation.isAdmin ||
+                conversation.canSendMessages;
 
             final newestMessage = visibleMessages.lastOrNull;
             final newestMessageKey = newestMessage == null
@@ -1138,6 +1173,7 @@ class _SocialChatDetailPageState extends State<SocialChatDetailPage> {
                           provider.isSending(conversationId),
                       isRecordingVoice: _isRecordingVoice,
                       recordingDuration: _recordingDuration,
+                      enabled: canSend,
                       onChanged: _onTextChanged,
                       onAddPressed: _toggleAttachmentMenu,
                       onEmojiPressed: () => _messageFocusNode.requestFocus(),
@@ -1212,10 +1248,14 @@ class _SocialChatDetailPageState extends State<SocialChatDetailPage> {
         );
       }
       if (widget.isGroup) {
+        final conversation = _conversation(provider);
+        final canAddMembers =
+            conversation?.isAdmin == true || conversation?.canAddMembers == true;
         return _GroupConversationHero(
           name: widget.contactName,
           avatar: widget.avatarAsset,
           onInfoTap: _openProfile,
+          showAddMembers: canAddMembers,
         );
       }
       return Center(
@@ -1229,27 +1269,38 @@ class _SocialChatDetailPageState extends State<SocialChatDetailPage> {
     final loadingOlder =
         _conversationId != null &&
         provider.isLoadingOlderHistory(_conversationId!);
+    final totalCount =
+        messages.length + (isTyping ? 1 : 0) + (loadingOlder ? 1 : 0);
+
     return ListView.separated(
       controller: _scrollController,
+      reverse: true,
       padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 24.h),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      itemCount: messages.length + (isTyping ? 1 : 0) + (loadingOlder ? 1 : 0),
+      itemCount: totalCount,
       separatorBuilder: (_, __) => SizedBox(height: 14.h),
       itemBuilder: (context, index) {
-        if (loadingOlder && index == 0) {
-          return const ShimmerMessageListLoader(
-            itemCount: 1,
-            padding: EdgeInsets.zero,
-          );
-        }
-        final messageIndex = index - (loadingOlder ? 1 : 0);
-        if (messageIndex == messages.length) {
+        if (isTyping && index == 0) {
           return _TypingBubble(
             avatar: widget.avatarAsset,
             name: widget.contactName,
           );
         }
-        final message = messages[messageIndex];
+        if (loadingOlder && index == totalCount - 1) {
+          return const ShimmerMessageListLoader(
+            itemCount: 1,
+            padding: EdgeInsets.zero,
+          );
+        }
+
+        final messageIndexInList = index - (isTyping ? 1 : 0);
+        final messageIndexInArray = messages.length - 1 - messageIndexInList;
+
+        if (messageIndexInArray < 0 || messageIndexInArray >= messages.length) {
+          return const SizedBox.shrink();
+        }
+
+        final message = messages[messageIndexInArray];
         ChatMessage? repliedMessage;
         final replyTo = message.replyTo;
         if (replyTo != null) {
@@ -1293,57 +1344,65 @@ class _GroupConversationHero extends StatelessWidget {
     required this.name,
     required this.avatar,
     required this.onInfoTap,
+    this.showAddMembers = true,
   });
 
   final String name;
   final String? avatar;
   final VoidCallback onInfoTap;
+  final bool showAddMembers;
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _ChatAvatar(image: avatar, name: name, size: 104.w),
-          SizedBox(height: 18.h),
-          Text(
-            name,
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 22.sp,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          TextButton(
-            onPressed: onInfoTap,
-            child: Text(
-              'Edit group info',
+      child: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 20.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _ChatAvatar(image: avatar, name: name, size: 104.w),
+            SizedBox(height: 18.h),
+            Text(
+              name,
+              textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
-                color: AppColors.dashboardPink,
-                fontSize: 16.sp,
+                color: Colors.white,
+                fontSize: 22.sp,
                 fontWeight: FontWeight.w600,
               ),
             ),
-          ),
-          SizedBox(height: 10.h),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _GroupHeroAction(
-                icon: Icons.person_add_alt_1_outlined,
-                label: 'Add people',
-                onTap: onInfoTap,
+            TextButton(
+              onPressed: onInfoTap,
+              child: Text(
+                'Edit group info',
+                style: GoogleFonts.poppins(
+                  color: AppColors.dashboardPink,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-              SizedBox(width: 34.w),
-              _GroupHeroAction(
-                icon: Icons.send_outlined,
-                label: 'Share link',
-                onTap: onInfoTap,
-              ),
-            ],
-          ),
-        ],
+            ),
+            SizedBox(height: 10.h),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (showAddMembers) ...[
+                  _GroupHeroAction(
+                    icon: Icons.person_add_alt_1_outlined,
+                    label: 'Add people',
+                    onTap: onInfoTap,
+                  ),
+                  SizedBox(width: 34.w),
+                ],
+                _GroupHeroAction(
+                  icon: Icons.send_outlined,
+                  label: 'Share link',
+                  onTap: onInfoTap,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1499,11 +1558,15 @@ class _ChatHeader extends StatelessWidget {
                         ),
                       ),
                       SizedBox(width: 9.w),
-                      Text(
-                        online ? 'Online' : 'Recently active',
-                        style: GoogleFonts.poppins(
-                          color: Colors.white54,
-                          fontSize: 13.sp,
+                      Expanded(
+                        child: Text(
+                          online ? 'Online' : 'Recently active',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.poppins(
+                            color: Colors.white54,
+                            fontSize: 13.sp,
+                          ),
                         ),
                       ),
                     ],
@@ -1540,12 +1603,20 @@ class _ChatHeader extends StatelessWidget {
                     : Icons.vertical_align_top,
               ),
               _menuItem(_ChatMenuAction.report, 'Report', Icons.outlined_flag),
-              _menuItem(
-                _ChatMenuAction.block,
-                'Block',
-                Icons.block,
-                destructive: true,
-              ),
+              if (conversation?.isGroup != true)
+                _menuItem(
+                  _ChatMenuAction.block,
+                  'Block',
+                  Icons.block,
+                  destructive: true,
+                ),
+              if (conversation?.isGroup == true)
+                _menuItem(
+                  _ChatMenuAction.leave,
+                  'Leave Group',
+                  Icons.logout,
+                  destructive: true,
+                ),
             ],
           ),
         ],
@@ -1611,6 +1682,10 @@ class _MessageRow extends StatelessWidget {
           );
 
     if (isOwn) {
+      final isRead = message.readUserIds.isNotEmpty || message.readAt != null;
+      final isDelivered = message.deliveredUserIds.isNotEmpty || message.deliveredAt != null;
+      final isSent = message.chatId > 0;
+
       return Align(
         alignment: Alignment.centerRight,
         child: GestureDetector(
@@ -1638,12 +1713,12 @@ class _MessageRow extends StatelessWidget {
                   ),
                   SizedBox(width: 6.w),
                   Icon(
-                    message.readAt != null || message.deliveredAt != null
-                        ? Icons.done_all
-                        : Icons.done,
-                    color: message.readAt != null
-                        ? AppColors.dashboardPink
-                        : Colors.white54,
+                    isRead || isDelivered ? Icons.done_all : Icons.done,
+                    color: isRead
+                        ? const Color(0xFF4CAF50) // Green for read
+                        : isSent
+                            ? Colors.white54
+                            : Colors.white24, // Faded for pending
                     size: 17,
                   ),
                 ],
@@ -2036,9 +2111,11 @@ class _ReactionSlider extends StatelessWidget {
         borderRadius: BorderRadius.circular(30.r),
         border: Border.all(color: Colors.white12),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: emojis.map((emoji) {
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: emojis.map((emoji) {
           final isSelected = emoji == selected;
           return GestureDetector(
             onTap: () => onSelected(emoji),
@@ -2051,6 +2128,7 @@ class _ReactionSlider extends StatelessWidget {
             ),
           );
         }).toList(),
+        ),
       ),
     );
   }
@@ -2188,9 +2266,14 @@ class _MessageActionTile extends StatelessWidget {
               colorBlendMode: BlendMode.srcIn,
             ),
             SizedBox(width: 14.w),
-            Text(
-              label,
-              style: GoogleFonts.poppins(color: color, fontSize: 16.sp),
+            Expanded(
+              child: Text(
+                label,
+                style: GoogleFonts.poppins(color: color, fontSize: 16.sp),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+                softWrap: false,
+              ),
             ),
           ],
         ),
@@ -2382,6 +2465,7 @@ class _MessageComposer extends StatelessWidget {
     required this.onMicPressed,
     required this.onCancelRecording,
     required this.onSendPressed,
+    this.enabled = true,
   });
 
   final TextEditingController controller;
@@ -2398,6 +2482,7 @@ class _MessageComposer extends StatelessWidget {
   final VoidCallback onMicPressed;
   final VoidCallback onCancelRecording;
   final VoidCallback onSendPressed;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -2406,7 +2491,7 @@ class _MessageComposer extends StatelessWidget {
       child: Row(
         children: [
           InkWell(
-            onTap: sendingAttachment ? null : onAddPressed,
+            onTap: !enabled || sendingAttachment ? null : onAddPressed,
             borderRadius: BorderRadius.circular(32.r),
             child: Container(
               width: 53.w,
@@ -2442,7 +2527,7 @@ class _MessageComposer extends StatelessWidget {
                     )
                   : Icon(
                       attachmentMenuOpen ? Icons.close : Icons.add,
-                      color: Colors.white,
+                      color: enabled ? Colors.white : Colors.white24,
                       size: 30.w,
                     ),
             ),
@@ -2503,15 +2588,16 @@ class _MessageComposer extends StatelessWidget {
                         focusNode: focusNode,
                         onChanged: onChanged,
                         onSubmitted: (_) {
-                          if (!sendingMessage) onSendPressed();
+                          if (enabled && !sendingMessage) onSendPressed();
                         },
+                        enabled: enabled,
                         textInputAction: TextInputAction.send,
                         style: GoogleFonts.poppins(
-                          color: Colors.white,
+                          color: enabled ? Colors.white : Colors.white24,
                           fontSize: 15.sp,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Type here...',
+                          hintText: enabled ? 'Type here...' : 'Only admins can post',
                           hintStyle: GoogleFonts.poppins(
                             color: Colors.white54,
                             fontSize: 15.sp,
@@ -2525,37 +2611,40 @@ class _MessageComposer extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      onPressed: onMicPressed,
+                      onPressed: enabled ? onMicPressed : null,
                       tooltip: 'Record voice message',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.mic_none_outlined,
-                        color: Colors.white,
+                        color: enabled ? Colors.white : Colors.white24,
                       ),
                     ),
                     IconButton(
-                      onPressed: onEmojiPressed,
-                      icon: const Icon(
+                      onPressed: enabled ? onEmojiPressed : null,
+                      icon: Icon(
                         Icons.sentiment_satisfied_alt_outlined,
-                        color: Colors.white,
+                        color: enabled ? Colors.white : Colors.white24,
                       ),
                     ),
                     InkWell(
-                      onTap: sendingMessage ? null : onSendPressed,
+                      onTap: !enabled || sendingMessage ? null : onSendPressed,
                       borderRadius: BorderRadius.circular(24.r),
                       child: Container(
                         width: 46.w,
                         height: 46.w,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            colors: [
-                              Color(0xFF6094FF),
-                              Color(0xFF9F5BFF),
-                              AppColors.dashboardPink,
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          gradient: enabled
+                              ? const LinearGradient(
+                                  colors: [
+                                    Color(0xFF6094FF),
+                                    Color(0xFF9F5BFF),
+                                    AppColors.dashboardPink,
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                )
+                              : null,
+                          color: enabled ? null : Colors.white12,
                         ),
                         child: sendingMessage
                             ? Padding(
@@ -2567,7 +2656,7 @@ class _MessageComposer extends StatelessWidget {
                               )
                             : Icon(
                                 Icons.arrow_upward,
-                                color: Colors.white,
+                                color: enabled ? Colors.white : Colors.white24,
                                 size: 26.w,
                               ),
                       ),

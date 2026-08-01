@@ -117,6 +117,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   /// Called when this page becomes visible (e.g. from bottom nav).
   void loadPageData() {
+    print('[INBOX_PAGE] loadPageData() called. selectedTab: $_selectedTab');
     (_messagesKey.currentState as dynamic)?.loadPageData();
     if (_selectedTab == 1 && !_notificationsLoaded) {
       _notificationsLoaded = true;

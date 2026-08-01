@@ -364,7 +364,9 @@ class FirebasePushNotificationService {
           data['conversation_id'],
     );
     if (conversationId != null) {
-      AppRouter.router.go(
+      // Return to Social navigation tab first so 'Back' works correctly
+      AppRouter.router.go('${AppRoutes.socialNavigation}?index=1');
+      AppRouter.router.push(
         AppRoutes.socialMessageDetail,
         extra: SocialChatDetailArgs(
           contactName: data['senderName']?.toString().trim().isNotEmpty == true
@@ -428,7 +430,7 @@ class FirebasePushNotificationService {
     }
 
     if (normalized.toLowerCase().startsWith('/chat/')) {
-      AppRouter.router.go(AppRoutes.socialMessages);
+      AppRouter.router.go('${AppRoutes.socialNavigation}?index=1');
       return true;
     }
     if (normalized.toLowerCase().startsWith('/friendrequest')) {

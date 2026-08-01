@@ -11,6 +11,8 @@ import 'package:provider/provider.dart';
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/themes/app_colors.dart';
 import '../../../../core/widgets/app_cached_network_image.dart';
+import '../../../../core/di/injection_container.dart' as di;
+import '../../../file_upload/domain/usecases/upload_file.dart';
 import '../../domain/entities/chat_conversation.dart';
 import '../providers/chat_provider.dart';
 
@@ -21,6 +23,11 @@ class SocialGroupManagementArgs {
     this.groupAvatar,
     this.description = '',
     this.participants = const [],
+    this.canEditInfo = false,
+    this.canSendMessages = true,
+    this.canAddMembers = true,
+    this.requireAdminApproval = false,
+    this.allowLinkInvites = true,
   });
 
   final int conversationId;
@@ -28,6 +35,11 @@ class SocialGroupManagementArgs {
   final String? groupAvatar;
   final String description;
   final List<ChatParticipant> participants;
+  final bool canEditInfo;
+  final bool canSendMessages;
+  final bool canAddMembers;
+  final bool requireAdminApproval;
+  final bool allowLinkInvites;
 }
 
 class SocialGroupEditResult {
@@ -77,25 +89,55 @@ class _SocialEditGroupInfoPageState extends State<SocialEditGroupInfoPage> {
     }
   }
 
-  void _save() {
+  Future<void> _save() async {
     final name = _nameController.text.trim();
+    final description = _descriptionController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Enter a group name.')));
       return;
     }
-    context.read<ChatProvider>().updateConversationLocally(
-      widget.args.conversationId,
+
+    final provider = context.read<ChatProvider>();
+    String? avatarUrl;
+
+    if (_localAvatarPath != null) {
+      final uploadResult = await di.sl<UploadFile>()(_localAvatarPath!);
+      uploadResult.fold(
+        (failure) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(failure.message ?? 'Photo upload failed')),
+          );
+        },
+        (file) => avatarUrl = file.url,
+      );
+      if (avatarUrl == null && mounted) return;
+    }
+
+    final success = await provider.updateGroupInfo(
+      conversationId: widget.args.conversationId,
       name: name,
+      description: description,
+      avatarUrl: avatarUrl,
     );
-    context.pop(
-      SocialGroupEditResult(
-        name: name,
-        description: _descriptionController.text.trim(),
-        localAvatarPath: _localAvatarPath,
-      ),
-    );
+
+    if (!mounted) return;
+    if (success) {
+      context.pop(
+        SocialGroupEditResult(
+          name: name,
+          description: description,
+          localAvatarPath: _localAvatarPath,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(provider.error?.message ?? 'Failed to update group'),
+        ),
+      );
+    }
   }
 
   @override
@@ -240,9 +282,15 @@ class _SocialManageGroupPageState extends State<SocialManageGroupPage> {
       ),
     );
     if (selected == null || selected.isEmpty || !mounted) return;
-    _showDependencyMessage(
-      'Ownership transfer is ready for the group-role API.',
+    final success = await context.read<ChatProvider>().transferOwnership(
+      conversationId: widget.args.conversationId,
+      newOwnerId: selected.first.userId,
     );
+    if (success && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Ownership transferred.')));
+    }
   }
 
   Future<void> _removeMembers() async {
@@ -269,10 +317,12 @@ class _SocialManageGroupPageState extends State<SocialManageGroupPage> {
   Future<void> _deleteGroup() async {
     final confirmed = await showDeleteGroupDialog(context);
     if (confirmed != true || !mounted) return;
-    context.read<ChatProvider>().removeConversationLocally(
+    final success = await context.read<ChatProvider>().deleteConversation(
       widget.args.conversationId,
     );
-    context.go(AppRoutes.socialMessages);
+    if (success && mounted) {
+      context.go('${AppRoutes.socialNavigation}?index=1');
+    }
   }
 
   void _showDependencyMessage(String message) {
@@ -299,7 +349,18 @@ class _SocialManageGroupPageState extends State<SocialManageGroupPage> {
                         label: 'Edit group info',
                         onTap: () => context.push(
                           AppRoutes.socialEditGroupInfo,
-                          extra: widget.args,
+                          extra: SocialGroupManagementArgs(
+                            conversationId: widget.args.conversationId,
+                            groupName: widget.args.groupName,
+                            groupAvatar: widget.args.groupAvatar,
+                            description: widget.args.description,
+                            participants: widget.args.participants,
+                            canEditInfo: widget.args.canEditInfo,
+                            canSendMessages: widget.args.canSendMessages,
+                            canAddMembers: widget.args.canAddMembers,
+                            requireAdminApproval: widget.args.requireAdminApproval,
+                            allowLinkInvites: widget.args.allowLinkInvites,
+                          ),
                         ),
                       ),
                       _ManageActionRow(
@@ -365,10 +426,57 @@ class SocialGroupPermissionsPage extends StatefulWidget {
 
 class _SocialGroupPermissionsPageState
     extends State<SocialGroupPermissionsPage> {
-  bool _editGroupInfo = true;
-  bool _sendMessages = true;
-  bool _addMembers = true;
-  bool _requireApproval = false;
+  late bool _editGroupInfo;
+  late bool _sendMessages;
+  late bool _addMembers;
+  late bool _requireApproval;
+  late bool _allowLinkInvites;
+
+  @override
+  void initState() {
+    super.initState();
+    _editGroupInfo = widget.args.canEditInfo;
+    _sendMessages = widget.args.canSendMessages;
+    _addMembers = widget.args.canAddMembers;
+    _requireApproval = widget.args.requireAdminApproval;
+    _allowLinkInvites = widget.args.allowLinkInvites;
+  }
+
+  Future<void> _update(String field, bool value) async {
+    setState(() {
+      if (field == 'editInfo') _editGroupInfo = value;
+      if (field == 'sendMessages') _sendMessages = value;
+      if (field == 'addMembers') _addMembers = value;
+      if (field == 'requireApproval') _requireApproval = value;
+      if (field == 'allowLinkInvites') _allowLinkInvites = value;
+    });
+
+    final provider = context.read<ChatProvider>();
+    final success = await provider.updateGroupSettings(
+      conversationId: widget.args.conversationId,
+      canEditInfo: _editGroupInfo,
+      canSendMessages: _sendMessages,
+      canAddMembers: _addMembers,
+      requireAdminApproval: _requireApproval,
+      allowLinkInvites: _allowLinkInvites,
+    );
+
+    if (!mounted) return;
+    if (!success) {
+      setState(() {
+        if (field == 'editInfo') _editGroupInfo = !value;
+        if (field == 'sendMessages') _sendMessages = !value;
+        if (field == 'addMembers') _addMembers = !value;
+        if (field == 'requireApproval') _requireApproval = !value;
+        if (field == 'allowLinkInvites') _allowLinkInvites = !value;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(provider.error?.message ?? 'Failed to update settings'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -395,19 +503,25 @@ class _SocialGroupPermissionsPageState
                     title: 'Edit group info',
                     subtitle: 'Name, photo, and description',
                     value: _editGroupInfo,
-                    onChanged: (value) => setState(() => _editGroupInfo = value),
+                    onChanged: (value) => _update('editInfo', value),
                   ),
                   SizedBox(height: 12.h),
                   _ManageSwitchCard(
                     title: 'Send messages',
                     value: _sendMessages,
-                    onChanged: (value) => setState(() => _sendMessages = value),
+                    onChanged: (value) => _update('sendMessages', value),
                   ),
                   SizedBox(height: 12.h),
                   _ManageSwitchCard(
                     title: 'Add members',
                     value: _addMembers,
-                    onChanged: (value) => setState(() => _addMembers = value),
+                    onChanged: (value) => _update('addMembers', value),
+                  ),
+                  SizedBox(height: 12.h),
+                  _ManageSwitchCard(
+                    title: 'Allow link invites',
+                    value: _allowLinkInvites,
+                    onChanged: (value) => _update('allowLinkInvites', value),
                   ),
                   SizedBox(height: 24.h),
                   Text(
@@ -423,8 +537,7 @@ class _SocialGroupPermissionsPageState
                     title: 'Approve new members',
                     subtitle: 'Require admin approval to join',
                     value: _requireApproval,
-                    onChanged: (value) =>
-                        setState(() => _requireApproval = value),
+                    onChanged: (value) => _update('requireApproval', value),
                   ),
                 ],
               ),
@@ -483,9 +596,22 @@ class _SocialGroupMembersPageState extends State<SocialGroupMembersPage> {
             _MemberActionTile(
               label: member.isAdmin ? 'Dismiss as admin' : 'Make group admin',
               icon: Icons.admin_panel_settings_outlined,
-              onTap: () {
+              onTap: () async {
                 context.pop();
-                // Admin logic
+                final success = await context.read<ChatProvider>().updateMemberRole(
+                  conversationId: widget.args.conversationId,
+                  userId: member.userId,
+                  role: member.isAdmin ? 'member' : 'admin',
+                );
+                if (success && mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        member.isAdmin ? 'Dismissed as admin' : 'Made admin',
+                      ),
+                    ),
+                  );
+                }
               },
             ),
             _MemberActionTile(
@@ -554,13 +680,32 @@ class _SocialGroupMembersPageState extends State<SocialGroupMembersPage> {
                   ),
                   Expanded(
                     child: FilledButton(
-                      onPressed: () {
-                        context.pop();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Ownership transferred locally.'),
-                          ),
+                      onPressed: () async {
+                        Navigator.pop(context);
+                        final provider = context.read<ChatProvider>();
+                        final success = await provider.transferOwnership(
+                          conversationId: widget.args.conversationId,
+                          newOwnerId: member.userId,
                         );
+                        if (!context.mounted) return;
+                        if (success) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Ownership transferred.'),
+                            ),
+                          );
+                          // Optionally navigate back or refresh
+                          Navigator.pop(context);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                provider.error?.message ??
+                                    'Failed to transfer ownership',
+                              ),
+                            ),
+                          );
+                        }
                       },
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.socialPrimaryAction,

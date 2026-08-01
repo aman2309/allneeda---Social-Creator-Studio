@@ -138,6 +138,10 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
+  Future<Either<Failure, void>> leaveGroup(int conversationId) =>
+      _guard(() => remoteDataSource.leaveGroup(conversationId));
+
+  @override
   Future<Either<Failure, ChatMessage?>> sendMessage({
     required int conversationId,
     String type = 'text',
@@ -241,6 +245,10 @@ class ChatRepositoryImpl implements ChatRepository {
   );
 
   @override
+  Future<Either<Failure, void>> deleteConversation(int conversationId) =>
+      _guard(() => remoteDataSource.deleteConversation(conversationId));
+
+  @override
   Future<Either<Failure, void>> bulkDeleteConversations(
     List<int> conversationIds,
   ) => _guard(() => remoteDataSource.bulkDeleteConversations(conversationIds));
@@ -278,6 +286,72 @@ class ChatRepositoryImpl implements ChatRepository {
       () => remoteDataSource.setPinned(
         conversationId: conversationId,
         pinned: pinned,
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, void>> transferOwnership({
+    required int conversationId,
+    required int newOwnerId,
+  }) {
+    return _guard(
+      () => remoteDataSource.transferOwnership(
+        conversationId: conversationId,
+        newOwnerId: newOwnerId,
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, void>> updateGroupInfo({
+    required int conversationId,
+    String? name,
+    String? description,
+    String? avatarUrl,
+  }) {
+    return _guard(
+      () => remoteDataSource.updateGroupInfo(
+        conversationId: conversationId,
+        name: name,
+        description: description,
+        avatarUrl: avatarUrl,
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, void>> updateGroupSettings({
+    required int conversationId,
+    bool? canEditInfo,
+    bool? canSendMessages,
+    bool? canAddMembers,
+    bool? requireAdminApproval,
+    bool? allowLinkInvites,
+  }) {
+    return _guard(
+      () => remoteDataSource.updateGroupSettings(
+        conversationId: conversationId,
+        canEditInfo: canEditInfo,
+        canSendMessages: canSendMessages,
+        canAddMembers: canAddMembers,
+        requireAdminApproval: requireAdminApproval,
+        allowLinkInvites: allowLinkInvites,
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, void>> updateMemberRole({
+    required int conversationId,
+    required int userId,
+    required String role,
+  }) {
+    return _guard(
+      () => remoteDataSource.updateMemberRole(
+        conversationId: conversationId,
+        userId: userId,
+        role: role,
       ),
     );
   }
@@ -352,6 +426,14 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   Stream<Map<String, dynamic>> conversationDeleted() =>
       socketDataSource.conversationDeleted();
+
+  @override
+  Stream<Map<String, dynamic>> memberRoleChanged() =>
+      socketDataSource.memberRoleChanged();
+
+  @override
+  Stream<Map<String, dynamic>> groupMetadataUpdated() =>
+      socketDataSource.groupMetadataUpdated();
 
   @override
   Stream<bool> connectionStatus() => socketDataSource.connectionStatus();

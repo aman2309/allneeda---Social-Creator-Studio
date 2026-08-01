@@ -18,12 +18,14 @@ class SocialGroupInfoArgs {
     required this.conversationId,
     required this.groupName,
     this.groupAvatar,
+    this.description = '',
     this.participants = const [],
   });
 
   final int conversationId;
   final String groupName;
   final String? groupAvatar;
+  final String description;
   final List<ChatParticipant> participants;
 }
 
@@ -41,6 +43,11 @@ class SocialGroupInfoPage extends StatelessWidget {
     final participants = conversation?.participants.isNotEmpty == true
         ? conversation!.participants
         : args.participants;
+
+    final canEditInfo =
+        conversation?.isAdmin == true || conversation?.canEditInfo == true;
+    final canAddMembers =
+        conversation?.isAdmin == true || conversation?.canAddMembers == true;
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -76,42 +83,68 @@ class SocialGroupInfoPage extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  TextButton(
-                    onPressed: () => context.push(
-                      AppRoutes.socialEditGroupInfo,
-                      extra: SocialGroupManagementArgs(
-                        conversationId: args.conversationId,
-                        groupName:
-                            conversation?.otherUserName ?? args.groupName,
-                        groupAvatar:
-                            conversation?.otherUserAvatar ?? args.groupAvatar,
-                        participants: participants,
+                  if ((conversation?.groupDescription ?? args.description).isNotEmpty) ...[
+                    SizedBox(height: 6.h),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 40.w),
+                      child: Text(
+                        conversation?.groupDescription ?? args.description,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white70,
+                          fontSize: 14.sp,
+                        ),
                       ),
                     ),
-                    child: Text(
-                      'Edit group info',
-                      style: GoogleFonts.poppins(
-                        color: AppColors.dashboardPink,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
+                  ],
+                  if (canEditInfo)
+                    TextButton(
+                      onPressed: () => context.push(
+                        AppRoutes.socialEditGroupInfo,
+                        extra: SocialGroupManagementArgs(
+                          conversationId: args.conversationId,
+                          groupName:
+                              conversation?.otherUserName ?? args.groupName,
+                          groupAvatar:
+                              conversation?.otherUserAvatar ?? args.groupAvatar,
+                          description: conversation?.groupDescription ?? '',
+                          participants: participants,
+                          canEditInfo: conversation?.canEditInfo ?? false,
+                          canSendMessages:
+                              conversation?.canSendMessages ?? true,
+                          canAddMembers: conversation?.canAddMembers ?? true,
+                          requireAdminApproval:
+                              conversation?.requireAdminApproval ?? false,
+                          allowLinkInvites:
+                              conversation?.allowLinkInvites ?? true,
+                        ),
+                      ),
+                      child: Text(
+                        'Edit group info',
+                        style: GoogleFonts.poppins(
+                          color: AppColors.dashboardPink,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
                   SizedBox(height: 10.h),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _RoundAction(
-                        icon: Icons.person_add_alt_1_outlined,
-                        label: 'Add people',
-                        onTap: () => _openAddMembers(
-                          context,
-                          groupName:
-                              conversation?.otherUserName ?? args.groupName,
-                          participants: participants,
+                      if (canAddMembers) ...[
+                        _RoundAction(
+                          icon: Icons.person_add_alt_1_outlined,
+                          label: 'Add people',
+                          onTap: () => _openAddMembers(
+                            context,
+                            groupName:
+                                conversation?.otherUserName ?? args.groupName,
+                            participants: participants,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 26.w),
+                        SizedBox(width: 26.w),
+                      ],
                       _RoundAction(
                         icon: Icons.send_outlined,
                         label: 'Share link',
@@ -131,6 +164,7 @@ class SocialGroupInfoPage extends StatelessWidget {
                             groupAvatar:
                                 conversation?.otherUserAvatar ??
                                 args.groupAvatar,
+                            description: conversation?.groupDescription ?? '',
                             participants: participants,
                           ),
                         ),
@@ -164,7 +198,15 @@ class SocialGroupInfoPage extends StatelessWidget {
                             conversation?.otherUserName ?? args.groupName,
                         groupAvatar:
                             conversation?.otherUserAvatar ?? args.groupAvatar,
+                        description: conversation?.groupDescription ?? '',
                         participants: participants,
+                        canEditInfo: conversation?.canEditInfo ?? false,
+                        canSendMessages: conversation?.canSendMessages ?? true,
+                        canAddMembers: conversation?.canAddMembers ?? true,
+                        requireAdminApproval:
+                            conversation?.requireAdminApproval ?? false,
+                        allowLinkInvites:
+                            conversation?.allowLinkInvites ?? true,
                       ),
                     ),
                   ),
@@ -241,15 +283,37 @@ class SocialGroupInfoPage extends StatelessWidget {
         ),
       );
       if (selected == null || selected.isEmpty || !context.mounted) return;
+
+      final transferSuccess = await provider.transferOwnership(
+        conversationId: args.conversationId,
+        newOwnerId: selected.first.userId,
+      );
+
+      if (!context.mounted) return;
+
+      if (!transferSuccess) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              provider.error?.message ?? 'Failed to transfer ownership',
+            ),
+          ),
+        );
+        return;
+      }
+    }
+
+    final success = await provider.leaveGroup(args.conversationId);
+    if (!context.mounted) return;
+    if (success) {
+      context.go('${AppRoutes.socialNavigation}?index=1');
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Ownership transfer awaits the group-role API.'),
+        SnackBar(
+          content: Text(provider.error?.message ?? 'Unable to leave group'),
         ),
       );
-      return;
     }
-    provider.removeConversationLocally(args.conversationId);
-    context.go(AppRoutes.socialMessages);
   }
 }
 

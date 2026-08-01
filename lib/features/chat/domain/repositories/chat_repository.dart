@@ -52,6 +52,7 @@ abstract class ChatRepository {
 
   Future<Either<Failure, void>> joinConversation(int conversationId);
   void leaveConversation(int conversationId);
+  Future<Either<Failure, void>> leaveGroup(int conversationId);
 
   Future<Either<Failure, ChatMessage?>> sendMessage({
     required int conversationId,
@@ -79,6 +80,7 @@ abstract class ChatRepository {
     required int conversationId,
     required bool locked,
   });
+  Future<Either<Failure, void>> deleteConversation(int conversationId);
   Future<Either<Failure, void>> bulkDeleteConversations(
     List<int> conversationIds,
   );
@@ -91,6 +93,33 @@ abstract class ChatRepository {
   Future<Either<Failure, void>> setPinned({
     required int conversationId,
     required bool pinned,
+  });
+
+  Future<Either<Failure, void>> transferOwnership({
+    required int conversationId,
+    required int newOwnerId,
+  });
+
+  Future<Either<Failure, void>> updateGroupInfo({
+    required int conversationId,
+    String? name,
+    String? description,
+    String? avatarUrl,
+  });
+
+  Future<Either<Failure, void>> updateGroupSettings({
+    required int conversationId,
+    bool? canEditInfo,
+    bool? canSendMessages,
+    bool? canAddMembers,
+    bool? requireAdminApproval,
+    bool? allowLinkInvites,
+  });
+
+  Future<Either<Failure, void>> updateMemberRole({
+    required int conversationId,
+    required int userId,
+    required String role,
   });
 
   Future<Either<Failure, void>> reportConversation({
@@ -118,6 +147,8 @@ abstract class ChatRepository {
   Stream<Map<String, dynamic>> messageDelivered();
   Stream<Map<String, dynamic>> messageReaction();
   Stream<Map<String, dynamic>> conversationDeleted();
+  Stream<Map<String, dynamic>> memberRoleChanged();
+  Stream<Map<String, dynamic>> groupMetadataUpdated();
   Stream<bool> connectionStatus();
   Stream<String> errors();
 }

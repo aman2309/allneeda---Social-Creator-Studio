@@ -18,6 +18,7 @@ class ChatMessage {
     this.deliveredAt,
     this.deliveredUserIds = const [],
     this.readAt,
+    this.readUserIds = const [],
   });
 
   final int chatId;
@@ -37,18 +38,21 @@ class ChatMessage {
   final DateTime? deliveredAt;
   final List<int> deliveredUserIds;
   final DateTime? readAt;
+  final List<int> readUserIds;
 
   ChatMessage copyWith({
     int? chatId,
+    int? conversationId,
     int? userId,
     bool? isDeleted,
     DateTime? deliveredAt,
     List<int>? deliveredUserIds,
     DateTime? readAt,
+    List<int>? readUserIds,
   }) {
     return ChatMessage(
       chatId: chatId ?? this.chatId,
-      conversationId: conversationId,
+      conversationId: conversationId ?? this.conversationId,
       userName: userName,
       userId: userId ?? this.userId,
       textMessage: isDeleted == true ? null : textMessage,
@@ -64,6 +68,7 @@ class ChatMessage {
       deliveredAt: deliveredAt ?? this.deliveredAt,
       deliveredUserIds: deliveredUserIds ?? this.deliveredUserIds,
       readAt: readAt ?? this.readAt,
+      readUserIds: readUserIds ?? this.readUserIds,
     );
   }
 }
