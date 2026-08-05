@@ -19,6 +19,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/legal/terms_condit
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notification_settings_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notifications_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/payment_methods_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/wallet_page.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/quick_vote_screen.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/interest_selection_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/onboarding_page.dart';
@@ -169,9 +170,11 @@ import 'package:mr_amani_customer_app/features/social_reels/data/models/reel_mod
 import 'package:mr_amani_customer_app/features/social_reels/data/models/story_model.dart';
 import 'package:mr_amani_customer_app/features/user_addresses/domain/entities/user_address.dart';
 import 'package:mr_amani_customer_app/social_connect.dart';
+import 'package:provider/provider.dart';
 
 import '../../features/live/data/models/social_media_live_model.dart';
 import '../di/injection_container.dart' as di;
+import '../presentation/pages/social/wallet/controller/wallet_controller.dart';
 import '../services/deep_link_service.dart';
 import '../utils/app_snackbar.dart';
 import 'app_routes.dart';
@@ -1397,6 +1400,15 @@ class AppRouter {
         path: AppRoutes.socialEarningsSummary,
         name: 'socialEarningsSummary',
         builder: (context, state) => const SocialEarningsSummaryPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.walletPage,
+        builder: (_, __) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<WalletController>(),
+            child: const WalletPage(),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.socialEarningsDetails,

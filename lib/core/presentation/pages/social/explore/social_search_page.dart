@@ -1281,7 +1281,6 @@ class SearchShimmer extends StatelessWidget {
   }
 }
 
-
 class _SearchLiveCard extends StatelessWidget {
   const _SearchLiveCard({required this.reel, required this.onTap});
 
@@ -1405,7 +1404,6 @@ class _SearchLiveCard extends StatelessWidget {
     );
   }
 }
-
 
 class _SearchEmptyState extends StatelessWidget {
   const _SearchEmptyState({

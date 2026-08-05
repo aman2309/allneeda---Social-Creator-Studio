@@ -111,6 +111,9 @@ class ApiEndpoints {
   static String getOrderById(int orderId) =>
       '/api/v2/Order_Now/getById/$orderId';
 
+  // Wallet
+  static const String wallet = '/user/api/v2/wallet';
+
   // Payment Methods endpoints
   static const String getPaymentMethodsByAuth =
       '/api/v2/payment_method/getByAuth';

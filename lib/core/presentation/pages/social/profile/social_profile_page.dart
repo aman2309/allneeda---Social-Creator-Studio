@@ -1701,7 +1701,8 @@ class _ProfileQuickActions extends StatelessWidget {
         Expanded(
           child: _RoundIconButton(
             imagePath: 'assets/icons/social/ic_wallet.webp',
-            onTap: () => context.push(AppRoutes.socialEarningsSummary),
+            // onTap: () => context.push(AppRoutes.socialEarningsSummary),
+            onTap: () => context.push(AppRoutes.walletPage),
           ),
         ),
         SizedBox(width: 8.w),

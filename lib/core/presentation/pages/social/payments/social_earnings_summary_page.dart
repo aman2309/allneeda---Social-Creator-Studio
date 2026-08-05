@@ -49,27 +49,22 @@ class SocialEarningsSummaryPage extends StatelessWidget {
         children: [
           GestureDetector(
             onTap: () => context.pop(),
-            child: Container(
-              width: 40.w,
-              height: 40.w,
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
-                borderRadius: BorderRadius.circular(1000.r),
-              ),
-              child: Icon(
-                Icons.arrow_back_ios_new,
-                color: Colors.white,
-                size: 20.w,
-              ),
+            child: Icon(
+              Icons.arrow_back,
+              color: Colors.white,
+              size: 30.w,
             ),
           ),
           SizedBox(width: 10.w),
-          Text(
-            'Earning Summery',
-            style: AppTypography.bodyMedium.copyWith(
-              fontSize: 18.sp,
-              color: Colors.white,
-              fontWeight: FontWeight.w500,
+          Align(
+            alignment: Alignment.center,
+            child: Text(
+              'Earning Summery',
+              style: AppTypography.bodyMedium.copyWith(
+                fontSize: 18.sp,
+                color: Colors.white,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],
