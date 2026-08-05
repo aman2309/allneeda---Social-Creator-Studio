@@ -85,96 +85,8 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
   Future<void> _handleRecharge() async {
     final selected = _selected;
     if (selected == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a recharge option'),
-          backgroundColor: Colors.orange,
-        ),
-      );
+     print("Please select a recharge option");
       return;
-    }
-
-    setState(() => _isProcessing = true);
-
-    try {
-      final profileProvider = Provider.of<ProfileProvider>(
-        context,
-        listen: false,
-      );
-      final userEmail =
-          profileProvider.userProfile?.email ?? 'customer@example.com';
-
-      final createPaymentIntent = di.sl<CreateStripePaymentIntent>();
-      final createResult = await createPaymentIntent(
-        CreateStripePaymentIntentParams(
-          amount: selected.price,
-          currency: 'USD',
-          customerEmail: userEmail,
-          metadata: {
-            'type': 'gift_card_recharge',
-            'giftCardRechargeCoin_id': selected.giftCardRechargeCoinId ?? 0,
-            'coin': selected.coin,
-          },
-        ),
-      );
-
-      if (!mounted) return;
-
-      createResult.fold(
-        (failure) {
-          setState(() => _isProcessing = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                failure.message ?? 'Failed to create payment intent',
-              ),
-              backgroundColor: Colors.red,
-            ),
-          );
-        },
-        (paymentIntentResponse) async {
-          try {
-            await Stripe.instance.initPaymentSheet(
-              paymentSheetParameters: SetupPaymentSheetParameters(
-                paymentIntentClientSecret:
-                    paymentIntentResponse.data.clientSecret,
-                merchantDisplayName: 'Mr. Amani',
-                style: ThemeMode.system,
-              ),
-            );
-            await Stripe.instance.presentPaymentSheet();
-          } on StripeException catch (e) {
-            if (e.error.code != FailureCode.Canceled && mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(e.error.message ?? 'Payment failed'),
-                  backgroundColor: Colors.red,
-                ),
-              );
-            }
-            if (mounted) setState(() => _isProcessing = false);
-            return;
-          } catch (_) {
-            if (mounted) setState(() => _isProcessing = false);
-            return;
-          }
-
-          if (!mounted) return;
-          setState(() => _isProcessing = false);
-
-          profileProvider.invalidateProfileCache();
-          profileProvider.fetchUserProfileFromAPI(forceRefresh: true);
-
-          context.go(AppRoutes.virtualCoinRechargeSuccess);
-        },
-      );
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isProcessing = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
-        );
-      }
     }
   }
 
@@ -196,14 +108,6 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                 children: [
                   GestureDetector(
                     onTap: () => context.pop(),
-                    // child: Transform.rotate(
-                    //   angle: 1.5708,
-                    //   child: Icon(
-                    //     Icons.arrow_forward_ios,
-                    //     color: Colors.white,
-                    //     size: 20.w,
-                    //   ),
-                    // ),
                     child: Icon(
                       Icons.arrow_back,
                       color: Colors.white,
@@ -224,32 +128,28 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                           ),
                         ),
                         SizedBox(height: 4.h),
-                        Row(
-                          children: [
-                            Text(
-                              'Balance : ',
-                              style: GoogleFonts.roboto(
-                                fontSize: 14.sp,
-                                color: const Color(0xFFCDCDCD),
-                              ),
-                            ),
-                            Icon(
-                              Icons.star,
-                              color: AppColors.dashboardHighlightYellow,
-                              size: 14.w,
-                            ),
-                            SizedBox(width: 2.w),
-                            Text(
-                              '$balance',
-                              style: GoogleFonts.roboto(
-                                fontSize: 14.sp,
-                                color: const Color(0xFFCDCDCD),
-                              ),
-                            ),
-                          ],
-                        ),
+
                       ],
                     ),
+                  ),
+                  Row(
+                    children: [
+                      Image.asset(
+                        "assets/images/coin.png",
+                        width: 18.w,
+                        height: 18.w,
+                        fit: BoxFit.contain,
+                      ),
+
+                      SizedBox(width: 5.w),
+                      Text(
+                        '$balance',
+                        style: GoogleFonts.roboto(
+                          fontSize: 16.sp,
+                          color: const Color(0xFFCDCDCD),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -264,7 +164,7 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                       child: GridView.builder(
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 3,
-                          childAspectRatio: 1.0,
+                          childAspectRatio: 1.4,
                           crossAxisSpacing: 10.w,
                           mainAxisSpacing: 10.h,
                         ),
@@ -282,7 +182,7 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                                 borderRadius: BorderRadius.circular(10.r),
                                 border: isSelected
                                     ? Border.all(
-                                        color: const Color(0xFFFF467E),
+                                        color: Colors.green,
                                         width: 2,
                                       )
                                     : null,
@@ -293,13 +193,14 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Icon(
-                                        Icons.star,
-                                        color:
-                                            AppColors.dashboardHighlightYellow,
-                                        size: 16.w,
+
+                                      Image.asset(
+                                        "assets/images/coin.png",
+                                        width: 16.w,
+                                        height: 16.w,
+                                        fit: BoxFit.contain,
                                       ),
-                                      SizedBox(width: 2.w),
+                                      SizedBox(width: 6.w),
                                       Text(
                                         '${opt.coin}',
                                         style: GoogleFonts.inter(
@@ -326,37 +227,6 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                       ),
                     ),
             ),
-            // Recharge button
-            // Padding(
-            //   padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 34.h),
-            //   child: GestureDetector(
-            //     onTap: _isProcessing ? null : _handleRecharge,
-            //     child: Container(
-            //       width: double.infinity,
-            //       height: 40.h,
-            //       decoration: BoxDecoration(
-            //         color: const Color(0xFFFF467E),
-            //         borderRadius: BorderRadius.circular(10.r),
-            //       ),
-            //       child: Center(
-            //         child: _isProcessing
-            //             ? SizedBox(
-            //                 width: 24.w,
-            //                 height: 24.w,
-            //                 child: const ThemedLoader(useLightColor: true, strokeWidth: 2),
-            //               )
-            //             : Text(
-            //                 'Recharge',
-            //                 style: GoogleFonts.roboto(
-            //                   fontSize: 14.sp,
-            //                   fontWeight: FontWeight.w600,
-            //                   color: Colors.white,
-            //                 ),
-            //               ),
-            //       ),
-            //     ),
-            //   ),
-            // ),
             Padding(
               padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 34.h),
               child: GestureDetector(
@@ -368,8 +238,6 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                     borderRadius: BorderRadius.circular(10.r),
                     gradient: const LinearGradient(
                       colors: [
-                        // Color(0xFFFF467E), // start color
-                        // Color(0xFFFF8A5B), // end color (thoda orange/pink mix)
                         Color(0xFF51A2FF), // blue
                         Color(0xFFAD46FF), // purple
                       ],

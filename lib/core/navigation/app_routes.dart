@@ -154,6 +154,9 @@ class AppRoutes {
   static const String socialPaymentSelection = '/social/payment-selection';
   static const String socialPaymentSuccess = '/social/payment-success';
   static const String socialAddCard = '/social/add-card';
+  static const walletCoins = "/walletCoins";
+  static const walletTransactions =
+      "/walletTransactions";
   static const String virtualCoinRecharge = '/social/virtual-coin-recharge';
   static const String virtualCoinRechargeSuccess =
       '/social/virtual-coin-recharge-success';

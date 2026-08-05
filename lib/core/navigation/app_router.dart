@@ -19,7 +19,9 @@ import 'package:mr_amani_customer_app/core/presentation/pages/legal/terms_condit
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notification_settings_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notifications_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/payment_methods_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/wallet_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/coin_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/wallet_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/wallet_transactions_page.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/quick_vote_screen.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/interest_selection_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/onboarding_page.dart';
@@ -1539,6 +1541,38 @@ class AppRouter {
         path: AppRoutes.socialAddCard,
         name: 'socialAddCard',
         builder: (context, state) => const SocialAddCardPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.walletPage,
+        builder: (_, __) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<WalletController>(),
+            child: const WalletPage(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.walletTransactions,
+        builder: (_, __) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<WalletController>(),
+            child: const WalletTransactionsPage(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.walletCoins,
+
+        builder: (_, __) {
+          final coins = __.extra as int? ?? 0;
+
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<WalletController>(),
+            child:  CoinPage(
+              coins: coins,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.virtualCoinRecharge,

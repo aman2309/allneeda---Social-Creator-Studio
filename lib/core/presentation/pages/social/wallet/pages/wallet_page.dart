@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/widgets/wallet_action_button.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/widgets/wallet_card.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/widgets/wallet_coin_card.dart';
@@ -8,9 +9,9 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/widg
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/widgets/wallet_transaction_tile.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../themes/app_typography.dart';
+import '../../../../../themes/app_typography.dart';
 
-import 'controller/wallet_controller.dart';
+import '../controller/wallet_controller.dart';
 
 class WalletPage extends StatefulWidget {
   const WalletPage({super.key});
@@ -27,6 +28,7 @@ class _WalletPageState extends State<WalletPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<WalletController>().loadWallet();
     });
+
   }
 
   @override
@@ -78,8 +80,12 @@ class _WalletPageState extends State<WalletPage> {
                     WalletCoinCard(
                       coins: controller.wallet?.coins ?? 0,
                       onTap: () {
-                        // TODO: Navigate to coins/recharge screen
+                        context.push(
+                          AppRoutes.walletCoins,
+                          extra: controller.wallet?.coins ?? 0,
+                        );
                       },
+
 
                     ),
 
@@ -140,7 +146,11 @@ class _WalletPageState extends State<WalletPage> {
                         const Spacer(),
 
                         GestureDetector(
-                          onTap: () {},
+                          onTap: () {
+                            context.push(
+                              AppRoutes.walletTransactions,
+                            );
+                          },
 
                           child: Text(
                             "See all",
@@ -161,33 +171,62 @@ class _WalletPageState extends State<WalletPage> {
 
                     SizedBox(height: 20.h),
 
-                    WalletTransactionTile(
-                      icon: 'assets/icons/social/ic_add_money.webp',
-                      title: 'Added Money',
-                      date: '19 Jun 2026 • 10:30 AM',
-                      amount: '+ \$200.00',
-                      isCredit: true,
-                    ),
+                    if (controller.walletTransactions.isEmpty)
 
-                    WalletTransactionTile(
-                      icon:
-                      'assets/icons/social/ic_send_money.webp',
-                      title:
-                      'Payment to Flavora food',
-                      date: '19 June, 2026',
-                      amount: '- \$25.45',
-                      isCredit: false,
-                    ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: 40.h,
+                        ),
 
-                    WalletTransactionTile(
-                      icon:
-                      'assets/icons/social/ic_request_money.webp',
-                      title:
-                      'Received from Arif',
-                      date: '19 June, 2026',
-                      amount: '+ \$25.00',
-                      isCredit: true,
-                    ),
+                        child: Center(
+                          child: Text(
+                            "No transactions found",
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: Colors.white54,
+                              fontSize: 15.sp,
+                            ),
+                          ),
+                        ),
+                      )
+
+                    else
+
+                      ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+
+                        itemCount: controller.walletTransactions.length,
+
+                        separatorBuilder: (_, __) => SizedBox(
+                          height: 2.h,
+                        ),
+
+                        itemBuilder: (_, index) {
+
+                          final item =
+                          controller.walletTransactions[index];
+
+                          return WalletTransactionTile(
+
+                            icon: _transactionIcon(item.category),
+
+                            title: item.description,
+
+                            date: _formatDate(item.createdAt),
+
+                            amount: item.formattedAmount,
+
+                            isCredit: item.isCredit,
+
+                            showDivider:
+                            index !=
+                                controller.walletTransactions.length -
+                                    1,
+
+                            onTap: () {},
+                          );
+                        },
+                      ),
 
                     SizedBox(height: 30.h),
                   ],
@@ -232,7 +271,8 @@ class _WalletPageState extends State<WalletPage> {
           Align(
             alignment: Alignment.centerRight,
             child: GestureDetector(
-              onTap: () {},
+              onTap: () {
+              },
 
               child: Container(
                 width: 38.w,
@@ -257,5 +297,48 @@ class _WalletPageState extends State<WalletPage> {
         ],
       ),
     );
+  }
+  String _transactionIcon(String category) {
+    switch (category) {
+
+      case "add_money":
+        return "assets/images/add_money.png";
+
+      case "withdraw":
+        return "assets/images/withdraw.png";
+
+      case "send_money":
+        return "assets/images/send_money.png";
+
+      case "request":
+        return "assets/images/request.png";
+
+      default:
+        return "assets/images/request.png";
+    }
+  }
+  String _formatDate(DateTime date) {
+    return "${date.day.toString().padLeft(2, "0")} "
+        "${_month(date.month)}, "
+        "${date.year}";
+  }
+  String _month(int month) {
+    const months = [
+      "",
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ];
+
+    return months[month];
   }
 }
