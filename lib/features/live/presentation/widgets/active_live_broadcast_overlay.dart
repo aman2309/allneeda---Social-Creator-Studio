@@ -29,10 +29,12 @@ class ActiveLiveBroadcastOverlay extends StatefulWidget {
     required this.onEndLive,
     required this.onMicTap,
     required this.isMuted,
+    this.isVideoOff = false,
     this.musicTitle,
     this.onMusicTap,
     this.onRemoveMusic,
     this.onEffectsTap,
+    this.onVideoTap,
     this.onShareTap,
     this.onBringFriendsTap,
     this.onMoreTap,
@@ -58,6 +60,8 @@ class ActiveLiveBroadcastOverlay extends StatefulWidget {
   final Future<void> Function() onEndLive;
   final VoidCallback onMicTap;
   final bool isMuted;
+  final VoidCallback? onVideoTap;
+  final bool isVideoOff;
   final String? musicTitle;
   final VoidCallback? onMusicTap;
   final VoidCallback? onRemoveMusic;
@@ -288,16 +292,19 @@ class _ActiveLiveBroadcastOverlayState
                     height: 38.h,
                     padding: EdgeInsets.symmetric(horizontal: 10.w),
                     decoration: BoxDecoration(
+                      // color: Colors.black.withOpacity(0.3),
                       color: Colors.white.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(30.r),
-                      border: Border.all(color: Colors.white.withOpacity(0.12)),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.12),
+                      ),
                     ),
                     child: Center(
                       child: LiveSessionTimer(
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.poppins(
                           color: Colors.white,
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -463,8 +470,10 @@ class _ActiveLiveBroadcastOverlayState
           bottom: 0,
           child: Container(
             padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).padding.bottom + 12.h,
-              top: 10.h,
+              bottom: MediaQuery.of(context).viewInsets.bottom > 0
+                  ? 17.h
+                  : MediaQuery.of(context).padding.bottom + 17.h,
+              top: 15.h,
             ),
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -481,18 +490,18 @@ class _ActiveLiveBroadcastOverlayState
                   physics: const BouncingScrollPhysics(),
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       // Comment Input (matched to viewer)
                       Container(
                         width: 180.w,
                         constraints: BoxConstraints(
-                          minHeight: 48.h,
+                          minHeight: 45.w,
                           maxHeight: 88.h,
                         ),
-                        margin: EdgeInsets.only(bottom: 6.h),
                         padding: EdgeInsets.symmetric(horizontal: 14.w),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.4),
+                          color: Colors.black.withOpacity(0.5),
                           borderRadius: BorderRadius.circular(23.r),
                           border: Border.all(
                             color: Colors.white.withOpacity(0.12),
@@ -603,6 +612,14 @@ class _ActiveLiveBroadcastOverlayState
                           label: 'Effects',
                           onTap: widget.onEffectsTap,
                           enabled: !widget.isLivePaused,
+                        ),
+                        SizedBox(width: 12.w),
+                        _ActionColumn(
+                          iconAsset: "assets/icons/social/solar_camera_bold.webp",
+                          label: widget.isVideoOff ? 'Cam On' : 'Cam Off',
+                          onTap: widget.onVideoTap,
+                          enabled: !widget.isLivePaused,
+                          showSlash: widget.isVideoOff,
                         ),
                         SizedBox(width: 12.w),
                       ],
@@ -1011,6 +1028,7 @@ class _ActionColumn extends StatelessWidget {
   final Listenable? listenable;
   final Color iconColor;
   final bool enabled;
+  final bool showSlash;
 
   const _ActionColumn({
     this.icon,
@@ -1020,49 +1038,50 @@ class _ActionColumn extends StatelessWidget {
     this.listenable,
     this.iconColor = Colors.white,
     this.enabled = true,
+    this.showSlash = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    Widget content = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 33.w,
-          height: 33.w,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: enabled
-                ? Colors.white.withOpacity(0.12)
-                : Colors.white.withOpacity(0.05),
-          ),
-          child: iconAsset != null
-              ? Center(
-                  child: Opacity(
-                    opacity: enabled ? 1.0 : 0.3,
-                    child: Image.asset(
-                      iconAsset!,
-                      height: 18.w,
-                      width: 18.w,
-                      color: iconColor,
-                    ),
-                  ),
-                )
-              : Icon(
-                  icon,
-                  color: enabled ? iconColor : iconColor.withOpacity(0.3),
-                  size: 18.w,
-                ),
-        ),
-        SizedBox(height: 6.h),
-        Text(
-          label,
-          style: GoogleFonts.inter(
-            color: enabled ? Colors.white : Colors.white.withOpacity(0.3),
-            fontSize: 11.sp,
-          ),
-        ),
-      ],
+    Widget content = Container(
+      width: 45.w,
+      height: 45.w,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: enabled
+            ? Colors.black.withOpacity(0.7)
+            : Colors.black.withOpacity(0.5),
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (iconAsset != null)
+            Opacity(
+              opacity: enabled ? 1.0 : 0.3,
+              child: Image.asset(
+                iconAsset!,
+                height: 22.w,
+                width: 22.w,
+                color: iconColor,
+              ),
+            )
+          else
+            Icon(
+              icon,
+              color: enabled ? iconColor : iconColor.withOpacity(0.3),
+              size: 22.w,
+            ),
+          if (showSlash)
+            Transform.rotate(
+              angle: -0.785, // ~45 degrees
+              child: Container(
+                width: 2.w,
+                height: 24.w,
+                color: Colors.white,
+              ),
+            ),
+        ],
+      ),
     );
     if (listenable != null) {
       return GestureDetector(

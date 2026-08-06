@@ -1230,7 +1230,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                       return const SizedBox.shrink();
                     return Positioned(
                       left: 12.w,
-                      bottom: 74.h,
+                      bottom: widget.showCloseButton ? 74.h : 64.h,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
@@ -1274,7 +1274,11 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                       bottom: 0,
                       child: Container(
                         padding: EdgeInsets.only(
-                          bottom: MediaQuery.of(context).padding.bottom + 12.h,
+                          bottom: MediaQuery.of(context).viewInsets.bottom > 0
+                              ? 12.h
+                              : (widget.showCloseButton
+                                  ? MediaQuery.of(context).padding.bottom + 12.h
+                                  : 12.h),
                           top: 10.h,
                         ),
                         decoration: BoxDecoration(

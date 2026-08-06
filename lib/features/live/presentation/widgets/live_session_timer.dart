@@ -37,17 +37,9 @@ class _LiveSessionTimerState extends State<LiveSessionTimer> {
   }
 
   String _formatDuration(Duration duration) {
-    final hours = duration.inHours;
-    final minutes = duration.inMinutes % 60;
-    final seconds = duration.inSeconds % 60;
-
-    if (hours > 0) {
-      return '${hours}h ${minutes}m ${seconds}s';
-    } else if (minutes > 0) {
-      return '${minutes}m ${seconds}s';
-    } else {
-      return '${seconds}s';
-    }
+    final minutes = duration.inMinutes.toString().padLeft(2, '0');
+    final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes.$seconds';
   }
 
   @override
@@ -57,15 +49,29 @@ class _LiveSessionTimerState extends State<LiveSessionTimer> {
         final clock = provider.sessionClock;
         final duration = clock?.currentDuration ?? Duration.zero;
 
-        return Text(
-          _formatDuration(duration),
-          style:
-              widget.style ??
-              GoogleFonts.poppins(
-                color: Colors.white,
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w700,
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 6.w,
+              height: 6.w,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF94444),
+                shape: BoxShape.circle,
               ),
+            ),
+            SizedBox(width: 6.w),
+            Text(
+              _formatDuration(duration),
+              style:
+                  widget.style ??
+                  GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ],
         );
       },
     );

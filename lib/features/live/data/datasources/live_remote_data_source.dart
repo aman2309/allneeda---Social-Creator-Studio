@@ -226,4 +226,6 @@ abstract class SocialMediaLiveRemoteDataSource {
   Future<bool> discardLiveRecording({required String liveId});
 
   Future<LiveRecordingStatus> getLiveRecordingStatus(String liveId);
+
+  Future<String?> fetchLiveDownloadUrl(String liveId);
 }

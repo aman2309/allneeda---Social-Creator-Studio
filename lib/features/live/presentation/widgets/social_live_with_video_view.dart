@@ -119,6 +119,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
   late final TextEditingController _hostCommentController;
 
   bool _isMuted = false;
+  bool _isVideoOff = false;
   final FocusNode _hostCommentFocusNode = FocusNode();
 
   @override
@@ -429,10 +430,32 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
                         onClose: _handleCloseOrEndLive,
                         onEndLive: _handleCloseOrEndLive,
                         onMicTap: () async {
-                          setState(() => _isMuted = !_isMuted);
+                          final newMuted = !_isMuted;
+                          setState(() => _isMuted = newMuted);
                           await _liveStreamingService.toggleMute(_isMuted);
+                          if (mounted) {
+                            context
+                                .read<SocialMediaLiveProvider>()
+                                .updateLocalMediaState(
+                                  isMicrophoneMuted: newMuted,
+                                );
+                          }
                         },
                         isMuted: _isMuted,
+                        onVideoTap: () async {
+                          final newVideoOff = !_isVideoOff;
+                          setState(() => _isVideoOff = newVideoOff);
+                          await _liveStreamingService.engine
+                              ?.muteLocalVideoStream(newVideoOff);
+                          if (mounted) {
+                            context
+                                .read<SocialMediaLiveProvider>()
+                                .updateLocalMediaState(
+                                  isCameraEnabled: !newVideoOff,
+                                );
+                          }
+                        },
+                        isVideoOff: _isVideoOff,
                         musicTitle: widget.selectedSongTitle,
                         onMusicTap: widget.onMusicTap,
                         onRemoveMusic: widget.onRemoveSong,

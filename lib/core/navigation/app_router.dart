@@ -100,6 +100,8 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/socia
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_post_preview_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_post_preview_select_page.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/pages/live_summary_page.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_summary_data.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_item.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_text_post_compose_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_text_post_style_select_page.dart';
@@ -1205,6 +1207,14 @@ class AppRouter {
                 args['invitedCohostCredentials'] as GuestInviteAcceptResult?,
             moderatorControls: args['moderatorControls'] as ModeratorControl?,
           );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.socialLiveSummary,
+        name: 'socialLiveSummary',
+        builder: (context, state) {
+          final data = state.extra as LiveSummaryData;
+          return LiveSummaryPage(data: data);
         },
       ),
       GoRoute(

@@ -850,8 +850,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => UpdateLiveCompositeLayoutUseCase(sl()));
   sl.registerLazySingleton(() => StopLiveCompositeRecordingUseCase(sl()));
 
-  // Social Media Live feature - Providers
-  sl.registerFactory(() => SocialMediaLiveProvider(sl(), sl(), sl(), sl()));
+  sl.registerFactory<SocialMediaLiveProvider>(() => SocialMediaLiveProvider(sl(), sl(), sl(), sl(), sl()));
 
   // Live Comment feature
   sl.registerFactory(() => CommentManager(sl(), sl()));

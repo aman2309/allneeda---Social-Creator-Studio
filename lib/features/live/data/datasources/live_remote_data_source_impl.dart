@@ -1218,4 +1218,25 @@ class SocialMediaLiveRemoteDataSourceImpl
       return LiveRecordingStatus.none;
     }
   }
+
+  @override
+  Future<String?> fetchLiveDownloadUrl(String liveId) async {
+    try {
+      final response = await _dioClient.get(
+        '/social/api/v2/SocialMedia_Live/$liveId/recording',
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data['data'];
+        if (data != null) {
+          final recording = LiveRecordingModel.fromJson(data);
+          return recording.playbackUrl;
+        }
+      }
+      return null;
+    } catch (e) {
+      debugPrint('Error fetching live download URL: $e');
+      return null;
+    }
+  }
 }

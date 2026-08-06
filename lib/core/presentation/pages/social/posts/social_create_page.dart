@@ -85,6 +85,8 @@ import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/core/download/live_recording_download_service.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_end_dialogs.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_summary_data.dart'
+    as summary_data;
 
 import '../../../../services/restream_service.dart';
 import '../../../../widgets/bottom_sheets/bring_friends_bottom_sheet.dart';
@@ -2196,7 +2198,20 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
       hideEndingProgress();
 
+      // Capture stats before resetting mode
+      final summaryData = summary_data.LiveSummaryData(
+        liveId: sessionEventId ?? '',
+        totalViews: provider.viewerCount,
+        likes: _liveStreamingManager.commentManager.heartCount,
+        comments: _liveStreamingManager.commentManager.commentCount,
+        shares: 0, // Not currently tracked in provider/manager
+      );
+
       await _exitLiveVideoMode();
+
+      if (mounted) {
+        context.push('/social/live-summary', extra: summaryData);
+      }
     } catch (e, s) {
       debugPrint('[LIVE_REPLAY][END_ERROR] error=$e');
       debugPrint('$s');

@@ -63,6 +63,8 @@ class AppRoutes {
   static const String socialLiveRoomsSearch = '/social/live-rooms-search';
   static const String socialLiveStreams = '/social/live-streams';
   static const String socialLiveViewing = '/social/live-viewing';
+  static const String socialLiveSummary = '/social/live-summary';
+
   static const String socialSearch = '/social/search';
   static const String socialFollowBuddies = '/social/follow-buddies';
   static const String socialProfileSettings = '/social/profile-settings';

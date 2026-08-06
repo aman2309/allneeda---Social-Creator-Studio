@@ -735,7 +735,12 @@ class _BottomInputBar extends StatelessWidget {
         localizations.translate('socialLiveRoomAddComment') ?? 'Add comment';
 
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 38.h),
+      padding: EdgeInsets.fromLTRB(
+        20.w,
+        10.h,
+        20.w,
+        MediaQuery.of(context).viewInsets.bottom > 0 ? 10.h : 38.h,
+      ),
       decoration: BoxDecoration(color: Colors.black),
       child: Column(
         mainAxisSize: MainAxisSize.min,

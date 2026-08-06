@@ -6,6 +6,7 @@ import 'package:mr_amani_customer_app/features/live/data/services/live_socket_se
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_clock.dart';
+import 'package:mr_amani_customer_app/features/live/domain/repositories/live_streaming_repository.dart';
 import '../../domain/repositories/live_repository.dart';
 import '../../domain/entities/guest_request.dart';
 import '../../domain/entities/invite_guest.dart';
@@ -29,12 +30,14 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     this._socketService,
     this._publishLiveReplay,
     this._discardLiveRecording,
+    this._liveStreamingService,
   );
 
   final SocialMediaLiveRepository _repository;
   final LiveSocketService _socketService;
   final PublishLiveReplayUseCase _publishLiveReplay;
   final DiscardLiveRecordingUseCase _discardLiveRecording;
+  final LiveStreamingRepository _liveStreamingService;
 
   StreamSubscription? _statsSub;
   StreamSubscription? _viewerJoinedSub;
@@ -1299,24 +1302,26 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   }
 
   Future<bool> publishReplay({
+    String? liveId,
     String? localFilePath,
     String? title,
     String? description,
   }) async {
-    if (_activeLiveId == null) {
-      debugPrint('[LIVE_REPLAY][PUBLISH_SKIP] no active live ID');
+    final targetLiveId = liveId ?? _activeLiveId;
+    if (targetLiveId == null) {
+      debugPrint('[LIVE_REPLAY][PUBLISH_SKIP] no live ID provided or active');
       return false;
     }
 
     debugPrint(
-      '[LIVE_REPLAY][PUBLISH_START] liveId=$_activeLiveId path=$localFilePath',
+      '[LIVE_REPLAY][PUBLISH_START] liveId=$targetLiveId path=$localFilePath',
     );
     _sessionStatus = LiveSessionStatus.recordingUploading;
     notifyListeners();
 
     try {
       final success = await _publishLiveReplay(
-        liveId: _activeLiveId!,
+        liveId: targetLiveId,
         localFilePath: localFilePath,
         title: title,
         description: description,
@@ -1393,12 +1398,13 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> discardRecording() async {
-    if (_activeLiveId == null) return false;
+  Future<bool> discardRecording({String? liveId}) async {
+    final targetLiveId = liveId ?? _activeLiveId;
+    if (targetLiveId == null) return false;
 
     try {
-      final success = await _discardLiveRecording(liveId: _activeLiveId!);
-      if (success) {
+      final success = await _discardLiveRecording(liveId: targetLiveId);
+      if (success && targetLiveId == _activeLiveId) {
         _sessionStatus = LiveSessionStatus.discarded;
       }
       notifyListeners();
@@ -1406,6 +1412,15 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint('Error discarding recording: $e');
       return false;
+    }
+  }
+
+  Future<String?> fetchLiveDownloadUrl(String liveId) async {
+    try {
+      return await _liveStreamingService.fetchLiveDownloadUrl(liveId);
+    } catch (e) {
+      debugPrint('Error fetching live download URL: $e');
+      return null;
     }
   }
 
@@ -2140,6 +2155,36 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       _error = e.toString();
       notifyListeners();
       return false;
+    }
+  }
+
+  Future<void> updateLocalMediaState({
+    bool? isMicrophoneMuted,
+    bool? isCameraEnabled,
+  }) async {
+    final liveId = _activeLiveId;
+    if (liveId == null) return;
+
+    final localUid = _participants.keys.firstWhere(
+      (uid) => _participants[uid]?.isLocal ?? false,
+      orElse: () => -1,
+    );
+
+    if (localUid != -1) {
+      final p = _participants[localUid]!;
+      _participants[localUid] = p.copyWith(
+        isMicrophoneMuted: isMicrophoneMuted ?? p.isMicrophoneMuted,
+        isCameraEnabled: isCameraEnabled ?? p.isCameraEnabled,
+      );
+      notifyListeners();
+
+      // Notify socket
+      await _socketService.updateCoHostMediaState(
+        liveId: liveId,
+        userId: p.appUserId,
+        microphoneMuted: isMicrophoneMuted,
+        cameraEnabled: isCameraEnabled,
+      );
     }
   }
 

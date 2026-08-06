@@ -479,7 +479,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
         // Comments (Same as Live)
         Positioned(
           left: 12.w,
-          bottom: 84.h,
+          bottom: 24.h,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [

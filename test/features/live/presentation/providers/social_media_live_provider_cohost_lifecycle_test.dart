@@ -5,6 +5,7 @@ import 'package:mr_amani_customer_app/features/live/domain/entities/live_partici
 import 'package:mr_amani_customer_app/features/live/domain/repositories/live_repository.dart';
 import 'package:mr_amani_customer_app/features/live/domain/usecases/discard_live_recording_use_case.dart';
 import 'package:mr_amani_customer_app/features/live/domain/usecases/publish_live_replay_use_case.dart';
+import 'package:mr_amani_customer_app/features/live/domain/repositories/live_streaming_repository.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 
 class _MockLiveRepository extends Mock implements SocialMediaLiveRepository {}
@@ -17,12 +18,16 @@ class _MockPublishLiveReplayUseCase extends Mock
 class _MockDiscardLiveRecordingUseCase extends Mock
     implements DiscardLiveRecordingUseCase {}
 
+class _MockLiveStreamingRepository extends Mock
+    implements LiveStreamingRepository {}
+
 SocialMediaLiveProvider _createProvider() {
   return SocialMediaLiveProvider(
     _MockLiveRepository(),
     _MockLiveSocketService(),
     _MockPublishLiveReplayUseCase(),
     _MockDiscardLiveRecordingUseCase(),
+    _MockLiveStreamingRepository(),
   );
 }
 
