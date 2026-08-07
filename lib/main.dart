@@ -41,6 +41,7 @@ import 'features/id_verification/presentation/providers/id_verification_provider
 import 'features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'features/social_reels/presentation/providers/story_provider.dart';
 import 'features/social_rooms/presentation/providers/room_category_provider.dart';
+import 'features/search/providers/search_provider.dart';
 import 'social_login/social_auth_service.dart';
 import 'firebase_options.dart';
 
@@ -264,6 +265,7 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => di.sl<ReferralProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<OtherUsersProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<SocialReelProvider>()),
+            ChangeNotifierProvider(create: (_) => di.sl<SearchProvider>()),
             ChangeNotifierProvider(create: (_) => ReelAnalyticsProvider()),
             ChangeNotifierProvider(create: (_) => di.sl<StoryProvider>()),
 

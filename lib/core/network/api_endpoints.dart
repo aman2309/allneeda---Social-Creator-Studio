@@ -97,6 +97,12 @@ class ApiEndpoints {
       '/auth/api/v2/user/getPeopleYouMayKnow/$userId';
   static const String getAllHobbies = '/user/auth/api/v2/Hobby/getAll';
 
+  // Search Module
+  static const String searchBase = '/social/api/v2/search';
+  static const String searchSuggestions = '$searchBase/suggestions';
+  static const String searchRecent = '$searchBase/recent';
+  static String deleteRecentSearch(int id) => '$searchRecent/$id';
+
   // Referral endpoints
   static const String referralScreen = 'user/api/v2/Referral/screen';
   static String referralCode(String code) => '/api/v2/Referral/code/$code';
@@ -353,6 +359,8 @@ class ApiEndpoints {
       '/social/api/v2/SocialMedia_Live/getAll';
   static String getSocialMediaLiveById(int liveId) =>
       '/social/api/v2/SocialMedia_Live/getById/$liveId';
+  static String getSocialMediaLiveSummary(dynamic liveId) =>
+      '/social/api/v2/SocialMedia_Live/summary/$liveId';
   static String deleteSocialMediaLive(int liveId) =>
       '/social/api/v2/SocialMedia_Live/delete/$liveId';
 

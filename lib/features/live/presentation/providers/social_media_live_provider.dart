@@ -17,6 +17,7 @@ import '../../domain/entities/live_stats.dart';
 import '../../domain/entities/live_viewer.dart';
 import '../../domain/entities/social_media_live.dart';
 import '../../domain/entities/live_settings.dart';
+import '../../domain/entities/live_session_summary_data.dart';
 import '../../data/models/live_comment_settings_request_model.dart';
 import '../../../../core/error/exceptions.dart';
 
@@ -301,6 +302,11 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   LiveStats? get liveStats => _liveStats;
 
   bool get isStatsLoading => _isStatsLoading;
+
+  LiveSessionSummaryData? _liveSummary;
+  LiveSessionSummaryData? get liveSummary => _liveSummary;
+  bool _isSummaryLoading = false;
+  bool get isSummaryLoading => _isSummaryLoading;
 
   int? _viewerCount;
   int get viewerCount {
@@ -1608,6 +1614,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
     _filteredViewers.clear();
     _liveStats = null;
+    _liveSummary = null;
 
     _inviteGuests.clear();
 
@@ -1652,6 +1659,40 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
     _isStatsLoading = false;
     notifyListeners();
+  }
+
+  Future<void> getSocialMediaLiveSummary(dynamic liveId) async {
+    _isSummaryLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      _liveSummary = await _repository.getSocialMediaLiveSummary(liveId);
+    } catch (e) {
+      _error = e.toString();
+    }
+
+    _isSummaryLoading = false;
+    notifyListeners();
+  }
+
+  Future<SocialMediaLive?> deleteSocialMediaLive(int liveId) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final dynamic repo = _repository;
+      final SocialMediaLive? live = await repo.deleteSocialMediaLive(liveId);
+      _isLoading = false;
+      notifyListeners();
+      return live;
+    } catch (e) {
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+      return null;
+    }
   }
 
   void toggleGuestSelection(String userId) {

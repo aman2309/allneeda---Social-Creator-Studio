@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import '../../domain/entities/guest_invite_accept_result.dart';
 import '../datasources/live_remote_data_source.dart';
 import '../../domain/entities/live_recording.dart';
 import '../../domain/repositories/live_repository.dart';
@@ -17,7 +18,7 @@ import '../models/moderator_control_model.dart';
 import '../models/send_live_like_request.dart';
 import '../models/send_live_comment_request.dart';
 import '../../domain/entities/live_comment.dart';
-import '../../domain/entities/guest_invite_accept_result.dart';
+import '../../domain/entities/live_session_summary_data.dart';
 
 class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
   SocialMediaLiveRepositoryImpl(this._remoteDataSource);
@@ -93,6 +94,29 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
   @override
   Future<SocialMediaLive> getSocialMediaLive(String liveId) async {
     return await _remoteDataSource.getSocialMediaLive(liveId);
+  }
+
+  @override
+  Future<LiveSessionSummaryData> getSocialMediaLiveSummary(dynamic liveId) async {
+    final response = await _remoteDataSource.getSocialMediaLiveSummary(liveId);
+    final data = response.data!;
+    return LiveSessionSummaryData(
+      liveId: liveId.toString(),
+      socialMediaLiveId: data.socialMediaLiveId,
+      totalViews: data.totalViews,
+      likes: data.likes,
+      comments: data.comments,
+      shares: data.shares,
+      downloads: data.downloads,
+      duration: data.duration,
+      isEnded: data.isEnded,
+      recordingUrl: data.recordingUrl,
+    );
+  }
+
+  @override
+  Future<SocialMediaLive?> deleteSocialMediaLive(int liveId) async {
+    return await _remoteDataSource.deleteSocialMediaLive(liveId);
   }
 
   @override

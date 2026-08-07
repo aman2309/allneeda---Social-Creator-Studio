@@ -248,7 +248,13 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
   @override
   void initState() {
     super.initState();
-    _loadPost().then((_) => _maybeOpenCommentsOnLoad());
+    // Use post-frame callback to avoid "setState() called during build" errors
+    // when interacting with providers that might notify listeners.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _loadPost().then((_) => _maybeOpenCommentsOnLoad());
+      }
+    });
   }
 
   void _maybeOpenCommentsOnLoad() {

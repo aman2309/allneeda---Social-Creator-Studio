@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/download/live_recording_download_service.dart';
-import 'package:mr_amani_customer_app/features/live/domain/entities/live_summary_data.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_summary_data.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/share/live_share_bottom_sheet.dart';
 import 'package:provider/provider.dart';
 
 class LiveSummaryPage extends StatefulWidget {
-  final LiveSummaryData data;
+  final LiveSessionSummaryData data;
 
   const LiveSummaryPage({
     super.key,
@@ -23,10 +25,22 @@ class LiveSummaryPage extends StatefulWidget {
 class _LiveSummaryPageState extends State<LiveSummaryPage> {
   bool _isProcessing = false;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Fetch latest summary from server on entry
+      context.read<SocialMediaLiveProvider>().getSocialMediaLiveSummary(
+        widget.data.liveId.isNotEmpty ? widget.data.liveId : widget.data.socialMediaLiveId,
+      );
+    });
+  }
+
   Future<void> _handlePublish() async {
     setState(() => _isProcessing = true);
     final provider = context.read<SocialMediaLiveProvider>();
-    final success = await provider.publishReplay(liveId: widget.data.liveId);
+    final liveId = provider.liveSummary?.liveId ?? widget.data.liveId;
+    final success = await provider.publishReplay(liveId: liveId);
     if (!mounted) return;
     setState(() => _isProcessing = false);
 
@@ -42,7 +56,8 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
 
   Future<void> _handleDownload() async {
     final provider = context.read<SocialMediaLiveProvider>();
-    final downloadUrl = await provider.fetchLiveDownloadUrl(widget.data.liveId);
+    final liveId = provider.liveSummary?.liveId ?? widget.data.liveId;
+    final downloadUrl = await provider.fetchLiveDownloadUrl(liveId);
     
     if (!mounted) return;
     
@@ -54,6 +69,24 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
     await LiveRecordingDownloadService.download(
       context: context,
       remoteUrl: downloadUrl,
+    );
+  }
+
+  void _handleShare() {
+    final liveId = context.read<SocialMediaLiveProvider>().liveSummary?.liveId ?? widget.data.liveId;
+    if (liveId.isEmpty) {
+      AppSnackbar.showError('Live ID not found. Cannot share.');
+      return;
+    }
+    
+    LiveShareBottomSheet.show(
+      context,
+      shareText: AppConstants.buildLiveShareText(
+        liveId,
+        title: 'Live Stream',
+      ),
+      liveId: liveId,
+      title: "Live Stream",
     );
   }
 
@@ -90,7 +123,8 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
       if (!mounted) return;
       setState(() => _isProcessing = true);
       final provider = context.read<SocialMediaLiveProvider>();
-      final success = await provider.discardRecording(liveId: widget.data.liveId);
+      final liveId = provider.liveSummary?.liveId ?? widget.data.liveId;
+      final success = await provider.discardRecording(liveId: liveId);
       setState(() => _isProcessing = false);
 
       if (mounted) {
@@ -150,77 +184,97 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                           SizedBox(height: 30.h),
                           
                           // Live Summary Section (Matching reference image)
-                          Container(
-                            padding: EdgeInsets.all(20.w),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF0D0D0D),
-                              borderRadius: BorderRadius.circular(32.r),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Live summery',
-                                  style: GoogleFonts.sora(
-                                    color: Colors.white,
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                          Consumer<SocialMediaLiveProvider>(
+                            builder: (context, provider, _) {
+                              final summary = provider.liveSummary ?? widget.data;
+                              return Container(
+                                padding: EdgeInsets.all(20.w),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF0D0D0D),
+                                  borderRadius: BorderRadius.circular(32.r),
                                 ),
-                                SizedBox(height: 15.h),
-                                GridView.count(
-                                  shrinkWrap: true,
-                                  padding: EdgeInsets.zero,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  crossAxisCount: 2,
-                                  mainAxisSpacing: 12.h,
-                                  crossAxisSpacing: 12.w,
-                                  childAspectRatio: 1.1,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildSummaryItem(
-                                      icon: Image.asset(
-                                        'assets/icons/live/ic_eye.webp',
-                                        width: 24.w,
-                                        height: 24.w,
-                                        color: Colors.white,
-                                      ),
-                                      label: 'Total views',
-                                      value: _formatCount(widget.data.totalViews),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'Live summery',
+                                          style: GoogleFonts.sora(
+                                            color: Colors.white,
+                                            fontSize: 16.sp,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        if (provider.isSummaryLoading) ...[
+                                          SizedBox(width: 12.w),
+                                          SizedBox(
+                                            width: 14.w,
+                                            height: 14.w,
+                                            child: const CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white70,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
                                     ),
-                                    _buildSummaryItem(
-                                      icon: Image.asset(
-                                        'assets/icons/social/home_feed/ic_heart.webp',
-                                        width: 24.w,
-                                        height: 24.w,
-                                        color: Colors.white,
-                                      ),
-                                      label: 'Likes',
-                                      value: _formatCount(widget.data.likes),
-                                    ),
-                                    _buildSummaryItem(
-                                      icon: Image.asset(
-                                        'assets/icons/social/home_feed/ic_comment.webp',
-                                        width: 24.w,
-                                        height: 24.w,
-                                        color: Colors.white,
-                                      ),
-                                      label: 'Comments',
-                                      value: _formatCount(widget.data.comments),
-                                    ),
-                                    _buildSummaryItem(
-                                      icon: Image.asset(
-                                        'assets/icons/social/home_feed/ic_share.webp',
-                                        width: 24.w,
-                                        height: 24.w,
-                                        color: Colors.white,
-                                      ),
-                                      label: 'Shares',
-                                      value: _formatCount(widget.data.shares),
+                                    SizedBox(height: 15.h),
+                                    GridView.count(
+                                      shrinkWrap: true,
+                                      padding: EdgeInsets.zero,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      crossAxisCount: 2,
+                                      mainAxisSpacing: 12.h,
+                                      crossAxisSpacing: 12.w,
+                                      childAspectRatio: 1.1,
+                                      children: [
+                                        _buildSummaryItem(
+                                          icon: Image.asset(
+                                            'assets/icons/live/ic_eye.webp',
+                                            width: 24.w,
+                                            height: 24.w,
+                                            color: Colors.white,
+                                          ),
+                                          label: 'Total views',
+                                          value: _formatCount(summary.totalViews),
+                                        ),
+                                        _buildSummaryItem(
+                                          icon: Image.asset(
+                                            'assets/icons/social/home_feed/ic_heart.webp',
+                                            width: 24.w,
+                                            height: 24.w,
+                                            color: Colors.white,
+                                          ),
+                                          label: 'Likes',
+                                          value: _formatCount(summary.likes),
+                                        ),
+                                        _buildSummaryItem(
+                                          icon: Image.asset(
+                                            'assets/icons/social/home_feed/ic_comment.webp',
+                                            width: 24.w,
+                                            height: 24.w,
+                                            color: Colors.white,
+                                          ),
+                                          label: 'Comments',
+                                          value: _formatCount(summary.comments),
+                                        ),
+                                        _buildSummaryItem(
+                                          icon: Image.asset(
+                                            'assets/icons/social/home_feed/ic_share.webp',
+                                            width: 24.w,
+                                            height: 24.w,
+                                            color: Colors.white,
+                                          ),
+                                          label: 'Shares',
+                                          value: _formatCount(summary.shares),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
+                              );
+                            },
                           ),
                           
                           SizedBox(height: 30.h),
@@ -274,6 +328,7 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                   color: Colors.white.withValues(alpha: 0.9),
                                 ),
                                 label: 'Share',
+                                onTap: _handleShare,
                               ),
                               // _buildActionItem(
                               //   icon: Image.asset(

@@ -13,6 +13,8 @@ import '../../../../core/network/api_endpoints.dart';
 import '../../domain/repositories/live_repository.dart';
 import '../../domain/repositories/live_streaming_repository.dart';
 import '../../domain/entities/live_recording_source.dart';
+import '../../domain/entities/social_media_live.dart';
+import '../models/social_media_live_model.dart';
 
 /// Service for managing live streaming with Agora
 class LiveStreamingService extends LiveStreamingRepository {
@@ -1131,7 +1133,7 @@ class LiveStreamingService extends LiveStreamingRepository {
 
     if (_currentLiveId != null) {
       debugPrint('[LIVE_RECORDING][BACKEND_DELETE] id=$_currentLiveId');
-      await endLiveSession();
+      await terminateLiveSession();
     } else {
       _pendingDownloadMongoId ??= _currentLiveMongoId;
       debugPrint('[LIVE_RECORDING][PENDING_MONGO] id=$_pendingDownloadMongoId');
@@ -1425,7 +1427,7 @@ class LiveStreamingService extends LiveStreamingRepository {
       }
 
       if (_currentLiveId != null) {
-        await endLiveSession();
+        await terminateLiveSession();
       }
       await tearDownLiveRtcMedia();
       _updateWakelock(false);
@@ -1455,9 +1457,10 @@ class LiveStreamingService extends LiveStreamingRepository {
   /// End live session via delete API. Call when host stops (Agora or Ant Media).
   /// Used by stopStreaming (Agora) and Ant Media stop flow.
   @override
-  Future<bool> endLiveSession() async {
+  Future<SocialMediaLive?> terminateLiveSession() async {
     _pendingDownloadMongoId = _currentLiveMongoId ?? _pendingDownloadMongoId;
-    _lastDeleteLiveSucceeded = await _endSocialMediaLive();
+    final live = await _endSocialMediaLive();
+    _lastDeleteLiveSucceeded = live != null;
     if (_lastDeleteLiveSucceeded) {
       _currentLiveId = null;
       _currentLiveMongoId = null;
@@ -1466,14 +1469,14 @@ class LiveStreamingService extends LiveStreamingRepository {
         '[LIVE_SESSION][BACKEND_END_FAILED] Retaining live IDs for retry',
       );
     }
-    return _lastDeleteLiveSucceeded;
+    return live;
   }
 
   /// End social media live session via API
-  Future<bool> _endSocialMediaLive() async {
+  Future<SocialMediaLive?> _endSocialMediaLive() async {
     if (_currentLiveId == null) {
       debugPrint('LiveStreamingService: No live ID to end');
-      return false;
+      return null;
     }
 
     try {
@@ -1484,25 +1487,28 @@ class LiveStreamingService extends LiveStreamingRepository {
         ApiEndpoints.deleteSocialMediaLive(_currentLiveId!),
       );
 
-      if (response.statusCode == 200 || response.statusCode == 204) {
+      if (response.statusCode == 200) {
         debugPrint(
           'LiveStreamingService: Social media live ended successfully',
         );
-        return true;
+        final data = response.data;
+        if (data is Map<String, dynamic> && data['success'] == true) {
+          return SocialMediaLiveModel.fromJson(data['data']);
+        }
       }
       debugPrint('LiveStreamingService: Failed to end social media live');
       debugPrint('  - Status: ${response.statusCode}');
       debugPrint('  - Response: ${response.data}');
-      return false;
+      return null;
     } on DioException catch (e) {
       debugPrint(
         'LiveStreamingService: End social media live API error - ${e.message}',
       );
       debugPrint('  - Response: ${e.response?.data}');
-      return false;
+      return null;
     } catch (e) {
       debugPrint('LiveStreamingService: Failed to end social media live - $e');
-      return false;
+      return null;
     }
   }
 

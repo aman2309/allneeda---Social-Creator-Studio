@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import '../entities/live_recording_source.dart';
+import '../entities/social_media_live.dart';
 
 abstract class LiveStreamingRepository extends ChangeNotifier {
   bool get isStreaming;
@@ -31,7 +32,7 @@ abstract class LiveStreamingRepository extends ChangeNotifier {
   Future<void> stopStreaming();
   Future<void> stopLocalRecording();
   Future<String?> stopAndUploadRecording();
-  Future<bool> endLiveSession();
+  Future<SocialMediaLive?> terminateLiveSession();
   Future<void> switchCamera();
   Future<void> toggleMute(bool mute);
   Future<void> reset();

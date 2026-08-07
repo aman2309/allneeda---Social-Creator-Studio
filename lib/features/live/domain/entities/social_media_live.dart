@@ -31,6 +31,8 @@ class SocialMediaLive extends Equatable {
     this.contentType = LiveContentType.activeLive,
     this.recording,
     this.replayViewCount = 0,
+    this.likeCount = 0,
+    this.commentCount = 0,
   });
 
   final String id;
@@ -69,6 +71,8 @@ class SocialMediaLive extends Equatable {
   final LiveContentType contentType;
   final LiveRecording? recording;
   final int replayViewCount;
+  final int likeCount;
+  final int commentCount;
 
   /// Check if this is an audio-only live stream
   bool get isAudioLive => typeOfCall == 'audio' || isAudioOnly;
@@ -101,6 +105,8 @@ class SocialMediaLive extends Equatable {
     LiveContentType? contentType,
     LiveRecording? recording,
     int? replayViewCount,
+    int? likeCount,
+    int? commentCount,
   }) {
     return SocialMediaLive(
       id: id ?? this.id,
@@ -130,6 +136,8 @@ class SocialMediaLive extends Equatable {
       contentType: contentType ?? this.contentType,
       recording: recording ?? this.recording,
       replayViewCount: replayViewCount ?? this.replayViewCount,
+      likeCount: likeCount ?? this.likeCount,
+      commentCount: commentCount ?? this.commentCount,
     );
   }
 
@@ -162,6 +170,8 @@ class SocialMediaLive extends Equatable {
     contentType,
     recording,
     replayViewCount,
+    likeCount,
+    commentCount,
   ];
 }
 

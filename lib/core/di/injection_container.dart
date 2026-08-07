@@ -233,6 +233,9 @@ import '../../features/hobby/data/datasources/hobby_remote_data_source.dart';
 import '../../features/hobby/data/datasources/hobby_remote_data_source_impl.dart';
 import '../../features/hobby/presentation/providers/hobby_provider.dart';
 import '../presentation/pages/social/other/providers/people_you_may_know_provider.dart';
+import '../../features/search/data/search_api.dart';
+import '../../features/search/data/search_repository.dart';
+import '../../features/search/providers/search_provider.dart';
 import '../network/api_client.dart';
 import '../network/dio_client.dart';
 import '../network/network_info.dart';
@@ -884,6 +887,14 @@ Future<void> init() async {
   sl.registerFactory(
         () => WalletController(sl()),
   );
+
+  // Search feature - API & Repository
+  sl.registerLazySingleton(() => SearchApi(sl<DioClient>()));
+  sl.registerLazySingleton(() => SearchRepository(sl(), sl()));
+
+  // Search feature - Provider
+  sl.registerFactory(() => SearchProvider(sl()));
+
   // TODO: Register other feature data sources here
   // Example:
   // sl.registerLazySingleton<FeatureRemoteDataSource>(

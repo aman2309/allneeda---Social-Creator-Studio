@@ -1,5 +1,6 @@
 import '../entities/guest_request.dart';
 import '../entities/invite_guest.dart';
+import '../entities/live_session_summary_data.dart';
 import '../entities/moderator_control.dart';
 import '../entities/moderator.dart';
 import '../entities/live_stats.dart';
@@ -40,6 +41,10 @@ abstract class SocialMediaLiveRepository {
   Future<LiveStats> getLiveStats(String liveId);
 
   Future<SocialMediaLive> getSocialMediaLive(String liveId);
+
+  Future<LiveSessionSummaryData> getSocialMediaLiveSummary(dynamic liveId);
+
+  Future<SocialMediaLive?> deleteSocialMediaLive(int liveId);
 
   Future<List<InviteGuest>> getInviteGuestList({required String liveId});
 

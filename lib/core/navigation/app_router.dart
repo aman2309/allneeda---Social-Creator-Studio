@@ -57,6 +57,7 @@ import 'package:mr_amani_customer_app/features/live/presentation/pages/social_li
 import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_viewing_page.dart';
 import 'package:mr_amani_customer_app/features/live/data/datasources/live_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/guest_invite_accept_result.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_summary_data.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/moderator_control.dart';
 import 'package:mr_amani_customer_app/features/chat/domain/entities/chat_conversation.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_search_page.dart';
@@ -101,7 +102,7 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_post_preview_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_post_preview_select_page.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/live_summary_page.dart';
-import 'package:mr_amani_customer_app/features/live/domain/entities/live_summary_data.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_summary_data.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_item.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_text_post_compose_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_text_post_style_select_page.dart';
@@ -1213,7 +1214,7 @@ class AppRouter {
         path: AppRoutes.socialLiveSummary,
         name: 'socialLiveSummary',
         builder: (context, state) {
-          final data = state.extra as LiveSummaryData;
+          final data = state.extra as LiveSessionSummaryData;
           return LiveSummaryPage(data: data);
         },
       ),

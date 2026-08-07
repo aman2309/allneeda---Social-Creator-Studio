@@ -32,6 +32,8 @@ class SocialMediaLiveModel extends SocialMediaLive {
     super.contentType,
     super.recording,
     super.replayViewCount,
+    super.likeCount,
+    super.commentCount,
   });
 
   static int? _parseInt(dynamic v) {
@@ -73,12 +75,12 @@ class SocialMediaLiveModel extends SocialMediaLive {
       expiresAt: json['expiresAt'] != null
           ? DateTime.tryParse(json['expiresAt'] as String)
           : null,
-      createdBy: json['created_by'] != null
+      createdBy: (json['created_by'] is Map<String, dynamic>)
           ? LiveCreatorModel.fromJson(
               json['created_by'] as Map<String, dynamic>,
             )
           : null,
-      updatedBy: json['updated_by'] != null
+      updatedBy: (json['updated_by'] is Map<String, dynamic>)
           ? LiveCreatorModel.fromJson(
               json['updated_by'] as Map<String, dynamic>,
             )
@@ -114,6 +116,8 @@ class SocialMediaLiveModel extends SocialMediaLive {
               )
               : null),
       replayViewCount: json['replayViewCount'] as int? ?? 0,
+      likeCount: _parseInt(json['likeCount']) ?? 0,
+      commentCount: _parseInt(json['commentCount']) ?? 0,
     );
   }
 

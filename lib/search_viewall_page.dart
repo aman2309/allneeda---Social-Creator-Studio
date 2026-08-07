@@ -103,10 +103,10 @@ class _SearchViewAllPageState extends State<SearchViewAllPage> {
             //   ),
             // ),
             /// 🔥 SEARCH BAR (NEW)
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8),
-              child: SearchHeader(controller: _searchController),
-            ),
+            // Padding(
+            //   padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8),
+            //   child: SearchHeader(controller: _searchController),
+            // ),
 
             /// 🔥 GRID
             Expanded(

@@ -84,9 +84,9 @@ import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/core/download/live_recording_download_service.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/social_media_live.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_summary_data.dart' as summary_data;
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_end_dialogs.dart';
-import 'package:mr_amani_customer_app/features/live/domain/entities/live_summary_data.dart'
-    as summary_data;
 
 import '../../../../services/restream_service.dart';
 import '../../../../widgets/bottom_sheets/bring_friends_bottom_sheet.dart';
@@ -2170,17 +2170,14 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       // replay. The backend DELETE is responsible for broadcasting live:ended
       // to every co-host and viewer in the room.
       debugPrint('[LIVE_REPLAY][BACKEND_END_START]');
-      final backendEnded = await _liveStreamingService.endLiveSession().timeout(
+      final dynamic endedLiveSummary = await _liveStreamingService.terminateLiveSession().timeout(
         const Duration(seconds: 15),
         onTimeout: () {
           debugPrint('[LIVE_REPLAY][BACKEND_END_TIMEOUT]');
-          return false;
+          return null;
         },
       );
-      if (!backendEnded) {
-        throw StateError('Backend did not confirm that the live ended');
-      }
-      debugPrint('[LIVE_REPLAY][BACKEND_END_DONE]');
+      
       _stopRecording();
 
       // The backend has confirmed termination, so the host can now safely
@@ -2199,12 +2196,23 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       hideEndingProgress();
 
       // Capture stats before resetting mode
-      final summaryData = summary_data.LiveSummaryData(
-        liveId: sessionEventId ?? '',
-        totalViews: provider.viewerCount,
-        likes: _liveStreamingManager.commentManager.heartCount,
-        comments: _liveStreamingManager.commentManager.commentCount,
-        shares: 0, // Not currently tracked in provider/manager
+      final summaryData = summary_data.LiveSessionSummaryData(
+        liveId: (endedLiveSummary?.id ?? sessionEventId ?? '').toString(),
+        socialMediaLiveId: (endedLiveSummary?.socialMediaLiveId ?? 0) as int,
+        totalViews: ((endedLiveSummary?.audienceCount ?? 0) > 0)
+            ? (endedLiveSummary.audienceCount as int)
+            : provider.viewerCount,
+        likes: ((endedLiveSummary?.likeCount ?? 0) > 0)
+            ? (endedLiveSummary.likeCount as int)
+            : _liveStreamingManager.commentManager.heartCount,
+        comments: ((endedLiveSummary?.commentCount ?? 0) > 0)
+            ? (endedLiveSummary.commentCount as int)
+            : _liveStreamingManager.commentManager.commentCount,
+        shares: 0,
+        downloads: 0,
+        duration: provider.liveDuration,
+        isEnded: true,
+        recordingUrl: endedLiveSummary?.recording?.playbackUrl as String?,
       );
 
       await _exitLiveVideoMode();

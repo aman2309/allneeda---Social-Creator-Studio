@@ -1755,7 +1755,10 @@ class SocialReelProvider extends ChangeNotifier {
     _isLoadingSingleReel = true;
     _singleReelError = null;
     _singleReel = null;
-    notifyListeners();
+    
+    // Defer notification to avoid "setState() or markNeedsBuild() called during build" errors
+    // when called from initState or build methods.
+    scheduleMicrotask(() => notifyListeners());
 
     final result = await _getReelById(realPostId);
 

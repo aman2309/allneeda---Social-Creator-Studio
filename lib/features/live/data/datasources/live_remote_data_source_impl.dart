@@ -19,6 +19,7 @@ import '../models/moderator_control_model.dart';
 import '../models/moderator_list_response.dart';
 import '../models/live_stats_model.dart';
 import '../models/live_viewer_model.dart';
+import '../models/live_summary_response_model.dart';
 
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/api_endpoints.dart';
@@ -376,6 +377,63 @@ class SocialMediaLiveRemoteDataSourceImpl
       if (e.response?.statusCode == 404) {
         throw const NotFoundException('Live not found');
       }
+      throw ServerException(
+        e.response?.data?['message'] ?? e.message ?? 'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) rethrow;
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<LiveSummaryResponseModel> getSocialMediaLiveSummary(
+    dynamic liveId,
+  ) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.getSocialMediaLiveSummary(liveId),
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          return LiveSummaryResponseModel.fromJson(data);
+        }
+        throw const ServerException('Invalid response format');
+      }
+
+      throw ServerException(
+        'Failed to fetch live summary',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] ?? e.message ?? 'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) rethrow;
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<SocialMediaLiveModel?> deleteSocialMediaLive(int liveId) async {
+    try {
+      final response = await _dioClient.delete(
+        ApiEndpoints.deleteSocialMediaLive(liveId),
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data is Map<String, dynamic> && data['success'] == true) {
+          return SocialMediaLiveModel.fromJson(data['data']);
+        }
+      }
+      return null;
+    } on DioException catch (e) {
       throw ServerException(
         e.response?.data?['message'] ?? e.message ?? 'Server error occurred',
         statusCode: e.response?.statusCode,
