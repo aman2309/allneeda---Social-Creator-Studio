@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/confirm_add_money_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/confirm_withdraw_response.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/initiate_add_money_request.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/initiate_add_money_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/initiate_withdraw_request.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/initiate_withdraw_response.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/payment_method_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/withdraw_account_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/coin_transaction_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/wallet_transaction_model.dart';
 
@@ -81,6 +85,7 @@ class WalletController extends ChangeNotifier {
   ConfirmAddMoneyResponse? confirmResponse;
 
 
+
   final List<double> quickAmounts = [
     10,
     25,
@@ -89,9 +94,33 @@ class WalletController extends ChangeNotifier {
     200,
   ];
 
-
   int availableCoins = 0;
 
+
+  /// ======================================
+  /// Withdraw
+  /// ======================================
+  String withdrawPin = "";
+
+  bool isWithdrawAccountsLoading = false;
+
+  bool isInitiateWithdrawLoading = false;
+
+  bool isConfirmWithdrawLoading = false;
+
+  List<WithdrawAccountModel> withdrawAccounts = [];
+
+  WithdrawAccountModel? selectedWithdrawAccount;
+
+  InitiateWithdrawResponse? initiateWithdrawResponse;
+
+  ConfirmWithdrawResponse? confirmWithdrawResponse;
+
+  final TextEditingController withdrawPinController =
+  TextEditingController();
+
+
+  double withdrawAmount = 0;
 
   Future<void> loadAvailableCoins() async {
     try {
@@ -420,9 +449,151 @@ class WalletController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+  Future<void> loadWithdrawAccounts() async {
+    try {
+      isWithdrawAccountsLoading = true;
+      notifyListeners();
+
+      withdrawAccounts =
+      await _repository.getWithdrawAccounts();
+
+      if (withdrawAccounts.isNotEmpty &&
+          selectedWithdrawAccount == null) {
+        selectedWithdrawAccount =
+            withdrawAccounts.firstWhere(
+                  (e) => e.isDefault,
+              orElse: () => withdrawAccounts.first,
+            );
+      }
+    } catch (e) {
+      debugPrint(e.toString());
+    } finally {
+      isWithdrawAccountsLoading = false;
+      notifyListeners();
+    }
+  }
+
+
+  void selectWithdrawAccount(
+      WithdrawAccountModel account) {
+    selectedWithdrawAccount = account;
+
+    notifyListeners();
+  }
+
+  void onWithdrawAmountChanged(
+      String value) {
+    withdrawAmount =
+        double.tryParse(value) ?? 0;
+
+    notifyListeners();
+  }
+
+  Future<bool> initiateWithdraw() async {
+    try {
+      if (withdrawAmount <= 0) {
+        return false;
+      }
+
+      if (selectedWithdrawAccount == null) {
+        return false;
+      }
+
+      isInitiateWithdrawLoading = true;
+
+      notifyListeners();
+
+      initiateWithdrawResponse =
+      await _repository.initiateWithdraw(
+        InitiateWithdrawRequest(
+          amount: withdrawAmount,
+          accountId: selectedWithdrawAccount?.id.toString()??"",
+        ),
+      );
+
+      return true;
+    } catch (e) {
+      debugPrint(e.toString());
+
+      return false;
+    } finally {
+      isInitiateWithdrawLoading = false;
+
+      notifyListeners();
+    }
+  }
+
+
+  Future<bool> confirmWithdraw() async {
+    try {
+      if (initiateWithdrawResponse == null) {
+        return false;
+      }
+
+      isConfirmWithdrawLoading = true;
+
+      notifyListeners();
+
+      confirmWithdrawResponse =
+      await _repository.confirmWithdraw(
+        transactionId:
+        initiateWithdrawResponse!
+            .transaction
+            .walletTransactionId,
+        pin: withdrawPinController.text,
+      );
+
+      await loadWallet();
+
+      return true;
+    } catch (e) {
+      debugPrint(e.toString());
+
+      return false;
+    } finally {
+      isConfirmWithdrawLoading = false;
+
+      notifyListeners();
+    }
+  }
+
+  bool get canWithdraw {
+    return withdrawAmount > 0 &&
+        selectedWithdrawAccount != null;
+  }
+
+
+  void addWithdrawPin(String value) {
+    if (withdrawPin.length >= 4) return;
+
+    withdrawPin += value;
+    notifyListeners();
+  }
+
+  void removeWithdrawPin() {
+    if (withdrawPin.isEmpty) return;
+
+    withdrawPin =
+        withdrawPin.substring(
+          0,
+          withdrawPin.length - 1,
+        );
+
+    notifyListeners();
+  }
+
+  void clearWithdrawPin() {
+    withdrawPin = "";
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     amountController.dispose();
+
+    withdrawPinController.dispose();
     super.dispose();
   }
 }

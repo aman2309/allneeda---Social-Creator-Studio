@@ -2,9 +2,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/confirm_add_money_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/confirm_withdraw_response.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/initiate_add_money_request.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/initiate_add_money_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/initiate_withdraw_request.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/initiate_withdraw_response.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/payment_method_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/withdraw_account_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/coin_transaction_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/wallet_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/wallet_transaction_model.dart';
@@ -148,5 +152,51 @@ class WalletRepository {
       debugPrint("Recharge Exception : $e");
       rethrow;
     }
+  }
+
+
+  Future<List<WithdrawAccountModel>> getWithdrawAccounts() async {
+    final response = await _dio.get(
+      ApiEndpoints.withdrawAccounts,
+    );
+
+    final List list = response.data["data"] ?? [];
+
+    return list
+        .map(
+          (e) => WithdrawAccountModel.fromJson(e),
+    )
+        .toList();
+  }
+
+  Future<InitiateWithdrawResponse> initiateWithdraw(
+      InitiateWithdrawRequest request,
+      ) async {
+    final response = await _dio.post(
+      ApiEndpoints.initiateWithdraw,
+      data: request.toJson(),
+    );
+
+    return InitiateWithdrawResponse.fromJson(
+      response.data["data"],
+    );
+  }
+
+
+  Future<ConfirmWithdrawResponse> confirmWithdraw({
+    required int transactionId,
+    required String pin,
+  }) async {
+    final response = await _dio.post(
+      ApiEndpoints.confirmWithdraw,
+      data: {
+        "transactionId": transactionId.toString(),
+        "pin": pin,
+      },
+    );
+
+    return ConfirmWithdrawResponse.fromJson(
+      response.data["data"],
+    );
   }
 }

@@ -233,6 +233,11 @@ class AppRoutes {
   static const String aboutApp = '/help-support/about';
   static const addMoney = "/addMoney";
 
+  static const String withdraw = "/withdraw";
+  static const String withdrawReview = "/withdraw/review";
+  static const String withdrawPin = "/withdraw/pin";
+  static const String withdrawSuccess = "/withdraw/success";
+
   static const String paymentMethods = '/payment-methods';
   static const String addCard = '/payment-methods/add';
   static const String ecommercePaymentSelection =

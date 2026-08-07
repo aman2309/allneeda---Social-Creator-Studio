@@ -109,7 +109,7 @@ class _WalletPageState extends State<WalletPage> {
                           image: "assets/images/withdraw.png",
                           title: "Withdraw",
                           onTap: () {
-
+                            context.push(AppRoutes.withdraw);
                           },
                         ),
 

@@ -186,6 +186,8 @@ dev_dependencies:
   build_runner: ^2.4.7
   flutter_launcher_icons: ^0.14.4
 
+  slide_to_act: ^2.0.2
+
 
   # graph fl_chart for statistics
   fl_chart: ^1.2.0

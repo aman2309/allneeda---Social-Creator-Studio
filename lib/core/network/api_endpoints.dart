@@ -141,9 +141,20 @@ class ApiEndpoints {
   static const String rechargeCoins =
       "/user/api/v2/wallet/coins/recharge";
 
+  /// Withdraw Money
+  static const String withdrawAccounts =
+      "/user/api/v2/wallet/withdraw/accounts";
+
+  static const String initiateWithdraw =
+      "/user/api/v2/wallet/withdraw";
+
+  static const String confirmWithdraw =
+      "/user/api/v2/wallet/withdraw/confirm";
+
   // Payment Methods endpoints
   static const String getPaymentMethodsByAuth =
       '/api/v2/payment_method/getByAuth';
+
 
   // Stripe Payment endpoints
   static const String createStripePaymentIntent =
