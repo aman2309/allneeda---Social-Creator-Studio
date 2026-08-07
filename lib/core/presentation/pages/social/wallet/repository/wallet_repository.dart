@@ -1,5 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/confirm_add_money_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/initiate_add_money_request.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/initiate_add_money_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/payment_method_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/coin_transaction_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/wallet_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/wallet_transaction_model.dart';
@@ -45,6 +50,15 @@ class WalletRepository {
       "pagination": response.data["pagination"],
     };
   }
+
+  Future<int> getAvailableCoins() async {
+    final response = await _dio.get(
+      ApiEndpoints.walletCoins,
+    );
+
+    return response.data["data"]["availableCoins"] as int;
+  }
+
   Future<Map<String, dynamic>> getCoinTransactions({
     int page = 1,
     int limit = 10,
@@ -68,5 +82,71 @@ class WalletRepository {
 
       "pagination": response.data["pagination"],
     };
+  }
+
+  Future<List<PaymentMethodModel>> getPaymentMethods() async {
+    final response = await _dio.get(
+      ApiEndpoints.walletPaymentMethods,
+    );
+
+    final List list = response.data["data"] ?? [];
+
+    return list
+        .map(
+          (e) => PaymentMethodModel.fromJson(e),
+    )
+        .toList();
+  }
+
+  Future<InitiateAddMoneyResponse> initiateAddMoney(
+      InitiateAddMoneyRequest request) async {
+    final response = await _dio.post(
+      ApiEndpoints.initiateAddMoney,
+      data: request.toJson(),
+    );
+
+    return InitiateAddMoneyResponse.fromJson(
+      response.data["data"],
+    );
+  }
+
+  Future<ConfirmAddMoneyResponse> confirmAddMoney(
+      String transactionId) async {
+    final response = await _dio.post(
+      ApiEndpoints.confirmAddMoney,
+      data: {
+        "transactionId": transactionId,
+      },
+    );
+
+    return ConfirmAddMoneyResponse.fromJson(
+      response.data["data"],
+    );
+  }
+
+  Future<void> rechargeCoins(int packageId) async {
+    try {
+
+      final response = await _dio.post(
+        ApiEndpoints.rechargeCoins,
+        data: {
+          "packageId": packageId.toString(),
+        },
+      );
+
+      debugPrint("StatusCode : ${response.statusCode}");
+      debugPrint("Response : ${response.data}");
+      debugPrint("====================================");
+    } on DioException catch (e) {
+      debugPrint("=========== RECHARGE ERROR ===========");
+      debugPrint("Status : ${e.response?.statusCode}");
+      debugPrint("Response : ${e.response?.data}");
+      debugPrint("Message : ${e.message}");
+      debugPrint("======================================");
+      rethrow;
+    } catch (e) {
+      debugPrint("Recharge Exception : $e");
+      rethrow;
+    }
   }
 }

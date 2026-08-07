@@ -29,14 +29,14 @@ class _CoinPageState extends State<CoinPage> {
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context
-          .read<WalletController>()
-          .loadCoinTransactions(
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final controller = context.read<WalletController>();
+      await controller.loadWallet();
+      await controller.loadAvailableCoins();
+      await controller.loadCoinTransactions(
         refresh: true,
       );
     });
-
     scrollController = ScrollController();
 
     scrollController.addListener(() {
@@ -47,6 +47,10 @@ class _CoinPageState extends State<CoinPage> {
         context
             .read<WalletController>()
             .loadCoinTransactions();
+        context
+            .read<WalletController>()
+            .loadAvailableCoins();
+
       }
 
     });
@@ -54,12 +58,10 @@ class _CoinPageState extends State<CoinPage> {
 
   @override
   void dispose() {
-
     scrollController.dispose();
-
     super.dispose();
-
   }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<WalletController>(
@@ -69,7 +71,10 @@ class _CoinPageState extends State<CoinPage> {
 
           body: SafeArea(
             child: RefreshIndicator(
-              onRefresh: controller.refreshCoinTransactions,
+              onRefresh: () async {
+                await controller.loadAvailableCoins();
+                await controller.refreshCoinTransactions();
+              },
               child: SingleChildScrollView(
                 controller: scrollController,
 
@@ -104,7 +109,7 @@ class _CoinPageState extends State<CoinPage> {
                     SizedBox(height: 8.h),
 
                     Text(
-                      widget.coins.toString(),
+                      controller.availableCoins.toString(),
                       style:
                       AppTypography.bodyMedium.copyWith(
                         color: Colors.white,
@@ -122,21 +127,36 @@ class _CoinPageState extends State<CoinPage> {
                         onPressed: () async {
                           // context.push(AppRoutes.virtualCoinRecharge);
 
-                          final result =
-                              await context.push(
+                          // final result =
+                          //     await context.push(
+                          //   AppRoutes.virtualCoinRecharge,
+                          // );
+                          //
+                          // if(result==true){
+                          //
+                          //   context
+                          //       .read<WalletController>()
+                          //       .loadWallet();
+                          //
+                          //   context
+                          //       .read<WalletController>()
+                          //       .refreshCoinTransactions();
+                          //
+                          // }
+                          final result = await context.push(
                             AppRoutes.virtualCoinRecharge,
                           );
 
-                          if(result==true){
+                          if (result == true) {
+                            final controller = context.read<WalletController>();
 
-                            context
-                                .read<WalletController>()
-                                .loadWallet();
+                            await controller.loadWallet();
 
-                            context
-                                .read<WalletController>()
-                                .refreshCoinTransactions();
+                            await controller.refreshCoinTransactions();
 
+                            if (!mounted) return;
+
+                            setState(() {});
                           }
                         },
                         icon: Icon(

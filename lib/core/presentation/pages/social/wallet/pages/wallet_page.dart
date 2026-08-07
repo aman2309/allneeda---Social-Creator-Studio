@@ -97,13 +97,20 @@ class _WalletPageState extends State<WalletPage> {
                         WalletActionButton(
                           image: "assets/images/add_money.png",
                           title: "Add money",
-                          onTap: () {},
+                          onTap: () {
+                            // AppRoutes.paymentMethods;
+                            context.push(
+                              AppRoutes.addMoney,
+                            );
+                          },
                         ),
 
                         WalletActionButton(
                           image: "assets/images/withdraw.png",
                           title: "Withdraw",
-                          onTap: () {},
+                          onTap: () {
+
+                          },
                         ),
 
                         WalletActionButton(

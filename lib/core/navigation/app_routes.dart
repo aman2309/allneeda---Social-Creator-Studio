@@ -140,6 +140,7 @@ class AppRoutes {
       '/social/professional-profile-notifications';
   static const String socialEarningsSummary = '/social/earnings-summary';
   static const String walletPage = '/walletPage';
+  static const String addMoneySuccess = '/addMoneySuccess';
   static const String socialEarningsDetails = '/social/earnings-details';
   static const String socialTransactionDetail = '/social/transaction-detail';
   static const String socialAnalyticsInsights = '/social/analytics-insights';
@@ -230,6 +231,8 @@ class AppRoutes {
   static const String faq = '/help-support/faq';
   static const String faqDetail = '/help-support/faq/detail';
   static const String aboutApp = '/help-support/about';
+  static const addMoney = "/addMoney";
+
   static const String paymentMethods = '/payment-methods';
   static const String addCard = '/payment-methods/add';
   static const String ecommercePaymentSelection =

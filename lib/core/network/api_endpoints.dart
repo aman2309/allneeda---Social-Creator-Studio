@@ -121,8 +121,25 @@ class ApiEndpoints {
   static const String wallet = '/user/api/v2/wallet';
   static const String walletTransactions =
       "/user/api/v2/wallet/transactions";
+
+  static const String walletCoins =
+      "/user/api/v2/wallet/coins";
+
   static const String walletCoinTransactions =
       "/user/api/v2/wallet/coins/transactions";
+
+  /// Add Money
+  static const String walletPaymentMethods =
+      "/user/api/v2/wallet/payment-methods";
+
+  static const String initiateAddMoney =
+      "/user/api/v2/wallet/add-money";
+
+  static const String confirmAddMoney =
+      "/user/api/v2/wallet/add-money/confirm";
+
+  static const String rechargeCoins =
+      "/user/api/v2/wallet/coins/recharge";
 
   // Payment Methods endpoints
   static const String getPaymentMethodsByAuth =

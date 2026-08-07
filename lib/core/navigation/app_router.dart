@@ -18,6 +18,9 @@ import 'package:mr_amani_customer_app/core/presentation/pages/legal/privacy_poli
 import 'package:mr_amani_customer_app/core/presentation/pages/legal/terms_conditions_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notification_settings_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notifications_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/confirm_add_money_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/add_money_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/add_money_success_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/payment_methods_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/coin_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/wallet_page.dart';
@@ -1553,12 +1556,20 @@ class AppRouter {
         name: 'socialAddCard',
         builder: (context, state) => const SocialAddCardPage(),
       ),
+      // GoRoute(
+      //   path: AppRoutes.addMoneySuccess,
+      //   builder: (_, __) {
+      //     return ChangeNotifierProvider(
+      //       create: (_) => di.sl<WalletController>(),
+      //       child:  AddMoneySuccessPage(),
+      //     );
+      //   },
+      // ),
       GoRoute(
-        path: AppRoutes.walletPage,
-        builder: (_, __) {
-          return ChangeNotifierProvider(
-            create: (_) => di.sl<WalletController>(),
-            child: const WalletPage(),
+        path: AppRoutes.addMoneySuccess,
+        builder: (_, state) {
+          return AddMoneySuccessPage(
+            response: state.extra as ConfirmAddMoneyResponse,
           );
         },
       ),
@@ -1585,10 +1596,18 @@ class AppRouter {
           );
         },
       ),
+
       GoRoute(
         path: AppRoutes.virtualCoinRecharge,
         name: 'virtualCoinRecharge',
-        builder: (context, state) => const VirtualCoinRechargePage(),
+
+        builder: (_, __) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<WalletController>(),
+            child:  VirtualCoinRechargePage(),
+          );
+        },
+
       ),
       GoRoute(
         path: AppRoutes.virtualCoinRechargeSuccess,
@@ -1651,6 +1670,16 @@ class AppRouter {
           return ReportIssuePage(realPostId: realPostId);
         },
       ),
+      GoRoute(
+        path: AppRoutes.addMoney,
+        builder: (_, __) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<WalletController>(),
+            child: const AddMoneyPage(),
+          );
+        },
+      ),
+
       GoRoute(
         path: AppRoutes.paymentMethods,
         name: 'paymentMethods',

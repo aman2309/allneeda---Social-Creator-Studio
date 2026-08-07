@@ -5,6 +5,10 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/repo
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/delete_user.dart';
 import 'package:mr_amani_customer_app/features/live/data/repositories/live_gift_repository_impl.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/live_goal_provider.dart';
+import 'package:mr_amani_customer_app/features/stripe_payment_social/data/datasources/stripe_payment_remote_data_source.dart';
+import 'package:mr_amani_customer_app/features/stripe_payment_social/data/datasources/stripe_payment_remote_data_source_impl.dart';
+import 'package:mr_amani_customer_app/features/stripe_payment_social/data/repositories/stripe_payment_repository_impl.dart';
+import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/repositories/stripe_payment_repository.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/confirm_stripe_payment_intent.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/create_stripe_payment_intent.dart';
 import 'package:mr_amani_customer_app/update_pin_status.dart';
@@ -655,9 +659,37 @@ Future<void> init() async {
   );
 
   // Stripe Payment feature - Use cases
-  sl.registerLazySingleton(() => CreateStripePaymentIntent(sl()));
-  sl.registerLazySingleton(() => ConfirmStripePaymentIntent(sl()));
+  // sl.registerLazySingleton(() => CreateStripePaymentIntent(sl()));
+  // sl.registerLazySingleton(() => ConfirmStripePaymentIntent(sl()));
 
+  // ================= Stripe Payment =================
+
+// Data Source
+  sl.registerLazySingleton<StripePaymentRemoteDataSource>(
+        () => StripePaymentRemoteDataSourceImpl(
+      sl<DioClient>(),
+    ),
+  );
+
+// Repository
+  sl.registerLazySingleton<StripePaymentRepository>(
+        () => StripePaymentRepositoryImpl(
+      sl<StripePaymentRemoteDataSource>(),
+    ),
+  );
+
+// Use Cases
+  sl.registerLazySingleton<CreateStripePaymentIntent>(
+        () => CreateStripePaymentIntent(
+      sl<StripePaymentRepository>(),
+    ),
+  );
+
+  sl.registerLazySingleton<ConfirmStripePaymentIntent>(
+        () => ConfirmStripePaymentIntent(
+      sl<StripePaymentRepository>(),
+    ),
+  );
   // Payment Methods feature - Data sources
   sl.registerLazySingleton<PaymentMethodRemoteDataSource>(
     () => PaymentMethodRemoteDataSourceImpl(sl<DioClient>()),

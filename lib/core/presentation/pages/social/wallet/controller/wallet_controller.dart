@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/confirm_add_money_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/initiate_add_money_request.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/initiate_add_money_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/payment_method_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/coin_transaction_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/wallet_transaction_model.dart';
 
@@ -50,13 +54,68 @@ class WalletController extends ChangeNotifier {
   /// debit = Money Out
   String? selectedTransactionType;
 
+
+  /// ======================================
+  /// Add Money
+  /// ======================================
+
+  bool isPaymentMethodLoading = false;
+
+  bool isInitiateAddMoneyLoading = false;
+
+  bool isConfirmAddMoneyLoading = false;
+
+  List<PaymentMethodModel> paymentMethods = [];
+
+  PaymentMethodModel? selectedPaymentMethod;
+
+  final TextEditingController amountController =
+  TextEditingController();
+
+  double selectedAmount = 50;
+
+  String currency = "USD";
+
+  InitiateAddMoneyResponse? initiateResponse;
+
+  ConfirmAddMoneyResponse? confirmResponse;
+
+
+  final List<double> quickAmounts = [
+    10,
+    25,
+    50,
+    100,
+    200,
+  ];
+
+
+  int availableCoins = 0;
+
+
+  Future<void> loadAvailableCoins() async {
+    try {
+      availableCoins = await _repository.getAvailableCoins();
+      notifyListeners();
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+  }
+
   Future<void> loadWallet() async {
     try {
       isLoading = true;
       notifyListeners();
 
       wallet = await _repository.getWallet();
+      availableCoins = wallet?.coins ?? 0;
+
       await loadRecentTransactions();
+
+      amountController.text =
+          selectedAmount.toStringAsFixed(2);
+      notifyListeners();
+
 
     } catch (e) {
       debugPrint(e.toString());
@@ -212,5 +271,158 @@ class WalletController extends ChangeNotifier {
     }
 
     notifyListeners();
+  }
+
+
+  void selectQuickAmount(double amount) {
+    selectedAmount = amount;
+
+    amountController.text =
+        amount.toStringAsFixed(2);
+
+    notifyListeners();
+  }
+
+  void onAmountChanged(String value) {
+    final amount =
+        double.tryParse(value) ?? 0;
+
+    selectedAmount = amount;
+
+    notifyListeners();
+  }
+
+  void selectPaymentMethod(
+      PaymentMethodModel method) {
+    selectedPaymentMethod = method;
+
+    notifyListeners();
+  }
+
+  Future<void> loadPaymentMethods() async {
+    try {
+      isPaymentMethodLoading = true;
+
+      notifyListeners();
+
+      paymentMethods =
+      await _repository.getPaymentMethods();
+
+      if (paymentMethods.isNotEmpty &&
+          selectedPaymentMethod == null) {
+        selectedPaymentMethod =
+            paymentMethods.first;
+      }
+    } catch (e) {
+      debugPrint(e.toString());
+    } finally {
+      isPaymentMethodLoading = false;
+
+      notifyListeners();
+    }
+  }
+
+  Future<bool> initiateAddMoney() async {
+    try {
+      if (selectedAmount <= 0) {
+        return false;
+      }
+
+      if (selectedPaymentMethod == null) {
+        return false;
+      }
+
+      isInitiateAddMoneyLoading = true;
+
+      notifyListeners();
+
+      initiateResponse =
+      await _repository.initiateAddMoney(
+        InitiateAddMoneyRequest(
+          amount: selectedAmount,
+          method: selectedPaymentMethod!.key,
+          currency: currency,
+        ),
+      );
+
+      return true;
+    } catch (e) {
+      debugPrint(e.toString());
+
+      return false;
+    } finally {
+      isInitiateAddMoneyLoading = false;
+
+      notifyListeners();
+    }
+  }
+
+
+  Future<bool> confirmAddMoney() async {
+    try {
+      if (initiateResponse == null) {
+        return false;
+      }
+
+      isConfirmAddMoneyLoading = true;
+
+      notifyListeners();
+
+      confirmResponse =
+      await _repository.confirmAddMoney(
+        initiateResponse!
+            .transaction
+            .walletTransactionId
+            .toString(),
+      );
+
+      await loadWallet();
+
+      return true;
+    } catch (e) {
+      debugPrint(e.toString());
+
+      return false;
+    } finally {
+      isConfirmAddMoneyLoading = false;
+
+      notifyListeners();
+    }
+  }
+
+  bool get canContinue {
+    return selectedAmount > 0 &&
+        selectedPaymentMethod != null;
+  }
+
+
+  bool isRechargeCoinLoading = false;
+
+  Future<bool> rechargeCoins(int packageId) async {
+    try {
+
+      isRechargeCoinLoading = true;
+      notifyListeners();
+
+      await _repository.rechargeCoins(packageId);
+
+
+      await loadWallet();
+      await loadAvailableCoins();
+
+      await refreshCoinTransactions();
+
+      return true;
+    } catch (e, s) {
+      return false;
+    } finally {
+      isRechargeCoinLoading = false;
+      notifyListeners();
+    }
+  }
+  @override
+  void dispose() {
+    amountController.dispose();
+    super.dispose();
   }
 }
