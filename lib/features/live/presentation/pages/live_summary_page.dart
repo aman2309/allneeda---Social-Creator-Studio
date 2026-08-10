@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
-import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/download/live_recording_download_service.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_summary_data.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
@@ -46,10 +45,7 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
 
     if (mounted) {
       if (success) {
-        AppSnackbar.showSuccess('Replay published successfully!');
         context.pop();
-      } else {
-        AppSnackbar.showError('Failed to publish replay.');
       }
     }
   }
@@ -62,7 +58,6 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
     if (!mounted) return;
     
     if (downloadUrl == null || downloadUrl.isEmpty) {
-      AppSnackbar.showError('Download URL not found. Please try again later.');
       return;
     }
 
@@ -72,22 +67,27 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
     );
   }
 
-  void _handleShare() {
-    final liveId = context.read<SocialMediaLiveProvider>().liveSummary?.liveId ?? widget.data.liveId;
+  Future<void> _handleShare() async {
+    final provider = context.read<SocialMediaLiveProvider>();
+    final liveId = provider.liveSummary?.liveId ?? widget.data.liveId;
     if (liveId.isEmpty) {
-      AppSnackbar.showError('Live ID not found. Cannot share.');
       return;
     }
-    
-    LiveShareBottomSheet.show(
-      context,
-      shareText: AppConstants.buildLiveShareText(
-        liveId,
-        title: 'Live Stream',
-      ),
-      liveId: liveId,
-      title: "Live Stream",
-    );
+
+    setState(() => _isProcessing = true);
+    final shareData = await provider.shareSocialMediaLive(liveId);
+    setState(() => _isProcessing = false);
+
+    if (!mounted) return;
+
+    if (shareData != null) {
+      LiveShareBottomSheet.show(
+        context,
+        shareText: shareData.shareMessage,
+        liveId: liveId,
+        title: shareData.shareTitle,
+      );
+    }
   }
 
   Future<void> _handleDelete() async {
@@ -129,13 +129,30 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
 
       if (mounted) {
         if (success) {
-          AppSnackbar.showSuccess('Recording deleted.');
           context.pop();
-        } else {
-          AppSnackbar.showError('Failed to delete recording.');
         }
       }
     }
+  }
+
+  Future<void> _handleSave() async {
+    final provider = context.read<SocialMediaLiveProvider>();
+    final liveId = provider.liveSummary?.liveId ?? widget.data.liveId;
+    if (liveId.isEmpty) return;
+
+    setState(() => _isProcessing = true);
+    await provider.saveSocialMediaLive(liveId);
+    if (mounted) setState(() => _isProcessing = false);
+  }
+
+  Future<void> _handleToggleHighlight() async {
+    final provider = context.read<SocialMediaLiveProvider>();
+    final liveId = provider.liveSummary?.liveId ?? widget.data.liveId;
+    if (liveId.isEmpty) return;
+
+    setState(() => _isProcessing = true);
+    await provider.toggleHighlightLive(liveId);
+    if (mounted) setState(() => _isProcessing = false);
   }
 
   @override
@@ -292,73 +309,88 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                             ),
                           ),
                           SizedBox(height: 20.h),
-                          
-                          GridView.count(
-                            shrinkWrap: true,
-                            padding: EdgeInsets.only(bottom: 20.h),
-                            physics: const NeverScrollableScrollPhysics(),
-                            crossAxisCount: 3,
-                            mainAxisSpacing: 10.h,
-                            crossAxisSpacing: 10.w,
-                            childAspectRatio: 1.1,
-                            children: [
-                              _buildActionItem(
-                                icon: Image.asset(
-                                  'assets/icons/social/home_feed/ic_fav.webp',
-                                  width: 26.w,
-                                  height: 26.w,
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                ),
-                                label: 'Save',
-                              ),
-                              _buildActionItem(
-                                icon: Icon(
-                                  Icons.download_for_offline_outlined,
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                  size: 26.w,
-                                ),
-                                label: 'Download',
-                                onTap: _handleDownload,
-                              ),
-                              _buildActionItem(
-                                icon: Image.asset(
-                                  'assets/icons/social/home_feed/ic_share.webp',
-                                  width: 26.w,
-                                  height: 26.w,
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                ),
-                                label: 'Share',
-                                onTap: _handleShare,
-                              ),
-                              // _buildActionItem(
-                              //   icon: Image.asset(
-                              //     'assets/icons/social/gridicons_video.webp',
-                              //     width: 26.w,
-                              //     height: 26.w,
-                              //     color: Colors.white.withValues(alpha: 0.9),
-                              //   ),
-                              //   label: 'Post as video',
-                              //   onTap: _handlePublish,
-                              // ),
-                              _buildActionItem(
-                                icon: Icon(
-                                  Icons.star_outline_rounded,
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                  size: 26.w,
-                                ),
-                                label: 'Highlights',
-                              ),
-                              _buildActionItem(
-                                icon: Image.asset(
-                                  'assets/icons/social/chat_delete.webp',
-                                  width: 26.w,
-                                  height: 26.w,
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                ),
-                                label: 'Delete', 
-                                onTap: _handleDelete,
-                              ),
-                            ],
+
+                          Consumer<SocialMediaLiveProvider>(
+                            builder: (context, provider, _) {
+                              final summary = provider.liveSummary ?? widget.data;
+                              return GridView.count(
+                                shrinkWrap: true,
+                                padding: EdgeInsets.only(bottom: 20.h),
+                                physics: const NeverScrollableScrollPhysics(),
+                                crossAxisCount: 3,
+                                mainAxisSpacing: 10.h,
+                                crossAxisSpacing: 10.w,
+                                childAspectRatio: 1.1,
+                                children: [
+                                  _buildActionItem(
+                                    icon: Image.asset(
+                                      'assets/icons/social/home_feed/ic_fav.webp',
+                                      width: 26.w,
+                                      height: 26.w,
+                                      color:
+                                          summary.isSaved
+                                              ? const Color(0xFFE94057)
+                                              : Colors.white.withValues(
+                                                alpha: 0.9,
+                                              ),
+                                    ),
+                                    label: summary.isSaved ? 'Unsave' : 'Save',
+                                    onTap: _handleSave,
+                                  ),
+                                  _buildActionItem(
+                                    icon: Icon(
+                                      Icons.download_for_offline_outlined,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.9,
+                                      ),
+                                      size: 26.w,
+                                    ),
+                                    label: 'Download',
+                                    onTap: _handleDownload,
+                                  ),
+                                  _buildActionItem(
+                                    icon: Image.asset(
+                                      'assets/icons/social/home_feed/ic_share.webp',
+                                      width: 26.w,
+                                      height: 26.w,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.9,
+                                      ),
+                                    ),
+                                    label: 'Share',
+                                    onTap: _handleShare,
+                                  ),
+                                  _buildActionItem(
+                                    icon: Icon(
+                                      summary.isHighlighted
+                                          ? Icons.star_rounded
+                                          : Icons.star_outline_rounded,
+                                      color:
+                                          summary.isHighlighted
+                                              ? Colors.amber
+                                              : Colors.white.withValues(
+                                                alpha: 0.9,
+                                              ),
+                                      size: 26.w,
+                                    ),
+                                    label: 'Highlights',
+                                    onTap: _handleToggleHighlight,
+                                  ),
+                                  _buildActionItem(
+                                    icon: Image.asset(
+                                      'assets/icons/social/chat_delete.webp',
+                                      width: 26.w,
+                                      height: 26.w,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.9,
+                                      ),
+                                    ),
+                                    label: 'Delete',
+                                    onTap: _handleDelete,
+                                  ),
+                                ],
+                              );
+                            },
                           ),
                           SizedBox(height: 100.h), // Space for fixed button
                         ],

@@ -34,6 +34,7 @@ class SocialMediaLiveModel extends SocialMediaLive {
     super.replayViewCount,
     super.likeCount,
     super.commentCount,
+    super.isHighlighted,
   });
 
   static int? _parseInt(dynamic v) {
@@ -118,6 +119,7 @@ class SocialMediaLiveModel extends SocialMediaLive {
       replayViewCount: json['replayViewCount'] as int? ?? 0,
       likeCount: _parseInt(json['likeCount']) ?? 0,
       commentCount: _parseInt(json['commentCount']) ?? 0,
+      isHighlighted: json['isHighlighted'] as bool? ?? false,
     );
   }
 

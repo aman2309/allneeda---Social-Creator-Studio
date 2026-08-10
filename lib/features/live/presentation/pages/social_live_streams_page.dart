@@ -19,7 +19,8 @@ import 'package:shimmer/shimmer.dart';
 /// Live Discovery & Viewing — single screen, TikTok-style vertical feed.
 /// Every card is fully interactive (comments, gifts, follow, goals) immediately.
 class SocialLiveStreamsPage extends StatefulWidget {
-  const SocialLiveStreamsPage({super.key});
+  final bool isDashboardActive;
+  const SocialLiveStreamsPage({super.key, this.isDashboardActive = true});
 
   @override
   State<SocialLiveStreamsPage> createState() => _SocialLiveStreamsPageState();
@@ -167,6 +168,7 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
             onHostOffline: _onHostOffline,
             hasMore: provider.hasMore,
             onLoadMore: () => provider.loadMore(),
+            isDashboardActive: widget.isDashboardActive,
           );
         },
       ),
@@ -286,6 +288,7 @@ class LiveDiscoveryPageView extends StatefulWidget {
   final void Function(String liveMongoId) onHostOffline;
   final bool hasMore;
   final Future<void> Function() onLoadMore;
+  final bool isDashboardActive;
 
   const LiveDiscoveryPageView({
     super.key,
@@ -296,6 +299,7 @@ class LiveDiscoveryPageView extends StatefulWidget {
     required this.onHostOffline,
     required this.hasMore,
     required this.onLoadMore,
+    this.isDashboardActive = true,
   });
 
   @override
@@ -365,7 +369,7 @@ class _LiveDiscoveryPageViewState extends State<LiveDiscoveryPageView> {
             key: ValueKey('live_card_${liveStream.id}_${widget.fetchKey}'),
             liveStream: liveStream,
             fetchKey: widget.fetchKey,
-            isActive: index == _currentIndex,
+            isActive: index == _currentIndex && widget.isDashboardActive,
             onFollowTap: widget.onFollowTap,
             onHostOffline: widget.onHostOffline,
           );

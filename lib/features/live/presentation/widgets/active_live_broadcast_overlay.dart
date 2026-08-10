@@ -25,6 +25,7 @@ class ActiveLiveBroadcastOverlay extends StatefulWidget {
     required this.commentManager,
     required this.hostCommentController,
     required this.onSendComment,
+    required this.onSendSticker,
     required this.onClose,
     required this.onEndLive,
     required this.onMicTap,
@@ -56,6 +57,7 @@ class ActiveLiveBroadcastOverlay extends StatefulWidget {
   final CommentManager commentManager;
   final TextEditingController hostCommentController;
   final Future<void> Function(String message) onSendComment;
+  final Future<void> Function(String stickerUrl) onSendSticker;
   final Future<void> Function() onClose;
   final Future<void> Function() onEndLive;
   final VoidCallback onMicTap;
@@ -157,7 +159,7 @@ class _ActiveLiveBroadcastOverlayState
     LiveStickerBottomSheet.show(
       context,
       onStickerSelected: (sticker) {
-        widget.onSendComment(sticker.url);
+        widget.onSendSticker(sticker.url);
       },
     );
   }
@@ -394,7 +396,7 @@ class _ActiveLiveBroadcastOverlayState
         // Comments — left
         Positioned(
           left: 12.w,
-          bottom: 140.h,
+          bottom: 80.h,
           width: 0.58.sw,
           child: ListenableBuilder(
             listenable: widget.commentManager,

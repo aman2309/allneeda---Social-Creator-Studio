@@ -22,6 +22,7 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_v
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_viewer.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/moderator_control.dart';
+import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/live_viewer_rtc_controller.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/multi_guest/adaptive_live_video_grid.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
@@ -128,7 +129,7 @@ class LiveViewerWidget extends StatefulWidget {
 }
 
 class _LiveViewerWidgetState extends State<LiveViewerWidget>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, RouteAware {
   final TextEditingController _commentController = TextEditingController();
   late final CommentManager _commentManager;
   late final LiveViewerRtcController _rtcController;
@@ -144,6 +145,10 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   String? _agoraError;
 
   bool _isMuted = false;
+  bool _isRouteVisible = true;
+  bool _isAppActive = true;
+  bool _wasPlayingBeforeRouteChange = false;
+  PageRoute<dynamic>? _subscribedRoute;
 
   int get effectiveRemoteUid => widget.remoteUid;
 
@@ -551,8 +556,41 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute<dynamic> && route != _subscribedRoute) {
+      if (_subscribedRoute != null) {
+        appRouteObserver.unsubscribe(this);
+      }
+      _subscribedRoute = route;
+      appRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void didPushNext() {
+    _isRouteVisible = false;
+    _wasPlayingBeforeRouteChange = _isJoined && !_internalIsPaused;
+    _applyPauseState(true);
+  }
+
+  @override
+  void didPopNext() {
+    _isRouteVisible = true;
+    if (widget.externalIsPaused != true &&
+        _isAppActive &&
+        _wasPlayingBeforeRouteChange) {
+      _applyPauseState(false);
+    }
+    _wasPlayingBeforeRouteChange = false;
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (widget.isEnded) return;
+    _isAppActive = state == AppLifecycleState.resumed;
+
     if (state == AppLifecycleState.detached) {
       // Best-effort graceful departure. A hard process kill may not deliver
       // this callback, so the backend must still expire presence from
@@ -568,7 +606,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         }
       }
     } else if (state == AppLifecycleState.resumed) {
-      if (_internalIsPaused) {
+      if (_internalIsPaused && _isRouteVisible) {
         if (mounted) {
           setState(() {
             _internalIsPaused = false;
@@ -582,6 +620,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    appRouteObserver.unsubscribe(this);
     WakelockPlus.disable();
     _liveProvider?.removeListener(_onLiveProviderUpdate);
     _onAcceptedSub?.cancel();
@@ -631,6 +670,13 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     try {
       await _rtcController.engine?.muteAllRemoteAudioStreams(value || _isMuted);
       await _rtcController.engine?.muteAllRemoteVideoStreams(value);
+
+      if (_rtcController.currentRole == LiveParticipantRole.coHost) {
+        await _rtcController.engine
+            ?.muteLocalAudioStream(value || _rtcController.isMicrophoneMuted);
+        await _rtcController.engine
+            ?.enableLocalVideo(!(value || !_rtcController.isCameraEnabled));
+      }
     } catch (_) {}
   }
 
@@ -756,16 +802,20 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     );
   }
 
-  void _showShareSheet(BuildContext context) {
-    LiveShareBottomSheet.show(
-      context,
-      shareText: AppConstants.buildLiveShareText(
-        widget.liveMongoId,
-        title: widget.liveTitle,
-      ),
-      liveId: widget.liveMongoId,
-      title: widget.liveTitle,
-    );
+  Future<void> _showShareSheet(BuildContext context) async {
+    final provider = context.read<SocialMediaLiveProvider>();
+    final shareData = await provider.shareSocialMediaLive(widget.liveMongoId);
+
+    if (!context.mounted) return;
+
+    if (shareData != null) {
+      LiveShareBottomSheet.show(
+        context,
+        shareText: shareData.shareMessage,
+        liveId: widget.liveMongoId,
+        title: shareData.shareTitle,
+      );
+    }
   }
 
   void _showRequestJoinSheet(BuildContext context) {
@@ -1230,7 +1280,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                       return const SizedBox.shrink();
                     return Positioned(
                       left: 12.w,
-                      bottom: widget.showCloseButton ? 74.h : 64.h,
+                      bottom: widget.showCloseButton ? 54.h : 44.h,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [

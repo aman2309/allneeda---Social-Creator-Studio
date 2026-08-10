@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../models/live_recording_model.dart';
 import '../../domain/entities/live_recording.dart';
 import '../../domain/entities/guest_invite_accept_result.dart';
+import '../../domain/entities/live_share_data.dart';
 import '../models/send_live_like_request.dart';
 import '../models/send_live_like_response.dart';
 import '../models/send_live_comment_request.dart';
@@ -416,6 +417,38 @@ class SocialMediaLiveRemoteDataSourceImpl
     } catch (e) {
       if (e is ServerException || e is NetworkException) rethrow;
       throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<bool> saveSocialMediaLive(String liveId) async {
+    try {
+      final response = await _dioClient.put(
+        ApiEndpoints.saveSocialMediaLive(liveId),
+      );
+      return response.statusCode == 200 || response.statusCode == 201;
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] ?? e.message ?? 'Failed to save live',
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<bool> toggleHighlightLive(String liveId) async {
+    try {
+      final response = await _dioClient.patch(
+        ApiEndpoints.highlightSocialMediaLive(liveId),
+      );
+      return response.statusCode == 200 || response.statusCode == 201;
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] ??
+            e.message ??
+            'Failed to highlight live',
+        statusCode: e.response?.statusCode,
+      );
     }
   }
 
@@ -1246,8 +1279,8 @@ class SocialMediaLiveRemoteDataSourceImpl
   @override
   Future<bool> discardLiveRecording({required String liveId}) async {
     try {
-      final response = await _dioClient.post(
-        '/social/api/v2/SocialMedia_Live/$liveId/recording/discard',
+      final response = await _dioClient.delete(
+        ApiEndpoints.deleteSocialMediaLiveByMongoId(liveId),
       );
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
@@ -1295,6 +1328,89 @@ class SocialMediaLiveRemoteDataSourceImpl
     } catch (e) {
       debugPrint('Error fetching live download URL: $e');
       return null;
+    }
+  }
+
+  @override
+  Future<SocialMediaLiveResponseModel> getHighlightedLives({
+    required String userId,
+    int page = 1,
+    int limit = 10,
+  }) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.getHighlightedLives(userId),
+        queryParameters: {'page': page, 'limit': limit},
+      );
+
+      if (response.statusCode == 200) {
+        return SocialMediaLiveResponseModel.fromJson(response.data);
+      }
+
+      throw ServerException(
+        'Failed to fetch highlighted lives',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] ??
+            e.message ??
+            'Failed to fetch highlighted lives',
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<SocialMediaLiveResponseModel> getSavedLives({
+    int page = 1,
+    int limit = 10,
+  }) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.getSavedLivesByAuth,
+        queryParameters: {'page': page, 'limit': limit},
+      );
+
+      if (response.statusCode == 200) {
+        return SocialMediaLiveResponseModel.fromJson(response.data);
+      }
+
+      throw ServerException(
+        'Failed to fetch saved lives',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] ??
+            e.message ??
+            'Failed to fetch saved lives',
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<LiveShareData> shareSocialMediaLive(String liveId) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.shareSocialMediaLive(liveId),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data['data'];
+        if (data != null) {
+          return LiveShareData.fromJson(data);
+        }
+      }
+      throw const ServerException('Failed to generate live share link');
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] ??
+            e.message ??
+            'Failed to generate live share link',
+        statusCode: e.response?.statusCode,
+      );
     }
   }
 }

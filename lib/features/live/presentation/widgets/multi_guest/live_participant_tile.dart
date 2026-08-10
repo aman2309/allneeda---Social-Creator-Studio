@@ -52,7 +52,8 @@ class LiveParticipantTile extends StatelessWidget {
                 _buildPlaceholder(showPausedOverlay),
 
               // Overlay Info
-              Positioned(bottom: 8.h, left: 8.w, child: _buildBadge()),
+              if (participant.role != LiveParticipantRole.host)
+                Positioned(bottom: 8.h, left: 8.w, child: _buildBadge()),
 
               // Muted Indicator
               if (participant.isMicrophoneMuted)
@@ -124,7 +125,7 @@ class LiveParticipantTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Text(
-                  isPaused ? 'This live has paused' : 'Camera is off',
+                  isPaused ? 'Camera is off' : 'Camera is off',
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 12.sp,

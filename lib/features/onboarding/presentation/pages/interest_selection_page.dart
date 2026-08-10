@@ -23,7 +23,15 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
   @override
   void initState() {
     super.initState();
+    _checkIfAlreadyShown();
     _getInterests();
+  }
+
+  Future<void> _checkIfAlreadyShown() async {
+    final shown = await OnboardingInterestStorage.isInterestShown();
+    if (shown && mounted) {
+      context.go(AppRoutes.login);
+    }
   }
 
   Future<void> _getInterests() async {
@@ -174,9 +182,11 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
                   Expanded(
                     child: InkWell(
                       borderRadius: BorderRadius.circular(18.r),
-                      onTap: () {
-                        // context.go(AppRoutes.auth);
-                        context.push(AppRoutes.login);
+                      onTap: () async {
+                        await OnboardingInterestStorage.markInterestShown();
+                        if (mounted) {
+                          context.push(AppRoutes.login);
+                        }
                       },
                       child: Container(
                         height: 52.h,

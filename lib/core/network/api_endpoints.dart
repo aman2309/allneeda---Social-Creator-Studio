@@ -389,8 +389,28 @@ class ApiEndpoints {
       '/social/api/v2/SocialMedia_Live/getById/$liveId';
   static String getSocialMediaLiveSummary(dynamic liveId) =>
       '/social/api/v2/SocialMedia_Live/summary/$liveId';
+
+  static String shareSocialMediaLive(String liveId) =>
+      '/social/api/v2/SocialMedia_Live/share/$liveId';
+
+  static String getHighlightedLives(String userId) =>
+      '/social/api/v2/SocialMedia_Live/highlights/$userId';
+
+  static const String getSavedLivesByAuth =
+      '/social/api/v2/SocialMedia_Live/getSavedByAuth';
+
+  static String saveSocialMediaLive(String liveId) =>
+      '/social/api/v2/SocialMedia_Live/save/$liveId';
+
+  static String highlightSocialMediaLive(String liveId) =>
+      '/social/api/v2/SocialMedia_Live/highlight/$liveId';
+
   static String deleteSocialMediaLive(int liveId) =>
       '/social/api/v2/SocialMedia_Live/delete/$liveId';
+
+  /// Delete live by MongoDB ObjectId
+  static String deleteSocialMediaLiveByMongoId(String mongoId) =>
+      '/social/api/v2/SocialMedia_Live/delete/$mongoId';
 
   static String getAllLiveComments(int liveId) =>
       '/social/api/v2/SocialMedia_Live_Comment/getAll?sortBy=created_at&SocialMedia_Live_id=$liveId';

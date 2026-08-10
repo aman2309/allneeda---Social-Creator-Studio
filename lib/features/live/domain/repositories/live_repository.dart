@@ -9,6 +9,7 @@ import '../entities/social_media_live.dart';
 import '../entities/live_settings.dart';
 import '../entities/live_comment.dart';
 import '../entities/guest_invite_accept_result.dart';
+import '../entities/live_share_data.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_recording.dart';
 
 abstract class SocialMediaLiveRepository {
@@ -43,6 +44,10 @@ abstract class SocialMediaLiveRepository {
   Future<SocialMediaLive> getSocialMediaLive(String liveId);
 
   Future<LiveSessionSummaryData> getSocialMediaLiveSummary(dynamic liveId);
+
+  Future<bool> saveSocialMediaLive(String liveId);
+
+  Future<bool> toggleHighlightLive(String liveId);
 
   Future<SocialMediaLive?> deleteSocialMediaLive(int liveId);
 
@@ -140,4 +145,14 @@ abstract class SocialMediaLiveRepository {
   Future<bool> discardLiveRecording({required String liveId});
 
   Future<LiveRecordingStatus> getLiveRecordingStatus(String liveId);
+
+  Future<List<SocialMediaLive>> getHighlightedLives({
+    required String userId,
+    int page = 1,
+    int limit = 10,
+  });
+
+  Future<List<SocialMediaLive>> getSavedLives({int page = 1, int limit = 10});
+
+  Future<LiveShareData> shareSocialMediaLive(String liveId);
 }

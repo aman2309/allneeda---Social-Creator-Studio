@@ -18,6 +18,7 @@ import '../../domain/entities/live_viewer.dart';
 import '../../domain/entities/social_media_live.dart';
 import '../../domain/entities/live_settings.dart';
 import '../../domain/entities/live_session_summary_data.dart';
+import '../../domain/entities/live_share_data.dart';
 import '../../data/models/live_comment_settings_request_model.dart';
 import '../../../../core/error/exceptions.dart';
 
@@ -307,6 +308,16 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   LiveSessionSummaryData? get liveSummary => _liveSummary;
   bool _isSummaryLoading = false;
   bool get isSummaryLoading => _isSummaryLoading;
+
+  List<SocialMediaLive> _savedLives = [];
+  List<SocialMediaLive> get savedLives => _savedLives;
+  bool _isLoadingSavedLives = false;
+  bool get isLoadingSavedLives => _isLoadingSavedLives;
+
+  List<SocialMediaLive> _highlightedLives = [];
+  List<SocialMediaLive> get highlightedLives => _highlightedLives;
+  bool _isLoadingHighlightedLives = false;
+  bool get isLoadingHighlightedLives => _isLoadingHighlightedLives;
 
   int? _viewerCount;
   int get viewerCount {
@@ -1674,6 +1685,91 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
     _isSummaryLoading = false;
     notifyListeners();
+  }
+
+  Future<void> getHighlightedLives({
+    required String userId,
+    int page = 1,
+    int limit = 10,
+  }) async {
+    _isLoadingHighlightedLives = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final response = await _repository.getHighlightedLives(
+        userId: userId,
+        page: page,
+        limit: limit,
+      );
+      _highlightedLives = response;
+    } catch (e) {
+      _error = e.toString();
+    }
+
+    _isLoadingHighlightedLives = false;
+    notifyListeners();
+  }
+
+  Future<void> getSavedLives({int page = 1, int limit = 10}) async {
+    _isLoadingSavedLives = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final response = await _repository.getSavedLives(
+        page: page,
+        limit: limit,
+      );
+      _savedLives = response;
+    } catch (e) {
+      _error = e.toString();
+    }
+
+    _isLoadingSavedLives = false;
+    notifyListeners();
+  }
+
+  Future<bool> saveSocialMediaLive(String liveId) async {
+    try {
+      final success = await _repository.saveSocialMediaLive(liveId);
+      if (success && _liveSummary != null && _liveSummary!.liveId == liveId) {
+        _liveSummary = _liveSummary!.copyWith(isSaved: !_liveSummary!.isSaved);
+        notifyListeners();
+      }
+      return success;
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> toggleHighlightLive(String liveId) async {
+    try {
+      final success = await _repository.toggleHighlightLive(liveId);
+      if (success && _liveSummary != null && _liveSummary!.liveId == liveId) {
+        _liveSummary =
+            _liveSummary!.copyWith(isHighlighted: !_liveSummary!.isHighlighted);
+        notifyListeners();
+      }
+      return success;
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<LiveShareData?> shareSocialMediaLive(String liveId) async {
+    try {
+      final data = await _repository.shareSocialMediaLive(liveId);
+      return data;
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return null;
+    }
   }
 
   Future<SocialMediaLive?> deleteSocialMediaLive(int liveId) async {

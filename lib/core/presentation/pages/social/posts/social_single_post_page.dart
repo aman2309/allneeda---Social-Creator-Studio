@@ -15,6 +15,7 @@ import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
 import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_comments_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_more_options_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/heart_animation_widget.dart';
@@ -71,7 +72,8 @@ class SocialSinglePostPage extends StatefulWidget {
   State<SocialSinglePostPage> createState() => _SocialSinglePostPageState();
 }
 
-class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
+class _SocialSinglePostPageState extends State<SocialSinglePostPage>
+    with WidgetsBindingObserver, RouteAware {
   bool _isGiftDropdownOpen = false;
   bool _isEmojiPickerOpen = false;
   bool _showHeartAnimation = false;
@@ -86,6 +88,10 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
   final ValueNotifier<double> _videoProgressNotifier = ValueNotifier(0);
   bool _commentsSheetOpen = false;
   bool _pageActive = true;
+  bool _isRouteVisible = true;
+  bool _isAppActive = true;
+  bool _wasPlayingBeforeRouteChange = false;
+  PageRoute<dynamic>? _subscribedRoute;
   Duration? _resolvedVideoDuration;
   final Map<int, Duration?> _resolvedCarouselDurations = {};
   Timer? _progressUpdateTimer;
@@ -248,6 +254,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // Use post-frame callback to avoid "setState() called during build" errors
     // when interacting with providers that might notify listeners.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -255,6 +262,46 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
         _loadPost().then((_) => _maybeOpenCommentsOnLoad());
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute<dynamic> && route != _subscribedRoute) {
+      if (_subscribedRoute != null) {
+        appRouteObserver.unsubscribe(this);
+      }
+      _subscribedRoute = route;
+      appRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void didPushNext() {
+    _isRouteVisible = false;
+    _wasPlayingBeforeRouteChange =
+        _activeVideoController?.value.isPlaying ?? _audioPlayer.playing;
+    _pauseAllPlayback();
+  }
+
+  @override
+  void didPopNext() {
+    _isRouteVisible = true;
+    if (_isAppActive && _wasPlayingBeforeRouteChange) {
+      _resumePlaybackIfNeeded();
+    }
+    _wasPlayingBeforeRouteChange = false;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isAppActive = state == AppLifecycleState.resumed;
+    if (!_isAppActive) {
+      _pauseAllPlayback();
+    } else if (_isRouteVisible && _pageActive && !_commentsSheetOpen) {
+      _resumePlaybackIfNeeded();
+    }
   }
 
   void _maybeOpenCommentsOnLoad() {
@@ -1154,6 +1201,8 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    appRouteObserver.unsubscribe(this);
     _tearDownPlayback();
     _videoProgressNotifier.dispose();
     _videoController?.removeListener(_onVideoProgress);

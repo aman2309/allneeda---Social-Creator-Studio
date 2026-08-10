@@ -16,6 +16,7 @@ import '../models/guest_request_model.dart';
 import '../models/invite_guest_model.dart';
 import '../models/social_media_live_model.dart';
 import '../models/live_summary_response_model.dart';
+import '../../domain/entities/live_share_data.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_recording.dart';
 
 /// Response model for social media lives
@@ -114,6 +115,10 @@ abstract class SocialMediaLiveRemoteDataSource {
   Future<SocialMediaLiveModel> getSocialMediaLive(String liveId);
 
   Future<LiveSummaryResponseModel> getSocialMediaLiveSummary(dynamic liveId);
+
+  Future<bool> saveSocialMediaLive(String liveId);
+
+  Future<bool> toggleHighlightLive(String liveId);
 
   Future<SocialMediaLiveModel?> deleteSocialMediaLive(int liveId);
 
@@ -233,4 +238,17 @@ abstract class SocialMediaLiveRemoteDataSource {
   Future<LiveRecordingStatus> getLiveRecordingStatus(String liveId);
 
   Future<String?> fetchLiveDownloadUrl(String liveId);
+
+  Future<SocialMediaLiveResponseModel> getHighlightedLives({
+    required String userId,
+    int page = 1,
+    int limit = 10,
+  });
+
+  Future<SocialMediaLiveResponseModel> getSavedLives({
+    int page = 1,
+    int limit = 10,
+  });
+
+  Future<LiveShareData> shareSocialMediaLive(String liveId);
 }

@@ -594,7 +594,7 @@ class _DashboardPageState extends State<DashboardPage>
       _isVideoPlayingNotifier.value = false;
     } else if (notification is ScrollEndNotification) {
       _isFeedScrolling = false;
-      if (_selectedTabIndex == 0 || _selectedTabIndex == 2) {
+      if (_selectedTabIndex == 0 || _selectedTabIndex == 2 || _selectedTabIndex == 6) {
         resumeVideos();
       }
     }
@@ -895,19 +895,20 @@ class _DashboardPageState extends State<DashboardPage>
           _pageController.hasClients) {
         _pageController.jumpToPage(0);
       }
-      // Load reels for For Me, Local tabs immediately (didChangeDependencies
-      // is not called on tab switch, so we must trigger the load here)
-      if (index == 0 || index == 2) {
+      // Load reels for For Me, Trending, and LIVE tabs immediately
+      if (index == 0 || index == 2 || index == 6) {
         _currentReelPage = 1;
         _isLoadingMoreReels = false;
         _lastPaginationCheckPage = -1;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           try {
-            final reelProvider = context.read<SocialReelProvider>();
-            _loadReelsForTab(reelProvider, index, page: 1);
+            if (index != 6) {
+              final reelProvider = context.read<SocialReelProvider>();
+              _loadReelsForTab(reelProvider, index, page: 1);
+            }
           } catch (_) {}
-          // Resume video auto-play when switching to a reel tab
+          // Resume video auto-play when switching to a reel or live tab
           _resumeVideos();
         });
       }
@@ -1210,7 +1211,17 @@ class _DashboardPageState extends State<DashboardPage>
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    child: const SocialLiveStreamsPage(),
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: _onFeedScrollNotification,
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: _isVideoPlayingNotifier,
+                        builder: (context, isPlaying, _) {
+                          return SocialLiveStreamsPage(
+                            isDashboardActive: isPlaying,
+                          );
+                        },
+                      ),
+                    ),
                   )
                 else
                   // Main reels feed - positioned below tab bar
@@ -5957,10 +5968,15 @@ class _PictureInPictureReelPlayer extends StatefulWidget {
 }
 
 class _PictureInPictureReelPlayerState
-    extends State<_PictureInPictureReelPlayer> {
+    extends State<_PictureInPictureReelPlayer>
+    with WidgetsBindingObserver, RouteAware {
   VideoPlayerController? _controller;
   bool _isVideoInitialized = false;
   bool _isVideo = false;
+  bool _isRouteVisible = true;
+  bool _isAppActive = true;
+  bool _wasPlayingBeforeRouteChange = false;
+  PageRoute<dynamic>? _subscribedRoute;
 
   /// Image URL for image/slideshow posts (first image or coverImage)
   String? get _imageUrl {
@@ -5973,7 +5989,47 @@ class _PictureInPictureReelPlayerState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initMedia();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute<dynamic> && route != _subscribedRoute) {
+      if (_subscribedRoute != null) {
+        appRouteObserver.unsubscribe(this);
+      }
+      _subscribedRoute = route;
+      appRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void didPushNext() {
+    _isRouteVisible = false;
+    _wasPlayingBeforeRouteChange = _controller?.value.isPlaying ?? false;
+    _controller?.pause();
+  }
+
+  @override
+  void didPopNext() {
+    _isRouteVisible = true;
+    if (_isAppActive && _wasPlayingBeforeRouteChange) {
+      _controller?.play();
+    }
+    _wasPlayingBeforeRouteChange = false;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isAppActive = state == AppLifecycleState.resumed;
+    if (!_isAppActive) {
+      _controller?.pause();
+    } else if (_isRouteVisible && _isVideoInitialized) {
+      _controller?.play();
+    }
   }
 
   Future<void> _initMedia() async {
@@ -6014,6 +6070,8 @@ class _PictureInPictureReelPlayerState
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    appRouteObserver.unsubscribe(this);
     if (_controller != null) {
       GlobalVideoController.unregister(_controller!);
       _controller!.dispose();

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mr_amani_customer_app/core/services/global_video_controller.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -156,9 +157,10 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
       final controller = VideoPlayerController.networkUrl(
         uri,
         formatHint: isHls ? VideoFormat.hls : null,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: false),
       );
       _controller = controller;
+      GlobalVideoController.register(controller);
       await controller.initialize().timeout(const Duration(seconds: 20));
       await controller.setLooping(true);
       await controller.setVolume(_isMuted ? 0 : 1);
@@ -254,6 +256,9 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
   Future<void> _retry() async {
     final oldController = _controller;
     oldController?.removeListener(_onControllerUpdate);
+    if (oldController != null) {
+      GlobalVideoController.unregister(oldController);
+    }
     await oldController?.dispose();
     if (!mounted) return;
     setState(() {
@@ -269,6 +274,9 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     appRouteObserver.unsubscribe(this);
+    if (_controller != null) {
+      GlobalVideoController.unregister(_controller!);
+    }
     _controller?.removeListener(_onControllerUpdate);
     _controller?.dispose();
     _commentManager.dispose();

@@ -30,6 +30,8 @@ class LiveSummaryDataModel {
   final String duration;
   final bool isEnded;
   final String? recordingUrl;
+  final bool isSaved;
+  final bool isHighlighted;
 
   LiveSummaryDataModel({
     required this.socialMediaLiveId,
@@ -41,6 +43,8 @@ class LiveSummaryDataModel {
     required this.duration,
     required this.isEnded,
     this.recordingUrl,
+    this.isSaved = false,
+    this.isHighlighted = false,
   });
 
   factory LiveSummaryDataModel.fromJson(Map<String, dynamic> json) {
@@ -54,6 +58,8 @@ class LiveSummaryDataModel {
       duration: json['duration'] as String? ?? '00:00:00',
       isEnded: json['isEnded'] as bool? ?? false,
       recordingUrl: json['recordingUrl'] as String?,
+      isSaved: (json['savedUser'] as List?)?.isNotEmpty ?? false,
+      isHighlighted: json['isHighlighted'] as bool? ?? false,
     );
   }
 }

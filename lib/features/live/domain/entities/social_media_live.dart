@@ -33,6 +33,7 @@ class SocialMediaLive extends Equatable {
     this.replayViewCount = 0,
     this.likeCount = 0,
     this.commentCount = 0,
+    this.isHighlighted = false,
   });
 
   final String id;
@@ -73,6 +74,7 @@ class SocialMediaLive extends Equatable {
   final int replayViewCount;
   final int likeCount;
   final int commentCount;
+  final bool isHighlighted;
 
   /// Check if this is an audio-only live stream
   bool get isAudioLive => typeOfCall == 'audio' || isAudioOnly;
@@ -107,6 +109,7 @@ class SocialMediaLive extends Equatable {
     int? replayViewCount,
     int? likeCount,
     int? commentCount,
+    bool? isHighlighted,
   }) {
     return SocialMediaLive(
       id: id ?? this.id,
@@ -138,6 +141,7 @@ class SocialMediaLive extends Equatable {
       replayViewCount: replayViewCount ?? this.replayViewCount,
       likeCount: likeCount ?? this.likeCount,
       commentCount: commentCount ?? this.commentCount,
+      isHighlighted: isHighlighted ?? this.isHighlighted,
     );
   }
 
@@ -172,6 +176,7 @@ class SocialMediaLive extends Equatable {
     replayViewCount,
     likeCount,
     commentCount,
+    isHighlighted,
   ];
 }
 

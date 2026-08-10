@@ -19,6 +19,7 @@ import '../models/send_live_like_request.dart';
 import '../models/send_live_comment_request.dart';
 import '../../domain/entities/live_comment.dart';
 import '../../domain/entities/live_session_summary_data.dart';
+import '../../domain/entities/live_share_data.dart';
 
 class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
   SocialMediaLiveRepositoryImpl(this._remoteDataSource);
@@ -97,7 +98,9 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
   }
 
   @override
-  Future<LiveSessionSummaryData> getSocialMediaLiveSummary(dynamic liveId) async {
+  Future<LiveSessionSummaryData> getSocialMediaLiveSummary(
+    dynamic liveId,
+  ) async {
     final response = await _remoteDataSource.getSocialMediaLiveSummary(liveId);
     final data = response.data!;
     return LiveSessionSummaryData(
@@ -111,7 +114,19 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
       duration: data.duration,
       isEnded: data.isEnded,
       recordingUrl: data.recordingUrl,
+      isSaved: data.isSaved,
+      isHighlighted: data.isHighlighted,
     );
+  }
+
+  @override
+  Future<bool> saveSocialMediaLive(String liveId) {
+    return _remoteDataSource.saveSocialMediaLive(liveId);
+  }
+
+  @override
+  Future<bool> toggleHighlightLive(String liveId) {
+    return _remoteDataSource.toggleHighlightLive(liveId);
   }
 
   @override
@@ -408,5 +423,36 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
   @override
   Future<LiveRecordingStatus> getLiveRecordingStatus(String liveId) async {
     return _remoteDataSource.getLiveRecordingStatus(liveId);
+  }
+
+  @override
+  Future<List<SocialMediaLive>> getHighlightedLives({
+    required String userId,
+    int page = 1,
+    int limit = 10,
+  }) async {
+    final response = await _remoteDataSource.getHighlightedLives(
+      userId: userId,
+      page: page,
+      limit: limit,
+    );
+    return response.data;
+  }
+
+  @override
+  Future<List<SocialMediaLive>> getSavedLives({
+    int page = 1,
+    int limit = 10,
+  }) async {
+    final response = await _remoteDataSource.getSavedLives(
+      page: page,
+      limit: limit,
+    );
+    return response.data;
+  }
+
+  @override
+  Future<LiveShareData> shareSocialMediaLive(String liveId) {
+    return _remoteDataSource.shareSocialMediaLive(liveId);
   }
 }

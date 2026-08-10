@@ -2138,6 +2138,25 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     await _endInvitedCohostSession(notifyBackend: true);
   }
 
+  Future<void> _handleShareLive() async {
+    final liveId = _liveStreamingService.currentLiveMongoId;
+    if (liveId == null || liveId.trim().isEmpty) return;
+
+    final liveProvider = context.read<SocialMediaLiveProvider>();
+    final shareData = await liveProvider.shareSocialMediaLive(liveId);
+
+    if (!mounted) return;
+
+    if (shareData != null) {
+      LiveShareBottomSheet.show(
+        context,
+        shareText: shareData.shareMessage,
+        liveId: liveId,
+        title: shareData.shareTitle,
+      );
+    }
+  }
+
   /// Confirm end live, stop stream, then offer download of the saved recording.
   Future<void> _confirmEndLiveAndDownload() async {
     if (_isEndingLive || !_isActiveLiveSession()) return;
@@ -3611,19 +3630,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                 await _applySelectedEffect(selected);
               }
             },
-            onShareTap: () {
-              final liveId = _liveStreamingService.currentLiveMongoId;
-              if (liveId == null || liveId.trim().isEmpty) return;
-              LiveShareBottomSheet.show(
-                context,
-                shareText: AppConstants.buildLiveShareText(
-                  liveId,
-                  title: 'Live Stream',
-                ),
-                liveId: liveId,
-                title: "Live Stream",
-              );
-            },
+            onShareTap: _handleShareLive,
             onMoreTap: () {
               LiveSettingsBottomSheet.show(
                 context,
@@ -4520,19 +4527,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               }
             },
             // onClose: _handleLiveVideoCloseOrEnd,
-            onShareTap: () {
-              final liveId = _liveStreamingService.currentLiveMongoId;
-              if (liveId == null || liveId.trim().isEmpty) return;
-              LiveShareBottomSheet.show(
-                context,
-                shareText: AppConstants.buildLiveShareText(
-                  liveId,
-                  title: 'Live Stream',
-                ),
-                liveId: liveId,
-                title: "Live Stream",
-              );
-            },
+            onShareTap: _handleShareLive,
             onClose: () async {
               await _handleLiveAudioCloseOrEnd();
             },

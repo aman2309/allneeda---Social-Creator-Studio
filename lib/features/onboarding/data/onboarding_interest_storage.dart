@@ -22,14 +22,14 @@ class OnboardingInterestStorage {
   // }
   static Future<void> markInterestShown() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('interest_screen_shown', true);
+    await prefs.setBool(_interestShownKey, true);
 
     print("✅ Interest Marked as SHOWN");
   }
 
   static Future<bool> isInterestShown() async {
     final prefs = await SharedPreferences.getInstance();
-    final value = prefs.getBool('interest_screen_shown') ?? false;
+    final value = prefs.getBool(_interestShownKey) ?? false;
 
     print("🔍 InterestShown VALUE => $value");
 

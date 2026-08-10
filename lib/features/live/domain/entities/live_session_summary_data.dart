@@ -9,6 +9,8 @@ class LiveSessionSummaryData {
   final String duration;
   final bool isEnded;
   final String? recordingUrl;
+  final bool isSaved;
+  final bool isHighlighted;
 
   LiveSessionSummaryData({
     required this.liveId,
@@ -21,5 +23,37 @@ class LiveSessionSummaryData {
     required this.duration,
     required this.isEnded,
     this.recordingUrl,
+    this.isSaved = false,
+    this.isHighlighted = false,
   });
+
+  LiveSessionSummaryData copyWith({
+    String? liveId,
+    int? socialMediaLiveId,
+    int? totalViews,
+    int? likes,
+    int? comments,
+    int? shares,
+    int? downloads,
+    String? duration,
+    bool? isEnded,
+    String? recordingUrl,
+    bool? isSaved,
+    bool? isHighlighted,
+  }) {
+    return LiveSessionSummaryData(
+      liveId: liveId ?? this.liveId,
+      socialMediaLiveId: socialMediaLiveId ?? this.socialMediaLiveId,
+      totalViews: totalViews ?? this.totalViews,
+      likes: likes ?? this.likes,
+      comments: comments ?? this.comments,
+      shares: shares ?? this.shares,
+      downloads: downloads ?? this.downloads,
+      duration: duration ?? this.duration,
+      isEnded: isEnded ?? this.isEnded,
+      recordingUrl: recordingUrl ?? this.recordingUrl,
+      isSaved: isSaved ?? this.isSaved,
+      isHighlighted: isHighlighted ?? this.isHighlighted,
+    );
+  }
 }

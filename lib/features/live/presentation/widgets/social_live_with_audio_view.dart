@@ -447,6 +447,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                         commentManager: widget.commentManager,
                         hostCommentController: _hostCommentController,
                         onSendComment: _sendComment,
+                        onSendSticker: _sendSticker,
                         onClose: _handleCloseOrEndLive,
                         onEndLive: _handleCloseOrEndLive,
                         onMicTap: () async {
