@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import '../entities/live_recording_source.dart';
+import '../entities/live_background_effect.dart';
 import '../entities/social_media_live.dart';
 
 abstract class LiveStreamingRepository extends ChangeNotifier {
@@ -17,6 +18,12 @@ abstract class LiveStreamingRepository extends ChangeNotifier {
   String? get antMediaRoomId;
   String? get localRecordingPath;
   bool get isLocalRecording;
+  bool get isMusicPlaying;
+  bool get isMusicPaused;
+  String? get currentMusicPath;
+  int get musicVolume;
+  Set<int> get speakingUids;
+  LiveBackgroundEffectSelection get currentBackgroundEffect;
 
   Future<void> initialize();
   Future<bool> startStreaming({
@@ -38,6 +45,12 @@ abstract class LiveStreamingRepository extends ChangeNotifier {
   Future<void> reset();
   void startAudienceCountPolling();
   void stopAudienceCountPolling();
+
+  Future<bool> startBackgroundMusic(String url);
+  Future<bool> stopBackgroundMusic();
+  Future<bool> pauseBackgroundMusic();
+  Future<bool> resumeBackgroundMusic();
+  Future<void> adjustMusicVolume(int volume);
 
   Future<void> startRtmpPush({
     required String rtmpUrl,
@@ -74,4 +87,6 @@ abstract class LiveStreamingRepository extends ChangeNotifier {
   Future<bool> saveRecordingToGallery(String filePath);
   void clearRecordingCache();
   Future<void> tearDownLiveRtcMedia();
+
+  Future<bool> setBackgroundEffect(LiveBackgroundEffectSelection selection);
 }

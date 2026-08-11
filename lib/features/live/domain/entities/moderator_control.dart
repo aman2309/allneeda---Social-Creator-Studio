@@ -1,4 +1,6 @@
-class ModeratorControl {
+import 'package:equatable/equatable.dart';
+
+class ModeratorControl extends Equatable {
   final bool canRemoveViewers;
   final bool canAddModerator;
   final bool canInviteGuests;
@@ -33,4 +35,14 @@ class ModeratorControl {
       canShareLive: canShareLive ?? this.canShareLive,
     );
   }
+
+  @override
+  List<Object?> get props => [
+    canRemoveViewers,
+    canAddModerator,
+    canInviteGuests,
+    canAcceptGuestRequests,
+    canAddEffects,
+    canShareLive,
+  ];
 }

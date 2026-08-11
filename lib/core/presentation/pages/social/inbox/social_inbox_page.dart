@@ -687,7 +687,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     setState(() => _processingNotificationId = notification.notificationId);
 
     try {
-      final liveProvider = di.sl<SocialMediaLiveProvider>();
+      final liveProvider = context.read<SocialMediaLiveProvider>();
       late final bool success;
       if (notification.actionType == 'moderator_invite') {
         success = accept

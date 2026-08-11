@@ -19,6 +19,7 @@ class CommentManager extends ChangeNotifier {
   bool _isSending = false;
   bool _isLoadingPreviousComments = false;
   String? _commentError;
+  bool _isLikedByMe = false;
 
   StreamSubscription? _commentSub;
   StreamSubscription? _likeSub;
@@ -32,6 +33,7 @@ class CommentManager extends ChangeNotifier {
   bool get isLoadingPreviousComments => _isLoadingPreviousComments;
   String? get commentError => _commentError;
   int? get socialMediaLiveId => _socialMediaLiveId;
+  bool get isLikedByMe => _isLikedByMe;
 
   /// Count of hearts (derived from comments where type is heart)
   int get heartCount =>
@@ -281,7 +283,13 @@ class CommentManager extends ChangeNotifier {
     }
   }
 
-  /// Send a heart reaction via REST API
+  /// Send a heart reaction via REST API.
+  ///
+  /// This can be called repeatedly (tap-to-send-hearts, like TikTok Live) —
+  /// every call sends a new heart/reaction. `isLikedByMe` is a separate,
+  /// one-way "you've liked this" flag derived from the first successful tap:
+  /// the backend only exposes a like-create endpoint (no confirmed unlike),
+  /// so per product requirements we never fake an unlike by flipping it back.
   Future<void> sendHeart({
     required String userName,
     String? userAvatarUrl,
@@ -289,6 +297,10 @@ class CommentManager extends ChangeNotifier {
   }) async {
     if (!_isInitialized || _socialMediaLiveId == null) {
       throw Exception('Comment manager not initialized');
+    }
+
+    if (!_isLikedByMe) {
+      _isLikedByMe = true;
     }
 
     final tempId = 'temp_heart_${DateTime.now().microsecondsSinceEpoch}';
@@ -301,11 +313,11 @@ class CommentManager extends ChangeNotifier {
       type: LiveInteractionType.heart,
     );
 
-    try {
-      // Optimistic update BEFORE the network call
-      _comments.add(localHeart);
-      notifyListeners();
+    // Optimistic update BEFORE the network call.
+    _comments.add(localHeart);
+    notifyListeners();
 
+    try {
       await _socialMediaLiveRepository.sendLiveLike(
         liveId: _socialMediaLiveId!,
         status: true,
@@ -420,6 +432,7 @@ class CommentManager extends ChangeNotifier {
     _socialMediaLiveId = null;
     _isLoadingPreviousComments = false;
     _commentError = null;
+    _isLikedByMe = false;
     await _commentSub?.cancel();
     await _likeSub?.cancel();
     await _giftSub?.cancel();

@@ -217,6 +217,10 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
   /// Selected Users
   final Set<int> _selectedUserIds = <int>{};
 
+  /// Staged max-guest-slots pick, committed to the provider only once the
+  /// host also sends at least one invite (see _buildInviteButton).
+  int _selectedMaxGuests = 0;
+
   /// Existing Friend API (Keep)
   List<Friend> _friends = [];
 
@@ -697,6 +701,78 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
   //
   // }
 
+  Widget _buildMaxGuestsSelector(SocialMediaLiveProvider provider) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 14.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Select the maximum number of guests",
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: 15.sp,
+            ),
+          ),
+          SizedBox(height: 14.h),
+          Wrap(
+            spacing: 10.w,
+            runSpacing: 10.h,
+            children: List.generate(10, (n) {
+              final bool selected = _selectedMaxGuests == n;
+              return GestureDetector(
+                onTap: () {
+                  final wasUnset = _selectedMaxGuests == 0;
+                  setState(() => _selectedMaxGuests = n);
+                  if (n > 0 && wasUnset) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          "Invite at least 1 guest to apply this limit",
+                        ),
+                      ),
+                    );
+                  }
+                },
+                child: Container(
+                  width: 40.w,
+                  height: 40.w,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? const Color(0xffFF2F7B)
+                        : const Color(0xff232323),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    '$n',
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15.sp,
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+          if (_selectedMaxGuests > 0 && provider.selectedGuestIds.isEmpty) ...[
+            SizedBox(height: 10.h),
+            Text(
+              "Invite at least 1 guest to apply this limit",
+              style: GoogleFonts.poppins(
+                color: const Color(0xffFF2F7B),
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildInviteTab() {
     return Consumer<SocialMediaLiveProvider>(
       builder: (context, provider, _) {
@@ -715,105 +791,117 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
           );
         }
 
-        if (provider.inviteGuests.isEmpty) {
-          return Center(
-            child: Text(
-              "No Friends Found",
-              style: GoogleFonts.poppins(
-                color: Colors.white70,
-                fontSize: 14.sp,
-              ),
-            ),
-          );
-        }
+        final selectableGuests = provider.inviteGuests
+            .where(
+              (g) => g.inviteStatus != "pending" && g.inviteStatus != "invited",
+            )
+            .toList();
+        final bool allSelected =
+            selectableGuests.isNotEmpty &&
+            selectableGuests.every((g) => provider.isGuestSelected(g.id));
 
         return Column(
           children: [
-            Expanded(
-              child: ListView.builder(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-                itemCount: provider.inviteGuests.length,
-                itemBuilder: (context, index) {
-                  final friend = provider.inviteGuests[index];
-                  final bool isInvited =
-                      friend.inviteStatus == "pending" ||
-                      friend.inviteStatus == "invited";
-                  final isSending = provider.isSendingGuestInvite(friend.id);
-
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: 18.h),
-                    child: Row(
-                      children: [
-                        _buildAvatar(),
-                        SizedBox(width: 14.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                friend.fullName,
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 16.sp,
-                                ),
-                              ),
-                            ],
-                          ),
+            _buildMaxGuestsSelector(provider),
+            Divider(color: Colors.white10, height: 1),
+            if (provider.inviteGuests.isEmpty)
+              Expanded(
+                child: Center(
+                  child: Text(
+                    "No Friends Found",
+                    style: GoogleFonts.poppins(
+                      color: Colors.white70,
+                      fontSize: 14.sp,
+                    ),
+                  ),
+                ),
+              )
+            else ...[
+              Padding(
+                padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 4.h),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        "Select all",
+                        style: GoogleFonts.poppins(
+                          color: Colors.white70,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w500,
                         ),
-                        SizedBox(width: 10.w),
-                        GestureDetector(
-                          onTap: isInvited || isSending
-                              ? null
-                              : () async {
-                                  await provider.sendGuestInvite(
-                                    liveId: widget.liveId,
-                                    userId: friend.id,
-                                  );
-                                },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
-                            width: 90.w,
-                            height: 38.h,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20.r),
-                              color: isInvited
-                                  ? const Color(0xffFF2F7B)
-                                  : Colors.transparent,
-                              border: isInvited
-                                  ? null
-                                  : Border.all(
-                                      color: const Color(0xffFF2F7B),
-                                      width: 1.5,
-                                    ),
-                            ),
-                            child: Center(
-                              child: isSending
-                                  ? SizedBox(
-                                      width: 18.w,
-                                      height: 18.w,
-                                      child: const CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : Text(
-                                      isInvited ? "Invited" : "Invite",
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: selectableGuests.isEmpty
+                          ? null
+                          : () => provider.selectAllGuests(),
+                      child: _buildCheckBox(allSelected),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 20.w,
+                    vertical: 8.h,
+                  ),
+                  itemCount: provider.inviteGuests.length,
+                  itemBuilder: (context, index) {
+                    final friend = provider.inviteGuests[index];
+                    final bool isInvited =
+                        friend.inviteStatus == "pending" ||
+                        friend.inviteStatus == "invited";
+                    final bool selected = provider.isGuestSelected(friend.id);
+
+                    return GestureDetector(
+                      onTap: isInvited
+                          ? null
+                          : () => provider.toggleGuestSelection(friend.id),
+                      child: Opacity(
+                        opacity: isInvited ? 0.5 : 1,
+                        child: Padding(
+                          padding: EdgeInsets.only(bottom: 18.h),
+                          child: Row(
+                            children: [
+                              _buildAvatar(),
+                              SizedBox(width: 14.w),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      friend.fullName,
                                       style: GoogleFonts.poppins(
                                         color: Colors.white,
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 13.sp,
+                                        fontSize: 16.sp,
                                       ),
                                     ),
-                            ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(width: 10.w),
+                              isInvited
+                                  ? Text(
+                                      "Invited",
+                                      style: GoogleFonts.poppins(
+                                        color: const Color(0xffFF2F7B),
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13.sp,
+                                      ),
+                                    )
+                                  : _buildCheckBox(selected),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  );
-                },
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
+              _buildInviteButton(provider),
+            ],
           ],
         );
       },
@@ -836,6 +924,18 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
             onPressed: provider.sendingInvite
                 ? null
                 : () async {
+                    if (_selectedMaxGuests == 0) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            "Select the maximum number of guests",
+                          ),
+                        ),
+                      );
+
+                      return;
+                    }
+
                     if (provider.selectedGuestIds.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
@@ -845,6 +945,8 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
 
                       return;
                     }
+
+                    provider.setMaxGuestSlots(_selectedMaxGuests);
 
                     final success = await provider.sendGuestInvites(
                       liveId: widget.liveId,

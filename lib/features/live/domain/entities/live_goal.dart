@@ -2,6 +2,7 @@ class LiveGoal {
   final String giftId;
   final String giftName;
   final String emoji;
+  final String? imageUrl;
   final int coinCost;
   final String description;
   final int targetQuantity;
@@ -14,6 +15,7 @@ class LiveGoal {
     required this.giftId,
     required this.giftName,
     required this.emoji,
+    this.imageUrl,
     required this.coinCost,
     required this.description,
     required this.targetQuantity,

@@ -11,6 +11,7 @@ import 'package:mr_amani_customer_app/features/live/domain/entities/guest_join_s
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/guest_invite_accept_result.dart';
+import 'package:mr_amani_customer_app/features/live/domain/utils/speaking_hysteresis_tracker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class LiveViewerRtcController extends ChangeNotifier {
@@ -32,6 +33,9 @@ class LiveViewerRtcController extends ChangeNotifier {
   String? _currentChannelName;
   int? _hostAgoraUid;
 
+  final SpeakingHysteresisTracker _speakingTracker =
+      SpeakingHysteresisTracker();
+
   bool _isMicrophoneMuted = false;
   bool _isCameraEnabled = true;
 
@@ -43,6 +47,7 @@ class LiveViewerRtcController extends ChangeNotifier {
   bool _terminalCleanupStarted = false;
   bool _coHostDepartureNotified = false;
   bool _isDisposed = false;
+  LiveSessionStatus? _lastHandledSessionStatus;
 
   RtcEngine? get engine => _engine;
   bool get isJoined => _isJoined;
@@ -58,6 +63,16 @@ class LiveViewerRtcController extends ChangeNotifier {
   bool get isHostOnline => !_isHostOffline;
 
   void onSessionStatusChanged(LiveSessionStatus status) {
+    // The caller (LiveViewerWidget) forwards every SocialMediaLiveProvider
+    // notification here, most of which have nothing to do with the session
+    // status (viewer-count polling, gift goals, etc). Without this guard,
+    // re-entering the `paused` branch on every one of those would keep
+    // overwriting the pre-pause mic/camera snapshot with the *already
+    // muted* state, so resuming would incorrectly leave the viewer muted
+    // even if they weren't muted before the pause.
+    if (status == _lastHandledSessionStatus) return;
+    _lastHandledSessionStatus = status;
+
     if (status == LiveSessionStatus.paused) {
       _prePauseMicMuted = _isMicrophoneMuted;
       _prePauseCameraEnabled = _isCameraEnabled;
@@ -164,11 +179,18 @@ class LiveViewerRtcController extends ChangeNotifier {
           );
           final isVideoAvailable =
               state == RemoteVideoState.remoteVideoStateDecoding;
+          // `remoteVideoStateStopped` fires for many transient reasons that
+          // are not the host turning their camera off — network congestion,
+          // a brief platform-view surface hiccup (a well-known Agora +
+          // Flutter quirk that can be triggered by an ordinary touch event),
+          // codec issues, or even the viewer's own mute action. Only treat
+          // it as "camera off" when Agora explicitly reports the remote
+          // side muted their video; everything else is a transient
+          // unavailability that `isVideoAvailable` already covers via a
+          // buffering/placeholder state, without the misleading "Live
+          // Paused" full-screen overlay.
           final isCameraEnabled =
-              state != RemoteVideoState.remoteVideoStateStopped &&
-              state != RemoteVideoState.remoteVideoStateFailed &&
-              reason !=
-                  RemoteVideoStateReason.remoteVideoStateReasonRemoteMuted;
+              reason != RemoteVideoStateReason.remoteVideoStateReasonRemoteMuted;
 
           _updateParticipantMediaState(
             remoteUid,
@@ -194,6 +216,15 @@ class LiveViewerRtcController extends ChangeNotifier {
             isMicrophoneMuted: isMicrophoneMuted,
           );
         },
+        onAudioVolumeIndication: (connection, speakers, speakerNumber, totalVolume) {
+          final nowMs = DateTime.now().millisecondsSinceEpoch;
+          for (var speaker in speakers) {
+            final uid = speaker.uid == 0 ? (_localAgoraUid ?? 0) : (speaker.uid ?? 0);
+            if (uid == 0) continue;
+            _speakingTracker.recordVolume(uid, speaker.volume ?? 0, nowMs);
+          }
+          _applySpeakingHysteresis(nowMs, provider);
+        },
         onTokenPrivilegeWillExpire: (connection, token) {
           debugPrint('[LIVE_RTC][TOKEN_EXPIRE_SOON]');
           _renewToken();
@@ -209,6 +240,12 @@ class LiveViewerRtcController extends ChangeNotifier {
     );
 
     await _engine!.setClientRole(role: ClientRoleType.clientRoleAudience);
+
+    await _engine!.enableAudioVolumeIndication(
+      interval: 250,
+      smooth: 3,
+      reportVad: true,
+    );
 
     if (isAudioOnly) {
       await _engine!.enableAudio();
@@ -269,9 +306,10 @@ class LiveViewerRtcController extends ChangeNotifier {
         p = p.copyWith(
           isVideoAvailable:
               videoState == RemoteVideoState.remoteVideoStateDecoding,
+          // See the matching comment in onRemoteVideoStateChanged above:
+          // only an explicit "remote muted" reason means the host actually
+          // turned their camera off.
           isCameraEnabled:
-              videoState != RemoteVideoState.remoteVideoStateStopped &&
-              videoState != RemoteVideoState.remoteVideoStateFailed &&
               videoReason !=
                   RemoteVideoStateReason.remoteVideoStateReasonRemoteMuted,
         );
@@ -287,6 +325,15 @@ class LiveViewerRtcController extends ChangeNotifier {
       _participants[uid] = p;
       notifyListeners();
     }
+  }
+
+  /// Forwards hysteresis-applied speaking transitions to the authoritative
+  /// participant registry (SocialMediaLiveProvider). Only calls into the
+  /// provider when a uid's speaking state actually flips.
+  void _applySpeakingHysteresis(int nowMs, SocialMediaLiveProvider provider) {
+    _speakingTracker.apply(nowMs, (uid, isSpeaking) {
+      provider.onParticipantSpeaking(uid, isSpeaking);
+    });
   }
 
   Future<void> _renewToken() async {
@@ -323,7 +370,10 @@ class LiveViewerRtcController extends ChangeNotifier {
         }
       }
 
-      if (newToken != null && newToken.isNotEmpty) {
+      // The engine may have been released by a concurrent leaveSession()
+      // while the token fetch above was in flight; re-check rather than
+      // trusting the null check from before the await.
+      if (newToken != null && newToken.isNotEmpty && _engine != null) {
         await _engine!.renewToken(newToken);
         debugPrint('[LIVE_RTC][TOKEN_RENEW_SUCCESS]');
       }
@@ -416,6 +466,12 @@ class LiveViewerRtcController extends ChangeNotifier {
       // 3. Change role in Agora
       debugPrint('[LIVE_COHOST][SET_ROLE_START] broadcaster');
       await _engine!.setClientRole(role: ClientRoleType.clientRoleBroadcaster);
+
+      await _engine!.enableAudioVolumeIndication(
+        interval: 250,
+        smooth: 3,
+        reportVad: true,
+      );
 
       if (uidChanged) {
         await _engine!.joinChannel(
@@ -681,6 +737,7 @@ class LiveViewerRtcController extends ChangeNotifier {
     await departureFuture;
     _isJoined = false;
     _participants.clear();
+    _speakingTracker.clear();
     _currentRole = LiveParticipantRole.audience;
     _joinState = GuestJoinState.audience;
     debugPrint('[LIVE_RTC][LEAVE_COMPLETE]');

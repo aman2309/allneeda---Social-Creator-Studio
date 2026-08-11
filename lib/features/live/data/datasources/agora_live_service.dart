@@ -12,9 +12,12 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../domain/repositories/live_repository.dart';
 import '../../domain/repositories/live_streaming_repository.dart';
+import '../../domain/entities/live_background_effect.dart';
 import '../../domain/entities/live_recording_source.dart';
 import '../../domain/entities/social_media_live.dart';
+import '../../domain/utils/speaking_hysteresis_tracker.dart';
 import '../models/social_media_live_model.dart';
+import 'audience_count_poller.dart';
 
 /// Service for managing live streaming with Agora
 class LiveStreamingService extends LiveStreamingRepository {
@@ -38,8 +41,9 @@ class LiveStreamingService extends LiveStreamingRepository {
 
   bool _lastDeleteLiveSucceeded = false;
 
-  int _audienceCount = 0;
-  Timer? _audienceCountTimer;
+  final AudienceCountPoller _audienceCountPoller = AudienceCountPoller(
+    dio: ApiClient.instance,
+  );
 
   final Dio _dio = ApiClient.instance;
 
@@ -73,6 +77,14 @@ class LiveStreamingService extends LiveStreamingRepository {
   /// Local Agora media-recorder output path (video lives only).
   String? _localRecordingPath;
 
+  final SpeakingHysteresisTracker _speakingTracker =
+      SpeakingHysteresisTracker();
+
+  /// Currently applied host virtual background (persists across mute/pause/
+  /// camera-flip since Agora keeps this set on the engine internally).
+  LiveBackgroundEffectSelection _currentBackgroundEffect =
+      const LiveBackgroundEffectSelection.none();
+
   // Agora App ID
   static const String agoraAppId = '1c6504cd50c3409abd842038110c344c';
 
@@ -90,11 +102,18 @@ class LiveStreamingService extends LiveStreamingRepository {
   @override
   RtcEngine? get engine => _engine;
 
+  @override
+  Set<int> get speakingUids => _speakingTracker.speakingUids;
+
+  @override
+  LiveBackgroundEffectSelection get currentBackgroundEffect =>
+      _currentBackgroundEffect;
+
   /// Audience count: Agora does NOT fire onUserJoined for audience role, only
   /// for broadcasters. So we use API-polled _audienceCount. Backend must
   /// increment when viewers join (e.g. on generateAccessToken or addUser).
   @override
-  int get audienceCount => _audienceCount;
+  int get audienceCount => _audienceCountPoller.count;
   @override
   int? get currentLiveId => _currentLiveId;
 
@@ -229,6 +248,29 @@ class LiveStreamingService extends LiveStreamingRepository {
             debugPrint('LiveStreamingService: Token will expire soon');
             _renewHostToken();
           },
+          onAudioVolumeIndication:
+              (connection, speakers, speakerNumber, totalVolume) {
+                final nowMs = DateTime.now().millisecondsSinceEpoch;
+                for (var speaker in speakers) {
+                  final uid = speaker.uid == 0
+                      ? (_localUid ?? 0)
+                      : (speaker.uid ?? 0);
+                  if (uid == 0) continue;
+                  _speakingTracker.recordVolume(
+                    uid,
+                    speaker.volume ?? 0,
+                    nowMs,
+                  );
+                }
+                var changed = false;
+                _speakingTracker.apply(
+                  nowMs,
+                  (uid, isSpeaking) => changed = true,
+                );
+                if (changed) {
+                  notifyListeners();
+                }
+              },
           onRequestToken: (connection) {
             debugPrint('LiveStreamingService: Token required');
             _renewHostToken();
@@ -487,6 +529,7 @@ class LiveStreamingService extends LiveStreamingRepository {
     bool keepVideoPreview = true,
     bool endLiveOnBackend = true,
   }) async {
+    _resetTransientMediaState();
     await _ensureChannelLeft();
     _isStreaming = false;
     _updateWakelock(false);
@@ -654,6 +697,13 @@ class LiveStreamingService extends LiveStreamingRepository {
         // Note: Client-side local recording is disabled in favor of server-side
         // composite cloud recording for all live sessions (multi-person support).
         unawaited(_startCloudRecordingIfHost(channelName));
+
+        // Enable audio volume indication
+        _engine?.enableAudioVolumeIndication(
+          interval: 250,
+          smooth: 3,
+          reportVad: true,
+        );
 
         return true;
       } else {
@@ -1031,6 +1081,13 @@ class LiveStreamingService extends LiveStreamingRepository {
       _joinChannelCompleter = Completer<bool>();
       _currentChannelName = channelName;
 
+      // Enable audio volume indication
+      _engine?.enableAudioVolumeIndication(
+        interval: 250,
+        smooth: 3,
+        reportVad: true,
+      );
+
       debugPrint(
         'LiveStreamingService: Joining as cohost: channel=$channelName, uid=$cohostUid, audioOnly=$isAudioOnly',
       );
@@ -1161,6 +1218,7 @@ class LiveStreamingService extends LiveStreamingRepository {
     }
 
     try {
+      _resetTransientMediaState();
       await _ensureChannelLeft();
       _isStreaming = false;
       _updateWakelock(false);
@@ -1666,9 +1724,199 @@ class LiveStreamingService extends LiveStreamingRepository {
     try {
       await _engine?.switchCamera();
       debugPrint('LiveStreamingService: Camera switched');
+      // Agora's segmentation pipeline can need re-priming after the capture
+      // device changes, so re-apply the active background effect defensively.
+      if (_currentBackgroundEffect.type != LiveBackgroundEffectType.none) {
+        unawaited(setBackgroundEffect(_currentBackgroundEffect));
+      }
     } catch (e) {
       debugPrint('LiveStreamingService: Failed to switch camera - $e');
     }
+  }
+
+  /// Enables/disables the host's virtual background using Agora's native
+  /// segmentation extension (libagora_segmentation_extension). Applies to
+  /// both the local preview and the published stream immediately, without
+  /// restarting the engine or the camera capturer.
+  @override
+  Future<bool> setBackgroundEffect(
+    LiveBackgroundEffectSelection selection,
+  ) async {
+    if (_engine == null) return false;
+
+    try {
+      final VirtualBackgroundSource source;
+      switch (selection.type) {
+        case LiveBackgroundEffectType.none:
+          source = const VirtualBackgroundSource(
+            backgroundSourceType: BackgroundSourceType.backgroundNone,
+          );
+          break;
+        case LiveBackgroundEffectType.blur:
+          source = const VirtualBackgroundSource(
+            backgroundSourceType: BackgroundSourceType.backgroundBlur,
+            blurDegree: BackgroundBlurDegree.blurDegreeLow,
+          );
+          break;
+        case LiveBackgroundEffectType.strongBlur:
+          source = const VirtualBackgroundSource(
+            backgroundSourceType: BackgroundSourceType.backgroundBlur,
+            blurDegree: BackgroundBlurDegree.blurDegreeHigh,
+          );
+          break;
+        case LiveBackgroundEffectType.color:
+          source = VirtualBackgroundSource(
+            backgroundSourceType: BackgroundSourceType.backgroundColor,
+            color: (selection.color?.toARGB32() ?? 0xFFFFFFFF) & 0xFFFFFF,
+          );
+          break;
+      }
+
+      await _engine!.enableVirtualBackground(
+        enabled: selection.type != LiveBackgroundEffectType.none,
+        backgroundSource: source,
+        segproperty: const SegmentationProperty(
+          modelType: SegModelType.segModelAi,
+        ),
+      );
+
+      _currentBackgroundEffect = selection;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('LiveStreamingService: Failed to set background effect - $e');
+      return false;
+    }
+  }
+
+  // --- Background Music Implementation ---
+  //
+  // Uses Agora's native audio-mixing APIs (startAudioMixing/stopAudioMixing/
+  // pauseAudioMixing/resumeAudioMixing/adjustAudioMixingVolume) so the SDK
+  // handles mixing the file with the mic input itself — mic/co-host voices
+  // stay on their own publish path and are never touched by these calls.
+
+  bool _isMusicPlaying = false;
+  bool _isMusicPaused = false;
+  String? _currentMusicPath;
+  int _musicVolume = 30;
+
+  @override
+  bool get isMusicPlaying => _isMusicPlaying;
+
+  @override
+  bool get isMusicPaused => _isMusicPaused;
+
+  @override
+  String? get currentMusicPath => _currentMusicPath;
+
+  @override
+  int get musicVolume => _musicVolume;
+
+  @override
+  Future<bool> startBackgroundMusic(String url) async {
+    if (_engine == null) return false;
+    try {
+      // Stop any track already mixing before starting a new one so we never
+      // end up with two overlapping audio-mixing streams.
+      if (_isMusicPlaying || _isMusicPaused) {
+        await _engine!.stopAudioMixing();
+      }
+      debugPrint('LiveStreamingService: Starting background music: $url');
+      await _engine!.startAudioMixing(
+        filePath: url,
+        loopback: false,
+        cycle: -1,
+      );
+      await _engine!.adjustAudioMixingVolume(_musicVolume);
+      _isMusicPlaying = true;
+      _isMusicPaused = false;
+      _currentMusicPath = url;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('LiveStreamingService: Failed to start background music: $e');
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> stopBackgroundMusic() async {
+    if (_engine == null) return false;
+    try {
+      await _engine!.stopAudioMixing();
+      _isMusicPlaying = false;
+      _isMusicPaused = false;
+      _currentMusicPath = null;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('LiveStreamingService: Failed to stop background music: $e');
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> pauseBackgroundMusic() async {
+    if (_engine == null || !_isMusicPlaying) return false;
+    try {
+      await _engine!.pauseAudioMixing();
+      _isMusicPlaying = false;
+      _isMusicPaused = true;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('LiveStreamingService: Failed to pause background music: $e');
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> resumeBackgroundMusic() async {
+    if (_engine == null || !_isMusicPaused) return false;
+    try {
+      await _engine!.resumeAudioMixing();
+      _isMusicPlaying = true;
+      _isMusicPaused = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('LiveStreamingService: Failed to resume background music: $e');
+      return false;
+    }
+  }
+
+  @override
+  Future<void> adjustMusicVolume(int volume) async {
+    if (_engine == null) return;
+    try {
+      _musicVolume = volume.clamp(0, 100);
+      await _engine!.adjustAudioMixingVolume(_musicVolume);
+      notifyListeners();
+    } catch (e) {
+      debugPrint('LiveStreamingService: Failed to adjust music volume: $e');
+    }
+  }
+
+  /// Resets in-memory music + active-speaker state for a fresh session.
+  /// Must run whenever RTC media is torn down (end live, leave, failed
+  /// join, reset, dispose) so a new live session never inherits stale
+  /// "music playing" state or speaker highlights from the previous one.
+  void _resetTransientMediaState() {
+    if (_engine != null &&
+        (_isMusicPlaying || _isMusicPaused || _currentMusicPath != null)) {
+      unawaited(
+        _engine!.stopAudioMixing().catchError((e) {
+          debugPrint(
+            'LiveStreamingService: stopAudioMixing during cleanup failed: $e',
+          );
+        }),
+      );
+    }
+    _isMusicPlaying = false;
+    _isMusicPaused = false;
+    _currentMusicPath = null;
+    _speakingTracker.clear();
   }
 
   /// Toggle mute
@@ -1688,6 +1936,7 @@ class LiveStreamingService extends LiveStreamingRepository {
   /// Use this when navigating away from the live page
   @override
   Future<void> reset() async {
+    _resetTransientMediaState();
     if (_isStreaming || _isChannelJoined || _currentLiveId != null) {
       await stopStreaming();
     } else {
@@ -1709,80 +1958,25 @@ class LiveStreamingService extends LiveStreamingRepository {
     _currentAntMediaStreamId = null;
     _isAntMediaCohost = false;
     _isCohostAudioOnly = true;
+    _currentBackgroundEffect = const LiveBackgroundEffectSelection.none();
     debugPrint('LiveStreamingService: Reset');
   }
 
   /// Start polling for audience count updates
   @override
   void startAudienceCountPolling() {
-    if (_currentLiveId == null) {
-      debugPrint(
-        'LiveStreamingService: No live ID available for audience count polling',
-      );
-      return;
-    }
-
-    _audienceCountTimer?.cancel();
-    _audienceCountTimer = Timer.periodic(const Duration(seconds: 3), (
-      timer,
-    ) async {
-      await _fetchAudienceCount();
-    });
-
-    // Fetch initial audience count
-    _fetchAudienceCount();
-    debugPrint('LiveStreamingService: Started audience count polling');
+    _audienceCountPoller.start(
+      liveId: () => _currentLiveId,
+      liveMongoId: () => _currentLiveMongoId,
+      onCountChanged: (_) => notifyListeners(),
+    );
   }
 
   /// Stop polling for audience count updates
   @override
   void stopAudienceCountPolling() {
-    _audienceCountTimer?.cancel();
-    _audienceCountTimer = null;
-    _audienceCount = 0;
+    _audienceCountPoller.stop();
     notifyListeners();
-    debugPrint('LiveStreamingService: Stopped audience count polling');
-  }
-
-  /// Fetch audience count from API
-  /// Tries Mongo ID first (backend may use Mongo _id for getById), then numeric ID
-  Future<void> _fetchAudienceCount() async {
-    if (_currentLiveId == null && _currentLiveMongoId == null) return;
-
-    try {
-      // Try Mongo ID first - some backends use Mongo _id for getById
-      final url = _currentLiveMongoId != null && _currentLiveMongoId!.isNotEmpty
-          ? ApiEndpoints.getSocialMediaLiveByMongoId(_currentLiveMongoId!)
-          : ApiEndpoints.getSocialMediaLiveById(_currentLiveId!);
-      final response = await _dio.get(url);
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'];
-        final joinedUser = data['joinedUser'];
-        int newAudienceCount;
-        if (joinedUser is List) {
-          newAudienceCount = joinedUser.length;
-        } else {
-          final v =
-              data['joinedUserCount'] ??
-              data['audienceCount'] ??
-              data['audience_count'] ??
-              data['viewerCount'] ??
-              0;
-          newAudienceCount = v is int ? v : (v is num ? v.toInt() : 0);
-        }
-
-        if (newAudienceCount != _audienceCount) {
-          _audienceCount = newAudienceCount;
-          notifyListeners();
-          debugPrint(
-            'LiveStreamingService: Audience count updated to $_audienceCount',
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint('LiveStreamingService: Failed to fetch audience count: $e');
-    }
   }
 
   Future<void> _startCloudRecordingIfHost(String channelName) async {
@@ -1839,16 +2033,21 @@ class LiveStreamingService extends LiveStreamingRepository {
   @override
   void dispose() {
     // Stop audience count polling
-    _audienceCountTimer?.cancel();
-    _audienceCountTimer = null;
+    _audienceCountPoller.stop();
 
     // Synchronously clean up what we can
+    _resetTransientMediaState();
     _isInitialized = false;
     _isStreaming = false;
     _updateWakelock(false);
     _isChannelJoined = false;
     _localUid = null;
     _joinChannelCompleter = null;
+    // dispose() must stay synchronous to match ChangeNotifier's contract, so
+    // the native engine release can't be awaited here. Fire it off anyway
+    // instead of dropping the handle unreleased (reset() does this the same
+    // way, just awaited, since it can be async).
+    unawaited(_engine?.release());
     _engine = null;
     super.dispose();
     debugPrint('LiveStreamingService: Disposed');

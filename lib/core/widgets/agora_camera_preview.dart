@@ -27,7 +27,11 @@ class AgoraCameraPreview extends StatelessWidget {
         canvas: const VideoCanvas(
           uid: 0,
           renderMode: RenderModeType.renderModeHidden,
-          mirrorMode: VideoMirrorModeType.videoMirrorModeDisabled,
+          // Auto mirrors the front camera for a natural "mirror" self-view
+          // (and correctly leaves the back camera un-mirrored). This only
+          // affects the host's own local rendering — the actual published
+          // stream viewers receive is never mirrored by Agora regardless.
+          mirrorMode: VideoMirrorModeType.videoMirrorModeAuto,
         ),
       ),
     );

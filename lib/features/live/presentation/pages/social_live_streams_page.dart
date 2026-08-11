@@ -20,7 +20,17 @@ import 'package:shimmer/shimmer.dart';
 /// Every card is fully interactive (comments, gifts, follow, goals) immediately.
 class SocialLiveStreamsPage extends StatefulWidget {
   final bool isDashboardActive;
-  const SocialLiveStreamsPage({super.key, this.isDashboardActive = true});
+
+  /// Called when the viewer taps the close button on a live card. Lets the
+  /// host screen (e.g. the dashboard's Live tab) exit full-screen live mode
+  /// and restore its own chrome.
+  final VoidCallback? onExitLiveFeed;
+
+  const SocialLiveStreamsPage({
+    super.key,
+    this.isDashboardActive = true,
+    this.onExitLiveFeed,
+  });
 
   @override
   State<SocialLiveStreamsPage> createState() => _SocialLiveStreamsPageState();
@@ -169,6 +179,7 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
             hasMore: provider.hasMore,
             onLoadMore: () => provider.loadMore(),
             isDashboardActive: widget.isDashboardActive,
+            onExitLiveFeed: widget.onExitLiveFeed,
           );
         },
       ),
@@ -289,6 +300,7 @@ class LiveDiscoveryPageView extends StatefulWidget {
   final bool hasMore;
   final Future<void> Function() onLoadMore;
   final bool isDashboardActive;
+  final VoidCallback? onExitLiveFeed;
 
   const LiveDiscoveryPageView({
     super.key,
@@ -300,6 +312,7 @@ class LiveDiscoveryPageView extends StatefulWidget {
     required this.hasMore,
     required this.onLoadMore,
     this.isDashboardActive = true,
+    this.onExitLiveFeed,
   });
 
   @override
@@ -372,6 +385,7 @@ class _LiveDiscoveryPageViewState extends State<LiveDiscoveryPageView> {
             isActive: index == _currentIndex && widget.isDashboardActive,
             onFollowTap: widget.onFollowTap,
             onHostOffline: widget.onHostOffline,
+            onClose: widget.onExitLiveFeed,
           );
         },
       ),
@@ -388,6 +402,7 @@ class LiveStreamCard extends StatelessWidget {
   final bool isActive;
   final Function(String hostId) onFollowTap;
   final void Function(String liveMongoId) onHostOffline;
+  final VoidCallback? onClose;
 
   const LiveStreamCard({
     super.key,
@@ -396,6 +411,7 @@ class LiveStreamCard extends StatelessWidget {
     required this.isActive,
     required this.onFollowTap,
     required this.onHostOffline,
+    this.onClose,
   });
 
   @override
@@ -424,7 +440,11 @@ class LiveStreamCard extends StatelessWidget {
         : 'Host';
 
     if (liveStream.contentType == LiveContentType.recordedReplay) {
-      return RecordedLivePlayer(liveStream: liveStream, isActive: isActive);
+      return RecordedLivePlayer(
+        liveStream: liveStream,
+        isActive: isActive,
+        onClose: onClose,
+      );
     }
 
     return Stack(
@@ -455,7 +475,8 @@ class LiveStreamCard extends StatelessWidget {
             externalIsPaused: !isActive,
             onHostOffline: () => onHostOffline(liveStream.id),
             showUI: true,
-            showCloseButton: false,
+            showCloseButton: onClose != null,
+            onClose: onClose,
             topOffset: 12.h,
             startTime: liveStream.createdAt,
             endTime: liveStream.status ? null : liveStream.updatedAt,

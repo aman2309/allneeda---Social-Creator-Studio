@@ -85,7 +85,8 @@ import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/core/download/live_recording_download_service.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/social_media_live.dart';
-import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_summary_data.dart' as summary_data;
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_summary_data.dart'
+    as summary_data;
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_end_dialogs.dart';
 
 import '../../../../services/restream_service.dart';
@@ -1168,20 +1169,19 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     // Dispose managers
     _recordingManager.dispose();
     _cameraManager.dispose();
+    // _liveStreamingManager.dispose() already tears the singleton fully
+    // down via LiveStreamingService.reset() (engine release included) when
+    // it's initialized. A second, separate stopStreaming()/
+    // tearDownLiveRtcMedia() call used to run right after this — both
+    // racing over the same singleton's engine/state with only non-atomic
+    // bool/null guards between them. Removed; reset() alone is sufficient
+    // for both the host and co-host case since we're leaving this page
+    // entirely (no need to preserve the engine for reuse).
     _liveStreamingManager.dispose();
     _provider.dispose();
 
     if (_deepARService.isInitialized) {
       unawaited(_deepARService.dispose());
-    }
-    // Note: Don't dispose _liveStreamingService here as it's a singleton
-    // that should persist across page navigations. Just stop streaming if active.
-    if (_liveStreamingService.isStreaming) {
-      if (_isCohostSession) {
-        unawaited(_liveStreamingService.tearDownLiveRtcMedia());
-      } else {
-        unawaited(_liveStreamingService.stopStreaming());
-      }
     }
     _filterPageDebounce?.cancel();
     _cameraSwitchingSafetyTimer?.cancel();
@@ -2189,14 +2189,16 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       // replay. The backend DELETE is responsible for broadcasting live:ended
       // to every co-host and viewer in the room.
       debugPrint('[LIVE_REPLAY][BACKEND_END_START]');
-      final dynamic endedLiveSummary = await _liveStreamingService.terminateLiveSession().timeout(
-        const Duration(seconds: 15),
-        onTimeout: () {
-          debugPrint('[LIVE_REPLAY][BACKEND_END_TIMEOUT]');
-          return null;
-        },
-      );
-      
+      final dynamic endedLiveSummary = await _liveStreamingService
+          .terminateLiveSession()
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () {
+              debugPrint('[LIVE_REPLAY][BACKEND_END_TIMEOUT]');
+              return null;
+            },
+          );
+
       _stopRecording();
 
       // The backend has confirmed termination, so the host can now safely
@@ -2211,8 +2213,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       if (sessionEventId != null) {
         await provider.handleLiveEnded(liveId: sessionEventId);
       }
-
-      hideEndingProgress();
 
       // Capture stats before resetting mode
       final summaryData = summary_data.LiveSessionSummaryData(
@@ -2234,11 +2234,16 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         recordingUrl: endedLiveSummary?.recording?.playbackUrl as String?,
       );
 
-      await _exitLiveVideoMode();
-
+      // Navigate to the summary page first, while the ending-progress overlay
+      // is still covering the screen. Only reset the live-mode UI state (which
+      // swaps this page back to its camera preview) once the summary page is
+      // on top, so the camera is never visible mid-transition.
       if (mounted) {
         context.push('/social/live-summary', extra: summaryData);
       }
+
+      await _exitLiveVideoMode();
+      hideEndingProgress();
     } catch (e, s) {
       debugPrint('[LIVE_REPLAY][END_ERROR] error=$e');
       debugPrint('$s');
@@ -3432,7 +3437,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                     "challengeType": ChallengeType.quickVote,
                   },
                 );
-
               }
               if (value == ChallengeType.vsChallenge) {
                 final result = await showVsChallengeBottomSheet(context);

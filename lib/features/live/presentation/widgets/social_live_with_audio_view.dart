@@ -11,8 +11,6 @@ import 'package:mr_amani_customer_app/features/live/presentation/providers/socia
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/active_live_broadcast_overlay.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_reaction_effects_overlay.dart';
-import 'package:mr_amani_customer_app/features/live/domain/entities/live_comment.dart';
-import 'package:mr_amani_customer_app/features/live/presentation/widgets/social_live_comment_list.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
@@ -20,10 +18,8 @@ import 'package:mr_amani_customer_app/features/live/domain/repositories/live_str
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_bottom_sheet.dart'
     show FriendItem;
 
-import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_sticker_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'live_inline_emoji_picker.dart';
 
 /// Live with Audio view - shown when Live with Audio mode is selected.
 class SocialLiveWithAudioView extends StatefulWidget {
@@ -465,101 +461,6 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                         isAudioLive: true,
                         liveId: _liveStreamingService.currentLiveMongoId ?? "",
                       ),
-                    // if (sessionStatus.isTerminal)
-                    //   Positioned.fill(
-                    //     child: Container(
-                    //       color: Colors.black.withOpacity(0.8),
-                    //       child: Center(
-                    //         child: Column(
-                    //           mainAxisAlignment: MainAxisAlignment.center,
-                    //           children: [
-                    //             Icon(
-                    //               sessionStatus ==
-                    //                           LiveSessionStatus
-                    //                               .recordingProcessing ||
-                    //                       sessionStatus ==
-                    //                           LiveSessionStatus
-                    //                               .recordingUploading ||
-                    //                       sessionStatus ==
-                    //                           LiveSessionStatus
-                    //                               .recordingFinalizing
-                    //                   ? Icons.timer_outlined
-                    //                   : (sessionStatus ==
-                    //                           LiveSessionStatus.recordingFailed
-                    //                       ? Icons.error_outline
-                    //                       : Icons.check_circle_outline),
-                    //               color: sessionStatus ==
-                    //                           LiveSessionStatus
-                    //                               .recordingProcessing ||
-                    //                       sessionStatus ==
-                    //                           LiveSessionStatus
-                    //                               .recordingUploading ||
-                    //                       sessionStatus ==
-                    //                           LiveSessionStatus
-                    //                               .recordingFinalizing
-                    //                   ? Colors.blue
-                    //                   : (sessionStatus ==
-                    //                           LiveSessionStatus.recordingFailed
-                    //                       ? Colors.red
-                    //                       : Colors.green),
-                    //               size: 64,
-                    //             ),
-                    //             SizedBox(height: 16.h),
-                    //             // Text(
-                    //             //   sessionStatus ==
-                    //             //           LiveSessionStatus.recordingUploading
-                    //             //       ? 'Publishing replay...'
-                    //             //       : (sessionStatus ==
-                    //             //               LiveSessionStatus
-                    //             //                   .recordingProcessing
-                    //             //           ? 'Recording is being processed...'
-                    //             //           : (sessionStatus ==
-                    //             //                   LiveSessionStatus
-                    //             //                       .recordingFailed
-                    //             //               ? 'Failed to post replay'
-                    //             //               : 'Live Session Ended')),
-                    //             //   style: GoogleFonts.poppins(
-                    //             //     color: Colors.white,
-                    //             //     fontSize: 20.sp,
-                    //             //     fontWeight: FontWeight.w600,
-                    //             //   ),
-                    //             // ),
-                    //             // if (sessionStatus ==
-                    //             //         LiveSessionStatus.recordingProcessing ||
-                    //             //     sessionStatus ==
-                    //             //         LiveSessionStatus.recordingUploading ||
-                    //             //     sessionStatus ==
-                    //             //         LiveSessionStatus.recordingFailed) ...[
-                    //             //   SizedBox(height: 8.h),
-                    //               // Text(
-                    //               //   sessionStatus ==
-                    //               //           LiveSessionStatus.recordingUploading
-                    //               //       ? 'Please wait while we post your replay.'
-                    //               //       : (sessionStatus ==
-                    //               //               LiveSessionStatus.recordingFailed
-                    //               //           ? 'Something went wrong while publishing.'
-                    //               //           : 'Check back shortly for the replay.'),
-                    //               //   style: GoogleFonts.poppins(
-                    //               //     color: Colors.white70,
-                    //               //     fontSize: 14.sp,
-                    //               //   ),
-                    //               // ),
-                    //             // ],
-                    //             if (sessionStatus ==
-                    //                     LiveSessionStatus.recordingUploading ||
-                    //                 sessionStatus ==
-                    //                     LiveSessionStatus.recordingFinalizing)
-                    //               Padding(
-                    //                 padding: EdgeInsets.only(top: 24.h),
-                    //                 child: const CircularProgressIndicator(
-                    //                   color: Colors.blue,
-                    //                 ),
-                    //               ),
-                    //           ],
-                    //         ),
-                    //       ),
-                    //     ),
-                    //   ),
                     if (isMultiHost)
                       Positioned.fill(
                         bottom: 120.h,

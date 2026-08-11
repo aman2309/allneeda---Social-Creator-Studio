@@ -85,12 +85,6 @@ class _SocialLiveCommentListState extends State<SocialLiveCommentList> {
         .clamp(120.h, availableScreenHeight * 0.45)
         .toDouble();
 
-    // We use reverse: true so that the list starts from the bottom.
-    // To maintain chronological order (oldest at top, newest at bottom),
-    // we pass the comments list in reverse order because in a reverse ListView,
-    // index 0 is at the bottom.
-    final reversedComments = widget.comments.reversed.toList();
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,14 +139,18 @@ class _SocialLiveCommentListState extends State<SocialLiveCommentList> {
                   widget.scrollable
                       ? const BouncingScrollPhysics()
                       : const NeverScrollableScrollPhysics(),
-              itemCount: reversedComments.length,
+              // reverse: true means index 0 is at the bottom of the
+              // viewport, so index i maps to the i-th most recent comment
+              // (comments.last is newest). Indexing directly instead of
+              // materializing a reversed copy keeps this O(1) per visible
+              // item instead of an O(n) list copy on every rebuild.
+              itemCount: widget.comments.length,
               itemBuilder: (context, index) {
+                final comment =
+                    widget.comments[widget.comments.length - 1 - index];
                 return Padding(
                   padding: EdgeInsets.only(bottom: padding.h),
-                  child: _CommentItem(
-                    comment: reversedComments[index],
-                    compact: widget.compact,
-                  ),
+                  child: _CommentItem(comment: comment, compact: widget.compact),
                 );
               },
             ),
@@ -233,11 +231,11 @@ class _CommentItem extends StatelessWidget {
             children: [
               RichText(
                 softWrap: true,
-                overflow: TextOverflow.visible,
+                overflow: TextOverflow.clip,
                 text: TextSpan(
                   children: [
                     TextSpan(
-                      text: '${comment.userName} ',
+                      text: '${_truncateUserName(comment.userName)} ',
                       style: AppTypography.bodyMedium.copyWith(
                         fontSize: fontSize,
                         fontWeight: FontWeight.w600,
@@ -297,5 +295,13 @@ class _CommentItem extends StatelessWidget {
     return Center(
       child: Icon(Icons.person, color: Colors.white, size: size * 0.6),
     );
+  }
+
+  /// Guards against a single unbroken long name (no spaces to wrap at)
+  /// pushing the layout wider than the available width.
+  String _truncateUserName(String name) {
+    const maxLength = 24;
+    if (name.length <= maxLength) return name;
+    return '${name.substring(0, maxLength)}…';
   }
 }

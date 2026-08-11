@@ -6,9 +6,7 @@ import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/network/api_client.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/gift_card_model.dart';
-import 'package:mr_amani_customer_app/features/live/domain/entities/live_gift.dart';
 import 'package:mr_amani_customer_app/features/live/data/models/live_gift_model.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/shimmer_list_loader.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 

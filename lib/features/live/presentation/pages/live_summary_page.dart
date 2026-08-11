@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
 import 'package:mr_amani_customer_app/core/download/live_recording_download_service.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_summary_data.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
@@ -33,21 +32,6 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
         widget.data.liveId.isNotEmpty ? widget.data.liveId : widget.data.socialMediaLiveId,
       );
     });
-  }
-
-  Future<void> _handlePublish() async {
-    setState(() => _isProcessing = true);
-    final provider = context.read<SocialMediaLiveProvider>();
-    final liveId = provider.liveSummary?.liveId ?? widget.data.liveId;
-    final success = await provider.publishReplay(liveId: liveId);
-    if (!mounted) return;
-    setState(() => _isProcessing = false);
-
-    if (mounted) {
-      if (success) {
-        context.pop();
-      }
-    }
   }
 
   Future<void> _handleDownload() async {
@@ -286,6 +270,42 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                           label: 'Shares',
                                           value: _formatCount(summary.shares),
                                         ),
+                                        _buildSummaryItem(
+                                          icon: Icon(
+                                            Icons.person_add_alt_1_rounded,
+                                            color: Colors.white,
+                                            size: 24.w,
+                                          ),
+                                          label: 'New followers',
+                                          value: _formatCount(summary.newFollowers),
+                                        ),
+                                        _buildSummaryItem(
+                                          icon: Icon(
+                                            Icons.groups_rounded,
+                                            color: Colors.white,
+                                            size: 24.w,
+                                          ),
+                                          label: 'Peak viewers',
+                                          value: _formatCount(summary.peakViewers),
+                                        ),
+                                        _buildSummaryItem(
+                                          icon: Icon(
+                                            Icons.card_giftcard_rounded,
+                                            color: Colors.white,
+                                            size: 24.w,
+                                          ),
+                                          label: 'Gifts earned',
+                                          value: '\$${_formatCount(summary.giftsEarned)}',
+                                        ),
+                                        _buildSummaryItem(
+                                          icon: Icon(
+                                            Icons.access_time_rounded,
+                                            color: Colors.white,
+                                            size: 24.w,
+                                          ),
+                                          label: 'Live duration',
+                                          value: _formatDuration(summary.duration),
+                                        ),
                                       ],
                                     ),
                                   ],
@@ -323,16 +343,12 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                 childAspectRatio: 1.1,
                                 children: [
                                   _buildActionItem(
-                                    icon: Image.asset(
-                                      'assets/icons/social/home_feed/ic_fav.webp',
-                                      width: 26.w,
-                                      height: 26.w,
-                                      color:
-                                          summary.isSaved
-                                              ? const Color(0xFFE94057)
-                                              : Colors.white.withValues(
-                                                alpha: 0.9,
-                                              ),
+                                    icon: Icon(
+                                      summary.isSaved
+                                          ? Icons.bookmark_rounded
+                                          : Icons.bookmark_border_rounded,
+                                      color: Colors.white.withValues(alpha: 0.9),
+                                      size: 26.w,
                                     ),
                                     label: summary.isSaved ? 'Unsave' : 'Save',
                                     onTap: _handleSave,
@@ -386,6 +402,7 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                       ),
                                     ),
                                     label: 'Delete',
+                                    color: const Color(0xFFE94057),
                                     onTap: _handleDelete,
                                   ),
                                 ],
@@ -530,5 +547,17 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
       return '${(count / 1000).toStringAsFixed(1)}K';
     }
     return count.toString();
+  }
+
+  String _formatDuration(String raw) {
+    final parts = raw.split(':');
+    if (parts.length != 3) return raw;
+    final hours = int.tryParse(parts[0]) ?? 0;
+    final minutes = int.tryParse(parts[1]) ?? 0;
+    final seconds = int.tryParse(parts[2]) ?? 0;
+
+    if (hours > 0) return '${hours}hr ${minutes}min';
+    if (minutes > 0) return '${minutes}min';
+    return '${seconds}s';
   }
 }

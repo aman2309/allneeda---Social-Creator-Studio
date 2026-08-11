@@ -202,6 +202,11 @@ class _SocialIntroArrowPointerState extends State<SocialIntroArrowPointer>
   void didUpdateWidget(covariant SocialIntroArrowPointer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.targetKey != widget.targetKey) {
+      // Drop the old target's position immediately instead of leaving the
+      // arrow frozen there — e.g. the Services target is hidden while the
+      // Live tab is full-screen, so re-measuring will never succeed and
+      // the stale "Live" anchor must not linger as a "Services" arrow.
+      _anchor = null;
       WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
     }
   }

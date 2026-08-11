@@ -187,5 +187,9 @@ class SocialLiveStreamingManager {
     } catch (e) {
       debugPrint('Failed to reset live streaming: $e');
     }
+    // CommentManager subscribes to the LiveSocketService singleton's
+    // comment/like/gift streams (see initializeForLive); without disposing
+    // it here those subscriptions outlive this manager.
+    _commentManager.dispose();
   }
 }

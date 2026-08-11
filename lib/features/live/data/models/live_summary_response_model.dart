@@ -26,6 +26,9 @@ class LiveSummaryDataModel {
   final int likes;
   final int comments;
   final int shares;
+  final int newFollowers;
+  final int peakViewers;
+  final int giftsEarned;
   final int downloads;
   final String duration;
   final bool isEnded;
@@ -42,6 +45,9 @@ class LiveSummaryDataModel {
     required this.downloads,
     required this.duration,
     required this.isEnded,
+    this.newFollowers = 0,
+    this.peakViewers = 0,
+    this.giftsEarned = 0,
     this.recordingUrl,
     this.isSaved = false,
     this.isHighlighted = false,
@@ -54,6 +60,9 @@ class LiveSummaryDataModel {
       likes: json['likes'] as int? ?? 0,
       comments: json['comments'] as int? ?? 0,
       shares: json['shares'] as int? ?? 0,
+      newFollowers: json['newFollowers'] as int? ?? 0,
+      peakViewers: json['peakViewers'] as int? ?? 0,
+      giftsEarned: json['giftsEarned'] as int? ?? 0,
       downloads: json['downloads'] as int? ?? 0,
       duration: json['duration'] as String? ?? '00:00:00',
       isEnded: json['isEnded'] as bool? ?? false,

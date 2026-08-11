@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_comment.dart';
-import 'package:mr_amani_customer_app/features/live/presentation/widgets/social_live_comment_list.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
 
 /// Overlay that shows heart and gift effects when viewers send reactions.
@@ -21,6 +20,17 @@ class _LiveReactionEffectsOverlayState
   final Set<String> _seenReactionIds = {};
   final List<_FloatingEffect> _activeEffects = [];
 
+  /// How much of `commentManager.comments` we've already scanned. New
+  /// comments/hearts/gifts are (almost) always appended, so on the common
+  /// path this lets us scan only the new tail instead of the whole list on
+  /// every single event — the full list can grow into the thousands over a
+  /// long, active session, and this callback fires on every one of those
+  /// events. If the list ever shrinks (an optimistic-send rollback, or
+  /// `clearComments()`), we fall back to a full rescan for that one call;
+  /// `_seenReactionIds` already makes re-scanning already-seen items a safe
+  /// no-op, so this fallback can't double-spawn an animation.
+  int _lastScannedLength = 0;
+
   @override
   void initState() {
     super.initState();
@@ -35,6 +45,7 @@ class _LiveReactionEffectsOverlayState
       oldWidget.commentManager.removeListener(_onCommentsChanged);
       widget.commentManager.addListener(_onCommentsChanged);
       _seenReactionIds.clear();
+      _lastScannedLength = 0;
     }
   }
 
@@ -47,7 +58,12 @@ class _LiveReactionEffectsOverlayState
   void _onCommentsChanged() {
     if (!mounted) return;
 
-    for (final c in widget.commentManager.comments) {
+    final comments = widget.commentManager.comments;
+    final start = comments.length >= _lastScannedLength
+        ? _lastScannedLength
+        : 0;
+    for (var i = start; i < comments.length; i++) {
+      final c = comments[i];
       if (c.type == LiveInteractionType.heart ||
           c.type == LiveInteractionType.gift ||
           c.type == LiveInteractionType.sticker) {
@@ -57,6 +73,7 @@ class _LiveReactionEffectsOverlayState
         }
       }
     }
+    _lastScannedLength = comments.length;
   }
 
   void _addFloatingEffect(

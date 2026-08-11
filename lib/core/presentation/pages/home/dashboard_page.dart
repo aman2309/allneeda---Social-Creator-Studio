@@ -88,6 +88,7 @@ class DashboardPage extends StatefulWidget {
     this.initialTabIndex,
     this.shouldRefresh = false,
     this.enableIntroShowcase = false,
+    this.onLiveFullScreenChanged,
   });
 
   final bool showBottomNav;
@@ -96,6 +97,11 @@ class DashboardPage extends StatefulWidget {
 
   /// When true, wraps the Live tab for the first-time showcase tour.
   final bool enableIntroShowcase;
+
+  /// Called with `true` when the Live tab becomes the active tab (so the
+  /// live feed can go full-screen, hiding the app's own header/bottom nav)
+  /// and `false` when leaving it.
+  final ValueChanged<bool>? onLiveFullScreenChanged;
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -197,6 +203,11 @@ class _DashboardPageState extends State<DashboardPage>
 
     // Initialize selected tab index from route parameter or default to 0
     _selectedTabIndex = widget.initialTabIndex ?? 0;
+    if (_selectedTabIndex == 6) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onLiveFullScreenChanged?.call(true);
+      });
+    }
 
     // If shouldRefresh is passed (e.g., after creating a post), set flag to refresh data
     if (widget.shouldRefresh) {
@@ -880,6 +891,12 @@ class _DashboardPageState extends State<DashboardPage>
     _currentVideoIndexNotifier.value = -1;
     _pauseVideos();
 
+    final wasLiveTab = _selectedTabIndex == 6;
+    final isLiveTab = index == 6;
+    if (isLiveTab != wasLiveTab) {
+      widget.onLiveFullScreenChanged?.call(isLiveTab);
+    }
+
     setState(() {
       _selectedTabIndex = index;
       _tabs = _tabs.asMap().entries.map((entry) {
@@ -1113,8 +1130,12 @@ class _DashboardPageState extends State<DashboardPage>
                   .toList()
             : [];
 
-        // Show loader only on initial load (not during pagination)
-        if (reelProvider.isLoading && reelProvider.reels.isEmpty) {
+        // Show loader only on initial load (not during pagination). The
+        // Live tab has its own loading/empty states, so never let this
+        // reel-feed shimmer (and its header) paint over it.
+        if (_selectedTabIndex != 6 &&
+            reelProvider.isLoading &&
+            reelProvider.reels.isEmpty) {
           return Scaffold(
             backgroundColor: Colors.black,
             body: SafeArea(
@@ -1206,8 +1227,10 @@ class _DashboardPageState extends State<DashboardPage>
                     ),
                   )
                 else if (_selectedTabIndex == 6)
+                  // Live feed goes fully edge-to-edge — no header tabs, no
+                  // bottom nav — while this tab is active.
                   Positioned(
-                    top: 65.h,
+                    top: 0,
                     left: 0,
                     right: 0,
                     bottom: 0,
@@ -1218,6 +1241,7 @@ class _DashboardPageState extends State<DashboardPage>
                         builder: (context, isPlaying, _) {
                           return SocialLiveStreamsPage(
                             isDashboardActive: isPlaying,
+                            onExitLiveFeed: () => _onTabSelected(0),
                           );
                         },
                       ),
@@ -1348,8 +1372,10 @@ class _DashboardPageState extends State<DashboardPage>
                     ),
                   ),
 
-                // Header - hidden in clear display mode
-                if (!reelProvider.isClearDisplayMode)
+                // Header - hidden in clear display mode and while the Live
+                // tab is showing its own full-screen chrome.
+                if (!reelProvider.isClearDisplayMode &&
+                    _selectedTabIndex != 6)
                   Positioned(
                     top: 0,
                     left: 0,

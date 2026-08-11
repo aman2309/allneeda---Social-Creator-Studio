@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,25 +14,37 @@ class LiveParticipantTile extends StatelessWidget {
   final bool isLocal;
   final String channelName;
 
+  /// Whether this tile should render as a rounded, inset card (the
+  /// multi-guest grid look) as opposed to an edge-to-edge fullscreen tile
+  /// (used when this participant is the only one live).
+  final bool cardStyle;
+
   const LiveParticipantTile({
     super.key,
     required this.participant,
     required this.engine,
     required this.isLocal,
     required this.channelName,
+    this.cardStyle = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SocialMediaLiveProvider>(
-      builder: (context, provider, _) {
+    // Selector (not Consumer) so this tile only rebuilds when the one
+    // cross-participant fact it needs — "is the host's camera paused" —
+    // actually changes, instead of on every SocialMediaLiveProvider
+    // notification (viewer-count polling, gift goals, etc). The
+    // participant's own fields (isSpeaking, mic/camera state) already come
+    // from the `participant` prop, which the parent grid rebuilds fresh.
+    return Selector<SocialMediaLiveProvider, bool>(
+      selector: (_, provider) => provider.participants.any(
+        (p) => p.role == LiveParticipantRole.host && !p.isCameraEnabled,
+      ),
+      builder: (context, isHostPaused, _) {
         final canRenderVideo =
             participant.isVideoAvailable &&
             participant.isCameraEnabled &&
             (isLocal || participant.agoraUid > 0);
-        final isHostPaused = provider.participants.any(
-          (p) => p.role == LiveParticipantRole.host && !p.isCameraEnabled,
-        );
         final isSelfPaused =
             participant.role == LiveParticipantRole.host &&
             !participant.isCameraEnabled;
@@ -39,31 +52,78 @@ class LiveParticipantTile extends StatelessWidget {
             isSelfPaused ||
             (participant.role == LiveParticipantRole.host && isHostPaused);
 
-        return Container(
+        final borderRadius = cardStyle
+            ? BorderRadius.circular(12.r)
+            : BorderRadius.zero;
+
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
           key: ValueKey('tile_${participant.agoraUid}'),
-          color: const Color(0xFF1A1A1A),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Video
-              if (canRenderVideo)
-                _buildVideo()
-              else
-                _buildPlaceholder(showPausedOverlay),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1A1A1A),
+            borderRadius: borderRadius,
+            border: participant.isSpeaking
+                ? Border.all(color: const Color(0xFFFF467E), width: 2.w)
+                : null,
+          ),
+          child: ClipRRect(
+            borderRadius: borderRadius,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Video
+                if (canRenderVideo)
+                  _buildVideo()
+                else
+                  _buildPlaceholder(showPausedOverlay),
 
-              // Overlay Info
-              if (participant.role != LiveParticipantRole.host)
-                Positioned(bottom: 8.h, left: 8.w, child: _buildBadge()),
+                // Speaking Indicator (subtle glow, drawn under the name/mute
+                // badges so it never obscures them)
+                if (participant.isSpeaking)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 200),
+                        opacity: 1,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(
+                                  0xFFFF467E,
+                                ).withOpacity(0.35),
+                                blurRadius: 14,
+                                spreadRadius: -4,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
 
-              // Muted Indicator
-              if (participant.isMicrophoneMuted)
-                Positioned(top: 8.h, right: 8.w, child: _buildMutedIndicator()),
+                // Name / role overlay
+                Positioned(
+                  bottom: 8.h,
+                  left: 8.w,
+                  right: 8.w,
+                  child: _buildNameOverlay(),
+                ),
 
-              // Connecting Overlay
-              if (participant.connectionState ==
-                  LiveParticipantConnectionState.connecting)
-                _buildConnectingOverlay(),
-            ],
+                // Muted Indicator
+                if (participant.isMicrophoneMuted)
+                  Positioned(
+                    top: 8.h,
+                    right: 8.w,
+                    child: _buildMutedIndicator(),
+                  ),
+
+                // Connecting Overlay
+                if (participant.connectionState ==
+                    LiveParticipantConnectionState.connecting)
+                  _buildConnectingOverlay(),
+              ],
+            ),
           ),
         );
       },
@@ -71,9 +131,6 @@ class LiveParticipantTile extends StatelessWidget {
   }
 
   Widget _buildVideo() {
-    debugPrint(
-      '[LIVE_TILE][VIDEO_RENDER] uid=${participant.agoraUid} isLocal=$isLocal channel=$channelName',
-    );
     if (isLocal) {
       return AgoraVideoView(
         controller: VideoViewController(
@@ -81,7 +138,11 @@ class LiveParticipantTile extends StatelessWidget {
           canvas: const VideoCanvas(
             uid: 0,
             renderMode: RenderModeType.renderModeHidden,
-            mirrorMode: VideoMirrorModeType.videoMirrorModeDisabled,
+            // Auto mirrors the front camera for a natural "mirror" self-view
+            // (and correctly leaves the back camera un-mirrored). This only
+            // affects the host's own local rendering — the actual published
+            // stream viewers receive is never mirrored by Agora regardless.
+            mirrorMode: VideoMirrorModeType.videoMirrorModeAuto,
           ),
         ),
       );
@@ -125,7 +186,7 @@ class LiveParticipantTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Text(
-                  isPaused ? 'Camera is off' : 'Camera is off',
+                  'Camera is off',
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 12.sp,
@@ -154,30 +215,72 @@ class LiveParticipantTile extends StatelessWidget {
     );
   }
 
-  Widget _buildBadge() {
+  /// The host's display name is already shown at the top of the Live
+  /// screen, so repeating it inside the video tile would be a duplicate —
+  /// the host tile only gets a small role badge. Co-hosts/guests get a
+  /// polished frosted pill with their name, since that identity isn't
+  /// shown anywhere else on screen.
+  Widget _buildNameOverlay() {
     final isHost = participant.role == LiveParticipantRole.host;
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-      decoration: BoxDecoration(
-        color: Colors.black45,
-        borderRadius: BorderRadius.circular(4.r),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (isHost) ...[
-            Icon(Icons.star, color: Colors.amber, size: 12.w),
-            SizedBox(width: 4.w),
-          ],
-          Text(
-            participant.displayName,
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 10.sp,
-              fontWeight: FontWeight.w500,
+
+    if (isHost) {
+      return const Align(
+        alignment: Alignment.centerLeft,
+        child: _RoleBadge(label: 'HOST', color: Color(0xFFFF467E)),
+      );
+    }
+
+    final name = participant.displayName.isNotEmpty
+        ? participant.displayName
+        : 'Co-host';
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Tiles range from a full-width rail cell down to a small
+          // 4-column grid cell, so the name pill's text budget has to
+          // shrink with the tile instead of assuming a fixed max width.
+          final textMaxWidth = (constraints.maxWidth - 36.w).clamp(24.w, 96.w);
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(20.r),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.45),
+                  borderRadius: BorderRadius.circular(20.r),
+                  border: Border.all(color: Colors.white.withOpacity(0.15)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      participant.isMicrophoneMuted ? Icons.mic_off : Icons.mic,
+                      color: Colors.white,
+                      size: 11.w,
+                    ),
+                    SizedBox(width: 5.w),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: textMaxWidth),
+                      child: Text(
+                        name,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                        style: GoogleFonts.inter(
+                          color: Colors.white,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -198,6 +301,33 @@ class LiveParticipantTile extends StatelessWidget {
       color: Colors.black45,
       child: const Center(
         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+      ),
+    );
+  }
+}
+
+class _RoleBadge extends StatelessWidget {
+  const _RoleBadge({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Text(
+        label,
+        style: GoogleFonts.inter(
+          color: Colors.white,
+          fontSize: 9.sp,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 0.5,
+        ),
       ),
     );
   }

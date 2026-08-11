@@ -33,7 +33,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     this._publishLiveReplay,
     this._discardLiveRecording,
     this._liveStreamingService,
-  );
+  ) {
+    _liveStreamingService.addListener(_onStreamingServiceUpdate);
+  }
 
   final SocialMediaLiveRepository _repository;
   final LiveSocketService _socketService;
@@ -218,6 +220,29 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     }
   }
 
+  void onParticipantSpeaking(int uid, bool isSpeaking) {
+    if (_participants.containsKey(uid)) {
+      final p = _participants[uid]!;
+      if (p.isSpeaking != isSpeaking) {
+        _participants[uid] = p.copyWith(isSpeaking: isSpeaking);
+        notifyListeners();
+      }
+    }
+  }
+
+  void _onStreamingServiceUpdate() {
+    final speakingUids = _liveStreamingService.speakingUids;
+    bool changed = false;
+    for (var uid in _participants.keys) {
+      final isSpeaking = speakingUids.contains(uid);
+      if (_participants[uid]!.isSpeaking != isSpeaking) {
+        _participants[uid] = _participants[uid]!.copyWith(isSpeaking: isSpeaking);
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
+  }
+
   void onAgoraUserOffline(int uid) {
     final participant = _participants[uid];
     if (participant == null) return;
@@ -374,6 +399,17 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   bool _sendingInvite = false;
 
   bool get sendingInvite => _sendingInvite;
+
+  /// Host-configured number of open guest seats (0-9). While this is 0,
+  /// viewers cannot request to join and no empty seat tiles are shown.
+  int _maxGuestSlots = 0;
+
+  int get maxGuestSlots => _maxGuestSlots;
+
+  void setMaxGuestSlots(int value) {
+    _maxGuestSlots = value.clamp(0, 9);
+    notifyListeners();
+  }
 
   //=====================================================
   // REQUEST TAB
@@ -667,8 +703,12 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     });
 
     _viewerJoinedSub = _socketService.viewerJoined.listen((event) {
-      if (_viewerCount != null) _viewerCount = _viewerCount! + 1;
       final exists = _viewers.any((v) => v.userId == event.userId);
+      // Only count a genuinely new viewer. A duplicate "joined" event for
+      // someone already in `_viewers` (e.g. from a reconnect re-emitting
+      // the same event) must not inflate the count when the list itself
+      // correctly no-ops for that case.
+      if (!exists && _viewerCount != null) _viewerCount = _viewerCount! + 1;
       if (!exists) {
         final newViewer = LiveViewer(
           id: 'temp_${event.userId}',
@@ -691,7 +731,10 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     });
 
     _viewerLeftSub = _socketService.viewerLeft.listen((userId) {
-      if (_viewerCount != null && _viewerCount! > 0) {
+      // Same reasoning as viewerJoined: only decrement for a viewer we
+      // actually had, so a duplicate "left" event can't double-decrement.
+      final existed = _viewers.any((v) => v.userId == userId);
+      if (existed && _viewerCount != null && _viewerCount! > 0) {
         _viewerCount = _viewerCount! - 1;
       }
       _viewers.removeWhere((v) => v.userId == userId);
@@ -897,14 +940,16 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       debugPrint(
         '[LIVE_PROVIDER][GUEST_REJECTED_SOCKET] liveId=${event.liveId} userId=${event.userId}',
       );
-      final bool liveIdMatch =
-          event.liveId == _activeLiveId || event.userId == _activeLiveId;
 
-      if (liveIdMatch || _activeLiveId != null) {
+      if (_matchesActiveLiveId(event.liveId)) {
         debugPrint(
           '[LIVE_PROVIDER][GUEST_REJECTED_DISPATCH] Dispatching to listeners',
         );
         _onRejectedController.add(event);
+      } else {
+        debugPrint(
+          '[LIVE_PROVIDER][GUEST_REJECTED_IGNORED] liveId mismatch: event=${event.liveId} active=$_activeLiveId',
+        );
       }
     });
 
@@ -1132,6 +1177,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    _liveStreamingService.removeListener(_onStreamingServiceUpdate);
     _searchDebounce?.cancel();
     _sessionReconciliationTimer?.cancel();
     _clearParticipantDisconnectTracking();
@@ -1633,6 +1679,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
     _selectedGuestIds.clear();
     _moderatorControls = null;
+    _maxGuestSlots = 0;
 
     notifyListeners();
   }
@@ -2008,8 +2055,8 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   }) async {
     debugPrint('[LIVE_ACCEPT][TAP] liveId=$liveId targetUserId=$userId');
 
-    if (_participants.length >= 6) {
-      _error = "Maximum capacity of 6 broadcasters reached";
+    if (_participants.length >= _maxGuestSlots) {
+      _error = "Maximum guest limit of $_maxGuestSlots reached";
       notifyListeners();
       return false;
     }
@@ -2265,34 +2312,6 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     notifyListeners();
 
     return false;
-  }
-
-  Future<bool> sendLiveLike({required int liveId, required bool status}) async {
-    try {
-      return await _repository.sendLiveLike(liveId: liveId, status: status);
-    } catch (e) {
-      _error = e.toString();
-      notifyListeners();
-      return false;
-    }
-  }
-
-  Future<bool> sendLiveComment({
-    required int liveId,
-    required int commentId,
-    required String text,
-  }) async {
-    try {
-      return await _repository.sendLiveComment(
-        liveId: liveId,
-        commentId: commentId,
-        commentText: text,
-      );
-    } catch (e) {
-      _error = e.toString();
-      notifyListeners();
-      return false;
-    }
   }
 
   Future<void> updateLocalMediaState({

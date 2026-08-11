@@ -9,11 +9,3 @@ class SocialLiveAudioGridOverlay extends StatelessWidget {
     return const SizedBox.shrink();
   }
 }
-
-class _LiveAudioGridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {}
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}

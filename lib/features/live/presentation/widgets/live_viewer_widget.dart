@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -21,6 +22,7 @@ import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_v2_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_viewer.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_stats.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/moderator_control.dart';
 import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/live_viewer_rtc_controller.dart';
@@ -70,6 +72,7 @@ class LiveViewerWidget extends StatefulWidget {
     this.isFollowed = false,
     this.invitedCohostCredentials,
     this.moderatorControls,
+    this.announcementText,
   });
 
   final String liveId;
@@ -121,6 +124,11 @@ class LiveViewerWidget extends StatefulWidget {
   final bool isFollowed;
   final GuestInviteAcceptResult? invitedCohostCredentials;
   final ModeratorControl? moderatorControls;
+
+  /// Promo/announcement message shown under the stats pills row (e.g. a
+  /// discount callout). Null/empty (the default) hides it — there's no
+  /// backend field for this yet, so it's caller-supplied static text.
+  final String? announcementText;
 
   bool get isModerator => moderatorControls != null;
 
@@ -268,8 +276,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     return count.toString();
   }
 
-  bool _isHostCameraEnabled(SocialMediaLiveProvider provider) {
-    for (final participant in provider.participants) {
+  bool _isHostCameraEnabled(List<LiveParticipant> participants) {
+    for (final participant in participants) {
       if (participant.role == LiveParticipantRole.host) {
         return participant.isCameraEnabled;
       }
@@ -281,25 +289,29 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     return true;
   }
 
+  // Forwards provider updates to the RTC controller and watches for the
+  // terminal session state. No setState here: every part of build() that
+  // depends on SocialMediaLiveProvider already rebuilds on its own via a
+  // Consumer/Selector subscribed to the same notifyListeners() call, so a
+  // blanket setState on top of that would just re-run the whole 700+ line
+  // build() redundantly on every provider notification (viewer-count polls,
+  // speaking-state toggles, etc).
   void _onLiveProviderUpdate() {
-    if (_liveProvider != null) {
-      if (mounted) {
-        setState(() {});
-      }
-      final status = _liveProvider!.sessionStatus;
-      _rtcController.onSessionStatusChanged(status);
+    if (_liveProvider == null) return;
 
-      // A terminal update can be emitted more than once while the provider tears
-      // down the socket/room. Exit only once so a second update cannot pop the
-      // route underneath the live screen and expose a blank page.
-      if (status.isTerminal &&
-          _currentSessionInitialized &&
-          !_terminalExitRequested &&
-          mounted &&
-          (widget.onLiveEnded != null || widget.onClose != null)) {
-        _terminalExitRequested = true;
-        (widget.onLiveEnded ?? widget.onClose)?.call();
-      }
+    final status = _liveProvider!.sessionStatus;
+    _rtcController.onSessionStatusChanged(status);
+
+    // A terminal update can be emitted more than once while the provider tears
+    // down the socket/room. Exit only once so a second update cannot pop the
+    // route underneath the live screen and expose a blank page.
+    if (status.isTerminal &&
+        _currentSessionInitialized &&
+        !_terminalExitRequested &&
+        mounted &&
+        (widget.onLiveEnded != null || widget.onClose != null)) {
+      _terminalExitRequested = true;
+      (widget.onLiveEnded ?? widget.onClose)?.call();
     }
   }
 
@@ -672,10 +684,12 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       await _rtcController.engine?.muteAllRemoteVideoStreams(value);
 
       if (_rtcController.currentRole == LiveParticipantRole.coHost) {
-        await _rtcController.engine
-            ?.muteLocalAudioStream(value || _rtcController.isMicrophoneMuted);
-        await _rtcController.engine
-            ?.enableLocalVideo(!(value || !_rtcController.isCameraEnabled));
+        await _rtcController.engine?.muteLocalAudioStream(
+          value || _rtcController.isMicrophoneMuted,
+        );
+        await _rtcController.engine?.enableLocalVideo(
+          !(value || !_rtcController.isCameraEnabled),
+        );
       }
     } catch (_) {}
   }
@@ -973,17 +987,19 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   }
 
   Widget _buildModeratorToolbar(
-    BuildContext context,
-    SocialMediaLiveProvider provider,
-  ) {
-    final controls = provider.moderatorControls ?? widget.moderatorControls!;
-    final isHostCameraEnabled = _isHostCameraEnabled(provider);
+    BuildContext context, {
+    required LiveSessionStatus sessionStatus,
+    required List<LiveParticipant> participants,
+    required ModeratorControl? moderatorControls,
+  }) {
+    final controls = moderatorControls ?? widget.moderatorControls!;
+    final isHostCameraEnabled = _isHostCameraEnabled(participants);
 
     final canManageGuests =
         controls.canInviteGuests ||
         controls.canAcceptGuestRequests ||
         controls.canAddModerator;
-    final enabled = provider.sessionStatus.canInteract && isHostCameraEnabled;
+    final enabled = sessionStatus.canInteract && isHostCameraEnabled;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -1063,260 +1079,449 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                       widget.topOffset ??
                       (MediaQuery.of(context).padding.top + 10.h),
                   left: 16.w,
-                  right: 16.w,
-                  child: Consumer<SocialMediaLiveProvider>(
-                    builder: (context, provider, _) {
-                      final isTerminal = provider.sessionStatus.isTerminal;
-                      final isHostCameraEnabled = _isHostCameraEnabled(
-                        provider,
-                      );
-                      final canInteract =
-                          provider.sessionStatus.canInteract &&
-                          isHostCameraEnabled;
+                  // Leave room on the right for the close button, which is
+                  // pinned in its own corner below so it never competes
+                  // with this row for space.
+                  right: (widget.showCloseButton && widget.onClose != null)
+                      ? 56.w
+                      : 16.w,
+                  child:
+                      Selector<
+                        SocialMediaLiveProvider,
+                        (
+                          LiveSessionStatus,
+                          List<LiveParticipant>,
+                          GiftGoal?,
+                          ModeratorControl?,
+                          int,
+                        )
+                      >(
+                        selector: (_, provider) => (
+                          provider.sessionStatus,
+                          provider.participants,
+                          provider.giftGoal,
+                          provider.moderatorControls,
+                          provider.viewerCount,
+                        ),
+                        shouldRebuild: (prev, next) =>
+                            prev.$1 != next.$1 ||
+                            !listEquals(prev.$2, next.$2) ||
+                            prev.$3 != next.$3 ||
+                            prev.$4 != next.$4 ||
+                            prev.$5 != next.$5,
+                        builder: (context, data, _) {
+                          final sessionStatus = data.$1;
+                          final participants = data.$2;
+                          final giftGoal = data.$3;
+                          final moderatorControls = data.$4;
+                          final viewerCount = data.$5;
 
-                      return Row(
-                        children: [
-                          GestureDetector(
-                            onTap: canInteract
-                                ? () => widget.onAvatarTap?.call(widget.hostId)
-                                : null,
-                            child: Container(
-                              width: 52.w,
-                              height: 52.w,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white.withOpacity(
-                                    canInteract ? 1.0 : 0.5,
-                                  ),
-                                  width: 1.5,
-                                ),
-                              ),
-                              child:
-                                  widget.hostAvatarUrl != null &&
-                                      widget.hostAvatarUrl!.isNotEmpty
-                                  ? ClipOval(
-                                      child: Opacity(
-                                        opacity: canInteract ? 1.0 : 0.5,
-                                        child: AppCachedNetworkImage(
-                                          imageUrl: _fixUrl(
-                                            widget.hostAvatarUrl!,
+                          final isTerminal = sessionStatus.isTerminal;
+                          final isHostCameraEnabled = _isHostCameraEnabled(
+                            participants,
+                          );
+                          final canInteract =
+                              sessionStatus.canInteract && isHostCameraEnabled;
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                children: [
+                                  GestureDetector(
+                                    onTap: canInteract
+                                        ? () => widget.onAvatarTap?.call(
+                                            widget.hostId,
+                                          )
+                                        : null,
+                                    child: Container(
+                                      width: 52.w,
+                                      height: 52.w,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.white.withOpacity(
+                                            canInteract ? 1.0 : 0.5,
                                           ),
-                                          fit: BoxFit.cover,
-                                          errorWidget: (context, url, error) =>
-                                              _buildAvatarPlaceholder(
-                                                size: 24.w,
-                                              ),
+                                          width: 1.5,
                                         ),
                                       ),
-                                    )
-                                  : _buildAvatarPlaceholder(size: 24.w),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                GestureDetector(
-                                  onTap: canInteract
-                                      ? () => widget.onAvatarTap?.call(
-                                          widget.hostId,
-                                        )
-                                      : null,
-                                  child: Opacity(
-                                    opacity: canInteract ? 1.0 : 0.5,
-                                    child: Text(
-                                      widget.hostName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.inter(
-                                        color: Colors.white,
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w700,
-                                        height: 1.1,
-                                      ),
+                                      child:
+                                          widget.hostAvatarUrl != null &&
+                                              widget.hostAvatarUrl!.isNotEmpty
+                                          ? ClipOval(
+                                              child: Opacity(
+                                                opacity: canInteract
+                                                    ? 1.0
+                                                    : 0.5,
+                                                child: AppCachedNetworkImage(
+                                                  imageUrl: _fixUrl(
+                                                    widget.hostAvatarUrl!,
+                                                  ),
+                                                  fit: BoxFit.cover,
+                                                  errorWidget:
+                                                      (context, url, error) =>
+                                                          _buildAvatarPlaceholder(
+                                                            size: 24.w,
+                                                          ),
+                                                ),
+                                              ),
+                                            )
+                                          : _buildAvatarPlaceholder(size: 24.w),
                                     ),
                                   ),
-                                ),
-                                if (!isTerminal) ...[
-                                  Opacity(
-                                    opacity: canInteract ? 1.0 : 0.5,
-                                    child: Row(
+                                  SizedBox(width: 12.w),
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Container(
-                                          width: 6.w,
-                                          height: 6.w,
-                                          decoration: const BoxDecoration(
-                                            color: Colors.red,
-                                            shape: BoxShape.circle,
+                                        GestureDetector(
+                                          onTap: canInteract
+                                              ? () => widget.onAvatarTap?.call(
+                                                  widget.hostId,
+                                                )
+                                              : null,
+                                          child: Opacity(
+                                            opacity: canInteract ? 1.0 : 0.5,
+                                            child: Text(
+                                              widget.hostName,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: GoogleFonts.inter(
+                                                color: Colors.white,
+                                                fontSize: 16.sp,
+                                                fontWeight: FontWeight.w700,
+                                                height: 1.1,
+                                              ),
+                                            ),
                                           ),
                                         ),
-                                        SizedBox(width: 4.w),
-                                        Text(
-                                          'Join LIVE',
+                                        if (!isTerminal) ...[
+                                          Opacity(
+                                            opacity: canInteract ? 1.0 : 0.5,
+                                            child: Row(
+                                              children: [
+                                                Container(
+                                                  width: 6.w,
+                                                  height: 6.w,
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                        color: Colors.red,
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                ),
+                                                SizedBox(width: 4.w),
+                                                Text(
+                                                  'Join LIVE',
+                                                  style: GoogleFonts.inter(
+                                                    color: Colors.white,
+                                                    fontSize: 12.sp,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                  if (widget.onFollowTap != null &&
+                                      !widget.isFollowed) ...[
+                                    GestureDetector(
+                                      onTap: widget.onFollowTap,
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 14.w,
+                                          vertical: 6.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            20.r,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.white,
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'Follow',
+                                          style: GoogleFonts.inter(
+                                            color: Colors.white,
+                                            fontSize: 12.sp,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 8.w),
+                                  ],
+                                ],
+                              ),
+                              SizedBox(height: 10.h),
+                              Row(
+                                children: [
+                                  // Indent to line up under the name column
+                                  // (avatar width + gap) instead of sitting
+                                  // flush with the avatar's left edge.
+                                  SizedBox(width: 64.w),
+                                  if (!isTerminal) ...[
+                                    if (giftGoal != null &&
+                                        giftGoal.isActive) ...[
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 8.w,
+                                          vertical: 6.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withOpacity(0.15),
+                                          borderRadius: BorderRadius.circular(
+                                            25.r,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.white.withOpacity(
+                                              0.1,
+                                            ),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              "${giftGoal.currentQuantity}/${giftGoal.targetQuantity}",
+                                              style: GoogleFonts.inter(
+                                                color: Colors.white,
+                                                fontSize: 12.sp,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                            SizedBox(width: 4.w),
+                                            _buildGiftGoalIcon(giftGoal),
+                                          ],
+                                        ),
+                                      ),
+                                      SizedBox(width: 10.w),
+                                    ],
+                                    Opacity(
+                                      opacity: canInteract ? 1.0 : 0.5,
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 8.w,
+                                          vertical: 6.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withOpacity(0.15),
+                                          borderRadius: BorderRadius.circular(
+                                            25.r,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.white.withOpacity(
+                                              0.1,
+                                            ),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: LiveSessionTimer(
                                           style: GoogleFonts.inter(
                                             color: Colors.white,
                                             fontSize: 12.sp,
                                             fontWeight: FontWeight.w500,
                                           ),
                                         ),
-                                      ],
+                                      ),
                                     ),
-                                  ),
+                                    SizedBox(width: 10.w),
+                                    GestureDetector(
+                                      onTap:
+                                          canInteract &&
+                                              (moderatorControls ??
+                                                          widget
+                                                              .moderatorControls)
+                                                      ?.canRemoveViewers ==
+                                                  true
+                                          ? () => _showModeratorViewers(context)
+                                          : null,
+                                      child: Opacity(
+                                        opacity: canInteract ? 1.0 : 0.5,
+                                        child: Container(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 8.w,
+                                            vertical: 6.h,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withOpacity(
+                                              0.15,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              25.r,
+                                            ),
+                                            border: Border.all(
+                                              color: Colors.white.withOpacity(
+                                                0.1,
+                                              ),
+                                              width: 1,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.remove_red_eye_outlined,
+                                                color: Colors.white,
+                                                size: 14.w,
+                                              ),
+                                              SizedBox(width: 6.w),
+                                              Text(
+                                                _formatCount(
+                                                  viewerCount > 0
+                                                      ? viewerCount
+                                                      : widget.audienceCount,
+                                                ),
+                                                style: GoogleFonts.inter(
+                                                  color: Colors.white,
+                                                  fontSize: 12.sp,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                  if (!widget.isModerator) ...[
+                                    SizedBox(width: 8.w),
+                                    GestureDetector(
+                                      onTap: canInteract ? _toggleMute : null,
+                                      child: Opacity(
+                                        opacity: canInteract ? 1.0 : 0.5,
+                                        child: Container(
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withOpacity(
+                                              0.15,
+                                            ),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Icon(
+                                            _isMuted
+                                                ? Icons.volume_off
+                                                : Icons.volume_up,
+                                            color: Colors.white,
+                                            size: 18,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ],
+                              ),
+                              if (!isTerminal &&
+                                  widget.announcementText != null &&
+                                  widget.announcementText!
+                                      .trim()
+                                      .isNotEmpty) ...[
+                                SizedBox(height: 10.h),
+                                _buildAnnouncementBanner(
+                                  widget.announcementText!,
+                                ),
                               ],
+                            ],
+                          );
+                        },
+                      ),
+                ),
+                // Close button — pinned to its own corner (not inside the
+                // header pills row above) so it's always reachable no
+                // matter how many pills that row is showing.
+                if (widget.showCloseButton && widget.onClose != null)
+                  Positioned(
+                    top:
+                        widget.topOffset ??
+                        (MediaQuery.of(context).padding.top + 10.h),
+                    right: 16.w,
+                    // Match the header row's height (driven by the 52.w
+                    // avatar) so this centers on the same line as the
+                    // other pills instead of sitting flush with the row's
+                    // top edge.
+                    child: SizedBox(
+                      height: 52.w,
+                      child: Center(
+                        child: GestureDetector(
+                          onTap: widget.onClose,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.close,
+                              color: Colors.white,
+                              size: 18,
                             ),
                           ),
-                          if (!isTerminal) ...[
-                            Opacity(
-                              opacity: canInteract ? 1.0 : 0.5,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8.w,
-                                  vertical: 6.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.15),
-                                  borderRadius: BorderRadius.circular(25.r),
-                                  border: Border.all(
-                                    color: Colors.white.withOpacity(0.1),
-                                    width: 1,
-                                  ),
-                                ),
-                                child: LiveSessionTimer(
-                                  style: GoogleFonts.inter(
-                                    color: Colors.white,
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 10.w),
-                            GestureDetector(
-                              onTap:
-                                  canInteract &&
-                                      (provider.moderatorControls ??
-                                                  widget.moderatorControls)
-                                              ?.canRemoveViewers ==
-                                          true
-                                  ? () => _showModeratorViewers(context)
-                                  : null,
-                              child: Opacity(
-                                opacity: canInteract ? 1.0 : 0.5,
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 8.w,
-                                    vertical: 6.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.15),
-                                    borderRadius: BorderRadius.circular(25.r),
-                                    border: Border.all(
-                                      color: Colors.white.withOpacity(0.1),
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.remove_red_eye_outlined,
-                                        color: Colors.white,
-                                        size: 14.w,
-                                      ),
-                                      SizedBox(width: 6.w),
-                                      Text(
-                                        _formatCount(
-                                          provider.viewerCount > 0
-                                              ? provider.viewerCount
-                                              : widget.audienceCount,
-                                        ),
-                                        style: GoogleFonts.inter(
-                                          color: Colors.white,
-                                          fontSize: 12.sp,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                          if (!widget.isModerator) ...[
-                            SizedBox(width: 8.w),
-                            GestureDetector(
-                              onTap: canInteract ? _toggleMute : null,
-                              child: Opacity(
-                                opacity: canInteract ? 1.0 : 0.5,
-                                child: Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.15),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    _isMuted
-                                        ? Icons.volume_off
-                                        : Icons.volume_up,
-                                    color: Colors.white,
-                                    size: 18,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      );
-                    },
+                        ),
+                      ),
+                    ),
                   ),
-                ),
                 Consumer<SocialMediaLiveProvider>(
                   builder: (context, provider, _) {
                     if (provider.sessionStatus.isTerminal)
                       return const SizedBox.shrink();
                     return Positioned(
                       left: 12.w,
+                      right: 12.w,
                       bottom: widget.showCloseButton ? 54.h : 44.h,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.60,
-                            child: ListenableBuilder(
-                              listenable: _commentManager,
-                              builder: (context, _) {
-                                return SocialLiveCommentList(
-                                  comments: _commentManager.comments,
-                                  compact: true,
-                                  visibleItemCount: 6,
-                                  isLoading:
-                                      _commentManager.isLoadingPreviousComments,
-                                  error: _commentManager.commentError,
-                                );
-                              },
-                            ),
-                          ),
-                        ],
+                      child: ListenableBuilder(
+                        listenable: _commentManager,
+                        builder: (context, _) {
+                          return SocialLiveCommentList(
+                            comments: _commentManager.comments,
+                            compact: true,
+                            visibleItemCount: 6,
+                            isLoading:
+                                _commentManager.isLoadingPreviousComments,
+                            error: _commentManager.commentError,
+                          );
+                        },
                       ),
                     );
                   },
                 ),
-                Consumer<SocialMediaLiveProvider>(
-                  builder: (context, provider, _) {
-                    if (provider.sessionStatus.isTerminal) {
+                Selector<
+                  SocialMediaLiveProvider,
+                  (LiveSessionStatus, List<LiveParticipant>, ModeratorControl?)
+                >(
+                  selector: (_, provider) => (
+                    provider.sessionStatus,
+                    provider.participants,
+                    provider.moderatorControls,
+                  ),
+                  shouldRebuild: (prev, next) =>
+                      prev.$1 != next.$1 ||
+                      !listEquals(prev.$2, next.$2) ||
+                      prev.$3 != next.$3,
+                  builder: (context, data, _) {
+                    final sessionStatus = data.$1;
+                    final participants = data.$2;
+                    final moderatorControls = data.$3;
+
+                    if (sessionStatus.isTerminal) {
                       if (_commentFocusNode.hasFocus)
                         _commentFocusNode.unfocus();
                       return const SizedBox.shrink();
                     }
 
-                    final isHostCameraEnabled = _isHostCameraEnabled(provider);
+                    final isHostCameraEnabled = _isHostCameraEnabled(
+                      participants,
+                    );
                     final canInteract =
-                        provider.sessionStatus.canInteract &&
-                        isHostCameraEnabled;
+                        sessionStatus.canInteract && isHostCameraEnabled;
 
                     return Positioned(
                       left: 0,
@@ -1327,8 +1532,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                           bottom: MediaQuery.of(context).viewInsets.bottom > 0
                               ? 12.h
                               : (widget.showCloseButton
-                                  ? MediaQuery.of(context).padding.bottom + 12.h
-                                  : 12.h),
+                                    ? MediaQuery.of(context).padding.bottom +
+                                          12.h
+                                    : 12.h),
                           top: 10.h,
                         ),
                         decoration: BoxDecoration(
@@ -1345,7 +1551,12 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             widget.isModerator
-                                ? _buildModeratorToolbar(context, provider)
+                                ? _buildModeratorToolbar(
+                                    context,
+                                    sessionStatus: sessionStatus,
+                                    participants: participants,
+                                    moderatorControls: moderatorControls,
+                                  )
                                 : SingleChildScrollView(
                                     scrollDirection: Axis.horizontal,
                                     padding: EdgeInsets.symmetric(
@@ -1530,8 +1741,13 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                           ),
                                         ] else ...[
                                           _ActionColumn(
-                                            icon: Icons.favorite_border,
-                                            iconColor: Colors.white,
+                                            icon: _commentManager.isLikedByMe
+                                                ? Icons.favorite
+                                                : Icons.favorite_border,
+                                            iconColor:
+                                                _commentManager.isLikedByMe
+                                                ? const Color(0xFFFF467E)
+                                                : Colors.white,
                                             label: _formatCount(
                                               _commentManager.heartCount > 0
                                                   ? _commentManager.heartCount
@@ -1539,14 +1755,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                             ),
                                             onTap: () => _sendHeart(context),
                                             listenable: _commentManager,
-                                            enabled: canInteract,
-                                          ),
-                                          SizedBox(width: 16.w),
-                                          _ActionColumn(
-                                            icon: Icons.add,
-                                            label: 'Request',
-                                            onTap: () =>
-                                                _showRequestJoinSheet(context),
                                             enabled: canInteract,
                                           ),
                                         ],
@@ -1584,72 +1792,15 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                 ),
               ],
               Positioned.fill(
-                child: Consumer<SocialMediaLiveProvider>(
-                  builder: (context, provider, _) {
-                    final isHostCameraEnabled = _isHostCameraEnabled(provider);
-
-                    final isLivePaused =
-                        provider.sessionStatus == LiveSessionStatus.paused ||
-                        !isHostCameraEnabled;
-
+                child: Selector<SocialMediaLiveProvider, bool>(
+                  selector: (_, provider) =>
+                      provider.sessionStatus == LiveSessionStatus.paused ||
+                      !_isHostCameraEnabled(provider.participants),
+                  builder: (context, isLivePaused, _) {
                     if (!isLivePaused) {
                       return const SizedBox.shrink();
                     }
-
-                    return AbsorbPointer(
-                      child: Container(
-                        color: Colors.black.withOpacity(0.9),
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 24.w,
-                                  vertical: 12.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.2),
-                                  borderRadius: BorderRadius.circular(30.r),
-                                  border: Border.all(
-                                    color: Colors.white30,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.pause_circle_filled,
-                                      color: Colors.white,
-                                      size: 28.w,
-                                    ),
-                                    SizedBox(width: 12.w),
-                                    Text(
-                                      'Live Paused',
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.white,
-                                        fontSize: 18.sp,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(height: 16.h),
-                              Text(
-                                'This live is paused',
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white,
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
+                    return const AbsorbPointer(child: _LivePausedOverlay());
                   },
                 ),
               ),
@@ -1785,7 +1936,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
             ),
           );
         }
-        final isHostCameraEnabled = _isHostCameraEnabled(provider);
+        final isHostCameraEnabled = _isHostCameraEnabled(provider.participants);
 
         final isLivePaused =
             provider.sessionStatus == LiveSessionStatus.paused ||
@@ -1802,64 +1953,20 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                     _joinedChannelName ??
                     widget.channelName,
                 localUid: _rtcController.localAgoraUid ?? 0,
+                maxGuestSlots: provider.maxGuestSlots,
+                onRequestSeatTap: () {
+                  if (widget.isModerator) {
+                    _showModeratorGuestControls(context);
+                  } else if (_rtcController.currentRole !=
+                      LiveParticipantRole.coHost) {
+                    _showRequestJoinSheet(context);
+                  }
+                },
               )
             else
               Container(color: Colors.black),
             if (isLivePaused)
-              Positioned.fill(
-                child: Container(
-                  color: Colors.black.withOpacity(0.9),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 24.w,
-                            vertical: 12.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(30.r),
-                            border: Border.all(
-                              color: Colors.white30,
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.pause_circle_filled,
-                                color: Colors.white,
-                                size: 28.w,
-                              ),
-                              SizedBox(width: 12.w),
-                              Text(
-                                'Live Paused',
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white,
-                                  fontSize: 18.sp,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(height: 16.h),
-                        Text(
-                          'This live is paused',
-                          style: GoogleFonts.poppins(
-                            color: Colors.white,
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              const Positioned.fill(child: _LivePausedOverlay()),
             if (!joined && isHostOnline)
               Container(
                 color: Colors.black45,
@@ -1912,6 +2019,128 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         Icons.person,
         color: Colors.white.withOpacity(0.7),
         size: size ?? 20.w,
+      ),
+    );
+  }
+
+  Widget _buildAnnouncementBanner(String text) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.35),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.campaign_outlined, color: Colors.white, size: 16.w),
+          SizedBox(width: 8.w),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.inter(
+                color: Colors.white,
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGiftGoalIcon(GiftGoal? giftGoal) {
+    if (giftGoal == null) {
+      return Image.asset(
+        'assets/icons/live/ic_gift_rocket.webp',
+        width: 16.w,
+        height: 16.w,
+      );
+    }
+
+    if (giftGoal.imageUrl != null && giftGoal.imageUrl!.isNotEmpty) {
+      return AppCachedNetworkImage(
+        imageUrl: _fixUrl(giftGoal.imageUrl),
+        width: 16.w,
+        height: 16.w,
+        fit: BoxFit.contain,
+        errorWidget: (context, url, error) => _buildEmojiIcon(giftGoal.emoji),
+      );
+    }
+
+    return _buildEmojiIcon(giftGoal.emoji);
+  }
+
+  Widget _buildEmojiIcon(String? emoji) {
+    if (emoji == null || emoji.isEmpty) {
+      return Image.asset(
+        'assets/icons/live/ic_gift_rocket.webp',
+        width: 16.w,
+        height: 16.w,
+      );
+    }
+    return Text(emoji, style: TextStyle(fontSize: 14.sp));
+  }
+}
+
+/// "Live Paused" overlay shown to viewers when the host's camera is off or
+/// the session is explicitly paused. Shared by the two places in this file
+/// that need it (the loading/joining state and the post-join video state)
+/// so the markup isn't duplicated.
+class _LivePausedOverlay extends StatelessWidget {
+  const _LivePausedOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.black.withOpacity(0.9),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(30.r),
+                border: Border.all(color: Colors.white30, width: 1.5),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.pause_circle_filled,
+                    color: Colors.white,
+                    size: 28.w,
+                  ),
+                  SizedBox(width: 12.w),
+                  Text(
+                    'Live Paused',
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 16.h),
+            Text(
+              'This live is paused',
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

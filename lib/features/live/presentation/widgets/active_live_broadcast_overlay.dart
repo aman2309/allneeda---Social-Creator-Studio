@@ -7,6 +7,7 @@ import 'package:mr_amani_customer_app/features/live/presentation/widgets/social_
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_viewer.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_stats.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
 import 'package:mr_amani_customer_app/core/utils/url_util.dart';
@@ -14,6 +15,7 @@ import 'package:provider/provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'live_inline_emoji_picker.dart';
 import 'bottom_sheets/live_sticker_bottom_sheet.dart';
+import 'bottom_sheets/live_music_bottom_sheet.dart';
 
 /// Active live broadcast chrome (Figma): music pill, power end, comments, toolbar.
 class ActiveLiveBroadcastOverlay extends StatefulWidget {
@@ -35,6 +37,7 @@ class ActiveLiveBroadcastOverlay extends StatefulWidget {
     this.onMusicTap,
     this.onRemoveMusic,
     this.onEffectsTap,
+    this.onBackgroundEffectsTap,
     this.onVideoTap,
     this.onShareTap,
     this.onBringFriendsTap,
@@ -68,6 +71,7 @@ class ActiveLiveBroadcastOverlay extends StatefulWidget {
   final VoidCallback? onMusicTap;
   final VoidCallback? onRemoveMusic;
   final VoidCallback? onEffectsTap;
+  final VoidCallback? onBackgroundEffectsTap;
   final VoidCallback? onShareTap;
   final VoidCallback? onBringFriendsTap;
   final VoidCallback? onMoreTap;
@@ -91,14 +95,8 @@ class _ActiveLiveBroadcastOverlayState
     extends State<ActiveLiveBroadcastOverlay> {
   bool _isTyping = false;
   bool _showEmojiPicker = false;
+  bool _showCommentInput = false;
   final FocusNode _commentFocusNode = FocusNode();
-
-  String _formatDuration(Duration duration) {
-    final hours = duration.inHours.toString().padLeft(2, '0');
-    final minutes = (duration.inMinutes % 60).toString().padLeft(2, '0');
-    final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
-    return '$hours:$minutes:$seconds';
-  }
 
   String _formatCount(int count) {
     if (count >= 1000) {
@@ -164,14 +162,38 @@ class _ActiveLiveBroadcastOverlayState
     );
   }
 
-  Widget _buildAvatarPlaceholder({double? size}) {
-    return Center(
-      child: Icon(
-        Icons.person,
-        color: Colors.white.withOpacity(0.7),
-        size: size ?? 20.w,
-      ),
-    );
+  Widget _buildGiftGoalIcon(GiftGoal? goal) {
+    if (goal == null) {
+      return Image.asset(
+        'assets/icons/live/ic_gift_rocket.webp',
+        width: 20.w,
+        height: 20.w,
+      );
+    }
+
+    final String? imgUrl = goal.imageUrl;
+    if (imgUrl != null && imgUrl.isNotEmpty) {
+      return AppCachedNetworkImage(
+        imageUrl: _fixUrl(imgUrl),
+        width: 20.w,
+        height: 20.w,
+        fit: BoxFit.contain,
+        errorWidget: (context, url, error) => _buildEmojiIcon(goal.emoji),
+      );
+    }
+
+    return _buildEmojiIcon(goal.emoji);
+  }
+
+  Widget _buildEmojiIcon(String? emoji) {
+    if (emoji == null || emoji.isEmpty) {
+      return Image.asset(
+        'assets/icons/live/ic_gift_rocket.webp',
+        width: 20.w,
+        height: 20.w,
+      );
+    }
+    return Text(emoji, style: TextStyle(fontSize: 16.sp));
   }
 
   @override
@@ -182,112 +204,55 @@ class _ActiveLiveBroadcastOverlayState
           top: MediaQuery.of(context).padding.top + 8.h,
           left: 12.w,
           right: 12.w,
-          child: Consumer2<SocialMediaLiveProvider, ProfileProvider>(
-            builder: (context, provider, profileProvider, _) {
-              final hostName = profileProvider.profileName;
-              final hostAvatar = profileProvider.profileImagePath;
+          child: Selector<SocialMediaLiveProvider, (GiftGoal?, bool, int)>(
+            selector: (_, provider) => (
+              provider.giftGoal,
+              provider.hasRealtimeStats,
+              provider.viewerCount,
+            ),
+            builder: (context, data, _) {
+              final giftGoal = data.$1;
+              final hasRealtimeStats = data.$2;
+              final viewerCount = data.$3;
 
               return Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  // Host Info (matches viewer side)
-                  // Container(
-                  //   width: 52.w,
-                  //   height: 52.w,
-                  //   decoration: BoxDecoration(
-                  //     shape: BoxShape.circle,
-                  //     border: Border.all(color: Colors.white, width: 1.5),
-                  //   ),
-                  //   child: hostAvatar.isNotEmpty
-                  //       ? ClipOval(
-                  //           child: AppCachedNetworkImage(
-                  //             imageUrl: _fixUrl(hostAvatar),
-                  //             fit: BoxFit.cover,
-                  //             errorWidget: (context, url, error) =>
-                  //                 _buildAvatarPlaceholder(size: 24.w),
-                  //           ),
-                  //         )
-                  //       : _buildAvatarPlaceholder(size: 24.w),
-                  // ),
-                  // SizedBox(width: 12.w),
-                  // Expanded(
-                  //   child: Column(
-                  //     mainAxisSize: MainAxisSize.min,
-                  //     crossAxisAlignment: CrossAxisAlignment.start,
-                  //     children: [
-                  //       Text(
-                  //         hostName,
-                  //         maxLines: 1,
-                  //         overflow: TextOverflow.ellipsis,
-                  //         style: GoogleFonts.inter(
-                  //           color: Colors.white,
-                  //           fontSize: 16.sp,
-                  //           fontWeight: FontWeight.w700,
-                  //           height: 1.1,
-                  //         ),
-                  //       ),
-                  //       Row(
-                  //         children: [
-                  //           Container(
-                  //             width: 6.w,
-                  //             height: 6.w,
-                  //             decoration: const BoxDecoration(
-                  //               color: Colors.red,
-                  //               shape: BoxShape.circle,
-                  //             ),
-                  //           ),
-                  //           SizedBox(width: 4.w),
-                  //           Text(
-                  //             'LIVE',
-                  //             style: GoogleFonts.inter(
-                  //               color: Colors.white,
-                  //               fontSize: 12.sp,
-                  //               fontWeight: FontWeight.w500,
-                  //             ),
-                  //           ),
-                  //         ],
-                  //       ),
-                  //     ],
-                  //   ),
-                  // ),
-
                   // Gift Goal
-                  GestureDetector(
-                    onTap: () {},
-                    child: Container(
-                      height: 38.h,
-                      padding: EdgeInsets.symmetric(horizontal: 10.w),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(30.r),
-                        border: Border.all(
+                  if (giftGoal != null && giftGoal.isActive)
+                    GestureDetector(
+                      onTap: () {},
+                      child: Container(
+                        height: 38.h,
+                        padding: EdgeInsets.symmetric(horizontal: 10.w),
+                        decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(30.r),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.12),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              "${giftGoal.currentQuantity}"
+                              "/"
+                              "${giftGoal.targetQuantity}",
+                              style: GoogleFonts.poppins(
+                                color: Colors.white,
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            SizedBox(width: 5.w),
+                            _buildGiftGoalIcon(giftGoal),
+                          ],
                         ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            "${provider.giftGoal?.currentQuantity ?? 0}"
-                            "/"
-                            "${provider.giftGoal?.targetQuantity ?? 0}",
-                            style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          SizedBox(width: 5.w),
-                          Image.asset(
-                            'assets/icons/live/ic_gift_rocket.webp',
-                            width: 20.w,
-                            height: 20.w,
-                          ),
-                        ],
-                      ),
                     ),
-                  ),
-                  SizedBox(width: 8.w),
+                  if (giftGoal != null && giftGoal.isActive)
+                    SizedBox(width: 8.w),
 
                   // Timer
                   Container(
@@ -297,9 +262,7 @@ class _ActiveLiveBroadcastOverlayState
                       // color: Colors.black.withOpacity(0.3),
                       color: Colors.white.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(30.r),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.12),
-                      ),
+                      border: Border.all(color: Colors.white.withOpacity(0.12)),
                     ),
                     child: Center(
                       child: LiveSessionTimer(
@@ -339,8 +302,8 @@ class _ActiveLiveBroadcastOverlayState
                           SizedBox(width: 6.w),
                           Text(
                             _formatCount(
-                              provider.hasRealtimeStats
-                                  ? provider.viewerCount
+                              hasRealtimeStats
+                                  ? viewerCount
                                   : widget.audienceCount,
                             ),
                             style: GoogleFonts.inter(
@@ -383,21 +346,11 @@ class _ActiveLiveBroadcastOverlayState
             },
           ),
         ),
-        // Power / end live
-        // Positioned(
-        //   top: 62.h,
-        //   right: 16.w,
-        //   child: _circleIconButton(
-        //     icon: Icons.power_settings_new,
-        //     onTap: onEndLive,
-        //     size: 44.w,
-        //   ),
-        // ),
         // Comments — left
         Positioned(
           left: 12.w,
+          right: 12.w,
           bottom: 80.h,
-          width: 0.58.sw,
           child: ListenableBuilder(
             listenable: widget.commentManager,
             builder: (context, _) {
@@ -487,198 +440,238 @@ class _ActiveLiveBroadcastOverlayState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // Comment Input (matched to viewer)
-                      Container(
-                        width: 180.w,
-                        constraints: BoxConstraints(
-                          minHeight: 45.w,
-                          maxHeight: 88.h,
-                        ),
-                        padding: EdgeInsets.symmetric(horizontal: 14.w),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.5),
-                          borderRadius: BorderRadius.circular(23.r),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.12),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: widget.hostCommentController,
-                                focusNode: _commentFocusNode,
-                                enabled: !widget.isLivePaused,
-                                minLines: 1,
-                                maxLines: 3,
-                                keyboardType: TextInputType.multiline,
-                                textInputAction: TextInputAction.newline,
-                                onTap: () {
-                                  if (_showEmojiPicker) {
-                                    setState(() => _showEmojiPicker = false);
-                                  }
-                                },
-                                style: GoogleFonts.inter(
-                                  color: Colors.white,
-                                  fontSize: 14.sp,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: 'Comment',
-                                  hintStyle: GoogleFonts.inter(
-                                    color: Colors.white.withOpacity(0.5),
-                                    fontSize: 14.sp,
-                                  ),
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  errorBorder: InputBorder.none,
-                                  disabledBorder: InputBorder.none,
-                                  isDense: true,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 8.w),
-                            GestureDetector(
-                              onTap: !widget.isLivePaused
-                                  ? _toggleEmojiPicker
-                                  : null,
-                              child: Icon(
-                                _showEmojiPicker
-                                    ? Icons.keyboard_rounded
-                                    : Icons.sentiment_satisfied_alt,
-                                color: _showEmojiPicker
-                                    ? const Color(0xFFFF467E)
-                                    : Colors.white.withOpacity(0.8),
-                                size: 20.w,
-                              ),
-                            ),
-                            SizedBox(width: 8.w),
-                            GestureDetector(
-                              onTap: !widget.isLivePaused
-                                  ? _showStickerBottomSheet
-                                  : null,
-                              child: Icon(
-                                Icons.sticky_note_2_outlined,
-                                color: Colors.white.withOpacity(0.8),
-                                size: 20.w,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (_isTyping) ...[
-                        SizedBox(width: 10.w),
-                        GestureDetector(
-                          onTap: !widget.isLivePaused
-                              ? () {
-                                  final text =
-                                      widget.hostCommentController.text;
-                                  if (text.trim().isNotEmpty) {
-                                    widget.onSendComment(text);
-                                    widget.hostCommentController.clear();
-                                    _commentFocusNode.unfocus();
-                                    setState(() => _showEmojiPicker = false);
-                                  }
-                                }
-                              : null,
+                if (_showCommentInput)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
                           child: Container(
-                            width: 44.w,
-                            height: 44.w,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [Color(0xFF27A7FF), Color(0xFFFF2F7B)],
-                                begin: Alignment.bottomLeft,
-                                end: Alignment.topRight,
+                            constraints: BoxConstraints(
+                              minHeight: 45.w,
+                              maxHeight: 88.h,
+                            ),
+                            padding: EdgeInsets.symmetric(horizontal: 14.w),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.5),
+                              borderRadius: BorderRadius.circular(23.r),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.12),
                               ),
                             ),
-                            child: Icon(
-                              Icons.arrow_upward,
-                              color: Colors.white,
-                              size: 22.w,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    controller: widget.hostCommentController,
+                                    focusNode: _commentFocusNode,
+                                    enabled: !widget.isLivePaused,
+                                    autofocus: true,
+                                    minLines: 1,
+                                    maxLines: 3,
+                                    keyboardType: TextInputType.multiline,
+                                    textInputAction: TextInputAction.newline,
+                                    onTap: () {
+                                      if (_showEmojiPicker) {
+                                        setState(
+                                          () => _showEmojiPicker = false,
+                                        );
+                                      }
+                                    },
+                                    style: GoogleFonts.inter(
+                                      color: Colors.white,
+                                      fontSize: 14.sp,
+                                    ),
+                                    decoration: InputDecoration(
+                                      hintText: 'Write your comment.',
+                                      hintStyle: GoogleFonts.inter(
+                                        color: Colors.white.withOpacity(0.5),
+                                        fontSize: 14.sp,
+                                      ),
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      errorBorder: InputBorder.none,
+                                      disabledBorder: InputBorder.none,
+                                      isDense: true,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 8.w),
+                                GestureDetector(
+                                  onTap: !widget.isLivePaused
+                                      ? _toggleEmojiPicker
+                                      : null,
+                                  child: Icon(
+                                    _showEmojiPicker
+                                        ? Icons.keyboard_rounded
+                                        : Icons.sentiment_satisfied_alt,
+                                    color: _showEmojiPicker
+                                        ? const Color(0xFFFF467E)
+                                        : Colors.white.withOpacity(0.8),
+                                    size: 20.w,
+                                  ),
+                                ),
+                                SizedBox(width: 8.w),
+                                GestureDetector(
+                                  onTap: !widget.isLivePaused
+                                      ? _showStickerBottomSheet
+                                      : null,
+                                  child: Icon(
+                                    Icons.sticky_note_2_outlined,
+                                    color: Colors.white.withOpacity(0.8),
+                                    size: 20.w,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
+                        if (_isTyping) ...[
+                          SizedBox(width: 10.w),
+                          GestureDetector(
+                            onTap: !widget.isLivePaused
+                                ? () {
+                                    final text =
+                                        widget.hostCommentController.text;
+                                    if (text.trim().isNotEmpty) {
+                                      widget.onSendComment(text);
+                                      widget.hostCommentController.clear();
+                                      _commentFocusNode.unfocus();
+                                      setState(() {
+                                        _showEmojiPicker = false;
+                                        _showCommentInput = false;
+                                      });
+                                    }
+                                  }
+                                : null,
+                            child: Container(
+                              width: 44.w,
+                              height: 44.w,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF27A7FF),
+                                    Color(0xFFFF2F7B),
+                                  ],
+                                  begin: Alignment.bottomLeft,
+                                  end: Alignment.topRight,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.arrow_upward,
+                                color: Colors.white,
+                                size: 22.w,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
-                      SizedBox(width: 14.w),
-                      if (!widget.isAudioLive) ...[
+                    ),
+                  )
+                else
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
                         _ActionColumn(
-                          icon: Icons.auto_fix_high,
-                          label: 'Effects',
-                          onTap: widget.onEffectsTap,
+                          icon: Icons.chat_bubble_outline,
+                          label: 'Comment',
+                          onTap: () => setState(() => _showCommentInput = true),
                           enabled: !widget.isLivePaused,
                         ),
                         SizedBox(width: 12.w),
                         _ActionColumn(
-                          iconAsset: "assets/icons/social/solar_camera_bold.webp",
-                          label: widget.isVideoOff ? 'Cam On' : 'Cam Off',
-                          onTap: widget.onVideoTap,
+                          icon: Icons.music_note,
+                          label: 'Music',
+                          onTap: () => LiveMusicBottomSheet.show(context),
                           enabled: !widget.isLivePaused,
-                          showSlash: widget.isVideoOff,
                         ),
                         SizedBox(width: 12.w),
-                      ],
-                      _ActionColumn(
-                        icon: widget.isLivePaused
-                            ? Icons.play_arrow
-                            : Icons.pause,
-                        label: widget.isLivePaused ? 'Resume' : 'Pause',
-                        onTap: widget.onPauseResumeTap,
-                      ),
-                      SizedBox(width: 12.w),
-                      _ActionColumn(
-                        icon: widget.isMuted ? Icons.mic_off : Icons.mic,
-                        label: widget.isMuted ? 'Unmute' : 'Mute',
-                        onTap: widget.onMicTap,
-                        enabled: !widget.isLivePaused,
-                      ),
-                      SizedBox(width: 12.w),
-                      if (!widget.isAudioLive) ...[
+                        if (!widget.isAudioLive) ...[
+                          _ActionColumn(
+                            icon: Icons.auto_fix_high,
+                            label: 'Effects',
+                            onTap: widget.onEffectsTap,
+                            enabled: !widget.isLivePaused,
+                          ),
+                          SizedBox(width: 12.w),
+                          _ActionColumn(
+                            icon: Icons.wallpaper,
+                            label: 'Background',
+                            onTap: widget.onBackgroundEffectsTap,
+                            enabled: !widget.isLivePaused,
+                          ),
+                          SizedBox(width: 12.w),
+                          _ActionColumn(
+                            iconAsset:
+                                "assets/icons/social/solar_camera_bold.webp",
+                            label: widget.isVideoOff ? 'Cam On' : 'Cam Off',
+                            onTap: widget.onVideoTap,
+                            enabled: !widget.isLivePaused,
+                            showSlash: widget.isVideoOff,
+                          ),
+                          SizedBox(width: 12.w),
+                        ],
                         _ActionColumn(
-                          iconAsset: "assets/icons/live/flip.webp",
-                          label: 'Flip',
-                          onTap: widget.onFlipCameraTap,
+                          icon: widget.isLivePaused
+                              ? Icons.play_arrow
+                              : Icons.pause,
+                          label: widget.isLivePaused ? 'Resume' : 'Pause',
+                          onTap: widget.onPauseResumeTap,
+                        ),
+                        SizedBox(width: 12.w),
+                        _ActionColumn(
+                          icon: widget.isMuted ? Icons.mic_off : Icons.mic,
+                          label: widget.isMuted ? 'Unmute' : 'Mute',
+                          onTap: widget.onMicTap,
                           enabled: !widget.isLivePaused,
                         ),
                         SizedBox(width: 12.w),
+                        if (!widget.isAudioLive) ...[
+                          _ActionColumn(
+                            iconAsset: "assets/icons/live/flip.webp",
+                            label: 'Flip',
+                            onTap: widget.onFlipCameraTap,
+                            enabled: !widget.isLivePaused,
+                          ),
+                          SizedBox(width: 12.w),
+                        ],
+                        _ActionColumn(
+                          iconAsset: "assets/icons/live/goal.webp",
+                          label: 'Goal',
+                          onTap: widget.onGoalTap,
+                          enabled: !widget.isLivePaused,
+                        ),
+                        SizedBox(width: 12.w),
+                        _ActionColumn(
+                          icon: Icons.people_outline,
+                          label: 'Guests',
+                          onTap: widget.onBringFriendsTap,
+                          enabled: !widget.isLivePaused,
+                        ),
+                        SizedBox(width: 12.w),
+                        _ActionColumn(
+                          icon: Icons.send_rounded,
+                          label: 'Share',
+                          onTap: widget.onShareTap,
+                          enabled: !widget.isLivePaused,
+                        ),
+                        SizedBox(width: 12.w),
+                        _ActionColumn(
+                          icon: Icons.more_horiz,
+                          label: 'More',
+                          onTap: widget.onMoreTap,
+                          enabled: !widget.isLivePaused,
+                        ),
                       ],
-                      _ActionColumn(
-                        iconAsset: "assets/icons/live/goal.webp",
-                        label: 'Goal',
-                        onTap: widget.onGoalTap,
-                        enabled: !widget.isLivePaused,
-                      ),
-                      SizedBox(width: 12.w),
-                      _ActionColumn(
-                        icon: Icons.people_outline,
-                        label: 'Guests',
-                        onTap: widget.onBringFriendsTap,
-                        enabled: !widget.isLivePaused,
-                      ),
-                      SizedBox(width: 12.w),
-                      _ActionColumn(
-                        icon: Icons.send_rounded,
-                        label: 'Share',
-                        onTap: widget.onShareTap,
-                        enabled: !widget.isLivePaused,
-                      ),
-                      SizedBox(width: 12.w),
-                      _ActionColumn(
-                        icon: Icons.more_horiz,
-                        label: 'More',
-                        onTap: widget.onMoreTap,
-                        enabled: !widget.isLivePaused,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
                 if (_showEmojiPicker) ...[
                   SizedBox(height: 8.h),
                   Padding(
@@ -693,74 +686,6 @@ class _ActiveLiveBroadcastOverlayState
           ),
         ),
       ],
-    );
-  }
-
-  Widget _circleIconButton({
-    required IconData icon,
-    required Future<void> Function() onTap,
-    double? size,
-  }) {
-    final buttonSize = size ?? 40.w;
-    return GestureDetector(
-      onTap: () => onTap(),
-      child: Container(
-        width: buttonSize,
-        height: buttonSize,
-        decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.45),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, color: Colors.white, size: buttonSize * 0.5),
-      ),
-    );
-  }
-
-  Widget _toolbarButton(
-    IconData icon,
-    VoidCallback? onTap, {
-    bool enabled = true,
-  }) {
-    return GestureDetector(
-      onTap: enabled ? onTap : null,
-      child: Container(
-        width: 48.w,
-        height: 48.w,
-        decoration: BoxDecoration(
-          color: enabled ? Colors.black : Colors.black.withOpacity(0.3),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          icon,
-          color: enabled ? Colors.white : Colors.white.withOpacity(0.3),
-          size: 22.w,
-        ),
-      ),
-    );
-  }
-
-  Widget _toolbarButtonImage(
-    String image,
-    VoidCallback? onTap, {
-    bool enabled = true,
-  }) {
-    return GestureDetector(
-      onTap: enabled ? onTap : null,
-      child: Container(
-        width: 48.w,
-        height: 48.w,
-        decoration: BoxDecoration(
-          color: enabled ? Colors.black : Colors.black.withOpacity(0.3),
-          shape: BoxShape.circle,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: Opacity(
-            opacity: enabled ? 1.0 : 0.3,
-            child: Image.asset(image, height: 22, width: 22),
-          ),
-        ),
-      ),
     );
   }
 
@@ -912,7 +837,10 @@ class _ActiveLiveBroadcastOverlayState
                             itemBuilder: (context, index) {
                               final viewer = viewers[index];
 
-                              return _viewerTile(viewer: viewer);
+                              return _viewerTile(
+                                viewer: viewer,
+                                participants: provider.participants,
+                              );
                             },
                           );
                         },
@@ -925,18 +853,20 @@ class _ActiveLiveBroadcastOverlayState
           },
         );
       },
-    );
+    ).whenComplete(searchController.dispose);
   }
 
-  Widget _viewerTile({required LiveViewer viewer}) {
-    final provider = context.watch<SocialMediaLiveProvider>();
+  Widget _viewerTile({
+    required LiveViewer viewer,
+    required List<LiveParticipant> participants,
+  }) {
     final viewerIds = <String>{
       viewer.userId,
       viewer.user.id,
       viewer.user.userId.toString(),
     }..removeWhere((id) => id.isEmpty);
     LiveParticipant? cohost;
-    for (final participant in provider.participants) {
+    for (final participant in participants) {
       if (participant.role == LiveParticipantRole.coHost &&
           viewerIds.contains(participant.appUserId)) {
         cohost = participant;
@@ -995,7 +925,9 @@ class _ActiveLiveBroadcastOverlayState
           if (cohost != null && mongoUserId.isNotEmpty)
             GestureDetector(
               onTap: () async {
-                await provider.removeCohost(mongoUserId);
+                await context.read<SocialMediaLiveProvider>().removeCohost(
+                  mongoUserId,
+                );
               },
               child: Container(
                 width: 89.w,
@@ -1076,11 +1008,7 @@ class _ActionColumn extends StatelessWidget {
           if (showSlash)
             Transform.rotate(
               angle: -0.785, // ~45 degrees
-              child: Container(
-                width: 2.w,
-                height: 24.w,
-                color: Colors.white,
-              ),
+              child: Container(width: 2.w, height: 24.w, color: Colors.white),
             ),
         ],
       ),

@@ -63,9 +63,9 @@ The `SocialMediaLiveProvider` is the authoritative source for the Live session s
 - `live:participants-snapshot`: Full state reconciliation for late joiners or reconnects.
 
 ## UI Grid & Capacity
-- **Capacity**: Enforced limit of 6 total broadcasters (1 Host + 5 Co-Hosts) in the UI and acceptance logic.
-- **Layout**: `AdaptiveLiveVideoGrid` supports 1 to 6 tiles with stable seat assignments.
-- **Placeholders**: Shows connecting/reconnecting states for participants.
+- **Capacity**: Host-configurable via the "Invite guests" sheet (0-9 guest seats, i.e. up to 10 total broadcasters including the host). Enforced both in `SocialMediaLiveProvider.acceptGuestRequest` and in how many open "+Request" seats the grid shows.
+- **Layout**: `AdaptiveLiveVideoGrid` supports 1 to 10 tiles with stable seat assignments.
+- **Placeholders**: Shows connecting/reconnecting states for participants, plus empty "+Request" seats (viewer-only, no video) for any guest slots the host has opened but not yet filled.
 
 ## Live Replay and Recording
 ### Overview
@@ -97,8 +97,8 @@ Recorded replays use the standard `VideoPlayerController`. They do NOT initializ
 
 ### Multi-Person Recording Implementation
 - **Architecture**: Host and co-host Agora streams → Agora channel → Backend-controlled cloud recorder → Composite participant layout → Final server recording.
-- **Layout Management**: The backend recording layout is updated in real-time based on `live:cohost-joined` and `live:cohost-left` events to match the 1-to-6 person adaptive grid shown to viewers.
-- **Capabilities**: Replays of multi-person Lives include synchronized audio and a split-screen video layout of all broadcasters.
+- **Layout Management**: Not yet implemented — today `recording/start` is called with no layout info (`channelName`, `hostAgoraUid`, `mode: composite` only), so the composite uses whatever Agora's default layout is, which does not match the 1-to-10 person adaptive grid shown to viewers. Full geometry spec + trigger points for fixing this are in [`LIVE_MODULE_BACKEND_REQUIREMENTS.md`](../LIVE_MODULE_BACKEND_REQUIREMENTS.md) §2.
+- **Capabilities (once §2 is implemented)**: Replays of multi-person Lives will include synchronized audio and a split-screen video layout of all broadcasters, matching the live grid exactly.
 
 ### Failure Recovery
 - If publication fails, the host can retry the upload.

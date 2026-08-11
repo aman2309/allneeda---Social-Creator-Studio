@@ -1,3 +1,5 @@
+import 'package:equatable/equatable.dart';
+
 enum LiveParticipantRole { host, coHost, audience }
 
 enum LiveParticipantConnectionState {
@@ -13,7 +15,7 @@ enum LiveParticipantConnectionState {
 
 enum LiveParticipantSource { hostLocal, rtc, socket, staticAccepted }
 
-class LiveParticipant {
+class LiveParticipant extends Equatable {
   final String appUserId;
   final int agoraUid;
   final String liveId;
@@ -26,6 +28,7 @@ class LiveParticipant {
   final bool isCameraEnabled;
   final bool isVideoAvailable;
   final bool isAudioAvailable;
+  final bool isSpeaking;
   final LiveParticipantConnectionState connectionState;
   final DateTime joinedAt;
   final LiveParticipantSource source;
@@ -43,6 +46,7 @@ class LiveParticipant {
     this.isCameraEnabled = true,
     this.isVideoAvailable = true,
     this.isAudioAvailable = true,
+    this.isSpeaking = false,
     required this.connectionState,
     required this.joinedAt,
     this.source = LiveParticipantSource.rtc,
@@ -61,6 +65,7 @@ class LiveParticipant {
     bool? isCameraEnabled,
     bool? isVideoAvailable,
     bool? isAudioAvailable,
+    bool? isSpeaking,
     LiveParticipantConnectionState? connectionState,
     DateTime? joinedAt,
     LiveParticipantSource? source,
@@ -78,9 +83,30 @@ class LiveParticipant {
       isCameraEnabled: isCameraEnabled ?? this.isCameraEnabled,
       isVideoAvailable: isVideoAvailable ?? this.isVideoAvailable,
       isAudioAvailable: isAudioAvailable ?? this.isAudioAvailable,
+      isSpeaking: isSpeaking ?? this.isSpeaking,
       connectionState: connectionState ?? this.connectionState,
       joinedAt: joinedAt ?? this.joinedAt,
       source: source ?? this.source,
     );
   }
+
+  @override
+  List<Object?> get props => [
+    appUserId,
+    agoraUid,
+    liveId,
+    role,
+    seatIndex,
+    displayName,
+    avatarUrl,
+    isLocal,
+    isMicrophoneMuted,
+    isCameraEnabled,
+    isVideoAvailable,
+    isAudioAvailable,
+    isSpeaking,
+    connectionState,
+    joinedAt,
+    source,
+  ];
 }

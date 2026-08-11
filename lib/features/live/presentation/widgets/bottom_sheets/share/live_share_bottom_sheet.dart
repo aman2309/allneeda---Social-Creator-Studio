@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/share/live_share_search_page.dart';
@@ -48,8 +47,6 @@ class LiveShareBottomSheet extends StatefulWidget {
 
 class _LiveShareBottomSheetState extends State<LiveShareBottomSheet> {
   final GetAllFriends _getAllFriends = sl<GetAllFriends>();
-
-  final TextEditingController searchController = TextEditingController();
 
   List<Friend> friends = [];
 
@@ -409,59 +406,6 @@ class _LiveShareBottomSheetState extends State<LiveShareBottomSheet> {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
-  }
-
-  Widget _socialItem(
-    IconData? icon,
-    String label,
-    VoidCallback onTap, {
-    required Color bgColor,
-    String? svgPath,
-    String? imagePath, // ✅ NEW
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 49.w,
-        margin: EdgeInsets.only(right: 12.w),
-        child: Column(
-          children: [
-            Container(
-              width: 48.w,
-              height: 48.w,
-              decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
-              child: Center(
-                child: imagePath != null
-                    ? Image.asset(
-                        imagePath,
-                        width: 38.w,
-                        height: 38.w,
-                        fit: BoxFit.contain,
-                      )
-                    : svgPath != null
-                    ? SvgPicture.asset(
-                        svgPath,
-                        width: 36.w,
-                        height: 36.w,
-                        colorFilter: const ColorFilter.mode(
-                          Colors.white,
-                          BlendMode.srcIn,
-                        ),
-                      )
-                    : Icon(icon, color: Colors.white, size: 38),
-              ),
-            ),
-            SizedBox(height: 6.h),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: Colors.white, fontSize: 9.sp),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   Widget _inviteFriendItem() {

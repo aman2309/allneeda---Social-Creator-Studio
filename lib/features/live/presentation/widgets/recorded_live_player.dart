@@ -20,11 +20,13 @@ import 'package:mr_amani_customer_app/core/presentation/providers/profile/profil
 class RecordedLivePlayer extends StatefulWidget {
   final SocialMediaLive liveStream;
   final bool isActive;
+  final VoidCallback? onClose;
 
   const RecordedLivePlayer({
     super.key,
     required this.liveStream,
     this.isActive = false,
+    this.onClose,
   });
 
   @override
@@ -44,6 +46,8 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
   PageRoute<dynamic>? _subscribedRoute;
   late final CommentManager _commentManager;
   bool _isMuted = false;
+  bool _lastKnownIsPlaying = false;
+  int _lastKnownPositionSeconds = -1;
 
   @override
   void initState() {
@@ -214,7 +218,19 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
       });
       return;
     }
-    setState(() {});
+
+    // The controller notifies on every internal value change (buffering
+    // ranges, etc.), but the UI only displays play/pause state and a
+    // seconds-granularity position. Only rebuild when one of those two
+    // actually changes, instead of on every notification.
+    final isPlaying = controller.value.isPlaying;
+    final positionSeconds = controller.value.position.inSeconds;
+    if (isPlaying != _lastKnownIsPlaying ||
+        positionSeconds != _lastKnownPositionSeconds) {
+      _lastKnownIsPlaying = isPlaying;
+      _lastKnownPositionSeconds = positionSeconds;
+      setState(() {});
+    }
   }
 
   void _toggleMute() {
@@ -376,7 +392,9 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
         Positioned(
           top: MediaQuery.of(context).padding.top + 10.h,
           left: 16.w,
-          right: 16.w,
+          // Leave room on the right for the close button pinned in its own
+          // corner below, so it never competes with this row for space.
+          right: widget.onClose != null ? 56.w : 16.w,
           child: Row(
             children: [
               // Avatar
@@ -483,6 +501,38 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
             ],
           ),
         ),
+
+        // Close button — pinned to its own corner (not inside the header
+        // row above) so it's always reachable regardless of that row's
+        // content.
+        if (widget.onClose != null)
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 10.h,
+            right: 16.w,
+            // Match the header row's height (driven by the 52.w avatar) so
+            // this centers on the same line as the volume/duration pills
+            // instead of sitting flush with the row's top edge.
+            child: SizedBox(
+              height: 52.w,
+              child: Center(
+                child: GestureDetector(
+                  onTap: widget.onClose,
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
 
         // Comments (Same as Live)
         Positioned(

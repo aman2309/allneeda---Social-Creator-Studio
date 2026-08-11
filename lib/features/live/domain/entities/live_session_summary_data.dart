@@ -11,6 +11,12 @@ class LiveSessionSummaryData {
   final String? recordingUrl;
   final bool isSaved;
   final bool isHighlighted;
+  // Populated from the getSocialMediaLiveSummary response; default to 0 when
+  // building this locally right after ending a live (before that API call
+  // returns), e.g. in SocialCreatePage.
+  final int newFollowers;
+  final int peakViewers;
+  final int giftsEarned;
 
   LiveSessionSummaryData({
     required this.liveId,
@@ -25,6 +31,9 @@ class LiveSessionSummaryData {
     this.recordingUrl,
     this.isSaved = false,
     this.isHighlighted = false,
+    this.newFollowers = 0,
+    this.peakViewers = 0,
+    this.giftsEarned = 0,
   });
 
   LiveSessionSummaryData copyWith({
@@ -40,6 +49,9 @@ class LiveSessionSummaryData {
     String? recordingUrl,
     bool? isSaved,
     bool? isHighlighted,
+    int? newFollowers,
+    int? peakViewers,
+    int? giftsEarned,
   }) {
     return LiveSessionSummaryData(
       liveId: liveId ?? this.liveId,
@@ -54,6 +66,9 @@ class LiveSessionSummaryData {
       recordingUrl: recordingUrl ?? this.recordingUrl,
       isSaved: isSaved ?? this.isSaved,
       isHighlighted: isHighlighted ?? this.isHighlighted,
+      newFollowers: newFollowers ?? this.newFollowers,
+      peakViewers: peakViewers ?? this.peakViewers,
+      giftsEarned: giftsEarned ?? this.giftsEarned,
     );
   }
 }

@@ -67,6 +67,15 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
   bool _introShowcaseEnabled = false;
   int? _openedPostId;
 
+  // Hides the bottom nav bar while the dashboard's Live tab is showing its
+  // own full-screen chrome (no app header/tabs, no bottom nav).
+  bool _isLiveFullScreen = false;
+
+  void _onLiveFullScreenChanged(bool isFullScreen) {
+    if (!mounted || _isLiveFullScreen == isFullScreen) return;
+    setState(() => _isLiveFullScreen = isFullScreen);
+  }
+
   bool get _canResumeDashboardPlayback {
     final route = ModalRoute.of(context);
     return (route?.isCurrent ?? true) &&
@@ -80,6 +89,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       shouldRefresh: widget.shouldRefresh,
       initialTabIndex: widget.dashboardInitialTabIndex,
       enableIntroShowcase: _introShowcaseEnabled,
+      onLiveFullScreenChanged: _onLiveFullScreenChanged,
     );
   }
 
@@ -89,6 +99,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       shouldRefresh: widget.shouldRefresh,
       initialTabIndex: widget.dashboardInitialTabIndex,
       enableIntroShowcase: _introShowcaseEnabled,
+      onLiveFullScreenChanged: _onLiveFullScreenChanged,
     );
   }
 
@@ -103,6 +114,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
         shouldRefresh: widget.shouldRefresh,
         initialTabIndex: widget.dashboardInitialTabIndex,
         enableIntroShowcase: _introShowcaseEnabled,
+        onLiveFullScreenChanged: _onLiveFullScreenChanged,
       ),
       SocialInboxPage(
         key: _messagesPageKey,
@@ -408,12 +420,14 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
         Scaffold(
           backgroundColor: Colors.black,
           body: IndexedStack(index: _displayedPageIndex, children: _pages),
-          bottomNavigationBar: SocialBottomNavigationBar(
-            currentIndex: _currentIndex,
-            onItemTap: _handleNavTap,
-            localizations: localizations,
-            enableIntroShowcase: _introShowcaseEnabled,
-          ),
+          bottomNavigationBar: _isLiveFullScreen
+              ? null
+              : SocialBottomNavigationBar(
+                  currentIndex: _currentIndex,
+                  onItemTap: _handleNavTap,
+                  localizations: localizations,
+                  enableIntroShowcase: _introShowcaseEnabled,
+                ),
         ),
         if (_introShowcaseEnabled)
           const Positioned.fill(child: SocialIntroOverlayLayer()),

@@ -256,20 +256,28 @@ class LiveSocketServiceImpl implements LiveSocketService {
   void _setupListeners() {
     if (_socket == null) return;
 
+    // Add a raw event logger for all incoming events during debug.
+    // Registered once per socket instance (not inside onConnect, which can
+    // fire again on every reconnect and would otherwise stack duplicate
+    // listeners on the same socket).
+    _socket!.onAny((event, data) {
+      debugPrint('[LIVE_SOCKET][RAW_EVENT] event=$event data=$data');
+    });
+
     _socket!.onConnect((_) {
       debugPrint('[LIVE_SOCKET][CONNECTED] socketId=${_socket!.id}');
       _connectionStatusController.add(LiveSocketConnectionState.connected);
 
-      // Add a raw event logger for all incoming events during debug
-      _socket!.onAny((event, data) {
-        debugPrint('[LIVE_SOCKET][RAW_EVENT] event=$event data=$data');
-      });
-
-      // Perform pending join if exists
+      // Perform the join that was queued because the socket wasn't
+      // connected yet (the initial connect race). Reconnects after that
+      // initial join are intentionally NOT auto-rejoined here — the only
+      // real consumer, SocialMediaLiveProvider, already listens to
+      // `connectionStatus` and rejoins itself via `_rejoinLiveRoom()`,
+      // which additionally processes the join ack and updates session
+      // status. Also auto-rejoining here on every reconnect duplicated
+      // that call, emitting `live:join` twice per reconnect.
       if (_pendingJoinLiveId != null) {
         _performJoin(_pendingJoinLiveId!);
-      } else if (_currentRoomId != null) {
-        _performJoin(_currentRoomId!);
       }
     });
 
