@@ -26,8 +26,12 @@ import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/wit
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/withdraw_pin_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/withdraw_review_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/withdraw_success_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/payments/payment_methods_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/linked_account_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/add_bank_account_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/bank_accounts_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/coin_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/payment_methods_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/settings_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/wallet_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/wallet_transactions_page.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/quick_vote_screen.dart';
@@ -1432,6 +1436,49 @@ class AppRouter {
         },
       ),
       GoRoute(
+        path: AppRoutes.settings,
+        builder: (context, state) {
+          return const SettingsPage();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.paymentMethodPage,
+        builder: (_, __) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<WalletController>(),
+            child: const PaymentMethodsPage(),
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.bankAccounts,
+        name: 'bankAccounts',
+        builder: (_, __) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<WalletController>(),
+            child: const BankAccountsPage(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.addBankAccount,
+        name: 'addBankAccount',
+        builder: (context, state) {
+          final LinkedAccountModel? account =
+          state.extra is LinkedAccountModel
+              ? state.extra as LinkedAccountModel
+              : null;
+
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<WalletController>(),
+            child: AddBankAccountPage(
+              account: account,
+            ),
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.socialEarningsDetails,
         name: 'socialEarningsDetails',
         builder: (context, state) => const SocialEarningsDetailsPage(),
@@ -1725,11 +1772,11 @@ class AppRouter {
         },
       ),
 
-      GoRoute(
-        path: AppRoutes.paymentMethods,
-        name: 'paymentMethods',
-        builder: (context, state) => const PaymentMethodsPage(),
-      ),
+      // GoRoute(
+      //   path: AppRoutes.paymentMethods,
+      //   name: 'paymentMethods',
+      //   builder: (context, state) => const PaymentMethodsPage(),
+      // ),
 
       GoRoute(
         path: AppRoutes.productPaymentSuccess,

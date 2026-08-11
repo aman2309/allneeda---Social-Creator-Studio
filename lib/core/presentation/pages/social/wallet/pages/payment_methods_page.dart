@@ -1,0 +1,553 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/controller/wallet_controller.dart';
+import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:provider/provider.dart';
+
+class PaymentMethodsPage extends StatefulWidget {
+  const PaymentMethodsPage({
+    super.key,
+  });
+
+  @override
+  State<PaymentMethodsPage> createState() =>
+      _PaymentMethodsPageState();
+}
+
+class _PaymentMethodsPageState
+    extends State<PaymentMethodsPage> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      context
+          .read<WalletController>()
+          .loadPaymentMethodSummary();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<WalletController>(
+      builder: (
+          context,
+          controller,
+          child,
+          ) {
+        return Scaffold(
+          backgroundColor: Colors.black,
+
+          body: SafeArea(
+            child: Column(
+              children: [
+
+                // =========================
+                // HEADER
+                // =========================
+                _buildHeader(context),
+
+                // =========================
+                // BODY
+                // =========================
+                Expanded(
+                  child: _buildBody(
+                    context,
+                    controller,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // =========================================================
+  // HEADER
+  // =========================================================
+
+  Widget _buildHeader(
+      BuildContext context,
+      ) {
+    return SizedBox(
+      height: 70.h,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 20.w,
+              ),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  context.pop();
+                },
+                child: SizedBox(
+                  width: 36.w,
+                  height: 36.w,
+                  child: Icon(
+                    Icons.arrow_back,
+                    color: Colors.white,
+                    size: 24.w,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          Text(
+            "Payment methods",
+            style: AppTypography.bodyMedium.copyWith(
+              color: Colors.white,
+              fontSize: 20.sp,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // BODY
+  // =========================================================
+
+  Widget _buildBody(
+      BuildContext context,
+      WalletController controller,
+      ) {
+    if (controller.isPaymentMethodSummaryLoading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: Color(0xffFF1D73),
+          strokeWidth: 2,
+        ),
+      );
+    }
+
+    // =========================
+    // ERROR
+    // =========================
+
+    if (controller.paymentMethodSummaryError != null &&
+        controller.paymentMethodSummary.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: 30.w,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+
+              Text(
+                controller.paymentMethodSummaryError!,
+                textAlign: TextAlign.center,
+                style: AppTypography.bodyMedium.copyWith(
+                  color: Colors.white54,
+                  fontSize: 15.sp,
+                ),
+              ),
+
+              SizedBox(height: 18.h),
+
+              GestureDetector(
+                onTap: () {
+                  controller.loadPaymentMethodSummary();
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 24.w,
+                    vertical: 11.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xffFF1D73),
+                    borderRadius:
+                    BorderRadius.circular(12.r),
+                  ),
+                  child: Text(
+                    "Retry",
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: Colors.white,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // =========================
+    // EMPTY
+    // =========================
+
+    if (controller.paymentMethodSummary.isEmpty) {
+      return Center(
+        child: Text(
+          "No payment methods found",
+          style: AppTypography.bodyMedium.copyWith(
+            color: Colors.white54,
+            fontSize: 15.sp,
+          ),
+        ),
+      );
+    }
+
+    // =========================
+    // PAYMENT METHODS
+    // =========================
+
+    return RefreshIndicator(
+      color: const Color(0xffFF1D73),
+      backgroundColor: const Color(0xff171717),
+
+      onRefresh: () async {
+        await controller.loadPaymentMethodSummary();
+      },
+
+      child: SingleChildScrollView(
+        physics:
+        const AlwaysScrollableScrollPhysics(),
+
+        padding: EdgeInsets.symmetric(
+          horizontal: 12.w,
+          vertical: 0.h,
+        ),
+
+        child: Column(
+          children: [
+
+            // =========================
+            // BANK TRANSFER
+            // =========================
+
+            _buildPaymentMethodCard(
+              controller: controller,
+              method: "bank_transfer",
+              fallbackTitle: "Bank transfer",
+              fallbackSubtitle: "0 accounts",
+
+            ),
+
+            SizedBox(height: 8.h),
+
+            // =========================
+            // BANK CARD
+            // =========================
+
+            _buildPaymentMethodCard(
+              controller: controller,
+              method: "bank_card",
+              fallbackTitle: "Bank card",
+              fallbackSubtitle: "0 cards",
+            ),
+
+            SizedBox(height: 8.h),
+
+            // =========================
+            // PAYPAL
+            // =========================
+
+            _buildPaymentMethodCard(
+              controller: controller,
+              method: "paypal",
+              fallbackTitle: "PayPal",
+              fallbackSubtitle: "Connect now",
+            ),
+
+            SizedBox(height: 8.h),
+
+            // =========================
+            // APPLE PAY
+            // =========================
+
+            _buildPaymentMethodCard(
+              controller: controller,
+              method: "apple_pay",
+              fallbackTitle: "Apple pay",
+              fallbackSubtitle: "Connect now",
+            ),
+
+            SizedBox(height: 8.h),
+
+            // =========================
+            // GOOGLE PAY
+            // =========================
+
+            _buildPaymentMethodCard(
+              controller: controller,
+              method: "google_pay",
+              fallbackTitle: "Google pay",
+              fallbackSubtitle: "Connect now",
+            ),
+
+            SizedBox(height: 8.h),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // =========================================================
+  // PAYMENT METHOD CARD
+  // =========================================================
+
+  Widget _buildPaymentMethodCard({
+    required WalletController controller,
+    required String method,
+    required String fallbackTitle,
+    required String fallbackSubtitle,
+  }) {
+    final item =
+    controller.getPaymentMethodSummaryByMethod(
+      method,
+    );
+
+    final String title =
+        item?.label ?? fallbackTitle;
+
+    final bool isBankMethod =
+        method == "bank_transfer" ||
+            method == "bank_card";
+
+    final bool connected =
+    isBankMethod
+        ? false
+        : (item?.connected ?? false);
+
+    String subtitle;
+
+    // =========================
+    // BANK TRANSFER / BANK CARD
+    // =========================
+
+    if (isBankMethod) {
+      final int count = item?.count ?? 0;
+
+      if (method == "bank_transfer") {
+        subtitle =
+        "$count ${count == 1 ? "account" : "accounts"}";
+      } else {
+        subtitle =
+        "$count ${count == 1 ? "card" : "cards"}";
+      }
+    }
+
+    // =========================
+    // CONNECTED METHODS
+    // =========================
+
+    else {
+      subtitle = connected
+          ? "Connected"
+          : "Connect now";
+    }
+
+    return Material(
+      color: Colors.transparent,
+
+      child: InkWell(
+        onTap: () {
+          // Detail page navigation
+          //
+          // Next part me yahan:
+          // Bank transfer detail
+          // Bank card detail
+          // PayPal connect
+          // Apple Pay connect
+          // Google Pay connect
+          // add/manage flow
+          // implement karenge.
+          if (method == 'bank_transfer') {
+            context.push(
+              AppRoutes.bankAccounts,
+            );
+          }
+        },
+
+        borderRadius:
+        BorderRadius.circular(16.r),
+
+        child: Container(
+          width: double.infinity,
+          height: 92.h,
+
+          padding: EdgeInsets.symmetric(
+            horizontal: 18.w,
+            vertical: 14.h,
+          ),
+
+          decoration: BoxDecoration(
+            color: const Color(0xff171717),
+
+            borderRadius:
+            BorderRadius.circular(16.r),
+
+            border: Border.all(
+              color: const Color(0xff2A2A2A),
+              width: 1,
+            ),
+          ),
+
+          child: Row(
+            children: [
+
+              // =========================
+              // IMAGE
+              // =========================
+
+              _buildMethodIcon(
+                method,
+              ),
+
+              SizedBox(width: 16.w),
+
+              // =========================
+              // TITLE + SUBTITLE
+              // =========================
+
+              Expanded(
+                child: Column(
+                  mainAxisAlignment:
+                  MainAxisAlignment.center,
+
+                  crossAxisAlignment:
+                  CrossAxisAlignment.start,
+
+                  children: [
+
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow:
+                      TextOverflow.ellipsis,
+
+                      style:
+                      AppTypography.bodyMedium.copyWith(
+                        color: Colors.white,
+                        fontSize: 16.sp,
+                        fontWeight:
+                        FontWeight.w700,
+                      ),
+                    ),
+
+                    SizedBox(height: 6.h),
+
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow:
+                      TextOverflow.ellipsis,
+
+                      style:
+                      AppTypography.bodyMedium.copyWith(
+                        color: isBankMethod
+                            ? Colors.white
+                            : connected
+                            ? const Color(
+                          0xff36C759,
+                        )
+                            : const Color(
+                          0xffFF1D73,
+                        ),
+                        fontSize: 16.sp,
+                        fontWeight:
+                        FontWeight.w400,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              SizedBox(width: 10.w),
+
+              // =========================
+              // ARROW
+              // =========================
+
+              Icon(
+                Icons.chevron_right,
+                color: Colors.white,
+                size: 26.w,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // =========================================================
+  // METHOD IMAGE
+  // =========================================================
+
+  Widget _buildMethodIcon(
+      String method,
+      ) {
+    return Container(
+      width: 60.w,
+      height: 60.w,
+
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius:
+        BorderRadius.circular(16.r),
+      ),
+
+      alignment: Alignment.center,
+
+      child: Image.asset(
+        _getMethodImage(method),
+
+        width: 24.w,
+        height: 24.w,
+
+        fit: BoxFit.contain,
+      ),
+    );
+  }
+
+  // =========================================================
+  // METHOD IMAGE PATH
+  // =========================================================
+
+  String _getMethodImage(
+      String method,
+      ) {
+    switch (method) {
+
+      case "bank_card":
+        return "assets/images/bank_card.png";
+
+      case "paypal":
+        return "assets/images/paypal.png";
+
+      case "bank_transfer":
+        return "assets/images/bank_transfer.png";
+
+      case "apple_pay":
+        return "assets/images/apple_pay.png";
+
+      case "google_pay":
+        return "assets/images/google_pay.png";
+
+      default:
+        return "assets/images/bank_card.png";
+    }
+  }
+}

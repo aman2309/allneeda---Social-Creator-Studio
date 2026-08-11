@@ -300,7 +300,7 @@ class _WalletTransactionsPageState
   String _icon(String category) {
     switch (category) {
       case "add_money":
-        return "assets/images/add_money.png";
+        return "assets/images/add.png";
 
       case "withdraw":
         return "assets/images/withdraw.png";

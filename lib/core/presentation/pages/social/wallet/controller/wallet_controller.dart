@@ -8,6 +8,8 @@ import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/in
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/payment_method_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/withdraw_account_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/coin_transaction_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/linked_account_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/payment_method_summary_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/wallet_transaction_model.dart';
 
 import '../models/wallet_model.dart';
@@ -86,6 +88,7 @@ class WalletController extends ChangeNotifier {
 
 
 
+
   final List<double> quickAmounts = [
     10,
     25,
@@ -96,6 +99,35 @@ class WalletController extends ChangeNotifier {
 
   int availableCoins = 0;
 
+  /// ======================================
+  /// Payment Methods Summary
+  /// ======================================
+
+  bool isPaymentMethodSummaryLoading = false;
+
+  List<PaymentMethodSummaryModel> paymentMethodSummary = [];
+
+  String? paymentMethodSummaryError;
+
+  // ======================================================
+// Linked Accounts
+// ======================================================
+
+  bool isLinkedAccountsLoading = false;
+
+  bool isAddLinkedAccountLoading = false;
+
+  bool isUpdateLinkedAccountLoading = false;
+
+  bool isDeleteLinkedAccountLoading = false;
+
+  bool isSetDefaultLinkedAccountLoading = false;
+
+  List<LinkedAccountModel> linkedAccounts = [];
+
+  String? linkedAccountsError;
+
+  LinkedAccountModel? selectedLinkedAccount;
 
   /// ======================================
   /// Withdraw
@@ -525,7 +557,6 @@ class WalletController extends ChangeNotifier {
     }
   }
 
-
   Future<bool> confirmWithdraw() async {
     try {
       if (initiateWithdrawResponse == null) {
@@ -559,11 +590,63 @@ class WalletController extends ChangeNotifier {
     }
   }
 
+  Future<void> loadPaymentMethodSummary() async {
+    try {
+      isPaymentMethodSummaryLoading = true;
+      paymentMethodSummaryError = null;
+
+      notifyListeners();
+
+      paymentMethodSummary =
+      await _repository.getPaymentMethodSummary();
+
+      debugPrint(
+        "Payment Method Summary Loaded: "
+            "${paymentMethodSummary.length}",
+      );
+    } catch (e) {
+      paymentMethodSummaryError =
+      "Unable to load payment methods.";
+
+      debugPrint(
+        "Payment Method Summary Error: $e",
+      );
+    } finally {
+      isPaymentMethodSummaryLoading = false;
+
+      notifyListeners();
+    }
+  }
+  PaymentMethodSummaryModel? getPaymentMethodSummaryByMethod(
+      String method,
+      ) {
+    try {
+      return paymentMethodSummary.firstWhere(
+            (item) => item.method == method,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  bool isPaymentMethodConnected(String method) {
+    final item =
+    getPaymentMethodSummaryByMethod(method);
+
+    return item?.connected ?? false;
+  }
+
+  int getPaymentMethodCount(String method) {
+    final item =
+    getPaymentMethodSummaryByMethod(method);
+
+    return item?.count ?? 0;
+  }
+
   bool get canWithdraw {
     return withdrawAmount > 0 &&
         selectedWithdrawAccount != null;
   }
-
 
   void addWithdrawPin(String value) {
     if (withdrawPin.length >= 4) return;
@@ -588,6 +671,236 @@ class WalletController extends ChangeNotifier {
     withdrawPin = "";
     notifyListeners();
   }
+
+
+
+  // Future<void> loadLinkedAccounts({
+  //   required String method,
+  // }) async {
+  //   try {
+  //     isLinkedAccountsLoading = true;
+  //     linkedAccountsError = null;
+  //
+  //     notifyListeners();
+  //
+  //     linkedAccounts =
+  //     await _repository.getLinkedAccounts(
+  //       method: method,
+  //     );
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     debugPrint(
+  //       "Load Linked Accounts Error: $e",
+  //     );
+  //
+  //
+  //     linkedAccounts = [];
+  //
+  //     notifyListeners();
+  //   } finally {
+  //     isLinkedAccountsLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+  //
+  Future<void> loadLinkedAccounts({
+    required String method,
+  }) async {
+    try {
+      isLinkedAccountsLoading = true;
+      linkedAccountsError = null;
+
+      notifyListeners();
+
+      final accounts =
+      await _repository.getLinkedAccounts(
+        method: method,
+      );
+
+      linkedAccounts = accounts;
+
+      // If API already has a default account,
+      // keep that account selected.
+      //
+      // If API has no default account,
+      // automatically use the first account as
+      // the UI default.
+      if (linkedAccounts.isNotEmpty) {
+        final defaultAccount =
+        linkedAccounts.where(
+              (account) => account.isDefault,
+        );
+
+        if (defaultAccount.isNotEmpty) {
+          selectedLinkedAccount =
+              defaultAccount.first;
+        } else {
+          selectedLinkedAccount =
+              linkedAccounts.first;
+        }
+      } else {
+        selectedLinkedAccount = null;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint(
+        "Load Linked Accounts Error: $e",
+      );
+
+      linkedAccounts = [];
+      selectedLinkedAccount = null;
+
+      notifyListeners();
+    } finally {
+      isLinkedAccountsLoading = false;
+      notifyListeners();
+    }
+  }
+  void selectLinkedAccount(
+      LinkedAccountModel account,
+      ) {
+    selectedLinkedAccount = account;
+    notifyListeners();
+  }
+
+
+  Future<bool> addLinkedAccount({
+    required String method,
+    required String accountHolderName,
+    String? bankName,
+    String? accountNumber,
+    String? routingNumber,
+    String? address,
+    String? cardNumber,
+  }) async {
+    try {
+      isAddLinkedAccountLoading = true;
+      notifyListeners();
+
+      await _repository.addLinkedAccount(
+        method: method,
+        accountHolderName:
+        accountHolderName,
+        bankName: bankName,
+        accountNumber: accountNumber,
+        routingNumber: routingNumber,
+        address: address,
+        cardNumber: cardNumber,
+      );
+
+      await loadLinkedAccounts(
+        method: method,
+      );
+
+      return true;
+    } catch (e) {
+      debugPrint(
+        "Add Linked Account Error: $e",
+      );
+
+      return false;
+    } finally {
+      isAddLinkedAccountLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> updateLinkedAccount({
+    required int id,
+    required String accountHolderName,
+    required String bankName,
+    required String method,
+  }) async {
+    try {
+      isUpdateLinkedAccountLoading = true;
+      notifyListeners();
+
+      await _repository.updateLinkedAccount(
+        id: id,
+        accountHolderName:
+        accountHolderName,
+        bankName: bankName,
+      );
+
+      await loadLinkedAccounts(
+        method: method,
+      );
+
+      return true;
+    } catch (e) {
+      debugPrint(
+        "Update Linked Account Error: $e",
+      );
+
+      return false;
+    } finally {
+      isUpdateLinkedAccountLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> deleteLinkedAccount({
+    required int id,
+    required String method,
+  }) async {
+    try {
+      isDeleteLinkedAccountLoading = true;
+      notifyListeners();
+
+      await _repository.deleteLinkedAccount(id);
+
+      if (selectedLinkedAccount?.id == id) {
+        selectedLinkedAccount = null;
+      }
+
+      await loadLinkedAccounts(
+        method: method,
+      );
+
+      return true;
+    } catch (e) {
+      debugPrint(
+        "Delete Linked Account Error: $e",
+      );
+
+      return false;
+    } finally {
+      isDeleteLinkedAccountLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<bool> setDefaultLinkedAccount({
+    required int id,
+    required String method,
+  }) async {
+    try {
+      isSetDefaultLinkedAccountLoading = true;
+      notifyListeners();
+
+      await _repository.setDefaultLinkedAccount(
+        id,
+      );
+
+      await loadLinkedAccounts(
+        method: method,
+      );
+
+      return true;
+    } catch (e) {
+      debugPrint(
+        "Set Default Linked Account Error: $e",
+      );
+
+
+      return false;
+    } finally {
+      isSetDefaultLinkedAccountLoading = false;
+      notifyListeners();
+    }
+  }
+
 
   @override
   void dispose() {

@@ -140,6 +140,13 @@ class AppRoutes {
       '/social/professional-profile-notifications';
   static const String socialEarningsSummary = '/social/earnings-summary';
   static const String walletPage = '/walletPage';
+  static const String settings = "/settings";
+  static const String paymentMethodPage = "/paymentMethodPage";
+  static const String bankAccounts =
+      '/bank-accounts';
+
+  static const String addBankAccount =
+      '/add-bank-account';
   static const String addMoneySuccess = '/addMoneySuccess';
   static const String socialEarningsDetails = '/social/earnings-details';
   static const String socialTransactionDetail = '/social/transaction-detail';

@@ -10,6 +10,8 @@ import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/in
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/payment_method_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/withdraw_account_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/coin_transaction_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/linked_account_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/payment_method_summary_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/wallet_model.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/wallet_transaction_model.dart';
 
@@ -197,6 +199,149 @@ class WalletRepository {
 
     return ConfirmWithdrawResponse.fromJson(
       response.data["data"],
+    );
+  }
+
+
+  Future<List<PaymentMethodSummaryModel>>
+  getPaymentMethodSummary() async {
+    final response = await _dio.get(
+      ApiEndpoints.walletPaymentMethodsSummary,
+    );
+
+    debugPrint(
+      "Payment Methods Summary Status: ${response.statusCode}",
+    );
+
+    debugPrint(
+        "Payment Methods Summary Response: ${response.data}",);
+
+    final List list = response.data['data'] ?? [];
+
+    return list
+        .map(
+          (e) => PaymentMethodSummaryModel.fromJson(
+        Map<String, dynamic>.from(e),
+      ),
+    )
+        .toList();
+  }
+
+
+  Future<List<LinkedAccountModel>> getLinkedAccounts({
+    required String method,
+  }) async {
+    final response = await _dio.get(
+      ApiEndpoints.linkedAccounts,
+      queryParameters: {
+        "method": method,
+      },
+    );
+
+    final List list =
+        response.data["data"] ?? [];
+
+    return list
+        .map(
+          (e) => LinkedAccountModel.fromJson(
+        Map<String, dynamic>.from(e),
+      ),
+    )
+        .toList();
+  }
+
+  Future<LinkedAccountModel> addLinkedAccount({
+    required String method,
+    required String accountHolderName,
+    String? bankName,
+    String? accountNumber,
+    String? routingNumber,
+    String? address,
+    String? cardNumber,
+  }) async {
+    final Map<String, dynamic> data = {
+      "method": method,
+      "accountHolderName": accountHolderName,
+    };
+
+    if (bankName != null &&
+        bankName.trim().isNotEmpty) {
+      data["bankName"] = bankName;
+    }
+
+    if (accountNumber != null &&
+        accountNumber.trim().isNotEmpty) {
+      data["accountNumber"] = accountNumber;
+    }
+
+    if (routingNumber != null &&
+        routingNumber.trim().isNotEmpty) {
+      data["routingNumber"] = routingNumber;
+    }
+
+    if (address != null &&
+        address.trim().isNotEmpty) {
+      data["address"] = address;
+    }
+
+    if (cardNumber != null &&
+        cardNumber.trim().isNotEmpty) {
+      data["cardNumber"] = cardNumber;
+    }
+
+    final response = await _dio.post(
+      ApiEndpoints.linkedAccounts,
+      data: data,
+    );
+
+    return LinkedAccountModel.fromJson(
+      Map<String, dynamic>.from(
+        response.data["data"],
+      ),
+    );
+  }
+
+  Future<LinkedAccountModel> updateLinkedAccount({
+    required int id,
+    required String accountHolderName,
+    required String bankName,
+  }) async {
+    final response = await _dio.put(
+      ApiEndpoints.linkedAccountById(id),
+      data: {
+        "accountHolderName":
+        accountHolderName.trim(),
+        "bankName":
+        bankName.trim(),
+      },
+    );
+
+    return LinkedAccountModel.fromJson(
+      Map<String, dynamic>.from(
+        response.data["data"],
+      ),
+    );
+  }
+
+  Future<void> deleteLinkedAccount(
+      int id,
+      ) async {
+    await _dio.delete(
+      ApiEndpoints.linkedAccountById(id),
+    );
+  }
+
+  Future<LinkedAccountModel> setDefaultLinkedAccount(
+      int id,
+      ) async {
+    final response = await _dio.patch(
+      ApiEndpoints.linkedAccountSetDefault(id),
+    );
+
+    return LinkedAccountModel.fromJson(
+      Map<String, dynamic>.from(
+        response.data["data"],
+      ),
     );
   }
 }

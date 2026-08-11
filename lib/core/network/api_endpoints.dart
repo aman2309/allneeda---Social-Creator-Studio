@@ -118,38 +118,54 @@ class ApiEndpoints {
       '/api/v2/Order_Now/getById/$orderId';
 
   // Wallet
-  static const String wallet = '/user/api/v2/wallet';
+  static const String wallet = '/payment/api/v2/payment/wallet';
   static const String walletTransactions =
-      "/user/api/v2/wallet/transactions";
+      "/payment/api/v2/payment/wallet/transactions";
+
 
   static const String walletCoins =
-      "/user/api/v2/wallet/coins";
+      "/payment/api/v2/payment/wallet/coins";
 
   static const String walletCoinTransactions =
-      "/user/api/v2/wallet/coins/transactions";
+      "/payment/api/v2/payment/wallet/coins/transactions";
 
   /// Add Money
   static const String walletPaymentMethods =
-      "/user/api/v2/wallet/payment-methods";
+      "/payment/api/v2/payment/wallet/payment-methods";
 
   static const String initiateAddMoney =
-      "/user/api/v2/wallet/add-money";
+      "/payment/api/v2/payment/wallet/add-money";
 
   static const String confirmAddMoney =
-      "/user/api/v2/wallet/add-money/confirm";
+      "/payment/api/v2/payment/wallet/add-money/confirm";
 
   static const String rechargeCoins =
-      "/user/api/v2/wallet/coins/recharge";
+      "/payment/api/v2/payment/wallet/coins/recharge";
 
   /// Withdraw Money
   static const String withdrawAccounts =
-      "/user/api/v2/wallet/withdraw/accounts";
+      "/payment/api/v2/payment/wallet/withdraw/accounts";
 
   static const String initiateWithdraw =
-      "/user/api/v2/wallet/withdraw";
+      "/payment/api/v2/payment/wallet/withdraw";
 
   static const String confirmWithdraw =
-      "/user/api/v2/wallet/withdraw/confirm";
+      "/payment/api/v2/payment/wallet/withdraw/confirm";
+
+  static const String walletPaymentMethodsSummary =
+      "/payment/api/v2/payment/wallet/linked-accounts/summary";
+
+  static const String linkedAccounts =
+      "/payment/api/v2/payment/wallet/linked-accounts";
+
+  static String linkedAccountById(int id) =>
+      "/payment/api/v2/payment/wallet/linked-accounts/$id";
+
+  static String linkedAccountSetDefault(int id) =>
+      "/payment/api/v2/payment/wallet/linked-accounts/$id/default";
+
+  static const String paypalConnect =
+      "/payment/api/v2/payment/wallet/linked-accounts/paypal/connect";
 
   // Payment Methods endpoints
   static const String getPaymentMethodsByAuth =
@@ -158,9 +174,10 @@ class ApiEndpoints {
 
   // Stripe Payment endpoints
   static const String createStripePaymentIntent =
-      '/user/api/v2/stripe/create-payment-intent';
+      '/payment/api/v2/payment/stripe/create-payment-intent';
   static const String confirmStripePaymentIntent =
-      '/user/api/v2/stripe/confirm-payment-intent';
+      '/payment/api/v2/payment/stripe/confirm-payment-intent';
+
 
   // Privacy Policy endpoints
   static const String privacyPolicies = '/user/api/v2/Privacy_Policy/getAll';

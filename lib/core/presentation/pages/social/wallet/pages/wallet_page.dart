@@ -51,8 +51,8 @@ class _WalletPageState extends State<WalletPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
 
                 padding: EdgeInsets.only(
-                  left: 20.w,
-                  right: 20.w,
+                  left: 12.w,
+                  right: 12.w,
                   top: 10.h,
                   bottom: 40.h,
                 ),
@@ -75,7 +75,7 @@ class _WalletPageState extends State<WalletPage> {
                       controller.toggleBalance,
                     ),
 
-                    SizedBox(height: 20.h),
+                    SizedBox(height: 12.h),
 
                     WalletCoinCard(
                       coins: controller.wallet?.coins ?? 0,
@@ -89,51 +89,59 @@ class _WalletPageState extends State<WalletPage> {
 
                     ),
 
-                    SizedBox(height: 30.h),
+                    SizedBox(height: 12.h),
 
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        WalletActionButton(
-                          image: "assets/images/add_money.png",
-                          title: "Add money",
-                          onTap: () {
-                            // AppRoutes.paymentMethods;
-                            context.push(
-                              AppRoutes.addMoney,
-                            );
-                          },
+                        Expanded(
+                          child: WalletActionButton(
+                            image: "assets/images/add_money.png",
+                            title: "Add money",
+                            subtitle: "Top up your wallet.",
+                            onTap: () {
+                              context.push(AppRoutes.addMoney);
+                            },
+                          ),
                         ),
 
-                        WalletActionButton(
-                          image: "assets/images/withdraw.png",
-                          title: "Withdraw",
-                          onTap: () {
-                            context.push(AppRoutes.withdraw);
-                          },
+                        SizedBox(width: 8.w),
+
+                        Expanded(
+                          child: WalletActionButton(
+                            image: "assets/images/withdraw.png",
+                            title: "Withdraw",
+                            subtitle: "Transfer to bank",
+                            onTap: () {
+                              context.push(AppRoutes.withdraw);
+                            },
+                          ),
                         ),
 
-                        WalletActionButton(
-                          image: "assets/images/send_money.png",
-                          title: "Send money",
-                          onTap: () {},
-                        ),
+                        SizedBox(width: 8.w),
 
-                        WalletActionButton(
-                          image: "assets/images/request.png",
-                          title: "Request",
-                          onTap: () {},
+                        Expanded(
+                          child: WalletActionButton(
+                            image: "assets/images/transactions.png",
+                            title: "Transactions",
+                            subtitle: "View history",
+                            onTap: () {
+                              context.push(
+                                AppRoutes.walletTransactions,
+                              );
+                            },
+                          ),
                         ),
                       ],
                     ),
-                    SizedBox(height: 24.h),
+                    // SizedBox(height: 24.h),
+                    //
+                    // WalletRequestCard(
+                    //   count: 2,
+                    //   onTap: () {},
+                    // ),
 
-                    WalletRequestCard(
-                      count: 2,
-                      onTap: () {},
-                    ),
-
-                    SizedBox(height: 32.h),
+                    SizedBox(height: 12.h),
 
                     Row(
                       children: [
@@ -176,7 +184,7 @@ class _WalletPageState extends State<WalletPage> {
                       ],
                     ),
 
-                    SizedBox(height: 20.h),
+                    SizedBox(height: 12.h),
 
                     if (controller.walletTransactions.isEmpty)
 
@@ -234,7 +242,6 @@ class _WalletPageState extends State<WalletPage> {
                           );
                         },
                       ),
-
                     SizedBox(height: 30.h),
                   ],
                 ),
@@ -279,6 +286,9 @@ class _WalletPageState extends State<WalletPage> {
             alignment: Alignment.centerRight,
             child: GestureDetector(
               onTap: () {
+                context.push(
+                  AppRoutes.settings,
+                );
               },
 
               child: Container(
@@ -309,7 +319,7 @@ class _WalletPageState extends State<WalletPage> {
     switch (category) {
 
       case "add_money":
-        return "assets/images/add_money.png";
+        return "assets/images/add.png";
 
       case "withdraw":
         return "assets/images/withdraw.png";

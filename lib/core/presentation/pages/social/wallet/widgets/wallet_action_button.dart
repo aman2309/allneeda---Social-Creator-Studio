@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
-
 class WalletActionButton extends StatelessWidget {
   const WalletActionButton({
     super.key,
     required this.image,
     required this.title,
     required this.onTap,
+    this.subtitle,
   });
 
   final String image;
   final String title;
+  final String? subtitle;
   final VoidCallback onTap;
 
   @override
@@ -20,47 +21,64 @@ class WalletActionButton extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(50.r),
+        borderRadius: BorderRadius.circular(16.r),
         onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 4.h),
+        child: Container(
+          width: double.infinity,
+          height: 122.h,
+          padding: EdgeInsets.symmetric(
+            horizontal: 8.w,
+            vertical: 0.h,
+          ),
+          decoration: BoxDecoration(
+            color: const Color(0xff111111),
+            borderRadius: BorderRadius.circular(16.r),
+          ),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 60.w,
-                height: 60.w,
-                decoration: BoxDecoration(
-                  color: const Color(0xff171717),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xff313131),
-                    width: 1.4,
-                  ),
-                ),
-                child: Center(
-                  child: Image.asset(
-                    image,
-                    width: 24.w,
-                    height: 24.w,
-                    fit: BoxFit.contain,
-                  ),
+              // Icon
+              SizedBox(
+                width: 58.w,
+                height: 58.w,
+                child: Image.asset(
+                  image,
+                  fit: BoxFit.contain,
                 ),
               ),
 
-              SizedBox(height: 12.h),
+              // SizedBox(height: 8.h),
 
+              // Title
               Text(
                 title,
                 textAlign: TextAlign.center,
-                maxLines: 2,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.bodyMedium.copyWith(
                   color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13.sp,
-                  height: 1.25,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12.sp,
+                  height: 1.2,
                 ),
               ),
+
+              // SizedBox(height: 7.h),
+
+              // Subtitle
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: const Color(0xffA6A6A6),
+                    fontWeight: FontWeight.w400,
+                    fontSize: 9.sp,
+                    height: 1.2,
+                  ),
+                ),
             ],
           ),
         ),
