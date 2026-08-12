@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/wallet/payments/models/confirm_add_money_response.dart';
 
@@ -276,10 +278,14 @@ class AddMoneySuccessPage extends StatelessWidget {
       height: 50.h,
       child: ElevatedButton(
         onPressed: () async {
-          Navigator.of(context).pop(
-                (route) => route.isFirst,
-          );
-          Navigator.pop(context);
+
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            final timestamp = DateTime.now().millisecondsSinceEpoch;
+            context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
+          }
+
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xffF9246B),

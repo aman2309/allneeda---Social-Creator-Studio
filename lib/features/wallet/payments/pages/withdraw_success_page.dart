@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/wallet/payments/models/confirm_withdraw_response.dart';
 
@@ -48,7 +50,7 @@ class WithdrawSuccessPage extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(height: 28.h),
+              SizedBox(height: 20.h),
 
               Text(
                 "\$${transaction.amount.toStringAsFixed(2)}",
@@ -65,14 +67,14 @@ class WithdrawSuccessPage extends StatelessWidget {
                 "withdraw successfully to your ${account.label}",
                 style: AppTypography.bodyMedium.copyWith(
                   color: Colors.white54,
-                  fontSize: 16.sp,
+                  fontSize: 13.sp,
                 ),
               ),
 
-              SizedBox(height: 42.h),
+              SizedBox(height: 30.h),
 
               _detailCard(),
-              SizedBox(height: 30.h),
+              SizedBox(height: 20.h),
 
               _doneButton(context),
 
@@ -117,8 +119,8 @@ class WithdrawSuccessPage extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        horizontal: 20.w,
-        vertical: 22.h,
+        horizontal: 12.w,
+        vertical: 18.h,
       ),
       decoration: BoxDecoration(
         color: const Color(0xff171717),
@@ -257,11 +259,14 @@ class WithdrawSuccessPage extends StatelessWidget {
       width: double.infinity,
       height: 50.h,
       child: ElevatedButton(
-        onPressed: () async {
-          Navigator.of(context).pop(
-                (route) => route.isFirst,
-          );
-          Navigator.pop(context);
+        onPressed: () {
+          if (!context.mounted) return;
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            final timestamp = DateTime.now().millisecondsSinceEpoch;
+            context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
+          }
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xffF9246B),

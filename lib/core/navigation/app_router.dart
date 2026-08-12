@@ -1801,24 +1801,53 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.withdrawReview,
-        builder: (_, __) {
+        builder: (_, state) {
+          final response =
+          state.extra as ConfirmWithdrawResponse;
+
           return ChangeNotifierProvider(
             create: (_) => di.sl<WalletController>(),
-            child: const WithdrawReviewPage(),
+            child: WithdrawReviewPage(
+              response: response,
+            ),
           );
         },
       ),
 
 
+      // GoRoute(
+      //   path: AppRoutes.withdrawSuccess,
+      //   builder: (context, state) {
+      //     final extra = state.extra;
+      //     return WithdrawSuccessPage(
+      //       response: state.extra as ConfirmWithdrawResponse,
+      //     );
+      //   },
+      // ),
       GoRoute(
         path: AppRoutes.withdrawSuccess,
         builder: (context, state) {
+          final extra = state.extra;
+
+          if (extra is! ConfirmWithdrawResponse) {
+            return const Scaffold(
+              backgroundColor: Colors.black,
+              body: Center(
+                child: Text(
+                  "Withdrawal details unavailable",
+                  style: TextStyle(
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            );
+          }
+
           return WithdrawSuccessPage(
-            response: state.extra as ConfirmWithdrawResponse,
+            response: extra,
           );
         },
       ),
-
       GoRoute(
         path: AppRoutes.savedAddresses,
         name: 'savedAddresses',

@@ -399,17 +399,14 @@ class _WithdrawPinPageState
                   ? null
                   : () async {
 
-                final success =
-                await controller.confirmWithdraw(
-                  transactionId:
-                  widget.args.transactionId,
+                final success = await controller.confirmWithdraw(
+                  transactionId: widget.args.transactionId,
                 );
 
                 if (!mounted) return;
 
                 if (!success) {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(
+                  ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
                         "Unable to confirm withdrawal. Please check your PIN and try again.",
@@ -420,9 +417,23 @@ class _WithdrawPinPageState
                   return;
                 }
 
+                final response = controller.confirmWithdrawResponse;
+
+                if (response == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        "Withdrawal completed, but review details could not be loaded.",
+                      ),
+                    ),
+                  );
+
+                  return;
+                }
 
                 context.push(
                   AppRoutes.withdrawReview,
+                  extra: response,
                 );
               },
               child:

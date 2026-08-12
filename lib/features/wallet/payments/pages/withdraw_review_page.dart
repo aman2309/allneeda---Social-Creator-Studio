@@ -5,12 +5,18 @@ import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/wallet/controller/wallet_controller.dart';
+import 'package:mr_amani_customer_app/features/wallet/payments/models/confirm_withdraw_response.dart';
 import 'package:provider/provider.dart';
 
 import 'package:slide_to_act/slide_to_act.dart';
 
 class WithdrawReviewPage extends StatefulWidget {
-  const WithdrawReviewPage({super.key});
+  final ConfirmWithdrawResponse response;
+
+  const WithdrawReviewPage({
+    super.key,
+    required this.response,
+  });
 
   @override
   State<WithdrawReviewPage> createState() => _WithdrawReviewPageState();
@@ -23,16 +29,11 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
     return Consumer<WalletController>(
       builder: (_, controller, __) {
 
-        final transaction =
-            controller.confirmWithdrawResponse!.transaction;
+        final response = widget.response;
 
-        final account =
-            controller.confirmWithdrawResponse!
-                .receivingAccount;
-
-        final wallet =
-            controller.confirmWithdrawResponse!
-                .wallet;
+        final transaction = response.transaction;
+        final account = response.receivingAccount;
+        final wallet = response.wallet;
 
         return Scaffold(
           backgroundColor: Colors.black,
@@ -140,69 +141,74 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        vertical: 26.h,
+        horizontal: 18.w,
+        vertical: 18.h,
       ),
       decoration: BoxDecoration(
         color: const Color(0xff171717),
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
           color: const Color(0xff2A2A2A),
+          width: 1,
         ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           Text(
-            "Withdraw Amount",
+            "Withdraw amount",
             style: AppTypography.bodyMedium.copyWith(
               color: Colors.white60,
               fontSize: 15.sp,
+              fontWeight: FontWeight.w400,
             ),
           ),
 
-          SizedBox(height: 14.h),
+          SizedBox(height: 12.h),
 
           Text(
             "\$${amount.toStringAsFixed(2)}",
             style: AppTypography.bodyMedium.copyWith(
               color: Colors.white,
+              fontSize: 28.sp,
               fontWeight: FontWeight.w700,
-              fontSize: 38.sp,
+              height: 1.0,
             ),
           ),
         ],
       ),
     );
   }
-
   Widget _buildBalanceCard(
       double balance,
       ) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(20.w),
+      padding: EdgeInsets.symmetric(
+        horizontal: 18.w,
+        vertical: 16.h,
+      ),
       decoration: BoxDecoration(
         color: const Color(0xff171717),
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
           color: const Color(0xff2A2A2A),
+          width: 1,
         ),
       ),
       child: Row(
         children: [
-
           Container(
             width: 54.w,
             height: 54.w,
             decoration: BoxDecoration(
               color: const Color(0xff2B1633),
-              borderRadius:
-              BorderRadius.circular(14.r),
+              borderRadius: BorderRadius.circular(14.r),
             ),
             child: Icon(
               Icons.account_balance_wallet_outlined,
               color: const Color(0xffFF1D73),
-              size: 28.w,
+              size: 27.w,
             ),
           ),
 
@@ -210,19 +216,18 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
 
           Expanded(
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 Text(
                   "Available Balance",
                   style: AppTypography.bodyMedium.copyWith(
                     color: Colors.white60,
                     fontSize: 14.sp,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
 
-                SizedBox(height: 6.h),
+                SizedBox(height: 5.h),
 
                 Text(
                   "\$${balance.toStringAsFixed(2)}",
@@ -230,6 +235,7 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
                     color: Colors.white,
                     fontSize: 20.sp,
                     fontWeight: FontWeight.w700,
+                    height: 1.0,
                   ),
                 ),
               ],
@@ -244,32 +250,31 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
   Widget _buildAccountCard(
       dynamic account,
       ) {
-    IconData icon = Icons.credit_card;
+    IconData icon = Icons.credit_card_outlined;
 
     switch (account.method) {
       case "bank_transfer":
-        icon = Icons.account_balance;
+        icon = Icons.account_balance_outlined;
         break;
 
       case "bank_card":
-        icon = Icons.credit_card;
+        icon = Icons.credit_card_outlined;
         break;
 
       case "paypal":
-        icon = Icons.paypal;
+        icon = Icons.account_balance_wallet_outlined;
         break;
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         Text(
           "Receiving Account",
           style: AppTypography.bodyMedium.copyWith(
             color: Colors.white,
+            fontSize: 15.sp,
             fontWeight: FontWeight.w700,
-            fontSize: 18.sp,
           ),
         ),
 
@@ -277,29 +282,31 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
 
         Container(
           width: double.infinity,
-          padding: EdgeInsets.all(18.w),
+          padding: EdgeInsets.symmetric(
+            horizontal: 12.w,
+            vertical: 12.h,
+          ),
           decoration: BoxDecoration(
             color: const Color(0xff171717),
             borderRadius: BorderRadius.circular(20.r),
             border: Border.all(
               color: const Color(0xff2A2A2A),
+              width: 1,
             ),
           ),
           child: Row(
             children: [
-
               Container(
                 width: 62.w,
                 height: 62.w,
                 decoration: BoxDecoration(
                   color: const Color(0xff2B1633),
-                  borderRadius:
-                  BorderRadius.circular(16.r),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: Icon(
                   icon,
                   color: const Color(0xffFF1D73),
-                  size: 28.w,
+                  size: 29.w,
                 ),
               ),
 
@@ -307,16 +314,16 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
 
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     Text(
                       account.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.bodyMedium.copyWith(
                         color: Colors.white,
-                        fontWeight: FontWeight.w700,
                         fontSize: 17.sp,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
 
@@ -324,25 +331,30 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
 
                     Text(
                       account.maskedNumber,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.bodyMedium.copyWith(
                         color: Colors.white60,
                         fontSize: 15.sp,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
 
-                    if (account.brand != null)
-                      Padding(
-                        padding: EdgeInsets.only(
-                          top: 4.h,
-                        ),
-                        child: Text(
-                          account.brand!,
-                          style: AppTypography.bodyMedium.copyWith(
-                            color: const Color(0xffFF1D73),
-                            fontSize: 13.sp,
-                          ),
+                    if (account.brand != null &&
+                        account.brand.toString().isNotEmpty) ...[
+                      SizedBox(height: 3.h),
+
+                      Text(
+                        account.brand.toString(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: const Color(0xffFF1D73),
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -353,7 +365,61 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
     );
   }
 
-
+  // Widget _buildSlideButton(
+  //     WalletController controller,
+  //     ) {
+  //   return SafeArea(
+  //     top: false,
+  //     child: Container(
+  //       padding: EdgeInsets.fromLTRB(
+  //         20.w,
+  //         10.h,
+  //         20.w,
+  //         20.h,
+  //       ),
+  //       decoration: const BoxDecoration(
+  //         color: Colors.black,
+  //       ),
+  //       child: SizedBox(
+  //         height: 52.h,
+  //         child: SlideAction(
+  //           borderRadius: 18.r,
+  //           elevation: 0,
+  //           outerColor: const Color(0xffFF1D73),
+  //           innerColor: Colors.white,
+  //           sliderButtonIcon: const Icon(
+  //             Icons.double_arrow,
+  //             color: Color(0xffFF1D73),
+  //           ),
+  //           text: "Slide to Send",
+  //           textStyle: AppTypography.bodyMedium.copyWith(
+  //             color: Colors.white,
+  //             fontSize: 18.sp,
+  //             fontWeight: FontWeight.w700,
+  //           ),
+  //           submittedIcon: const Icon(
+  //             Icons.check,
+  //             color: Color(0xffFF1D73),
+  //           ),
+  //           onSubmit: () async {
+  //
+  //             /// Refresh wallet
+  //             await controller.loadWallet();
+  //
+  //             if (!mounted) return;
+  //
+  //             context.go(
+  //               AppRoutes.withdrawSuccess,
+  //               extra: widget.response,
+  //             );
+  //
+  //             return;
+  //           },
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
   Widget _buildSlideButton(
       WalletController controller,
       ) {
@@ -366,42 +432,44 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
           20.w,
           20.h,
         ),
-        decoration: const BoxDecoration(
-          color: Colors.black,
-        ),
+        color: Colors.black,
         child: SizedBox(
-          height: 52.h,
+          height: 58.h,
           child: SlideAction(
             borderRadius: 18.r,
             elevation: 0,
-            outerColor: const Color(0xffFF1D73),
-            innerColor: Colors.white,
-            sliderButtonIcon: const Icon(
-              Icons.arrow_forward,
-              color: Color(0xffFF1D73),
+
+            outerColor: const Color(0xff202020),
+            innerColor: const Color(0xffFF1D73),
+
+            sliderButtonIcon: Icon(
+              Icons.double_arrow_rounded,
+              color: Colors.white,
+              size: 25.w,
             ),
-            text: "Slide to Send",
+
+            text: "Slide to send",
+
             textStyle: AppTypography.bodyMedium.copyWith(
               color: Colors.white,
               fontSize: 18.sp,
               fontWeight: FontWeight.w700,
             ),
+
             submittedIcon: const Icon(
               Icons.check,
-              color: Color(0xffFF1D73),
+              color: Colors.white,
             ),
-            onSubmit: () async {
 
-              /// Refresh wallet
+            onSubmit: () async {
               await controller.loadWallet();
 
               if (!mounted) return;
 
               context.go(
                 AppRoutes.withdrawSuccess,
+                extra: widget.response,
               );
-
-              return;
             },
           ),
         ),

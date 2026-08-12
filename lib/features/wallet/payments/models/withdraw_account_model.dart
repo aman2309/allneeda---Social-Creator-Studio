@@ -19,7 +19,7 @@ class WithdrawAccountModel {
       Map<String, dynamic> json,
       ) {
     return WithdrawAccountModel(
-      id: json["id"],
+      id: json["id"] ?? 0,
       method: json["method"] ?? "",
       label: json["label"] ?? "",
       maskedNumber: json["maskedNumber"] ?? "",
