@@ -144,9 +144,14 @@ class AppRoutes {
   static const String paymentMethodPage = "/paymentMethodPage";
   static const String bankAccounts =
       '/bank-accounts';
-
   static const String addBankAccount =
       '/add-bank-account';
+
+  static const String bankCards = '/bank-cards';
+
+  static const String addBankCard = '/add-bank-card';
+  static const String paymentConnection =
+      '/payment-connection';
   static const String addMoneySuccess = '/addMoneySuccess';
   static const String socialEarningsDetails = '/social/earnings-details';
   static const String socialTransactionDetail = '/social/transaction-detail';

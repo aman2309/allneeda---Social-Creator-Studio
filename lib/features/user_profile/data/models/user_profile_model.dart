@@ -152,9 +152,9 @@ class UserProfileModel extends UserProfile {
           ? DateTime.tryParse(json['updated_at'] as String)
           : null,
       addresses: json['addresses'] as List<dynamic>?,
-      wallet: json['wallet'] != null
-          ? WalletModel.fromJson(json['wallet'] as Map<String, dynamic>)
-          : null,
+      // wallet: json['wallet'] != null
+      //     ? WalletModel.fromJson(json['wallet'] as Map<String, dynamic>)
+      //     : null,
       bio: json['Bio'] as String? ?? json['bio'] as String?,
       email: json['Email'] as String? ?? json['email'] as String?,
       address: json['address'] as String?,
@@ -246,7 +246,7 @@ class UserProfileModel extends UserProfile {
       if (createdAt != null) 'created_at': createdAt?.toIso8601String(),
       if (updatedAt != null) 'updated_at': updatedAt?.toIso8601String(),
       if (addresses != null) 'addresses': addresses,
-      if (wallet != null) 'wallet': (wallet as WalletModel).toJson(),
+      // if (wallet != null) 'wallet': (wallet as WalletModel).toJson(),
       if (bio != null) 'Bio': bio,
       if (email != null) 'Email': email,
       if (address != null) 'address': address,

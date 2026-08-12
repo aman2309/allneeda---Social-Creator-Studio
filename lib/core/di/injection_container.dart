@@ -1,7 +1,5 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/controller/wallet_controller.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/repository/wallet_repository.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/delete_user.dart';
 import 'package:mr_amani_customer_app/features/live/data/repositories/live_gift_repository_impl.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/live_goal_provider.dart';
@@ -11,6 +9,8 @@ import 'package:mr_amani_customer_app/features/stripe_payment_social/data/reposi
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/repositories/stripe_payment_repository.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/confirm_stripe_payment_intent.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/create_stripe_payment_intent.dart';
+import 'package:mr_amani_customer_app/features/wallet/controller/wallet_controller.dart';
+import 'package:mr_amani_customer_app/features/wallet/repository/wallet_repository.dart';
 import 'package:mr_amani_customer_app/update_pin_status.dart';
 
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';

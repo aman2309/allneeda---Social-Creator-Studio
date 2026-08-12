@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/network/api_client.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/presentation/models/gift_card_recharge_model.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/controller/wallet_controller.dart';
+import 'package:mr_amani_customer_app/features/wallet/controller/wallet_controller.dart';
 import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 

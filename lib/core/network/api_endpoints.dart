@@ -164,8 +164,17 @@ class ApiEndpoints {
   static String linkedAccountSetDefault(int id) =>
       "/payment/api/v2/payment/wallet/linked-accounts/$id/default";
 
-  static const String paypalConnect =
-      "/payment/api/v2/payment/wallet/linked-accounts/paypal/connect";
+  // =========================================================
+  // WALLET PAYMENT METHOD CONNECT / DISCONNECT
+  // =========================================================
+
+  static const String paypalMethod = "paypal";
+
+  static const String applePayMethod = "apple_pay";
+
+  static const String googlePayMethod = "google_pay";
+  static String paymentMethodConnect(String method) =>
+      "/payment/api/v2/payment/wallet/linked-accounts/$method/connect";
 
   // Payment Methods endpoints
   static const String getPaymentMethodsByAuth =
