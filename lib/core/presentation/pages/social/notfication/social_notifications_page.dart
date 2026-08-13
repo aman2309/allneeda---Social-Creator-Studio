@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/entities/notification.dart'
     as notification_entity;
 import 'package:mr_amani_customer_app/features/notifications/presentation/providers/notification_provider.dart';

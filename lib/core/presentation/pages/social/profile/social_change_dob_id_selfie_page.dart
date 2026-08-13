@@ -173,7 +173,7 @@ class _SocialChangeDobIdSelfiePageState
                       width: 40.w,
                       height: 40.w,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.25),
+                        color: Colors.white.withValues(alpha: 0.25),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -245,7 +245,7 @@ class _SocialChangeDobIdSelfiePageState
                               AppColors.dashboardOrange,
                             ],
                           ),
-                    color: _isCapturing ? Colors.white.withOpacity(0.3) : null,
+                    color: _isCapturing ? Colors.white.withValues(alpha: 0.3) : null,
                   ),
                   child: _isCapturing
                       ? SizedBox(
@@ -275,7 +275,7 @@ class _SocialChangeDobIdSelfiePageState
             Icon(
               Icons.camera_alt_outlined,
               size: 80.w,
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha: 0.5),
             ),
             SizedBox(height: 16.h),
             Text(

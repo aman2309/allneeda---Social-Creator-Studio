@@ -329,7 +329,7 @@ class _SocialMapPageState extends State<SocialMapPage> {
                     end: Alignment.bottomCenter,
                     colors: [
                       const Color(0xFF111111),
-                      const Color(0xFF111111).withOpacity(0.0),
+                      const Color(0xFF111111).withValues(alpha: 0.0),
                     ],
                   ),
                 ),
@@ -366,7 +366,7 @@ class _SocialMapPageState extends State<SocialMapPage> {
                   height: 41.h,
                   padding: EdgeInsets.symmetric(horizontal: 10.w),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.23),
+                    color: Colors.white.withValues(alpha: 0.23),
                     borderRadius: BorderRadius.circular(14.r),
                   ),
                   child: Row(
@@ -429,7 +429,7 @@ class _SocialMapPageState extends State<SocialMapPage> {
                           height: 41.w,
                           padding: EdgeInsets.all(10.w),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.23),
+                            color: Colors.white.withValues(alpha: 0.23),
                             borderRadius: BorderRadius.circular(14.r),
                           ),
                           child: SvgPicture.asset(
@@ -681,7 +681,7 @@ class _LocationItem extends StatelessWidget {
       height: 41.h,
       padding: EdgeInsets.symmetric(horizontal: 10.w),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.09),
+        color: Colors.white.withValues(alpha: 0.09),
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: Row(
@@ -789,7 +789,7 @@ class _FriendProfileBottomSheet extends StatelessWidget {
                       style: AppTypography.bodyMedium.copyWith(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w400,
-                        color: Colors.white.withOpacity(0.57),
+                        color: Colors.white.withValues(alpha: 0.57),
                         letterSpacing: 0.2.sp,
                         height: 1.4,
                       ),
@@ -804,7 +804,7 @@ class _FriendProfileBottomSheet extends StatelessWidget {
                           '${friend.followerCount} followers',
                           style: AppTypography.bodySmall.copyWith(
                             fontSize: 12.sp,
-                            color: Colors.white.withOpacity(0.7),
+                            color: Colors.white.withValues(alpha: 0.7),
                           ),
                         ),
                       if (friend.followerCount != null &&
@@ -812,7 +812,7 @@ class _FriendProfileBottomSheet extends StatelessWidget {
                         Text(
                           ' • ',
                           style: TextStyle(
-                            color: Colors.white.withOpacity(0.7),
+                            color: Colors.white.withValues(alpha: 0.7),
                           ),
                         ),
                       if (friend.followingCount != null)
@@ -820,7 +820,7 @@ class _FriendProfileBottomSheet extends StatelessWidget {
                           '${friend.followingCount} following',
                           style: AppTypography.bodySmall.copyWith(
                             fontSize: 12.sp,
-                            color: Colors.white.withOpacity(0.7),
+                            color: Colors.white.withValues(alpha: 0.7),
                           ),
                         ),
                     ],

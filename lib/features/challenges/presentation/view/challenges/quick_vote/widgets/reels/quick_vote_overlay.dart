@@ -19,7 +19,7 @@ class QuickVoteOverlay extends StatelessWidget {
 
     final totalVotes = options.fold<int>(
       0,
-          (sum, e) => sum + (e.voteCount ?? 0),
+          (sum, e) => sum + (e.voteCount),
     );
 
     return Column(
@@ -65,7 +65,7 @@ class QuickVoteOverlay extends StatelessWidget {
             width: 80,
             height: 38.h,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.12),
+              color: Colors.white.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
                 color: Colors.white24,
@@ -88,7 +88,7 @@ class QuickVoteOverlay extends StatelessWidget {
         ...List.generate(options.length, (index) {
           final option = options[index];
 
-          final voteCount = option.voteCount ?? 0;
+          final voteCount = option.voteCount;
 
           final percent = totalVotes == 0
               ? 0.0
@@ -136,7 +136,7 @@ class QuickVoteOverlay extends StatelessWidget {
 
                     Expanded(
                       child: Text(
-                        option.text ?? "",
+                        option.text,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 14.sp,

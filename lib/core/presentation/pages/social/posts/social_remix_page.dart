@@ -65,7 +65,7 @@ class _SocialRemixPageState extends State<SocialRemixPage> {
               width: 40.w,
               height: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(1000.r),
               ),
               child: Icon(
@@ -501,7 +501,7 @@ class _SocialRemixPageState extends State<SocialRemixPage> {
         height: 46.w,
         padding: EdgeInsets.all(10.w),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.23),
+          color: Colors.white.withValues(alpha: 0.23),
           borderRadius: BorderRadius.circular(14.r),
         ),
         child: SvgPicture.asset(

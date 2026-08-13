@@ -328,7 +328,7 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
                   end: Alignment.bottomCenter,
                   colors: [
                     const Color(0xFF111111),
-                    const Color(0xFF111111).withOpacity(0),
+                    const Color(0xFF111111).withValues(alpha: 0),
                   ],
                 ),
               ),
@@ -395,7 +395,7 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.3),
+                      color: Colors.black.withValues(alpha: 0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -427,7 +427,7 @@ class _SocialLocationSelectPageState extends State<SocialLocationSelectPage> {
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha: 0.3),
                     blurRadius: 10,
                     offset: const Offset(0, -2),
                   ),

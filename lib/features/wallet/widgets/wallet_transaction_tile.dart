@@ -130,7 +130,7 @@ class WalletTransactionTile extends StatelessWidget {
 
             if (showDivider)
               Divider(
-                color: Colors.white.withOpacity(.06),
+                color: Colors.white.withValues(alpha: .06),
                 height: 1,
                 thickness: 1,
               ),

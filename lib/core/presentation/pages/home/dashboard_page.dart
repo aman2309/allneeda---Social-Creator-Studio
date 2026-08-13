@@ -1190,8 +1190,8 @@ class _DashboardPageState extends State<DashboardPage>
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  Colors.black.withOpacity(0.85),
-                                  Colors.black.withOpacity(0.0),
+                                  Colors.black.withValues(alpha: 0.85),
+                                  Colors.black.withValues(alpha: 0.0),
                                 ],
                               ),
                             ),
@@ -1409,7 +1409,6 @@ class _StoriesBar extends StatelessWidget {
   final List<_StoryData> stories;
   final List<UserStoryGroup> allUserStories;
   // static const Color _storyBorderColor = Color(0xFFFF467E);
-  static const Color _storyBorderColor = Color(0xFF51A2FF);
 
   @override
   Widget build(BuildContext context) {
@@ -1871,8 +1870,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   bool _isEmojiPickerOpen = false;
   bool _showHeartAnimation = false;
   bool _showDoubleTapHeartOverlay = false;
-  bool _isCaptionExpanded = false;
-  bool _isTitleExpanded = false; // ✅ ADD THIS
+// ✅ ADD THIS
   bool _isExpanded = false; // ✅ only ONE
 
   bool _isSoundEnabled = true;
@@ -1885,7 +1883,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   double _dragProgress = 0.0;
   bool _showSeekUI = false;
 
-  bool _isVideoLoading = true;
   Stopwatch? _visibleFirstFrameStopwatch;
   bool _firstFrameMetricSent = false;
   bool _hasRenderedFirstFrame = false;
@@ -1898,7 +1895,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   Timer? _videoInitRetryDebounce;
   bool _isAudioInitInProgress = false;
   int _audioInitGeneration = 0;
-  bool _isOffline = false;
   StreamSubscription? _connectivitySub;
 
   // bool get _showNextVideoLoader {
@@ -1914,28 +1910,11 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   //       !_isOffline;
   // }
 
-  bool get _showNextVideoLoader {
-    final currentIndex = widget.currentVideoIndexNotifier.value;
-
-    return widget.cardIndex == currentIndex &&
-        _isVideoInitInProgress &&
-        !_isVideoInitialized;
-  }
 
   List<ReelVoteOption> get _quickVoteOptions {
     return widget.data.options ?? const [];
   }
 
-  double _votePercent(int voteCount) {
-    final total = _quickVoteOptions.fold<int>(
-      0,
-      (sum, e) => sum + (e.voteCount ?? 0),
-    );
-
-    if (total == 0) return 0;
-
-    return voteCount / total;
-  }
 
   Future<void> _openQuickVoteSheet() async {
     if (_quickVoteOptions.isEmpty) return;
@@ -2022,7 +2001,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         ? Get.find<ChallengeController>()
         : Get.put(ChallengeController());
 
-    final success = await controller.voteRatingChallenge(
+    await controller.voteRatingChallenge(
       challengeId: widget.data.realPostId ?? 0,
       starRating: rating,
     );
@@ -2065,7 +2044,8 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       builder: (_) {
         return TextReplyBottomSheet(
           onSubmit: (text) async {
-            final controller = Get.isRegistered<ChallengeController>()
+            final controller =
+            Get.isRegistered<ChallengeController>()
                 ? Get.find<ChallengeController>()
                 : Get.put(ChallengeController());
 
@@ -2099,7 +2079,8 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       builder: (_) {
         return MediaReplyBottomSheet(
           onSubmit: (file, type) async {
-            final controller = Get.isRegistered<ChallengeController>()
+            final controller =
+            Get.isRegistered<ChallengeController>()
                 ? Get.find<ChallengeController>()
                 : Get.put(ChallengeController());
 
@@ -2144,7 +2125,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
 
   void muteAllFeedAudio() {
     try {
-      final elements = context.findAncestorRenderObjectOfType<RenderObject>();
+      context.findAncestorRenderObjectOfType<RenderObject>();
       // 🔴 simpler approach below instead
     } catch (_) {}
   }
@@ -2277,7 +2258,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
           duration: const Duration(milliseconds: 200),
           height: _showSeekUI ? 8.h : 3.h,
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.25),
+            color: Colors.white.withValues(alpha: 0.25),
             borderRadius: BorderRadius.circular(4.r),
           ),
           child: LayoutBuilder(
@@ -2392,17 +2373,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     return painter.didExceedMaxLines;
   }
 
-  /// Bottom offset for profile + caption block
-  double _profileAndCaptionBottomOffset({
-    required String caption,
-    required String titleKey,
-    required bool isFirstPost,
-  }) {
-    if (!caption.trim().isNotEmpty && !titleKey.trim().isNotEmpty) {
-      return isFirstPost ? 24.h : 28.h;
-    }
-    return 24.h;
-  }
 
   bool _isLiked = false;
   bool _isSaved = false;
@@ -2504,11 +2474,9 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     widget.currentVideoIndexNotifier.addListener(_onVideoPlayingChanged);
     widget.preloadDepthNotifier.addListener(_onVideoPlayingChanged);
     _connectivitySub = Connectivity().onConnectivityChanged.listen((result) {
-      final offline = result == ConnectivityResult.none;
 
       if (mounted) {
         setState(() {
-          _isOffline = offline;
         });
       }
     });
@@ -3444,7 +3412,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       setState(() {
         _isVideoInitialized = false;
         _isVideoInitInProgress = false;
-        _isVideoLoading = true;
         _videoInitFailed = false;
         _hasRenderedFirstFrame = false;
         _resolvedVideoDuration = null;
@@ -3501,7 +3468,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     _isVideoInitInProgress = true;
     _videoInitFailed = false;
     _isVideoInitialized = false;
-    _isVideoLoading = true;
     _hasRenderedFirstFrame = false;
     _resolvedVideoDuration = null;
     _resolvedCarouselDurations.clear();
@@ -3576,7 +3542,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
 
             setState(() {
               _isVideoInitialized = true;
-              _isVideoLoading = false;
               _videoInitFailed = false;
               _videoInitAutoRetryCount = 0;
             });
@@ -3618,7 +3583,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         _isVideoInitInProgress = false;
         if (!_isVideoInitialized) {
           setState(() {
-            _isVideoLoading = false;
             _videoInitFailed = true;
           });
           _maybeRetryVideoInitWhenVisible();
@@ -3647,20 +3611,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     }
   }
 
-  Widget _buildCenterLoader() {
-    if (!_isVideoInitInProgress) {
-      return const SizedBox.shrink();
-    }
-
-    return Positioned.fill(
-      child: Container(
-        color: Colors.black26,
-        child: const Center(
-          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
-        ),
-      ),
-    );
-  }
 
   // Widget _buildBottomLoader() {
   //   /// ❌ Never show if buffering or offline
@@ -3688,22 +3638,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   //     ),
   //   );
   // }
-  Widget _buildBottomLoader() {
-    if (!_showNextVideoLoader) return const SizedBox();
-
-    return Positioned(
-      bottom: 20,
-      left: 0,
-      right: 0,
-      child: Center(
-        child: SizedBox(
-          width: 18,
-          height: 18,
-          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-        ),
-      ),
-    );
-  }
 
   /// Initialize a video controller for a specific carousel index
   Future<void> _initializeCarouselVideo(int index, String videoUrl) async {
@@ -3855,31 +3789,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     }
   }
 
-  /// Check if mute/unmute button should be shown
-  /// Show for: any video (including original sound), music posts (trackId present), or when viewing video in carousel
-  bool _shouldShowMuteButton() {
-    // Music posts (image or video with track) - always show sound toggle
-    if (widget.data.trackId != null && widget.data.trackId!.isNotEmpty) {
-      return true;
-    }
-
-    // Any video content - show sound toggle (includes original sound / no added music)
-    if (widget.data.hasVideo) {
-      // Single video post (no images) - includes original sound
-      if (widget.data.isVideo) {
-        return true;
-      }
-      // Multiple media items - show when current media is a video
-      if (widget.data.hasMultipleMedia) {
-        final mediaItems = widget.data.mediaItems;
-        if (mediaItems.isNotEmpty && _currentMediaIndex < mediaItems.length) {
-          return mediaItems[_currentMediaIndex].isVideo;
-        }
-      }
-    }
-
-    return false;
-  }
 
   /// Called when carousel page changes - pause old video, play new video
   void _onMediaPageChanged(int newIndex) {
@@ -4317,18 +4226,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     );
   }
 
-  Color? _parseHexColor(String? hex) {
-    if (hex == null || !hex.startsWith('#') || hex.length < 7) return null;
-    try {
-      final h = hex.substring(1);
-      final value = h.length == 8
-          ? int.parse(h, radix: 16)
-          : int.parse('FF$h', radix: 16);
-      return Color(value);
-    } catch (_) {
-      return null;
-    }
-  }
 
   Widget _buildAudioTextOverlayLayer(String url) {
     if (url.startsWith('http')) {
@@ -4751,12 +4648,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     final creatorSubtitle =
         widget.localizations.translate(widget.data.creatorSubtitleKey) ??
         widget.data.creatorSubtitleKey;
-    final overlayWord =
-        widget.localizations.translate(widget.data.overlayWordKey) ??
-        widget.data.overlayWordKey;
-    final productLabel =
-        widget.localizations.translate(widget.data.productLabelKey) ??
-        widget.data.productLabelKey;
     final songLabel =
         widget.localizations.translate(widget.data.songLabelKey) ??
         widget.data.songLabelKey;
@@ -4907,10 +4798,10 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.6),
+                          color: Colors.white.withValues(alpha: 0.6),
                           width: 2,
                         ),
-                        color: Colors.black.withOpacity(0.3),
+                        color: Colors.black.withValues(alpha: 0.3),
                       ),
                       padding: EdgeInsets.all(12.w),
                       child: Image.asset(
@@ -4955,10 +4846,10 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                     vertical: 6.h,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.5),
+                    color: Colors.black.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(20.r),
                     border: Border.all(
-                      color: const Color(0xFFFF467E).withOpacity(0.8),
+                      color: const Color(0xFFFF467E).withValues(alpha: 0.8),
                       width: 1,
                     ),
                   ),
@@ -5081,8 +4972,8 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.black.withOpacity(0.85),
-                        Colors.black.withOpacity(0.0),
+                        Colors.black.withValues(alpha: 0.85),
+                        Colors.black.withValues(alpha: 0.0),
                       ],
                     ),
                   ),
@@ -5479,7 +5370,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                           child: Center(
                             child: Container(
                               decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.4),
+                                color: Colors.black.withValues(alpha: 0.4),
                                 shape: BoxShape.circle,
                               ),
                               padding: const EdgeInsets.all(14),
@@ -5849,7 +5740,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                           vertical: 14.h,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.75),
+                          color: Colors.black.withValues(alpha: 0.75),
                           borderRadius: BorderRadius.circular(14.r),
                         ),
                         child: Row(
@@ -6200,7 +6091,7 @@ class _PictureInPictureReelPlayerState
             borderRadius: BorderRadius.circular(16.r),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.4),
+                color: Colors.black.withValues(alpha: 0.4),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -6221,7 +6112,7 @@ class _PictureInPictureReelPlayerState
                     width: 24.w,
                     height: 24.w,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.6),
+                      color: Colors.black.withValues(alpha: 0.6),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(Icons.close, size: 16.w, color: Colors.white),
@@ -6239,7 +6130,7 @@ class _PictureInPictureReelPlayerState
                       width: 28.w,
                       height: 28.w,
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.6),
+                        color: Colors.black.withValues(alpha: 0.6),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -6331,6 +6222,7 @@ class _DoubleTapHeartOverlayState extends State<_DoubleTapHeartOverlay>
   }
 }
 
+// ignore: unused_element
 class _HighlightBadge extends StatelessWidget {
   const _HighlightBadge({required this.label});
 
@@ -6343,7 +6235,7 @@ class _HighlightBadge extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.35),
+          color: Colors.black.withValues(alpha: 0.35),
           borderRadius: BorderRadius.circular(14.r),
         ),
         child: Row(
@@ -6417,10 +6309,10 @@ class _LocationChip extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(20.r),
               border: Border.all(
-                color: Colors.white.withOpacity(0.3),
+                color: Colors.white.withValues(alpha: 0.3),
                 width: 1,
               ),
             ),
@@ -6492,7 +6384,6 @@ class _CreatorChipState extends State<_CreatorChip> {
   bool _showFollowedText = false;
   Timer? _followedTimer;
 
-  bool _hideFollowButton = false;
 
   @override
   void initState() {
@@ -6512,7 +6403,6 @@ class _CreatorChipState extends State<_CreatorChip> {
   void _syncLocalFollowState(bool isFollowed) {
     _isFollowed = isFollowed;
     if (!isFollowed) {
-      _hideFollowButton = false;
       _showFollowedText = false;
       _isFollowRequestInProgress = false;
       _followedTimer?.cancel();
@@ -6578,7 +6468,7 @@ class _CreatorChipState extends State<_CreatorChip> {
           child: Container(
             padding: EdgeInsets.all(widget.isCompact ? 3.w : 5.w),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(
                 widget.isCompact ? 16.r : 20.r,
               ),
@@ -6690,7 +6580,7 @@ class _CreatorChipState extends State<_CreatorChip> {
                             _formatTimeAgo(widget.createdAt!),
                             style: AppTypography.bodySmall.copyWith(
                               fontSize: widget.isCompact ? 10.sp : 10.sp,
-                              color: Colors.white.withOpacity(0.7),
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontWeight: FontWeight.w400,
                             ),
                           )
@@ -6698,7 +6588,7 @@ class _CreatorChipState extends State<_CreatorChip> {
                           Text(
                             widget.creatorSubtitle,
                             style: AppTypography.caption.copyWith(
-                              color: Colors.white.withOpacity(0.8),
+                              color: Colors.white.withValues(alpha: 0.8),
                               fontSize: widget.isCompact ? 9.sp : 10.sp,
                             ),
                             maxLines: 1,
@@ -7041,18 +6931,18 @@ class _CreatorChipState extends State<_CreatorChip> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999.r),
 
-                            color: Colors.white.withOpacity(
-                              _showFollowedText ? 0.08 : 0.14,
+                            color: Colors.white.withValues(
+                              alpha: _showFollowedText ? 0.08 : 0.14,
                             ),
 
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.25),
+                              color: Colors.white.withValues(alpha: 0.25),
                               width: 1,
                             ),
 
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
+                                color: Colors.black.withValues(alpha: 0.15),
                                 blurRadius: 6,
                                 offset: const Offset(0, 2),
                               ),
@@ -7337,11 +7227,10 @@ class _ActionMetric extends StatelessWidget {
   const _ActionMetric({
     required this.iconAsset,
     required this.value,
-    this.iconColor = Colors.white,
     this.isIconOnly = false,
     this.iconSize,
     this.onTap,
-  });
+  }) : iconColor = Colors.white;
 
   final String iconAsset;
   final String value;
@@ -7438,13 +7327,12 @@ class _SideActionButton extends StatelessWidget {
   const _SideActionButton({
     required this.iconAsset,
     this.label,
-    this.iconColor = Colors.white,
     required this.onTap,
     this.isLiked = false,
     this.filledIconPath,
     this.iconSize,
     this.likedIconSize,
-  });
+  }) : iconColor = Colors.white;
 
   final String iconAsset;
   final String? label;
@@ -7475,7 +7363,7 @@ class _SideActionButton extends StatelessWidget {
               decoration: BoxDecoration(
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 3,
                     offset: const Offset(0, 1),
                   ),
@@ -7543,8 +7431,8 @@ class _FeedActionAsset extends StatelessWidget {
   }
 }
 
-class _RepeatedWordPattern extends StatelessWidget {
-  const _RepeatedWordPattern({required this.word});
+class RepeatedWordPattern extends StatelessWidget {
+  const RepeatedWordPattern({super.key, required this.word});
 
   final String word;
 
@@ -7560,7 +7448,7 @@ class _RepeatedWordPattern extends StatelessWidget {
           (_) => Text(
             word,
             style: AppTypography.labelLarge.copyWith(
-              color: Colors.white.withOpacity(0.18),
+              color: Colors.white.withValues(alpha: 0.18),
               fontWeight: FontWeight.bold,
               letterSpacing: 0.2.sp,
             ),
@@ -7571,6 +7459,7 @@ class _RepeatedWordPattern extends StatelessWidget {
   }
 }
 
+// ignore: unused_element
 class _DashboardBottomBar extends StatelessWidget {
   const _DashboardBottomBar({
     required this.currentIndex,
@@ -7623,7 +7512,7 @@ class _DashboardBottomBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(24.r),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.35),
+                color: Colors.black.withValues(alpha: 0.35),
                 blurRadius: 16.r,
                 offset: Offset(0, 6.h),
               ),
@@ -7855,11 +7744,6 @@ int _totalGiftsFromReel(dynamic reel) {
   return rose + diamond;
 }
 
-/// Builds caption with hashtag appended when present.
-String _buildCaptionWithHashtag(String base, String? hashtag) {
-  if (hashtag == null || hashtag.isEmpty) return base;
-  return base.trim().isEmpty ? hashtag : '$base $hashtag';
-}
 
 /// Derives save count from a reel.
 /// Prefer savedUser.length when available (from API).

@@ -97,7 +97,7 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
                     style: GoogleFonts.poppins(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w400,
-                      color: Colors.white.withOpacity(.55),
+                      color: Colors.white.withValues(alpha: .55),
                     ),
                   ),
                 ],
@@ -141,7 +141,7 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
                                   border: Border.all(
                                     color: isSelected
                                         ? const Color(0xFFFF2D78)
-                                        : Colors.white.withOpacity(.12),
+                                        : Colors.white.withValues(alpha: .12),
                                     width: 1.2,
                                   ),
                                 ),
@@ -194,7 +194,7 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
                           color: const Color(0xFF101010),
                           borderRadius: BorderRadius.circular(18.r),
                           border: Border.all(
-                            color: Colors.white.withOpacity(.08),
+                            color: Colors.white.withValues(alpha: .08),
                           ),
                         ),
                         alignment: Alignment.center,

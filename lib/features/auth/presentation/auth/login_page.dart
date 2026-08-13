@@ -9,21 +9,14 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
-import 'package:mr_amani_customer_app/core/navigation/app_router.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/services/deep_link_service.dart';
-import 'package:mr_amani_customer_app/core/utils/app_session.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/utils/phone_formatter.dart';
-import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/core/utils/validators.dart';
 import 'package:mr_amani_customer_app/core/widgets/inputs/app_phone_field.dart';
 import 'package:mr_amani_customer_app/core/widgets/inputs/app_text_field.dart';
 import 'package:mr_amani_customer_app/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:mr_amani_customer_app/features/auth/domain/entities/verify_otp_response.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/check_user_login.dart';
-import 'package:mr_amani_customer_app/features/auth/domain/usecases/login_with_email.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 
 import '../../../../social_login/auth_controller.dart';
@@ -46,11 +39,9 @@ class _LoginPageState extends State<LoginPage> {
   String _selectedCountryCode = '+1';
   _LoginMethod _loginMethod = _LoginMethod.phone;
   bool _isLoading = false;
-  bool _isPasswordObscured = true;
 
   String? _phoneError;
   String? _emailError;
-  String? _passwordError;
 
   @override
   void dispose() {
@@ -66,7 +57,6 @@ class _LoginPageState extends State<LoginPage> {
       _loginMethod = method;
       _phoneError = null;
       _emailError = null;
-      _passwordError = null;
     });
   }
 
@@ -426,7 +416,7 @@ class _LoginPageState extends State<LoginPage> {
                     // maxLines: 2,
                     style: GoogleFonts.poppins(
                       fontSize: 12.5.sp,
-                      color: Colors.white.withOpacity(.6),
+                      color: Colors.white.withValues(alpha: .6),
                     ),
                   ),
                   SizedBox(height: 46.h),
@@ -621,7 +611,7 @@ class _LoginPageState extends State<LoginPage> {
                       Expanded(
                         child: Container(
                           height: 1,
-                          color: Colors.white.withOpacity(0.15),
+                          color: Colors.white.withValues(alpha: 0.15),
                         ),
                       ),
                       Padding(
@@ -639,7 +629,7 @@ class _LoginPageState extends State<LoginPage> {
                       Expanded(
                         child: Container(
                           height: 1,
-                          color: Colors.white.withOpacity(0.15),
+                          color: Colors.white.withValues(alpha: 0.15),
                         ),
                       ),
                     ],
@@ -807,7 +797,7 @@ class _LoginMethodTab extends StatelessWidget {
             Icon(
               isPhone ? Icons.phone_outlined : Icons.mail_outline_rounded,
               size: 18.sp,
-              color: isSelected ? Colors.white : Colors.white.withOpacity(0.45),
+              color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.45),
             ),
             SizedBox(width: 8.w),
             Flexible(
@@ -819,7 +809,7 @@ class _LoginMethodTab extends StatelessWidget {
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                   color: isSelected
                       ? Colors.white
-                      : Colors.white.withOpacity(0.45),
+                      : Colors.white.withValues(alpha: 0.45),
                 ),
               ),
             ),

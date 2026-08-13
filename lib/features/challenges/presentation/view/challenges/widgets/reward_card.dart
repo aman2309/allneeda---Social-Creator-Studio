@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class RewardCard extends StatelessWidget {
   final String title;
@@ -34,7 +33,7 @@ class RewardCard extends StatelessWidget {
             height: 48.w,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.04),
+              color: Colors.white.withValues(alpha: .04),
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Icon(Icons.card_giftcard, color: Colors.white, size: 22.sp),

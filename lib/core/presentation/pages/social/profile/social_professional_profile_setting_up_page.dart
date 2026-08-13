@@ -523,7 +523,7 @@ class _Header extends StatelessWidget {
               height: 40.w,
               width: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(1000.r),
               ),
               child: Icon(

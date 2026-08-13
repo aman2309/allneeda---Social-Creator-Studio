@@ -98,7 +98,7 @@ class _SignupDobBottomSheetState extends State<SignupDobBottomSheet> {
                     "Make sure that you enter your real date of birth.",
                     style: AppTypography.bodyMedium.copyWith(
                       fontSize: 13.sp,
-                      color: Colors.white.withOpacity(0.8),
+                      color: Colors.white.withValues(alpha: 0.8),
                       height: 1.23,
                     ),
                   ),

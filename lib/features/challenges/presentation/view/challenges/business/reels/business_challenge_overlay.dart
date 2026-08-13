@@ -89,17 +89,17 @@ class BusinessChallengeOverlay extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.white.withOpacity(0.22),
-                          Colors.white.withOpacity(0.10),
+                          Colors.white.withValues(alpha: 0.22),
+                          Colors.white.withValues(alpha: 0.10),
                         ],
                       ),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.25),
+                        color: Colors.white.withValues(alpha: 0.25),
                         width: 1,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(.18),
+                          color: Colors.black.withValues(alpha: .18),
                           blurRadius: 18,
                           offset: const Offset(0, 8),
                         ),

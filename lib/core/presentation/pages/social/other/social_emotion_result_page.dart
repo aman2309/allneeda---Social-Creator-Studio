@@ -25,7 +25,7 @@ class SocialEmotionResultPage extends StatefulWidget {
 
 class _SocialEmotionResultPageState extends State<SocialEmotionResultPage> {
   late EmotionLabel _selectedEmotion;
-  EmotionVisibility _visibility = EmotionVisibility.public;
+  final EmotionVisibility _visibility = EmotionVisibility.public;
 
   static const String _backgroundImagePath =
       'assets/images/social/emotions_background.webp';
@@ -94,7 +94,7 @@ class _SocialEmotionResultPageState extends State<SocialEmotionResultPage> {
           ),
         ),
         child: Container(
-          color: Colors.black.withOpacity(0.3),
+          color: Colors.black.withValues(alpha: 0.3),
           child: SafeArea(
             child: Column(
               children: [
@@ -108,7 +108,7 @@ class _SocialEmotionResultPageState extends State<SocialEmotionResultPage> {
                           width: 40.w,
                           height: 40.w,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.25),
+                            color: Colors.white.withValues(alpha: 0.25),
                             borderRadius: BorderRadius.circular(1000.r),
                           ),
                           child: Icon(
@@ -176,7 +176,7 @@ class _SocialEmotionResultPageState extends State<SocialEmotionResultPage> {
                               style: GoogleFonts.inter(
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w500,
-                                color: Colors.white.withOpacity(0.7),
+                                color: Colors.white.withValues(alpha: 0.7),
                               ),
                             ),
                           ),
@@ -205,7 +205,7 @@ class _SocialEmotionResultPageState extends State<SocialEmotionResultPage> {
                                 style: GoogleFonts.inter(
                                   fontSize: 14.sp,
                                   fontStyle: FontStyle.italic,
-                                  color: Colors.white.withOpacity(0.9),
+                                  color: Colors.white.withValues(alpha: 0.9),
                                 ),
                               ),
                             ),
@@ -238,7 +238,7 @@ class _SocialEmotionResultPageState extends State<SocialEmotionResultPage> {
                                     color: isSelected
                                         ? const Color(
                                             0xFFFF467E,
-                                          ).withOpacity(0.3)
+                                          ).withValues(alpha: 0.3)
                                         : const Color(0xFF2A2A2A),
                                     borderRadius: BorderRadius.circular(10.r),
                                     border: isSelected
@@ -255,7 +255,7 @@ class _SocialEmotionResultPageState extends State<SocialEmotionResultPage> {
                                       fontWeight: FontWeight.w500,
                                       color: isSelected
                                           ? Colors.white
-                                          : Colors.white.withOpacity(0.8),
+                                          : Colors.white.withValues(alpha: 0.8),
                                     ),
                                   ),
                                 ),
@@ -272,7 +272,7 @@ class _SocialEmotionResultPageState extends State<SocialEmotionResultPage> {
                                   BoxShadow(
                                     color: const Color(
                                       0xFFFF467E,
-                                    ).withOpacity(0.5),
+                                    ).withValues(alpha: 0.5),
                                     blurRadius: 46.5.r,
                                     spreadRadius: 0,
                                   ),
@@ -334,7 +334,7 @@ class _SocialEmotionResultPageState extends State<SocialEmotionResultPage> {
                                 style: GoogleFonts.inter(
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.white.withOpacity(0.7),
+                                  color: Colors.white.withValues(alpha: 0.7),
                                 ),
                               ),
                             ),

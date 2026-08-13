@@ -121,7 +121,7 @@ class TrendingChallengeCard extends StatelessWidget {
 
                     end: Alignment.bottomCenter,
 
-                    colors: [Colors.transparent, Colors.black.withOpacity(.82)],
+                    colors: [Colors.transparent, Colors.black.withValues(alpha: .82)],
                   ),
                 ),
               ),

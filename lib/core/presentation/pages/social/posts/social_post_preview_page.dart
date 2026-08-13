@@ -54,7 +54,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
         child: Icon(
           Icons.image_outlined,
           size: 100.w,
-          color: Colors.white.withOpacity(0.3),
+          color: Colors.white.withValues(alpha: 0.3),
         ),
       ),
     );
@@ -103,7 +103,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
 
             // Black overlay layer
             Positioned.fill(
-              child: Container(color: Colors.black.withOpacity(0.3)),
+              child: Container(color: Colors.black.withValues(alpha: 0.3)),
             ),
 
             // Dark overlay gradient at top
@@ -119,7 +119,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                     end: Alignment.bottomCenter,
                     colors: [
                       const Color(0xFF111111),
-                      const Color(0xFF111111).withOpacity(0.0),
+                      const Color(0xFF111111).withValues(alpha: 0.0),
                     ],
                   ),
                 ),
@@ -141,7 +141,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                     end: Alignment.topCenter,
                     colors: [
                       const Color(0xFF111111),
-                      const Color(0xFF111111).withOpacity(0.0),
+                      const Color(0xFF111111).withValues(alpha: 0.0),
                     ],
                   ),
                 ),
@@ -286,7 +286,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                   width: 41.w,
                   height: 41.w,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.23),
+                    color: Colors.white.withValues(alpha: 0.23),
                     borderRadius: BorderRadius.circular(14.r),
                   ),
                   child: Center(
@@ -462,7 +462,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                           height: 41.h,
                           padding: EdgeInsets.symmetric(horizontal: 0.w),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.23),
+                            color: Colors.white.withValues(alpha: 0.23),
                             borderRadius: BorderRadius.circular(14.r),
                           ),
                           child: Center(
@@ -490,7 +490,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                           height: 41.h,
                           padding: EdgeInsets.symmetric(horizontal: 0.w),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.23),
+                            color: Colors.white.withValues(alpha: 0.23),
                             borderRadius: BorderRadius.circular(14.r),
                           ),
                           child: Center(
@@ -619,7 +619,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Colors.white.withOpacity(0.3),
+                                  color: Colors.white.withValues(alpha: 0.3),
                                   width: 2.w,
                                 ),
                               ),
@@ -633,7 +633,7 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                                       child: Icon(
                                         Icons.image_outlined,
                                         size: 24.w,
-                                        color: Colors.white.withOpacity(0.5),
+                                        color: Colors.white.withValues(alpha: 0.5),
                                       ),
                                     );
                                   },

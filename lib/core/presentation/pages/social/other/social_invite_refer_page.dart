@@ -120,7 +120,7 @@ class _Header extends StatelessWidget {
               width: 40.w,
               padding: EdgeInsets.all(2.h),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(1000.r),
               ),
               child: Icon(
@@ -173,22 +173,22 @@ class _InviteCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(14.r),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0),
+                color: Colors.black.withValues(alpha: 0),
                 blurRadius: 63.r,
                 offset: Offset(0, 63.h),
               ),
               BoxShadow(
-                color: Colors.black.withOpacity(0.01),
+                color: Colors.black.withValues(alpha: 0.01),
                 blurRadius: 58.r,
                 offset: Offset(0, 58.h),
               ),
               BoxShadow(
-                color: Colors.black.withOpacity(0.02),
+                color: Colors.black.withValues(alpha: 0.02),
                 blurRadius: 10.r,
                 offset: Offset(0, 10.h),
               ),
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 20.r,
                 offset: Offset(0, 20.h),
               ),

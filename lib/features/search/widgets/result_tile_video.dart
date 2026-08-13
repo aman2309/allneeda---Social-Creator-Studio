@@ -26,19 +26,19 @@ class ResultTileVideo extends StatelessWidget {
                         video.coverImage,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) => Container(
-                          color: Colors.grey.withOpacity(0.1),
+                          color: Colors.grey.withValues(alpha: 0.1),
                           child: Icon(
                             Icons.broken_image,
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                             size: 24.w,
                           ),
                         ),
                       )
                     : Container(
-                        color: Colors.grey.withOpacity(0.1),
+                        color: Colors.grey.withValues(alpha: 0.1),
                         child: Icon(
                           Icons.image,
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           size: 24.w,
                         ),
                       ),

@@ -87,7 +87,7 @@ class _PostPrivacyBottomSheetState extends State<PostPrivacyBottomSheet> {
             Divider(
               height: 1,
               thickness: .6,
-              color: Colors.white.withOpacity(.08),
+              color: Colors.white.withValues(alpha: .08),
             ),
 
             Flexible(

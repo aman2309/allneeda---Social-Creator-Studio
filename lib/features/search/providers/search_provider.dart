@@ -28,7 +28,6 @@ class SearchProvider extends ChangeNotifier {
   List<VideoResult> get suggestions => _suggestions;
   bool _isLoadingSuggestions = false;
   bool get isLoadingSuggestions => _isLoadingSuggestions;
-  Pagination? _suggestionsPagination;
 
   // Search Results (Type: All)
   SearchAllResult? _allResults;
@@ -178,7 +177,6 @@ class SearchProvider extends ChangeNotifier {
   Future<void> fetchSuggestions({bool refresh = false}) async {
     if (refresh) {
       _suggestions = [];
-      _suggestionsPagination = null;
     }
 
     if (_suggestions.isNotEmpty && !refresh) return;
@@ -191,7 +189,6 @@ class SearchProvider extends ChangeNotifier {
       (failure) {},
       (data) {
         _suggestions = data.value1;
-        _suggestionsPagination = data.value2;
       },
     );
 

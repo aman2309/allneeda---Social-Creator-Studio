@@ -43,7 +43,7 @@ class LocalChallengePreviewWidget extends StatelessWidget {
               // maxLines: 4,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: Colors.white.withOpacity(.95),
+                color: Colors.white.withValues(alpha: .95),
                 fontSize: 17.sp,
                 height: 1.45,
               ),
@@ -119,7 +119,7 @@ class LocalChallengePreviewWidget extends StatelessWidget {
             width: double.infinity,
             height: 44.h,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.12),
+              color: Colors.white.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
                 color: Colors.white24,
@@ -155,7 +155,7 @@ class _ActionChip extends StatelessWidget {
     return Container(
       height: 40.h,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(.12),
+        color: Colors.white.withValues(alpha: .12),
         borderRadius: BorderRadius.circular(12.r),
         border: Border.all(
           color: Colors.white24,

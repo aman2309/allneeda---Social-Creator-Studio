@@ -31,7 +31,7 @@ class SocialChangeDobIdSelectPage extends StatelessWidget {
                       height: 40.w,
                       width: 40.w,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.25),
+                        color: Colors.white.withValues(alpha: 0.25),
                         borderRadius: BorderRadius.circular(1000.r),
                       ),
                       child: Icon(
@@ -85,7 +85,7 @@ class SocialChangeDobIdSelectPage extends StatelessWidget {
                       'Your privacy is important to us. The details shared are used with completed discretion and stored securely.',
                       style: AppTypography.bodySmall.copyWith(
                         fontSize: 12.sp,
-                        color: Colors.white.withOpacity(0.8),
+                        color: Colors.white.withValues(alpha: 0.8),
                         height: 1.33,
                       ),
                     ),
@@ -114,7 +114,7 @@ class _IdSelectionCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xFF353536),
             borderRadius: BorderRadius.circular(10.r),
-            border: Border.all(color: Colors.white.withOpacity(0.5)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
           ),
           child: Column(
             children: DobIdType.values.map((type) {
@@ -161,7 +161,7 @@ class _IdSelectionCard extends StatelessWidget {
                     ),
                   ),
                   if (type != DobIdType.usPassport)
-                    Divider(height: 1, color: Colors.white.withOpacity(0.3)),
+                    Divider(height: 1, color: Colors.white.withValues(alpha: 0.3)),
                 ],
               );
             }).toList(),
@@ -194,7 +194,7 @@ class _ProceedButton extends StatelessWidget {
                       ],
                     )
                   : null,
-              color: canProceed ? null : Colors.white.withOpacity(0.3),
+              color: canProceed ? null : Colors.white.withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(12.r),
             ),
             alignment: Alignment.center,

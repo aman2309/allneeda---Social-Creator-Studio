@@ -219,7 +219,7 @@ class _RoomHeader extends StatelessWidget {
           SizedBox(width: 12.w),
           ActionButton(
             iconAsset: 'assets/icons/social/close_icon.svg',
-            backgroundColor: AppColors.dashboardPink.withOpacity(0.38),
+            backgroundColor: AppColors.dashboardPink.withValues(alpha: 0.38),
             onTap: () => context.pop(),
           ),
         ],
@@ -254,7 +254,7 @@ class ActionButton extends StatelessWidget {
         width: 50.w,
         height: 50.w,
         decoration: BoxDecoration(
-          color: backgroundColor ?? Colors.white.withOpacity(0.23),
+          color: backgroundColor ?? Colors.white.withValues(alpha: 0.23),
           borderRadius: BorderRadius.circular(14.r),
         ),
         child: iconAsset != null
@@ -336,7 +336,7 @@ class _ParticipantsRow extends StatelessWidget {
                               style: AppTypography.bodySmall.copyWith(
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white.withOpacity(0.72),
+                                color: Colors.white.withValues(alpha: 0.72),
                               ),
                             ),
                           ),
@@ -372,7 +372,7 @@ class _NewRequestsButton extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.23),
+            color: Colors.white.withValues(alpha: 0.23),
             borderRadius: BorderRadius.circular(14.r),
           ),
           child: Row(
@@ -507,7 +507,7 @@ class _MainVideoPlayer extends StatelessWidget {
                 width: 87.w,
                 height: 87.w,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.23),
+                  color: Colors.white.withValues(alpha: 0.23),
                   shape: BoxShape.circle,
                 ),
                 child: SvgPicture.asset(
@@ -548,7 +548,7 @@ class _ReactionButtons extends StatelessWidget {
 }
 
 class _ReactionButton extends StatelessWidget {
-  const _ReactionButton({this.emoji, this.iconAsset, this.icon});
+  const _ReactionButton({this.emoji, this.icon}) : iconAsset = null;
 
   final String? emoji;
   final String? iconAsset;
@@ -562,7 +562,7 @@ class _ReactionButton extends StatelessWidget {
         width: 41.w,
         height: 41.w,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.23),
+          color: Colors.white.withValues(alpha: 0.23),
           borderRadius: BorderRadius.circular(14.r),
         ),
         child: Center(

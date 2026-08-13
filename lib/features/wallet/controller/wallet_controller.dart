@@ -645,7 +645,7 @@ class WalletController extends ChangeNotifier {
       await refreshCoinTransactions();
 
       return true;
-    } catch (e, s) {
+    } catch (e) {
       return false;
     } finally {
       isRechargeCoinLoading = false;
@@ -762,7 +762,7 @@ class WalletController extends ChangeNotifier {
       debugPrint("========================================");
 
       return transactionId;
-    } catch (e, stackTrace) {
+    } catch (e) {
 
       return null;
     } finally {

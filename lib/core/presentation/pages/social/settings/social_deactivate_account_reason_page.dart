@@ -211,7 +211,7 @@ class _DescriptionText extends StatelessWidget {
         style: AppTypography.bodyMedium.copyWith(
           fontSize: 14.sp,
           fontWeight: FontWeight.w600,
-          color: Colors.white.withOpacity(0.5),
+          color: Colors.white.withValues(alpha: 0.5),
           height: 1.4,
         ),
       ),
@@ -354,7 +354,7 @@ class _FeedbackInput extends StatelessWidget {
         style: AppTypography.bodyMedium.copyWith(
           fontSize: 14.sp,
           fontWeight: FontWeight.w500,
-          color: Colors.white.withOpacity(0.5),
+          color: Colors.white.withValues(alpha: 0.5),
           height: 1.4,
         ),
         decoration: InputDecoration(
@@ -362,7 +362,7 @@ class _FeedbackInput extends StatelessWidget {
           hintStyle: AppTypography.bodyMedium.copyWith(
             fontSize: 14.sp,
             fontWeight: FontWeight.w500,
-            color: Colors.white.withOpacity(0.5),
+            color: Colors.white.withValues(alpha: 0.5),
             height: 1.4,
           ),
           border: InputBorder.none,

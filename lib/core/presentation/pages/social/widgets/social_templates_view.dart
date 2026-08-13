@@ -112,7 +112,7 @@ class _SocialTemplatesViewState extends State<SocialTemplatesView> {
                 controller.fetchTemplates(selectedCategory);
               },
             ),
-
+  
             SizedBox(height: 10.h),
 
             Expanded(
@@ -155,8 +155,8 @@ class _SocialTemplatesViewState extends State<SocialTemplatesView> {
 }
 
 /// Template data model
-class _TemplateData {
-  const _TemplateData({
+class TemplateData {
+  const TemplateData({
     required this.id,
     required this.name,
     required this.clipsCount,
@@ -168,8 +168,7 @@ class _TemplateData {
     required this.songTitle,
     required this.songAlbumArtAsset,
     required this.songAlbumOverlayAsset,
-    this.songTrackId,
-  });
+  }) : songTrackId = null;
 
   final String id;
   final String name;
@@ -364,7 +363,7 @@ class _TemplateCard extends StatelessWidget {
                         color: const Color(0xFF2A2A2A),
                         child: Icon(
                           Icons.photo_library,
-                          color: Colors.white.withOpacity(0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
                           size: 40.w,
                         ),
                       ),
@@ -581,7 +580,7 @@ class _TemplatePreviewBottomSheetState
                               Transform.scale(scale: scale, child: content),
                               if (flashOpacity > 0)
                                 Container(
-                                  color: Colors.white.withOpacity(
+                                  color: Colors.white.withValues(alpha: 
                                     0.3 * flashOpacity,
                                   ),
                                 ),
@@ -619,7 +618,7 @@ class _TemplatePreviewBottomSheetState
                         end: Alignment.bottomCenter,
                         colors: [
                           const Color(0xFF111111),
-                          const Color(0xFF111111).withOpacity(0),
+                          const Color(0xFF111111).withValues(alpha: 0),
                         ],
                       ),
                     ),
@@ -635,7 +634,7 @@ class _TemplatePreviewBottomSheetState
                       width: 41.w,
                       height: 41.w,
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.35),
+                        color: Colors.black.withValues(alpha: 0.35),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(Icons.close, color: Colors.white, size: 20.w),
@@ -659,7 +658,7 @@ class _TemplatePreviewBottomSheetState
                         end: Alignment.bottomCenter,
                         colors: [
                           Colors.transparent,
-                          Colors.black.withOpacity(0.8),
+                          Colors.black.withValues(alpha: 0.8),
                         ],
                       ),
                     ),
@@ -703,18 +702,11 @@ class _TemplatePreviewBottomSheetState
                               //   ),
                               // ),
                               Obx(() {
-                                print(
-                                  "🎯 Saved CALLED: ${controller.templates.length}",
-                                );
-
                                 return GestureDetector(
                                   onTap: () {
                                     controller.toggleSave(widget.template);
                                   },
                                   child: Icon(
-                                    // widget.template.isSaved
-                                    //     ? Icons.bookmark
-                                    //     : Icons.bookmark_border,
                                     widget.template.userIds.contains(
                                           controller.currentUserId,
                                         )
@@ -748,10 +740,10 @@ class _TemplatePreviewBottomSheetState
                                   vertical: 4.h,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withOpacity(0.45),
+                                    color: Colors.black.withValues(alpha: 0.45),
                                   borderRadius: BorderRadius.circular(20.r),
                                   border: Border.all(
-                                    color: Colors.white.withOpacity(0.3),
+                                    color: Colors.white.withValues(alpha: 0.3),
                                     width: 1,
                                   ),
                                 ),
@@ -785,14 +777,14 @@ class _TemplatePreviewBottomSheetState
                               vertical: 8.h,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.15),
+                              color: Colors.white.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(8.r),
                             ),
                             child: Row(
                               children: [
                                 Icon(
                                   Icons.info_outline,
-                                  color: Colors.white.withOpacity(0.8),
+                                  color: Colors.white.withValues(alpha: 0.8),
                                   size: 16.w,
                                 ),
                                 SizedBox(width: 8.w),
@@ -802,7 +794,7 @@ class _TemplatePreviewBottomSheetState
                                     style: GoogleFonts.poppins(
                                       fontSize: 11.sp,
                                       fontWeight: FontWeight.w400,
-                                      color: Colors.white.withOpacity(0.8),
+                                      color: Colors.white.withValues(alpha: 0.8),
                                     ),
                                   ),
                                 ),
@@ -923,7 +915,6 @@ class _TemplateMediaPickerBottomSheet extends StatefulWidget {
 
 class _TemplateMediaPickerBottomSheetState
     extends State<_TemplateMediaPickerBottomSheet> {
-  final ImagePicker _imagePicker = ImagePicker();
   final List<XFile> _selectedImages = [];
 
   // Future<void> _pickImages() async {
@@ -1207,7 +1198,7 @@ class _TemplateMediaPickerBottomSheetState
                             style: GoogleFonts.poppins(
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w400,
-                              color: Colors.white.withOpacity(0.6),
+                              color: Colors.white.withValues(alpha: 0.6),
                             ),
                           ),
                         ],
@@ -1400,7 +1391,7 @@ class _TemplateMediaPickerBottomSheetState
               //   ),
               // ],
               if (_selectedImages.isNotEmpty) ...[
-                Container(
+                SizedBox(
                   height: 90.h,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
@@ -1453,7 +1444,7 @@ class _TemplateMediaPickerBottomSheetState
                                 child: Container(
                                   padding: EdgeInsets.all(4),
                                   decoration: BoxDecoration(
-                                    color: Colors.black.withOpacity(0.6),
+                                    color: Colors.black.withValues(alpha: 0.6),
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
@@ -1508,7 +1499,7 @@ class _TemplateMediaPickerBottomSheetState
                           Icons.check_circle_outline,
                           color: isComplete
                               ? Colors.white
-                              : Colors.white.withOpacity(0.5),
+                              : Colors.white.withValues(alpha: 0.5),
                           size: 24.w,
                         ),
                         SizedBox(width: 10.w),
@@ -1519,7 +1510,7 @@ class _TemplateMediaPickerBottomSheetState
                             fontWeight: FontWeight.w600,
                             color: isComplete
                                 ? Colors.white
-                                : Colors.white.withOpacity(0.5),
+                                : Colors.white.withValues(alpha: 0.5),
                           ),
                         ),
                       ],

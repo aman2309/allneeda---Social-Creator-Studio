@@ -70,7 +70,7 @@ class _SocialEarningsDetailsPageState extends State<SocialEarningsDetailsPage>
               width: 40.w,
               height: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(1000.r),
               ),
               child: Icon(
@@ -311,31 +311,31 @@ class _PostEarningsCard extends StatelessWidget {
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.1),
+          color: Colors.white.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(10.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 73.r,
               offset: Offset(0, 73.h),
             ),
             BoxShadow(
-              color: Colors.black.withOpacity(0.01),
+              color: Colors.black.withValues(alpha: 0.01),
               blurRadius: 47.r,
               offset: Offset(0, 47.h),
             ),
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 26.r,
               offset: Offset(0, 26.h),
             ),
             BoxShadow(
-              color: Colors.black.withOpacity(0.09),
+              color: Colors.black.withValues(alpha: 0.09),
               blurRadius: 12.r,
               offset: Offset(0, 12.h),
             ),
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 3.r,
               offset: Offset(0, 3.h),
             ),
@@ -496,7 +496,7 @@ class _PostEarningsCard extends StatelessWidget {
                                 'Like ',
                                 style: AppTypography.bodyMedium.copyWith(
                                   fontSize: 16.sp,
-                                  color: Colors.white.withOpacity(0.6),
+                                  color: Colors.white.withValues(alpha: 0.6),
                                   fontWeight: FontWeight.w500,
                                   height: 1.0,
                                 ),
@@ -520,7 +520,7 @@ class _PostEarningsCard extends StatelessWidget {
                                 'Share ',
                                 style: AppTypography.bodyMedium.copyWith(
                                   fontSize: 16.sp,
-                                  color: Colors.white.withOpacity(0.6),
+                                  color: Colors.white.withValues(alpha: 0.6),
                                   fontWeight: FontWeight.w500,
                                   height: 1.0,
                                 ),
@@ -599,7 +599,7 @@ class _BrandDealTransactionCard extends StatelessWidget {
         height: 100.h,
         padding: EdgeInsets.symmetric(horizontal: 16.1.w, vertical: 13.45.h),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.1),
+          color: Colors.white.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(10.r),
         ),
         child: Column(

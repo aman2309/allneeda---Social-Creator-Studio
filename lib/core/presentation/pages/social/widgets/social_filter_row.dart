@@ -87,7 +87,7 @@ class SocialFilterRow extends StatelessWidget {
                 border: Border.all(
                   color: isSelected
                       ? const Color(0xFFFF467E)
-                      : Colors.white.withOpacity(0.6),
+                      : Colors.white.withValues(alpha: 0.6),
                   width: 2.w,
                 ),
               ),

@@ -27,7 +27,7 @@ class SocialToolbarIconButton extends StatelessWidget {
         height: isCircular ? 51.w : 50.h,
         decoration: BoxDecoration(
           color: isCircular
-              ? Colors.white.withOpacity(0.23)
+              ? Colors.white.withValues(alpha: 0.23)
               : AppColors.cameraSemiTransparentWhite23,
           borderRadius: BorderRadius.circular(isCircular ? 14.r : 10.r),
         ),

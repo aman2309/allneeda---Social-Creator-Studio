@@ -67,7 +67,7 @@ class SocialAnalyticsInsightsPage extends StatelessWidget {
               width: 40.w,
               height: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(1000.r),
               ),
               child: Icon(
@@ -122,7 +122,7 @@ class SocialAnalyticsInsightsPage extends StatelessWidget {
           'Mar 13 - Apr 13',
           style: AppTypography.bodyMedium.copyWith(
             fontSize: 13.sp,
-            color: Colors.white.withOpacity(0.7),
+            color: Colors.white.withValues(alpha: 0.7),
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -197,7 +197,7 @@ class SocialAnalyticsInsightsPage extends StatelessWidget {
                       'Like ',
                       style: AppTypography.bodyMedium.copyWith(
                         fontSize: 15.sp,
-                        color: Colors.white.withOpacity(0.6),
+                        color: Colors.white.withValues(alpha: 0.6),
                         fontWeight: FontWeight.w500,
                         height: 1.0,
                       ),
@@ -221,7 +221,7 @@ class SocialAnalyticsInsightsPage extends StatelessWidget {
                       'Share ',
                       style: AppTypography.bodyMedium.copyWith(
                         fontSize: 15.sp,
-                        color: Colors.white.withOpacity(0.6),
+                        color: Colors.white.withValues(alpha: 0.6),
                         fontWeight: FontWeight.w500,
                         height: 1.0,
                       ),
@@ -448,7 +448,7 @@ class SocialAnalyticsInsightsPage extends StatelessWidget {
   //   );
   // }
 
-  Widget _buildYAxisLabel(String label) {
+  Widget buildYAxisLabel(String label) {
     return Padding(
       padding: EdgeInsets.only(bottom: 16.h),
       child: Row(
@@ -472,11 +472,11 @@ class SocialAnalyticsInsightsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildYAxisLine() {
+  Widget buildYAxisLine() {
     return Container(height: 0.5.h, color: const Color(0xFF25252C));
   }
 
-  Widget _buildXAxisLabel(String label) {
+  Widget buildXAxisLabel(String label) {
     return Padding(
       padding: EdgeInsets.only(bottom: 6.h),
       child: Column(

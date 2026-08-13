@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
@@ -164,7 +164,7 @@ class _BackButton extends StatelessWidget {
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 8.r,
               offset: Offset(0, 4.h),
             ),
@@ -195,7 +195,7 @@ class _LogoBadge extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.12),
+            color: Colors.black.withValues(alpha: 0.12),
             blurRadius: 10.r,
             offset: Offset(0, 4.h),
           ),

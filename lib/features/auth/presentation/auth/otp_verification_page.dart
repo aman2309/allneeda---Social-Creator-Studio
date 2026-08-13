@@ -528,8 +528,8 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
         /// ---------------- VERIFY SAVED VALUES ----------------
 
-        final savedUserId = await TokenStorage.getUserId();
-        final savedMongoId = await TokenStorage.getMongoUserId();
+        await TokenStorage.getUserId();
+        await TokenStorage.getMongoUserId();
 
         await TokenStorage.saveFirstName(verifyResponse!.firstName ?? "");
         await TokenStorage.saveLastName(verifyResponse!.lastName ?? "");
@@ -859,7 +859,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                       fontSize: 13.sp,
                       fontWeight: FontWeight.normal,
                       // color: const Color(0xFF202020),
-                      color: Colors.white.withOpacity(.6),
+                      color: Colors.white.withValues(alpha: .6),
                     ),
                     children: [
                       TextSpan(
@@ -871,7 +871,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                         style: GoogleFonts.poppins(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white.withOpacity(.6),
+                          color: Colors.white.withValues(alpha: .6),
                         ),
                       ),
                     ],
@@ -1087,7 +1087,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                               style: GoogleFonts.poppins(
                                 fontSize: 16.sp,
                                 fontWeight: FontWeight.w400,
-                                color: Colors.white.withOpacity(.6),
+                                color: Colors.white.withValues(alpha: .6),
                               ),
                             ),
                             TextSpan(

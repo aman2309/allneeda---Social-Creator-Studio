@@ -868,7 +868,7 @@ class _SocialCameraTextEditorPageState
     _textColor = item?.color ?? Colors.white;
     _textAlign = item?.alignment ?? TextAlign.center;
     _hasTextBackground = item?.hasBackground ?? false;
-    _textBgColor = item?.backgroundColor ?? Colors.black.withOpacity(0.6);
+    _textBgColor = item?.backgroundColor ?? Colors.black.withValues(alpha: 0.6);
     _fontSize = item?.fontSize ?? 28;
     _selectedFontIndex = _fontIndexMatchingItem(item);
 
@@ -1030,7 +1030,7 @@ class _SocialCameraTextEditorPageState
 
           // Dark semi-transparent scrim over camera/image for text legibility
           Positioned.fill(
-            child: ColoredBox(color: Colors.black.withOpacity(0.42)),
+            child: ColoredBox(color: Colors.black.withValues(alpha: 0.42)),
           ),
 
           // Main content
@@ -1182,7 +1182,7 @@ class _SocialCameraTextEditorPageState
           decoration: InputDecoration(
             hintText: 'Type a message',
             hintStyle: _activeTextStyle.copyWith(
-              color: Colors.white.withOpacity(0.55),
+              color: Colors.white.withValues(alpha: 0.55),
             ),
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
@@ -1237,7 +1237,7 @@ class _SocialCameraTextEditorPageState
         filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
         child: Container(
           width: double.infinity,
-          decoration: BoxDecoration(color: Colors.black.withOpacity(0.42)),
+          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.42)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1245,7 +1245,7 @@ class _SocialCameraTextEditorPageState
               Container(
                 height: 1,
                 margin: EdgeInsets.symmetric(horizontal: 12.w),
-                color: Colors.white.withOpacity(0.12),
+                color: Colors.white.withValues(alpha: 0.12),
               ),
               _buildToolbar(),
               SizedBox(height: 4.h),
@@ -1537,7 +1537,7 @@ class _ColorWheelPainter extends CustomPainter {
     canvas.drawCircle(
       center,
       radius * 0.35,
-      Paint()..color = Colors.white.withOpacity(0.9),
+      Paint()..color = Colors.white.withValues(alpha: 0.9),
     );
   }
 

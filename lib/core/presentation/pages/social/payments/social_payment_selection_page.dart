@@ -439,7 +439,7 @@ class _PaymentMethodCard extends StatelessWidget {
                       fontWeight: FontWeight.w400,
                       color: isSelected
                           ? Colors.white
-                          : Colors.white.withOpacity(0.5),
+                          : Colors.white.withValues(alpha: 0.5),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -498,7 +498,7 @@ class _SavedCardWidget extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: isSelected
                           ? Colors.white
-                          : const Color(0xFF32343E).withOpacity(0.5),
+                          : const Color(0xFF32343E).withValues(alpha: 0.5),
                     ),
                   ),
                   SizedBox(height: 4.h),
@@ -510,8 +510,8 @@ class _SavedCardWidget extends StatelessWidget {
                           fontSize: 15.sp,
                           fontWeight: FontWeight.w400,
                           color: isSelected
-                              ? Colors.white.withOpacity(0.5)
-                              : const Color(0xFF32343E).withOpacity(0.25),
+                              ? Colors.white.withValues(alpha: 0.5)
+                              : const Color(0xFF32343E).withValues(alpha: 0.25),
                         ),
                       ),
                       SizedBox(width: 8.w),
@@ -522,7 +522,7 @@ class _SavedCardWidget extends StatelessWidget {
                           fontWeight: FontWeight.w400,
                           color: isSelected
                               ? Colors.white
-                              : const Color(0xFF32343E).withOpacity(0.5),
+                              : const Color(0xFF32343E).withValues(alpha: 0.5),
                         ),
                       ),
                     ],
@@ -536,7 +536,7 @@ class _SavedCardWidget extends StatelessWidget {
                 Icons.keyboard_arrow_down,
                 color: isSelected
                     ? Colors.white
-                    : const Color(0xFF32343E).withOpacity(0.5),
+                    : const Color(0xFF32343E).withValues(alpha: 0.5),
                 size: 12.w,
               ),
             ),

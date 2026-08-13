@@ -823,10 +823,8 @@ Future<void> init() async {
   sl.registerFactory(
     () => FriendRequestProvider(
       sl<GetFriendRequestsByAuth>(),
-      sl<SendFriendRequest>(),
       sl<AcceptFriendRequest>(),
       sl<RejectFriendRequest>(),
-      sl<RemoveFriend>(),
       sl<GetAllFriends>(),
       sl<FollowUser>(),
       sl<UnfollowUser>(),
@@ -883,7 +881,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => PublishLiveReplayUseCase(sl()));
   sl.registerLazySingleton(() => DiscardLiveRecordingUseCase(sl()));
   sl.registerLazySingleton(() => StartLiveCompositeRecordingUseCase(sl()));
-  sl.registerLazySingleton(() => UpdateLiveCompositeLayoutUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateLiveCompositeLayoutUseCase());
   sl.registerLazySingleton(() => StopLiveCompositeRecordingUseCase(sl()));
 
   sl.registerFactory<SocialMediaLiveProvider>(() => SocialMediaLiveProvider(sl(), sl(), sl(), sl(), sl()));

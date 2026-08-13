@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/auth/auth_welcome_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/auth/change_password_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/auth/change_password_new_password_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/auth/change_password_otp_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/auth/change_password_reset_method_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/auth/change_password_success_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/auth/login_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/auth/otp_verification_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/auth/register_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/auth/signup_dob_page.dart';
+import 'package:mr_amani_customer_app/features/auth/presentation/auth/auth_welcome_page.dart';
+import 'package:mr_amani_customer_app/features/auth/presentation/auth/change_password_page.dart';
+import 'package:mr_amani_customer_app/features/auth/presentation/auth/change_password_new_password_page.dart';
+import 'package:mr_amani_customer_app/features/auth/presentation/auth/change_password_otp_page.dart';
+import 'package:mr_amani_customer_app/features/auth/presentation/auth/change_password_reset_method_page.dart';
+import 'package:mr_amani_customer_app/features/auth/presentation/auth/change_password_success_page.dart';
+import 'package:mr_amani_customer_app/features/auth/presentation/auth/login_page.dart';
+import 'package:mr_amani_customer_app/features/auth/presentation/auth/otp_verification_page.dart';
+import 'package:mr_amani_customer_app/features/auth/presentation/auth/register_page.dart';
+import 'package:mr_amani_customer_app/features/auth/presentation/auth/signup_dob_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/home/dashboard_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/home/explore_product_detail_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/home/social_main_navigation_page.dart';
@@ -851,7 +851,7 @@ class AppRouter {
             );
           }
 
-          final posts = postsList.where((e) => e is Reel).cast<Reel>().toList();
+          final posts = postsList.whereType<Reel>().cast<Reel>().toList();
 
           if (posts.isEmpty) {
             return Scaffold(

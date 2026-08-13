@@ -102,13 +102,13 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
               Icon(
                 Icons.camera_alt_outlined,
                 size: 80.w,
-                color: Colors.white.withOpacity(0.5),
+                color: Colors.white.withValues(alpha: 0.5),
               ),
               SizedBox(height: 16.h),
               Text(
                 _errorMessage!,
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.9),
+                  color: Colors.white.withValues(alpha: 0.9),
                   fontSize: 14.sp,
                 ),
                 textAlign: TextAlign.center,
@@ -131,7 +131,7 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
               Text(
                 'Starting camera...',
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                   fontSize: 14.sp,
                 ),
               ),
@@ -214,7 +214,7 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
                 width: 41.w,
                 height: 41.w,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.25),
+                  color: Colors.white.withValues(alpha: 0.25),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.close, size: 24.w, color: Colors.white),
@@ -243,7 +243,7 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
                               AppColors.dashboardOrange,
                             ],
                           ),
-                    color: _isCapturing ? Colors.white.withOpacity(0.3) : null,
+                    color: _isCapturing ? Colors.white.withValues(alpha: 0.3) : null,
                   ),
                   child: _isCapturing
                       ? SizedBox(

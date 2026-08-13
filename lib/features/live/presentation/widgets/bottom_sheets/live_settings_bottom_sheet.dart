@@ -42,7 +42,6 @@ class LiveSettingsBottomSheet {
 
 class _LiveSettingsContent extends StatefulWidget {
   const _LiveSettingsContent({
-    super.key,
     this.provider,
     this.liveProvider,
     required this.liveId,
@@ -204,7 +203,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                             "========== LIVE GIFTS UPDATED ==========",
                           );
                         },
-                        activeColor: Colors.white,
+                        activeThumbColor: Colors.white,
                         activeTrackColor: const Color(0xFF34C759),
                         inactiveThumbColor: Colors.white,
                         inactiveTrackColor: const Color(0xFF3A3A3A),
@@ -449,7 +448,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                         );
                     liveProvider.setNoiseSuppression(value);
                   },
-                  activeColor: Colors.white,
+                  activeThumbColor: Colors.white,
                   activeTrackColor: const Color(0xFF34C759),
                   inactiveThumbColor: Colors.white,
                   inactiveTrackColor: const Color(0xFF3A3A3A),
@@ -481,7 +480,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                         );
                     liveProvider.setAutoDownloadEnabled(value);
                   },
-                  activeColor: Colors.white,
+                  activeThumbColor: Colors.white,
                   activeTrackColor: const Color(0xFF34C759),
                   inactiveThumbColor: Colors.white,
                   inactiveTrackColor: const Color(0xFF3A3A3A),
@@ -727,7 +726,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
         Switch(
           value: value,
           onChanged: onChanged,
-          activeColor: Colors.white,
+          activeThumbColor: Colors.white,
           activeTrackColor: const Color(0xFF34C759),
           inactiveThumbColor: Colors.white,
           inactiveTrackColor: const Color(0xFF3A3A3A),
@@ -900,7 +899,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                       vertical: 4.h,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.25),
+                      color: Colors.white.withValues(alpha: 0.25),
                       borderRadius: BorderRadius.circular(20.r),
                     ),
                     child: Text(
@@ -1124,7 +1123,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                                         setModalState(() {});
                                         await _updateLiveSettings();
                                       },
-                                      activeColor: Colors.white,
+                                      activeThumbColor: Colors.white,
                                       activeTrackColor: const Color(0xFF34C759),
                                     ),
                                   ],
@@ -1334,7 +1333,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                             onChanged: (v) {
                               setModalState(() => isEnabled = v);
                             },
-                            activeColor: Colors.white,
+                            activeThumbColor: Colors.white,
                             activeTrackColor: const Color(0xFF34C759),
                             inactiveThumbColor: Colors.white,
                             inactiveTrackColor: const Color(0xFF3A3A3A),
@@ -1643,7 +1642,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                                 "========== RANKING UPDATED ==========",
                               );
                             },
-                            activeColor: Colors.white,
+                            activeThumbColor: Colors.white,
                             activeTrackColor: const Color(0xFF34C759),
                             inactiveThumbColor: Colors.white,
                             inactiveTrackColor: const Color(0xFF3A3A3A),
@@ -1769,7 +1768,7 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                                         "========== ALLOW COMMENTS UPDATED ==========",
                                       );
                                     },
-                                    activeColor: Colors.white,
+                                    activeThumbColor: Colors.white,
                                     activeTrackColor: const Color(0xFF34C759),
                                     inactiveThumbColor: Colors.white,
                                     inactiveTrackColor: const Color(0xFF3A3A3A),

@@ -4,10 +4,8 @@ import '../../data/models/friend_model.dart';
 import '../../domain/entities/friend_request.dart';
 import '../../domain/usecases/get_all_friends.dart';
 import '../../domain/usecases/get_friend_requests_by_auth.dart';
-import '../../domain/usecases/send_friend_request.dart';
 import '../../domain/usecases/accept_friend_request.dart';
 import '../../domain/usecases/reject_friend_request.dart';
-import '../../domain/usecases/remove_friend.dart';
 import '../../domain/usecases/follow_user.dart';
 import '../../domain/usecases/unfollow_user.dart';
 
@@ -15,20 +13,16 @@ import '../../domain/usecases/unfollow_user.dart';
 class FriendRequestProvider extends ChangeNotifier {
   FriendRequestProvider(
     this._getFriendRequestsByAuth,
-    this._sendFriendRequest,
     this._acceptFriendRequest,
     this._rejectFriendRequest,
-    this._removeFriend,
     this._getAllFriends,
     this._followUser,
     this._unfollowUser,
   );
 
   final GetFriendRequestsByAuth _getFriendRequestsByAuth;
-  final SendFriendRequest _sendFriendRequest;
   final AcceptFriendRequest _acceptFriendRequest;
   final RejectFriendRequest _rejectFriendRequest;
-  final RemoveFriend _removeFriend;
   final GetAllFriends _getAllFriends;
   final FollowUser _followUser;
   final UnfollowUser _unfollowUser;

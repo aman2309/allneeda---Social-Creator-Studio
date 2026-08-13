@@ -188,7 +188,7 @@ class _SearchRow extends StatelessWidget {
         SizedBox(width: 10.w),
         ActionButton(
           iconAsset: 'assets/icons/social/close_icon.svg',
-          backgroundColor: AppColors.dashboardPink.withOpacity(0.38),
+          backgroundColor: AppColors.dashboardPink.withValues(alpha: 0.38),
           onTap: () => context.pop(),
         ),
       ],
@@ -304,7 +304,7 @@ class _LiveRoomCard extends StatelessWidget {
       height: 135.h,
       padding: EdgeInsets.all(9.w),
       decoration: BoxDecoration(
-        color: const Color(0xFF2A2A2A).withOpacity(0.51),
+        color: const Color(0xFF2A2A2A).withValues(alpha: 0.51),
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: Row(
@@ -419,7 +419,7 @@ class _LiveRoomCard extends StatelessWidget {
                           vertical: 3.h,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFDADADA).withOpacity(0.36),
+                          color: const Color(0xFFDADADA).withValues(alpha: 0.36),
                           borderRadius: BorderRadius.circular(100.r),
                         ),
                         child: Center(

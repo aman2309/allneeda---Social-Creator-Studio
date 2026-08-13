@@ -2116,7 +2116,6 @@ class _ReactionSlider extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: emojis.map((emoji) {
-          final isSelected = emoji == selected;
           return GestureDetector(
             onTap: () => onSelected(emoji),
             child: Padding(

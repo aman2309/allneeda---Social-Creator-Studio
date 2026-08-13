@@ -56,7 +56,7 @@ class _ColorPaletteBottomSheetState extends State<ColorPaletteBottomSheet> {
     // If initialColor is provided, try to find it in the list
     if (widget.initialColor != null) {
       final foundColor = _colors.firstWhere(
-        (color) => color.value == widget.initialColor!.value,
+        (color) => color.toARGB32() == widget.initialColor!.toARGB32(),
         orElse: () => widget.initialColor!,
       );
       _selectedColor = foundColor;

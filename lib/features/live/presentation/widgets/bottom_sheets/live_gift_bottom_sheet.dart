@@ -287,7 +287,7 @@ class _LiveGiftBottomSheetState extends State<LiveGiftBottomSheet> {
                   ),
                 ),
 
-                Divider(color: Colors.white.withOpacity(0.08), height: 1),
+                Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
 
                 // Gifts Grid
                 Flexible(
@@ -499,7 +499,7 @@ class _GiftCard extends StatelessWidget {
                       onPressed: isSending ? null : onSend,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _accentPink,
-                        disabledBackgroundColor: _accentPink.withOpacity(0.7),
+                        disabledBackgroundColor: _accentPink.withValues(alpha: 0.7),
                         padding: EdgeInsets.zero,
                         elevation: 0,
                         shape: RoundedRectangleBorder(

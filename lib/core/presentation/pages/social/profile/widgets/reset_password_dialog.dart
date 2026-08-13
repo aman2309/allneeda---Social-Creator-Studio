@@ -199,7 +199,7 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
           style: AppTypography.bodyMedium.copyWith(color: Colors.white),
           decoration: InputDecoration(
             filled: true,
-            fillColor: Colors.white.withOpacity(0.11),
+            fillColor: Colors.white.withValues(alpha: 0.11),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10.r),
               borderSide: BorderSide.none,

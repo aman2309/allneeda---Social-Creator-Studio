@@ -1340,7 +1340,6 @@ class UploadNotificationService {
     print("Progress: $safeProgress");
     print("Paused: $isPaused");
 
-    final isIndeterminate = progress == null || progress >= 100;
 
     // final title = isPaused
     //     ? 'Upload Paused'

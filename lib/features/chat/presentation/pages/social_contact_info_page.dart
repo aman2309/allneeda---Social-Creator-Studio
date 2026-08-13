@@ -272,7 +272,7 @@ class _SocialContactInfoPageState extends State<SocialContactInfoPage> {
             height: 100.w,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
             ),
             child: ClipOval(
               child: Image.asset(
@@ -281,7 +281,7 @@ class _SocialContactInfoPageState extends State<SocialContactInfoPage> {
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
-                    color: Colors.grey.withOpacity(0.3),
+                    color: Colors.grey.withValues(alpha: 0.3),
                     child: Icon(Icons.person, size: 50.w, color: Colors.white),
                   );
                 },
@@ -579,7 +579,7 @@ class _SocialContactInfoPageState extends State<SocialContactInfoPage> {
         height: 1.h,
         width: 329.w,
         decoration: BoxDecoration(
-          color: const Color(0xFF969696).withOpacity(0.3),
+          color: const Color(0xFF969696).withValues(alpha: 0.3),
         ),
       ),
     );
@@ -821,7 +821,7 @@ class _GroupItem extends StatelessWidget {
                 height: 40.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                 ),
                 child: ClipOval(
                   child: Image.asset(
@@ -829,7 +829,7 @@ class _GroupItem extends StatelessWidget {
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
-                        color: Colors.grey.withOpacity(0.3),
+                        color: Colors.grey.withValues(alpha: 0.3),
                         child: Icon(
                           Icons.group,
                           size: 20.w,
@@ -1000,7 +1000,7 @@ class _MuteNotificationBottomSheet extends StatelessWidget {
                   style: GoogleFonts.inter(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w400,
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                     letterSpacing: 0.2,
                     height: 1.4,
                   ),
@@ -1058,7 +1058,7 @@ class _MuteNotificationBottomSheet extends StatelessWidget {
     return Container(
       height: 1.h,
       margin: EdgeInsets.symmetric(horizontal: 19.w),
-      color: Colors.white.withOpacity(0.3),
+      color: Colors.white.withValues(alpha: 0.3),
     );
   }
 }
@@ -1180,7 +1180,7 @@ class _DisappearingMessagesBottomSheet extends StatelessWidget {
                   style: GoogleFonts.inter(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w400,
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                     letterSpacing: 0.2,
                     height: 1.4,
                   ),
@@ -1234,7 +1234,7 @@ class _DisappearingMessagesBottomSheet extends StatelessWidget {
     return Container(
       height: 1.h,
       margin: EdgeInsets.symmetric(horizontal: 19.w),
-      color: Colors.white.withOpacity(0.3),
+      color: Colors.white.withValues(alpha: 0.3),
     );
   }
 }
@@ -1361,7 +1361,7 @@ class _BlockBottomSheet extends StatelessWidget {
                 style: GoogleFonts.inter(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha: 0.5),
                   height: 1.4,
                 ),
               ),
@@ -1372,7 +1372,7 @@ class _BlockBottomSheet extends StatelessWidget {
                 style: GoogleFonts.inter(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha: 0.5),
                   height: 1.4,
                 ),
               ),
@@ -1489,7 +1489,7 @@ class _ReportBottomSheet extends StatelessWidget {
                 style: GoogleFonts.inter(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha: 0.5),
                   height: 1.4,
                 ),
               ),
@@ -1500,7 +1500,7 @@ class _ReportBottomSheet extends StatelessWidget {
                 style: GoogleFonts.inter(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha: 0.5),
                   height: 1.4,
                 ),
               ),
@@ -2125,7 +2125,7 @@ class _AddNewGroupBottomSheetState extends State<_AddNewGroupBottomSheet> {
                         hintStyle: GoogleFonts.inter(
                           fontSize: 15.sp,
                           fontWeight: FontWeight.w500,
-                          color: Colors.white.withOpacity(0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
                           letterSpacing: 0.2,
                           height: 1.4,
                         ),
@@ -2139,7 +2139,7 @@ class _AddNewGroupBottomSheetState extends State<_AddNewGroupBottomSheet> {
                           child: Icon(
                             Icons.edit_outlined,
                             size: 20.w,
-                            color: Colors.white.withOpacity(0.5),
+                            color: Colors.white.withValues(alpha: 0.5),
                           ),
                         ),
                         prefixIconConstraints: BoxConstraints(
@@ -2215,7 +2215,7 @@ class _AddNewGroupBottomSheetState extends State<_AddNewGroupBottomSheet> {
                   Container(
                     height: 1.h,
                     margin: EdgeInsets.symmetric(horizontal: 19.w),
-                    color: Colors.white.withOpacity(0.3),
+                    color: Colors.white.withValues(alpha: 0.3),
                   ),
                   // Group permissions row
                   GestureDetector(
@@ -2337,7 +2337,7 @@ class _AddNewGroupBottomSheetState extends State<_AddNewGroupBottomSheet> {
                   // Show success dialog
                   showDialog(
                     context: context,
-                    barrierColor: Colors.black.withOpacity(0.5),
+                    barrierColor: Colors.black.withValues(alpha: 0.5),
                     barrierDismissible: false,
                     builder: (context) => const _GroupCreatedSuccessDialog(),
                   );
@@ -2422,7 +2422,7 @@ class _SelectedContactChip extends StatelessWidget {
                   height: 51.w,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                   ),
                   child: ClipOval(
                     child: Image.asset(
@@ -2430,7 +2430,7 @@ class _SelectedContactChip extends StatelessWidget {
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
-                          color: Colors.grey.withOpacity(0.3),
+                          color: Colors.grey.withValues(alpha: 0.3),
                           child: Icon(
                             Icons.person,
                             size: 25.w,
@@ -2513,7 +2513,7 @@ class _GroupContactList extends StatelessWidget {
             Container(
               height: 1.h,
               margin: EdgeInsets.symmetric(horizontal: 0),
-              color: Colors.white.withOpacity(0.3),
+              color: Colors.white.withValues(alpha: 0.3),
             ),
         ],
       ],
@@ -2546,7 +2546,7 @@ class _GroupContactItem extends StatelessWidget {
               height: 60.w,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
               ),
               child: ClipOval(
                 child: Image.asset(
@@ -2554,7 +2554,7 @@ class _GroupContactItem extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
-                      color: Colors.grey.withOpacity(0.3),
+                      color: Colors.grey.withValues(alpha: 0.3),
                       child: Icon(
                         Icons.person,
                         size: 30.w,
@@ -2677,7 +2677,7 @@ class _GroupCreatedSuccessDialog extends StatelessWidget {
                 height: 1.0,
                 shadows: [
                   Shadow(
-                    color: Colors.black.withOpacity(0.25),
+                    color: Colors.black.withValues(alpha: 0.25),
                     offset: Offset(0, 4.h),
                     blurRadius: 4.r,
                   ),
@@ -2821,7 +2821,7 @@ class _GroupPermissionsBottomSheetState
                       Container(
                         height: 1.h,
                         margin: EdgeInsets.symmetric(horizontal: 18.5.w),
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha: 0.3),
                       ),
                       SizedBox(height: 20.h),
                       // Send new messages
@@ -2840,7 +2840,7 @@ class _GroupPermissionsBottomSheetState
                       Container(
                         height: 1.h,
                         margin: EdgeInsets.symmetric(horizontal: 18.5.w),
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha: 0.3),
                       ),
                       SizedBox(height: 20.h),
                       // Add other members
@@ -2859,7 +2859,7 @@ class _GroupPermissionsBottomSheetState
                       Container(
                         height: 1.h,
                         margin: EdgeInsets.symmetric(horizontal: 18.5.w),
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha: 0.3),
                       ),
                       SizedBox(height: 20.h),
                       // Invite via link or QR code
@@ -2886,7 +2886,7 @@ class _GroupPermissionsBottomSheetState
                     style: GoogleFonts.inter(
                       fontSize: 9.sp,
                       fontWeight: FontWeight.w400,
-                      color: Colors.white.withOpacity(0.5),
+                      color: Colors.white.withValues(alpha: 0.5),
                       letterSpacing: 0.2,
                       height: 1.4,
                     ),
@@ -2937,7 +2937,7 @@ class _GroupPermissionsBottomSheetState
                     style: GoogleFonts.inter(
                       fontSize: 9.sp,
                       fontWeight: FontWeight.w400,
-                      color: Colors.white.withOpacity(0.5),
+                      color: Colors.white.withValues(alpha: 0.5),
                       letterSpacing: 0.2,
                       height: 1.4,
                     ),
@@ -3002,7 +3002,7 @@ class _PermissionItem extends StatelessWidget {
                     style: GoogleFonts.inter(
                       fontSize: 9.sp,
                       fontWeight: FontWeight.w400,
-                      color: Colors.white.withOpacity(0.5),
+                      color: Colors.white.withValues(alpha: 0.5),
                       letterSpacing: 0.2,
                       height: 1.4,
                     ),

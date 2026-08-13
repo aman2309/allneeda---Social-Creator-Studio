@@ -18,7 +18,7 @@ class SocialTextOverlayEditor extends StatefulWidget {
     await showModalBottomSheet<SocialTextOverlayItem>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.black.withOpacity(0.9),
+      backgroundColor: Colors.black.withValues(alpha: 0.9),
       builder: (ctx) {
         return Padding(
           padding: EdgeInsets.only(
@@ -73,7 +73,7 @@ class _SocialTextOverlayEditorState extends State<SocialTextOverlayEditor> {
     _textController = TextEditingController(text: widget.item?.text ?? '');
     _currentTextColor = widget.item?.color ?? Colors.white;
     _currentBackgroundColor =
-        widget.item?.backgroundColor ?? Colors.black.withOpacity(0.5);
+        widget.item?.backgroundColor ?? Colors.black.withValues(alpha: 0.5);
     _currentTextAlign = widget.item?.alignment ?? TextAlign.center;
     _currentHasBackground = widget.item?.hasBackground ?? false;
     _currentFontSize = widget.item?.fontSize ?? 18;
@@ -168,7 +168,7 @@ class _SocialTextOverlayEditorState extends State<SocialTextOverlayEditor> {
             border: InputBorder.none,
             hintText: 'Add text',
             hintStyle: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.6),
+              color: Colors.white.withValues(alpha: 0.6),
               fontSize: 16.sp,
               fontWeight: FontWeight.w400,
             ),

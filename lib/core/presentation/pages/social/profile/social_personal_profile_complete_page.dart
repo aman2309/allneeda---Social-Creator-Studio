@@ -26,7 +26,7 @@ class _SocialPersonalProfileCompletePageState
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.7),
       builder: (dialogContext) => const _ProfileLoadingDialog(),
     );
 
@@ -247,7 +247,7 @@ class _Header extends StatelessWidget {
               height: 40.w,
               width: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(1000.r),
               ),
               child: Icon(

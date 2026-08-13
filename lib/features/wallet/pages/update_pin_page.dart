@@ -1036,7 +1036,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   // FORGOT PIN
   // ---------------------------------------------------------------------------
 
-  Future<void> _onForgotPin() async {
+  Future<void> onForgotPin() async {
     final controller =
     context.read<WalletPinController>();
 
@@ -1089,7 +1089,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.72),
+      barrierColor: Colors.black.withValues(alpha: 0.72),
       builder: (dialogContext) {
         return Dialog(
           backgroundColor: Colors.transparent,

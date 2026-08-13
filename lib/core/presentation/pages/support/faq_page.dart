@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
@@ -146,7 +146,7 @@ class _BackButton extends StatelessWidget {
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 8.r,
               offset: Offset(0, 4.h),
             ),
@@ -190,7 +190,7 @@ class _FaqCard extends StatelessWidget {
             border: Border.all(color: const Color(0xFFECECEC)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.04),
+                color: Colors.black.withValues(alpha: 0.04),
                 blurRadius: 6.r,
                 offset: Offset(0, 2.h),
               ),
@@ -204,7 +204,7 @@ class _FaqCard extends StatelessWidget {
                   width: 28.w,
                   height: 28.w,
                   decoration: BoxDecoration(
-                    color: AppColors.brandRed.withOpacity(0.08),
+                    color: AppColors.brandRed.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: Center(
@@ -216,7 +216,7 @@ class _FaqCard extends StatelessWidget {
                   width: 28.w,
                   height: 28.w,
                   decoration: BoxDecoration(
-                    color: AppColors.brandRed.withOpacity(0.08),
+                    color: AppColors.brandRed.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: Icon(

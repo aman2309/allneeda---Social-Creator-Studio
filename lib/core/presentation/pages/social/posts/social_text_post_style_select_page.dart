@@ -42,7 +42,7 @@ class SocialTextPostStyleSelectPage extends StatefulWidget {
 /// Solid or gradient card background (export + UI share the same model).
 class _StoryStyle {
   const _StoryStyle.solid(this.color) : gradient = null;
-  const _StoryStyle.gradient(this.gradient) : color = null;
+  // const _StoryStyle.gradient(this.gradient) : color = null;
 
   final Color? color;
   final Gradient? gradient;
@@ -85,11 +85,7 @@ class _TextStoryTemplate {
   const _TextStoryTemplate({
     required this.base,
     this.imageAsset,
-    this.art = _StoryArtLayer.none,
-    this.showDamask = false,
-    this.emoji,
-    this.emojiAlignment = Alignment.center,
-  });
+  }) : emojiAlignment = Alignment.center, emoji = null, showDamask = false, art = _StoryArtLayer.none;
 
   final _StoryStyle base;
   final String? imageAsset;
@@ -191,8 +187,6 @@ class _SocialTextPostStyleSelectPageState
   // static const Color _kScreenCoral = Color(0xFFFF8080);
   static const Color _kScreenCoral = Color(0xFF101010);
   static const Color _kOverlayDark = Color(0x66000000);
-  static const Color _kNextRed = Color(0xFFD32F2F);
-  static const Color _kYourStoryGrey = Color(0xFFE0E0E0);
 
   List<_TextStoryTemplate> get _templates {
     final out = List<_TextStoryTemplate>.from(_presetTemplates);
@@ -246,7 +240,7 @@ class _SocialTextPostStyleSelectPageState
     }
   }
 
-  Future<void> _postToStory() async {
+  Future<void> postToStory() async {
     if (_isPostingNotifier.value) return;
 
     final coverFile = await _generateCoverImage();
@@ -720,7 +714,7 @@ class _SocialTextPostStyleSelectPageState
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.12),
+                    color: Colors.black.withValues(alpha: 0.12),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -825,7 +819,7 @@ class _SocialTextPostStyleSelectPageState
     final hasBg = item['hasBackground'] as bool? ?? false;
     final itemBg = hasBg
         ? (_parseHex(item['backgroundColor'] as String?) ??
-              Colors.black.withOpacity(0.5))
+              Colors.black.withValues(alpha: 0.5))
         : null;
     final fontWeight = item['fontWeight'] == 'bold'
         ? FontWeight.w700
@@ -941,7 +935,7 @@ class _StoryArtPatterns {
       m.shader = ui.Gradient.radial(
         Offset(cx, cy),
         rad,
-        [Colors.white.withOpacity(0.2), Colors.transparent],
+        [Colors.white.withValues(alpha: 0.2), Colors.transparent],
         const [0.0, 1.0],
       );
       canvas.drawOval(
@@ -957,7 +951,7 @@ class _StoryArtPatterns {
       ..shader = ui.Gradient.radial(
         Offset(r.right - r.width * 0.18, r.top + r.height * 0.12),
         r.shortestSide * 0.22,
-        [const Color(0xFFFFF0DC).withOpacity(0.55), Colors.transparent],
+        [const Color(0xFFFFF0DC).withValues(alpha: 0.55), Colors.transparent],
         const [0.0, 1.0],
       );
     canvas.drawCircle(
@@ -989,13 +983,13 @@ class _StoryArtPatterns {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Colors.white.withOpacity(0.55),
-          const Color(0xFF9FE5F0).withOpacity(0.45),
-          Colors.white.withOpacity(0.2),
+          Colors.white.withValues(alpha: 0.55),
+          const Color(0xFF9FE5F0).withValues(alpha: 0.45),
+          Colors.white.withValues(alpha: 0.2),
         ],
       ).createShader(r);
     canvas.drawPath(path, water);
-    final mist = Paint()..color = Colors.white.withOpacity(0.12);
+    final mist = Paint()..color = Colors.white.withValues(alpha: 0.12);
     for (var i = 0; i < 8; i++) {
       final y = r.top + r.height * (0.15 + i * 0.11);
       canvas.drawOval(
@@ -1011,7 +1005,7 @@ class _StoryArtPatterns {
       Offset(r.left + r.width * 0.22, r.top + r.height * 0.56),
       Offset(r.left + r.width * 0.78, r.top + r.height * 0.54),
       Paint()
-        ..color = const Color(0xFF2A2420).withOpacity(0.55)
+        ..color = const Color(0xFF2A2420).withValues(alpha: 0.55)
         ..strokeWidth = r.shortestSide * 0.018
         ..strokeCap = StrokeCap.round,
     );
@@ -1039,7 +1033,7 @@ class _StoryArtPatterns {
         canvas.drawRRect(
           rr,
           Paint()
-            ..color = c.withOpacity(0.55)
+            ..color = c.withValues(alpha: 0.55)
             ..style = PaintingStyle.fill,
         );
       }
@@ -1059,7 +1053,7 @@ class _StoryArtPatterns {
         const Color(0xFF1A3D22),
         const Color(0xFF4A8C54),
         0.35 + 0.65 * (0.5 + 0.5 * math.sin(i * 3.3)),
-      )!.withOpacity(0.72);
+      )!.withValues(alpha: 0.72);
       final p = Path()
         ..moveTo(baseX, baseY)
         ..quadraticBezierTo(
@@ -1085,7 +1079,7 @@ class _StoryArtPatterns {
       ..strokeWidth = r.shortestSide * 0.0045;
     for (var pass = 0; pass < 2; pass++) {
       final dir = pass == 0 ? 1.0 : -1.2;
-      ink.color = Color(0xFF1A3A5C).withOpacity(pass == 0 ? 0.32 : 0.22);
+      ink.color = Color(0xFF1A3A5C).withValues(alpha: pass == 0 ? 0.32 : 0.22);
       for (var i = -30; i < 60; i++) {
         final x0 = r.left + i * r.width * 0.06;
         final y0 = r.top;
@@ -1098,7 +1092,7 @@ class _StoryArtPatterns {
       ..shader =
           RadialGradient(
             colors: [
-              const Color(0xFF4A7AB0).withOpacity(0.18),
+              const Color(0xFF4A7AB0).withValues(alpha: 0.18),
               Colors.transparent,
             ],
           ).createShader(
@@ -1109,7 +1103,7 @@ class _StoryArtPatterns {
 
   static void _cherryBlossom(Canvas canvas, Rect r) {
     final branch = Paint()
-      ..color = const Color(0xFF5D4037).withOpacity(0.55)
+      ..color = const Color(0xFF5D4037).withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke
       ..strokeWidth = r.shortestSide * 0.012
       ..strokeCap = StrokeCap.round;
@@ -1144,14 +1138,14 @@ class _StoryArtPatterns {
     for (final c in centers) {
       for (var k = 0; k < 5; k++) {
         final a = k * math.pi * 2 / 5;
-        petal.color = Color(0xFFFFB7D5).withOpacity(0.85);
+        petal.color = Color(0xFFFFB7D5).withValues(alpha: 0.85);
         canvas.drawCircle(
           Offset(c.dx + math.cos(a) * 5, c.dy + math.sin(a) * 5),
           r.shortestSide * 0.028,
           petal,
         );
       }
-      petal.color = const Color(0xFFFFE4EE).withOpacity(0.9);
+      petal.color = const Color(0xFFFFE4EE).withValues(alpha: 0.9);
       canvas.drawCircle(c, r.shortestSide * 0.022, petal);
     }
   }
@@ -1243,7 +1237,7 @@ class _DamaskPatternPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(opacity)
+      ..color = Colors.white.withValues(alpha: opacity)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.6;
 
@@ -1255,7 +1249,7 @@ class _DamaskPatternPainter extends CustomPainter {
       }
     }
     final curve = Paint()
-      ..color = Colors.white.withOpacity(opacity * 0.85)
+      ..color = Colors.white.withValues(alpha: opacity * 0.85)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.5;
 
@@ -1416,7 +1410,7 @@ class TextPostCoverGenerator {
         final hasBg = item['hasBackground'] as bool? ?? false;
         final itemBg = hasBg
             ? (_parseHex(item['backgroundColor'] as String?) ??
-                  Colors.black.withOpacity(0.5))
+                  Colors.black.withValues(alpha: 0.5))
             : null;
 
         final fontWeight = item['fontWeight'] == 'bold'

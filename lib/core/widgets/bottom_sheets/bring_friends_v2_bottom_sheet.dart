@@ -1,24 +1,18 @@
 import 'dart:async';
-import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/moderator.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/moderator_control.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/guest_request.dart';
-import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
-import 'package:mr_amani_customer_app/features/friend_requests/domain/usecases/get_all_friends.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
 
-import '../../../features/live/presentation/providers/social_media_live_provider.dart';
-import 'bring_friends_bottom_sheet.dart';
 
 class BringFriendsV2BottomSheet extends StatefulWidget {
   const BringFriendsV2BottomSheet({
@@ -208,27 +202,17 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
 
   final TextEditingController _searchController = TextEditingController();
 
-  /// Existing (Keep - don't remove)
-  final GetAllFriends _getAllFriends = sl<GetAllFriends>();
 
   /// Provider
   late final SocialMediaLiveProvider _provider;
 
-  /// Selected Users
-  final Set<int> _selectedUserIds = <int>{};
 
   /// Staged max-guest-slots pick, committed to the provider only once the
   /// host also sends at least one invite (see _buildInviteButton).
   int _selectedMaxGuests = 0;
 
-  /// Existing Friend API (Keep)
-  List<Friend> _friends = [];
 
-  List<Friend> _filteredFriends = [];
 
-  bool _isLoading = true;
-
-  String? _errorMessage;
 
   StreamSubscription? _onAcceptedSubscription;
 
@@ -320,11 +304,7 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
 
     setState(() {
       if (query.isEmpty) {
-        _filteredFriends = _friends;
       } else {
-        _filteredFriends = _friends.where((e) {
-          return e.fullName.toLowerCase().contains(query);
-        }).toList();
       }
     });
   }
@@ -1455,7 +1435,7 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
       child: Text(
         title,
         style: GoogleFonts.poppins(
-          color: Colors.white.withOpacity(0.9),
+          color: Colors.white.withValues(alpha: 0.9),
           fontSize: 15.sp,
           fontWeight: FontWeight.w400,
         ),
@@ -1552,7 +1532,7 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
                     width: 38.w,
                     height: 38.w,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.05),
+                      color: Colors.white.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                     child: const Icon(Icons.more_horiz, color: Colors.white),
@@ -2032,7 +2012,7 @@ class _ModeratorControlsSheetContentState
             child: Switch(
               value: value,
               onChanged: loading ? null : onChanged,
-              activeColor: const Color(0xff56D364),
+              activeThumbColor: const Color(0xff56D364),
               activeTrackColor: const Color(0xff3D7D43),
               inactiveThumbColor: Colors.white,
               inactiveTrackColor: const Color(0xFF333333),

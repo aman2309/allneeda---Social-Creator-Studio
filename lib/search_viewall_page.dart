@@ -4,13 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/home/explore_detail_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_search_page.dart';
 import 'package:provider/provider.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:shimmer/shimmer.dart';
 
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 
 final Map<String, Uint8List> _thumbCache = {};
@@ -146,7 +143,7 @@ class _SearchViewAllPageState extends State<SearchViewAllPage> {
                       if (item.videoUrl.isNotEmpty) {
                         videoUrl = item.videoUrl.first.toString();
                       } else {
-                        videoUrl = (item.videoUrl ?? "").toString();
+                        videoUrl = (item.videoUrl).toString();
                       }
 
                       videoUrl = videoUrl

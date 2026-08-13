@@ -210,7 +210,7 @@ class _VisibilityOption extends StatelessWidget {
                     subtitle!,
                     style: AppTypography.bodySmall.copyWith(
                       fontSize: 10.sp,
-                      color: Colors.white.withOpacity(0.7),
+                      color: Colors.white.withValues(alpha: 0.7),
                       height: 1.4,
                     ),
                   ),
@@ -241,7 +241,7 @@ class _RadioIndicator extends StatelessWidget {
         border: Border.all(
           color: selected
               ? AppColors.dashboardPink
-              : Colors.white.withOpacity(0.5),
+              : Colors.white.withValues(alpha: 0.5),
           width: 2.w,
         ),
       ),

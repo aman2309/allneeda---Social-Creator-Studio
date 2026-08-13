@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
@@ -33,7 +33,7 @@ class PromotionsHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF910D0D).withOpacity(0.15),
+            color: const Color(0xFF910D0D).withValues(alpha: 0.15),
             blurRadius: 14.8.r,
             offset: Offset(2.w, 4.h),
           ),

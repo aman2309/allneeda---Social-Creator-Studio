@@ -100,7 +100,7 @@ class RewardBottomSheet extends StatelessWidget {
                       width: 46.w,
                       height: 46.w,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(.04),
+                        color: Colors.white.withValues(alpha: .04),
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Icon(

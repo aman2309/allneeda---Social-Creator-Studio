@@ -72,7 +72,7 @@ class FeedItemWidget extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
-                  colors: [Colors.black.withOpacity(0.7), Colors.transparent],
+                  colors: [Colors.black.withValues(alpha: 0.7), Colors.transparent],
                 ),
               ),
             ),
@@ -103,7 +103,7 @@ class FeedItemWidget extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(2.w),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.9),
+        color: Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(25.r),
       ),
       child: Row(
@@ -253,7 +253,7 @@ class FeedItemWidget extends StatelessWidget {
               flex: 56,
               child: Container(
                 height: 2.h,
-                color: Colors.white.withOpacity(0.3),
+                color: Colors.white.withValues(alpha: 0.3),
               ),
             ),
           ],
@@ -277,7 +277,7 @@ class _ActionButton extends StatelessWidget {
         width: 40.w,
         height: 40.w,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.2),
+          color: Colors.white.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(20.r),
         ),
         child: Icon(icon, size: 22.w, color: Colors.white),

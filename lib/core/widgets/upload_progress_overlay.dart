@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../themes/app_colors.dart';
 import '../widgets/loaders/themed_loader.dart';
 import '../themes/app_typography.dart';
 import '../utils/app_snackbar.dart';
@@ -86,7 +85,7 @@ class _UploadProgressBanner extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12.r),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),

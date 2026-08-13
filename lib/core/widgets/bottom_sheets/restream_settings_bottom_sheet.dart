@@ -196,7 +196,7 @@ class _RestreamSettingsBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
+    AppLocalizations.of(context)!;
 
     return Container(
       decoration: BoxDecoration(
@@ -239,7 +239,7 @@ class _RestreamSettingsBottomSheetState
             ),
 
             Divider(
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
               thickness: 1,
               height: 1,
             ),
@@ -277,7 +277,7 @@ class _RestreamSettingsBottomSheetState
                                 style: GoogleFonts.poppins(
                                   fontSize: 12.sp,
                                   fontWeight: FontWeight.w400,
-                                  color: Colors.white.withOpacity(0.6),
+                                  color: Colors.white.withValues(alpha: 0.6),
                                 ),
                               ),
                             ],
@@ -292,7 +292,7 @@ class _RestreamSettingsBottomSheetState
                                   });
                                 }
                               : null,
-                          activeColor: Colors.blue,
+                          activeThumbColor: Colors.blue,
                         ),
                       ],
                     ),
@@ -304,9 +304,9 @@ class _RestreamSettingsBottomSheetState
                   Container(
                     padding: EdgeInsets.all(12.w),
                     decoration: BoxDecoration(
-                      color: Colors.blue.withOpacity(0.1),
+                      color: Colors.blue.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8.r),
-                      border: Border.all(color: Colors.blue.withOpacity(0.3)),
+                      border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -323,7 +323,7 @@ class _RestreamSettingsBottomSheetState
                             style: GoogleFonts.poppins(
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w400,
-                              color: Colors.white.withOpacity(0.8),
+                              color: Colors.white.withValues(alpha: 0.8),
                               height: 1.4,
                             ),
                           ),
@@ -377,10 +377,10 @@ class _RestreamSettingsBottomSheetState
                     Container(
                       padding: EdgeInsets.all(16.w),
                       decoration: BoxDecoration(
-                        color: Colors.green.withOpacity(0.1),
+                        color: Colors.green.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12.r),
                         border: Border.all(
-                          color: Colors.green.withOpacity(0.3),
+                          color: Colors.green.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Column(
@@ -411,7 +411,7 @@ class _RestreamSettingsBottomSheetState
                               style: GoogleFonts.poppins(
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w400,
-                                color: Colors.white.withOpacity(0.7),
+                                color: Colors.white.withValues(alpha: 0.7),
                               ),
                             ),
                           ],

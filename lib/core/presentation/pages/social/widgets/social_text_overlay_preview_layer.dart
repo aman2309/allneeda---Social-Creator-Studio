@@ -146,7 +146,7 @@ class SocialTextOverlayPreviewLayer extends StatelessWidget {
                       decoration: BoxDecoration(
                         color:
                             overlay.backgroundColor ??
-                            Colors.black.withOpacity(0.5),
+                            Colors.black.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: textWidget,

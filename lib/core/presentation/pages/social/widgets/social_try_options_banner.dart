@@ -21,7 +21,7 @@ class SocialTryOptionsBanner extends StatelessWidget {
       height: 45.25.h,
       padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 3.h),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.1),
+        color: Colors.black.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(100.r),
       ),
       child: Row(

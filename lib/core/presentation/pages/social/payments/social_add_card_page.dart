@@ -162,7 +162,7 @@ class _CardHolderNameField extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 16.sp,
               fontWeight: FontWeight.w400,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
             ),
             decoration: InputDecoration(
               border: InputBorder.none,
@@ -174,7 +174,7 @@ class _CardHolderNameField extends StatelessWidget {
               hintStyle: GoogleFonts.poppins(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w400,
-                color: const Color(0xFF969696).withOpacity(0.9),
+                color: const Color(0xFF969696).withValues(alpha: 0.9),
               ),
             ),
           ),
@@ -241,7 +241,7 @@ class _CardNumberFieldState extends State<_CardNumberField> {
             style: GoogleFonts.poppins(
               fontSize: 16.sp,
               fontWeight: FontWeight.w400,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
             ),
             decoration: InputDecoration(
               border: InputBorder.none,
@@ -253,7 +253,7 @@ class _CardNumberFieldState extends State<_CardNumberField> {
               hintStyle: GoogleFonts.poppins(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w400,
-                color: const Color(0xFF969696).withOpacity(0.9),
+                color: const Color(0xFF969696).withValues(alpha: 0.9),
               ),
             ),
             onChanged: _formatCardNumber,
@@ -328,7 +328,7 @@ class _ExpireDateFieldState extends State<_ExpireDateField> {
             style: GoogleFonts.poppins(
               fontSize: 16.sp,
               fontWeight: FontWeight.w400,
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha: 0.5),
             ),
             decoration: InputDecoration(
               border: InputBorder.none,
@@ -340,7 +340,7 @@ class _ExpireDateFieldState extends State<_ExpireDateField> {
               hintStyle: GoogleFonts.poppins(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w400,
-                color: const Color(0xFF969696).withOpacity(0.5),
+                color: const Color(0xFF969696).withValues(alpha: 0.5),
               ),
             ),
             onChanged: _formatExpireDate,
@@ -388,7 +388,7 @@ class _CvcField extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 16.sp,
               fontWeight: FontWeight.w400,
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha: 0.5),
             ),
             decoration: InputDecoration(
               border: InputBorder.none,
@@ -400,7 +400,7 @@ class _CvcField extends StatelessWidget {
               hintStyle: GoogleFonts.poppins(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w400,
-                color: const Color(0xFF969696).withOpacity(0.5),
+                color: const Color(0xFF969696).withValues(alpha: 0.5),
               ),
             ),
           ),

@@ -59,7 +59,7 @@ class _EmojiPickerWidgetState extends State<EmojiPickerWidget> {
               width: 40.w,
               height: 4.h,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(2.r),
               ),
             ),
@@ -81,7 +81,7 @@ class _EmojiPickerWidgetState extends State<EmojiPickerWidget> {
                     onPressed: () => Navigator.pop(context),
                     icon: Icon(
                       Icons.close,
-                      color: Colors.white.withOpacity(0.7),
+                      color: Colors.white.withValues(alpha: 0.7),
                       size: 22.w,
                     ),
                   ),

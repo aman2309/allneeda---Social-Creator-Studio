@@ -281,7 +281,7 @@ class PermissionHelper {
   //     await openAppSettings();
   //   }
   // }
-  Widget _buildDeniedSheet(BuildContext ctx, String name, String? featureName) {
+  Widget buildDeniedSheet(BuildContext ctx, String name, String? featureName) {
     return Container(
       padding: EdgeInsets.fromLTRB(
         24.w,
@@ -372,7 +372,7 @@ class PermissionHelper {
     final openSettings = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(.75),
+      barrierColor: Colors.black.withValues(alpha: .75),
       builder: (ctx) => _buildDeniedDialog(
         ctx,
         name,

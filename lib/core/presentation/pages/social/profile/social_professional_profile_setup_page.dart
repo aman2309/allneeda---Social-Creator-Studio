@@ -337,7 +337,7 @@ class _Header extends StatelessWidget {
               height: 40.w,
               width: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(1000.r),
               ),
               child: Icon(
@@ -470,7 +470,7 @@ class _ProfileSelectionBottomSheetState
                               height: 24.w,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: AppColors.dashboardPink.withOpacity(0.2),
+                                color: AppColors.dashboardPink.withValues(alpha: 0.2),
                               ),
                               child: Icon(
                                 Icons.person_outline,
@@ -518,7 +518,7 @@ class _ProfileSelectionBottomSheetState
                                 border: Border.all(
                                   color: _selectedOption == 'personal'
                                       ? AppColors.dashboardPink
-                                      : Colors.white.withOpacity(0.3),
+                                      : Colors.white.withValues(alpha: 0.3),
                                   width: 1.5.w,
                                 ),
                                 color: _selectedOption == 'personal'
@@ -566,7 +566,7 @@ class _ProfileSelectionBottomSheetState
                               height: 24.w,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: AppColors.dashboardPink.withOpacity(0.2),
+                                color: AppColors.dashboardPink.withValues(alpha: 0.2),
                               ),
                               child: Icon(
                                 Icons.flag_outlined,
@@ -614,7 +614,7 @@ class _ProfileSelectionBottomSheetState
                                 border: Border.all(
                                   color: _selectedOption == 'professional'
                                       ? AppColors.dashboardPink
-                                      : Colors.white.withOpacity(0.3),
+                                      : Colors.white.withValues(alpha: 0.3),
                                   width: 1.5.w,
                                 ),
                                 color: _selectedOption == 'professional'

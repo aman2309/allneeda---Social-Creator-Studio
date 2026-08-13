@@ -35,7 +35,7 @@ class _SocialProfessionalProfileNotificationsPageState
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.7),
       builder: (dialogContext) => const _ProfileLoadingDialog(),
     );
 
@@ -254,7 +254,7 @@ class _SocialProfessionalProfileNotificationsPageState
                               AppColors.dashboardOrange,
                             ],
                           ),
-                    color: _isSubmitting ? Colors.grey.withOpacity(0.5) : null,
+                    color: _isSubmitting ? Colors.grey.withValues(alpha: 0.5) : null,
                     borderRadius: BorderRadius.circular(14.r),
                   ),
                   alignment: Alignment.center,
@@ -294,7 +294,7 @@ class _Header extends StatelessWidget {
               height: 40.w,
               width: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(1000.r),
               ),
               child: Icon(
@@ -357,7 +357,7 @@ class _NotificationSetting extends StatelessWidget {
                 description,
                 style: AppTypography.bodySmall.copyWith(
                   fontSize: 9.sp,
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha: 0.5),
                   fontWeight: FontWeight.w400,
                   height: 1.4,
                 ),

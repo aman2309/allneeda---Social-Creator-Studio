@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import '../../domain/entities/role.dart';
 import '../../domain/entities/user_profile.dart';
 import 'role_model.dart';
-import 'wallet_model.dart';
 
 /// User profile data model
 class UserProfileModel extends UserProfile {

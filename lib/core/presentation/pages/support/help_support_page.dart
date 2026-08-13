@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -71,7 +71,7 @@ class HelpSupportPage extends StatelessWidget {
         height: 267.h,
         padding: EdgeInsets.symmetric(horizontal: 25.w, vertical: 14.h),
         decoration: BoxDecoration(
-          color: const Color(0xFF303030).withOpacity(0.09),
+          color: const Color(0xFF303030).withValues(alpha: 0.09),
           borderRadius: BorderRadius.circular(12.r),
         ),
         child: Column(

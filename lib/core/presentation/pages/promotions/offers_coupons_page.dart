@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
@@ -51,7 +51,7 @@ class OffersCouponsPage extends StatelessWidget {
                       border: Border.all(color: const Color(0xFFCFCFCF)),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
+                          color: Colors.black.withValues(alpha: 0.04),
                           blurRadius: 16.r,
                           offset: Offset(0, 8.h),
                         ),
@@ -361,7 +361,7 @@ class _PromoCodeCard extends StatelessWidget {
               onPressed: onCopy,
               style: TextButton.styleFrom(
                 foregroundColor: Colors.white,
-                backgroundColor: Colors.white.withOpacity(0.27),
+                backgroundColor: Colors.white.withValues(alpha: 0.27),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(32.r),
                 ),

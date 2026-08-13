@@ -35,7 +35,7 @@ class SocialQrCodeDialog extends StatefulWidget {
   }) {
     showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.7),
       builder: (dialogContext) => SocialQrCodeDialog(
         profileImagePath: profileImagePath,
         userName: userName,
@@ -64,7 +64,7 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
     });
   }
 
-  Uint8List? _decodeBase64Qr(String? base64String) {
+  Uint8List? decodeBase64Qr(String? base64String) {
     if (base64String == null || base64String.isEmpty) {
       return null;
     }
@@ -122,7 +122,7 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
                   width: 30.w,
                   height: 30.w,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(Icons.close, size: 18.w, color: Colors.white),
@@ -143,7 +143,7 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         width: 2.w,
                       ),
                     ),
@@ -185,7 +185,7 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
                     style: AppTypography.bodySmall.copyWith(
                       fontSize: 11.sp,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white.withOpacity(0.6),
+                      color: Colors.white.withValues(alpha: 0.6),
                       height: 1.415,
                     ),
                     textAlign: TextAlign.center,
@@ -321,7 +321,7 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
     required String? error,
   }) {
     if (isLoading) {
-      return const Center(child: const ThemedLoader(strokeWidth: 2));
+      return const Center(child: ThemedLoader(strokeWidth: 2));
     }
 
     if (error != null && error.isNotEmpty) {
@@ -373,7 +373,7 @@ class _SocialQrCodeDialogState extends State<SocialQrCodeDialog> {
               'Link Copied',
               style: AppTypography.bodyMedium.copyWith(
                 fontSize: 22.sp,
-                color: Colors.black.withOpacity(0.7),
+                color: Colors.black.withValues(alpha: 0.7),
                 fontWeight: FontWeight.w600,
               ),
               textAlign: TextAlign.center,

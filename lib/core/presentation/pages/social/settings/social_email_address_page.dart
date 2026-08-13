@@ -195,7 +195,7 @@ class _DescriptionText extends StatelessWidget {
         text: TextSpan(
           style: AppTypography.bodySmall.copyWith(
             fontSize: 13.sp,
-            color: Colors.white.withOpacity(0.5),
+            color: Colors.white.withValues(alpha: 0.5),
             height: 1.4,
           ),
           children: [
@@ -269,7 +269,7 @@ class _EmailInputSection extends StatelessWidget {
               hintStyle: AppTypography.bodyMedium.copyWith(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w500,
-                color: Colors.white.withOpacity(0.5),
+                color: Colors.white.withValues(alpha: 0.5),
                 letterSpacing: 0.2,
                 height: 1.4,
               ),

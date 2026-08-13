@@ -27,8 +27,6 @@ import 'package:mr_amani_customer_app/core/utils/location_address_formatter.dart
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/widgets/create_post_tag_pill.dart';
 import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/post_privacy_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_business_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_friends_bottom_sheet.dart';
@@ -66,25 +64,19 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
   /// Location from Add Location flow (address for display)
   String? _location;
 
-  /// Location coordinates for backend GeoJSON
-  double? _locationLat;
-  double? _locationLng;
 
   /// Visibility: "Everyone can view this post", "Followers only", etc.
   String _visibility = 'Privacy setting';
 
-  Song? _selectedSong;
   List<Friend> _taggedFriends = [];
-  List<SelectedImage> _images = [];
-  List<SelectedVideo> _videos = [];
   final Dio _dio = Dio();
 
   String? _selectedBusiness;
   String? _selectedBusinessPlaceId;
   String? _selectedBusinessName;
 
-  List<String> _hashtags = [];
-  List<String> _links = [];
+  final List<String> _hashtags = [];
+  final List<String> _links = [];
 
   final ChallengeController controller = Get.put(ChallengeController());
 
@@ -150,8 +142,6 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
   void _clearSelectedLocation() {
     _location = null;
-    _locationLat = null;
-    _locationLng = null;
   }
 
   Future<void> _clearLocationIfPermissionDenied() async {
@@ -184,8 +174,6 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     if (result != null && mounted) {
       setState(() {
         _location = result.address;
-        _locationLat = result.latitude;
-        _locationLng = result.longitude;
       });
     }
   }
@@ -959,7 +947,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                         color: const Color(0xFF2A2A2A),
                         borderRadius: BorderRadius.circular(10.r),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.05),
+                          color: Colors.white.withValues(alpha: 0.05),
                         ),
                       ),
                       child: TextField(
@@ -1312,7 +1300,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
               onPreview: () {
                 final model = ChallengePreviewModel(
-                  type: widget.challengeType ?? ChallengeType.quickVote,
+                  type: widget.challengeType,
                   title: controller.localTitleController.text.trim(),
                   image: controller.coverImage.value,
 
@@ -1336,7 +1324,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                   options: const [],
 
                   mention: _taggedFriends
-                      .map((e) => e.fullName ?? "")
+                      .map((e) => e.fullName)
                       .join(", "),
 
                   link: _links.join(", "),
@@ -1383,8 +1371,8 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                       },
                     ),
                     GetBuilder<ValidationController>(
-                      tag: "local_challenge_validation",
-                      builder: (_) {
+          tag: "local_challenge_validation",
+          builder: (_) {
                         return ValidationText(error: validation.errors.image);
                       },
                     ),

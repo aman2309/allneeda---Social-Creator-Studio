@@ -25,7 +25,7 @@ class SocialGalleryPickerButton extends StatelessWidget {
         width: s,
         height: s,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.23),
+          color: Colors.white.withValues(alpha: 0.23),
           borderRadius: BorderRadius.circular(14.r),
         ),
         child: Center(

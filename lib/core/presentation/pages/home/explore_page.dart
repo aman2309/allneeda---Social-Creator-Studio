@@ -438,7 +438,7 @@ class ExploreReelCard extends StatelessWidget {
                     width: 40.w,
                     height: 40.w,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.35), // optional, can remove if Figma has no bg
+                      color: Colors.black.withValues(alpha: 0.35), // optional, can remove if Figma has no bg
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -467,7 +467,7 @@ class ExploreReelCard extends StatelessWidget {
                         shadows: [
                           Shadow(
                             blurRadius: 4,
-                            color: Colors.black.withOpacity(0.8),
+                            color: Colors.black.withValues(alpha: 0.8),
                             offset: Offset(0, 1),
                           ),
                         ],

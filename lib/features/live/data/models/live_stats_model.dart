@@ -39,7 +39,7 @@ class LiveStatsModel extends LiveStats {
 }
 
 class GiftGoalModel extends GiftGoal {
-  GiftGoalModel({
+  const GiftGoalModel({
     super.giftId,
     super.giftName,
     super.emoji,

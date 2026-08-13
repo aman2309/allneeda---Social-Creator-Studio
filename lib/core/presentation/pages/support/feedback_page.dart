@@ -335,7 +335,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
                                   elevation: 4,
                                   shadowColor: const Color(
                                     0xFF000000,
-                                  ).withOpacity(0.25),
+                                  ).withValues(alpha: 0.25),
                                 ),
                                 child: provider.isSubmitting
                                     ? SizedBox(
@@ -412,7 +412,7 @@ class _MoodTile extends StatelessWidget {
           boxShadow: [
             if (isSelected)
               BoxShadow(
-                color: option.highlightColor.withOpacity(0.32),
+                color: option.highlightColor.withValues(alpha: 0.32),
                 blurRadius: 12.r,
                 offset: Offset(0, 8.h),
               ),

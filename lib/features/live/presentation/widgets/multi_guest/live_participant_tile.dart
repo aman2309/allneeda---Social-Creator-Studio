@@ -91,7 +91,7 @@ class LiveParticipantTile extends StatelessWidget {
                               BoxShadow(
                                 color: const Color(
                                   0xFFFF467E,
-                                ).withOpacity(0.35),
+                                ).withValues(alpha: 0.35),
                                 blurRadius: 14,
                                 spreadRadius: -4,
                               ),
@@ -249,9 +249,9 @@ class LiveParticipantTile extends StatelessWidget {
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.45),
+                  color: Colors.black.withValues(alpha: 0.45),
                   borderRadius: BorderRadius.circular(20.r),
-                  border: Border.all(color: Colors.white.withOpacity(0.15)),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

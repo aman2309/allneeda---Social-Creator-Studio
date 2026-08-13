@@ -80,7 +80,6 @@ class _StoryViewPageState extends State<StoryViewPage>
   int _currentUserIndex = 0;
   int _currentStoryIndex = 0;
   bool _isPaused = false;
-  int? _currentUserId;
 
   late List<UserStoryGroup> _allUserStories;
 
@@ -213,11 +212,9 @@ class _StoryViewPageState extends State<StoryViewPage>
           }
           final base64Decoded = base64.decode(normalizedPayload);
           final decodedString = utf8.decode(base64Decoded);
-          final payloadMap = json.decode(decodedString) as Map<String, dynamic>;
-          final userId = payloadMap['user_id'] as int?;
+          json.decode(decodedString);
           if (mounted) {
             setState(() {
-              _currentUserId = userId;
             });
           }
         }
@@ -788,7 +785,7 @@ class _StoryViewPageState extends State<StoryViewPage>
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.black.withOpacity(0.6), Colors.transparent],
+                    colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
                   ),
                 ),
               ),
@@ -920,7 +917,7 @@ class _StoryViewPageState extends State<StoryViewPage>
                         shadows: [
                           Shadow(
                             blurRadius: 10,
-                            color: Colors.black.withOpacity(0.5),
+                            color: Colors.black.withValues(alpha: 0.5),
                           ),
                         ],
                       ),
@@ -935,7 +932,7 @@ class _StoryViewPageState extends State<StoryViewPage>
                         shadows: [
                           Shadow(
                             blurRadius: 10,
-                            color: Colors.black.withOpacity(0.5),
+                            color: Colors.black.withValues(alpha: 0.5),
                           ),
                         ],
                       ),
@@ -955,7 +952,7 @@ class _StoryViewPageState extends State<StoryViewPage>
                         shadows: [
                           Shadow(
                             blurRadius: 10,
-                            color: Colors.black.withOpacity(0.5),
+                            color: Colors.black.withValues(alpha: 0.5),
                           ),
                         ],
                       ),
@@ -983,7 +980,7 @@ class _StoryViewPageState extends State<StoryViewPage>
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.4),
+          color: Colors.black.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(30.r),
         ),
         child: Row(
@@ -1054,7 +1051,7 @@ class _StoryViewPageState extends State<StoryViewPage>
   }
 
   /// Delete the current story
-  Future<void> _deleteCurrentStory(BuildContext context) async {
+  Future<void> deleteCurrentStory(BuildContext context) async {
     final currentStory = _currentStory;
     if (currentStory == null) return;
 
@@ -1177,10 +1174,10 @@ class _StoryLocationChip extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.5),
+                color: Colors.black.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(20.r),
               border: Border.all(
-                color: Colors.white.withOpacity(0.3),
+                color: Colors.white.withValues(alpha: 0.3),
                 width: 1,
               ),
             ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
-import 'loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/core/utils/url_util.dart';
 import 'package:video_player/video_player.dart';
 
@@ -75,10 +74,10 @@ class _VideoThumbnailWidgetState extends State<VideoThumbnailWidget> {
     if (_hasError) {
       return widget.errorWidget ??
           Container(
-            color: Colors.grey.withOpacity(0.3),
+            color: Colors.grey.withValues(alpha: 0.3),
             child: Icon(
               Icons.broken_image,
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha: 0.5),
               size: 24,
             ),
           );

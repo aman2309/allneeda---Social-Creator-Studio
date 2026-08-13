@@ -166,7 +166,7 @@ class _SocialProfessionalProfileCustomisePageState
                                         borderRadius: BorderRadius.circular(
                                           10.r,
                                         ),
-                                        color: Colors.black.withOpacity(0.4),
+                                        color: Colors.black.withValues(alpha: 0.4),
                                       ),
                                     ),
 
@@ -572,7 +572,7 @@ class _SocialProfessionalProfileCustomisePageState
                               AppColors.dashboardOrange,
                             ],
                           ),
-                    color: _isUploading ? Colors.grey.withOpacity(0.5) : null,
+                    color: _isUploading ? Colors.grey.withValues(alpha: 0.5) : null,
                     borderRadius: BorderRadius.circular(14.r),
                   ),
                   alignment: Alignment.center,
@@ -612,7 +612,7 @@ class _Header extends StatelessWidget {
               height: 40.w,
               width: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(1000.r),
               ),
               child: Icon(
@@ -654,7 +654,7 @@ class _UploadFromBottomSheet extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 4.r,
             offset: Offset(0, -2.h),
           ),

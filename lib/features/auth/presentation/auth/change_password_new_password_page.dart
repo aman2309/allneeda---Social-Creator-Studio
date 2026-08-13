@@ -246,9 +246,9 @@ class _ChangePasswordNewPasswordPageState
                             backgroundColor: AppColors.brandRed,
                             foregroundColor: Colors.white,
                             disabledBackgroundColor: AppColors.brandRed
-                                .withOpacity(0.3),
-                            disabledForegroundColor: Colors.white.withOpacity(
-                              0.5,
+                                .withValues(alpha: 0.3),
+                            disabledForegroundColor: Colors.white.withValues(
+                              alpha: 0.5,
                             ),
                             elevation: 0,
                             shadowColor: Colors.transparent,

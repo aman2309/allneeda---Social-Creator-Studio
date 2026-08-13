@@ -161,7 +161,7 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
     );
   }
 
-  void _showDeleteReasonBottomSheet(BuildContext context) {
+  void showDeleteReasonBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1E1E1E),
@@ -346,7 +346,7 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
     );
   }
 
-  void _showDeleteAccountDialog(BuildContext context) {
+  void showDeleteAccountDialog(BuildContext context) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -526,7 +526,7 @@ class _Header extends StatelessWidget {
               height: 40.w,
               width: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(1000.r),
               ),
               child: Icon(
@@ -744,10 +744,10 @@ class _ProfileCard extends StatelessWidget {
                       child: Container(
                         padding: EdgeInsets.all(8.w),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.08),
+                          color: Colors.white.withValues(alpha: 0.08),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.1),
+                            color: Colors.white.withValues(alpha: 0.1),
                           ),
                         ),
                         child: Icon(
@@ -789,7 +789,7 @@ class _ProfileCard extends StatelessWidget {
                 top: 77.h,
                 child: Container(
                   height: 1.h,
-                  color: Colors.white.withOpacity(0.15),
+                  color: Colors.white.withValues(alpha: 0.15),
                 ),
               ),
               // Create new profile section
@@ -806,7 +806,7 @@ class _ProfileCard extends StatelessWidget {
                         width: 24.w,
                         height: 24.w,
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(Icons.add, color: Colors.white, size: 18.w),
@@ -851,7 +851,7 @@ class _ProfileCard extends StatelessWidget {
 Future<void> _showLanguageSelectionDialog(BuildContext context) async {
   await showDialog(
     context: context,
-    barrierColor: Colors.black.withOpacity(0.5),
+    barrierColor: Colors.black.withValues(alpha: 0.5),
     builder: (ctx) => const _LanguageSelectionDialog(),
   );
 }
@@ -1266,10 +1266,10 @@ class _ProfileIconPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white.withOpacity(0.1),
+      color: Colors.white.withValues(alpha: 0.1),
       child: Icon(
         Icons.person,
-        color: Colors.white.withOpacity(0.7),
+        color: Colors.white.withValues(alpha: 0.7),
         size: 30.w,
       ),
     );

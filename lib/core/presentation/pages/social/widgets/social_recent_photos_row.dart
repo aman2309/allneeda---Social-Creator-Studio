@@ -130,7 +130,7 @@ class _SocialRecentPhotosRowState extends State<SocialRecentPhotosRow> {
         margin: EdgeInsets.symmetric(vertical: 6.h),
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.28),
+          color: Colors.black.withValues(alpha: 0.28),
           borderRadius: BorderRadius.circular(14.r),
         ),
         child: ListView.separated(
@@ -181,7 +181,7 @@ class _SocialRecentPhotosRowState extends State<SocialRecentPhotosRow> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12.r),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.12),
+                    color: Colors.white.withValues(alpha: 0.12),
                     width: 1,
                   ),
                 ),
@@ -198,7 +198,7 @@ class _SocialRecentPhotosRowState extends State<SocialRecentPhotosRow> {
                         child: Center(
                           child: Icon(
                             Icons.image,
-                            color: Colors.white.withOpacity(0.5),
+                            color: Colors.white.withValues(alpha: 0.5),
                             size: 24.w,
                           ),
                         ),

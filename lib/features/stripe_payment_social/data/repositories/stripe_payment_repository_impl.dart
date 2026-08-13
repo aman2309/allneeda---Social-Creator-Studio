@@ -31,8 +31,6 @@ class StripePaymentRepositoryImpl implements StripePaymentRepository {
       return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
-    } on NotFoundException catch (e) {
-      return Left(ServerFailure(message: e.message, statusCode: 404));
     } catch (e) {
       return Left(ServerFailure(message: 'Unexpected error: ${e.toString()}'));
     }
@@ -54,8 +52,6 @@ class StripePaymentRepositoryImpl implements StripePaymentRepository {
       return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {
       return Left(NetworkFailure(message: e.message));
-    } on NotFoundException catch (e) {
-      return Left(ServerFailure(message: e.message, statusCode: 404));
     } catch (e) {
       return Left(ServerFailure(message: 'Unexpected error: ${e.toString()}'));
     }

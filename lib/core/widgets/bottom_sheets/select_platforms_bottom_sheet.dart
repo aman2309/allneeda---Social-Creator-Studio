@@ -350,7 +350,7 @@ class _PlatformTile extends StatelessWidget {
                     border: Border.all(
                       color: isSelected
                           ? const Color(0xFFFF467E)
-                          : Colors.white.withOpacity(0.5),
+                          : Colors.white.withValues(alpha: 0.5),
                       width: 2,
                     ),
                     color: isSelected
@@ -384,7 +384,7 @@ class _TelegramTile extends StatelessWidget {
             width: 40.w,
             height: 40.w,
             decoration: BoxDecoration(
-              color: const Color(0xFF0088CC).withOpacity(0.3),
+              color: const Color(0xFF0088CC).withValues(alpha: 0.3),
               shape: BoxShape.circle,
             ),
             child: Icon(Icons.send, color: const Color(0xFF0088CC), size: 20.w),
@@ -408,7 +408,7 @@ class _TelegramTile extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w400,
-                    color: Colors.white.withOpacity(0.6),
+                    color: Colors.white.withValues(alpha: 0.6),
                   ),
                 ),
               ],

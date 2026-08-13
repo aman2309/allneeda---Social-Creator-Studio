@@ -134,7 +134,7 @@ class _ContactCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(15.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.25),
+              color: Colors.black.withValues(alpha: 0.25),
               blurRadius: 4,
               offset: const Offset(0, 0),
             ),
@@ -151,7 +151,7 @@ class _ContactCard extends StatelessWidget {
               ),
             ),
             SizedBox(height: 12.h),
-            Container(height: 1, color: Colors.white.withOpacity(0.3)),
+            Container(height: 1, color: Colors.white.withValues(alpha: 0.3)),
             SizedBox(height: 12.h),
             Row(
               children: [
@@ -175,7 +175,7 @@ class _ContactCard extends StatelessWidget {
                         style: GoogleFonts.poppins(
                           fontSize: 10.sp,
                           fontWeight: FontWeight.w400,
-                          color: Colors.white.withOpacity(0.8),
+                          color: Colors.white.withValues(alpha: 0.8),
                         ),
                       ),
                     ],

@@ -501,7 +501,7 @@ class _WithdrawPageState
           boxShadow: controller.canWithdraw
               ? [
             BoxShadow(
-              color: const Color(0xffF9246B).withOpacity(.22),
+              color: const Color(0xffF9246B).withValues(alpha: .22),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),

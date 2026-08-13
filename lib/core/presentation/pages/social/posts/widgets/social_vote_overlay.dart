@@ -98,7 +98,7 @@ class _SocialVoteOverlayState extends State<SocialVoteOverlay> {
             constraints: BoxConstraints(minWidth: 150.w, maxWidth: 240.w),
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.85),
+              color: Colors.black.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(color: AppColors.dashboardPink, width: 1.2),
             ),
@@ -159,9 +159,9 @@ class _SocialVoteOverlayState extends State<SocialVoteOverlay> {
         constraints: BoxConstraints(minWidth: 180.w, maxWidth: 260.w),
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.85),
+          color: Colors.black.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: AppColors.dashboardPink.withOpacity(0.6)),
+          border: Border.all(color: AppColors.dashboardPink.withValues(alpha: 0.6)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -231,7 +231,7 @@ class _SocialVoteOverlayState extends State<SocialVoteOverlay> {
                             width: 1.5,
                           ),
                           color: isSelected
-                              ? AppColors.dashboardPink.withOpacity(0.3)
+                              ? AppColors.dashboardPink.withValues(alpha: 0.3)
                               : Colors.transparent,
                         ),
                         child: isSelected
@@ -285,7 +285,7 @@ class _SocialVoteOverlayState extends State<SocialVoteOverlay> {
                               child: ThemedLinearProgress(
                                 value: percent,
                                 minHeight: 4.h,
-                                backgroundColor: Colors.white.withOpacity(0.1),
+                                backgroundColor: Colors.white.withValues(alpha: 0.1),
                                 color: AppColors.dashboardPink,
                               ),
                             ),

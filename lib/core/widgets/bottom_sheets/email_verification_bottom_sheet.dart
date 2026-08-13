@@ -233,7 +233,7 @@ class _InstructionsSection extends StatelessWidget {
             style: AppTypography.bodySmall.copyWith(
               fontSize: 13.sp,
               fontWeight: FontWeight.w400,
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha: 0.5),
               letterSpacing: 0.2,
               height: 1.4,
             ),

@@ -28,7 +28,7 @@ class InviteReferSuccessDialog extends StatelessWidget {
                 decoration: BoxDecoration(
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.25),
+                      color: Colors.black.withValues(alpha: 0.25),
                       blurRadius: 8.8.r,
                       offset: Offset(0, 7.h),
                     ),
@@ -70,7 +70,7 @@ class InviteReferSuccessDialog extends StatelessWidget {
                     color: Colors.white,
                     shadows: [
                       Shadow(
-                        color: Colors.black.withOpacity(0.25),
+                        color: Colors.black.withValues(alpha: 0.25),
                         offset: Offset(0, 4.h),
                         blurRadius: 4.r,
                       ),

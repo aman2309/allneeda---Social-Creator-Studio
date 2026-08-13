@@ -167,7 +167,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
 
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(.45),
+            color: Colors.black.withValues(alpha: .45),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -216,7 +216,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
                   alignment: Alignment.centerLeft,
 
                   color: selected
-                      ? Colors.white.withOpacity(.05)
+                      ? Colors.white.withValues(alpha: .05)
                       : Colors.transparent,
 
                   child: widget.itemBuilder(item),

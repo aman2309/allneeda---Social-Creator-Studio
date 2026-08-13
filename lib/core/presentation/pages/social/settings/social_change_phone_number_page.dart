@@ -270,7 +270,7 @@ class _PhoneInputSection extends StatelessWidget {
               Container(
                 height: 1.h,
                 margin: EdgeInsets.symmetric(horizontal: 12.75.w),
-                decoration: BoxDecoration(color: Colors.white.withOpacity(0.1)),
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1)),
               ),
               Expanded(
                 child: Container(
@@ -305,7 +305,7 @@ class _PhoneInputSection extends StatelessWidget {
                             hintStyle: AppTypography.bodyMedium.copyWith(
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w500,
-                              color: Colors.white.withOpacity(0.5),
+                              color: Colors.white.withValues(alpha: 0.5),
                               letterSpacing: 0.2,
                               height: 1.4,
                             ),

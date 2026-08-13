@@ -182,7 +182,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
                         borderRadius: BorderRadius.circular(16.r),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.brandRed.withOpacity(0.1),
+                            color: AppColors.brandRed.withValues(alpha: 0.1),
                             blurRadius: 18.r,
                             offset: Offset(0, 12.h),
                           ),
@@ -252,7 +252,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
     );
   }
 
-  String _disappearingLabel(BuildContext context) {
+  String disappearingLabel(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     switch (_disappearingSelection) {
       case 0:
@@ -267,7 +267,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
     }
   }
 
-  String _muteLabel(BuildContext context) {
+    String muteLabel(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     switch (_muteSelection) {
       case 0:
@@ -282,9 +282,9 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
     }
   }
 
-  void _showDisappearingSheet() {
+  void showDisappearingSheet() {
     final l10n = AppLocalizations.of(context)!;
-    _showSelectionSheet(
+    showSelectionSheet(
       title: l10n.socialDisappearTitle,
       description: l10n.socialDisappearDescription,
       options: [
@@ -300,9 +300,9 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
     );
   }
 
-  void _showMuteSheet() {
+  void showMuteSheet() {
     final l10n = AppLocalizations.of(context)!;
-    _showSelectionSheet(
+    showSelectionSheet(
       title: l10n.socialMuteTitle,
       description: l10n.socialMuteDescription,
       options: [
@@ -318,9 +318,9 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
     );
   }
 
-  void _showBlockSheet() {
+  void showBlockSheet() {
     final l10n = AppLocalizations.of(context)!;
-    _showConfirmationSheet(
+    showConfirmationSheet(
       title: l10n.socialBlockTitle(_profile.fullName),
       descriptionLines: [
         l10n.socialBlockDescriptionOne,
@@ -330,9 +330,9 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
     );
   }
 
-  void _showReportSheet() {
+  void showReportSheet() {
     final l10n = AppLocalizations.of(context)!;
-    _showConfirmationSheet(
+        showConfirmationSheet(
       title: l10n.socialReportTitle(_profile.fullName),
       descriptionLines: [
         l10n.socialReportDescriptionOne,
@@ -342,7 +342,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
     );
   }
 
-  void _showSelectionSheet({
+  void showSelectionSheet({
     required String title,
     required String description,
     required List<String> options,
@@ -363,7 +363,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
               for (int index = 0; index < options.length; index++) ...[
                 if (index > 0)
                   Divider(
-                    color: Colors.white.withOpacity(0.08),
+                    color: Colors.white.withValues(alpha: 0.08),
                     height: 1.h,
                     thickness: 1.h,
                   ),
@@ -405,7 +405,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
     );
   }
 
-  void _showConfirmationSheet({
+  void showConfirmationSheet({
     required String title,
     required List<String> descriptionLines,
     required String actionLabel,
@@ -430,7 +430,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
                       line,
                       style: AppTypography.bodySmall.copyWith(
                         fontSize: 13.sp,
-                        color: Colors.white.withOpacity(0.6),
+                        color: Colors.white.withValues(alpha: 0.6),
                       ),
                     ),
                   ),
@@ -505,11 +505,11 @@ class _ProfileAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
-          colors: [AppColors.brandRed.withOpacity(0.65), AppColors.brandRed],
+          colors: [AppColors.brandRed.withValues(alpha: 0.65), AppColors.brandRed],
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.brandRed.withOpacity(0.35),
+            color: AppColors.brandRed.withValues(alpha: 0.35),
             blurRadius: 14.r,
             offset: Offset(0, 6.h),
           ),
@@ -582,8 +582,8 @@ class _ProfileDetailItem extends StatelessWidget {
   }
 }
 
-class _ChatControlsSection extends StatelessWidget {
-  const _ChatControlsSection({
+class ChatControlsSection extends StatelessWidget {
+  const ChatControlsSection({super.key,
     required this.onDisappearingTap,
     required this.onMuteTap,
     required this.onBlockTap,
@@ -692,7 +692,7 @@ class _SettingsRow extends StatelessWidget {
               value,
               style: AppTypography.bodySmall.copyWith(
                 fontSize: 12.sp,
-                color: Colors.white.withOpacity(0.6),
+                color: Colors.white.withValues(alpha: 0.6),
               ),
             ),
             SizedBox(width: 8.w),
@@ -747,7 +747,7 @@ class _SettingsDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Divider(
-      color: Colors.white.withOpacity(0.12),
+      color: Colors.white.withValues(alpha: 0.12),
       height: 1.h,
       thickness: 1.h,
     );
@@ -831,7 +831,7 @@ class _BottomSheetContainer extends StatelessWidget {
                     description!,
                     style: AppTypography.bodySmall.copyWith(
                       fontSize: 13.sp,
-                      color: Colors.white.withOpacity(0.6),
+                      color: Colors.white.withValues(alpha: 0.6),
                     ),
                     textAlign: TextAlign.center,
                   ),

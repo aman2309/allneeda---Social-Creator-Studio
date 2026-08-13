@@ -173,7 +173,7 @@ class _BackButton extends StatelessWidget {
           width: 36.w,
           height: 36.w,
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.4),
+            color: Colors.black.withValues(alpha: 0.4),
             shape: BoxShape.circle,
           ),
           child: Icon(Icons.arrow_back, color: Colors.white, size: 20.sp),

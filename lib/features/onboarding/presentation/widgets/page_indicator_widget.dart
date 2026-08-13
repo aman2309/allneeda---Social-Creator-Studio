@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 
@@ -28,7 +28,7 @@ class PageIndicatorWidget extends StatelessWidget {
             decoration: BoxDecoration(
               color: index == currentPage
                   ? AppColors.brandRed
-                  : AppColors.brandRed.withOpacity(0.3),
+                  : AppColors.brandRed.withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(4.r),
             ),
           ),

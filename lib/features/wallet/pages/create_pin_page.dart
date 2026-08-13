@@ -37,7 +37,6 @@ class _CreatePinEnterPhoneEmailPageState
   String _selectedCountryCode = '+1';
 
   String? _phoneError;
-  String? _emailError;
 
   // ============================================================
   // DISPOSE
@@ -338,7 +337,6 @@ class _CreatePinEnterPhoneEmailPageState
                                   .emailAddress,
                               onChanged: (value) {
                                 setState(() {
-                                  _emailError = null;
                                 });
                               },
                               style:

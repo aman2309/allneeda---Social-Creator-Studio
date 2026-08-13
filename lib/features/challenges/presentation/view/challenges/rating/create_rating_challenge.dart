@@ -38,7 +38,6 @@ import 'package:mr_amani_customer_app/core/services/cross_posting_youtube_servic
 import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/cross_posting_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/post_privacy_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_business_bottom_sheet.dart';
@@ -76,25 +75,19 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
   /// Location from Add Location flow (address for display)
   String? _location;
 
-  /// Location coordinates for backend GeoJSON
-  double? _locationLat;
-  double? _locationLng;
 
   /// Visibility: "Everyone can view this post", "Followers only", etc.
   String _visibility = 'Privacy setting';
 
-  Song? _selectedSong;
   List<Friend> _taggedFriends = [];
-  List<SelectedImage> _images = [];
-  List<SelectedVideo> _videos = [];
   final Dio _dio = Dio();
 
   String? _selectedBusiness;
   String? _selectedBusinessPlaceId;
   String? _selectedBusinessName;
 
-  List<String> _hashtags = [];
-  List<String> _links = [];
+  final List<String> _hashtags = [];
+  final List<String> _links = [];
 
   final ChallengeController controller = Get.put(ChallengeController());
 
@@ -287,7 +280,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
       _platforms.where((e) => e.isSelected).map((e) => e.name).toList();
 
   /// Platforms sent as `shareTo` on `POST /api/v2/Reel/create` (connected + checked).
-  List<String> get _shareToForReelCreate => _platforms
+  List<String> get shareToForReelCreate => _platforms
       .where((p) => p.isConnected && p.isSelected)
       .map((p) => p.id)
       .toList();
@@ -349,7 +342,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     }
   }
 
-  void _applyYoutubeConnectionToItem({
+  void applyYoutubeConnectionToItem({
     required CrossPostPlatform item,
     String? userId,
     String? connectionId,
@@ -367,7 +360,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     }
   }
 
-  void _syncYoutubeItemFromPlatforms(CrossPostPlatform item) {
+  void syncYoutubeItemFromPlatforms(CrossPostPlatform item) {
     try {
       final synced = _platforms.firstWhere((e) => e.id == 'youtube');
       item.isConnected = synced.isConnected;
@@ -403,10 +396,10 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
       );
 
       await loadConnectedPlatforms();
-      _syncYoutubeItemFromPlatforms(item);
+      syncYoutubeItemFromPlatforms(item);
 
       if (!item.isConnected) {
-        _applyYoutubeConnectionToItem(
+        applyYoutubeConnectionToItem(
           item: item,
           userId: meta.userId,
           connectionId: meta.connectionId,
@@ -872,7 +865,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
                       SizedBox(height: 18.h),
 
                       Divider(
-                        color: Colors.white.withOpacity(0.16),
+                        color: Colors.white.withValues(alpha: 0.16),
                         thickness: 1,
                         height: 1,
                       ),
@@ -973,7 +966,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
   }
 
   /// Selected external platforms with a valid OAuth connection.
-  List<Map<String, String>> _buildCrossPostTargets() {
+    List<Map<String, String>> buildCrossPostTargets() {
     final targets = <Map<String, String>>[];
     for (final platform in _platforms) {
       if (!platform.isSelected || !platform.isConnected) continue;
@@ -984,16 +977,16 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     return targets;
   }
 
-  List<Map<String, String>> _snapshotCrossPostTargets() {
-    return _buildCrossPostTargets()
+  List<Map<String, String>> snapshotCrossPostTargets() {
+    return buildCrossPostTargets()
         .map((e) => Map<String, String>.from(e))
         .toList();
   }
 
   /// Skips platforms already published via Reel `shareTo` (e.g. tiktok, youtube).
-  List<Map<String, String>> _manualCrossPostTargets(List<String>? shareTo) {
+  List<Map<String, String>> manualCrossPostTargets(List<String>? shareTo) {
     final autoShare = shareTo?.map((e) => e.toLowerCase()).toSet() ?? {};
-    return _snapshotCrossPostTargets().where((target) {
+    return snapshotCrossPostTargets().where((target) {
       final platform = (target['platform'] ?? '').toLowerCase();
       if (platform == 'tiktok' && autoShare.contains('tiktok')) {
         return false;
@@ -1006,7 +999,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
   }
 
   /// Safe cross-post publish (no [BuildContext] — for use after navigation).
-  Future<void> _publishCrossPostInBackground({
+  Future<void> publishCrossPostInBackground({
     required List<Map<String, String>> targets,
     required String caption,
     required String title,
@@ -1033,7 +1026,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     );
   }
 
-  Future<void> _openBusinessSheet() async {
+  Future<void> openBusinessSheet() async {
     final result = await TagBusinessBottomSheet.show(
       context,
       initialSelectedIds: _selectedBusinessPlaceId != null
@@ -1083,10 +1076,8 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     super.dispose();
   }
 
-  void _clearSelectedLocation() {
+  void clearSelectedLocation() {
     _location = null;
-    _locationLat = null;
-    _locationLng = null;
   }
 
   Future<void> _clearLocationIfPermissionDenied() async {
@@ -1094,7 +1085,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     final hasLocation = await PermissionHelper.instance
         .isLocationPermissionAllowed();
     if (!hasLocation && mounted) {
-      setState(_clearSelectedLocation);
+      setState(clearSelectedLocation);
     }
   }
 
@@ -1109,7 +1100,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     );
     if (!mounted) return;
     if (!hasLocation) {
-      setState(_clearSelectedLocation);
+      setState(clearSelectedLocation);
       return;
     }
 
@@ -1119,8 +1110,6 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     if (result != null && mounted) {
       setState(() {
         _location = result.address;
-        _locationLat = result.latitude;
-        _locationLng = result.longitude;
       });
     }
   }
@@ -1212,7 +1201,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
                       setState(() {
-                        _clearSelectedLocation();
+                        clearSelectedLocation();
                       });
                     },
                     child: Padding(
@@ -1368,7 +1357,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
         ),
         SizedBox(height: 15.h),
         GestureDetector(
-          onTap: _openBusinessSheet,
+          onTap: openBusinessSheet,
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
 
@@ -1512,12 +1501,12 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Colors.white.withOpacity(0.08),
-                  Colors.white.withOpacity(0.03),
+                  Colors.white.withValues(alpha: 0.08),
+                  Colors.white.withValues(alpha: 0.03),
                 ],
               ),
               borderRadius: BorderRadius.circular(18.r),
-              border: Border.all(color: Colors.white.withOpacity(0.08)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1528,7 +1517,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
                     Container(
                       padding: EdgeInsets.all(7.w),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7B61FF).withOpacity(0.18),
+                        color: const Color(0xFF7B61FF).withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(10.r),
                       ),
                       child: Icon(Icons.share, color: Colors.white, size: 16.w),
@@ -1553,7 +1542,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
                         vertical: 5.h,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7B61FF).withOpacity(0.15),
+                        color: const Color(0xFF7B61FF).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(30.r),
                       ),
                       child: Text(
@@ -1583,14 +1572,14 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
                             vertical: 8.h,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.06),
+                            color: Colors.white.withValues(alpha: 0.06),
                             borderRadius: BorderRadius.circular(40.r),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.08),
+                              color: Colors.white.withValues(alpha: 0.08),
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
+                                color: Colors.black.withValues(alpha: 0.15),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -1605,7 +1594,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
                                 height: 26.w,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.white.withOpacity(0.05),
+                                  color: Colors.white.withValues(alpha: 0.05),
                                 ),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(100.r),
@@ -1745,7 +1734,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
                         color: const Color(0xFF2A2A2A),
                         borderRadius: BorderRadius.circular(10.r),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.05),
+                          color: Colors.white.withValues(alpha: 0.05),
                         ),
                       ),
                       child: TextField(
@@ -2060,7 +2049,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
 
               onPreview: () {
                 final model = ChallengePreviewModel(
-                  type: widget.challengeType ?? ChallengeType.quickVote,
+                  type: widget.challengeType,
                   title: controller.ratingCaptionController.text.trim(),
                   image: controller.coverImage.value,
 
@@ -2084,7 +2073,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
                   options: const [],
 
                   mention: _taggedFriends
-                      .map((e) => e.fullName ?? "")
+                      .map((e) => e.fullName)
                       .join(", "),
 
                   link: _links.join(", "),
@@ -2131,8 +2120,8 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
                       },
                     ),
                     GetBuilder<ValidationController>(
-                      tag: "rating_challenge_validation",
-                      builder: (_) {
+          tag: "rating_challenge_validation",
+          builder: (_) {
                         return ValidationText(error: validation.errors.image);
                       },
                     ),

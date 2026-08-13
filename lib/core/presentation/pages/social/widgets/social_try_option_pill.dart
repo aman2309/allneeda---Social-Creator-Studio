@@ -24,7 +24,7 @@ class SocialTryOptionPill extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 0, vertical: 0),
         decoration: isSelected
             ? BoxDecoration(
-                color: Colors.white.withOpacity(0.1),
+                color: Colors.white.withValues(alpha: 0.1),
                 border: Border.all(color: Colors.white, width: 1.w),
                 borderRadius: BorderRadius.circular(100.r),
               )

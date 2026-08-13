@@ -167,7 +167,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                               borderRadius: BorderRadius.circular(11.r),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.08),
+                                  color: Colors.black.withValues(alpha: 0.08),
                                   blurRadius: 16.r,
                                   offset: Offset(0, 4.h),
                                 ),
@@ -263,7 +263,7 @@ class _NotificationSettingTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(8.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             offset: Offset(2.w, 4.h),
             blurRadius: 16.r,
           ),
@@ -316,7 +316,7 @@ class _SaveSettingsButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.brandRed,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.brandRed.withOpacity(0.6),
+          disabledBackgroundColor: AppColors.brandRed.withValues(alpha: 0.6),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.r),
           ),

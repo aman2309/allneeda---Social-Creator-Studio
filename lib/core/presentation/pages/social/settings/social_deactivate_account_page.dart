@@ -313,7 +313,7 @@ class _SocialDeactivateAccountPageState
                       borderRadius: BorderRadius.circular(16.r),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFF467E).withOpacity(0.4),
+                          color: const Color(0xFFFF467E).withValues(alpha: 0.4),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -385,7 +385,7 @@ class _SocialDeactivateAccountPageState
           child: Text(
             text,
             style: AppTypography.bodyMedium.copyWith(
-              color: Colors.white.withOpacity(0.7),
+              color: Colors.white.withValues(alpha: 0.7),
               fontSize: 13.sp,
               fontWeight: FontWeight.w500,
             ),
@@ -459,7 +459,7 @@ class _DescriptionText extends StatelessWidget {
           style: AppTypography.bodyMedium.copyWith(
             fontSize: 13.sp,
             fontWeight: FontWeight.w600,
-            color: Colors.white.withOpacity(0.5),
+            color: Colors.white.withValues(alpha: 0.5),
             height: 1.4,
           ),
           children: [
@@ -529,7 +529,7 @@ class _PhoneInputSection extends StatelessWidget {
           Container(
             height: 1.h,
             margin: EdgeInsets.symmetric(horizontal: 12.75.w),
-            decoration: BoxDecoration(color: Colors.white.withOpacity(0.1)),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1)),
           ),
           _PhoneNumberInput(
             controller: phoneController,
@@ -632,7 +632,7 @@ class _PhoneNumberInput extends StatelessWidget {
           Container(
             width: 1.w,
             height: 20.h,
-            color: Colors.white.withOpacity(0.1),
+            color: Colors.white.withValues(alpha: 0.1),
           ),
           SizedBox(width: 8.w),
           Expanded(
@@ -642,14 +642,14 @@ class _PhoneNumberInput extends StatelessWidget {
               style: AppTypography.bodyMedium.copyWith(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w500,
-                color: Colors.white.withOpacity(0.5),
+                color: Colors.white.withValues(alpha: 0.5),
               ),
               decoration: InputDecoration(
                 hintText: 'phone number',
                 hintStyle: AppTypography.bodyMedium.copyWith(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w500,
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha: 0.5),
                 ),
                 border: InputBorder.none,
                 errorBorder: InputBorder.none,

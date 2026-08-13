@@ -50,7 +50,6 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
   int _selectedTabIndex = 0; // Trending is default
   String? _selectedEffectId;
 
-  final List<String> _tabs = ['Trending', 'Premium', 'New', 'Favourite'];
 
   // Generate effects dynamically from DeepAR configuration
   List<EffectItem> get _trendingEffects {
@@ -124,7 +123,7 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
   }
 
   /// Build effect rows with 4 items per row
-  List<Widget> _buildEffectRows(List<EffectItem> effects) {
+  List<Widget> buildEffectRows(List<EffectItem> effects) {
     final rows = <Widget>[];
     for (int i = 0; i < effects.length; i += 4) {
       final rowEffects = effects.sublist(

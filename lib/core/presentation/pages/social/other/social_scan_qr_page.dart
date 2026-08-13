@@ -126,7 +126,7 @@ class _SocialScanQrPageState extends State<SocialScanQrPage> {
               },
             ),
             // Dark overlay for better contrast
-            Container(color: Colors.black.withOpacity(0.7)),
+            Container(color: Colors.black.withValues(alpha: 0.7)),
           ],
         ),
       ),
@@ -153,7 +153,7 @@ class _SocialScanQrPageState extends State<SocialScanQrPage> {
             Icon(
               Icons.camera_alt_outlined,
               size: 64.w,
-              color: Colors.white.withOpacity(0.6),
+              color: Colors.white.withValues(alpha: 0.6),
             ),
             SizedBox(height: 24.h),
             Text(
@@ -168,7 +168,7 @@ class _SocialScanQrPageState extends State<SocialScanQrPage> {
             Text(
               'Please grant camera permission to scan QR codes',
               style: AppTypography.bodyMedium.copyWith(
-                color: Colors.white.withOpacity(0.7),
+                color: Colors.white.withValues(alpha: 0.7),
               ),
               textAlign: TextAlign.center,
             ),
@@ -227,7 +227,7 @@ class _SocialScanQrPageState extends State<SocialScanQrPage> {
       height: 217.h,
       margin: EdgeInsets.symmetric(horizontal: 18.w),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.3),
+        color: Colors.white.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(0),
       ),
       child: Stack(
@@ -389,7 +389,7 @@ class _OverlayPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.black.withOpacity(0.7)
+      ..color = Colors.black.withValues(alpha: 0.7)
       ..style = PaintingStyle.fill;
 
     final path = Path()..addRect(Rect.fromLTWH(0, 0, size.width, size.height));

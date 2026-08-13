@@ -301,7 +301,7 @@ class _BringFriendsBottomSheetState extends State<BringFriendsBottomSheet> {
                 SizedBox(height: 14.h),
                 Container(
                   height: 1.h,
-                  color: const Color(0xFFFF467E).withOpacity(0.2),
+                  color: const Color(0xFFFF467E).withValues(alpha: 0.2),
                 ),
                 SizedBox(height: 14.h),
               ],

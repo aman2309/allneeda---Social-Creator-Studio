@@ -31,7 +31,7 @@ class SocialChangeDobSuccessPage extends StatelessWidget {
                       height: 160.w,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColors.success.withOpacity(0.2),
+                        color: AppColors.success.withValues(alpha: 0.2),
                         border: Border.all(
                           color: AppColors.success,
                           width: 4.w,
@@ -59,7 +59,7 @@ class SocialChangeDobSuccessPage extends StatelessWidget {
                       'Your request to change your date of birth has been submitted. We will review it and get back to you within 2-3 business days.',
                       style: AppTypography.bodyMedium.copyWith(
                         fontSize: 13.sp,
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                         height: 1.4,
                       ),
                       textAlign: TextAlign.center,
@@ -102,7 +102,7 @@ class SocialChangeDobSuccessPage extends StatelessWidget {
                   width: 41.w,
                   height: 41.w,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.25),
+                    color: Colors.white.withValues(alpha: 0.25),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(Icons.close, size: 24.w, color: Colors.white),

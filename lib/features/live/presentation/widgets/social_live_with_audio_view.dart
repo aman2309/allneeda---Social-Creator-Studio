@@ -212,7 +212,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
       children: [
         Container(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-          color: Colors.black.withOpacity(0.4),
+          color: Colors.black.withValues(alpha: 0.4),
           child: Row(
             children: [
               GestureDetector(
@@ -477,7 +477,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                             height: 130.w,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white.withOpacity(.08),
+                              color: Colors.white.withValues(alpha: .08),
                             ),
                             child: Center(
                               child: Container(
@@ -485,7 +485,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                                 height: 104.w,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.white.withOpacity(.12),
+                                  color: Colors.white.withValues(alpha: .12),
                                 ),
                                 child: Center(
                                   child: Container(

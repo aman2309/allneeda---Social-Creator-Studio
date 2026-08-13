@@ -169,7 +169,7 @@ class _Divider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 1.h,
-      decoration: BoxDecoration(color: Colors.white.withOpacity(0.1)),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1)),
     );
   }
 }

@@ -20,7 +20,7 @@ class SocialMusicPill extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.4),
+        color: Colors.black.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(1000.r),
       ),
       child: Row(
@@ -53,12 +53,12 @@ class SocialMusicPill extends StatelessWidget {
               width: 18.w,
               height: 19.h,
               colorFilter: ColorFilter.mode(
-                Colors.white.withOpacity(0.7),
+                Colors.white.withValues(alpha: 0.7),
                 BlendMode.srcIn,
               ),
               errorBuilder: (context, error, stackTrace) => Icon(
                 Icons.close,
-                color: Colors.white.withOpacity(0.7),
+                color: Colors.white.withValues(alpha: 0.7),
                 size: 18.w,
               ),
             ),

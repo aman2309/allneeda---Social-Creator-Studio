@@ -73,7 +73,7 @@ class SocialTransactionDetailPage extends StatelessWidget {
               width: 40.w,
               height: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(1000.r),
               ),
               child: Icon(
@@ -152,7 +152,7 @@ class SocialTransactionDetailPage extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: 15.34.w),
       padding: EdgeInsets.all(10.h),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
+        color: Colors.white.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10.r),
       ),
       child: Row(
@@ -196,7 +196,7 @@ class SocialTransactionDetailPage extends StatelessWidget {
                 brandHandle,
                 style: AppTypography.bodyMedium.copyWith(
                   fontSize: 12.sp,
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha: 0.5),
                   fontWeight: FontWeight.w400,
                   height: 1.33,
                 ),

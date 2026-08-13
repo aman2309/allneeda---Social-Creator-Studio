@@ -19,7 +19,7 @@ class StoryProgressBar extends StatelessWidget {
       height: 3.h,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(2.r),
-        color: Colors.white.withOpacity(0.3),
+        color: Colors.white.withValues(alpha: 0.3),
       ),
       child: isCompleted
           ? Container(

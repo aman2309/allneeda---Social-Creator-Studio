@@ -1,7 +1,5 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
-import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:twitter_login/twitter_login.dart';
 
@@ -397,14 +395,14 @@ class SocialAuthService {
         throw Exception('Twitter user not found');
       }
 
-      final parts = (user.name ?? '').split(' ');
+      final parts = (user.name).split(' ');
 
       return {
         "firstName": parts.isNotEmpty ? parts.first : "",
         "lastName": parts.length > 1 ? parts.sublist(1).join(' ') : "",
-        "email": user.email ?? "",
+        "email": user.email,
         "socialId": user.id.toString(),
-        "username": user.screenName ?? "",
+        "username": user.screenName,
         "loginType": "twitter",
       };
     } catch (e) {

@@ -99,10 +99,10 @@ class _SocialLiveCommentListState extends State<SocialLiveCommentList> {
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
             margin: EdgeInsets.only(bottom: 8.h),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.4),
+              color: Colors.black.withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(20.r),
               border: Border.all(
-                color: Colors.white.withOpacity(0.1),
+                color: Colors.white.withValues(alpha: 0.1),
                 width: 0.5,
               ),
             ),

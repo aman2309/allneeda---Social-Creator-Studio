@@ -22,7 +22,7 @@ class DeleteAccountPage extends StatefulWidget {
 class _DeleteAccountPageState extends State<DeleteAccountPage> {
   String? selectedReason;
   final TextEditingController _otherController = TextEditingController();
-  bool _isLoading = false;
+  final bool _isLoading = false;
 
   final List<String> reasons = [
     "Privacy concerns",

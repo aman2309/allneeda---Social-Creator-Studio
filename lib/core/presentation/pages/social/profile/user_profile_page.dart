@@ -16,7 +16,6 @@ import 'package:mr_amani_customer_app/features/friend_requests/presentation/prov
 import 'package:mr_amani_customer_app/features/social_reels/data/models/reel_model.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/repositories/social_reel_repository.dart';
 import 'package:mr_amani_customer_app/features/social_rooms/data/models/room_model.dart';
-import 'package:mr_amani_customer_app/features/social_rooms/domain/repositories/room_repository.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:mr_amani_customer_app/features/user_profile/domain/entities/user_profile.dart';
 import 'package:mr_amani_customer_app/features/user_profile/domain/usecases/get_user_profile_by_id.dart';
@@ -78,13 +77,12 @@ class _UserProfilePageState extends State<UserProfilePage>
 
   final ScrollController _scrollController = ScrollController();
 
-  List<RoomModel> _rooms = [];
-  bool _isLoadingRooms = false;
+  final List<RoomModel> _rooms = [];
+  final bool _isLoadingRooms = false;
   String? _roomsError;
 
   final GetUserProfileById _getUserProfileById = sl<GetUserProfileById>();
   final SocialReelRepository _reelRepository = sl<SocialReelRepository>();
-  final RoomRepository _roomRepository = sl<RoomRepository>();
 
   late final TabController _tabController;
 
@@ -654,7 +652,7 @@ class _UserProfilePageState extends State<UserProfilePage>
                 Text(
                   _profileError!,
                   style: AppTypography.bodyMedium.copyWith(
-                    color: Colors.white.withOpacity(0.8),
+                    color: Colors.white.withValues(alpha: 0.8),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -886,7 +884,7 @@ class _ProfileHeader extends StatelessWidget {
               decoration: BoxDecoration(
                 color: const Color(0xFF1A1A1A),
                 borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: Colors.white.withOpacity(0.1)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
               ),
               child: Icon(Icons.arrow_back, color: Colors.white, size: 24.w),
             ),
@@ -1035,10 +1033,9 @@ class _ProfileMiniButton extends StatelessWidget {
   const _ProfileMiniButton({
     required this.label,
     required this.backgroundColor,
-    this.textColor = Colors.white,
     this.isLoading = false,
     this.onTap,
-  });
+  }) : textColor = Colors.white;
 
   final String label;
   final Color backgroundColor;
@@ -1096,7 +1093,7 @@ class _ProfileStatsRow extends StatelessWidget {
             Container(
               width: 1.w,
               height: 28.h, // Slightly shorter divider
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
             ),
         ],
       ],
@@ -1321,7 +1318,7 @@ class _ProfileGalleryGrid extends StatelessWidget {
             Text(
               error!,
               style: AppTypography.bodyMedium.copyWith(
-                color: Colors.white.withOpacity(0.6),
+                color: Colors.white.withValues(alpha: 0.6),
               ),
               textAlign: TextAlign.center,
             ),
@@ -1610,8 +1607,7 @@ class _RoomGrid extends StatelessWidget {
     required this.rooms,
     this.isLoading = false,
     this.error,
-    this.onRetry,
-  });
+  }) : onRetry = null;
 
   final List<RoomModel> rooms;
   final bool isLoading;
@@ -1632,7 +1628,7 @@ class _RoomGrid extends StatelessWidget {
             Text(
               error!,
               style: AppTypography.bodyMedium.copyWith(
-                color: Colors.white.withOpacity(0.6),
+                color: Colors.white.withValues(alpha: 0.6),
               ),
               textAlign: TextAlign.center,
             ),
@@ -1656,7 +1652,7 @@ class _RoomGrid extends StatelessWidget {
         child: Text(
           'No rooms yet',
           style: AppTypography.bodyMedium.copyWith(
-            color: Colors.white.withOpacity(0.6),
+            color: Colors.white.withValues(alpha: 0.6),
           ),
         ),
       );
@@ -1700,20 +1696,20 @@ class _RoomCard extends StatelessWidget {
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
-                        color: Colors.grey.withOpacity(0.3),
+                        color: Colors.grey.withValues(alpha: 0.3),
                         child: Icon(
                           Icons.broken_image,
-                          color: Colors.white.withOpacity(0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
                           size: 24.w,
                         ),
                       );
                     },
                   )
                 : Container(
-                    color: Colors.grey.withOpacity(0.3),
+                    color: Colors.grey.withValues(alpha: 0.3),
                     child: Icon(
                       Icons.image,
-                      color: Colors.white.withOpacity(0.5),
+                      color: Colors.white.withValues(alpha: 0.5),
                       size: 24.w,
                     ),
                   ),

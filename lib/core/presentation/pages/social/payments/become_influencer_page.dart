@@ -2385,7 +2385,7 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
     showDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withOpacity(0.5),
+      barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (ctx) {
         // Auto-close after 3 seconds
         Timer(const Duration(seconds: 3), () {
@@ -2442,7 +2442,7 @@ class _BecomeInfluencerPageState extends State<BecomeInfluencerPage> {
                               fontWeight: FontWeight.w600,
                               shadows: [
                                 Shadow(
-                                  color: Colors.black.withOpacity(0.25),
+                                  color: Colors.black.withValues(alpha: 0.25),
                                   offset: Offset(0, 4.h),
                                   blurRadius: 4.r,
                                 ),
@@ -2484,7 +2484,7 @@ class _Header extends StatelessWidget {
             height: 40.w,
             width: 40.w,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.25),
+              color: Colors.white.withValues(alpha: 0.25),
               borderRadius: BorderRadius.circular(1000.r),
             ),
             child: Icon(
@@ -2742,7 +2742,7 @@ class _SelectFieldState extends State<_SelectField> {
                 bottomRight: _isOpen ? Radius.zero : Radius.circular(14.r),
               ),
               border: widget.hasError
-                  ? Border.all(color: Colors.red.withOpacity(0.7))
+                  ? Border.all(color: Colors.red.withValues(alpha: 0.7))
                   : null,
             ),
             child: Row(
@@ -2785,7 +2785,7 @@ class _SelectFieldState extends State<_SelectField> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Separator line
-                Container(height: 1.w, color: Colors.white.withOpacity(0.1)),
+                Container(height: 1.w, color: Colors.white.withValues(alpha: 0.1)),
                 // Options
                 ...widget.documentTypes!.map(
                   (type) => GestureDetector(
@@ -2840,7 +2840,7 @@ class _UploadPlaceholder extends StatelessWidget {
           borderRadius: BorderRadius.circular(14.r),
           border: Border.all(
             color: hasError
-                ? Colors.red.withOpacity(0.7)
+                ? Colors.red.withValues(alpha: 0.7)
                 : const Color(0xFF3E3E3E),
           ),
         ),
@@ -2859,7 +2859,7 @@ class _UploadPlaceholder extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.image_outlined,
-                    color: Colors.white.withOpacity(0.6),
+                    color: Colors.white.withValues(alpha: 0.6),
                     size: 36.w,
                   ),
                   SizedBox(height: 8.h),
@@ -2867,7 +2867,7 @@ class _UploadPlaceholder extends StatelessWidget {
                     label,
                     style: AppTypography.bodySmall.copyWith(
                       fontSize: 12.sp,
-                      color: Colors.white.withOpacity(0.6),
+                      color: Colors.white.withValues(alpha: 0.6),
                     ),
                   ),
                 ],
@@ -2943,7 +2943,7 @@ class _SecondaryActionButton extends StatelessWidget {
             label,
             style: AppTypography.bodyMedium.copyWith(
               fontSize: 15.sp,
-              color: Colors.white.withOpacity(0.56),
+              color: Colors.white.withValues(alpha: 0.56),
             ),
           ),
         ),
@@ -3072,7 +3072,7 @@ class _BusinessDocumentUploadPlaceholder extends StatelessWidget {
                 size: Size(double.infinity, 136.h),
                 painter: _DashedBorderPainter(
                   color: hasError
-                      ? Colors.red.withOpacity(0.7)
+                      ? Colors.red.withValues(alpha: 0.7)
                       : const Color(0xFF3E3E3E),
                   borderRadius: 10.r,
                 ),
@@ -3096,7 +3096,7 @@ class _BusinessDocumentUploadPlaceholder extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.image_outlined,
-                      color: Colors.white.withOpacity(0.6),
+                      color: Colors.white.withValues(alpha: 0.6),
                       size: 36.w,
                     ),
                     SizedBox(height: 8.h),

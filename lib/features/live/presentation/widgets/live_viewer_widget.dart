@@ -150,8 +150,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   bool _isInitializingAgora = false;
   String? _joinedChannelName;
   bool _internalIsPaused = false;
-  String? _statusMessage;
-  String? _agoraError;
 
   bool _isMuted = false;
   bool _isRouteVisible = true;
@@ -411,8 +409,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       setState(() {
         _isJoined = _isJoined || _rtcController.isJoined;
         if (_isJoined) {
-          _statusMessage = null;
-          _agoraError = null;
         }
       });
 
@@ -448,8 +444,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       if (mounted) {
         setState(() {
           _isJoined = false;
-          _agoraError = null;
-          _statusMessage = "Authorizing...";
         });
       }
 
@@ -496,8 +490,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       if (viewerToken.isEmpty) {
         if (mounted) {
           setState(() {
-            _agoraError = "Connection failed: Token missing";
-            _statusMessage = null;
           });
         }
         return;
@@ -523,7 +515,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         if (mounted) {
           setState(() {
             _isJoined = true;
-            _statusMessage = null;
           });
         }
 
@@ -533,8 +524,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     } catch (e) {
       if (mounted) {
         setState(() {
-          _agoraError = e.toString();
-          _statusMessage = null;
         });
       }
     } finally {
@@ -1156,8 +1145,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
                                           border: Border.all(
-                                            color: Colors.white.withOpacity(
-                                              canInteract ? 1.0 : 0.5,
+                                            color: Colors.white.withValues(
+                                              alpha: canInteract ? 1.0 : 0.5,
                                             ),
                                             width: 1.5,
                                           ),
@@ -1297,13 +1286,13 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                           vertical: 6.h,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withOpacity(0.15),
+                                          color: Colors.white.withValues(alpha: 0.15),
                                           borderRadius: BorderRadius.circular(
                                             25.r,
                                           ),
                                           border: Border.all(
-                                            color: Colors.white.withOpacity(
-                                              0.1,
+                                            color: Colors.white.withValues(
+                                              alpha: 0.1,
                                             ),
                                             width: 1,
                                           ),
@@ -1334,13 +1323,13 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                           vertical: 6.h,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withOpacity(0.15),
+                                          color: Colors.white.withValues(alpha: 0.15),
                                           borderRadius: BorderRadius.circular(
                                             25.r,
                                           ),
                                           border: Border.all(
-                                            color: Colors.white.withOpacity(
-                                              0.1,
+                                            color: Colors.white.withValues(
+                                              alpha: 0.1,
                                             ),
                                             width: 1,
                                           ),
@@ -1373,15 +1362,15 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                             vertical: 6.h,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.white.withOpacity(
-                                              0.15,
+                                            color: Colors.white.withValues(
+                                              alpha: 0.15,
                                             ),
                                             borderRadius: BorderRadius.circular(
                                               25.r,
                                             ),
                                             border: Border.all(
-                                              color: Colors.white.withOpacity(
-                                                0.1,
+                                              color: Colors.white.withValues(
+                                                alpha: 0.1,
                                               ),
                                               width: 1,
                                             ),
@@ -1422,8 +1411,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                         child: Container(
                                           padding: const EdgeInsets.all(8),
                                           decoration: BoxDecoration(
-                                            color: Colors.white.withOpacity(
-                                              0.15,
+                                            color: Colors.white.withValues(
+                                              alpha: 0.15,
                                             ),
                                             shape: BoxShape.circle,
                                           ),
@@ -1480,7 +1469,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                           child: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.15),
+                              color: Colors.white.withValues(alpha: 0.15),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
@@ -1566,7 +1555,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
                             colors: [
-                              Colors.black.withOpacity(0.6),
+                              Colors.black.withValues(alpha: 0.6),
                               Colors.transparent,
                             ],
                           ),
@@ -1600,15 +1589,15 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                             horizontal: 14.w,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.black.withOpacity(
-                                              0.4,
+                                            color: Colors.black.withValues(
+                                              alpha: 0.4,
                                             ),
                                             borderRadius: BorderRadius.circular(
                                               23.r,
                                             ),
                                             border: Border.all(
-                                              color: Colors.white.withOpacity(
-                                                0.12,
+                                              color: Colors.white.withValues(
+                                                alpha: 0.12,
                                               ),
                                             ),
                                           ),
@@ -1645,7 +1634,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                                         .bodySmall
                                                         .copyWith(
                                                           color: Colors.white
-                                                              .withOpacity(0.5),
+                                                              .withValues(alpha: 0.5),
                                                           fontSize: 14.sp,
                                                         ),
                                                     border: InputBorder.none,
@@ -1674,7 +1663,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                                   color: _showEmojiPicker
                                                       ? const Color(0xFFFF467E)
                                                       : Colors.white
-                                                            .withOpacity(0.8),
+                                                            .withValues(alpha: 0.8),
                                                   size: 20.w,
                                                 ),
                                               ),
@@ -1686,7 +1675,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                                 child: Icon(
                                                   Icons.sticky_note_2_outlined,
                                                   color: Colors.white
-                                                      .withOpacity(0.8),
+                                                      .withValues(alpha: 0.8),
                                                   size: 20.w,
                                                 ),
                                               ),
@@ -1861,7 +1850,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFF467E).withOpacity(0.3),
+                              color: const Color(0xFFFF467E).withValues(alpha: 0.3),
                               blurRadius: 20,
                               spreadRadius: 2,
                             ),
@@ -2004,7 +1993,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
               ),
             if (!isHostOnline)
               Container(
-                color: Colors.black.withOpacity(0.8),
+                color: Colors.black.withValues(alpha: 0.8),
                 child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -2045,7 +2034,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     return Center(
       child: Icon(
         Icons.person,
-        color: Colors.white.withOpacity(0.7),
+        color: Colors.white.withValues(alpha: 0.7),
         size: size ?? 20.w,
       ),
     );
@@ -2056,9 +2045,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.35),
+        color: Colors.black.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2126,7 +2115,7 @@ class _LivePausedOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.black.withOpacity(0.9),
+      color: Colors.black.withValues(alpha: 0.9),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -2134,7 +2123,7 @@ class _LivePausedOverlay extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(30.r),
                 border: Border.all(color: Colors.white30, width: 1.5),
               ),
@@ -2202,12 +2191,12 @@ class _ActionColumn extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: enabled
-                ? Colors.white.withOpacity(0.12)
-                : Colors.white.withOpacity(0.05),
+                ? Colors.white.withValues(alpha: 0.12)
+                : Colors.white.withValues(alpha: 0.05),
           ),
           child: Icon(
             icon,
-            color: enabled ? iconColor : iconColor.withOpacity(0.3),
+            color: enabled ? iconColor : iconColor.withValues(alpha: 0.3),
             size: 18.w,
           ),
         ),
@@ -2215,7 +2204,7 @@ class _ActionColumn extends StatelessWidget {
         Text(
           label,
           style: AppTypography.overline.copyWith(
-            color: enabled ? Colors.white : Colors.white.withOpacity(0.3),
+            color: enabled ? Colors.white : Colors.white.withValues(alpha: 0.3),
             fontSize: 11.sp,
           ),
         ),
@@ -2317,7 +2306,7 @@ class _RequestJoinBottomSheet extends StatelessWidget {
                               colors: [Color(0xFF27A7FF), Color(0xFFFF2F7B)],
                             ),
                       color: (isLoading || isRequested)
-                          ? Colors.grey.withOpacity(0.3)
+                          ? Colors.grey.withValues(alpha: 0.3)
                           : null,
                     ),
                     alignment: Alignment.center,

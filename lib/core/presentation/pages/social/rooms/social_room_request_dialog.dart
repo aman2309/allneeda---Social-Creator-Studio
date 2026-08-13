@@ -14,7 +14,7 @@ class SocialRoomRequestDialog extends StatelessWidget {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.7),
       builder: (dialogContext) =>
           const SocialRoomRequestDialog(isRequestSent: true),
     );
@@ -31,7 +31,7 @@ class SocialRoomRequestDialog extends StatelessWidget {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.7),
       builder: (dialogContext) =>
           const SocialRoomRequestDialog(isRequestSent: false),
     );
@@ -110,7 +110,7 @@ class SocialRoomRequestDialog extends StatelessWidget {
                       style: AppTypography.bodyMedium.copyWith(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w400,
-                        color: Colors.white.withOpacity(0.61),
+                        color: Colors.white.withValues(alpha: 0.61),
                         letterSpacing: 0.2.sp,
                         height: 1.4,
                       ),

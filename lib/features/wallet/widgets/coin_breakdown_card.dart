@@ -66,7 +66,7 @@ class CoinBreakdownCard extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: transactions.length,
                 separatorBuilder: (_, __) => Divider(
-                  color: Colors.white.withOpacity(.08),
+                  color: Colors.white.withValues(alpha: .08),
                   height: 26.h,
                 ),
                 itemBuilder: (_, index) {

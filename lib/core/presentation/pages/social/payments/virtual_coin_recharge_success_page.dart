@@ -26,7 +26,7 @@ class VirtualCoinRechargeSuccessPage extends StatelessWidget {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFF467E).withOpacity(0.3),
+                      color: const Color(0xFFFF467E).withValues(alpha: 0.3),
                       blurRadius: 40.r,
                       spreadRadius: 10.r,
                     ),
@@ -63,7 +63,7 @@ class VirtualCoinRechargeSuccessPage extends StatelessWidget {
                 style: GoogleFonts.roboto(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w500,
-                  color: Colors.white.withOpacity(0.63),
+                  color: Colors.white.withValues(alpha: 0.63),
                 ),
                 textAlign: TextAlign.center,
               ),

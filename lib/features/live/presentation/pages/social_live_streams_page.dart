@@ -257,7 +257,7 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
                   height: 84.w,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.06),
+                    color: Colors.white.withValues(alpha: 0.06),
                   ),
                   child: Icon(
                     Icons.live_tv_rounded,
@@ -487,7 +487,7 @@ class LiveStreamCard extends StatelessWidget {
               final profileProvider = context.read<ProfileProvider>();
               final myId =
                   profileProvider.userProfile?.id ??
-                  profileProvider.userProfile?.userId?.toString();
+                  profileProvider.userProfile?.userId.toString();
               final isOwnProfile = myId == userId;
 
               context.push(

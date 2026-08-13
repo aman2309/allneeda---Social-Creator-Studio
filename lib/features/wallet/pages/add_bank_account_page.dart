@@ -657,7 +657,7 @@ class _AddBankAccountPageState
     return SizedBox(
       height: 45.h,
       child: DropdownButtonFormField<String>(
-        value: _selectedBank,
+        initialValue: _selectedBank,
 
         isExpanded: true,
 
@@ -812,7 +812,7 @@ class _AddBankAccountPageState
 
               disabledBackgroundColor:
               const Color(0xffFF1D73)
-                  .withOpacity(0.65),
+                  .withValues(alpha: 0.65),
 
               foregroundColor:
               Colors.white,

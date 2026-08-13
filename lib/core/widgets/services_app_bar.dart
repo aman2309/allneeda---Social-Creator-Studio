@@ -96,7 +96,7 @@ class _ServicesAppBarState extends State<ServicesAppBar> {
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.brandRed.withOpacity(0.15),
+              color: AppColors.brandRed.withValues(alpha: 0.15),
               blurRadius: 10,
               offset: Offset(0, 4),
 

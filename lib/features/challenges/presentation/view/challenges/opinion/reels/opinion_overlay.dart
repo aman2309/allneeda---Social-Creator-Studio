@@ -68,7 +68,7 @@ class OpinionOverlay extends StatelessWidget {
           child: ElevatedButton(
             onPressed: onReplyTap,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white.withOpacity(.12),
+              backgroundColor: Colors.white.withValues(alpha: .12),
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(15.r),

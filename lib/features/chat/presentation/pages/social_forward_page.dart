@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/features/chat/domain/entities/chat_conversation.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/providers/chat_provider.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';

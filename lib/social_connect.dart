@@ -150,7 +150,6 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
 
         final userId = item["userId"]?.toString();
 
-        if (platform == null) continue;
 
         try {
           final existing = _platforms.firstWhere(
@@ -363,7 +362,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
   }
 
   /// Switch off: DELETE connection. Switch on: OAuth connect (same as social post).
-  Future<void> _onPlatformSwitchChanged(
+  Future<void> onPlatformSwitchChanged(
     CrossPostPlatform item,
     bool value,
   ) async {
@@ -411,7 +410,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
     }
   }
 
-  bool _isPlatformSwitchOn(CrossPostPlatform item) =>
+  bool isPlatformSwitchOn(CrossPostPlatform item) =>
       item.isConnected && item.isSelected;
 
   @override

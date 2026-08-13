@@ -21,7 +21,7 @@ class LiveOpenSeatTile extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: Colors.white.withOpacity(0.14)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
           ),
           child: Center(
             child: Column(
@@ -29,14 +29,14 @@ class LiveOpenSeatTile extends StatelessWidget {
               children: [
                 Icon(
                   Icons.add_rounded,
-                  color: Colors.white.withOpacity(0.85),
+                  color: Colors.white.withValues(alpha: 0.85),
                   size: 18.w,
                 ),
                 SizedBox(height: 2.h),
                 Text(
                   'Request',
                   style: GoogleFonts.inter(
-                    color: Colors.white.withOpacity(0.85),
+                    color: Colors.white.withValues(alpha: 0.85),
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w600,
                   ),

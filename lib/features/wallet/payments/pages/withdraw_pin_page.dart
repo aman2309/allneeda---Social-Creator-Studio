@@ -70,13 +70,13 @@ class _WithdrawPinPageState
 
 
 
-                        if (account != null)...[
-                          SizedBox(height: 15.h),
+                        ...[
+                        SizedBox(height: 15.h),
 
-                          _buildReceivingAccountCard(
-                            account,
-                          ),
-                        ],
+                        _buildReceivingAccountCard(
+                          account,
+                        ),
+                      ],
 
 
                         SizedBox(height: 15.h),

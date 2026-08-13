@@ -344,7 +344,7 @@ class _SubmitContentBottomSheetState
               color: Colors.white54,fontSize: 14
             ),
             filled: true,
-            fillColor: Colors.white.withOpacity(.05),
+            fillColor: Colors.white.withValues(alpha: .05),
             border: OutlineInputBorder(
               borderRadius:
               BorderRadius.circular(12.r),
@@ -393,7 +393,7 @@ class _SubmitContentBottomSheetState
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFF3B8D).withOpacity(0.25),
+                color: const Color(0xFFFF3B8D).withValues(alpha: 0.25),
                 blurRadius: 16,
                 offset: const Offset(0, 6),
               ),

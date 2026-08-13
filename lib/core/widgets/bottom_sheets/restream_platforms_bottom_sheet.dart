@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -167,7 +166,7 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
                     width: 40.w,
                     height: 4.h,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.3),
+                      color: Colors.white.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(2.r),
                     ),
                   ),
@@ -179,7 +178,7 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
                   child: Container(
                     padding: EdgeInsets.all(16.w),
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.1),
+                      color: Colors.green.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -212,7 +211,7 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w400,
-                    color: Colors.white.withOpacity(0.7),
+                    color: Colors.white.withValues(alpha: 0.7),
                     height: 1.5,
                   ),
                 ),
@@ -248,7 +247,7 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: _getPlatformColor(
                                   platform,
-                                ).withOpacity(0.1),
+                                ).withValues(alpha: 0.1),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -276,7 +275,7 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
                                       style: GoogleFonts.poppins(
                                         fontSize: 12.sp,
                                         fontWeight: FontWeight.w400,
-                                        color: Colors.white.withOpacity(0.6),
+                                        color: Colors.white.withValues(alpha: 0.6),
                                       ),
                                     ),
                                 ],
@@ -298,9 +297,9 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.all(16.w),
                     decoration: BoxDecoration(
-                      color: Colors.orange.withOpacity(0.1),
+                      color: Colors.orange.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(color: Colors.orange.withOpacity(0.3)),
+                      border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
                     ),
                     child: Row(
                       children: [
@@ -316,7 +315,7 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
                             style: GoogleFonts.poppins(
                               fontSize: 13.sp,
                               fontWeight: FontWeight.w400,
-                              color: Colors.white.withOpacity(0.8),
+                              color: Colors.white.withValues(alpha: 0.8),
                             ),
                           ),
                         ),
@@ -384,8 +383,7 @@ class _CopyableField extends StatefulWidget {
   const _CopyableField({
     required this.label,
     required this.value,
-    this.isSecret = false,
-  });
+  }) : isSecret = false;
 
   final String label;
   final String value;
@@ -439,7 +437,7 @@ class _CopyableFieldState extends State<_CopyableField> {
           style: GoogleFonts.poppins(
             fontSize: 11.sp,
             fontWeight: FontWeight.w500,
-            color: Colors.white.withOpacity(0.5),
+            color: Colors.white.withValues(alpha: 0.5),
           ),
         ),
         SizedBox(height: 4.h),
@@ -448,7 +446,7 @@ class _CopyableFieldState extends State<_CopyableField> {
           decoration: BoxDecoration(
             color: const Color(0xFF1A1A1A),
             borderRadius: BorderRadius.circular(8.r),
-            border: Border.all(color: Colors.white.withOpacity(0.1)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
           ),
           child: Row(
             children: [
@@ -460,7 +458,7 @@ class _CopyableFieldState extends State<_CopyableField> {
                   style: GoogleFonts.robotoMono(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w400,
-                    color: Colors.white.withOpacity(0.8),
+                    color: Colors.white.withValues(alpha: 0.8),
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -475,7 +473,7 @@ class _CopyableFieldState extends State<_CopyableField> {
                   },
                   child: Icon(
                     _isVisible ? Icons.visibility_off : Icons.visibility,
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                     size: 18.w,
                   ),
                 ),
@@ -485,7 +483,7 @@ class _CopyableFieldState extends State<_CopyableField> {
                 onTap: _copyToClipboard,
                 child: Icon(
                   _copied ? Icons.check : Icons.copy,
-                  color: _copied ? Colors.green : Colors.white.withOpacity(0.5),
+                  color: _copied ? Colors.green : Colors.white.withValues(alpha: 0.5),
                   size: 18.w,
                 ),
               ),

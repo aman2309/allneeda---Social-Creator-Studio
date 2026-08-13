@@ -360,7 +360,7 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
                           child: Container(
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? Colors.white.withOpacity(0.06)
+                                  ? Colors.white.withValues(alpha: 0.06)
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(12.r),
                               border: Border.all(

@@ -205,7 +205,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                             elevation: 4,
                             shadowColor: const Color(
                               0xFF000000,
-                            ).withOpacity(0.2),
+                            ).withValues(alpha: 0.2),
                           ),
                           child: Text(
                             'Save Changes',
@@ -461,13 +461,13 @@ class _EditableAvatar extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 colors: [
-                  AppColors.brandRed.withOpacity(0.6),
+                  AppColors.brandRed.withValues(alpha: 0.6),
                   AppColors.brandRed,
                 ],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.brandRed.withOpacity(0.35),
+                  color: AppColors.brandRed.withValues(alpha: 0.35),
                   blurRadius: 14.r,
                   offset: Offset(0, 6.h),
                 ),
@@ -505,7 +505,7 @@ class _EditableAvatar extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.brandRed.withOpacity(0.35),
+                    color: AppColors.brandRed.withValues(alpha: 0.35),
                     blurRadius: 8.r,
                     offset: Offset(0, 4.h),
                   ),

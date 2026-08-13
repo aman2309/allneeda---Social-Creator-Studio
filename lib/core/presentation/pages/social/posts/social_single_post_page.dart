@@ -23,7 +23,6 @@ import 'package:mr_amani_customer_app/core/presentation/providers/profile/profil
 import 'package:mr_amani_customer_app/core/services/audius_service.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart'
     show Song;
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
@@ -187,7 +186,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
 
   bool get _hasMultipleMedia => _mediaItems.length > 1;
 
-  bool _doesTextOverflow(
+  bool doesTextOverflow(
     BuildContext context,
     String text,
     TextStyle style,
@@ -1024,7 +1023,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
     );
   }
 
-  Color? _parseHexColor(String? hex) {
+  Color? parseHexColor(String? hex) {
     if (hex == null || !hex.startsWith('#') || hex.length < 7) return null;
     try {
       return Color(int.parse(hex.replaceFirst('#', '0xFF')));
@@ -1248,7 +1247,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                     width: 36.w,
                     height: 36.w,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.4),
+                      color: Colors.black.withValues(alpha: 0.4),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -1302,7 +1301,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                   width: 36.w,
                   height: 36.w,
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.4),
+                    color: Colors.black.withValues(alpha: 0.4),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -1337,7 +1336,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                   width: 36.w,
                   height: 36.w,
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.4),
+                    color: Colors.black.withValues(alpha: 0.4),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -1467,7 +1466,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                               height: 41.h,
                               padding: EdgeInsets.symmetric(horizontal: 0.w),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.23),
+                                color: Colors.white.withValues(alpha: 0.23),
                                 borderRadius: BorderRadius.circular(14.r),
                               ),
                               child: Center(
@@ -1521,7 +1520,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                               height: 41.h,
                               padding: EdgeInsets.symmetric(horizontal: 0.w),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.23),
+                                color: Colors.white.withValues(alpha: 0.23),
                                 borderRadius: BorderRadius.circular(14.r),
                               ),
                               child: Center(
@@ -1691,35 +1690,6 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                       final hasCaption =
                           caption.trim().isNotEmpty ||
                           titleText.trim().isNotEmpty;
-                      final maxWidth = 1.sw - 16.w - 85.w - 24.w;
-                      final titleOverflows =
-                          titleText.trim().isNotEmpty &&
-                          _doesTextOverflow(
-                            context,
-                            titleText,
-                            AppTypography.bodyMedium.copyWith(
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                              height: 1.4,
-                            ),
-                            maxWidth,
-                            2,
-                          );
-                      final captionOverflows =
-                          caption.trim().isNotEmpty &&
-                          _doesTextOverflow(
-                            context,
-                            caption,
-                            AppTypography.bodyMedium.copyWith(
-                              fontSize: 13.sp,
-                              color: Colors.white,
-                              height: 1.4,
-                            ),
-                            maxWidth,
-                            2,
-                          );
-                      final hasOverflow = titleOverflows || captionOverflows;
 
                       return hasCaption
                           ? Column(
@@ -2001,7 +1971,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                                                       style: TextStyle(
                                                         fontSize: 12.sp,
                                                         color: Colors.white
-                                                            .withOpacity(0.9),
+                                                            .withValues(alpha: 0.9),
                                                         fontWeight:
                                                             FontWeight.w500,
                                                       ),
@@ -2069,7 +2039,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                     width: 36.w,
                     height: 36.w,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.4),
+                      color: Colors.black.withValues(alpha: 0.4),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -2094,9 +2064,9 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                     vertical: 12.h,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.75),
+                    color: Colors.black.withValues(alpha: 0.75),
                     border: Border(
-                      top: BorderSide(color: Colors.white.withOpacity(0.1)),
+                      top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
                     ),
                   ),
                   child: GestureDetector(
@@ -2105,14 +2075,14 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                       height: 45.h,
                       padding: EdgeInsets.symmetric(horizontal: 14.w),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
+                        color: Colors.white.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(25.r),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             Icons.chat_bubble_outline,
-                            color: Colors.white.withOpacity(0.7),
+                            color: Colors.white.withValues(alpha: 0.7),
                             size: 18.sp,
                           ),
                           SizedBox(width: 10.w),
@@ -2120,7 +2090,7 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                             child: Text(
                               "Add a comment...",
                               style: TextStyle(
-                                color: Colors.white.withOpacity(0.6),
+                                color: Colors.white.withValues(alpha: 0.6),
                                 fontSize: 13.sp,
                               ),
                             ),
@@ -2172,7 +2142,7 @@ class _BackButton extends StatelessWidget {
         width: 36.w,
         height: 36.w,
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.4),
+          color: Colors.black.withValues(alpha: 0.4),
           shape: BoxShape.circle,
         ),
         child: Icon(Icons.arrow_back, color: Colors.white, size: 20.sp),
@@ -2376,7 +2346,7 @@ class _CreatorChipState extends State<_CreatorChip> {
           child: Container(
             padding: EdgeInsets.all(6.w),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(20.r),
             ),
             child: Row(
@@ -2445,7 +2415,7 @@ class _CreatorChipState extends State<_CreatorChip> {
                             _formatTimeAgo(widget.createdAt!),
                             style: AppTypography.bodySmall.copyWith(
                               fontSize: 11.sp,
-                              color: Colors.white.withOpacity(0.7),
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontWeight: FontWeight.w400,
                             ),
                           )
@@ -2453,7 +2423,7 @@ class _CreatorChipState extends State<_CreatorChip> {
                           Text(
                             widget.creatorSubtitle,
                             style: AppTypography.caption.copyWith(
-                              color: Colors.white.withOpacity(0.8),
+                              color: Colors.white.withValues(alpha: 0.8),
                               fontSize: 11.sp,
                             ),
                             maxLines: 1,
@@ -2547,10 +2517,10 @@ class _CreatorChipState extends State<_CreatorChip> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20.r),
                         color: _isFollowed
-                            ? Colors.grey.withOpacity(0.4)
-                            : Colors.white.withOpacity(0.15),
+                            ? Colors.grey.withValues(alpha: 0.4)
+                            : Colors.white.withValues(alpha: 0.15),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                         ),
                       ),
                       alignment: Alignment.center,
@@ -2660,7 +2630,7 @@ class _ActionRail extends StatelessWidget {
                     decoration: BoxDecoration(
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
+                          color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 3,
                           offset: const Offset(0, 1),
                         ),
@@ -2748,7 +2718,7 @@ class _ActionRail extends StatelessWidget {
                     decoration: BoxDecoration(
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
+                          color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 3,
                           offset: const Offset(0, 1),
                         ),
@@ -2822,7 +2792,7 @@ class _SaveActionMetric extends StatelessWidget {
               decoration: BoxDecoration(
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 3,
                     offset: const Offset(0, 1),
                   ),
@@ -2883,7 +2853,7 @@ class _ActionMetric extends StatelessWidget {
               decoration: BoxDecoration(
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 3,
                     offset: const Offset(0, 1),
                   ),
@@ -2964,7 +2934,7 @@ class _SideActionButton extends StatelessWidget {
               decoration: BoxDecoration(
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 3,
                     offset: const Offset(0, 1),
                   ),

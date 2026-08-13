@@ -260,7 +260,7 @@ class _SocialPostPreviewSelectPageState
           child: Icon(
             Icons.image_outlined,
             size: 80.w,
-            color: Colors.white.withOpacity(0.3),
+            color: Colors.white.withValues(alpha: 0.3),
           ),
         ),
       );
@@ -331,7 +331,7 @@ class _SocialPostPreviewSelectPageState
           border: Border.all(
             color: isSelected
                 ? const Color(0xFFFF467E)
-                : Colors.white.withOpacity(0.3),
+                : Colors.white.withValues(alpha: 0.3),
             width: isSelected ? 2.5 : 1,
           ),
         ),
@@ -355,7 +355,7 @@ class _SocialPostPreviewSelectPageState
                   Center(
                     child: Icon(
                       Icons.play_circle_fill,
-                      color: Colors.white.withOpacity(0.8),
+                      color: Colors.white.withValues(alpha: 0.8),
                       size: 24.w,
                     ),
                   ),
@@ -405,7 +405,7 @@ class _SocialPostPreviewSelectPageState
               width: 48.w,
               height: 48.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12.r),
               ),
               child: Icon(Icons.add, color: Colors.white, size: 24.w),
@@ -431,7 +431,7 @@ class _SocialPostPreviewSelectPageState
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: (item.backgroundColor ?? Colors.black.withOpacity(0.5)),
+        color: (item.backgroundColor ?? Colors.black.withValues(alpha: 0.5)),
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: textWidget,
@@ -560,7 +560,7 @@ class _SocialPostPreviewSelectPageState
           textPainter.height + paddingY * 2,
         );
         final bgColor =
-            overlay.backgroundColor ?? Colors.black.withOpacity(0.5);
+            overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5);
         final bgPaint = Paint()
           ..color = bgColor
           ..style = PaintingStyle.fill;
@@ -616,7 +616,7 @@ class _SocialPostPreviewSelectPageState
       int videoHeight = screenSize.height.round();
       try {
         final probeSession = await FFprobeKit.getMediaInformation(file.path);
-        final info = await probeSession.getMediaInformation();
+        final info = probeSession.getMediaInformation();
         if (info != null) {
           for (final stream in info.getStreams()) {
             final w = stream.getWidth();
@@ -769,7 +769,7 @@ class _SocialPostPreviewSelectPageState
             ),
             Paint()
               ..color =
-                  overlay.backgroundColor ?? Colors.black.withOpacity(0.5),
+                  overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5),
           );
         }
 
@@ -816,7 +816,7 @@ class _SocialPostPreviewSelectPageState
                         width: 40.w,
                         height: 40.w,
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.4),
+                          color: Colors.black.withValues(alpha: 0.4),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -858,7 +858,7 @@ class _SocialPostPreviewSelectPageState
                         width: 40.w,
                         height: 40.w,
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.4),
+                          color: Colors.black.withValues(alpha: 0.4),
                           shape: BoxShape.circle,
                         ),
                         alignment: Alignment.center,

@@ -38,7 +38,7 @@ class SocialSoundDetailPage extends StatelessWidget {
                       width: 40.w,
                       height: 40.w,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.25),
+                        color: Colors.white.withValues(alpha: 0.25),
                         borderRadius: BorderRadius.circular(1000.r),
                       ),
                       child: Center(
@@ -196,7 +196,7 @@ class SocialSoundDetailPage extends StatelessWidget {
                                 '${postCount ?? 6} posts',
                                 style: AppTypography.bodyMedium.copyWith(
                                   fontSize: 11.sp,
-                                  color: Colors.white.withOpacity(0.5),
+                                  color: Colors.white.withValues(alpha: 0.5),
                                   height: 1.4,
                                 ),
                               ),
@@ -294,7 +294,7 @@ class SocialSoundDetailPage extends StatelessWidget {
                                   child: Icon(
                                     Icons.image,
                                     size: 40.w,
-                                    color: Colors.white.withOpacity(0.5),
+                                    color: Colors.white.withValues(alpha: 0.5),
                                   ),
                                 );
                               },

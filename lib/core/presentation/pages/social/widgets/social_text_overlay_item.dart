@@ -672,7 +672,7 @@ class SocialTextOverlayItem {
   Map<String, dynamic> toJson() {
     return {
       'text': text,
-      'textColor': '#${color.value.toRadixString(16).padLeft(8, '0')}',
+      'textColor': '#${color.toARGB32().toRadixString(16).padLeft(8, '0')}',
       'alignment': alignment == TextAlign.left
           ? 'left'
           : alignment == TextAlign.right
@@ -686,7 +686,7 @@ class SocialTextOverlayItem {
       'overlayFontFamily': overlayFontFamily.name,
       if (backgroundColor != null)
         'backgroundColor':
-            '#${backgroundColor!.value.toRadixString(16).padLeft(8, '0')}',
+            '#${backgroundColor!.toARGB32().toRadixString(16).padLeft(8, '0')}',
     };
   }
 

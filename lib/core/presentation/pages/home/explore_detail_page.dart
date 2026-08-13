@@ -54,7 +54,7 @@ class ExploreDetailDialog extends StatefulWidget {
   }) {
     showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.5),
+      barrierColor: Colors.black.withValues(alpha: 0.5),
       barrierDismissible: true,
       builder: (dialogContext) => Center(
         child: ExploreDetailDialog(
@@ -210,8 +210,8 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    Colors.black.withOpacity(0.3),
-                    Colors.black.withOpacity(0.7),
+                    Colors.black.withValues(alpha: 0.3),
+                    Colors.black.withValues(alpha: 0.7),
                   ],
                 ),
               ),
@@ -239,7 +239,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                           height: 40.w,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Colors.black.withOpacity(0.5),
+                            color: Colors.black.withValues(alpha: 0.5),
                           ),
                         ),
                       ),
@@ -305,7 +305,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    Colors.black.withOpacity(0.5),
+                    Colors.black.withValues(alpha: 0.5),
                     Colors.black,
                   ],
                 ),
@@ -423,7 +423,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                                             color: Colors.white,
                                             width: 1.w,
                                           ),
-                                          color: Colors.black.withOpacity(0.51),
+                                          color: Colors.black.withValues(alpha: 0.51),
                                         ),
                                         child: Center(
                                           child: Text(
@@ -475,7 +475,7 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                                             color: Colors.white,
                                             width: 1.w,
                                           ),
-                                          color: Colors.black.withOpacity(0.51),
+                                          color: Colors.black.withValues(alpha: 0.51),
                                         ),
                                         child: Center(
                                           child: Text(
@@ -597,7 +597,7 @@ class ExploreReelDetailDialog extends StatefulWidget {
   static void show(BuildContext context, {required dynamic reel}) {
     showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.5),
+      barrierColor: Colors.black.withValues(alpha: 0.5),
       barrierDismissible: true,
       builder: (dialogContext) => ExploreReelDetailDialog(reel: reel),
     );
@@ -886,8 +886,8 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    Colors.black.withOpacity(0.3),
-                    Colors.black.withOpacity(0.7),
+                    Colors.black.withValues(alpha: 0.3),
+                    Colors.black.withValues(alpha: 0.7),
                   ],
                 ),
               ),
@@ -916,7 +916,7 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                             height: 40.w,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.black.withOpacity(0.5),
+                              color: Colors.black.withValues(alpha: 0.5),
                             ),
                           ),
                         ),
@@ -982,7 +982,7 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    Colors.black.withOpacity(0.75),
+                    Colors.black.withValues(alpha: 0.75),
                     Colors.black,
                   ],
                 ),
@@ -1110,7 +1110,7 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                                         borderRadius: BorderRadius.circular(
                                           10.r,
                                         ),
-                                        color: Colors.black.withOpacity(0.26),
+                                        color: Colors.black.withValues(alpha: 0.26),
                                       ),
                                       child: _isFollowLoading
                                           ? SizedBox(
@@ -1495,7 +1495,7 @@ class _RatingButtonState extends State<_RatingButton> {
                       height: 40.h,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(100.r),
-                        color: Colors.black.withOpacity(0.5),
+                        color: Colors.black.withValues(alpha: 0.5),
                       ),
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: 8.w),
@@ -1524,7 +1524,7 @@ class _RatingButtonState extends State<_RatingButton> {
                                     hintStyle: AppTypography.bodyMedium
                                         .copyWith(
                                           fontSize: 12.sp,
-                                          color: Colors.white.withOpacity(0.6),
+                                          color: Colors.white.withValues(alpha: 0.6),
                                           fontWeight: FontWeight.w500,
                                         ),
                                     border: UnderlineInputBorder(
@@ -1553,7 +1553,7 @@ class _RatingButtonState extends State<_RatingButton> {
                                     ),
                                     disabledBorder: UnderlineInputBorder(
                                       borderSide: BorderSide(
-                                        color: Colors.white.withOpacity(0.5),
+                                        color: Colors.white.withValues(alpha: 0.5),
                                         width: 1.w,
                                       ),
                                     ),

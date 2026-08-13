@@ -293,7 +293,7 @@ class _RatingAndSoldInfo extends StatelessWidget {
           style: AppTypography.bodyMedium.copyWith(
             fontSize: 13.sp,
             fontWeight: FontWeight.w500,
-            color: Colors.black.withOpacity(0.6),
+            color: Colors.black.withValues(alpha: 0.6),
             height: 1.4,
           ),
         ),

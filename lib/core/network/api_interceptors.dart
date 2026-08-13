@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import '../error/exceptions.dart';
 import '../error/failures.dart';
 import '../error/validation_error.dart';
 import '../utils/app_snackbar.dart';
@@ -72,7 +71,7 @@ class ApiInterceptors {
                   errorMessage =
                       responseData['error'] as String? ??
                       responseData['msg'] as String? ??
-                      (errorsList is List && errorsList.isNotEmpty
+                      (errorsList.isNotEmpty
                           ? errorsList.first.toString()
                           : null) ??
                       (responseData['errors'] is Map &&
@@ -157,7 +156,7 @@ class ApiInterceptors {
 
         final isUserNotFoundInLive =
             requestPath.contains('SocialMedia_Live/removeUser') &&
-            errorMessage?.toLowerCase().contains(
+            errorMessage.toLowerCase().contains(
                   "user not found in this live session",
                 ) ==
                 true;
@@ -176,7 +175,7 @@ class ApiInterceptors {
                 : errorMessage;
             AppSnackbar.showServerError(message);
           } else if (failure is ValidationFailure) {
-            final validationFailure = failure as ValidationFailure;
+            final validationFailure = failure;
             AppSnackbar.showError(validationFailure.getAllMessages());
           } else {
             AppSnackbar.showError(errorMessage);

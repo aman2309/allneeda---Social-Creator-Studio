@@ -10,7 +10,7 @@ Future<void> showSocialDeactivateAccountProcessingDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
     barrierDismissible: false,
-    barrierColor: Colors.black.withOpacity(0.5),
+    barrierColor: Colors.black.withValues(alpha: 0.5),
     builder: (_) => const SocialDeactivateAccountProcessingDialog(),
   );
 }
@@ -48,7 +48,7 @@ class SocialDeactivateAccountProcessingDialog extends StatelessWidget {
               style: AppTypography.bodyMedium.copyWith(
                 fontSize: 25.sp,
                 fontWeight: FontWeight.w500,
-                color: Colors.black.withOpacity(0.5),
+                color: Colors.black.withValues(alpha: 0.5),
               ),
             ),
           ],

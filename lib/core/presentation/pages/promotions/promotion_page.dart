@@ -197,7 +197,7 @@ class _PromotionCard extends StatelessWidget {
           border: Border.all(color: const Color(0xFF888888)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 8.r,
               offset: Offset(0, 4.h),
             ),

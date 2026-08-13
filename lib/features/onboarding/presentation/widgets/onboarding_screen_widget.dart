@@ -67,7 +67,7 @@ class OnboardingScreenWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(20.r),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF4C4B4B).withOpacity(0.19),
+                  color: const Color(0xFF4C4B4B).withValues(alpha: 0.19),
                   blurRadius: 26.9.r,
                   offset: Offset(3.w, 4.h),
                 ),
@@ -142,7 +142,7 @@ class OnboardingScreenWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(41.864.r),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFF8989).withOpacity(0.25),
+                  color: const Color(0xFFFF8989).withValues(alpha: 0.25),
                   blurRadius: 13.7.r,
                   offset: Offset(2.w, 4.h),
                 ),

@@ -3,8 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
 /// Social chat notification settings page matching Image 1
 class SocialChatNotificationSettingsPage extends StatefulWidget {
@@ -136,7 +134,7 @@ class _SocialChatNotificationSettingsPageState
             value: value,
             onChanged: onChanged,
             activeTrackColor: Colors.white,
-            activeColor: Colors.black,
+            activeThumbColor: Colors.black,
             inactiveTrackColor: const Color(0xFF333333),
             inactiveThumbColor: Colors.white,
           ),

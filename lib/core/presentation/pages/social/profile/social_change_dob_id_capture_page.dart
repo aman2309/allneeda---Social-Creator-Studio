@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
@@ -49,8 +48,9 @@ class _SocialChangeDobIdCapturePageState
       featureName: 'camera',
     );
     if (!hasCam) {
-      if (mounted)
+      if (mounted) {
         setState(() => _errorMessage = 'Camera permission is required');
+      }
       return;
     }
 
@@ -98,8 +98,9 @@ class _SocialChangeDobIdCapturePageState
   Future<void> _capturePhoto() async {
     if (_isCapturing ||
         _controller == null ||
-        !_controller!.value.isInitialized)
+        !_controller!.value.isInitialized) {
       return;
+    }
 
     setState(() => _isCapturing = true);
 
@@ -165,7 +166,7 @@ class _SocialChangeDobIdCapturePageState
                       width: 40.w,
                       height: 40.w,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.25),
+                        color: Colors.white.withValues(alpha: 0.25),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -231,7 +232,7 @@ class _SocialChangeDobIdCapturePageState
                   decoration: BoxDecoration(
                     color: const Color(0xFF353536),
                     borderRadius: BorderRadius.circular(10.r),
-                    border: Border.all(color: Colors.white.withOpacity(0.5)),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(10.r),
@@ -272,7 +273,7 @@ class _SocialChangeDobIdCapturePageState
                               AppColors.dashboardOrange,
                             ],
                           ),
-                    color: _isCapturing ? Colors.white.withOpacity(0.3) : null,
+                    color: _isCapturing ? Colors.white.withValues(alpha: 0.3) : null,
                   ),
                   child: _isCapturing
                       ? SizedBox(
@@ -302,7 +303,7 @@ class _SocialChangeDobIdCapturePageState
             Icon(
               Icons.camera_alt_outlined,
               size: 48.w,
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha: 0.5),
             ),
             SizedBox(height: 8.h),
             Text(

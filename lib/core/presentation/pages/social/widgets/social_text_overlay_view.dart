@@ -50,7 +50,7 @@ class SocialTextOverlayView extends StatelessWidget {
           : EdgeInsets.zero,
       decoration: item.hasBackground
           ? BoxDecoration(
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(12.r),
             )
           : null,
@@ -100,7 +100,7 @@ class SocialTextOverlayView extends StatelessWidget {
             : EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
         decoration: item.hasBackground
             ? BoxDecoration(
-                color: Colors.black.withOpacity(0.5),
+                color: Colors.black.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(12.r),
               )
             : null,
@@ -139,14 +139,14 @@ class SocialTextOverlayDeleteIndicator extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
           decoration: BoxDecoration(
             color: isNearDelete
-                ? Colors.red.withOpacity(0.95)
-                : Colors.black.withOpacity(0.8),
+                ? Colors.red.withValues(alpha: 0.95)
+                : Colors.black.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(25.r),
             boxShadow: [
               BoxShadow(
                 color: isNearDelete
-                    ? Colors.red.withOpacity(0.5)
-                    : Colors.black.withOpacity(0.3),
+                    ? Colors.red.withValues(alpha: 0.5)
+                    : Colors.black.withValues(alpha: 0.3),
                 blurRadius: 10,
                 spreadRadius: 2,
               ),

@@ -174,7 +174,7 @@ class _DescriptionText extends StatelessWidget {
         style: AppTypography.bodyMedium.copyWith(
           fontSize: 14.sp,
           fontWeight: FontWeight.w500,
-          color: Colors.white.withOpacity(0.7),
+          color: Colors.white.withValues(alpha: 0.7),
           height: 1.4,
         ),
       ),
@@ -194,7 +194,7 @@ class _DebugOtpBanner extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: 18.w),
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       decoration: BoxDecoration(
-        color: Colors.orange.withOpacity(0.2),
+        color: Colors.orange.withValues(alpha: 0.2),
         border: Border.all(color: Colors.orange, width: 1.5.w),
         borderRadius: BorderRadius.circular(12.r),
       ),

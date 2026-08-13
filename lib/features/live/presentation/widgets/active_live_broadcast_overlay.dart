@@ -226,10 +226,10 @@ class _ActiveLiveBroadcastOverlayState
                         height: 38.h,
                         padding: EdgeInsets.symmetric(horizontal: 10.w),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.12),
+                          color: Colors.white.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(30.r),
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.12),
+                            color: Colors.white.withValues(alpha: 0.12),
                           ),
                         ),
                         child: Row(
@@ -260,9 +260,9 @@ class _ActiveLiveBroadcastOverlayState
                     padding: EdgeInsets.symmetric(horizontal: 10.w),
                     decoration: BoxDecoration(
                       // color: Colors.black.withOpacity(0.3),
-                      color: Colors.white.withOpacity(0.12),
+                      color: Colors.white.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(30.r),
-                      border: Border.all(color: Colors.white.withOpacity(0.12)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                     ),
                     child: Center(
                       child: LiveSessionTimer(
@@ -286,10 +286,10 @@ class _ActiveLiveBroadcastOverlayState
                       height: 38.h,
                       padding: EdgeInsets.symmetric(horizontal: 10.w),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.12),
+                        color: Colors.white.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(30.r),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.12),
+                          color: Colors.white.withValues(alpha: 0.12),
                         ),
                       ),
                       child: Row(
@@ -326,10 +326,10 @@ class _ActiveLiveBroadcastOverlayState
                       width: 38.w,
                       height: 38.w,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.12),
+                        color: Colors.white.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.12),
+                          color: Colors.white.withValues(alpha: 0.12),
                         ),
                       ),
                       child: Center(
@@ -369,7 +369,7 @@ class _ActiveLiveBroadcastOverlayState
         if (widget.isLivePaused)
           Positioned.fill(
             child: Container(
-              color: Colors.black.withOpacity(0.6),
+              color: Colors.black.withValues(alpha: 0.6),
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -380,7 +380,7 @@ class _ActiveLiveBroadcastOverlayState
                         vertical: 12.h,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(30.r),
                         border: Border.all(color: Colors.white30, width: 1.5),
                       ),
@@ -434,7 +434,7 @@ class _ActiveLiveBroadcastOverlayState
               gradient: LinearGradient(
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
-                colors: [Colors.black.withOpacity(0.6), Colors.transparent],
+                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
               ),
             ),
             child: Column(
@@ -454,10 +454,10 @@ class _ActiveLiveBroadcastOverlayState
                             ),
                             padding: EdgeInsets.symmetric(horizontal: 14.w),
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.5),
+                              color: Colors.black.withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(23.r),
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.12),
+                                color: Colors.white.withValues(alpha: 0.12),
                               ),
                             ),
                             child: Row(
@@ -486,7 +486,7 @@ class _ActiveLiveBroadcastOverlayState
                                     decoration: InputDecoration(
                                       hintText: 'Write your comment.',
                                       hintStyle: GoogleFonts.inter(
-                                        color: Colors.white.withOpacity(0.5),
+                                        color: Colors.white.withValues(alpha: 0.5),
                                         fontSize: 14.sp,
                                       ),
                                       border: InputBorder.none,
@@ -509,7 +509,7 @@ class _ActiveLiveBroadcastOverlayState
                                         : Icons.sentiment_satisfied_alt,
                                     color: _showEmojiPicker
                                         ? const Color(0xFFFF467E)
-                                        : Colors.white.withOpacity(0.8),
+                                        : Colors.white.withValues(alpha: 0.8),
                                     size: 20.w,
                                   ),
                                 ),
@@ -520,7 +520,7 @@ class _ActiveLiveBroadcastOverlayState
                                       : null,
                                   child: Icon(
                                     Icons.sticky_note_2_outlined,
-                                    color: Colors.white.withOpacity(0.8),
+                                    color: Colors.white.withValues(alpha: 0.8),
                                     size: 20.w,
                                   ),
                                 ),
@@ -736,7 +736,7 @@ class _ActiveLiveBroadcastOverlayState
 
                     SizedBox(height: 18.h),
 
-                    Divider(color: Colors.white.withOpacity(.12), height: 1),
+                    Divider(color: Colors.white.withValues(alpha: .12), height: 1),
 
                     Padding(
                       padding: EdgeInsets.all(20.w),
@@ -759,13 +759,13 @@ class _ActiveLiveBroadcastOverlayState
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(18.r),
                             borderSide: BorderSide(
-                              color: Colors.white.withOpacity(.12),
+                              color: Colors.white.withValues(alpha: .12),
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(18.r),
                             borderSide: BorderSide(
-                              color: Colors.white.withOpacity(.20),
+                              color: Colors.white.withValues(alpha: .20),
                             ),
                           ),
                         ),
@@ -969,11 +969,9 @@ class _ActionColumn extends StatelessWidget {
     this.iconAsset,
     required this.label,
     this.onTap,
-    this.listenable,
-    this.iconColor = Colors.white,
     this.enabled = true,
     this.showSlash = false,
-  });
+  }) : iconColor = Colors.white, listenable = null;
 
   @override
   Widget build(BuildContext context) {
@@ -983,8 +981,8 @@ class _ActionColumn extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: enabled
-            ? Colors.black.withOpacity(0.7)
-            : Colors.black.withOpacity(0.5),
+            ? Colors.black.withValues(alpha: 0.7)
+            : Colors.black.withValues(alpha: 0.5),
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -1002,7 +1000,7 @@ class _ActionColumn extends StatelessWidget {
           else
             Icon(
               icon,
-              color: enabled ? iconColor : iconColor.withOpacity(0.3),
+              color: enabled ? iconColor : iconColor.withValues(alpha: 0.3),
               size: 22.w,
             ),
           if (showSlash)

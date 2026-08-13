@@ -90,7 +90,7 @@ class _CreatePostAudioPreviewState extends State<CreatePostAudioPreview> {
             child: Container(
               padding: EdgeInsets.all(24.r),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -121,7 +121,7 @@ class _CreatePostAudioPreviewState extends State<CreatePostAudioPreview> {
                       value: _duration.inMilliseconds > 0
                           ? _position.inMilliseconds / _duration.inMilliseconds
                           : 0,
-                      backgroundColor: Colors.white.withOpacity(0.5),
+                      backgroundColor: Colors.white.withValues(alpha: 0.5),
                       color: Colors.white,
                       minHeight: 4.h,
                     ),

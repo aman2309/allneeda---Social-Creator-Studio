@@ -8,7 +8,7 @@ import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/wallet/payments/models/confirm_add_money_response.dart';
 
 class AddMoneySuccessPage extends StatelessWidget {
-   AddMoneySuccessPage({
+   const AddMoneySuccessPage({
      super.key,
      required this.response,
    });
@@ -17,9 +17,6 @@ class AddMoneySuccessPage extends StatelessWidget {
 
    @override
   Widget build(BuildContext context) {
-
-    controllerContext = context;
-
     final transaction = response.transaction;
 
 
@@ -72,7 +69,7 @@ class AddMoneySuccessPage extends StatelessWidget {
 
               SizedBox(height: 42.h),
 
-              _detailCard(),
+              _detailCard(context),
               SizedBox(height: 30.h),
 
               _doneButton(context),
@@ -110,8 +107,7 @@ class AddMoneySuccessPage extends StatelessWidget {
     );
   }
 
-  Widget _detailCard() {
-
+  Widget _detailCard(BuildContext context) {
     final transaction = response.transaction;
     return Container(
       width: double.infinity,
@@ -196,7 +192,7 @@ class AddMoneySuccessPage extends StatelessWidget {
                     ),
                   );
 
-                  ScaffoldMessenger.of(controllerContext!)
+                  ScaffoldMessenger.of(context)
                       .showSnackBar(
                     const SnackBar(
                       content: Text(
@@ -217,8 +213,6 @@ class AddMoneySuccessPage extends StatelessWidget {
       ),
     );
   }
-
-  BuildContext? controllerContext;
 
   Widget _detailRow(
       String title,

@@ -7,7 +7,6 @@ import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_camera_manager.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_live_streaming_manager.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/providers/social_create_provider.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_options_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/restream_choice_bottom_sheet.dart'
     show LiveStreamChoice, RestreamChoiceBottomSheet;

@@ -796,7 +796,7 @@ class _SocialCommentsBottomSheetState extends State<SocialCommentsBottomSheet> {
                           ),
                         ),
                       ),
-                    _CommentInputField(
+                    CommentInputField(
                       controller: _commentController,
                       focusNode: _commentFocusNode,
                       realPostId: widget.realPostId,
@@ -1253,7 +1253,7 @@ class _CommentItemState extends State<_CommentItem> {
                 if (widget.comment.url.isNotEmpty ||
                     widget.comment.emozi.isNotEmpty) ...[
                   if (widget.comment.text.isNotEmpty) SizedBox(height: 8.h),
-                  _CommentMediaWidget(
+                  CommentMediaWidget(
                     url: widget.comment.url,
                     emozi: widget.comment.emozi,
                   ),
@@ -1621,8 +1621,8 @@ class _CommentActionsState extends State<_CommentActions> {
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({required this.icon, required this.label});
+class ActionButton extends StatelessWidget {
+  const ActionButton({super.key, required this.icon, required this.label});
 
   final Widget icon;
   final String label;
@@ -1646,8 +1646,8 @@ class _ActionButton extends StatelessWidget {
   }
 }
 
-class _CommentInputField extends StatelessWidget {
-  const _CommentInputField({
+class CommentInputField extends StatelessWidget {
+    const CommentInputField({super.key,
     required this.controller,
     this.focusNode,
     this.realPostId,
@@ -2268,8 +2268,8 @@ bool _isImageUrl(String url) {
       lower.contains('gif');
 }
 
-class _CommentMediaWidget extends StatelessWidget {
-  const _CommentMediaWidget({required this.url, this.emozi = ''});
+class CommentMediaWidget extends StatelessWidget {
+  const CommentMediaWidget({super.key, required this.url, this.emozi = ''});
 
   final String url;
   final String emozi;
@@ -2559,8 +2559,8 @@ class CommentData {
   final String emozi;
 }
 
-class _QuickEmojiRow extends StatelessWidget {
-  const _QuickEmojiRow({required this.onEmojiSelected});
+class QuickEmojiRow extends StatelessWidget {
+  const QuickEmojiRow({super.key, required this.onEmojiSelected});
 
   final Function(String emoji) onEmojiSelected;
 

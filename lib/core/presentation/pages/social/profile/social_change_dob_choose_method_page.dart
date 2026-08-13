@@ -28,7 +28,7 @@ class SocialChangeDobChooseMethodPage extends StatelessWidget {
                       height: 40.w,
                       width: 40.w,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.25),
+                        color: Colors.white.withValues(alpha: 0.25),
                         borderRadius: BorderRadius.circular(1000.r),
                       ),
                       child: Icon(
@@ -139,7 +139,7 @@ class _MethodCard extends StatelessWidget {
                     subtitle,
                     style: AppTypography.bodySmall.copyWith(
                       fontSize: 12.sp,
-                      color: Colors.white.withOpacity(0.8),
+                      color: Colors.white.withValues(alpha: 0.8),
                       height: 1.33,
                     ),
                   ),
@@ -149,7 +149,7 @@ class _MethodCard extends StatelessWidget {
             Icon(
               Icons.chevron_right,
               size: 24.w,
-              color: Colors.white.withOpacity(0.6),
+              color: Colors.white.withValues(alpha: 0.6),
             ),
           ],
         ),

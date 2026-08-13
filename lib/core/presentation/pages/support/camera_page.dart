@@ -49,7 +49,7 @@ class _CameraPageState extends State<CameraPage> {
                         child: Icon(
                           Icons.camera_alt,
                           size: 80.w,
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha: 0.3),
                         ),
                       ),
                     );
@@ -59,7 +59,7 @@ class _CameraPageState extends State<CameraPage> {
             ),
             // Dark overlay
             Positioned.fill(
-              child: Container(color: Colors.black.withOpacity(0.3)),
+              child: Container(color: Colors.black.withValues(alpha: 0.3)),
             ),
             // Content
             if (_showPreview)
@@ -216,7 +216,7 @@ class _CameraPageState extends State<CameraPage> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(4.r),
               border: Border.all(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 width: 1.w,
               ),
             ),
@@ -231,7 +231,7 @@ class _CameraPageState extends State<CameraPage> {
                     child: Icon(
                       Icons.image,
                       size: 30.w,
-                      color: Colors.white.withOpacity(0.3),
+                      color: Colors.white.withValues(alpha: 0.3),
                     ),
                   );
                 },
@@ -362,7 +362,7 @@ class _CameraPageState extends State<CameraPage> {
                   fontWeight: FontWeight.w700,
                   color: !_isPhotoMode
                       ? const Color(0xFFFEA82F)
-                      : Colors.white.withOpacity(0.7),
+                      : Colors.white.withValues(alpha: 0.7),
                 ),
               ),
             ),
@@ -381,7 +381,7 @@ class _CameraPageState extends State<CameraPage> {
                   fontWeight: FontWeight.w700,
                   color: _isPhotoMode
                       ? const Color(0xFFFEA82F)
-                      : Colors.white.withOpacity(0.7),
+                      : Colors.white.withValues(alpha: 0.7),
                 ),
               ),
             ),

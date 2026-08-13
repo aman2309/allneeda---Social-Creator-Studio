@@ -122,9 +122,9 @@ class ViewsChart extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xffFF2D73).withOpacity(.35),
+                    const Color(0xffFF2D73).withValues(alpha: .35),
 
-                    const Color(0xffFF2D73).withOpacity(.02),
+                    const Color(0xffFF2D73).withValues(alpha: .02),
                   ],
                 ),
               ),

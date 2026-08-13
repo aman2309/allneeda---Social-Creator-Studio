@@ -2,7 +2,6 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../themes/app_colors.dart';
 import '../../../../themes/app_typography.dart';
 
 class SocialInsightAnalyticsPage extends StatefulWidget {
@@ -275,7 +274,7 @@ class _SocialInsightAnalyticsPageState extends State<SocialInsightAnalyticsPage>
             horizontalInterval: 2000,
             getDrawingHorizontalLine: (value) {
               return FlLine(
-                color: Colors.grey.withOpacity(0.1),
+                color: Colors.grey.withValues(alpha: 0.1),
                 strokeWidth: 1,
                 dashArray: [5, 5],
               );
@@ -343,8 +342,8 @@ class _SocialInsightAnalyticsPageState extends State<SocialInsightAnalyticsPage>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xFFFF2D73).withOpacity(0.3),
-                    const Color(0xFFFF2D73).withOpacity(0.0),
+                    const Color(0xFFFF2D73).withValues(alpha: 0.3),
+                    const Color(0xFFFF2D73).withValues(alpha: 0.0),
                   ],
                 ),
               ),

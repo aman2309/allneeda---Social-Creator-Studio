@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -44,10 +43,6 @@ class DashboardHeader extends StatelessWidget {
 
   static const _searchIconPath =
       'assets/icons/dashboard/dashboard_search_icon.webp';
-  static const _liveIconPath =
-      'assets/icons/dashboard/dashboard_live_stream_icon.webp';
-  static const _usersIconPath =
-      'assets/icons/dashboard/dashboard_users_icon.webp';
 
   @override
   Widget build(BuildContext context) {
@@ -206,8 +201,8 @@ class HeaderTextItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textScaler = MediaQuery.textScalerOf(context);
-    final baseStyle = AppTypography.button.copyWith(
+    MediaQuery.textScalerOf(context);
+    AppTypography.button.copyWith(
       fontWeight: FontWeight.w600,
       letterSpacing: 0.2.sp,
       color: Colors.white,
@@ -226,17 +221,10 @@ class HeaderTextItem extends StatelessWidget {
         final labelStyle = TextStyle(
           fontSize: 13.sp,
           fontWeight: FontWeight.w400,
-          color: isSelected ? Colors.white : Colors.white.withOpacity(0.55),
+          color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.55),
           letterSpacing: 0,
         );
 
-        final tp = TextPainter(
-          text: TextSpan(text: label, style: labelStyle),
-          textDirection: Directionality.of(context),
-          maxLines: 1,
-          textScaler: textScaler,
-        )..layout(maxWidth: double.infinity);
-        final intrinsicW = tp.width;
         // final underlineW =
         //     isSelected ? math.min(intrinsicW, maxW) * 0.98 : 0.0;
 
@@ -401,7 +389,7 @@ class ServicesButton extends StatelessWidget {
           border: Border.all(color: const Color(0xFF6E6E6E), width: 1.w),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.25),
+              color: Colors.black.withValues(alpha: 0.25),
               blurRadius: 8.r,
               offset: Offset(0, 4.h),
             ),
@@ -427,7 +415,7 @@ class ServicesButton extends StatelessWidget {
                 width: 10.w,
                 height: 10.w,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
               ),

@@ -1,9 +1,7 @@
-import '../repositories/live_repository.dart';
 
 class UpdateLiveCompositeLayoutUseCase {
-  final SocialMediaLiveRepository _repository;
 
-  UpdateLiveCompositeLayoutUseCase(this._repository);
+  UpdateLiveCompositeLayoutUseCase();
 
   Future<void> call({required String liveId}) async {
     // This is a placeholder. Usually the backend updates the layout

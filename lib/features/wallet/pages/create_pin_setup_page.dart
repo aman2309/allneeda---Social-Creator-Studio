@@ -207,7 +207,7 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.72),
+      barrierColor: Colors.black.withValues(alpha: 0.72),
       builder: (dialogContext) {
         return Dialog(
           backgroundColor: Colors.transparent,

@@ -43,10 +43,10 @@ class LocalChallengeOverlay extends StatelessWidget {
               child: Container(
                 height: 45.h,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(.14),
+                  color: Colors.white.withValues(alpha: .14),
                   borderRadius: BorderRadius.circular(12.r),
                   border: Border.all(
-                    color: Colors.white.withOpacity(.20),
+                    color: Colors.white.withValues(alpha: .20),
                   ),
                 ),
                 child: Center(
@@ -90,7 +90,7 @@ class LocalChallengeOverlay extends StatelessWidget {
           maxLines: 4,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.poppins(
-            color: Colors.white.withOpacity(.92),
+            color: Colors.white.withValues(alpha: .92),
             fontSize: 14.sp,
             height: 1.35,
             fontWeight: FontWeight.w400,
@@ -178,10 +178,10 @@ class LocalChallengeOverlay extends StatelessWidget {
         child: Container(
           height: 40.h,
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(.14),
+            color: Colors.white.withValues(alpha: .14),
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
-              color: Colors.white.withOpacity(.20),
+              color: Colors.white.withValues(alpha: .20),
             ),
           ),
           child: Row(

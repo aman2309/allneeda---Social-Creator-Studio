@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -158,7 +157,7 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
                   width: 4.w,
                   height: 4.h,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -167,7 +166,7 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
                   width: 4.w,
                   height: 4.h,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -210,7 +209,7 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
                 borderRadius: BorderRadius.circular(22.r),
                 border: isSelected
                     ? Border.all(
-                        color: const Color(0xFFCF2039).withOpacity(0.5),
+                        color: const Color(0xFFCF2039).withValues(alpha: 0.5),
                         width: 1.5.w,
                       )
                     : null,
@@ -260,7 +259,7 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
             widget.productDescription,
             style: AppTypography.bodySmall.copyWith(
               fontSize: 12.sp,
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.white.withValues(alpha: 0.8),
               height: 1.33,
             ),
           ),
@@ -287,7 +286,7 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
                 widget.priceNote,
                 style: AppTypography.bodySmall.copyWith(
                   fontSize: 12.sp,
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                 ),
               ),
             ],
@@ -365,7 +364,7 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
                           width: 4.w,
                           height: 4.h,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.5),
+                            color: Colors.white.withValues(alpha: 0.5),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -374,7 +373,7 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
                           width: 4.w,
                           height: 4.h,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.5),
+                            color: Colors.white.withValues(alpha: 0.5),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -505,7 +504,7 @@ class _ExploreProductDetailPageState extends State<ExploreProductDetailPage> {
             end: Alignment.bottomCenter,
             colors: [
               Colors.transparent,
-              const Color(0xFF111111).withOpacity(0.5),
+              const Color(0xFF111111).withValues(alpha: 0.5),
               const Color(0xFF111111),
             ],
           ),

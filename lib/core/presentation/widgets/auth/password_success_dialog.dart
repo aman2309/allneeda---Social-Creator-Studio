@@ -105,7 +105,7 @@ class PasswordSuccessDialog extends StatelessWidget {
             height: 120.h,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF4ADE80).withOpacity(0.2),
+              color: const Color(0xFF4ADE80).withValues(alpha: 0.2),
             ),
           ),
           // Middle green circle
@@ -114,7 +114,7 @@ class PasswordSuccessDialog extends StatelessWidget {
             height: 100.h,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF4ADE80).withOpacity(0.4),
+              color: const Color(0xFF4ADE80).withValues(alpha: 0.4),
             ),
           ),
           // Inner dark green circle

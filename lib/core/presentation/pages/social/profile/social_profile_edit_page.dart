@@ -228,7 +228,7 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                           width: 350.w,
                           padding: EdgeInsets.symmetric(horizontal: 10.w),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.06),
+                            color: Colors.white.withValues(alpha: 0.06),
                             borderRadius: BorderRadius.circular(14.r),
                           ),
                           child: Column(
@@ -654,7 +654,7 @@ class _Header extends StatelessWidget {
               height: 40.w,
               width: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(1000.r),
               ),
               child: Icon(
@@ -785,7 +785,7 @@ class _ProfilePictureSection extends StatelessWidget {
       child: Icon(
         Icons.person,
         size: 55.w,
-        color: Colors.white.withOpacity(0.6),
+        color: Colors.white.withValues(alpha: 0.6),
       ),
     );
   }
@@ -831,7 +831,7 @@ class _FormFieldWithPolicy extends StatelessWidget {
               child: Container(
                 height: 42.h,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.11),
+                  color: Colors.white.withValues(alpha: 0.11),
                   borderRadius: BorderRadius.circular(14.r),
                 ),
                 child: TextField(
@@ -874,7 +874,7 @@ class _FormFieldWithPolicy extends StatelessWidget {
                   'assets/icons/eye-lock.webp',
                   width: 20.w,
                   height: 20.w,
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                 ),
               ),
             ),
@@ -920,7 +920,7 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.11),
+                  color: Colors.white.withValues(alpha: 0.11),
                   borderRadius: BorderRadius.circular(14.r),
                 ),
                 child: TextField(
@@ -944,7 +944,7 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
                     disabledBorder: InputBorder.none,
                     counterStyle: AppTypography.bodySmall.copyWith(
                       fontSize: 11.sp,
-                      color: Colors.white.withOpacity(0.6),
+                      color: Colors.white.withValues(alpha: 0.6),
                     ),
                   ),
                 ),
@@ -959,7 +959,7 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
                   'assets/icons/eye-lock.webp',
                   width: 20.w,
                   height: 20.w,
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                 ),
               ),
             ),
@@ -1042,7 +1042,7 @@ class _PersonTypeSearchFieldState extends State<_PersonTypeSearchField> {
         SizedBox(height: 5.h),
         Container(
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.11),
+            color: Colors.white.withValues(alpha: 0.11),
             borderRadius: BorderRadius.circular(14.r),
           ),
           child: Column(
@@ -1059,7 +1059,7 @@ class _PersonTypeSearchFieldState extends State<_PersonTypeSearchField> {
                   hintText: widget.selectedValue ?? 'Type to search...',
                   hintStyle: AppTypography.bodyMedium.copyWith(
                     fontSize: 12.sp,
-                    color: Colors.white.withOpacity(0.6),
+                    color: Colors.white.withValues(alpha: 0.6),
                   ),
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.symmetric(
@@ -1069,12 +1069,12 @@ class _PersonTypeSearchFieldState extends State<_PersonTypeSearchField> {
                   suffixIcon: Icon(
                     Icons.search,
                     size: 20.w,
-                    color: Colors.white.withOpacity(0.6),
+                    color: Colors.white.withValues(alpha: 0.6),
                   ),
                 ),
               ),
               if (showSuggestions) ...[
-                Divider(height: 1.h, color: Colors.white.withOpacity(0.1)),
+                Divider(height: 1.h, color: Colors.white.withValues(alpha: 0.1)),
                 ...filtered.map((option) {
                   return GestureDetector(
                     onTap: () {
@@ -1158,7 +1158,7 @@ class _HobbySectionWithPolicy extends StatelessWidget {
                   'assets/icons/eye-lock.webp',
                   width: 20.w,
                   height: 20.w,
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                 ),
               ),
             ),
@@ -1188,7 +1188,7 @@ class _HobbySection extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(12.h),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.11),
+        color: Colors.white.withValues(alpha: 0.11),
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: Column(
@@ -1304,7 +1304,7 @@ class _HobbyChip extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 3.h),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
+        color: Colors.white.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(100.r),
       ),
       child: Row(
@@ -1347,7 +1347,7 @@ class _SaveButton extends StatelessWidget {
                   colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
                 )
               : null,
-          color: onTap == null ? Colors.white.withOpacity(0.3) : null,
+          color: onTap == null ? Colors.white.withValues(alpha: 0.3) : null,
           borderRadius: BorderRadius.circular(12.r),
         ),
         alignment: Alignment.center,
@@ -1383,7 +1383,7 @@ class _UploadFromBottomSheet extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 4.r,
             offset: Offset(0, -2.h),
           ),

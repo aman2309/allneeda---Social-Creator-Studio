@@ -148,7 +148,7 @@ class LiveEndDialogs {
                                 Navigator.of(dialogContext).pop(false),
                             style: OutlinedButton.styleFrom(
                               side: BorderSide(
-                                color: Colors.white.withOpacity(0.12),
+                                color: Colors.white.withValues(alpha: 0.12),
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(18.r),
@@ -323,7 +323,7 @@ class LiveEndDialogs {
                                 Navigator.of(dialogContext).pop(false),
                             style: OutlinedButton.styleFrom(
                               side: BorderSide(
-                                color: Colors.white.withOpacity(0.12),
+                                color: Colors.white.withValues(alpha: 0.12),
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(18.r),

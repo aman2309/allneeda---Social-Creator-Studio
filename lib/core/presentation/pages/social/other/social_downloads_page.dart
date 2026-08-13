@@ -334,7 +334,7 @@ class _Thumbnail extends StatelessWidget {
           Center(
             child: Icon(
               Icons.play_circle_filled,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
               size: 36.w,
             ),
           ),

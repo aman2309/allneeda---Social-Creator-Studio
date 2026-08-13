@@ -242,7 +242,7 @@ class _Divider extends StatelessWidget {
     return Container(
       height: 1.h,
       margin: EdgeInsets.symmetric(horizontal: 12.64.w),
-      decoration: BoxDecoration(color: Colors.white.withOpacity(0.1)),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1)),
     );
   }
 }

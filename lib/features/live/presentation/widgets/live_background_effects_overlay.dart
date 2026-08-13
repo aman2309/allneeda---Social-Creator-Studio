@@ -131,7 +131,7 @@ class _LiveBackgroundEffectsOverlayState
                         vertical: 6.h,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.35),
+                        color: Colors.black.withValues(alpha: 0.35),
                         borderRadius: BorderRadius.circular(14.r),
                       ),
                       child: Text(
@@ -285,7 +285,7 @@ class _TranslucentCircleButton extends StatelessWidget {
         height: 40.w,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.black.withOpacity(0.35),
+          color: Colors.black.withValues(alpha: 0.35),
         ),
         child: Icon(icon, color: Colors.white, size: 20.w),
       ),
@@ -305,7 +305,7 @@ class _DoneButton extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 9.h),
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.35),
+          color: Colors.black.withValues(alpha: 0.35),
           borderRadius: BorderRadius.circular(20.r),
         ),
         child: Text(
@@ -344,7 +344,7 @@ class _TabPill extends StatelessWidget {
           borderRadius: BorderRadius.circular(20.r),
           border: selected
               ? null
-              : Border.all(color: Colors.white.withOpacity(0.5)),
+              : Border.all(color: Colors.white.withValues(alpha: 0.5)),
         ),
         child: Text(
           label,

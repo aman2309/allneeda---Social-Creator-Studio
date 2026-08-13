@@ -38,7 +38,6 @@ import 'package:mr_amani_customer_app/core/services/cross_posting_twitter_servic
 import 'package:mr_amani_customer_app/core/services/cross_posting_youtube_service.dart';
 import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/cross_posting_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_friends_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/upload_image_card.dart';
@@ -75,22 +74,14 @@ class _CreateOpinionState extends State<CreateOpinion> {
   /// Location from Add Location flow (address for display)
   String? _location;
 
-  /// Location coordinates for backend GeoJSON
-  double? _locationLat;
-  double? _locationLng;
 
-  /// Visibility: "Everyone can view this post", "Followers only", etc.
-  String _visibility = 'Privacy setting';
 
-  Song? _selectedSong;
   List<Friend> _taggedFriends = [];
-  List<SelectedImage> _images = [];
-  List<SelectedVideo> _videos = [];
   final Dio _dio = Dio();
 
 
-  List<String> _hashtags = [];
-  List<String> _links = [];
+  final List<String> _hashtags = [];
+  final List<String> _links = [];
 
   final ChallengeController controller = Get.put(ChallengeController());
 
@@ -282,7 +273,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
       _platforms.where((e) => e.isSelected).map((e) => e.name).toList();
 
   /// Platforms sent as `shareTo` on `POST /api/v2/Reel/create` (connected + checked).
-  List<String> get _shareToForReelCreate => _platforms
+  List<String> get shareToForReelCreate => _platforms
       .where((p) => p.isConnected && p.isSelected)
       .map((p) => p.id)
       .toList();
@@ -867,7 +858,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
                       SizedBox(height: 18.h),
 
                       Divider(
-                        color: Colors.white.withOpacity(0.16),
+                        color: Colors.white.withValues(alpha: 0.16),
                         thickness: 1,
                         height: 1,
                       ),
@@ -979,30 +970,16 @@ class _CreateOpinionState extends State<CreateOpinion> {
     return targets;
   }
 
-  List<Map<String, String>> _snapshotCrossPostTargets() {
+  List<Map<String, String>> snapshotCrossPostTargets() {
     return _buildCrossPostTargets()
         .map((e) => Map<String, String>.from(e))
         .toList();
   }
 
-  /// Skips platforms already published via Reel `shareTo` (e.g. tiktok, youtube).
-  List<Map<String, String>> _manualCrossPostTargets(List<String>? shareTo) {
-    final autoShare = shareTo?.map((e) => e.toLowerCase()).toSet() ?? {};
-    return _snapshotCrossPostTargets().where((target) {
-      final platform = (target['platform'] ?? '').toLowerCase();
-      if (platform == 'tiktok' && autoShare.contains('tiktok')) {
-        return false;
-      }
-      if (platform == 'youtube' && autoShare.contains('youtube')) {
-        return false;
-      }
-      return true;
-    }).toList();
-  }
 
   /// Safe cross-post publish (no [BuildContext] — for use after navigation).
-  Future<void> _publishCrossPostInBackground({
-    required List<Map<String, String>> targets,
+        Future<void> publishCrossPostInBackground({
+          required List<Map<String, String>> targets,
     required String caption,
     required String title,
     required List<SelectedVideo> videosForUpload,
@@ -1106,19 +1083,16 @@ class _CreateOpinionState extends State<CreateOpinion> {
     switch ((details.privacy ?? "").toLowerCase()) {
       case "friends":
         controller.postPrivacy.value = PostPrivacy.friends;
-        _visibility = "Friends";
         break;
 
       case "only_me":
       case "onlyme":
         controller.postPrivacy.value = PostPrivacy.onlyMe;
-        _visibility = "Only you";
         break;
 
       default:
         controller.postPrivacy.value =
             PostPrivacy.everyone;
-        _visibility = "Everyone";
     }
 
     /// MORE OPTIONS
@@ -1142,8 +1116,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
   void _clearSelectedLocation() {
     _location = null;
-    _locationLat = null;
-    _locationLng = null;
   }
 
   Future<void> _clearLocationIfPermissionDenied() async {
@@ -1176,8 +1148,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
     if (result != null && mounted) {
       setState(() {
         _location = result.address;
-        _locationLat = result.latitude;
-        _locationLng = result.longitude;
       });
     }
   }
@@ -1572,7 +1542,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
                         color: const Color(0xFF2A2A2A),
                         borderRadius: BorderRadius.circular(10.r),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.05),
+                          color: Colors.white.withValues(alpha: 0.05),
                         ),
                       ),
                       child: TextField(
@@ -1814,7 +1784,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
               onPreview: () {
                 final model = ChallengePreviewModel(
-                  type: widget.challengeType ?? ChallengeType.quickVote,
+                  type: widget.challengeType,
                   title: controller.opinionCaptionController.text.trim(),
                   image: controller.coverImage.value,
 
@@ -1839,7 +1809,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
                       .toList(),
 
                   mention: _taggedFriends
-                      .map((e) => e.fullName ?? "")
+                      .map((e) => e.fullName)
                       .join(", "),
 
                   link: _links.join(", "),
@@ -1886,8 +1856,8 @@ class _CreateOpinionState extends State<CreateOpinion> {
                       },
                     ),
                     GetBuilder<ValidationController>(
-                      tag: "opinion_challenge_validation",
-                      builder: (_) {
+          tag: "opinion_challenge_validation",
+          builder: (_) {
                         return ValidationText(error: validation.errors.image);
                       },
                     ),

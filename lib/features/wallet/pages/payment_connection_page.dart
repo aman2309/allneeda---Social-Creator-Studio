@@ -83,7 +83,7 @@ class _PaymentConnectionPageState
   // DESCRIPTION
   // =========================================================
 
-  String get _connectDescription {
+  String get connectDescription {
     switch (_method) {
       case 'paypal':
         return 'Connect your PayPal account to receive & transfer money through it.';

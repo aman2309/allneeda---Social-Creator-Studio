@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
@@ -81,7 +82,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
 
     hashtagController.text = draft.hashtag ?? "";
 
-    controller.coverImage.value = draft.coverImage ?? "";
+    controller.coverImage.value = draft.coverImage;
 
     // Options
     final options = draft.challengeDetails?.options ?? [];
@@ -325,8 +326,8 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                   },
                 ),
                 GetBuilder<ValidationController>(
-                  tag: "quick_vote_validation",
-                  builder: (_) {
+          tag: "quick_vote_validation",
+          builder: (_) {
                     return ValidationText(error: validation.errors.image);
                   },
                 ),
@@ -402,8 +403,8 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                   ),
                 ),
                 GetBuilder<ValidationController>(
-                  tag: "quick_vote_validation",
-                  builder: (_) {
+          tag: "quick_vote_validation",
+          builder: (_) {
                     return ValidationText(error: validation.errors.question);
                   },
                 ),
@@ -431,8 +432,8 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                 ),
                 SizedBox(height: 12.h),
                 GetBuilder<ValidationController>(
-                  tag: "quick_vote_validation",
-                  builder: (_) {
+          tag: "quick_vote_validation",
+          builder: (_) {
                     return OptionsSection(
                       controllers: optionControllers,
                       optionError: validation.errors.option,
@@ -457,16 +458,16 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                   },
                 ),
                 GetBuilder<ValidationController>(
-                  tag: "quick_vote_validation",
-                  builder: (_) {
+          tag: "quick_vote_validation",
+          builder: (_) {
                     return ValidationText(error: validation.errors.option);
                   },
                 ),
                 SizedBox(height: 26.h),
 
                 GetBuilder<ValidationController>(
-                  tag: "quick_vote_validation",
-                  builder: (_) {
+          tag: "quick_vote_validation",
+          builder: (_) {
                     return CaptionSection(
                       captionController: captionController,
                       hashtagController: hashtagController,

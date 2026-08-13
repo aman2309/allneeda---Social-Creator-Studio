@@ -14,7 +14,6 @@ class TermsConditionsPage extends StatefulWidget {
 }
 
 class _TermsConditionsPageState extends State<TermsConditionsPage> {
-  bool _isAgreed = true;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +75,7 @@ class _TermsConditionsPageState extends State<TermsConditionsPage> {
                           borderRadius: BorderRadius.circular(16.r),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.08),
+                              color: Colors.black.withValues(alpha: 0.08),
                               blurRadius: 8.r,
                               offset: Offset(0, 4.h),
                             ),
@@ -92,7 +91,7 @@ class _TermsConditionsPageState extends State<TermsConditionsPage> {
                                 shape: BoxShape.circle,
                                 gradient: LinearGradient(
                                   colors: [
-                                    AppColors.brandRed.withOpacity(0.85),
+                                    AppColors.brandRed.withValues(alpha: 0.85),
                                     AppColors.brandRed,
                                   ],
                                   begin: Alignment.topCenter,
@@ -191,8 +190,8 @@ class _TermsConditionsPageState extends State<TermsConditionsPage> {
   }
 }
 
-class _AgreementCheckbox extends StatelessWidget {
-  const _AgreementCheckbox({required this.isChecked});
+class AgreementCheckbox extends StatelessWidget {
+  const AgreementCheckbox({super.key, required this.isChecked});
 
   final bool isChecked;
 

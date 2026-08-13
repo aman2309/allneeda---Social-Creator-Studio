@@ -40,7 +40,7 @@ class SocialModeSelector extends StatelessWidget {
           // margin: EdgeInsets.symmetric(horizontal: 16.w),
           // padding: EdgeInsets.all(4.w),
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.35), // glass background
+            color: Colors.black.withValues(alpha: 0.35), // glass background
             borderRadius: BorderRadius.circular(30.r),
           ),
           child: _ModeSelector(
@@ -85,9 +85,6 @@ class _ModeSelector extends StatelessWidget {
         itemBuilder: (context, index) {
           final isSelected = index == selectedIndex;
           final label = labels[index];
-          final backgroundColor = isSelected
-              ? AppColors.cameraModeSelected
-              : AppColors.cameraModeUnselected;
 
           return GestureDetector(
             onTap: () => onModeTap(index),

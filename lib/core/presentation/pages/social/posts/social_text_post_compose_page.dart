@@ -50,7 +50,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
   Color _textColor = Colors.white;
   TextAlign _textAlign = TextAlign.center;
   bool _hasBackground = false;
-  Color _textBgColor = Colors.black.withOpacity(0.5);
+  Color _textBgColor = Colors.black.withValues(alpha: 0.5);
   double _fontSize = 24;
   _TextStylePreset _textStylePreset = _TextStylePreset.regular;
 
@@ -223,7 +223,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
     if (widget.returnToStyleSelect) {
       context.pop<Map<String, dynamic>>({
         'textPostContent': textPostContent,
-        'bgColor': _bgColor.value,
+        'bgColor': _bgColor.toARGB32(),
         'selectedStyleIndex': widget.selectedStyleIndex,
       });
       return;
@@ -233,7 +233,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
       AppRoutes.socialTextPostStyleSelect,
       extra: {
         'textPostContent': textPostContent,
-        'bgColor': _bgColor.value,
+        'bgColor': _bgColor.toARGB32(),
         'selectedStyleIndex': 0,
       },
     );
@@ -280,8 +280,6 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
 
   @override
   Widget build(BuildContext context) {
-    final charCount = _textController.text.length;
-    final remaining = _maxChars - charCount;
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -327,7 +325,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
             // Inline Aa style row (Figma - horizontal scroll of style options)
             if (_showStyleOptions) ...[
               Container(
-                color: Colors.black.withOpacity(0.3),
+                color: Colors.black.withValues(alpha: 0.3),
                 padding: EdgeInsets.symmetric(vertical: 12.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,7 +488,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                       hintText: "What's on your mind?",
 
                       hintStyle: GoogleFonts.poppins(
-                        color: Colors.white.withOpacity(.28),
+                        color: Colors.white.withValues(alpha: .28),
                         fontSize: 25.sp,
                         fontWeight: FontWeight.w500,
                         height: 1.35,

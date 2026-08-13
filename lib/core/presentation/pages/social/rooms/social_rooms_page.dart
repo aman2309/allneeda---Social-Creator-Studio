@@ -29,8 +29,8 @@ class _SocialRoomsPageState extends State<SocialRoomsPage>
   bool _hasInitialized = false;
 
   static final List<Color> _categoryGradientColors = [
-    AppColors.dashboardOrange.withOpacity(0.36),
-    const Color(0xFF880084).withOpacity(0.36),
+    AppColors.dashboardOrange.withValues(alpha: 0.36),
+    const Color(0xFF880084).withValues(alpha: 0.36),
   ];
 
   // Categories are now loaded from API via RoomCategoryProvider
@@ -261,7 +261,7 @@ class _SocialRoomsPageState extends State<SocialRoomsPage>
                               'No private rooms available',
                           style: AppTypography.bodyMedium.copyWith(
                             fontSize: 14.sp,
-                            color: Colors.white.withOpacity(0.6),
+                            color: Colors.white.withValues(alpha: 0.6),
                           ),
                         ),
                       ),
@@ -608,7 +608,7 @@ class _CategoryCard extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
               decoration: BoxDecoration(
-                color: const Color(0xFF111111).withOpacity(0.52),
+                color: const Color(0xFF111111).withValues(alpha: 0.52),
                 borderRadius: BorderRadius.circular(10.r),
               ),
               child: Text(
@@ -703,7 +703,7 @@ class _TrendingActivityCard extends StatelessWidget {
                       vertical: 3.h,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFDADADA).withOpacity(0.36),
+                      color: const Color(0xFFDADADA).withValues(alpha: 0.36),
                       borderRadius: BorderRadius.circular(100.r),
                     ),
                     child: Center(

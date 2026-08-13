@@ -436,11 +436,11 @@ class _ContactItem extends StatelessWidget {
                 border: Border.all(
                   color: isSelected
                       ? const Color(0xFFFF467E)
-                      : Colors.white.withOpacity(0.3),
+                      : Colors.white.withValues(alpha: 0.3),
                   width: 2.w,
                 ),
                 color: isSelected
-                    ? const Color(0xFFFF467E).withOpacity(0.2)
+                    ? const Color(0xFFFF467E).withValues(alpha: 0.2)
                     : Colors.transparent,
               ),
               child: isSelected

@@ -35,9 +35,9 @@ class ReelAnalyticsService {
       }
 
       return model;
-    } on DioException catch (e) {
+    } on DioException {
       rethrow;
-    } catch (e, stackTrace) {
+    } catch (e) {
       rethrow;
     }
   }

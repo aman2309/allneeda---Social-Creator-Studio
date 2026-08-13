@@ -87,7 +87,7 @@ class UploadImageCard extends StatelessWidget {
               Positioned.fill(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(.55),
+                    color: Colors.black.withValues(alpha: .55),
                     borderRadius: BorderRadius.circular(18.r),
                   ),
                   child: const Center(child: CircularProgressIndicator()),

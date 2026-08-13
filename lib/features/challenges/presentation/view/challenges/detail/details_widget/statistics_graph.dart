@@ -53,7 +53,7 @@ class StatisticsGraphWidget extends StatelessWidget {
         horizontalInterval: 20,
 
         getDrawingHorizontalLine: (value) {
-          return FlLine(color: Colors.white.withOpacity(.06), strokeWidth: 1);
+          return FlLine(color: Colors.white.withValues(alpha: .06), strokeWidth: 1);
         },
       ),
 
@@ -100,8 +100,8 @@ class StatisticsGraphWidget extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.white.withOpacity(.28),
-            Colors.white.withOpacity(.02),
+            Colors.white.withValues(alpha: .28),
+            Colors.white.withValues(alpha: .02),
           ],
         ),
       ),

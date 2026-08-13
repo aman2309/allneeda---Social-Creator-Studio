@@ -118,7 +118,7 @@ class _DescriptionText extends StatelessWidget {
         text: TextSpan(
           style: AppTypography.bodySmall.copyWith(
             fontSize: 13.sp,
-            color: Colors.white.withOpacity(0.5),
+            color: Colors.white.withValues(alpha: 0.5),
             height: 1.4,
           ),
           children: [

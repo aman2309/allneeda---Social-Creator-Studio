@@ -107,7 +107,7 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
       final response = await remoteDataSource.updatePinStatus(realPostId);
 
       /// 🔥 SAFE PARSE
-      if (response == null || response['data'] == null) {
+      if (response['data'] == null) {
         return Left(ServerFailure(message: "Invalid response"));
       }
 

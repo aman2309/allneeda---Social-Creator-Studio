@@ -247,7 +247,7 @@ class MoreOptionsBottomSheet {
               child: Switch(
                 value: value,
                 onChanged: onChanged,
-                activeColor: Colors.white,
+                activeThumbColor: Colors.white,
                 activeTrackColor: const Color(0xff2ED158),
                 inactiveThumbColor: Colors.white,
                 inactiveTrackColor: const Color(0xff2E2E2E),

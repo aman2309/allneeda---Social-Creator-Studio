@@ -208,7 +208,7 @@ class _ExploreCard extends StatelessWidget {
                   width: 50.w,
                   height: 50.w,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withValues(alpha: 0.9),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -228,7 +228,7 @@ class _ExploreCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    colors: [Colors.black, Colors.black.withOpacity(0.0)],
+                    colors: [Colors.black, Colors.black.withValues(alpha: 0.0)],
                   ),
                 ),
                 padding: EdgeInsets.only(left: 13.w, bottom: 13.h, top: 33.h),

@@ -54,7 +54,7 @@ class _SocialFollowBuddiesPageState extends State<SocialFollowBuddiesPage> {
               color: Colors.black,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.32),
+                  color: Colors.black.withValues(alpha: 0.32),
                   blurRadius: 15.r,
                   offset: Offset(0, -4.h),
                 ),
@@ -221,7 +221,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
             Icon(
               Icons.error_outline,
               size: 64.w,
-              color: Colors.red.withOpacity(0.7),
+              color: Colors.red.withValues(alpha: 0.7),
             ),
             SizedBox(height: 16.h),
             Text(
@@ -229,7 +229,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
               style: AppTypography.bodyMedium.copyWith(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w500,
-                color: Colors.white.withOpacity(0.7),
+                color: Colors.white.withValues(alpha: 0.7),
               ),
             ),
             SizedBox(height: 8.h),
@@ -292,7 +292,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
+                color: Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(
                   30.r,
                 ), // 🔥 yaha control karo radius
@@ -307,12 +307,12 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
                   hintText: 'Search friends...',
                   hintStyle: AppTypography.bodyMedium.copyWith(
                     fontSize: 14.sp,
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                   ),
 
                   prefixIcon: Icon(
                     Icons.search,
-                    color: Colors.white.withOpacity(0.6),
+                    color: Colors.white.withValues(alpha: 0.6),
                     size: 22.w,
                   ),
 
@@ -320,7 +320,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
                       ? IconButton(
                           icon: Icon(
                             Icons.clear,
-                            color: Colors.white.withOpacity(0.6),
+                            color: Colors.white.withValues(alpha: 0.6),
                             size: 20.w,
                           ),
                           onPressed: () {
@@ -401,7 +401,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
                   'Find friends on facebook',
                   style: AppTypography.bodySmall.copyWith(
                     fontSize: 12.sp,
-                    color: Colors.white.withOpacity(0.6),
+                    color: Colors.white.withValues(alpha: 0.6),
                   ),
                 ),
                 SizedBox(height: 8.h),
@@ -456,7 +456,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
             Icon(
               isSearch ? Icons.search_off : Icons.people_outline,
               size: 64.w,
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha: 0.5),
             ),
             SizedBox(height: 16.h),
             Text(
@@ -466,7 +466,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
               style: AppTypography.bodyMedium.copyWith(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w500,
-                color: Colors.white.withOpacity(0.7),
+                color: Colors.white.withValues(alpha: 0.7),
               ),
             ),
             SizedBox(height: 8.h),
@@ -476,7 +476,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
                 style: AppTypography.bodySmall.copyWith(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w400,
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha: 0.5),
                 ),
               ),
           ],
@@ -611,20 +611,20 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
           final friend = friends[index];
 
           return _FriendsOfUserHorizontalItem(
-            name: "${friend.firstName ?? ""} ${friend.lastName ?? ""}".trim(),
+            name: "${friend.firstName} ${friend.lastName}".trim(),
             userImage: friend.userImage,
             onFollow: () {
               _handleFollowFriendOfUser(
                 provider,
                 friend.id,
-                "${friend.firstName ?? ""} ${friend.lastName ?? ""}",
+                "${friend.firstName} ${friend.lastName}",
               );
             },
             onProfileTap: () {
               _navigateToUserProfile(
                 context,
                 userId: friend.userId.toString(),
-                userName: "${friend.firstName ?? ""} ${friend.lastName ?? ""}",
+                userName: "${friend.firstName} ${friend.lastName}",
                 userAvatar: friend.userImage ?? "",
               );
             },
@@ -700,7 +700,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
     );
   }
 
-  Future<void> _handleAccept(
+  Future<void> handleAccept(
     FriendRequestProvider provider,
     String requestId,
     PeopleYouMayKnowProvider peopleYouMayKnowProvider,
@@ -726,7 +726,7 @@ class _FollowBuddiesListState extends State<FollowBuddiesList> {
     }
   }
 
-  Future<void> _handleReject(
+  Future<void> handleReject(
     FriendRequestProvider provider,
     String requestId,
   ) async {
@@ -936,8 +936,7 @@ class _FriendsOfUserHorizontalItem extends StatefulWidget {
     this.userImage,
     required this.onFollow,
     this.onProfileTap,
-    this.isRequestSent = false,
-  });
+  }) : isRequestSent = false;
 
   final String name;
   final String? userImage;
@@ -1074,9 +1073,6 @@ class _FriendSuggestionItem extends StatefulWidget {
     this.userImage,
     this.onRemove,
     required this.onFollow,
-    this.showRemoveButton = true,
-    this.acceptLabel = 'Follow',
-    this.rejectLabel = 'Remove',
     this.onProfileTap,
 
     required this.userId,
@@ -1084,7 +1080,7 @@ class _FriendSuggestionItem extends StatefulWidget {
     required this.isFollowed,
     required this.isExpanded,
     this.friendsWidget,
-  });
+  }) : rejectLabel = 'Remove', acceptLabel = 'Follow', showRemoveButton = true;
 
   final String name;
   final String? userImage;
@@ -1167,7 +1163,7 @@ class _FriendSuggestionItemState extends State<_FriendSuggestionItem> {
                             'People you may know',
                             style: AppTypography.bodySmall.copyWith(
                               fontSize: 12.sp,
-                              color: Colors.white.withOpacity(0.5),
+                              color: Colors.white.withValues(alpha: 0.5),
                             ),
                           ),
                         ],

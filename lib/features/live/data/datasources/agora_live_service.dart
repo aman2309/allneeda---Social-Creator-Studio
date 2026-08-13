@@ -1371,11 +1371,8 @@ class LiveStreamingService extends LiveStreamingRepository {
         title: 'live_${DateTime.now().millisecondsSinceEpoch}',
       );
 
-      if (asset != null) {
-        debugPrint('[LIVE_RECORDING][GALLERY_SUCCESS] assetId=${asset.id}');
-        return true;
-      }
-      return false;
+      debugPrint('[LIVE_RECORDING][GALLERY_SUCCESS] assetId=${asset.id}');
+      return true;
     } catch (e) {
       debugPrint('[LIVE_RECORDING][GALLERY_EXCEPTION] error=$e');
       return false;

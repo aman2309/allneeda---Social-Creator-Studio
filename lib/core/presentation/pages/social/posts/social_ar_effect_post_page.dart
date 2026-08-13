@@ -3,12 +3,10 @@ import 'dart:io';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:image/image.dart' as img;
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/error/failures.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
@@ -18,8 +16,6 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/model
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/effects_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/entities/uploaded_file.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/usecases/upload_file.dart';
-import 'package:mr_amani_customer_app/features/social_reels/data/models/create_reel_request_model.dart'
-    as reel;
 import 'package:mr_amani_customer_app/features/social_reels/domain/repositories/social_reel_repository.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/create_story.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart';
@@ -59,8 +55,6 @@ class _SocialArEffectPostPageState extends State<SocialArEffectPostPage> {
       'assets/icons/social/effect_post_dismiss.svg';
   static const String _arEffectHolographicPath =
       'assets/images/social/ar_effect_holographic.webp';
-  static const String _locationMapCardPath =
-      'assets/images/social/location_map_card.webp';
   static const String _arEffectCarPath =
       'assets/images/social/ar_effect_car.webp';
   @override
@@ -197,7 +191,7 @@ class _SocialArEffectPostPageState extends State<SocialArEffectPostPage> {
     );
   }
 
-  Future<void> _createStory() async {
+  Future<void> createStory() async {
     if (_isCreatingStory) return;
 
     // Frontend validation: Check if caption is empty

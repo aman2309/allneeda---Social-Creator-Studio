@@ -11,8 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/auth/signup_dob_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/presentation/widgets/auth/social_login_button.dart';
+import 'package:mr_amani_customer_app/features/auth/presentation/auth/signup_dob_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/utils/phone_formatter.dart';
 import 'package:mr_amani_customer_app/features/onboarding/data/onboarding_interest_storage.dart';
@@ -46,8 +45,6 @@ class _RegisterPageState extends State<RegisterPage> {
   final controller = Get.put(AuthController());
 
   String? _emailError;
-  String? _passwordError;
-  bool _isPasswordObscured = true;
 
   bool _agreeToTerms = false;
   String _selectedCountryCode = '+1';
@@ -226,7 +223,6 @@ class _RegisterPageState extends State<RegisterPage> {
       _dobError = null;
       _termsError = null;
       _emailError = null;
-      _passwordError = null;
     });
 
     final firstName = _firstNameController.text.trim();
@@ -512,7 +508,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w400,
                           // color: const Color(0xFF7F7D7D),
-                          color: Colors.white.withOpacity(.6),
+                          color: Colors.white.withValues(alpha: .6),
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -885,7 +881,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       Expanded(
                         child: Container(
                           height: 1,
-                          color: Colors.white.withOpacity(0.15),
+                          color: Colors.white.withValues(alpha: 0.15),
                         ),
                       ),
                       Padding(
@@ -903,7 +899,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       Expanded(
                         child: Container(
                           height: 1,
-                          color: Colors.white.withOpacity(0.15),
+                          color: Colors.white.withValues(alpha: 0.15),
                         ),
                       ),
                     ],

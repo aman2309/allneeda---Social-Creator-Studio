@@ -101,7 +101,6 @@ class _AddImageBottomSheetState extends State<AddImageBottomSheet>
   List<AssetEntity> _galleryMedia = [];
   bool _isLoading = true;
   bool _hasPermission = false;
-  bool _isLimitedAccess = false;
   int _nextMediaId = 1000;
 
   // Captured media
@@ -593,7 +592,7 @@ class _AddImageBottomSheetState extends State<AddImageBottomSheet>
                           : null,
                       color: hasSelectedMedia
                           ? null
-                          : Colors.grey.withOpacity(0.5),
+                          : Colors.grey.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Center(
@@ -705,8 +704,8 @@ class _AddImageBottomSheetState extends State<AddImageBottomSheet>
   }
 }
 
-class _AddMoreTile extends StatelessWidget {
-  const _AddMoreTile({required this.isLimited, required this.onTap});
+class AddMoreTile extends StatelessWidget {
+  const AddMoreTile({required this.isLimited, required this.onTap});
 
   final bool isLimited;
   final VoidCallback onTap;
@@ -719,7 +718,7 @@ class _AddMoreTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFF2B2B2B),
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: Colors.white.withOpacity(0.1), width: 1.w),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.1), width: 1.w),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -727,7 +726,7 @@ class _AddMoreTile extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
-                color: const Color(0xFFFF467E).withOpacity(0.1),
+                color: const Color(0xFFFF467E).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -770,7 +769,7 @@ class _HeaderSection extends StatelessWidget {
         color: const Color(0xFF111111),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF696969).withOpacity(0.3),
+            color: const Color(0xFF696969).withValues(alpha: 0.3),
             offset: Offset(0, 1.h),
             blurRadius: 0,
           ),
@@ -861,7 +860,7 @@ class _GalleryMediaThumbnail extends StatelessWidget {
               Positioned.fill(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                 ),
@@ -938,7 +937,7 @@ class _CapturedMediaThumbnail extends StatelessWidget {
               Positioned.fill(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                 ),

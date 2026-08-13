@@ -1,13 +1,10 @@
-import 'dart:io';
 
 import 'package:dartz/dartz.dart' hide State;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:image/image.dart' as img;
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/error/failures.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
@@ -17,7 +14,6 @@ import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/effects_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/entities/uploaded_file.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/usecases/upload_file.dart';
-import 'package:mr_amani_customer_app/features/social_reels/data/models/create_reel_request_model.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/repositories/social_reel_repository.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/create_story.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/providers/social_create_provider.dart';
@@ -74,7 +70,7 @@ class _SocialEffectPostPageState extends State<SocialEffectPostPage> {
     super.dispose();
   }
 
-  Future<void> _createStory() async {
+  Future<void> createStory() async {
     print('=== CREATING STORY ===');
     print('Effect ID: ${widget.selectedEffect.id}');
     if (_isCreatingStory) return;
@@ -210,7 +206,7 @@ class _SocialEffectPostPageState extends State<SocialEffectPostPage> {
           ),
           // Dark overlay
           Positioned.fill(
-            child: Container(color: Colors.black.withOpacity(0.3)),
+            child: Container(color: Colors.black.withValues(alpha: 0.3)),
           ),
           // Status bar gradient overlay
           Positioned(
@@ -225,7 +221,7 @@ class _SocialEffectPostPageState extends State<SocialEffectPostPage> {
                   end: Alignment.bottomCenter,
                   colors: [
                     const Color(0xFF111111),
-                    const Color(0xFF111111).withOpacity(0),
+                    const Color(0xFF111111).withValues(alpha: 0),
                   ],
                 ),
               ),

@@ -123,7 +123,7 @@ class SocialEarningsSummaryPage extends StatelessWidget {
           'Earnings this month',
           style: AppTypography.bodyMedium.copyWith(
             fontSize: 20.sp,
-            color: Colors.white.withOpacity(0.7),
+            color: Colors.white.withValues(alpha: 0.7),
             fontWeight: FontWeight.w500,
             height: 1.0,
           ),
@@ -189,7 +189,7 @@ class SocialEarningsSummaryPage extends StatelessWidget {
             left: 0,
             right: 0,
             top: maxBarHeight.h,
-            child: Container(height: 1.h, color: Colors.white.withOpacity(0.1)),
+            child: Container(height: 1.h, color: Colors.white.withValues(alpha: 0.1)),
           ),
           // Earnings cards
           Positioned(
@@ -240,7 +240,7 @@ class SocialEarningsSummaryPage extends StatelessWidget {
             'Access new opportunities and maximize your earnings',
             style: AppTypography.bodyMedium.copyWith(
               fontSize: 14.sp,
-              color: Colors.white.withOpacity(0.7),
+              color: Colors.white.withValues(alpha: 0.7),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -295,7 +295,7 @@ class SocialEarningsSummaryPage extends StatelessWidget {
               'View earning details',
               style: AppTypography.bodyMedium.copyWith(
                 fontSize: 16.sp,
-                color: Colors.white.withOpacity(0.56),
+                color: Colors.white.withValues(alpha: 0.56),
                 fontWeight: FontWeight.w400,
                 height: 1.0,
               ),

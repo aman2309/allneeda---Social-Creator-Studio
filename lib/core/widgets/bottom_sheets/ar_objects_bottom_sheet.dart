@@ -4,7 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/ar_category_model.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/ar_object_model.dart';
@@ -284,7 +283,7 @@ class _ArObjectsBottomSheetState extends State<ArObjectsBottomSheet> {
               color: const Color(0xFF111111),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF696969).withOpacity(0.3),
+                    color: const Color(0xFF696969).withValues(alpha: 0.3),
                   offset: Offset(0, 1.h),
                   blurRadius: 0,
                 ),
@@ -393,7 +392,7 @@ class _ArObjectsBottomSheetState extends State<ArObjectsBottomSheet> {
           // Objects grid
           Expanded(
             child: _isLoadingCategories
-                ? const Center(child: const ThemedLoader())
+                ? const Center(child: ThemedLoader())
                 : _categories.isEmpty
                 ? Center(
                     child: Text(
@@ -405,7 +404,7 @@ class _ArObjectsBottomSheetState extends State<ArObjectsBottomSheet> {
                     ),
                   )
                 : _isLoadingObjects
-                ? const Center(child: const ThemedLoader())
+                ? const Center(child: ThemedLoader())
                 : _objects.isEmpty
                 ? Center(
                     child: Text(

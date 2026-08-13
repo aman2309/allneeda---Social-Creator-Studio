@@ -309,8 +309,8 @@ class _HeaderSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(12.r),
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF09207C).withOpacity(0.55),
-            const Color(0xFF6B0874).withOpacity(0.55),
+            const Color(0xFF09207C).withValues(alpha: 0.55),
+            const Color(0xFF6B0874).withValues(alpha: 0.55),
           ],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
@@ -326,7 +326,7 @@ class _HeaderSection extends StatelessWidget {
                 width: 40.w,
                 height: 40.h,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.25),
+                  color: Colors.white.withValues(alpha: 0.25),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -352,7 +352,7 @@ class _HeaderSection extends StatelessWidget {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
               decoration: BoxDecoration(
-                color: const Color(0xFF111111).withOpacity(0.52),
+                color: const Color(0xFF111111).withValues(alpha: 0.52),
                 borderRadius: BorderRadius.circular(10.r),
               ),
               child: Text(
@@ -472,7 +472,7 @@ class _LiveRoomCard extends StatelessWidget {
       height: 135.h,
       padding: EdgeInsets.all(9.w),
       decoration: BoxDecoration(
-        color: const Color(0xFF2A2A2A).withOpacity(0.51),
+        color: const Color(0xFF2A2A2A).withValues(alpha: 0.51),
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: Row(
@@ -593,7 +593,7 @@ class _LiveRoomCard extends StatelessWidget {
                           vertical: 3.h,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFDADADA).withOpacity(0.36),
+                          color: const Color(0xFFDADADA).withValues(alpha: 0.36),
                           borderRadius: BorderRadius.circular(100.r),
                         ),
                         child: Center(

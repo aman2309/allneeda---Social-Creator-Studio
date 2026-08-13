@@ -269,8 +269,8 @@ class _SortToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final textColor = useLightTheme ? Colors.black87 : Colors.white70;
     final selectedBg = useLightTheme
-        ? AppColors.brandRed.withOpacity(0.15)
-        : AppColors.dashboardPink.withOpacity(0.2);
+        ? AppColors.brandRed.withValues(alpha: 0.15)
+        : AppColors.dashboardPink.withValues(alpha: 0.2);
     final selectedColor = useLightTheme
         ? AppColors.brandRed
         : AppColors.dashboardPink;
@@ -439,8 +439,8 @@ class _CountryItem extends StatelessWidget {
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w500,
                 color: useLightTheme
-                    ? Colors.black.withOpacity(0.8)
-                    : Colors.white.withOpacity(0.8),
+                    ? Colors.black.withValues(alpha: 0.8)
+                    : Colors.white.withValues(alpha: 0.8),
               ),
             ),
           ],

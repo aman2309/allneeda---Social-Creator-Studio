@@ -82,7 +82,7 @@ class SocialLiveViewingPage extends StatelessWidget {
             final profileProvider = context.read<ProfileProvider>();
             final myId =
                 profileProvider.userProfile?.id ??
-                profileProvider.userProfile?.userId?.toString();
+                profileProvider.userProfile?.userId.toString();
             final isOwnProfile = myId == userId;
 
             context.push(

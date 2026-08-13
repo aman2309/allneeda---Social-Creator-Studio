@@ -33,9 +33,9 @@ class ChallengeService {
       );
 
       return ChallengeResponse.fromJson(response.data);
-    } on DioException catch (e) {
+    } on DioException {
       rethrow;
-    } catch (e, stack) {
+    } catch (e) {
       rethrow;
     }
   }
@@ -170,7 +170,7 @@ class ChallengeService {
       debugPrint("Response : ${response.data}");
 
       return response;
-    } on DioException catch (e) {
+    } on DioException {
       rethrow;
     }
   }

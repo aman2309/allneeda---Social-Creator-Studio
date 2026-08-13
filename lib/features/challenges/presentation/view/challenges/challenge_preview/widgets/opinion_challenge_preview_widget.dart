@@ -70,7 +70,7 @@ class OpinionChallengePreviewWidget extends StatelessWidget {
             width: double.infinity,
             height: 40.h,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.10),
+              color: Colors.white.withValues(alpha: .10),
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
                 color: Colors.white24,

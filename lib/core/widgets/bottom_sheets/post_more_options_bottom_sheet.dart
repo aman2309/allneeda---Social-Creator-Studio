@@ -201,7 +201,7 @@ class _PostMoreOptionsBottomSheetState
 
         SizedBox(height: 18.h),
 
-        Divider(color: Colors.white.withOpacity(.08), height: 1),
+        Divider(color: Colors.white.withValues(alpha: .08), height: 1),
       ],
     );
   }

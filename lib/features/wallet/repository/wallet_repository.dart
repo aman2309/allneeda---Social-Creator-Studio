@@ -139,14 +139,14 @@ class WalletRepository {
   Future<void> rechargeCoins(int packageId) async {
     try {
 
-      final response = await _dio.post(
+      await _dio.post(
         ApiEndpoints.rechargeCoins,
         data: {
           "packageId": packageId.toString(),
         },
       );
 
-    } on DioException catch (e) {
+    } on DioException {
       rethrow;
     } catch (e) {
       debugPrint("Recharge Exception : $e");
@@ -367,7 +367,7 @@ class WalletRepository {
     required String method,
     required String identifier,
   }) async {
-    final response = await _dio.delete(
+    await _dio.delete(
       ApiEndpoints.paymentMethodConnect(method),
       data: {
         "identifier": identifier.trim(),

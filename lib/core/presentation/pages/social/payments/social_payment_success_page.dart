@@ -25,7 +25,7 @@ class SocialPaymentSuccessPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.25),
+                      color: Colors.black.withValues(alpha: 0.25),
                       blurRadius: 4.r,
                       offset: Offset(0, 4.h),
                     ),
@@ -72,7 +72,7 @@ class SocialPaymentSuccessPage extends StatelessWidget {
                 style: AppTypography.bodyMedium.copyWith(
                   fontSize: 15.sp,
                   fontWeight: FontWeight.w500,
-                  color: Colors.white.withOpacity(0.6),
+                  color: Colors.white.withValues(alpha: 0.6),
                   height: 1.5,
                 ),
                 textAlign: TextAlign.center,

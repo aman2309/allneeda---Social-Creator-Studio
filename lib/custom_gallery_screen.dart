@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
@@ -453,7 +452,7 @@ class _CustomGalleryScreenState extends State<CustomGalleryScreen> {
                 Positioned.fill(child: Image.memory(bytes, fit: BoxFit.cover)),
 
                 /// DARK OVERLAY
-                if (isSelected) Container(color: Colors.black.withOpacity(0.4)),
+                if (isSelected) Container(color: Colors.black.withValues(alpha: 0.4)),
 
                 /// ORDER NUMBER
                 if (isSelected)

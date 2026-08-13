@@ -19,7 +19,7 @@ class GiftGoal extends Equatable {
   final int currentQuantity;
   final bool isActive;
 
-  GiftGoal({
+  const GiftGoal({
     this.giftId,
     this.giftName,
     this.emoji,

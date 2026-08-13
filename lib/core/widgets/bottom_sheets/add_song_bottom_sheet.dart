@@ -529,7 +529,7 @@ class _HeaderSection extends StatelessWidget {
         color: const Color(0xFF111111),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF696969).withOpacity(0.3),
+            color: const Color(0xFF696969).withValues(alpha: 0.3),
             offset: Offset(0, 1.h),
             blurRadius: 0,
           ),
@@ -782,7 +782,7 @@ class _SongItem extends StatelessWidget {
                   border: Border.all(
                     color: isPlaying
                         ? const Color(0xFFFF467E)
-                        : Colors.white.withOpacity(0.3),
+                        : Colors.white.withValues(alpha: 0.3),
                     width: 1.5,
                   ),
                 ),

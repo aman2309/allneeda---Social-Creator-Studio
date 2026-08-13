@@ -8,7 +8,7 @@ import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/wallet/payments/models/confirm_withdraw_response.dart';
 
 class WithdrawSuccessPage extends StatelessWidget {
-  WithdrawSuccessPage({
+  const WithdrawSuccessPage({
     super.key,
     required this.response,
   });
@@ -17,9 +17,6 @@ class WithdrawSuccessPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    controllerContext = context;
-
     final transaction = response.transaction;
     final account = response.receivingAccount;
 
@@ -73,7 +70,7 @@ class WithdrawSuccessPage extends StatelessWidget {
 
               SizedBox(height: 30.h),
 
-              _detailCard(),
+              _detailCard(context),
               SizedBox(height: 20.h),
 
               _doneButton(context),
@@ -111,8 +108,7 @@ class WithdrawSuccessPage extends StatelessWidget {
     );
   }
 
-  Widget _detailCard() {
-
+  Widget _detailCard(BuildContext context) {
     final transaction = response.transaction;
     final account = response.receivingAccount;
 
@@ -199,7 +195,7 @@ class WithdrawSuccessPage extends StatelessWidget {
                     ),
                   );
 
-                  ScaffoldMessenger.of(controllerContext!)
+                  ScaffoldMessenger.of(context)
                       .showSnackBar(
                     const SnackBar(
                       content: Text(
@@ -220,8 +216,6 @@ class WithdrawSuccessPage extends StatelessWidget {
       ),
     );
   }
-
-  BuildContext? controllerContext;
 
   Widget _detailRow(
       String title,

@@ -24,7 +24,7 @@ class ServicesDrawer extends StatelessWidget {
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withOpacity(0.35),
+      barrierColor: Colors.black.withValues(alpha: 0.35),
       barrierLabel: 'servicesDrawer',
       transitionDuration: const Duration(milliseconds: 250),
       pageBuilder: (dialogContext, animation, secondaryAnimation) {
@@ -267,7 +267,7 @@ class _DrawerAvatar extends StatelessWidget {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: AppColors.brandRed.withOpacity(0.18),
+              color: AppColors.brandRed.withValues(alpha: 0.18),
               blurRadius: 12.r,
               offset: Offset(0, 6.h),
             ),

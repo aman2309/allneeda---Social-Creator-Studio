@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:deepar_flutter_plus/deepar_flutter_plus.dart';
-import 'package:deepar_flutter_plus/src/utils.dart' show CameraDirection;
 import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/core/constants/deepar_effects.dart';
 import 'package:mr_amani_customer_app/core/constants/deepar_license_config.dart';
@@ -32,11 +31,11 @@ class DeepARService {
   bool _isRecording = false;
 
   // Stream controllers for state management
-  StreamController<bool> _initializationController =
+ final StreamController<bool> _initializationController =
       StreamController<bool>.broadcast();
-  StreamController<String> _effectChangeController =
+  final StreamController<String> _effectChangeController =
       StreamController<String>.broadcast();
-  StreamController<String> _errorController =
+  final StreamController<String> _errorController =
       StreamController<String>.broadcast();
 
   /// Get the DeepAR controller instance
@@ -55,8 +54,10 @@ class DeepARService {
   String? get currentEffect => _currentEffect;
 
   /// Whether the DeepAR preview is using the front camera.
-  bool get isFrontCamera =>
-      _controller?.cameraDirection == CameraDirection.front;
+  bool get isFrontCamera {
+    final direction = _controller?.cameraDirection;
+    return direction?.name == 'front';
+  }
 
   /// Stream for initialization status updates
   Stream<bool> get initializationStream => _initializationController.stream;

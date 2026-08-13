@@ -48,7 +48,7 @@ class _AuthWelcomePageState extends State<AuthWelcomePage> {
                     radius: 1.0,
                     colors: [
                       Colors.white,
-                      Colors.white.withOpacity(0.8),
+                      Colors.white.withValues(alpha: 0.8),
                       Colors.transparent,
                     ],
                     stops: const [0.0, 0.5, 1.0],
@@ -147,7 +147,7 @@ class _AuthWelcomePageState extends State<AuthWelcomePage> {
                           context.push(AppRoutes.login);
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white.withOpacity(0.49),
+                          backgroundColor: Colors.white.withValues(alpha: 0.49),
                           foregroundColor: AppColors.lightBlack,
                           side: BorderSide(
                             color: AppColors.lightBlack,

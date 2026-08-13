@@ -29,7 +29,7 @@ class SocialChangeDobFacialAgePage extends StatelessWidget {
                       height: 40.w,
                       width: 40.w,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.25),
+                        color: Colors.white.withValues(alpha: 0.25),
                         borderRadius: BorderRadius.circular(1000.r),
                       ),
                       child: Icon(
@@ -61,13 +61,13 @@ class SocialChangeDobFacialAgePage extends StatelessWidget {
                       width: 142.w,
                       height: 142.w,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF4A90D9).withOpacity(0.3),
+                        color: const Color(0xFF4A90D9).withValues(alpha: 0.3),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.face_retouching_natural,
                         size: 72.w,
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                       ),
                     ),
                     SizedBox(height: 24.h),

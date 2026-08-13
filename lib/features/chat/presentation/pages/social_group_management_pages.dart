@@ -250,8 +250,6 @@ class SocialManageGroupPage extends StatefulWidget {
 }
 
 class _SocialManageGroupPageState extends State<SocialManageGroupPage> {
-  bool _requireApproval = true;
-  bool _allowLinkInvites = false;
 
   List<ChatParticipant> get _admins => widget.args.participants
       .where((participant) => participant.isAdmin && !participant.isOwner)
@@ -293,7 +291,7 @@ class _SocialManageGroupPageState extends State<SocialManageGroupPage> {
     }
   }
 
-  Future<void> _removeMembers() async {
+  Future<void> removeMembers() async {
     final selected = await Navigator.push<List<ChatParticipant>>(
       context,
       MaterialPageRoute(
@@ -308,13 +306,13 @@ class _SocialManageGroupPageState extends State<SocialManageGroupPage> {
       ),
     );
     if (selected == null || selected.isEmpty || !mounted) return;
-    _showDependencyMessage(
+    showDependencyMessage(
       'Removing ${selected.length} member${selected.length == 1 ? '' : 's'} '
       'is ready for the group-members API.',
     );
   }
 
-  Future<void> _deleteGroup() async {
+  Future<void> deleteGroup() async {
     final confirmed = await showDeleteGroupDialog(context);
     if (confirmed != true || !mounted) return;
     final success = await context.read<ChatProvider>().deleteConversation(
@@ -325,7 +323,7 @@ class _SocialManageGroupPageState extends State<SocialManageGroupPage> {
     }
   }
 
-  void _showDependencyMessage(String message) {
+  void showDependencyMessage(String message) {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
@@ -400,8 +398,8 @@ class _SocialManageGroupPageState extends State<SocialManageGroupPage> {
                         icon: Icons.delete_outline,
                         color: const Color(0xFFFF453A),
                         centered: true,
-                        onTap: _deleteGroup,
-                      ),
+                          onTap: deleteGroup,
+                        ),
                     ],
                   ),
                 ],

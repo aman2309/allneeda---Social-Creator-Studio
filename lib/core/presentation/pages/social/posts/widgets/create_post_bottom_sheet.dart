@@ -651,7 +651,7 @@ class CreatePostBottomSheet extends StatelessWidget {
                       : const Color(0xFF2A2A2A),
                   borderRadius: BorderRadius.circular(14.r),
                   border: Border.all(
-                    color: AppColors.dashboardPink.withOpacity(0.6),
+                    color: AppColors.dashboardPink.withValues(alpha: 0.6),
                     width: 1.5,
                   ),
                 ),

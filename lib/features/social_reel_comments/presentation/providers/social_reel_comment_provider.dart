@@ -29,7 +29,7 @@ class SocialReelCommentProvider extends ChangeNotifier {
 
   bool _isLoading = false;
   bool _isLoadingMore = false;
-  bool _isCreating = false;
+  final bool _isCreating = false;
   Failure? _error;
   String? _createError; // Shown as SnackBar, does not replace list
   List<ReelComment> _comments = [];

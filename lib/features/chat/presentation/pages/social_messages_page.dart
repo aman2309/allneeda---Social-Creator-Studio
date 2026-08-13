@@ -1,14 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:local_auth/local_auth.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mr_amani_customer_app/features/chat/domain/entities/chat_conversation.dart';
@@ -48,7 +46,6 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _conversationScrollController = ScrollController();
   final ImagePicker _imagePicker = ImagePicker();
-  final LocalAuthentication _localAuth = LocalAuthentication();
   Timer? _searchDebounce;
   List<_SuggestedAccount> _suggestedAccounts = const [];
   bool _loadingSuggestions = false;
@@ -309,7 +306,7 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
               onRetry: () => _loadSuggestedAccounts(force: true),
             );
           }
-          if (index >= filteredMessages.length + (showSuggestions ? 1 : 0)) {
+          if (index >= filteredMessages.length + (1)) {
             return const ShimmerListLoader(
               itemCount: 1,
               itemHeight: 62,
@@ -341,7 +338,7 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
         separatorBuilder: (_, __) => SizedBox(height: 18.h),
         itemCount:
             filteredMessages.length +
-            (showSuggestions ? 1 : 0) +
+            (1) +
             (provider.isLoadingMoreConversations ? 1 : 0),
       ),
     );

@@ -5,9 +5,6 @@ import 'package:mr_amani_customer_app/features/onboarding/data/onboarding_intere
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reel_analytics/data/reel_analytics_provider.dart';
 
-import 'core/utils/ant_media_platform.dart'
-    if (dart.library.io) 'core/utils/ant_media_platform_io.dart'
-    as ant_media_platform;
 import 'package:camera/camera.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';

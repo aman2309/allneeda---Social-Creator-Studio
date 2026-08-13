@@ -156,7 +156,7 @@ class _SocialMoreOptionsBottomSheetState
   }
 
   /// Check if the current reel has music (trackId from Audius)
-  bool get _hasMusic {
+  bool get hasMusic {
     if (widget.realPostId == null) return false;
 
     try {
@@ -1209,7 +1209,7 @@ class _SocialMoreOptionsBottomSheetState
   //   );
   // }
 
-  void _showPostQr(BuildContext context, String? qrCodeBase64) {
+  void showPostQr(BuildContext context, String? qrCodeBase64) {
     showDialog(
       context: context,
       builder: (_) {
@@ -1275,8 +1275,7 @@ class _OptionItem extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.isDisabled = false,
-  });
+  }) : isDisabled = false;
 
   final IconData icon;
   final String label;
@@ -1292,14 +1291,14 @@ class _OptionItem extends StatelessWidget {
           Icon(
             icon,
             size: 18.w,
-            color: isDisabled ? Colors.white.withOpacity(0.4) : Colors.white,
+            color: isDisabled ? Colors.white.withValues(alpha: 0.4) : Colors.white,
           ),
           SizedBox(width: 10.w),
           Text(
             label,
             style: AppTypography.bodyMedium.copyWith(
               fontSize: 16.sp,
-              color: isDisabled ? Colors.white.withOpacity(0.4) : Colors.white,
+              color: isDisabled ? Colors.white.withValues(alpha: 0.4) : Colors.white,
               fontWeight: FontWeight.w500,
               letterSpacing: 0.2,
             ),
@@ -1402,7 +1401,7 @@ class _SpeedOption extends StatelessWidget {
                         fontSize: 12.sp,
                         color: isSelected
                             ? Colors.white
-                            : Colors.white.withOpacity(0.4),
+                            : Colors.white.withValues(alpha: 0.4),
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.2,
                       ),
@@ -1487,7 +1486,7 @@ class _WhyPostBottomSheet extends StatelessWidget {
                         hintText: 'Please share your feedback...',
                         hintStyle: AppTypography.bodyMedium.copyWith(
                           fontSize: 14.sp,
-                          color: Colors.white.withOpacity(0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
                         ),
                         filled: true,
                         fillColor: const Color(0xFF2A2A2A),
@@ -1502,7 +1501,7 @@ class _WhyPostBottomSheet extends StatelessWidget {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10.r),
                           borderSide: BorderSide(
-                            color: Colors.white.withOpacity(0.3),
+                            color: Colors.white.withValues(alpha: 0.3),
                             width: 1,
                           ),
                         ),
@@ -1521,7 +1520,7 @@ class _WhyPostBottomSheet extends StatelessWidget {
                             'Cancel',
                             style: AppTypography.bodyMedium.copyWith(
                               fontSize: 14.sp,
-                              color: Colors.white.withOpacity(0.7),
+                              color: Colors.white.withValues(alpha: 0.7),
                             ),
                           ),
                         ),
@@ -1797,7 +1796,7 @@ class _PromoteReelBottomSheet extends StatelessWidget {
                       'Reach more people by promoting this reel.',
                       style: AppTypography.bodyMedium.copyWith(
                         fontSize: 13.sp,
-                        color: Colors.white.withOpacity(0.7),
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
 
@@ -1831,7 +1830,7 @@ class _PromoteReelBottomSheet extends StatelessWidget {
                         hintText: 'Promotion days (e.g. 3)',
                         hintStyle: AppTypography.bodyMedium.copyWith(
                           fontSize: 14.sp,
-                          color: Colors.white.withOpacity(0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
                         ),
                         filled: true,
                         fillColor: const Color(0xFF2A2A2A),
@@ -1846,7 +1845,7 @@ class _PromoteReelBottomSheet extends StatelessWidget {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10.r),
                           borderSide: BorderSide(
-                            color: Colors.white.withOpacity(0.3),
+                            color: Colors.white.withValues(alpha: 0.3),
                             width: 1,
                           ),
                         ),
@@ -1868,7 +1867,7 @@ class _PromoteReelBottomSheet extends StatelessWidget {
                         hintText: 'Promotion amount',
                         hintStyle: AppTypography.bodyMedium.copyWith(
                           fontSize: 14.sp,
-                          color: Colors.white.withOpacity(0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
                         ),
                         filled: true,
                         fillColor: const Color(0xFF2A2A2A),
@@ -1883,7 +1882,7 @@ class _PromoteReelBottomSheet extends StatelessWidget {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10.r),
                           borderSide: BorderSide(
-                            color: Colors.white.withOpacity(0.3),
+                            color: Colors.white.withValues(alpha: 0.3),
                             width: 1,
                           ),
                         ),
@@ -1903,7 +1902,7 @@ class _PromoteReelBottomSheet extends StatelessWidget {
                             'Cancel',
                             style: AppTypography.bodyMedium.copyWith(
                               fontSize: 14.sp,
-                              color: Colors.white.withOpacity(0.7),
+                              color: Colors.white.withValues(alpha: 0.7),
                             ),
                           ),
                         ),
@@ -1965,7 +1964,7 @@ class _PromoteReelBottomSheet extends StatelessWidget {
               text,
               style: AppTypography.bodyMedium.copyWith(
                 fontSize: 12.sp,
-                color: Colors.white.withOpacity(0.6),
+                color: Colors.white.withValues(alpha: 0.6),
               ),
             ),
           ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 
 /// Custom text field widget with consistent app styling
 ///
@@ -84,7 +83,6 @@ class AppTextField extends StatelessWidget {
 
     final borderClr = borderColor ?? const Color(0xFFD9D9D9);
     // final focusedClr = focusedBorderColor ?? AppColors.brandRed;
-    final focusedClr = focusedBorderColor ?? borderClr;
     final effectiveBorderRadius = borderRadius ?? BorderRadius.circular(10.r);
 
     final bool hasError = errorText != null && errorText!.isNotEmpty;
@@ -94,18 +92,11 @@ class AppTextField extends StatelessWidget {
       borderSide: BorderSide(
         color: hasError
             ? Colors.red
-            : (enabled ? borderClr : borderClr.withOpacity(0.5)),
+            : (enabled ? borderClr : borderClr.withValues(alpha: 0.5)),
         width: 1.w,
       ),
     );
 
-    final OutlineInputBorder focusedBorder = OutlineInputBorder(
-      borderRadius: effectiveBorderRadius,
-      borderSide: BorderSide(
-        color: hasError ? Colors.red : focusedClr,
-        width: 1.2.w,
-      ),
-    );
 
     final Widget inputField = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,7 +253,6 @@ class ShortTextField extends StatelessWidget {
 
     final borderClr = borderColor ?? const Color(0xFFD9D9D9);
     // final focusedClr = focusedBorderColor ?? AppColors.brandRed;
-    final focusedClr = focusedBorderColor ?? borderClr;
     final effectiveBorderRadius = borderRadius ?? BorderRadius.circular(10.r);
 
     final bool hasError = errorText != null && errorText!.isNotEmpty;
@@ -272,18 +262,11 @@ class ShortTextField extends StatelessWidget {
       borderSide: BorderSide(
         color: hasError
             ? Colors.red
-            : (enabled ? borderClr : borderClr.withOpacity(0.5)),
+            : (enabled ? borderClr : borderClr.withValues(alpha: 0.5)),
         width: 1.w,
       ),
     );
 
-    final OutlineInputBorder focusedBorder = OutlineInputBorder(
-      borderRadius: effectiveBorderRadius,
-      borderSide: BorderSide(
-        color: hasError ? Colors.red : focusedClr,
-        width: 1.2.w,
-      ),
-    );
 
     final Widget inputField = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

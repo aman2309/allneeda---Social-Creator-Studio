@@ -123,7 +123,7 @@ class RewardChallengeCard extends StatelessWidget {
                     item.subtitle,
                     maxLines: 2,
                     style: GoogleFonts.poppins(
-                      color: Colors.white.withOpacity(.92),
+                      color: Colors.white.withValues(alpha: .92),
                       fontSize: 12.sp,
                     ),
                   ),

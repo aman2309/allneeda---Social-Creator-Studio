@@ -94,7 +94,7 @@ class VsChallengeOverlay extends StatelessWidget {
             height: 38.h,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.12),
+              color: Colors.white.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
                 color: Colors.white24,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 // extension CrossPostPlatformX on CrossPostPlatform {
 //   String get apiValue {
@@ -682,7 +681,7 @@ class _CrossPostingSectionState extends State<CrossPostingSection> {
                       SizedBox(height: 18.h),
 
                       Divider(
-                        color: Colors.white.withOpacity(0.16),
+                        color: Colors.white.withValues(alpha: 0.16),
                         thickness: 1,
                         height: 1,
                       ),

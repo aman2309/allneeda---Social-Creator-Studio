@@ -68,7 +68,7 @@ class ServicePrivacyPolicyPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16.r),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.08),
+                              color: Colors.black.withValues(alpha: 0.08),
                               blurRadius: 8.r,
                               offset: Offset(0, 4.h),
                             ),
@@ -84,7 +84,7 @@ class ServicePrivacyPolicyPage extends StatelessWidget {
                                 shape: BoxShape.circle,
                                 gradient: LinearGradient(
                                   colors: [
-                                    AppColors.brandRed.withOpacity(0.85),
+                                    AppColors.brandRed.withValues(alpha: 0.85),
                                     AppColors.brandRed,
                                   ],
                                   begin: Alignment.topCenter,

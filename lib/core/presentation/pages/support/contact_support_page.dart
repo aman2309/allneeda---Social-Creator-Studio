@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -158,7 +158,7 @@ class _ContactCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(15.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.25),
+              color: Colors.black.withValues(alpha: 0.25),
               blurRadius: 4.r,
               offset: Offset(0, 0),
             ),
@@ -191,7 +191,7 @@ class _ContactCard extends StatelessWidget {
                 child: CustomPaint(
                   size: Size(350.w, 1.h),
                   painter: _DottedLinePainter(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                   ),
                 ),
               ),
@@ -247,7 +247,7 @@ class _ContactCard extends StatelessWidget {
                     // Arrow icon on the right
                     Icon(
                       Icons.arrow_forward_ios,
-                      color: Colors.white.withOpacity(0.5),
+                      color: Colors.white.withValues(alpha: 0.5),
                       size: 12.w,
                     ),
                   ],

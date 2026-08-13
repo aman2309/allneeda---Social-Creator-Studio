@@ -227,7 +227,6 @@ class _ChallengeItem extends StatelessWidget {
 }
 class _ChallengeHeader extends StatelessWidget {
   const _ChallengeHeader({
-    super.key,
     required this.onClose,
   });
 

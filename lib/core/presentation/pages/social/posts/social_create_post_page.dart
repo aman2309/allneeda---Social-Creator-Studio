@@ -12,8 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/managers/social_camera_manager.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/providers/social_create_provider.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_audio_text_overlay_preview_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_camera_text_editor_page.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
@@ -204,8 +202,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
   bool _isTermsAccepted = false;
 
-  List<String> _hashtags = [];
-  List<String> _links = [];
+  final List<String> _hashtags = [];
+  final List<String> _links = [];
 
   OverlayEntry? _hashtagOverlay;
   final LayerLink _layerLink = LayerLink();
@@ -364,7 +362,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
         print("FOUND USER ID => $userId");
         print("FOUND CONNECTION ID => $connectionId");
 
-        if (platform == null || platform.isEmpty) {
+        if (platform.isEmpty) {
           print("PLATFORM NULL OR EMPTY");
           continue;
         }
@@ -1086,7 +1084,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                       SizedBox(height: 18.h),
 
                       Divider(
-                        color: Colors.white.withOpacity(0.16),
+                        color: Colors.white.withValues(alpha: 0.16),
                         thickness: 1,
                         height: 1,
                       ),
@@ -1506,10 +1504,12 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
       _textPostTemplateIndex = widget.textPostTemplateIndex;
       _textPostBgColor = widget.textPostBgColor;
       _selectedEffect = widget.initialEffect;
-      if (widget.initialCaption != null)
+      if (widget.initialCaption != null) {
         _captionController.text = widget.initialCaption!;
-      if (widget.initialHashtag != null)
+      }
+      if (widget.initialHashtag != null) {
         _hashtagController.text = widget.initialHashtag!;
+      }
       if (widget.initialLocation != null) _location = widget.initialLocation;
     }
 
@@ -1827,8 +1827,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
   //         : Image.file(File(path), fit: BoxFit.cover),
   //   );
   // }
-  static const String _cameraSwitchIconPath =
-      'assets/icons/social/social_create_camera_switch.svg';
   static const String _flashIconPath =
       'assets/icons/social/social_create_flash.svg';
   static const String _textIconPath =
@@ -2056,7 +2054,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     });
   }
 
-  void _setSkipCompositedOverlayForVideoAt(int videoIndex, bool value) {
+  void setSkipCompositedOverlayForVideoAt(int videoIndex, bool value) {
     if (videoIndex < 0 || videoIndex >= _videos.length) return;
     final v = _videos[videoIndex];
     setState(() {
@@ -2350,7 +2348,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
     try {
       final probeSession = await FFprobeKit.getMediaInformation(videoPath);
-      final info = await probeSession.getMediaInformation();
+      final info = probeSession.getMediaInformation();
       if (info != null) {
         for (final stream in info.getStreams()) {
           final w = stream.getWidth();
@@ -2531,7 +2529,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
             ),
             Paint()
               ..color =
-                  overlay.backgroundColor ?? Colors.black.withOpacity(0.5),
+                  overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5),
           );
         }
 
@@ -2607,7 +2605,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                     height: 50.w,
                     margin: EdgeInsets.only(bottom: 12.h),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.4),
+                      color: Colors.black.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Center(
@@ -2641,7 +2639,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                     height: 50.w,
                     margin: EdgeInsets.only(bottom: 12.h),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.4),
+                      color: Colors.black.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Center(
@@ -2665,7 +2663,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                     width: 50.w,
                     height: 50.w,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.4),
+                      color: Colors.black.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Center(
@@ -2960,7 +2958,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                     height: 50.w,
                     margin: EdgeInsets.only(bottom: 12.h),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.4),
+                      color: Colors.black.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Center(
@@ -2994,7 +2992,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                     height: 50.w,
                     margin: EdgeInsets.only(bottom: 12.h),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.4),
+                      color: Colors.black.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Center(
@@ -3019,7 +3017,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                     width: 50.w,
                     height: 50.w,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.4),
+                      color: Colors.black.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Center(
@@ -3649,12 +3647,12 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Colors.white.withOpacity(0.08),
-                  Colors.white.withOpacity(0.03),
+                  Colors.white.withValues(alpha: 0.08),
+                  Colors.white.withValues(alpha: 0.03),
                 ],
               ),
               borderRadius: BorderRadius.circular(18.r),
-              border: Border.all(color: Colors.white.withOpacity(0.08)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -3665,7 +3663,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                     Container(
                       padding: EdgeInsets.all(7.w),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7B61FF).withOpacity(0.18),
+                        color: const Color(0xFF7B61FF).withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(10.r),
                       ),
                       child: Icon(
@@ -3694,7 +3692,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                         vertical: 5.h,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7B61FF).withOpacity(0.15),
+                        color: const Color(0xFF7B61FF).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(30.r),
                       ),
                       child: Text(
@@ -3724,14 +3722,14 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                             vertical: 8.h,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.06),
+                            color: Colors.white.withValues(alpha: 0.06),
                             borderRadius: BorderRadius.circular(40.r),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.08),
+                              color: Colors.white.withValues(alpha: 0.08),
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
+                                color: Colors.black.withValues(alpha: 0.15),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -3746,7 +3744,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                                 height: 26.w,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.white.withOpacity(0.05),
+                                  color: Colors.white.withValues(alpha: 0.05),
                                 ),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(100.r),
@@ -3919,7 +3917,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.4),
+                    color: Colors.black.withValues(alpha: 0.4),
                     blurRadius: 10,
                   ),
                 ],
@@ -4003,7 +4001,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     setState(() {});
   }
 
-  Widget _buildStyledCaption() {
+  Widget buildStyledCaption() {
     final words = _captionController.text.split(" ");
 
     return RichText(
@@ -4027,7 +4025,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     );
   }
 
-  void _removeHashtag(String tag) {
+  void removeHashtag(String tag) {
     _hashtags.remove(tag);
     _captionController.text = _captionController.text.replaceAll("#$tag", "");
     setState(() {});
@@ -4165,7 +4163,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                         color: const Color(0xFF2A2A2A),
                         borderRadius: BorderRadius.circular(10.r),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.05),
+                          color: Colors.white.withValues(alpha: 0.05),
                         ),
                       ),
                       child: TextField(
@@ -4245,7 +4243,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     );
   }
 
-  void _showInputBottomSheet({
+  void showInputBottomSheet({
     required String title,
     required TextEditingController controller,
   }) {
@@ -4309,7 +4307,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                         color: const Color(0xFF2A2A2A),
                         borderRadius: BorderRadius.circular(10.r),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.05),
+                          color: Colors.white.withValues(alpha: 0.05),
                         ),
                       ),
                       child: TextField(
@@ -5115,7 +5113,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
     );
   }
 
-  void _showStoryDownloadConfirmation() {
+  void showStoryDownloadConfirmation() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -5804,7 +5802,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
             textPainter.height + paddingY * 2,
           );
           final bgPaint = Paint()
-            ..color = overlay.backgroundColor ?? Colors.black.withOpacity(0.5);
+            ..color = overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5);
           drawCanvas.drawRRect(
             RRect.fromRectAndRadius(bgRect, Radius.circular(12 * scaleX)),
             bgPaint,
@@ -6143,7 +6141,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20.r),
                             border: Border.all(
-                              color: AppColors.dashboardPink.withOpacity(0.5),
+                              color: AppColors.dashboardPink.withValues(alpha: 0.5),
                               width: 2,
                             ),
                           ),
@@ -6326,7 +6324,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                         color: const Color(0xFF1A1A1A),
                         borderRadius: BorderRadius.circular(20.r),
                         border: Border.all(
-                          color: AppColors.dashboardPink.withOpacity(0.3),
+                          color: AppColors.dashboardPink.withValues(alpha: 0.3),
                           width: 1.5,
                         ),
                       ),

@@ -28,7 +28,7 @@ class QuickVoteHeader extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: const Color(0xff171717),
-              border: Border.all(color: Colors.white.withOpacity(.10)),
+              border: Border.all(color: Colors.white.withValues(alpha: .10)),
             ),
             child: const Icon(
               // Icons.close,
@@ -86,7 +86,7 @@ class QuickVoteHeader extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: const Color(0xff171717),
-              border: Border.all(color: Colors.white.withOpacity(.10)),
+              border: Border.all(color: Colors.white.withValues(alpha: .10)),
             ),
             child: const Icon(
               Icons.music_note_rounded,

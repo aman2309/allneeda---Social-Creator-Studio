@@ -126,7 +126,7 @@ class _EffectSearchBottomSheetState extends State<EffectSearchBottomSheet> {
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
                     borderSide: BorderSide(
-                      color: Colors.white.withOpacity(.08),
+                      color: Colors.white.withValues(alpha: .08),
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(

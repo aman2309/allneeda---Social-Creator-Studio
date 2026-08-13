@@ -194,8 +194,8 @@ class _ContactsExceptBottomSheetState extends State<ContactsExceptBottomSheet> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        const Color(0xFFFF467E).withOpacity(0.6),
-                        const Color(0xFFFF9557).withOpacity(0.6),
+                        const Color(0xFFFF467E).withValues(alpha: 0.6),
+                        const Color(0xFFFF9557).withValues(alpha: 0.6),
                       ],
                     ),
                   ),

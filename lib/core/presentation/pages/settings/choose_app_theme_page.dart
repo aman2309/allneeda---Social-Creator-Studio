@@ -115,7 +115,7 @@ class _ChooseAppThemePageState extends State<ChooseAppThemePage> {
                       borderRadius: BorderRadius.circular(15.r),
                     ),
                     elevation: 4,
-                    shadowColor: Colors.black.withOpacity(0.25),
+                    shadowColor: Colors.black.withValues(alpha: 0.25),
                   ),
                   child: Text(
                     'Apply',

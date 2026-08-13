@@ -1,4 +1,5 @@
 /// Verify OTP response entity
+library;
 
 class VerifyOtpResponse {
   const VerifyOtpResponse({

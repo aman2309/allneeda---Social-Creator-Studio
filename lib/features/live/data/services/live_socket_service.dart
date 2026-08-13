@@ -75,7 +75,6 @@ abstract class LiveSocketService {
 
 class LiveSocketServiceImpl implements LiveSocketService {
   IO.Socket? _socket;
-  String? _currentRoomId;
   String? _baseUrl;
   String? _accessToken;
   String? _pendingJoinLiveId;
@@ -609,7 +608,6 @@ class LiveSocketServiceImpl implements LiveSocketService {
 
   @override
   Future<LiveSocketAck> joinLive({required String liveId}) async {
-    _currentRoomId = liveId;
     if (_socket == null || !_socket!.connected) {
       _pendingJoinLiveId = liveId;
       debugPrint(
@@ -626,7 +624,6 @@ class LiveSocketServiceImpl implements LiveSocketService {
 
   Future<LiveSocketAck> _performJoin(String liveId) async {
     _pendingJoinLiveId = null;
-    _currentRoomId = liveId;
 
     // Try to parse liveId as int if possible, as backend example used a number
     dynamic finalLiveId = liveId;
@@ -674,7 +671,6 @@ class LiveSocketServiceImpl implements LiveSocketService {
       debugPrint('[LIVE_SOCKET][LEAVE] Leaving room');
       _socket!.emit('live:leave');
     }
-    _currentRoomId = null;
   }
 
   @override

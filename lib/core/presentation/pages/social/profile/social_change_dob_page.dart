@@ -61,7 +61,7 @@ class _SocialChangeDobPageState extends State<SocialChangeDobPage> {
                       height: 40.w,
                       width: 40.w,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.25),
+                        color: Colors.white.withValues(alpha: 0.25),
                         borderRadius: BorderRadius.circular(1000.r),
                       ),
                       child: Icon(
@@ -131,7 +131,7 @@ class _SocialChangeDobPageState extends State<SocialChangeDobPage> {
                           SizedBox(height: 8.h),
                           Container(
                             height: 1,
-                            color: Colors.white.withOpacity(0.3),
+                            color: Colors.white.withValues(alpha: 0.3),
                           ),
                         ],
                       ),

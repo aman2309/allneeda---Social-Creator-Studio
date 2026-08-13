@@ -178,7 +178,7 @@ class _LiveMusicBottomSheetState extends State<LiveMusicBottomSheet> {
             ),
           ),
           SizedBox(height: 18.h),
-          Divider(color: Colors.white.withOpacity(.12), height: 1),
+          Divider(color: Colors.white.withValues(alpha: .12), height: 1),
           Padding(
             padding: EdgeInsets.all(20.w),
             child: TextField(
@@ -194,11 +194,11 @@ class _LiveMusicBottomSheetState extends State<LiveMusicBottomSheet> {
                 contentPadding: EdgeInsets.zero,
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18.r),
-                  borderSide: BorderSide(color: Colors.white.withOpacity(.12)),
+                  borderSide: BorderSide(color: Colors.white.withValues(alpha: .12)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18.r),
-                  borderSide: BorderSide(color: Colors.white.withOpacity(.20)),
+                  borderSide: BorderSide(color: Colors.white.withValues(alpha: .20)),
                 ),
               ),
             ),
@@ -265,9 +265,9 @@ class _LiveMusicBottomSheetState extends State<LiveMusicBottomSheet> {
           margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, 12.h),
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
           decoration: BoxDecoration(
-            color: const Color(0xFFFF467E).withOpacity(0.12),
+            color: const Color(0xFFFF467E).withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: const Color(0xFFFF467E).withOpacity(0.3)),
+            border: Border.all(color: const Color(0xFFFF467E).withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
@@ -338,7 +338,7 @@ class _LiveMusicBottomSheetState extends State<LiveMusicBottomSheet> {
         return ListTile(
           contentPadding: EdgeInsets.symmetric(vertical: 4.h),
           selected: isCurrent,
-          selectedTileColor: Colors.white.withOpacity(0.04),
+          selectedTileColor: Colors.white.withValues(alpha: 0.04),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
           leading: Container(
             width: 48.w,

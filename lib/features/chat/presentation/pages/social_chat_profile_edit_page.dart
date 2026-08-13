@@ -277,7 +277,7 @@ class _PhoneNumberField extends StatelessWidget {
               Container(
                 width: 1.w,
                 height: 19.h,
-                color: Colors.white.withOpacity(0.3),
+                color: Colors.white.withValues(alpha: 0.3),
               ),
               SizedBox(width: 12.5.w),
               Expanded(

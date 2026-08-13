@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -318,9 +318,9 @@ class _BackgroundWithImage extends StatelessWidget {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        const Color(0xFFFF9557).withOpacity(0.3),
-                        const Color(0xFFFF467E).withOpacity(0.2),
-                        const Color(0xFF880084).withOpacity(0.3),
+                        const Color(0xFFFF9557).withValues(alpha: 0.3),
+                        const Color(0xFFFF467E).withValues(alpha: 0.2),
+                        const Color(0xFF880084).withValues(alpha: 0.3),
                         Colors.black,
                       ],
                       stops: const [0.0, 0.3, 0.6, 1.0],

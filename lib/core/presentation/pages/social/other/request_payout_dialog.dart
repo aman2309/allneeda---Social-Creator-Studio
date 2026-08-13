@@ -14,7 +14,7 @@ class RequestPayoutDialog extends StatefulWidget {
   static void show(BuildContext context) {
     showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.5),
+      barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (dialogContext) => const RequestPayoutDialog(),
     );
   }
@@ -70,7 +70,7 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
           borderRadius: BorderRadius.circular(16.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 20.r,
               offset: Offset(0, 3.h),
             ),
@@ -124,7 +124,7 @@ class _RequestPayoutDialogState extends State<RequestPayoutDialog> {
                     style: GoogleFonts.poppins(
                       fontSize: 10.sp,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF030213).withOpacity(0.5),
+                      color: const Color(0xFF030213).withValues(alpha: 0.5),
                       height: 1.0,
                     ),
                     textAlign: TextAlign.center,

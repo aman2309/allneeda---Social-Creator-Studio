@@ -169,7 +169,7 @@ class _SocialNewRoomPageState extends State<SocialNewRoomPage> {
                                 'Cancel',
                             style: AppTypography.bodyMedium.copyWith(
                               fontSize: 16.sp,
-                              color: Colors.white.withOpacity(0.65),
+                              color: Colors.white.withValues(alpha: 0.65),
                             ),
                           ),
                         ),
@@ -336,7 +336,7 @@ class _SocialNewRoomPageState extends State<SocialNewRoomPage> {
           readOnly: true,
           suffixIcon: Icon(
             Icons.keyboard_arrow_down,
-            color: Colors.white.withOpacity(0.9),
+            color: Colors.white.withValues(alpha: 0.9),
             size: 24.w,
           ),
           fillColor: const Color(0xFF2A2A2A),
@@ -462,7 +462,7 @@ class _Header extends StatelessWidget {
                 width: 40.w,
                 height: 40.w,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.25),
+                  color: Colors.white.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(1000.r),
                 ),
                 child: Icon(
@@ -495,7 +495,7 @@ class _Header extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppTypography.bodyMedium.copyWith(
               fontSize: 12.sp,
-              color: Colors.white.withOpacity(0.7),
+              color: Colors.white.withValues(alpha: 0.7),
               height: 1.4,
             ),
           ),
@@ -593,7 +593,7 @@ class _CoverPicker extends StatelessWidget {
             if (isUploading)
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.5),
+                  color: Colors.black.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(14.r),
                 ),
                 child: Center(
@@ -853,7 +853,7 @@ class _CategorySelectionDialogState extends State<_CategorySelectionDialog> {
                 ),
                 Icon(
                   Icons.keyboard_arrow_up,
-                  color: Colors.white.withOpacity(0.7),
+                  color: Colors.white.withValues(alpha: 0.7),
                   size: 22.w,
                 ),
               ],
@@ -942,7 +942,7 @@ class _SelectionDialogState extends State<_SelectionDialog> {
                 ),
                 Icon(
                   Icons.keyboard_arrow_up,
-                  color: Colors.white.withOpacity(0.7),
+                  color: Colors.white.withValues(alpha: 0.7),
                   size: 22.w,
                 ),
               ],

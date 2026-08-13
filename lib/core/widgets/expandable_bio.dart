@@ -32,7 +32,7 @@ class _ExpandableBioState extends State<ExpandableBio> {
         widget.style ??
         AppTypography.bodySmall.copyWith(
           fontSize: 11.sp,
-          color: Colors.white.withOpacity(0.6),
+          color: Colors.white.withValues(alpha: 0.6),
           height: 1.4,
         );
     final text = widget.text;
@@ -59,7 +59,7 @@ class _ExpandableBioState extends State<ExpandableBio> {
             child: Text(
               _isExpanded ? 'show less' : 'show more',
               style: style.copyWith(
-                color: Colors.white.withOpacity(0.8),
+                color: Colors.white.withValues(alpha: 0.8),
                 fontWeight: FontWeight.w600,
                 fontSize: 11.sp,
               ),

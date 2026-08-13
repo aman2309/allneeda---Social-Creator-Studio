@@ -187,7 +187,7 @@ class _QuickVoteBottomSheetState
                               boxShadow: selected
                                   ? [
                                 BoxShadow(
-                                  color: Colors.white.withOpacity(.20),
+                                  color: Colors.white.withValues(alpha: .20),
                                   blurRadius: 18,
                                 )
                               ]
@@ -201,9 +201,9 @@ class _QuickVoteBottomSheetState
                                   height: 58.w,
                                   decoration: BoxDecoration(
                                     color: option.text.toLowerCase() == "yes"
-                                        ? Colors.green.withOpacity(.15)
+                                        ? Colors.green.withValues(alpha: .15)
                                         : option.text.toLowerCase() == "no"
-                                        ? Colors.red.withOpacity(.15)
+                                        ? Colors.red.withValues(alpha: .15)
                                         : Colors.white12,
                                     shape: BoxShape.circle,
                                   ),
@@ -231,7 +231,7 @@ class _QuickVoteBottomSheetState
                           SizedBox(
                             width: double.infinity,
                             child: Text(
-                              option.text ?? "",
+                              option.text,
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,

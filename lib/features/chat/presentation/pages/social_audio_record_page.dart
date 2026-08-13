@@ -457,11 +457,7 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
     final localizations = AppLocalizations.of(context)!;
 
     // Same as post creation screen: only 60s and Text modes
-    final modeLabels = [
-      localizations.translate('socialCreateMode60s') ?? '60s',
-      localizations.translate('socialCreateModeText') ?? 'Text',
-    ];
-    const selectedModeIndex = 0; // 60s is selected (audio mode)
+// 60s is selected (audio mode)
 
     return Scaffold(
       backgroundColor: _backgroundColor,
@@ -486,7 +482,7 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
                         width: 51.w,
                         height: 51.h,
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.23),
+                          color: Colors.black.withValues(alpha: 0.23),
                           borderRadius: BorderRadius.circular(14.r),
                         ),
                         child: Center(
@@ -533,7 +529,7 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
                         width: 50.w,
                         height: 50.w,
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.23),
+                          color: Colors.black.withValues(alpha: 0.23),
                           borderRadius: BorderRadius.circular(25.r),
                         ),
                         child: Center(
@@ -674,7 +670,7 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
                       children: [
                         CircleAvatar(
                           radius: 20.r,
-                          backgroundColor: Colors.white.withOpacity(0.2),
+                          backgroundColor: Colors.white.withValues(alpha: 0.2),
                           backgroundImage: profileImage.trim().isNotEmpty
                               ? NetworkImage(profileImage)
                               : null,
@@ -776,7 +772,7 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
             if (_isProcessing)
               Positioned.fill(
                 child: Container(
-                  color: Colors.black.withOpacity(0.6),
+                  color: Colors.black.withValues(alpha: 0.6),
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -865,7 +861,7 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
         boxShadow: isCenter
             ? [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.18),
+                  color: Colors.black.withValues(alpha: 0.18),
                   blurRadius: 8,
                   offset: const Offset(0, 3),
                 ),
@@ -904,7 +900,7 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
           border: Border.all(color: Colors.white, width: 4),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withValues(alpha: 0.2),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -962,7 +958,7 @@ class _DynamicWaveformRow extends StatefulWidget {
 }
 
 class _DynamicWaveformRowState extends State<_DynamicWaveformRow> {
-  String _formatDuration(Duration d) {
+  String formatDuration(Duration d) {
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
     return '$m:$s';
@@ -1118,12 +1114,12 @@ class _DynamicWaveformRowState extends State<_DynamicWaveformRow> {
           width: double.infinity,
           height: 180.h,
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.12),
+            color: Colors.white.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(24.r),
-            border: Border.all(color: Colors.white.withOpacity(0.2)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.15),
+                color: Colors.black.withValues(alpha: 0.15),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -1155,7 +1151,7 @@ class _DynamicWaveformRowState extends State<_DynamicWaveformRow> {
                         width: 5.w,
                         height: height.h,
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           borderRadius: BorderRadius.circular(20.r),
                         ),
                       ),
@@ -1323,8 +1319,8 @@ class _BlinkDotState extends State<_BlinkDot>
 }
 
 /// Tap to record voice button
-class _RecordVoiceButton extends StatelessWidget {
-  const _RecordVoiceButton({
+class RecordVoiceButton extends StatelessWidget {
+  const RecordVoiceButton({super.key,
     required this.isRecording,
     required this.duration,
     required this.onTap,
@@ -1385,8 +1381,8 @@ class _RecordVoiceButton extends StatelessWidget {
 }
 
 /// Mode selector tabs
-class _ModeSelector extends StatelessWidget {
-  const _ModeSelector({
+class ModeSelector extends StatelessWidget {
+  const ModeSelector({super.key,
     required this.labels,
     required this.selectedIndex,
     required this.onModeTap,
@@ -1442,13 +1438,10 @@ class _ModeSelector extends StatelessWidget {
 }
 
 /// Add title and post input field
-class _AddTitleInput extends StatelessWidget {
-  const _AddTitleInput({
+class AddTitleInput extends StatelessWidget {
+  const AddTitleInput({super.key,
     required this.controller,
-    this.hasRecordedAudio = false,
-    this.isProcessing = false,
-    this.onPostTap,
-  });
+  }) : onPostTap = null, isProcessing = false, hasRecordedAudio = false;
 
   final TextEditingController controller;
   final bool hasRecordedAudio;
@@ -1590,7 +1583,7 @@ class _ColorPaletteRow extends StatelessWidget {
         separatorBuilder: (_, __) => SizedBox(width: 3.w),
         itemBuilder: (context, index) {
           final color = _colors[index];
-          final isSelected = selectedColor.value == color.value;
+          final isSelected = selectedColor.toARGB32() == color.toARGB32();
 
           return GestureDetector(
             onTap: () => onColorSelected(color),

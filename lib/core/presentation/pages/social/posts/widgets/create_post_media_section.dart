@@ -124,7 +124,7 @@ class CreatePostMediaSection extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(14.r),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.25),
+                        color: Colors.white.withValues(alpha: 0.25),
                         width: 1.w,
                       ),
                     ),
@@ -231,18 +231,18 @@ class CreatePostVideoThumbnail extends StatelessWidget {
         width: 78.w,
         height: 78.w,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.14),
+          color: Colors.white.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(14.r),
           border: Border.all(
             color: isSelected
                 ? const Color(0xFFFF467E)
-                : Colors.white.withOpacity(0.25),
+                : Colors.white.withValues(alpha: 0.25),
             width: isSelected ? 3.w : 1.w,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: const Color(0xFFFF467E).withOpacity(0.4),
+                    color: const Color(0xFFFF467E).withValues(alpha: 0.4),
                     blurRadius: 8,
                     spreadRadius: 1,
                   ),
@@ -354,13 +354,13 @@ class CreatePostImageThumbnail extends StatelessWidget {
           border: Border.all(
             color: isSelected
                 ? const Color(0xFFFF467E)
-                : Colors.white.withOpacity(0.25),
+                : Colors.white.withValues(alpha: 0.25),
             width: isSelected ? 3.w : 1.w,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: const Color(0xFFFF467E).withOpacity(0.4),
+                    color: const Color(0xFFFF467E).withValues(alpha: 0.4),
                     blurRadius: 8,
                     spreadRadius: 1,
                   ),

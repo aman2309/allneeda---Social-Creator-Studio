@@ -124,7 +124,7 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
       if (!mounted) return;
 
       context.pop(true);
-    } catch (e, s) {
+    } catch (e) {
 
       if (!mounted) return;
 
@@ -284,7 +284,7 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                           },
                           child: Container(
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.1),
+                              color: Colors.white.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(10.r),
                               border: isSelected
                                   ? Border.all(

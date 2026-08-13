@@ -72,7 +72,7 @@ class BusinessChallengePreviewWidget extends StatelessWidget {
             width: double.infinity,
             height: 42.h,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.12),
+              color: Colors.white.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
                 color: Colors.white24,

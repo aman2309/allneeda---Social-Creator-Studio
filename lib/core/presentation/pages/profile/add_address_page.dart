@@ -414,7 +414,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
                   // Loading overlay
                   if (provider.isCreating || provider.isUpdating)
                     Container(
-                      color: Colors.black.withOpacity(0.5),
+                      color: Colors.black.withValues(alpha: 0.5),
                       child: const Center(child: ThemedLoader()),
                     ),
                 ],
@@ -450,7 +450,7 @@ class _BackButton extends StatelessWidget {
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 8.r,
               offset: Offset(0, 4.h),
             ),

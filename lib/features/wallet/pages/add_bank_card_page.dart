@@ -764,7 +764,7 @@ class _AddBankCardPageState
             const Color(0xffFF1D73),
             disabledBackgroundColor:
             const Color(0xffFF1D73)
-                .withOpacity(0.55),
+                .withValues(alpha: 0.55),
             elevation: 0,
             shape:
             RoundedRectangleBorder(

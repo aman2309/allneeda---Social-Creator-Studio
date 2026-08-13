@@ -703,7 +703,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
   bool _isLoading = true;
 
   bool _isReposted = false;
-  bool _showRepostLoader = false;
 
   /// True when the logged-in user created this post.
   bool get _isCurrentUserOwner {
@@ -885,7 +884,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     /// ✅ UI instant feedback
     setState(() {
       _isReposted = true;
-      _showRepostLoader = true;
     });
 
     /// optional: close sheet (recommended UX)
@@ -897,7 +895,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     Future.delayed(const Duration(seconds: 1), () {
       if (mounted) {
         setState(() {
-          _showRepostLoader = false;
         });
       }
     });
@@ -1165,10 +1162,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
       return;
     }
 
-    if (originalReel == null) {
-      print("❌ originalReel NULL");
-      return;
-    }
 
     /// ✅ FIRST SHOW POPUP
     _showStoryDownloadConfirmation(originalReel);
@@ -1677,7 +1670,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
                           images = originalReel.image
                               .map(
                                 (img) => SelectedImage(
-                                  id: originalReel!.id,
+                                  id: originalReel.id,
                                   path: img,
                                 ),
                               )
@@ -1727,7 +1720,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
 
                               videos: videos,
 
-                              title: originalReel.title ?? '',
+                              title: originalReel.title,
 
                               caption: originalReel.caption ?? '',
 
@@ -1868,7 +1861,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     }
   }
 
-  void _onInvite() {
+  void onInvite() {
     _trackShare();
     if (mounted) {
       Navigator.of(context).pop();
@@ -2011,7 +2004,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
             children: [
               _buildHeader(),
               Divider(
-                color: Colors.white.withOpacity(0.3), // subtle line
+                color: Colors.white.withValues(alpha: 0.3), // subtle line
                 thickness: 1,
               ),
 
@@ -2083,7 +2076,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
               /// 👥 FRIENDS
               _buildFriendsSection(),
               Divider(
-                color: Colors.white.withOpacity(0.3), // subtle line
+                color: Colors.white.withValues(alpha: 0.3), // subtle line
                 thickness: 1,
               ),
               SizedBox(height: 6.h),
@@ -2099,7 +2092,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     );
   }
 
-  Widget _buildActionsHorizontal() {
+  Widget buildActionsHorizontal() {
     return Padding(
       padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
       child: SizedBox(
@@ -2340,7 +2333,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     );
   }
 
-  Widget _buildThumbnailPlaceholder() {
+  Widget buildThumbnailPlaceholder() {
     return Container(
       width: 40.w,
       height: 40.w,
@@ -2352,7 +2345,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     );
   }
 
-  Widget _buildSearchBar() {
+  Widget buildSearchBar() {
     return Padding(
       padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 0),
       child: Container(
@@ -3026,7 +3019,7 @@ class _WhyPostBottomSheetState extends State<_WhyPostBottomSheet> {
                               BoxShadow(
                                 color: const Color(
                                   0xFF7B61FF,
-                                ).withOpacity(0.35),
+                                ).withValues(alpha: 0.35),
                                 blurRadius: 18,
                                 offset: const Offset(0, 6),
                               ),
@@ -3074,7 +3067,7 @@ class _WhyPostBottomSheetState extends State<_WhyPostBottomSheet> {
                             width: 34.w,
                             height: 34.w,
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.08),
+                              color: Colors.white.withValues(alpha: 0.08),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -3094,12 +3087,12 @@ class _WhyPostBottomSheetState extends State<_WhyPostBottomSheet> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(22.r),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.08),
+                          color: Colors.white.withValues(alpha: 0.08),
                         ),
                         gradient: LinearGradient(
                           colors: [
-                            Colors.white.withOpacity(0.05),
-                            Colors.white.withOpacity(0.02),
+                            Colors.white.withValues(alpha: 0.05),
+                            Colors.white.withValues(alpha: 0.02),
                           ],
                         ),
                       ),
@@ -3141,7 +3134,7 @@ class _WhyPostBottomSheetState extends State<_WhyPostBottomSheet> {
                             child: Container(
                               height: 52.h,
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.06),
+                                color: Colors.white.withValues(alpha: 0.06),
                                 borderRadius: BorderRadius.circular(18.r),
                                 border: Border.all(color: Colors.white12),
                               ),
@@ -3204,7 +3197,7 @@ class _WhyPostBottomSheetState extends State<_WhyPostBottomSheet> {
                                   BoxShadow(
                                     color: const Color(
                                       0xFF7B61FF,
-                                    ).withOpacity(0.45),
+                                    ).withValues(alpha: 0.45),
                                     blurRadius: 18,
                                     offset: const Offset(0, 8),
                                   ),
@@ -3460,7 +3453,7 @@ class _SendToFriendsSheetState extends State<SendToFriendsSheet> {
       canPop: !_isSending,
       child: Padding(
         padding: EdgeInsets.only(bottom: bottom),
-        child: Container(
+        child: SizedBox(
           height: MediaQuery.of(context).size.height * 0.85,
           child: Column(
             children: [
@@ -3908,8 +3901,8 @@ class _FriendCard extends StatelessWidget {
   }
 }
 
-class _AppShareCard extends StatelessWidget {
-  const _AppShareCard({
+class AppShareCard extends StatelessWidget {
+  const AppShareCard({super.key, 
     required this.label,
     required this.icon,
     required this.onTap,
@@ -3932,7 +3925,7 @@ class _AppShareCard extends StatelessWidget {
               width: 60.w,
               height: 60.w,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.1),
+                color: Colors.white.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(13.r),
               ),
               child: Icon(icon, size: 28.w, color: Colors.white),
@@ -3952,13 +3945,12 @@ class _AppShareCard extends StatelessWidget {
   }
 }
 
-class _ActionRow extends StatelessWidget {
-  const _ActionRow({
+class ActionRow extends StatelessWidget {
+  const ActionRow({super.key, 
     required this.icon,
     required this.label,
     required this.onTap,
-    this.showDivider = true,
-  });
+  }) : showDivider = true;
 
   final IconData icon;
   final String label;
@@ -3992,7 +3984,7 @@ class _ActionRow extends StatelessWidget {
           ),
         ),
         if (showDivider)
-          Divider(height: 1, color: Colors.white.withOpacity(0.1)),
+          Divider(height: 1, color: Colors.white.withValues(alpha: 0.1)),
       ],
     );
   }

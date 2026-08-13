@@ -11,7 +11,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image/image.dart' as img;
-import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/handlers/social_mode_handler.dart';
@@ -71,7 +70,6 @@ import 'package:mr_amani_customer_app/features/live/presentation/providers/socia
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_home_view.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/group/group_screen.dart';
-import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/quick_vote_screen.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/vs_challenge_bottom_sheet.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -83,8 +81,6 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_settings_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
-import 'package:mr_amani_customer_app/core/download/live_recording_download_service.dart';
-import 'package:mr_amani_customer_app/features/live/domain/entities/social_media_live.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_summary_data.dart'
     as summary_data;
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_end_dialogs.dart';
@@ -161,7 +157,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   }
 
   /// Small helper that builds an icon-with-label used in the Live tab UI.
-  Widget _liveIconButton(String imageUrl, String label, {VoidCallback? onTap}) {
+  Widget liveIconButton(String imageUrl, String label, {VoidCallback? onTap}) {
     return GestureDetector(
       onTap: onTap ?? () {},
       child: Column(
@@ -242,23 +238,15 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
   // Ant Media service (replaces Restream)
 
-  /// Ant Media local stream when publishing (for preview)
-  dynamic _antMediaLocalStream;
 
-  /// Remote conference participant streams (co-hosts in the room).
-  final List<dynamic> _antMediaRemoteStreams = [];
 
   /// Ant Media room ID for the current conference session.
   String? _currentAntMediaRoomId;
 
-  /// Whether we've scheduled auto-start for Ant Media (avoid duplicate starts)
-  bool _antMediaAutoStartScheduled = false;
 
   /// True after connection failed - user must tap Go Live to retry
   bool _antMediaConnectionFailed = false;
 
-  /// True when user manually stopped - skip error snackbar on ConnectionClosed
-  bool _userStoppedAntMedia = false;
 
   /// Prevents overlapping end-live / download flows from power or close taps.
   bool _isEndingLive = false;
@@ -294,7 +282,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         width: 40.w,
         height: 40.w,
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.6),
+          color: Colors.black.withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(color: Colors.white70, width: 1),
         ),
@@ -398,8 +386,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       final cohost = extra['cohost'] as bool? ?? false;
       final isAudioOnly = extra['isAudioOnly'] as bool? ?? true;
       final isAntMediaCohost = extra['isAntMedia'] as bool? ?? false;
-      final cohostAntMediaRoomId = extra['antMediaRoomId'] as String?;
-      final cohostAntMediaStreamId = extra['antMediaStreamId'] as String?;
       if (cohost) {
         _isCohostSession = true;
         print(
@@ -1342,7 +1328,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   }
 
   /// Flip image horizontally using image package
-  Future<File> _flipImageHorizontally(File file) async {
+  Future<File> flipImageHorizontally(File file) async {
     try {
       final bytes = await file.readAsBytes();
       final image = img.decodeImage(bytes);
@@ -1359,7 +1345,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   }
 
   /// Render text overlays onto an image using Flutter's rendering pipeline
-  Future<File> _renderTextOverlaysOnImage(File file) async {
+  Future<File> renderTextOverlaysOnImage(File file) async {
     try {
       if (_provider.overlayTexts.isEmpty) {
         return file; // No text overlays to render
@@ -1423,7 +1409,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               textPainter.height + paddingY * 2,
             );
             final bgColor =
-                overlay.backgroundColor ?? Colors.black.withOpacity(0.5);
+                overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5);
             final bgPaint = Paint()
               ..color = bgColor
               ..style = PaintingStyle.fill;
@@ -1468,7 +1454,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   }
 
   /// Renders text overlays onto a video file using dart:ui PNG + FFmpeg overlay filter.
-  Future<String> _renderTextOverlaysOnVideo(
+  Future<String> renderTextOverlaysOnVideo(
     String videoPath,
     List<SocialTextOverlayItem> overlays,
   ) async {
@@ -1494,7 +1480,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       int videoHeight = screenSize.height.round();
       try {
         final probeSession = await FFprobeKit.getMediaInformation(videoPath);
-        final info = await probeSession.getMediaInformation();
+        final info = probeSession.getMediaInformation();
         if (info != null) {
           for (final stream in info.getStreams()) {
             final w = stream.getWidth();
@@ -1678,7 +1664,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             ),
             Paint()
               ..color =
-                  overlay.backgroundColor ?? Colors.black.withOpacity(0.5),
+                  overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5),
           );
         }
 
@@ -1792,7 +1778,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     if (!mounted) return;
     showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.7),
       barrierDismissible: false,
       builder: (context) => const _VideoProcessingLoadingDialog(),
     );
@@ -2054,7 +2040,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   /// Invite a single friend to the current live (video or audio).
   /// Uses /api/v2/SocialMedia_Live/addUser/:id with body { "userId": "mongo_id" }.
   /// Path param and body userId must be MongoDB ObjectIds.
-  Future<void> _inviteFriendToLive(FriendItem friend) async {
+  Future<void> inviteFriendToLive(FriendItem friend) async {
     final liveMongoId = _liveStreamingService.currentLiveMongoId;
     if (liveMongoId == null || liveMongoId.isEmpty) {
       debugPrint(
@@ -2179,7 +2165,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
       // Stop new host interactions immediately while the authoritative backend
       // end request is in flight.
-      _userStoppedAntMedia = true;
 
       final provider = context.read<SocialMediaLiveProvider>();
       final liveId = _liveStreamingService.currentLiveMongoId;
@@ -2248,7 +2233,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     } catch (e, s) {
       debugPrint('[LIVE_REPLAY][END_ERROR] error=$e');
       debugPrint('$s');
-      _userStoppedAntMedia = false;
       hideEndingProgress();
       if (mounted) {
         AppSnackbar.showError(
@@ -2265,7 +2249,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
   Future<void> _exitLiveVideoMode() async {
     debugPrint('[LIVE_REPLAY][EXIT_MODE]');
-    _antMediaAutoStartScheduled = false;
     _antMediaConnectionFailed = false;
     _provider.setLiveWithVideo(false);
     _provider.setLiveWithAudio(false);
@@ -2455,9 +2438,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.black.withOpacity(0.6),
-                Colors.black.withOpacity(0.25),
-                Colors.black.withOpacity(0.7),
+                Colors.black.withValues(alpha: 0.6),
+                Colors.black.withValues(alpha: 0.25),
+                Colors.black.withValues(alpha: 0.7),
               ],
             ),
           ),
@@ -2584,7 +2567,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
           border: Border.all(
             color: isSelected
                 ? const Color(0xFF4A6CF7)
-                : Colors.white.withOpacity(0.6),
+                : Colors.white.withValues(alpha: 0.6),
             width: 2.w,
           ),
         ),
@@ -3058,7 +3041,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                                   ),
                             decoration: item.hasBackground
                                 ? BoxDecoration(
-                                    color: Colors.black.withOpacity(0.5),
+                                    color: Colors.black.withValues(alpha: 0.5),
                                     borderRadius: BorderRadius.circular(12.r),
                                   )
                                 : null,
@@ -3115,14 +3098,14 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                   ),
                   decoration: BoxDecoration(
                     color: _provider.isNearDelete
-                        ? Colors.red.withOpacity(0.95)
-                        : Colors.black.withOpacity(0.8),
+                        ? Colors.red.withValues(alpha: 0.95)
+                        : Colors.black.withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(25.r),
                     boxShadow: [
                       BoxShadow(
                         color: _provider.isNearDelete
-                            ? Colors.red.withOpacity(0.5)
-                            : Colors.black.withOpacity(0.3),
+                            ? Colors.red.withValues(alpha: 0.5)
+                            : Colors.black.withValues(alpha: 0.3),
                         blurRadius: 10,
                         spreadRadius: 2,
                       ),
@@ -3264,7 +3247,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                       vertical: 12.h,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.78),
+                      color: Colors.black.withValues(alpha: 0.78),
                       borderRadius: BorderRadius.circular(16.r),
                       border: Border.all(
                         color: const Color(0xFF4A6CF7),
@@ -3307,7 +3290,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                           '1. Move your phone slowly to find a flat surface.',
                           style: AppTypography.bodySmall.copyWith(
                             fontSize: 12.sp,
-                            color: Colors.white.withOpacity(0.9),
+                            color: Colors.white.withValues(alpha: 0.9),
                           ),
                         ),
                         SizedBox(height: 4.h),
@@ -3315,7 +3298,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                           '2. When a grid/net appears, the surface is ready.',
                           style: AppTypography.bodySmall.copyWith(
                             fontSize: 12.sp,
-                            color: Colors.white.withOpacity(0.9),
+                            color: Colors.white.withValues(alpha: 0.9),
                           ),
                         ),
                         SizedBox(height: 4.h),
@@ -3323,7 +3306,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                           '3. Tap "Objects" and pick an object to place it.',
                           style: AppTypography.bodySmall.copyWith(
                             fontSize: 12.sp,
-                            color: Colors.white.withOpacity(0.9),
+                            color: Colors.white.withValues(alpha: 0.9),
                           ),
                         ),
                       ],
@@ -3866,12 +3849,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         !_provider.isLiveWithAudio) {
       // Figma asset fallbacks (use network if local asset missing)
       // Local asset paths (downloaded from Figma)
-      const flipIconUrl = 'assets/images/social/figma_flip.svg';
-      const enhanceIconUrl = 'assets/images/social/figma_enhance.svg';
-      const effectsIconUrl = 'assets/images/social/figma_effects.svg';
-      const settingsIconUrl = 'assets/icons/live/setting.webp';
 
-      const shareIconUrl = 'assets/icons/live/share.webp';
 
       // Show Live tab selection UI with sub-tabs + practice overlay and Go LIVE CTA
       return Scaffold(
@@ -4183,7 +4161,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                                   height: 130.w,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: Colors.white.withOpacity(.08),
+                                    color: Colors.white.withValues(alpha: .08),
                                   ),
                                   child: Center(
                                     child: Container(
@@ -4191,7 +4169,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                                       height: 104.w,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color: Colors.white.withOpacity(.12),
+                                        color: Colors.white.withValues(alpha: .12),
                                       ),
                                       child: Center(
                                         child: Container(

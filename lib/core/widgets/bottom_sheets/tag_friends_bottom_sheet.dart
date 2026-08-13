@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'package:mr_amani_customer_app/core/widgets/loaders/shimmer_list_loader.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
@@ -158,7 +157,7 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            color: Colors.white.withOpacity(.08),
+            color: Colors.white.withValues(alpha: .08),
             width: 1,
           ),
         ),
@@ -498,7 +497,7 @@ class _FriendItem extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14.r),
           color: isSelected
-              ? Colors.white.withOpacity(.05)
+              ? Colors.white.withValues(alpha: .05)
               : Colors.transparent,
         ),
         child: Row(

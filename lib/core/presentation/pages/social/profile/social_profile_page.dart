@@ -31,8 +31,6 @@ import 'package:mr_amani_customer_app/features/social_reels/domain/repositories/
 import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/get_reels_by_auth.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:mr_amani_customer_app/features/social_rooms/data/models/room_model.dart';
-import 'package:mr_amani_customer_app/features/social_rooms/domain/repositories/room_repository.dart';
-import 'package:mr_amani_customer_app/features/social_rooms/domain/usecases/get_rooms_by_auth.dart';
 import 'package:mr_amani_customer_app/features/user_profile/domain/entities/user_profile.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/social_media_live.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
@@ -83,8 +81,6 @@ class _SocialProfilePageState extends State<SocialProfilePage> with TickerProvid
   List<ReelModel> _audioPosts = [];
   List<ReelModel> _privatePosts = [];
   List<RoomModel> _rooms = [];
-  bool _isLoadingRooms = false;
-  String? _roomsError;
   List<SocialMediaLive> _savedLives = [];
   List<SocialMediaLive> _highlightedLives = [];
   bool _isLoadingLives = false;
@@ -97,7 +93,6 @@ class _SocialProfilePageState extends State<SocialProfilePage> with TickerProvid
   String? _draftsError;
   bool _isDeletingPost = false;
   final GetReelsByAuth _getReelsByAuth = sl<GetReelsByAuth>();
-  final GetRoomsByAuth _getRoomsByAuth = sl<GetRoomsByAuth>();
   final GetReelDraftsByAuth _getReelDraftsByAuth = sl<GetReelDraftsByAuth>();
   final DeleteReelDraft _deleteReelDraft = sl<DeleteReelDraft>();
   final SocialReelRepository _reelRepository = sl<SocialReelRepository>();
@@ -110,8 +105,6 @@ class _SocialProfilePageState extends State<SocialProfilePage> with TickerProvid
   final int _limit = 20;
   bool _hasMore = true;
   List<TemplateModel> _savedTemplates = [];
-  bool _isLoadingSavedTemplates = false;
-  String? _savedTemplatesError;
 
   @override
   void initState() {
@@ -160,10 +153,8 @@ class _SocialProfilePageState extends State<SocialProfilePage> with TickerProvid
       _drafts = [];
       _savedTemplates = [];
       _postsError = null;
-      _roomsError = null;
       _savedReelsError = null;
       _draftsError = null;
-      _savedTemplatesError = null;
       _recomputeDerivedPostLists();
     });
   }
@@ -269,8 +260,9 @@ class _SocialProfilePageState extends State<SocialProfilePage> with TickerProvid
   }
 
   Future<void> _loadPosts({bool showLoading = true}) async {
-    if (showLoading) setState(() { _isLoadingPosts = true; _postsError = null; _currentPage = 1; _hasMore = true; });
-    else { _postsError = null; _currentPage = 1; _hasMore = true; }
+    if (showLoading) {
+      setState(() { _isLoadingPosts = true; _postsError = null; _currentPage = 1; _hasMore = true; });
+    } else { _postsError = null; _currentPage = 1; _hasMore = true; }
     try {
       final params = GetReelsByAuthParams(page: _currentPage, limit: _limit, status: true, sortBy: 'created_at', sortOrder: 'desc');
       final result = await _getReelsByAuth(params);
@@ -293,7 +285,11 @@ class _SocialProfilePageState extends State<SocialProfilePage> with TickerProvid
       if (!mounted) return;
       result.fold((failure) { debugPrint('SocialProfilePage._refreshPostsIncremental: ${failure.message}'); }, (response) {
         final newData = response.data;
-        setState(() { if (_currentPage == 1) _posts = newData; else _posts.addAll(newData); _hasMore = newData.length == _limit; _sortPostsByPin(); _recomputeDerivedPostLists(); _persistToCache(); });
+        setState(() { if (_currentPage == 1) {
+          _posts = newData;
+        } else {
+          _posts.addAll(newData);
+        } _hasMore = newData.length == _limit; _sortPostsByPin(); _recomputeDerivedPostLists(); _persistToCache(); });
       });
     } catch (e) {
       debugPrint('SocialProfilePage._refreshPostsIncremental: Exception - $e');
@@ -317,8 +313,11 @@ class _SocialProfilePageState extends State<SocialProfilePage> with TickerProvid
   }
 
   Future<void> _loadLives({bool showLoading = true}) async {
-    if (showLoading) setState(() { _isLoadingLives = true; _livesError = null; });
-    else _livesError = null;
+    if (showLoading) {
+      setState(() { _isLoadingLives = true; _livesError = null; });
+    } else {
+      _livesError = null;
+    }
     try {
       final liveProvider = context.read<SocialMediaLiveProvider>();
       final profileProvider = context.read<ProfileProvider>();
@@ -336,8 +335,11 @@ class _SocialProfilePageState extends State<SocialProfilePage> with TickerProvid
   }
 
   Future<void> _loadSavedReels({bool showLoading = true}) async {
-    if (showLoading) setState(() { _isLoadingSavedReels = true; _savedReelsError = null; });
-    else _savedReelsError = null;
+    if (showLoading) {
+      setState(() { _isLoadingSavedReels = true; _savedReelsError = null; });
+    } else {
+      _savedReelsError = null;
+    }
     _loadSavedTemplates(showLoading: showLoading && _savedTemplates.isEmpty);
     final result = await _reelRepository.getSavedReelsByAuth();
     if (!mounted) return;
@@ -360,22 +362,27 @@ class _SocialProfilePageState extends State<SocialProfilePage> with TickerProvid
   }
 
   Future<void> _loadSavedTemplates({bool showLoading = true}) async {
-    if (showLoading) setState(() { _isLoadingSavedTemplates = true; _savedTemplatesError = null; });
-    else _savedTemplatesError = null;
-    try {
+    if (showLoading) {
+      setState(() { });
+    } else {
+      try {
       final token = await TokenStorage.getAccessToken();
       final data = await TemplateService().getSavedTemplates(token);
       if (!mounted) return;
-      setState(() { _savedTemplates = data; _isLoadingSavedTemplates = false; _persistToCache(); });
+      setState(() { _savedTemplates = data; _persistToCache(); });
     } catch (e) {
       if (!mounted) return;
-      setState(() { _isLoadingSavedTemplates = false; _savedTemplatesError = 'Failed to load templates'; });
+      setState(() { });
+    }
     }
   }
 
   Future<void> _loadDrafts({bool showLoading = true}) async {
-    if (showLoading) setState(() { _isLoadingDrafts = true; _draftsError = null; });
-    else _draftsError = null;
+    if (showLoading) {
+      setState(() { _isLoadingDrafts = true; _draftsError = null; });
+    } else {
+      _draftsError = null;
+    }
     const params = GetReelDraftsByAuthParams(page: 1, limit: 10, status: true, sortBy: 'created_at', sortOrder: 'desc');
     final result = await _getReelDraftsByAuth(params);
     if (!mounted) return;
@@ -647,7 +654,7 @@ class _ProfileQuickActions extends StatelessWidget {
 }
 
 class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({this.icon, this.imagePath, this.svgPath, this.onTap});
+  const _RoundIconButton({this.imagePath, this.onTap}) : svgPath = null, icon = null;
   final IconData? icon; final String? imagePath; final String? svgPath; final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
@@ -692,7 +699,7 @@ class _ProfileSwitcherRow extends StatelessWidget {
 }
 
 class _ExpandableBio extends StatefulWidget {
-  const _ExpandableBio({this.bio}); final String? bio;
+  const _ExpandableBio() : bio = null; final String? bio;
   @override
   State<_ExpandableBio> createState() => _ExpandableBioState();
 }
@@ -761,7 +768,9 @@ class ProfileGalleryGrid {
     var isVideoUrl = false; String? videoUrlForThumbnail;
     if (!isAudioPost && post.videoUrl.isNotEmpty) {
       final hasImage = post.image.isNotEmpty && post.image.first.isNotEmpty; final hasCover = post.coverImage.isNotEmpty && !_isVideoUrl(post.coverImage);
-      if (hasCover) imageUrl = post.coverImage; else if (hasImage) imageUrl = post.image.first; else { isVideoUrl = true; videoUrlForThumbnail = post.videoUrl.first; imageUrl = null; }
+      if (hasCover) {
+        imageUrl = post.coverImage;
+      } else if (hasImage) imageUrl = post.image.first; else { isVideoUrl = true; videoUrlForThumbnail = post.videoUrl.first; imageUrl = null; }
     }
     return _GalleryTile(imageUrl: imageUrl, videoUrl: videoUrlForThumbnail, isVideoThumbnail: isVideoUrl, isAudioPost: isAudioPost, post: post, onTap: onPostTap != null ? () => onPostTap!(post, index) : null, showFullCaption: showFullCaption);
   }

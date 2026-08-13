@@ -12,7 +12,7 @@ class CommentManager extends ChangeNotifier {
 
   CommentManager(this._socialMediaLiveRepository, this._socketService);
 
-  List<LiveComment> _comments = [];
+  final List<LiveComment> _comments = [];
   bool _isInitialized = false;
   String? _currentLiveId;
   int? _socialMediaLiveId;

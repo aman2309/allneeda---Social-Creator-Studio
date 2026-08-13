@@ -251,7 +251,7 @@ class _SavedAddressesPageState extends State<SavedAddressesPage> {
                   // Loading overlay for update/delete operations
                   if (provider.isUpdating || provider.isDeleting)
                     Container(
-                      color: Colors.black.withOpacity(0.5),
+                      color: Colors.black.withValues(alpha: 0.5),
                       child: const Center(child: ThemedLoader()),
                     ),
                 ],
@@ -279,7 +279,7 @@ class _BackButton extends StatelessWidget {
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 8.r,
               offset: Offset(0, 4.h),
             ),
@@ -336,7 +336,7 @@ class _AddressCard extends StatelessWidget {
           boxShadow: [
             if (address.setDefault)
               BoxShadow(
-                color: AppColors.brandRed.withOpacity(0.12),
+                color: AppColors.brandRed.withValues(alpha: 0.12),
                 blurRadius: 14.r,
                 offset: Offset(0, 6.h),
               ),
@@ -351,7 +351,7 @@ class _AddressCard extends StatelessWidget {
               height: 32.w,
               decoration: BoxDecoration(
                 color: address.setDefault
-                    ? AppColors.brandRed.withOpacity(0.12)
+                    ? AppColors.brandRed.withValues(alpha: 0.12)
                     : const Color(0xFFE6E6E6),
                 shape: BoxShape.circle,
               ),

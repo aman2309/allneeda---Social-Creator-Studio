@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
@@ -79,12 +79,12 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                     borderRadius: BorderRadius.circular(10.r),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
+                        color: Colors.black.withValues(alpha: 0.1),
                         blurRadius: 8.r,
                         offset: Offset(0, 0),
                       ),
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
+                        color: Colors.black.withValues(alpha: 0.1),
                         blurRadius: 4.r,
                         offset: Offset(0, 0),
                       ),
@@ -95,7 +95,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                     itemCount: _languageOptions.length,
                     separatorBuilder: (_, __) => Container(
                       height: 1.h,
-                      color: const Color(0xFF949494).withOpacity(0.5),
+                      color: const Color(0xFF949494).withValues(alpha: 0.5),
                     ),
                     itemBuilder: (context, index) {
                       final option = _languageOptions[index];
@@ -161,7 +161,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                       borderRadius: BorderRadius.circular(15.r),
                     ),
                     elevation: 4,
-                    shadowColor: Colors.black.withOpacity(0.25),
+                    shadowColor: Colors.black.withValues(alpha: 0.25),
                   ),
                   child: Text(
                     'Save',

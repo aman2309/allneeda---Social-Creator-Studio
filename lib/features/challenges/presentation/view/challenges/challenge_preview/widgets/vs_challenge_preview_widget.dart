@@ -10,8 +10,7 @@ class _PreviewImage extends StatelessWidget {
 
   const _PreviewImage({
     required this.image,
-    this.fit = BoxFit.cover,
-  });
+  }) : fit = BoxFit.cover;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +73,7 @@ class VsChallengePreviewWidget extends StatelessWidget {
         /// Dark Overlay
         Positioned.fill(
           child: Container(
-            color: Colors.black.withOpacity(.18),
+            color: Colors.black.withValues(alpha: .18),
           ),
         ),
 
@@ -262,7 +261,7 @@ class _VsVoteSection extends StatelessWidget {
             width: 80,
             height: 38.h,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.12),
+              color: Colors.white.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
                 color: Colors.white24,

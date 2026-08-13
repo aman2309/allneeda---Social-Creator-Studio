@@ -36,7 +36,7 @@ class SocialMoodsPage extends StatelessWidget {
                       width: 40.w,
                       height: 40.w,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.25),
+                        color: Colors.white.withValues(alpha: 0.25),
                         borderRadius: BorderRadius.circular(1000.r),
                       ),
                       child: Icon(
@@ -71,7 +71,7 @@ class SocialMoodsPage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14.r),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFF467E).withOpacity(0.25),
+                      color: const Color(0xFFFF467E).withValues(alpha: 0.25),
                       blurRadius: 4.r,
                       offset: Offset(0, 4.h),
                     ),
@@ -105,7 +105,7 @@ class SocialMoodsPage extends StatelessWidget {
                           decoration: BoxDecoration(
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFFFF467E).withOpacity(0.5),
+                                color: const Color(0xFFFF467E).withValues(alpha: 0.5),
                                 blurRadius: 46.5.r,
                                 spreadRadius: 0,
                               ),
@@ -346,7 +346,7 @@ class SocialMoodsPage extends StatelessWidget {
   void _showArVisualDialog(BuildContext context) {
     showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.7),
       builder: (context) => const _MoodVisualDialog(
         moodName: 'Joyful',
         emojiImagePath: 'assets/images/social/ar_visual_emoji.webp',
@@ -396,7 +396,7 @@ class _MoodVisualDialog extends StatelessWidget {
                     decoration: BoxDecoration(
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFF467E).withOpacity(0.5),
+                          color: const Color(0xFFFF467E).withValues(alpha: 0.5),
                           blurRadius: 46.5.r,
                           spreadRadius: 0,
                         ),
@@ -505,7 +505,7 @@ class _FriendMoodItem extends StatelessWidget {
   void _showMoodDialog(BuildContext context) {
     showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.7),
       builder: (context) => _MoodVisualDialog(
         moodName: mood,
         emojiImagePath: emojiImagePath,
@@ -578,7 +578,7 @@ class _FriendMoodItem extends StatelessWidget {
                           style: GoogleFonts.inter(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w400,
-                            color: Colors.white.withOpacity(0.6),
+                            color: Colors.white.withValues(alpha: 0.6),
                             letterSpacing: 0,
                             height: 1.2,
                           ),
@@ -594,7 +594,7 @@ class _FriendMoodItem extends StatelessWidget {
                     style: GoogleFonts.inter(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w400,
-                      color: Colors.white.withOpacity(0.6),
+                      color: Colors.white.withValues(alpha: 0.6),
                       letterSpacing: 0,
                       height: 1.2,
                     ),

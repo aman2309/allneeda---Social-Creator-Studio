@@ -460,7 +460,7 @@ class ChallengeController extends GetxController {
       debugPrint("Message : ${voteMessage.value}");
 
       return false;
-    } catch (e, s) {
+    } catch (e) {
       voteMessage.value = "Something went wrong";
 
 

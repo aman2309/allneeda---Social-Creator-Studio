@@ -38,7 +38,6 @@ import 'package:mr_amani_customer_app/core/services/cross_posting_youtube_servic
 import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/cross_posting_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/post_privacy_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/tag_business_bottom_sheet.dart';
@@ -79,18 +78,12 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
   /// Location from Add Location flow (address for display)
   String? _location;
 
-  /// Location coordinates for backend GeoJSON
-  double? _locationLat;
-  double? _locationLng;
 
   /// Visibility: "Everyone can view this post", "Followers only", etc.
   String _visibility = 'Privacy setting';
 
 
-  Song? _selectedSong;
   List<Friend> _taggedFriends = [];
-  List<SelectedImage> _images = [];
-  List<SelectedVideo> _videos = [];
   final Dio _dio = Dio();
 
   String? _selectedBusiness;
@@ -98,7 +91,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
   String? _selectedBusinessName;
 
   List<String> _hashtags = [];
-  List<String> _links = [];
+  final List<String> _links = [];
 
 
   final ChallengeController controller =
@@ -108,8 +101,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     ChallengePreviewController(),
     permanent: true,
   );
-  final ValidationController validation =
-  Get.put(
+  final ValidationController validation = Get.put(
     ValidationController(),
     tag: "vs_challenge_validation",
   );
@@ -296,7 +288,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       _platforms.where((e) => e.isSelected).map((e) => e.name).toList();
 
   /// Platforms sent as `shareTo` on `POST /api/v2/Reel/create` (connected + checked).
-  List<String> get _shareToForReelCreate => _platforms
+  List<String> get shareToForReelCreate => _platforms
       .where((p) => p.isConnected && p.isSelected)
       .map((p) => p.id)
       .toList();
@@ -364,7 +356,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     }
   }
 
-  void _applyYoutubeConnectionToItem({
+  void applyYoutubeConnectionToItem({
     required CrossPostPlatform item,
     String? userId,
     String? connectionId,
@@ -418,8 +410,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       await loadConnectedPlatforms();
       _syncYoutubeItemFromPlatforms(item);
 
-      if (!item.isConnected) {
-        _applyYoutubeConnectionToItem(
+        if (!item.isConnected) {
+          applyYoutubeConnectionToItem(  
           item: item,
           userId: meta.userId,
           connectionId: meta.connectionId,
@@ -884,7 +876,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                       SizedBox(height: 18.h),
 
                       Divider(
-                        color: Colors.white.withOpacity(0.16),
+                        color: Colors.white.withValues(alpha: 0.16),
                         thickness: 1,
                         height: 1,
                       ),
@@ -1008,7 +1000,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
   }
 
   /// Skips platforms already published via Reel `shareTo` (e.g. tiktok, youtube).
-  List<Map<String, String>> _manualCrossPostTargets(List<String>? shareTo) {
+  List<Map<String, String>> manualCrossPostTargets(List<String>? shareTo) {
     final autoShare = shareTo?.map((e) => e.toLowerCase()).toSet() ?? {};
     return _snapshotCrossPostTargets().where((target) {
       final platform = (target['platform'] ?? '').toLowerCase();
@@ -1023,7 +1015,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
   }
 
   /// Safe cross-post publish (no [BuildContext] — for use after navigation).
-  Future<void> _publishCrossPostInBackground({
+  Future<void> publishCrossPostInBackground({
     required List<Map<String, String>> targets,
     required String caption,
     required String title,
@@ -1110,8 +1102,6 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
   void _clearSelectedLocation() {
     _location = null;
-    _locationLat = null;
-    _locationLng = null;
   }
 
   Future<void> _clearLocationIfPermissionDenied() async {
@@ -1144,8 +1134,6 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     if (result != null && mounted) {
       setState(() {
         _location = result.address;
-        _locationLat = result.latitude;
-        _locationLng = result.longitude;
       });
     }
   }
@@ -1557,12 +1545,12 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Colors.white.withOpacity(0.08),
-                  Colors.white.withOpacity(0.03),
+                  Colors.white.withValues(alpha: 0.08),
+                  Colors.white.withValues(alpha: 0.03),
                 ],
               ),
               borderRadius: BorderRadius.circular(18.r),
-              border: Border.all(color: Colors.white.withOpacity(0.08)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1573,7 +1561,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                     Container(
                       padding: EdgeInsets.all(7.w),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7B61FF).withOpacity(0.18),
+                        color: const Color(0xFF7B61FF).withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(10.r),
                       ),
                       child: Icon(
@@ -1602,7 +1590,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                         vertical: 5.h,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7B61FF).withOpacity(0.15),
+                        color: const Color(0xFF7B61FF).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(30.r),
                       ),
                       child: Text(
@@ -1632,14 +1620,14 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                         vertical: 8.h,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.06),
+                        color: Colors.white.withValues(alpha: 0.06),
                         borderRadius: BorderRadius.circular(40.r),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.08),
+                          color: Colors.white.withValues(alpha: 0.08),
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.15),
+                            color: Colors.black.withValues(alpha: 0.15),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -1654,7 +1642,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                             height: 26.w,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white.withOpacity(0.05),
+                              color: Colors.white.withValues(alpha: 0.05),
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(100.r),
@@ -1801,7 +1789,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                         color: const Color(0xFF2A2A2A),
                         borderRadius: BorderRadius.circular(10.r),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.05),
+                          color: Colors.white.withValues(alpha: 0.05),
                         ),
                       ),
                       child: TextField(
@@ -2220,7 +2208,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                     0,
 
                 mention: _taggedFriends
-                    .map((e) => e.fullName ?? "")
+                    .map((e) => e.fullName)
                     .join(", "),
 
                 link: _links.join(", "),
@@ -2254,8 +2242,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                 children: [
                   SizedBox(height: 12.h),
                   GetBuilder<ValidationController>(
-                    tag: "vs_challenge_validation",
-                    builder: (_) {
+          tag: "vs_challenge_validation",
+          builder: (_) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2383,8 +2371,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                     ),
                   ),
                   GetBuilder<ValidationController>(
-                    tag: "vs_challenge_validation",
-                    builder: (_) {
+          tag: "vs_challenge_validation",
+          builder: (_) {
                       return ValidationText(
                         error: validation.errors.title1,
                       );
@@ -2394,8 +2382,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
 
                   GetBuilder<ValidationController>(
-                    tag: "vs_challenge_validation",
-                    builder: (_) {
+          tag: "vs_challenge_validation",
+          builder: (_) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2524,8 +2512,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                     ),
                   ),
                   GetBuilder<ValidationController>(
-                    tag: "vs_challenge_validation",
-                    builder: (_) {
+          tag: "vs_challenge_validation",
+          builder: (_) {
                       return ValidationText(
                         error: validation.errors.title2,
                       );
