@@ -189,7 +189,6 @@ class SocialMediaLive extends Equatable {
   ];
 }
 
-
 /// Platforms configuration for live stream
 class LivePlatforms extends Equatable {
   const LivePlatforms({

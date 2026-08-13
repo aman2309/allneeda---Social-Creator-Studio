@@ -57,15 +57,11 @@ class _FeedVideoSurfaceState extends State<FeedVideoSurface> {
     try {
       value = widget.controller.value;
     } catch (_) {
-      return const SizedBox.expand(
-        child: ColoredBox(color: Colors.black),
-      );
+      return const SizedBox.expand(child: ColoredBox(color: Colors.black));
     }
 
     if (!value.isInitialized) {
-      return const SizedBox.expand(
-        child: ColoredBox(color: Colors.black),
-      );
+      return const SizedBox.expand(child: ColoredBox(color: Colors.black));
     }
 
     final size = value.size;

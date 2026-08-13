@@ -10,10 +10,6 @@ class InitiateAddMoneyRequest {
   });
 
   Map<String, dynamic> toJson() {
-    return {
-      "amount": amount,
-      "method": method,
-      "currency": currency,
-    };
+    return {"amount": amount, "method": method, "currency": currency};
   }
 }

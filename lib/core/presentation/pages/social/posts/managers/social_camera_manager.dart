@@ -97,7 +97,7 @@ class SocialCameraManager extends ChangeNotifier {
         while (_isFetchingCameras) {
           await Future.delayed(const Duration(milliseconds: 50));
         }
-        
+
         if (_cachedCameras == null || force) {
           _isFetchingCameras = true;
           try {
@@ -168,7 +168,9 @@ class SocialCameraManager extends ChangeNotifier {
         debugPrint('SocialCameraManager: Disposing old camera for switch...');
         await oldController.dispose();
       } catch (e) {
-        debugPrint('SocialCameraManager: Error disposing camera during switch: $e');
+        debugPrint(
+          'SocialCameraManager: Error disposing camera during switch: $e',
+        );
       }
     }
 
@@ -213,7 +215,9 @@ class SocialCameraManager extends ChangeNotifier {
     // If initialization is in progress, wait for it to finish before disposing
     // to avoid CameraX "Observer.onChanged was null" assertion error.
     while (_isInitializing) {
-      debugPrint('SocialCameraManager: Waiting for initialization to finish before disposal...');
+      debugPrint(
+        'SocialCameraManager: Waiting for initialization to finish before disposal...',
+      );
       await Future.delayed(const Duration(milliseconds: 100));
     }
 

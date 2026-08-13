@@ -275,7 +275,9 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
                                       style: GoogleFonts.poppins(
                                         fontSize: 12.sp,
                                         fontWeight: FontWeight.w400,
-                                        color: Colors.white.withValues(alpha: 0.6),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.6,
+                                        ),
                                       ),
                                     ),
                                 ],
@@ -299,7 +301,9 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.orange.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: Colors.orange.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       children: [
@@ -380,10 +384,8 @@ class RestreamPlatformsBottomSheet extends StatelessWidget {
 }
 
 class _CopyableField extends StatefulWidget {
-  const _CopyableField({
-    required this.label,
-    required this.value,
-  }) : isSecret = false;
+  const _CopyableField({required this.label, required this.value})
+    : isSecret = false;
 
   final String label;
   final String value;
@@ -483,7 +485,9 @@ class _CopyableFieldState extends State<_CopyableField> {
                 onTap: _copyToClipboard,
                 child: Icon(
                   _copied ? Icons.check : Icons.copy,
-                  color: _copied ? Colors.green : Colors.white.withValues(alpha: 0.5),
+                  color: _copied
+                      ? Colors.green
+                      : Colors.white.withValues(alpha: 0.5),
                   size: 18.w,
                 ),
               ),

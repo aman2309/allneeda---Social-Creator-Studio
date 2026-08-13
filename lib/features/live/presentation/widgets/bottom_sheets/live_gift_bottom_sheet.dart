@@ -499,7 +499,9 @@ class _GiftCard extends StatelessWidget {
                       onPressed: isSending ? null : onSend,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _accentPink,
-                        disabledBackgroundColor: _accentPink.withValues(alpha: 0.7),
+                        disabledBackgroundColor: _accentPink.withValues(
+                          alpha: 0.7,
+                        ),
                         padding: EdgeInsets.zero,
                         elevation: 0,
                         shape: RoundedRectangleBorder(

@@ -6,10 +6,7 @@ import '../challenge_preview_model.dart';
 class LocalChallengePreviewWidget extends StatelessWidget {
   final ChallengePreviewModel model;
 
-  const LocalChallengePreviewWidget({
-    super.key,
-    required this.model,
-  });
+  const LocalChallengePreviewWidget({super.key, required this.model});
 
   @override
   Widget build(BuildContext context) {
@@ -20,12 +17,9 @@ class LocalChallengePreviewWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// Title
           Text(
-            model.title.isEmpty
-                ? "Best local business review."
-                : model.title,
+            model.title.isEmpty ? "Best local business review." : model.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -37,7 +31,7 @@ class LocalChallengePreviewWidget extends StatelessWidget {
           ),
 
           SizedBox(height: 8.h),
-          if (model.caption.isNotEmpty)...[
+          if (model.caption.isNotEmpty) ...[
             Text(
               model.caption,
               // maxLines: 4,
@@ -52,11 +46,9 @@ class LocalChallengePreviewWidget extends StatelessWidget {
             SizedBox(height: 8.h),
           ],
 
-
           /// Duration
           Row(
             children: [
-
               Container(
                 width: 5.w,
                 height: 5.w,
@@ -85,12 +77,8 @@ class LocalChallengePreviewWidget extends StatelessWidget {
 
           Row(
             children: [
-
               Expanded(
-                child: _ActionChip(
-                  icon: Icons.card_giftcard,
-                  title: "Reward",
-                ),
+                child: _ActionChip(icon: Icons.card_giftcard, title: "Reward"),
               ),
 
               SizedBox(width: 10.w),
@@ -104,12 +92,7 @@ class LocalChallengePreviewWidget extends StatelessWidget {
 
               SizedBox(width: 10.w),
 
-              Expanded(
-                child: _ActionChip(
-                  icon: null,
-                  title: "16/100",
-                ),
-              ),
+              Expanded(child: _ActionChip(icon: null, title: "16/100")),
             ],
           ),
 
@@ -121,9 +104,7 @@ class LocalChallengePreviewWidget extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: Colors.white24,
-              ),
+              border: Border.all(color: Colors.white24),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -145,10 +126,7 @@ class _ActionChip extends StatelessWidget {
   final IconData? icon;
   final String title;
 
-  const _ActionChip({
-    this.icon,
-    required this.title,
-  });
+  const _ActionChip({this.icon, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -157,20 +135,13 @@ class _ActionChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: .12),
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: Colors.white24,
-        ),
+        border: Border.all(color: Colors.white24),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-
           if (icon != null) ...[
-            Icon(
-              icon,
-              color: Colors.white,
-              size: 14.sp,
-            ),
+            Icon(icon, color: Colors.white, size: 14.sp),
             SizedBox(width: 6.w),
           ],
 

@@ -142,30 +142,24 @@ class AppRoutes {
   static const String walletPage = '/walletPage';
   static const String settings = "/settings";
   static const String paymentMethodPage = "/paymentMethodPage";
-  static const String bankAccounts =
-      '/bank-accounts';
-  static const String addBankAccount =
-      '/add-bank-account';
+  static const String bankAccounts = '/bank-accounts';
+  static const String addBankAccount = '/add-bank-account';
 
   static const String bankCards = '/bank-cards';
 
   static const String addBankCard = '/add-bank-card';
-  static const String paymentConnection =
-      '/payment-connection';
+  static const String paymentConnection = '/payment-connection';
   static const String addMoneySuccess = '/addMoneySuccess';
   static const String pinSetupOnboard = '/pin-setup-onboard';
-  static const String createPinEnterPhoneEmail = '/create-pin-enter-phone-email';
+  static const String createPinEnterPhoneEmail =
+      '/create-pin-enter-phone-email';
 
-  static const String createPinOtp =
-      '/create-pin/otp';
-  static const String updatePin =
-      '/update/pin';
+  static const String createPinOtp = '/create-pin/otp';
+  static const String updatePin = '/update/pin';
 
-  static const String createPinSetup =
-      '/create-pin/setup';
+  static const String createPinSetup = '/create-pin/setup';
 
-  static const String pinConfirm =
-      '/create-pin/confirm';
+  static const String pinConfirm = '/create-pin/confirm';
   static const String socialEarningsDetails = '/social/earnings-details';
   static const String socialTransactionDetail = '/social/transaction-detail';
   static const String socialAnalyticsInsights = '/social/analytics-insights';
@@ -183,8 +177,7 @@ class AppRoutes {
   static const String socialPaymentSuccess = '/social/payment-success';
   static const String socialAddCard = '/social/add-card';
   static const walletCoins = "/walletCoins";
-  static const walletTransactions =
-      "/walletTransactions";
+  static const walletTransactions = "/walletTransactions";
   static const String virtualCoinRecharge = '/social/virtual-coin-recharge';
   static const String virtualCoinRechargeSuccess =
       '/social/virtual-coin-recharge-success';

@@ -190,7 +190,8 @@ class LiveViewerRtcController extends ChangeNotifier {
           // buffering/placeholder state, without the misleading "Live
           // Paused" full-screen overlay.
           final isCameraEnabled =
-              reason != RemoteVideoStateReason.remoteVideoStateReasonRemoteMuted;
+              reason !=
+              RemoteVideoStateReason.remoteVideoStateReasonRemoteMuted;
 
           _updateParticipantMediaState(
             remoteUid,
@@ -216,15 +217,18 @@ class LiveViewerRtcController extends ChangeNotifier {
             isMicrophoneMuted: isMicrophoneMuted,
           );
         },
-        onAudioVolumeIndication: (connection, speakers, speakerNumber, totalVolume) {
-          final nowMs = DateTime.now().millisecondsSinceEpoch;
-          for (var speaker in speakers) {
-            final uid = speaker.uid == 0 ? (_localAgoraUid ?? 0) : (speaker.uid ?? 0);
-            if (uid == 0) continue;
-            _speakingTracker.recordVolume(uid, speaker.volume ?? 0, nowMs);
-          }
-          _applySpeakingHysteresis(nowMs, provider);
-        },
+        onAudioVolumeIndication:
+            (connection, speakers, speakerNumber, totalVolume) {
+              final nowMs = DateTime.now().millisecondsSinceEpoch;
+              for (var speaker in speakers) {
+                final uid = speaker.uid == 0
+                    ? (_localAgoraUid ?? 0)
+                    : (speaker.uid ?? 0);
+                if (uid == 0) continue;
+                _speakingTracker.recordVolume(uid, speaker.volume ?? 0, nowMs);
+              }
+              _applySpeakingHysteresis(nowMs, provider);
+            },
         onTokenPrivilegeWillExpire: (connection, token) {
           debugPrint('[LIVE_RTC][TOKEN_EXPIRE_SOON]');
           _renewToken();
@@ -311,7 +315,7 @@ class LiveViewerRtcController extends ChangeNotifier {
           // turned their camera off.
           isCameraEnabled:
               videoReason !=
-                  RemoteVideoStateReason.remoteVideoStateReasonRemoteMuted,
+              RemoteVideoStateReason.remoteVideoStateReasonRemoteMuted,
         );
       }
       if (audioState != null) {

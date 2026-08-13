@@ -64,7 +64,6 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
   /// Location from Add Location flow (address for display)
   String? _location;
 
-
   /// Visibility: "Everyone can view this post", "Followers only", etc.
   String _visibility = 'Privacy setting';
 
@@ -100,10 +99,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
     if (result == null || !mounted) return;
 
-    final tag = result.selected.isNotEmpty
-        ? result.selected.first
-        : null;
-
+    final tag = result.selected.isNotEmpty ? result.selected.first : null;
 
     setState(() {
       _selectedBusinessPlaceId = tag?.googlePlaceId;
@@ -371,20 +367,18 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
           maxLines: null,
 
           maxLength: 50,
-          buildCounter: (
-              BuildContext context, {
+          buildCounter:
+              (
+                BuildContext context, {
                 required int currentLength,
                 required bool isFocused,
                 required int? maxLength,
               }) {
-            return Text(
-              "$currentLength/$maxLength",
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 12.sp,
-              ),
-            );
-          },
+                return Text(
+                  "$currentLength/$maxLength",
+                  style: TextStyle(color: Colors.grey, fontSize: 12.sp),
+                );
+              },
           onChanged: (_) {
             validation.clearTitle();
           },
@@ -455,20 +449,18 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
         TextFormField(
           controller: controller.localDescriptionController,
           maxLength: 300,
-          buildCounter: (
-              BuildContext context, {
+          buildCounter:
+              (
+                BuildContext context, {
                 required int currentLength,
                 required bool isFocused,
                 required int? maxLength,
               }) {
-            return Text(
-              "$currentLength/$maxLength",
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 12.sp,
-              ),
-            );
-          },
+                return Text(
+                  "$currentLength/$maxLength",
+                  style: TextStyle(color: Colors.grey, fontSize: 12.sp),
+                );
+              },
           onChanged: (_) {
             validation.clearDescription();
           },
@@ -1199,7 +1191,6 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     validation.clearImage();
   }
 
-
   void _fillDraftData() {
     if (!widget.isEdit || widget.draft == null) return;
 
@@ -1213,38 +1204,31 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     _location = details.location;
 
     /// ---------------- TITLE ----------------
-    controller.localTitleController.text =
-        details.title ?? "";
+    controller.localTitleController.text = details.title ?? "";
 
     /// ---------------- DESCRIPTION ----------------
-    controller.localDescriptionController.text =
-        details.description ?? "";
+    controller.localDescriptionController.text = details.description ?? "";
 
     /// ---------------- HASHTAG ----------------
-    controller.localHashtagController.text =
-        details.hashtag ?? "";
+    controller.localHashtagController.text = details.hashtag ?? "";
 
     /// ---------------- RULES ----------------
-    controller.localRulesController.text =
-        details.rules ?? "";
+    controller.localRulesController.text = details.rules ?? "";
 
     /// ---------------- REWARD ----------------
-    controller.rewardTitleController.text =
-        details.rewardTitle ?? "";
+    controller.rewardTitleController.text = details.rewardTitle ?? "";
 
-    controller.rewardUsageController.text =
-        details.rewardUsage ?? "";
+    controller.rewardUsageController.text = details.rewardUsage ?? "";
 
     controller.hasReward.value =
         (details.rewardTitle?.trim().isNotEmpty == true) ||
-            (details.rewardUsage?.trim().isNotEmpty == true);
+        (details.rewardUsage?.trim().isNotEmpty == true);
 
     /// ---------------- DURATION ----------------
-    if (details.duration != null &&
-        details.duration!.isNotEmpty) {
+    if (details.duration != null && details.duration!.isNotEmpty) {
       try {
         final item = controller.durationItems.firstWhere(
-              (e) => e["value"] == details.duration,
+          (e) => e["value"] == details.duration,
         );
 
         controller.selectDuration(item);
@@ -1253,8 +1237,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
     /// ---------------- TAG BUSINESS ----------------
     _selectedBusinessName = details.taggedBusiness?.name;
-    _selectedBusinessPlaceId =
-        details.taggedBusiness?.businessId;
+    _selectedBusinessPlaceId = details.taggedBusiness?.businessId;
 
     _selectedBusiness = details.taggedBusiness?.name;
 
@@ -1287,6 +1270,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
       setState(() {});
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1323,9 +1307,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
                   options: const [],
 
-                  mention: _taggedFriends
-                      .map((e) => e.fullName)
-                      .join(", "),
+                  mention: _taggedFriends.map((e) => e.fullName).join(", "),
 
                   link: _links.join(", "),
                 );
@@ -1371,8 +1353,8 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                       },
                     ),
                     GetBuilder<ValidationController>(
-          tag: "local_challenge_validation",
-          builder: (_) {
+                      tag: "local_challenge_validation",
+                      builder: (_) {
                         return ValidationText(error: validation.errors.image);
                       },
                     ),

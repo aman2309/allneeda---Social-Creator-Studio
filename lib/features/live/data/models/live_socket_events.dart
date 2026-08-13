@@ -388,10 +388,7 @@ class LiveGuestLimitUpdatedEvent {
   factory LiveGuestLimitUpdatedEvent.fromJson(Map<String, dynamic> json) {
     final socialMediaLiveId = _asInt(json['socialMediaLiveId']);
     return LiveGuestLimitUpdatedEvent(
-      liveId:
-          json['liveId']?.toString() ??
-          socialMediaLiveId?.toString() ??
-          '',
+      liveId: json['liveId']?.toString() ?? socialMediaLiveId?.toString() ?? '',
       socialMediaLiveId: socialMediaLiveId,
       maxGuestSlots: _asInt(json['maxGuestSlots']) ?? 0,
       version: _asInt(json['version']) ?? 0,

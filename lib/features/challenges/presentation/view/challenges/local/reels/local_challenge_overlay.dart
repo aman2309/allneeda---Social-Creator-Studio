@@ -10,10 +10,7 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/submit_content_bottomsheet.dart';
 
 class LocalChallengeOverlay extends StatelessWidget {
-  const LocalChallengeOverlay({
-    super.key,
-    required this.data,
-  });
+  const LocalChallengeOverlay({super.key, required this.data});
 
   final DashboardFeedItemData data;
 
@@ -156,7 +153,7 @@ class LocalChallengeOverlay extends StatelessWidget {
         Expanded(
           child: _glassChip(
             title:
-            "${data.currentParticipants ?? 0}/${data.maxParticipants ?? 0}",
+                "${data.currentParticipants ?? 0}/${data.maxParticipants ?? 0}",
           ),
         ),
       ],
@@ -171,28 +168,19 @@ class LocalChallengeOverlay extends StatelessWidget {
     final child = ClipRRect(
       borderRadius: BorderRadius.circular(12.r),
       child: BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: 18,
-          sigmaY: 18,
-        ),
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
           height: 40.h,
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: .14),
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: .20),
-            ),
+            border: Border.all(color: Colors.white.withValues(alpha: .20)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                Icon(
-                  icon,
-                  color: Colors.white,
-                  size: 18.sp,
-                ),
+                Icon(icon, color: Colors.white, size: 18.sp),
                 SizedBox(width: 5.w),
               ],
               Flexible(
@@ -237,15 +225,14 @@ class LocalChallengeOverlay extends StatelessWidget {
       },
     );
   }
+
   void _showRulesSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
-        return RulesBottomSheet(
-          rules: data.rules ?? "No rules available.",
-        );
+        return RulesBottomSheet(rules: data.rules ?? "No rules available.");
       },
     );
   }
@@ -256,12 +243,8 @@ class LocalChallengeOverlay extends StatelessWidget {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
-        return SubmitContentBottomSheet(
-          challengeId: data.realPostId ??0,
-        );
+        return SubmitContentBottomSheet(challengeId: data.realPostId ?? 0);
       },
     );
   }
 }
-
-

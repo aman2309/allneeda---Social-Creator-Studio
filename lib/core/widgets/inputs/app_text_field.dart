@@ -97,7 +97,6 @@ class AppTextField extends StatelessWidget {
       ),
     );
 
-
     final Widget inputField = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -266,7 +265,6 @@ class ShortTextField extends StatelessWidget {
         width: 1.w,
       ),
     );
-
 
     final Widget inputField = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

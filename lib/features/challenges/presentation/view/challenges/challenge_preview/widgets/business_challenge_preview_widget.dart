@@ -6,10 +6,7 @@ import '../challenge_preview_model.dart';
 class BusinessChallengePreviewWidget extends StatelessWidget {
   final ChallengePreviewModel model;
 
-  const BusinessChallengePreviewWidget({
-    super.key,
-    required this.model,
-  });
+  const BusinessChallengePreviewWidget({super.key, required this.model});
 
   @override
   Widget build(BuildContext context) {
@@ -20,12 +17,9 @@ class BusinessChallengePreviewWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// TITLE
           Text(
-            model.title.isEmpty
-                ? "Share your business."
-                : model.title,
+            model.title.isEmpty ? "Share your business." : model.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -41,7 +35,6 @@ class BusinessChallengePreviewWidget extends StatelessWidget {
           /// Duration
           Row(
             children: [
-
               Container(
                 width: 5.w,
                 height: 5.w,
@@ -74,9 +67,7 @@ class BusinessChallengePreviewWidget extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: Colors.white24,
-              ),
+              border: Border.all(color: Colors.white24),
             ),
             alignment: Alignment.center,
             child: Text(

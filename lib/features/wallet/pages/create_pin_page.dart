@@ -9,7 +9,6 @@ import 'package:mr_amani_customer_app/core/widgets/inputs/app_phone_field.dart';
 
 import '../controller/wallet_pin_controller.dart';
 
-
 class CreatePinEnterPhoneEmailPage extends StatefulWidget {
   const CreatePinEnterPhoneEmailPage({super.key});
 
@@ -28,11 +27,9 @@ class _CreatePinEnterPhoneEmailPageState
 
   bool isLoading = false;
 
-  final TextEditingController _emailController =
-  TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
 
-  final TextEditingController _phoneController =
-  TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
 
   String _selectedCountryCode = '+1';
 
@@ -72,37 +69,24 @@ class _CreatePinEnterPhoneEmailPageState
 
     FocusScope.of(context).unfocus();
 
-    final controller =
-    context.read<WalletPinController>();
+    final controller = context.read<WalletPinController>();
 
     setState(() {
       isLoading = true;
     });
 
     try {
-      final channel =
-      isPhoneSelected ? 'phone' : 'email';
+      final channel = isPhoneSelected ? 'phone' : 'email';
 
       // Keep same controller state.
       controller.selectChannel(channel);
 
-      debugPrint(
-        '========================================',
-      );
-      debugPrint(
-        '🔐 [CREATE PIN] SEND OTP',
-      );
-      debugPrint(
-        '🔐 Channel: $channel',
-      );
-      debugPrint(
-        '========================================',
-      );
+      debugPrint('========================================');
+      debugPrint('🔐 [CREATE PIN] SEND OTP');
+      debugPrint('🔐 Channel: $channel');
+      debugPrint('========================================');
 
-      final success =
-      await controller.sendOtp(
-        channel: channel,
-      );
+      final success = await controller.sendOtp(channel: channel);
 
       if (!mounted) {
         return;
@@ -110,26 +94,18 @@ class _CreatePinEnterPhoneEmailPageState
 
       if (!success) {
         final message =
-            controller.otpError ??
-                'Unable to send verification code.';
+            controller.otpError ?? 'Unable to send verification code.';
 
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
               content: Text(message),
-              backgroundColor:
-              const Color(0xff252525),
-              behavior:
-              SnackBarBehavior.floating,
-              margin: EdgeInsets.symmetric(
-                horizontal: 20.w,
-                vertical: 20.h,
-              ),
-              shape:
-              RoundedRectangleBorder(
-                borderRadius:
-                BorderRadius.circular(12.r),
+              backgroundColor: const Color(0xff252525),
+              behavior: SnackBarBehavior.floating,
+              margin: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
               ),
             ),
           );
@@ -142,42 +118,20 @@ class _CreatePinEnterPhoneEmailPageState
       // Pass SAME controller instance to OTP page.
       // ==========================================================
 
-      debugPrint(
-        '✅ [CREATE PIN] OTP SENT',
-      );
-      debugPrint(
-        'OTP ID: ${controller.otpId}',
-      );
-      debugPrint(
-        'Masked: ${controller.maskedDestination}',
-      );
-      debugPrint(
-        'Expires: ${controller.expiresInSeconds}',
-      );
-      debugPrint(
-        'DEBUG OTP: ${controller.devCode}',
-      );
+      debugPrint('✅ [CREATE PIN] OTP SENT');
+      debugPrint('OTP ID: ${controller.otpId}');
+      debugPrint('Masked: ${controller.maskedDestination}');
+      debugPrint('Expires: ${controller.expiresInSeconds}');
+      debugPrint('DEBUG OTP: ${controller.devCode}');
 
-      final query =
-      isPhoneSelected
-          ? 'phoneNumber=${Uri.encodeComponent(
-        _phoneController.text.trim(),
-      )}'
-          : 'email=${Uri.encodeComponent(
-        _emailController.text.trim(),
-      )}';
+      final query = isPhoneSelected
+          ? 'phoneNumber=${Uri.encodeComponent(_phoneController.text.trim())}'
+          : 'email=${Uri.encodeComponent(_emailController.text.trim())}';
 
-      context.push(
-        '${AppRoutes.createPinOtp}?$query',
-        extra: controller,
-      );
+      context.push('${AppRoutes.createPinOtp}?$query', extra: controller);
     } catch (e, stackTrace) {
-      debugPrint(
-        '❌ [CREATE PIN] SEND OTP ERROR: $e',
-      );
-      debugPrint(
-        stackTrace.toString(),
-      );
+      debugPrint('❌ [CREATE PIN] SEND OTP ERROR: $e');
+      debugPrint(stackTrace.toString());
 
       if (!mounted) {
         return;
@@ -187,9 +141,7 @@ class _CreatePinEnterPhoneEmailPageState
         ..hideCurrentSnackBar()
         ..showSnackBar(
           const SnackBar(
-            content: Text(
-              'Something went wrong. Please try again.',
-            ),
+            content: Text('Something went wrong. Please try again.'),
           ),
         );
     } finally {
@@ -212,36 +164,28 @@ class _CreatePinEnterPhoneEmailPageState
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 18.w,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 18.w),
           child: Column(
             children: [
               _buildHeader(context),
 
               Expanded(
                 child: SingleChildScrollView(
-                  physics:
-                  const BouncingScrollPhysics(),
+                  physics: const BouncingScrollPhysics(),
                   child: Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: 15.h),
 
                       // ==================================================
                       // TITLE
                       // ==================================================
-
                       Text(
                         "Verify it's you",
-                        style:
-                        AppTypography.bodyMedium
-                            .copyWith(
+                        style: AppTypography.bodyMedium.copyWith(
                           color: Colors.white,
                           fontSize: 20.sp,
-                          fontWeight:
-                          FontWeight.w700,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
 
@@ -250,22 +194,18 @@ class _CreatePinEnterPhoneEmailPageState
                       // ==================================================
                       // DESCRIPTION
                       // ==================================================
-
                       Text.rich(
                         TextSpan(
                           children: [
                             TextSpan(
                               text:
-                              "To continue, please verify the email address or phone"
+                                  "To continue, please verify the email address or phone"
                                   "number that you signed up with so we can confirm the"
                                   "Allneeda account  ",
                             ),
-
                           ],
                         ),
-                        style:
-                        AppTypography.bodyMedium
-                            .copyWith(
+                        style: AppTypography.bodyMedium.copyWith(
                           color: Colors.white54,
                           fontSize: 12.sp,
                           height: 1.5,
@@ -277,7 +217,6 @@ class _CreatePinEnterPhoneEmailPageState
                       // ==================================================
                       // PHONE / EMAIL
                       // ==================================================
-
                       _buildVerificationTabs(),
 
                       SizedBox(height: 40.h),
@@ -285,25 +224,18 @@ class _CreatePinEnterPhoneEmailPageState
                       // ==================================================
                       // PHONE
                       // ==================================================
-
                       if (isPhoneSelected) ...[
                         Center(
                           child: SizedBox(
                             width: double.infinity,
-                            child:
-                            AppPhoneField(
+                            child: AppPhoneField(
                               label: null,
-                              hintText:
-                              '+01234567895',
-                              controller:
-                              _phoneController,
-                              initialCountryCode:
-                              _selectedCountryCode,
-                              onCountryCodeChanged:
-                                  (code) {
+                              hintText: '+01234567895',
+                              controller: _phoneController,
+                              initialCountryCode: _selectedCountryCode,
+                              onCountryCodeChanged: (code) {
                                 setState(() {
-                                  _selectedCountryCode =
-                                      code;
+                                  _selectedCountryCode = code;
                                 });
                               },
                               onChanged: (value) {
@@ -313,78 +245,48 @@ class _CreatePinEnterPhoneEmailPageState
                               },
                               height: 48.h,
                               useLightTheme: true,
-                              errorText:
-                              _phoneError,
+                              errorText: _phoneError,
                             ),
                           ),
                         ),
                       ]
-
                       // ==================================================
                       // EMAIL
                       // ==================================================
-
                       else ...[
                         Center(
                           child: SizedBox(
                             width: double.infinity,
                             height: 48.h,
                             child: TextField(
-                              controller:
-                              _emailController,
-                              keyboardType:
-                              TextInputType
-                                  .emailAddress,
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
                               onChanged: (value) {
-                                setState(() {
-                                });
+                                setState(() {});
                               },
-                              style:
-                              const TextStyle(
-                                color: Colors.white,
-                              ),
-                              decoration:
-                              InputDecoration(
-                                hintText:
-                                "Enter your email",
-                                hintStyle:
-                                TextStyle(
-                                  color:
-                                  Colors.white54,
+                              style: const TextStyle(color: Colors.white),
+                              decoration: InputDecoration(
+                                hintText: "Enter your email",
+                                hintStyle: TextStyle(
+                                  color: Colors.white54,
                                   fontSize: 16.sp,
                                 ),
                                 filled: true,
-                                fillColor:
-                                Colors.black,
-                                contentPadding:
-                                EdgeInsets
-                                    .symmetric(
-                                  horizontal:
-                                  20.w,
+                                fillColor: Colors.black,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 20.w,
                                   vertical: 0,
                                 ),
-                                enabledBorder:
-                                OutlineInputBorder(
-                                  borderRadius:
-                                  BorderRadius
-                                      .circular(
-                                      9.104.r),
-                                  borderSide:
-                                  const BorderSide(
-                                    color: Color(
-                                        0xFF2B2B2B),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(9.104.r),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF2B2B2B),
                                   ),
                                 ),
-                                focusedBorder:
-                                OutlineInputBorder(
-                                  borderRadius:
-                                  BorderRadius
-                                      .circular(
-                                      9.104.r),
-                                  borderSide:
-                                  const BorderSide(
-                                    color: Color(
-                                        0xFF444444),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(9.104.r),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF444444),
                                   ),
                                 ),
                               ),
@@ -399,92 +301,56 @@ class _CreatePinEnterPhoneEmailPageState
                       // CONTINUE
                       // EXACT LOGIN STYLE
                       // ==================================================
-
                       Container(
                         width: double.infinity,
                         height: 52.h,
-                        decoration:
-                        BoxDecoration(
-                          borderRadius:
-                          BorderRadius
-                              .circular(
-                              16.r),
-                          gradient:
-                          const LinearGradient(
-                            begin: Alignment
-                                .centerLeft,
-                            end: Alignment
-                                .centerRight,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16.r),
+                          gradient: const LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
                             colors: [
                               Color(0xFF299FF1),
                               Color(0xFFB33BC2),
                               Color(0xFFF9246B),
                             ],
-                            stops: [
-                              0.0,
-                              0.5,
-                              1.0,
-                            ],
+                            stops: [0.0, 0.5, 1.0],
                           ),
                         ),
                         child: Material(
-                          color:
-                          Colors.transparent,
+                          color: Colors.transparent,
                           child: InkWell(
-                            borderRadius:
-                            BorderRadius
-                                .circular(
-                                16.r),
-                            onTap:
-                            isLoading
-                                ? null
-                                : _continue,
+                            borderRadius: BorderRadius.circular(16.r),
+                            onTap: isLoading ? null : _continue,
                             child: Center(
                               child: isLoading
                                   ? SizedBox(
-                                width:
-                                20.w,
-                                height:
-                                20.h,
-                                child:
-                                const CircularProgressIndicator(
-                                  strokeWidth:
-                                  2,
-                                  color:
-                                  Colors.white,
-                                ),
-                              )
+                                      width: 20.w,
+                                      height: 20.h,
+                                      child: const CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
                                   : Row(
-                                mainAxisSize:
-                                MainAxisSize
-                                    .min,
-                                children: [
-                                  Text(
-                                    "Continue",
-                                    style:
-                                    TextStyle(
-                                      fontSize:
-                                      16.sp,
-                                      fontWeight:
-                                      FontWeight
-                                          .w600,
-                                      color:
-                                      Colors.white,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          "Continue",
+                                          style: TextStyle(
+                                            fontSize: 16.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        SizedBox(width: 12.w),
+                                        Icon(
+                                          Icons.arrow_forward_rounded,
+                                          color: Colors.white,
+                                          size: 22.sp,
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                  SizedBox(
-                                      width:
-                                      12.w),
-                                  Icon(
-                                    Icons
-                                        .arrow_forward_rounded,
-                                    color:
-                                    Colors.white,
-                                    size:
-                                    22.sp,
-                                  ),
-                                ],
-                              ),
                             ),
                           ),
                         ),
@@ -506,41 +372,30 @@ class _CreatePinEnterPhoneEmailPageState
   // HEADER
   // ============================================================
 
-  Widget _buildHeader(
-      BuildContext context) {
+  Widget _buildHeader(BuildContext context) {
     return SizedBox(
       height: 70.h,
       child: Stack(
         alignment: Alignment.center,
         children: [
           Align(
-            alignment:
-            Alignment.centerLeft,
+            alignment: Alignment.centerLeft,
             child: GestureDetector(
-              behavior:
-              HitTestBehavior.opaque,
+              behavior: HitTestBehavior.opaque,
               onTap: () {
-                FocusScope.of(context)
-                    .unfocus();
+                FocusScope.of(context).unfocus();
                 context.pop();
               },
-              child: Icon(
-                Icons.arrow_back,
-                color: Colors.white,
-                size: 25.w,
-              ),
+              child: Icon(Icons.arrow_back, color: Colors.white, size: 25.w),
             ),
           ),
 
           Text(
             "Create PIN",
-            style:
-            AppTypography.bodyMedium
-                .copyWith(
+            style: AppTypography.bodyMedium.copyWith(
               color: Colors.white,
               fontSize: 20.sp,
-              fontWeight:
-              FontWeight.w700,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -558,11 +413,9 @@ class _CreatePinEnterPhoneEmailPageState
         // ==========================================================
         // PHONE
         // ==========================================================
-
         Expanded(
           child: GestureDetector(
-            behavior:
-            HitTestBehavior.opaque,
+            behavior: HitTestBehavior.opaque,
             onTap: () {
               if (!isPhoneSelected) {
                 setState(() {
@@ -574,9 +427,7 @@ class _CreatePinEnterPhoneEmailPageState
               children: [
                 Icon(
                   Icons.phone_outlined,
-                  color: isPhoneSelected
-                      ? Colors.white
-                      : Colors.white54,
+                  color: isPhoneSelected ? Colors.white : Colors.white54,
                   size: 28.w,
                 ),
 
@@ -584,16 +435,10 @@ class _CreatePinEnterPhoneEmailPageState
 
                 Text(
                   "Phone number",
-                  style:
-                  AppTypography
-                      .bodyMedium
-                      .copyWith(
-                    color: isPhoneSelected
-                        ? Colors.white
-                        : Colors.white54,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: isPhoneSelected ? Colors.white : Colors.white54,
                     fontSize: 14.sp,
-                    fontWeight:
-                    isPhoneSelected
+                    fontWeight: isPhoneSelected
                         ? FontWeight.w700
                         : FontWeight.w400,
                   ),
@@ -608,11 +453,9 @@ class _CreatePinEnterPhoneEmailPageState
         // ==========================================================
         // EMAIL
         // ==========================================================
-
         Expanded(
           child: GestureDetector(
-            behavior:
-            HitTestBehavior.opaque,
+            behavior: HitTestBehavior.opaque,
             onTap: () {
               if (isPhoneSelected) {
                 setState(() {
@@ -624,9 +467,7 @@ class _CreatePinEnterPhoneEmailPageState
               children: [
                 Icon(
                   Icons.mail_outline,
-                  color: !isPhoneSelected
-                      ? Colors.white
-                      : Colors.white54,
+                  color: !isPhoneSelected ? Colors.white : Colors.white54,
                   size: 28.w,
                 ),
 
@@ -634,16 +475,10 @@ class _CreatePinEnterPhoneEmailPageState
 
                 Text(
                   "Email",
-                  style:
-                  AppTypography
-                      .bodyMedium
-                      .copyWith(
-                    color: !isPhoneSelected
-                        ? Colors.white
-                        : Colors.white54,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: !isPhoneSelected ? Colors.white : Colors.white54,
                     fontSize: 16.sp,
-                    fontWeight:
-                    !isPhoneSelected
+                    fontWeight: !isPhoneSelected
                         ? FontWeight.w700
                         : FontWeight.w400,
                   ),

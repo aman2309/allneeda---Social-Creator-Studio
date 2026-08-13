@@ -718,7 +718,10 @@ class AddMoreTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFF2B2B2B),
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.1), width: 1.w),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.1),
+            width: 1.w,
+          ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -860,7 +863,7 @@ class _GalleryMediaThumbnail extends StatelessWidget {
               Positioned.fill(
                 child: Container(
                   decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                 ),

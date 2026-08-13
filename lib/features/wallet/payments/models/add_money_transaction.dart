@@ -31,12 +31,10 @@ class AddMoneyTransaction {
     required this.createdAt,
   });
 
-  factory AddMoneyTransaction.fromJson(
-      Map<String, dynamic> json) {
+  factory AddMoneyTransaction.fromJson(Map<String, dynamic> json) {
     return AddMoneyTransaction(
       id: json["_id"] ?? "",
-      walletTransactionId:
-      json["walletTransaction_id"] ?? 0,
+      walletTransactionId: json["walletTransaction_id"] ?? 0,
       userId: json["user_id"] ?? 0,
       type: json["type"] ?? "",
       category: json["category"] ?? "",

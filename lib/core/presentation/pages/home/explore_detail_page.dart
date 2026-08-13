@@ -423,7 +423,9 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                                             color: Colors.white,
                                             width: 1.w,
                                           ),
-                                          color: Colors.black.withValues(alpha: 0.51),
+                                          color: Colors.black.withValues(
+                                            alpha: 0.51,
+                                          ),
                                         ),
                                         child: Center(
                                           child: Text(
@@ -475,7 +477,9 @@ class _ExploreDetailDialogState extends State<ExploreDetailDialog> {
                                             color: Colors.white,
                                             width: 1.w,
                                           ),
-                                          color: Colors.black.withValues(alpha: 0.51),
+                                          color: Colors.black.withValues(
+                                            alpha: 0.51,
+                                          ),
                                         ),
                                         child: Center(
                                           child: Text(
@@ -1110,7 +1114,9 @@ class _ExploreReelDetailDialogState extends State<ExploreReelDetailDialog> {
                                         borderRadius: BorderRadius.circular(
                                           10.r,
                                         ),
-                                        color: Colors.black.withValues(alpha: 0.26),
+                                        color: Colors.black.withValues(
+                                          alpha: 0.26,
+                                        ),
                                       ),
                                       child: _isFollowLoading
                                           ? SizedBox(
@@ -1524,7 +1530,9 @@ class _RatingButtonState extends State<_RatingButton> {
                                     hintStyle: AppTypography.bodyMedium
                                         .copyWith(
                                           fontSize: 12.sp,
-                                          color: Colors.white.withValues(alpha: 0.6),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.6,
+                                          ),
                                           fontWeight: FontWeight.w500,
                                         ),
                                     border: UnderlineInputBorder(
@@ -1553,7 +1561,9 @@ class _RatingButtonState extends State<_RatingButton> {
                                     ),
                                     disabledBorder: UnderlineInputBorder(
                                       borderSide: BorderSide(
-                                        color: Colors.white.withValues(alpha: 0.5),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.5,
+                                        ),
                                         width: 1.w,
                                       ),
                                     ),

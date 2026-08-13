@@ -48,8 +48,6 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';
 import 'package:mr_amani_customer_app/features/reel_draft/data/models/reel_draft_model.dart';
 
-
-
 /// Page for creating a post after selecting media (images or videos)
 class socialCreateVsChallenge extends StatefulWidget {
   const socialCreateVsChallenge({
@@ -70,18 +68,16 @@ class socialCreateVsChallenge extends StatefulWidget {
   final int? reelDraftPostId;
 
   @override
-  State<socialCreateVsChallenge> createState() => _socialCreateVsChallengeState();
+  State<socialCreateVsChallenge> createState() =>
+      _socialCreateVsChallengeState();
 }
 
 class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
-
   /// Location from Add Location flow (address for display)
   String? _location;
 
-
   /// Visibility: "Everyone can view this post", "Followers only", etc.
   String _visibility = 'Privacy setting';
-
 
   List<Friend> _taggedFriends = [];
   final Dio _dio = Dio();
@@ -93,9 +89,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
   List<String> _hashtags = [];
   final List<String> _links = [];
 
-
-  final ChallengeController controller =
-  Get.put(ChallengeController());
+  final ChallengeController controller = Get.put(ChallengeController());
 
   final previewController = Get.put(
     ChallengePreviewController(),
@@ -105,7 +99,6 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     ValidationController(),
     tag: "vs_challenge_validation",
   );
-
 
   static const String _appCallbackScheme = 'allneeda';
 
@@ -118,10 +111,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
   static String get _connectionsApi => ApiEndpoints.crossPostingConnections;
 
-
   Future<void> loadConnectedPlatforms() async {
     try {
-
       final mongoId = await TokenStorage.getMongoUserId();
 
       print("CONNECTED PLATFORM USER ID => $mongoId");
@@ -181,7 +172,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
         try {
           final existing = _platforms.firstWhere(
-                (e) => e.id.toLowerCase().trim() == platform,
+            (e) => e.id.toLowerCase().trim() == platform,
           );
 
           print("MATCHED PLATFORM => ${existing.name}");
@@ -197,8 +188,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
           print(
             "PLATFORM UPDATED => "
-                "isConnected=${existing.isConnected}, "
-                "isSelected=${existing.isSelected}",
+            "isConnected=${existing.isConnected}, "
+            "isSelected=${existing.isSelected}",
           );
 
           /// ADD TO SELECTED IDS
@@ -329,20 +320,14 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
   }) async {
     switch (item.id) {
       case 'facebook':
-
         break;
       case 'instagram':
-
         break;
       case 'x':
         await connectX(context: context, item: item, refreshUi: refreshUi);
         break;
       case 'tiktok':
-        await connectTikTok(
-          context: context,
-          item: item,
-          refreshUi: refreshUi,
-        );
+        await connectTikTok(context: context, item: item, refreshUi: refreshUi);
         break;
       case 'youtube':
         await connectYouTube(
@@ -379,7 +364,9 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       final synced = _platforms.firstWhere((e) => e.id == 'youtube');
       item.isConnected = synced.isConnected;
       item.isSelected = synced.isSelected;
-      item.meta = synced.meta != null ? Map<String, dynamic>.from(synced.meta!) : null;
+      item.meta = synced.meta != null
+          ? Map<String, dynamic>.from(synced.meta!)
+          : null;
       if (synced.isSelected && !selectedPlatformIds.contains(item.id)) {
         selectedPlatformIds.add(item.id);
       }
@@ -410,8 +397,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       await loadConnectedPlatforms();
       _syncYoutubeItemFromPlatforms(item);
 
-        if (!item.isConnected) {
-          applyYoutubeConnectionToItem(  
+      if (!item.isConnected) {
+        applyYoutubeConnectionToItem(
           item: item,
           userId: meta.userId,
           connectionId: meta.connectionId,
@@ -450,18 +437,15 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       item.isConnecting = true;
       refreshUi();
 
-      final authUrl =
-      Uri.parse(
-        'https://api.instagram.com/oauth/authorize',
-      )
+      final authUrl = Uri.parse('https://api.instagram.com/oauth/authorize')
           .replace(
-        queryParameters: {
-          'client_id': _instagramClientId,
-          'redirect_uri': _instagramRedirectUri,
-          'response_type': 'code',
-          'scope': 'user_profile,user_media',
-        },
-      )
+            queryParameters: {
+              'client_id': _instagramClientId,
+              'redirect_uri': _instagramRedirectUri,
+              'response_type': 'code',
+              'scope': 'user_profile,user_media',
+            },
+          )
           .toString();
 
       print('INSTAGRAM AUTH URL => $authUrl');
@@ -618,7 +602,9 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       final synced = _platforms.firstWhere((e) => e.id == 'tiktok');
       item.isConnected = synced.isConnected;
       item.isSelected = synced.isSelected;
-      item.meta = synced.meta != null ? Map<String, dynamic>.from(synced.meta!) : null;
+      item.meta = synced.meta != null
+          ? Map<String, dynamic>.from(synced.meta!)
+          : null;
       if (synced.isSelected && !selectedPlatformIds.contains(item.id)) {
         selectedPlatformIds.add(item.id);
       }
@@ -717,7 +703,9 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       final synced = _platforms.firstWhere((e) => e.id == 'x');
       item.isConnected = synced.isConnected;
       item.isSelected = synced.isSelected;
-      item.meta = synced.meta != null ? Map<String, dynamic>.from(synced.meta!) : null;
+      item.meta = synced.meta != null
+          ? Map<String, dynamic>.from(synced.meta!)
+          : null;
       if (synced.isSelected && !selectedPlatformIds.contains(item.id)) {
         selectedPlatformIds.add(item.id);
       }
@@ -798,7 +786,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
             final bool allSelected =
                 selectablePlatforms.isNotEmpty &&
-                    selectablePlatforms.every((e) => e.isSelected);
+                selectablePlatforms.every((e) => e.isSelected);
 
             void toggleSelectAll() {
               final newValue = !allSelected;
@@ -889,10 +877,9 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                           child: Column(
                             children: [
                               ...localPlatforms.map(
-                                    (item) => CrossPostTile(
+                                (item) => CrossPostTile(
                                   platform: item,
                                   onTap: () {
-
                                     final canToggle = item.isConnected;
 
                                     if (!canToggle) return;
@@ -903,13 +890,13 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
                                   onConnect: !item.isConnected
                                       ? () async {
-                                    await _connectPlatform(
-                                      context: context,
-                                      item: item,
-                                      refreshUi: () =>
-                                          setModalState(() {}),
-                                    );
-                                  }
+                                          await _connectPlatform(
+                                            context: context,
+                                            item: item,
+                                            refreshUi: () =>
+                                                setModalState(() {}),
+                                          );
+                                        }
                                       : null,
                                 ),
                               ),
@@ -977,7 +964,6 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     );
   }
 
-
   /// Selected external platforms with a valid OAuth connection.
   List<Map<String, String>> _buildCrossPostTargets() {
     final targets = <Map<String, String>>[];
@@ -985,10 +971,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       if (!platform.isSelected || !platform.isConnected) continue;
       final connectionId = platform.meta?['connectionId']?.toString();
       if (connectionId == null || connectionId.isEmpty) continue;
-      targets.add({
-        'platform': platform.id,
-        'connectionId': connectionId,
-      });
+      targets.add({'platform': platform.id, 'connectionId': connectionId});
     }
     return targets;
   }
@@ -1052,9 +1035,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
     if (result == null || !mounted) return;
 
-    final tag = result.selected.isNotEmpty
-        ? result.selected.first
-        : null;
+    final tag = result.selected.isNotEmpty ? result.selected.first : null;
 
     debugPrint("========== BUSINESS SELECT ==========");
     debugPrint("Selected Name      : ${tag?.name}");
@@ -1072,18 +1053,15 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
           : null;
     });
   }
+
   @override
   void initState() {
     super.initState();
     loadConnectedPlatforms();
 
-
     if (widget.isEdit && widget.draft != null) {
       _fillDraftData();
     }
-
-
-
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _clearLocationIfPermissionDenied();
@@ -1142,8 +1120,6 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
-
         Wrap(
           spacing: 8.w,
           runSpacing: 8.h,
@@ -1164,11 +1140,12 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                 FocusScope.of(context).requestFocus(FocusNode());
 
                 controller.vsHashtagController.text =
-                "${controller.vsHashtagController.text.trim()} #";
+                    "${controller.vsHashtagController.text.trim()} #";
 
-                controller.vsHashtagController.selection = TextSelection.collapsed(
-                  offset: controller.vsHashtagController.text.length,
-                );
+                controller.vsHashtagController.selection =
+                    TextSelection.collapsed(
+                      offset: controller.vsHashtagController.text.length,
+                    );
               },
             ),
 
@@ -1182,9 +1159,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
             _buildActionChip(
               icon: Icons.link,
-              label: _links.isEmpty
-                  ? 'Link'
-                  : '${_links.length} links',
+              label: _links.isEmpty ? 'Link' : '${_links.length} links',
               onTap: _showLinkBottomSheet,
             ),
           ],
@@ -1195,17 +1170,11 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
             onTap: _pickLocation,
             child: Container(
               width: double.infinity,
-              padding: EdgeInsets.symmetric(
-                horizontal: 16.w,
-                vertical: 14.h,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
               decoration: BoxDecoration(
                 color: const Color(0xFF1A1A1A),
                 borderRadius: BorderRadius.circular(18.r),
-                border: Border.all(
-                  color: const Color(0xFF303030),
-                  width: 1,
-                ),
+                border: Border.all(color: const Color(0xFF303030), width: 1),
               ),
               child: Row(
                 children: [
@@ -1261,13 +1230,14 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
               children: _taggedFriends
                   .map(
                     (friend) => Padding(
-                  padding: EdgeInsets.only(right: 7.w),
-                  child: CreatePostTagPill(
-                    label: friend.fullName,
-                    onRemove: () => _removeTaggedFriend(friend),
-                  ),
-                ),
-              ).toList(),
+                      padding: EdgeInsets.only(right: 7.w),
+                      child: CreatePostTagPill(
+                        label: friend.fullName,
+                        onRemove: () => _removeTaggedFriend(friend),
+                      ),
+                    ),
+                  )
+                  .toList(),
             ),
           ),
         ],
@@ -1284,10 +1254,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                 decoration: BoxDecoration(
                   color: const Color(0xFF1A1A1A),
                   borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: const Color(0xFF303030),
-                    width: 1,
-                  ),
+                  border: Border.all(color: const Color(0xFF303030), width: 1),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1316,18 +1283,13 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
           tag: "vs_challenge_validation",
           builder: (_) {
             return CaptionSection(
-              captionController:
-              controller.vsCaptionController,
-              hashtagController:
-              controller.vsHashtagController,
-              captionError:
-              validation.errors.caption,
+              captionController: controller.vsCaptionController,
+              hashtagController: controller.vsHashtagController,
+              captionError: validation.errors.caption,
 
-              onCaptionChanged:
-              validation.clearCaption,
+              onCaptionChanged: validation.clearCaption,
 
               onHashtagChanged: () {},
-
             );
           },
         ),
@@ -1346,61 +1308,51 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
               ),
               TextSpan(
                 text: "*",
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 18.sp,
-                ),
+                style: TextStyle(color: Colors.red, fontSize: 18.sp),
               ),
             ],
           ),
         ),
         SizedBox(height: 8.h),
-        Obx(
-              () {
-            Map<String, String>? selectedItem;
+        Obx(() {
+          Map<String, String>? selectedItem;
 
-            if (controller.selectedDuration.value.isNotEmpty) {
-              try {
-                selectedItem = controller.durationItems.firstWhere(
-                      (e) => e["title"] == controller.selectedDuration.value,
-                );
-              } catch (_) {
-                selectedItem = null;
-              }
+          if (controller.selectedDuration.value.isNotEmpty) {
+            try {
+              selectedItem = controller.durationItems.firstWhere(
+                (e) => e["title"] == controller.selectedDuration.value,
+              );
+            } catch (_) {
+              selectedItem = null;
             }
+          }
 
-            return AppDropdown<Map<String, String>>(
-              items: controller.durationItems,
+          return AppDropdown<Map<String, String>>(
+            items: controller.durationItems,
 
-              value: selectedItem,
+            value: selectedItem,
 
-              hint: "Select challenge duration",
+            hint: "Select challenge duration",
 
-              maxHeight: 260.h,
+            maxHeight: 260.h,
 
-              itemBuilder: (item) {
-                return Text(
-                  item["title"] ?? "",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16.sp,
-                  ),
-                );
-              },
+            itemBuilder: (item) {
+              return Text(
+                item["title"] ?? "",
+                style: TextStyle(color: Colors.white, fontSize: 16.sp),
+              );
+            },
 
-              onChanged: (item) {
-                controller.selectDuration(item);
-                validation.clearDuration();
-              },
-            );
-          },
-        ),
+            onChanged: (item) {
+              controller.selectDuration(item);
+              validation.clearDuration();
+            },
+          );
+        }),
         GetBuilder<ValidationController>(
           tag: "vs_challenge_validation",
           builder: (_) {
-            return ValidationText(
-              error: validation.errors.duration,
-            );
+            return ValidationText(error: validation.errors.duration);
           },
         ),
         SizedBox(height: 15.h),
@@ -1418,7 +1370,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                       color: _selectedBusiness == null
                           ? Colors.white
                           : Colors.white,
-                      fontSize: 14.sp,fontWeight: FontWeight.bold
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -1453,13 +1406,13 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                     _visibility = "Only you";
                     break;
                   case PostVisibility.everyone:
-                  // TODO: Handle this case.
+                    // TODO: Handle this case.
                     throw UnimplementedError();
                   case PostVisibility.friends:
-                  // TODO: Handle this case.
+                    // TODO: Handle this case.
                     throw UnimplementedError();
                   case PostVisibility.onlyYou:
-                  // TODO: Handle this case.
+                    // TODO: Handle this case.
                     throw UnimplementedError();
                 }
               });
@@ -1474,7 +1427,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                     _visibility,
                     style: AppTypography.bodyMedium.copyWith(
                       color: Colors.white,
-                      fontSize: 14.sp,fontWeight: FontWeight.bold
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -1505,7 +1459,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                   'More options',
                   style: AppTypography.bodyMedium.copyWith(
                     color: Colors.white,
-                    fontSize: 14.sp,fontWeight: FontWeight.bold
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 const Spacer(),
@@ -1527,7 +1482,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                   'Cross-posting',
                   style: AppTypography.bodyMedium.copyWith(
                     color: Colors.white,
-                    fontSize: 15.sp,fontWeight: FontWeight.bold
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 const Spacer(),
@@ -1564,11 +1520,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                         color: const Color(0xFF7B61FF).withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(10.r),
                       ),
-                      child: Icon(
-                        Icons.share,
-                        color: Colors.white,
-                        size: 16.w,
-                      ),
+                      child: Icon(Icons.share, color: Colors.white, size: 16.w),
                     ),
 
                     SizedBox(width: 10.w),
@@ -1615,65 +1567,65 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                       .where((e) => e.isSelected)
                       .map(
                         (e) => Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 8.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(40.r),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 8.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(40.r),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.08),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.15),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              /// SOCIAL ICON
+                              Container(
+                                width: 26.w,
+                                height: 26.w,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white.withValues(alpha: 0.05),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(100.r),
+                                  child: Image.asset(e.icon, fit: BoxFit.cover),
+                                ),
+                              ),
+
+                              SizedBox(width: 8.w),
+
+                              /// SOCIAL NAME
+                              Text(
+                                e.name,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+
+                              SizedBox(width: 6.w),
+
+                              /// CHECK ICON
+                              Icon(
+                                Icons.check_circle,
+                                color: const Color(0xFF7B61FF),
+                                size: 16.w,
+                              ),
+                            ],
+                          ),
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.15),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          /// SOCIAL ICON
-                          Container(
-                            width: 26.w,
-                            height: 26.w,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white.withValues(alpha: 0.05),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(100.r),
-                              child: Image.asset(e.icon, fit: BoxFit.cover),
-                            ),
-                          ),
-
-                          SizedBox(width: 8.w),
-
-                          /// SOCIAL NAME
-                          Text(
-                            e.name,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-
-                          SizedBox(width: 6.w),
-
-                          /// CHECK ICON
-                          Icon(
-                            Icons.check_circle,
-                            color: const Color(0xFF7B61FF),
-                            size: 16.w,
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
+                      )
                       .toList(),
                 ),
               ],
@@ -1698,19 +1650,12 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
         decoration: BoxDecoration(
           color: const Color(0xFF151515),
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(
-            color: const Color(0xFF303030),
-            width: 1,
-          ),
+          border: Border.all(color: const Color(0xFF303030), width: 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              color: Colors.white,
-              size: 14.sp,
-            ),
+            Icon(icon, color: Colors.white, size: 14.sp),
             SizedBox(width: 4.w),
             Text(
               label,
@@ -1867,7 +1812,6 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     );
   }
 
-
   Future<void> _showTagFriendsBottomSheet(BuildContext context) async {
     final selected = await TagFriendsBottomSheet.show(
       context,
@@ -1891,8 +1835,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       "Please upload second image",
     );
 
-    if (validation.errors.image1 != null ||
-        validation.errors.image2 != null) {
+    if (validation.errors.image1 != null || validation.errors.image2 != null) {
       isValid = false;
     }
 
@@ -1900,6 +1843,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
     return isValid;
   }
+
   bool _validateVsPost() {
     validation.clearAll();
 
@@ -1949,14 +1893,12 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
   }
 
   Future<void> _submitVsChallenge() async {
-
     FocusScope.of(context).unfocus();
     if (!_validateVsPost()) {
       return;
     }
 
     final request = CreateChallengeRequest(
-
       challengeType: "VSChallenge",
 
       vsItem1: VsItemRequest(
@@ -1977,26 +1919,19 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
       allowReuse: controller.moreOptions.value.allowReuse,
 
-      aiGeneratedContent:
-      controller.moreOptions.value.aiGeneratedContent,
+      aiGeneratedContent: controller.moreOptions.value.aiGeneratedContent,
 
-      saveToDevice:
-      controller.moreOptions.value.saveToDevice,
+      saveToDevice: controller.moreOptions.value.saveToDevice,
 
-      saveWithWatermark:
-      controller.moreOptions.value.saveWithWatermark,
+      saveWithWatermark: controller.moreOptions.value.saveWithWatermark,
 
-      privacy:
-      controller.postPrivacy.value.apiValue,
+      privacy: controller.postPrivacy.value.apiValue,
       crossPost: false,
       challengeCategory: "trending",
 
       taggedBusiness: _selectedBusinessName == null
           ? null
-          : TaggedBusinessRequest(
-        name: _selectedBusinessName!,
-
-      ),
+          : TaggedBusinessRequest(name: _selectedBusinessName!),
       isDraft: false,
     );
 
@@ -2010,6 +1945,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       }
     }
   }
+
   Future<void> _saveVsDraft() async {
     FocusScope.of(context).unfocus();
     if (!_validateVsDraft()) {
@@ -2017,7 +1953,6 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     }
 
     final request = CreateChallengeRequest(
-
       challengeType: "VSChallenge",
 
       vsItem1: VsItemRequest(
@@ -2038,42 +1973,31 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
       allowReuse: controller.moreOptions.value.allowReuse,
 
-      aiGeneratedContent:
-      controller.moreOptions.value.aiGeneratedContent,
+      aiGeneratedContent: controller.moreOptions.value.aiGeneratedContent,
 
-      saveToDevice:
-      controller.moreOptions.value.saveToDevice,
+      saveToDevice: controller.moreOptions.value.saveToDevice,
 
-      saveWithWatermark:
-      controller.moreOptions.value.saveWithWatermark,
+      saveWithWatermark: controller.moreOptions.value.saveWithWatermark,
 
-      privacy:
-      controller.postPrivacy.value.apiValue,
+      privacy: controller.postPrivacy.value.apiValue,
       crossPost: false,
       challengeCategory: "trending",
 
       taggedBusiness: _selectedBusinessName == null
           ? null
-          : TaggedBusinessRequest(
-        name: _selectedBusinessName!,
-      ),
+          : TaggedBusinessRequest(name: _selectedBusinessName!),
       isDraft: true,
-
     );
 
     debugPrint("========== VS DRAFT ==========");
     debugPrint(request.toJson().toString());
 
-    final success = await controller.createChallenge(
-      request,
-      isDraft: true,
-    );
+    final success = await controller.createChallenge(request, isDraft: true);
 
     if (success && mounted) {
       Navigator.pop(context);
     }
   }
-
 
   String? draftVsImage1;
   String? draftVsImage2;
@@ -2095,31 +2019,27 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     controller.vsImage2Url.value = details.vsItem2?.image ?? "";
 
     /// Titles
-    controller.vsTitle1Controller.text =
-        details.vsItem1?.title ?? "";
+    controller.vsTitle1Controller.text = details.vsItem1?.title ?? "";
 
-    controller.vsTitle2Controller.text =
-        details.vsItem2?.title ?? "";
+    controller.vsTitle2Controller.text = details.vsItem2?.title ?? "";
 
     /// Caption
-    controller.vsCaptionController.text =
-        details.caption ?? "";
+    controller.vsCaptionController.text = details.caption ?? "";
 
     /// Hashtag
-    controller.vsHashtagController.text =
-        details.hashtag ?? "";
+    controller.vsHashtagController.text = details.hashtag ?? "";
 
     /// Duration
-    if (details.duration != null &&
-        details.duration!.isNotEmpty) {
+    if (details.duration != null && details.duration!.isNotEmpty) {
       try {
         final item = controller.durationItems.firstWhere(
-              (e) => e["value"] == details.duration,
+          (e) => e["value"] == details.duration,
         );
 
         controller.selectDuration(item);
       } catch (_) {}
     }
+
     /// Privacy
     switch (details.privacy) {
       case "everyone":
@@ -2148,14 +2068,11 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     );
 
     /// Business
-    _selectedBusiness =
-        details.taggedBusiness?.name;
+    _selectedBusiness = details.taggedBusiness?.name;
 
-    _selectedBusinessName =
-        details.taggedBusiness?.name;
+    _selectedBusinessName = details.taggedBusiness?.name;
 
-    _selectedBusinessPlaceId =
-        details.taggedBusiness?.businessId;
+    _selectedBusinessPlaceId = details.taggedBusiness?.businessId;
 
     /// Location
     _location = details.location;
@@ -2177,12 +2094,11 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       backgroundColor: const Color(0xFF111111),
       body: Column(
         children: [
-          SizedBox(height: MediaQuery.of(context).padding.top + 2.h,),
+          SizedBox(height: MediaQuery.of(context).padding.top + 2.h),
           QuickVoteHeader(
-            title: widget.title ??'',
+            title: widget.title ?? '',
 
             onPreview: () {
-
               final model = ChallengePreviewModel(
                 type: widget.challengeType,
 
@@ -2203,13 +2119,13 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                 duration: controller.selectedDurationApi.value.isEmpty
                     ? 0
                     : int.tryParse(
-                  controller.selectedDurationApi.value.split("_").first,
-                ) ??
-                    0,
+                            controller.selectedDurationApi.value
+                                .split("_")
+                                .first,
+                          ) ??
+                          0,
 
-                mention: _taggedFriends
-                    .map((e) => e.fullName)
-                    .join(", "),
+                mention: _taggedFriends.map((e) => e.fullName).join(", "),
 
                 link: _links.join(", "),
               );
@@ -2242,20 +2158,21 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                 children: [
                   SizedBox(height: 12.h),
                   GetBuilder<ValidationController>(
-          tag: "vs_challenge_validation",
-          builder: (_) {
+                    tag: "vs_challenge_validation",
+                    builder: (_) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           VsUploadCard(
-                            image:  controller.vsImage1.value,
+                            image: controller.vsImage1.value,
                             imageUrl: draftVsImage1,
 
                             isUploading: controller.isUploadingVsImage1.value,
                             title: "Upload image 1",
                             onTap: () async {
-                              final source =
-                              await showImageSourceBottomSheet(context);
+                              final source = await showImageSourceBottomSheet(
+                                context,
+                              );
 
                               if (source == null) return;
                               await controller.pickVsImage(
@@ -2269,7 +2186,6 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                             },
 
                             onRemove: () {
-
                               controller.removeVsImage(1);
 
                               validation.clearImage1();
@@ -2277,12 +2193,9 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                               draftVsImage1 = null;
 
                               setState(() {});
-
                             },
                           ),
-                          ValidationText(
-                            error: validation.errors.image1,
-                          ),
+                          ValidationText(error: validation.errors.image1),
                         ],
                       );
                     },
@@ -2303,10 +2216,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
                         TextSpan(
                           text: " *",
-                          style: TextStyle(
-                            color: Colors.red,
-                            fontSize: 16.sp,
-                          ),
+                          style: TextStyle(color: Colors.red, fontSize: 16.sp),
                         ),
                       ],
                     ),
@@ -2317,32 +2227,29 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                     maxLines: null,
 
                     maxLength: 50,
-                    buildCounter: (
-                        BuildContext context, {
+                    buildCounter:
+                        (
+                          BuildContext context, {
                           required int currentLength,
                           required bool isFocused,
                           required int? maxLength,
                         }) {
-                      return Text(
-                        "$currentLength/$maxLength",
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12.sp,
-                        ),
-                      );
-                    },
+                          return Text(
+                            "$currentLength/$maxLength",
+                            style: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 12.sp,
+                            ),
+                          );
+                        },
                     onChanged: (_) {
                       validation.clearTitle1();
                     },
-                    style: const TextStyle(
-                      color: Colors.white,
-                    ),
+                    style: const TextStyle(color: Colors.white),
 
                     decoration: InputDecoration(
                       hintText: "Enter 1st image title",
-                      hintStyle: const TextStyle(
-                        color: Color(0xff808080),
-                      ),
+                      hintStyle: const TextStyle(color: Color(0xff808080)),
 
                       filled: true,
 
@@ -2350,40 +2257,31 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16.r),
-                        borderSide: const BorderSide(
-                          color: Color(0xff2A2A2A),
-                        ),
+                        borderSide: const BorderSide(color: Color(0xff2A2A2A)),
                       ),
 
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16.r),
-                        borderSide: const BorderSide(
-                          color: Color(0xff2A2A2A),
-                        ),
+                        borderSide: const BorderSide(color: Color(0xff2A2A2A)),
                       ),
 
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16.r),
-                        borderSide: const BorderSide(
-                          color: Colors.white24,
-                        ),
+                        borderSide: const BorderSide(color: Colors.white24),
                       ),
                     ),
                   ),
                   GetBuilder<ValidationController>(
-          tag: "vs_challenge_validation",
-          builder: (_) {
-                      return ValidationText(
-                        error: validation.errors.title1,
-                      );
+                    tag: "vs_challenge_validation",
+                    builder: (_) {
+                      return ValidationText(error: validation.errors.title1);
                     },
                   ),
                   SizedBox(height: 15.h),
 
-
                   GetBuilder<ValidationController>(
-          tag: "vs_challenge_validation",
-          builder: (_) {
+                    tag: "vs_challenge_validation",
+                    builder: (_) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2393,9 +2291,9 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                             isUploading: controller.isUploadingVsImage2.value,
                             title: "Upload image 2",
                             onTap: () async {
-
-                              final source =
-                              await showImageSourceBottomSheet(context);
+                              final source = await showImageSourceBottomSheet(
+                                context,
+                              );
 
                               if (source == null) return;
 
@@ -2410,19 +2308,15 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                             },
 
                             onRemove: () {
-
                               controller.removeVsImage(2);
 
                               validation.clearImage2();
                               draftVsImage2 = null;
                               setState(() {});
-
                             },
                           ),
 
-                          ValidationText(
-                            error: validation.errors.image2,
-                          ),
+                          ValidationText(error: validation.errors.image2),
                         ],
                       );
                     },
@@ -2442,10 +2336,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
                         TextSpan(
                           text: " *",
-                          style: TextStyle(
-                            color: Colors.red,
-                            fontSize: 16.sp,
-                          ),
+                          style: TextStyle(color: Colors.red, fontSize: 16.sp),
                         ),
                       ],
                     ),
@@ -2456,34 +2347,30 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                   TextField(
                     controller: controller.vsTitle2Controller,
                     maxLines: null,
-                    buildCounter: (
-                        BuildContext context, {
+                    buildCounter:
+                        (
+                          BuildContext context, {
                           required int currentLength,
                           required bool isFocused,
                           required int? maxLength,
                         }) {
-                      return Text(
-                        "$currentLength/$maxLength",
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12.sp,
-                        ),
-                      );
-                    },
+                          return Text(
+                            "$currentLength/$maxLength",
+                            style: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 12.sp,
+                            ),
+                          );
+                        },
                     onChanged: (_) {
                       validation.clearTitle2();
                     },
 
-                    style: const TextStyle(
-                      color: Colors.white,
-                    ),
+                    style: const TextStyle(color: Colors.white),
 
                     decoration: InputDecoration(
-                      hintText:
-                      "Enter 2nd image title",
-                      hintStyle: const TextStyle(
-                        color: Color(0xff808080),
-                      ),
+                      hintText: "Enter 2nd image title",
+                      hintStyle: const TextStyle(color: Color(0xff808080)),
 
                       filled: true,
 
@@ -2491,32 +2378,24 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16.r),
-                        borderSide: const BorderSide(
-                          color: Color(0xff2A2A2A),
-                        ),
+                        borderSide: const BorderSide(color: Color(0xff2A2A2A)),
                       ),
 
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16.r),
-                        borderSide: const BorderSide(
-                          color: Color(0xff2A2A2A),
-                        ),
+                        borderSide: const BorderSide(color: Color(0xff2A2A2A)),
                       ),
 
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16.r),
-                        borderSide: const BorderSide(
-                          color: Colors.white24,
-                        ),
+                        borderSide: const BorderSide(color: Colors.white24),
                       ),
                     ),
                   ),
                   GetBuilder<ValidationController>(
-          tag: "vs_challenge_validation",
-          builder: (_) {
-                      return ValidationText(
-                        error: validation.errors.title2,
-                      );
+                    tag: "vs_challenge_validation",
+                    builder: (_) {
+                      return ValidationText(error: validation.errors.title2);
                     },
                   ),
                   SizedBox(height: 15.h),
@@ -2531,7 +2410,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                         child: SizedBox(
                           height: 56.h,
                           child: Obx(
-                                () => OutlinedButton(
+                            () => OutlinedButton(
                               onPressed: controller.isDraftLoading.value
                                   ? null
                                   : () => _saveVsDraft(),
@@ -2546,22 +2425,24 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                               ),
                               child: controller.isDraftLoading.value
                                   ? SizedBox(
-                                width: 22.w,
-                                height: 22.w,
-                                child: const CircularProgressIndicator(
-                                  strokeWidth: 2.2,
-                                  valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
-                                ),
-                              )
+                                      width: 22.w,
+                                      height: 22.w,
+                                      child: const CircularProgressIndicator(
+                                        strokeWidth: 2.2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              Colors.white,
+                                            ),
+                                      ),
+                                    )
                                   : Text(
-                                "Save draft",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 17.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                                      "Save draft",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 17.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                             ),
                           ),
                         ),
@@ -2586,7 +2467,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                               ),
                             ),
                             child: Obx(
-                                  () => ElevatedButton(
+                              () => ElevatedButton(
                                 onPressed: controller.isPostLoading.value
                                     ? null
                                     : () => _submitVsChallenge(),
@@ -2601,22 +2482,24 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                                 ),
                                 child: controller.isPostLoading.value
                                     ? SizedBox(
-                                  width: 22.w,
-                                  height: 22.w,
-                                  child: const CircularProgressIndicator(
-                                    strokeWidth: 2.2,
-                                    valueColor:
-                                    AlwaysStoppedAnimation<Color>(Colors.white),
-                                  ),
-                                )
+                                        width: 22.w,
+                                        height: 22.w,
+                                        child: const CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                Colors.white,
+                                              ),
+                                        ),
+                                      )
                                     : Text(
-                                  "Post",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 17.sp,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
+                                        "Post",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 17.sp,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
                               ),
                             ),
                           ),

@@ -21,20 +21,16 @@ class VsChallengeBottomSheet extends StatefulWidget {
   final Future<bool> Function(int index) onSubmit;
 
   @override
-  State<VsChallengeBottomSheet> createState() =>
-      _VsChallengeBottomSheetState();
+  State<VsChallengeBottomSheet> createState() => _VsChallengeBottomSheetState();
 }
 
-class _VsChallengeBottomSheetState
-    extends State<VsChallengeBottomSheet> {
-
+class _VsChallengeBottomSheetState extends State<VsChallengeBottomSheet> {
   int? selectedIndex;
 
   bool isSubmitting = false;
 
   String message = "";
   @override
-
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -42,14 +38,11 @@ class _VsChallengeBottomSheetState
       child: Container(
         decoration: BoxDecoration(
           color: Colors.black,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(32.r),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
             SizedBox(height: 10.h),
 
             Container(
@@ -67,7 +60,6 @@ class _VsChallengeBottomSheetState
               padding: EdgeInsets.symmetric(horizontal: 18.w),
               child: Row(
                 children: [
-
                   Text(
                     "Vote",
                     style: TextStyle(
@@ -83,11 +75,7 @@ class _VsChallengeBottomSheetState
                     onTap: () {
                       Navigator.pop(context);
                     },
-                    child: Icon(
-                      Icons.close,
-                      color: Colors.white,
-                      size: 26.sp,
-                    ),
+                    child: Icon(Icons.close, color: Colors.white, size: 26.sp),
                   ),
                 ],
               ),
@@ -95,10 +83,7 @@ class _VsChallengeBottomSheetState
 
             SizedBox(height: 12.h),
 
-            Divider(
-              color: Colors.white10,
-              height: 1,
-            ),
+            Divider(color: Colors.white10, height: 1),
 
             SizedBox(height: 28.h),
 
@@ -116,7 +101,6 @@ class _VsChallengeBottomSheetState
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-
                 _buildItem(widget.item1, 0),
 
                 SizedBox(width: 45.w),
@@ -132,20 +116,20 @@ class _VsChallengeBottomSheetState
               child: message.isEmpty
                   ? const SizedBox.shrink()
                   : Padding(
-                key: ValueKey(message),
-                padding: EdgeInsets.symmetric(horizontal: 24.w),
-                child: Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: message.toLowerCase().contains("recorded")
-                        ? Colors.green
-                        : Colors.orange,
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+                      key: ValueKey(message),
+                      padding: EdgeInsets.symmetric(horizontal: 24.w),
+                      child: Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: message.toLowerCase().contains("recorded")
+                              ? Colors.green
+                              : Colors.orange,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
             ),
 
             SizedBox(height: 35.h),
@@ -155,56 +139,48 @@ class _VsChallengeBottomSheetState
     );
   }
 
-  Widget _buildItem(
-      ReelVsItem item,
-      int index,
-      ) {
+  Widget _buildItem(ReelVsItem item, int index) {
     final selected = selectedIndex == index;
 
     return GestureDetector(
       onTap: isSubmitting
           ? null
           : () async {
-        setState(() {
-          selectedIndex = index;
-          isSubmitting = true;
-          message = "";
-        });
+              setState(() {
+                selectedIndex = index;
+                isSubmitting = true;
+                message = "";
+              });
 
-        await Future.delayed(
-          const Duration(milliseconds: 500),
-        );
+              await Future.delayed(const Duration(milliseconds: 500));
 
-        final success = await widget.onSubmit(index);
+              final success = await widget.onSubmit(index);
 
-        if (!mounted) return;
+              if (!mounted) return;
 
+              final ChallengeController controller =
+                  Get.isRegistered<ChallengeController>()
+                  ? Get.find<ChallengeController>()
+                  : Get.put(ChallengeController());
 
-        final ChallengeController controller =
-        Get.isRegistered<ChallengeController>()
-            ? Get.find<ChallengeController>()
-            : Get.put(ChallengeController());
+              if (success) {
+                setState(() {
+                  message = controller.voteMessage.value;
+                });
 
-        if (success) {
-          setState(() {
-            message = controller.voteMessage.value;
-          });
+                await Future.delayed(const Duration(milliseconds: 700));
 
-          await Future.delayed(
-            const Duration(milliseconds: 700),
-          );
-
-          if (mounted) {
-            Navigator.pop(context, true);
-          }
-        } else {
-          setState(() {
-            selectedIndex = null;
-            isSubmitting = false;
-            message = controller.voteMessage.value;
-          });
-        }
-      },
+                if (mounted) {
+                  Navigator.pop(context, true);
+                }
+              } else {
+                setState(() {
+                  selectedIndex = null;
+                  isSubmitting = false;
+                  message = controller.voteMessage.value;
+                });
+              }
+            },
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -215,9 +191,7 @@ class _VsChallengeBottomSheetState
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: selected
-                    ? Colors.white
-                    : Colors.transparent,
+                color: selected ? Colors.white : Colors.transparent,
                 width: 3,
               ),
             ),
@@ -235,19 +209,14 @@ class _VsChallengeBottomSheetState
                     height: 60.w,
                     color: Colors.grey.shade800,
                     child: const Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                   ),
                   errorWidget: (_, __, ___) => Container(
                     width: 90.w,
                     height: 90.w,
                     color: Colors.grey.shade800,
-                    child: const Icon(
-                      Icons.image,
-                      color: Colors.white,
-                    ),
+                    child: const Icon(Icons.image, color: Colors.white),
                   ),
                 ),
               ),
@@ -255,7 +224,6 @@ class _VsChallengeBottomSheetState
           ),
 
           SizedBox(height: 12.h),
-
 
           SizedBox(
             width: 100.w,

@@ -2,10 +2,7 @@ class WalletBalance {
   final double balance;
   final String currency;
 
-  const WalletBalance({
-    required this.balance,
-    required this.currency,
-  });
+  const WalletBalance({required this.balance, required this.currency});
 
   factory WalletBalance.fromJson(Map<String, dynamic> json) {
     return WalletBalance(

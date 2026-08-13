@@ -149,7 +149,6 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
     );
   }
 
-
   Widget _buildHeader() {
     return Container(
       height: 64.h,
@@ -171,11 +170,7 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
               width: 40.w,
               height: 40.w,
               child: Center(
-                child: Icon(
-                  Icons.arrow_back,
-                  color: Colors.white,
-                  size: 20.sp,
-                ),
+                child: Icon(Icons.arrow_back, color: Colors.white, size: 20.sp),
               ),
             ),
           ),
@@ -194,10 +189,7 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
           ),
 
           /// Same width as back button for perfect center alignment
-          SizedBox(
-            width: 40.w,
-            height: 40.w,
-          ),
+          SizedBox(width: 40.w, height: 40.w),
         ],
       ),
     );
@@ -205,10 +197,7 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
 
   Widget _buildSearchField() {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 18.w,
-        vertical: 10.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
       child: StatefulBuilder(
         builder: (context, setInnerState) {
           return SizedBox(
@@ -234,11 +223,7 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
 
                 prefixIcon: Padding(
                   padding: EdgeInsets.only(left: 18.w, right: 12.w),
-                  child: Icon(
-                    Icons.search,
-                    color: Colors.white,
-                    size: 30.sp,
-                  ),
+                  child: Icon(Icons.search, color: Colors.white, size: 30.sp),
                 ),
                 prefixIconConstraints: BoxConstraints(
                   minWidth: 56.w,
@@ -247,21 +232,21 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
 
                 suffixIcon: _searchController.text.isNotEmpty
                     ? GestureDetector(
-                  onTap: () {
-                    _searchController.clear();
-                    _searchQuery = '';
-                    _loadFriends();
-                    setInnerState(() {});
-                  },
-                  child: Padding(
-                    padding: EdgeInsets.only(right: 16.w),
-                    child: Icon(
-                      Icons.close,
-                      color: const Color(0xFF8B8B8B),
-                      size: 22.sp,
-                    ),
-                  ),
-                )
+                        onTap: () {
+                          _searchController.clear();
+                          _searchQuery = '';
+                          _loadFriends();
+                          setInnerState(() {});
+                        },
+                        child: Padding(
+                          padding: EdgeInsets.only(right: 16.w),
+                          child: Icon(
+                            Icons.close,
+                            color: const Color(0xFF8B8B8B),
+                            size: 22.sp,
+                          ),
+                        ),
+                      )
                     : null,
 
                 suffixIconConstraints: BoxConstraints(
@@ -272,9 +257,7 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
                 filled: true,
                 fillColor: const Color(0xFF171717),
 
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: 18.h,
-                ),
+                contentPadding: EdgeInsets.symmetric(vertical: 18.h),
 
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18.r),
@@ -294,23 +277,17 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
 
                 disabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18.r),
-                  borderSide: BorderSide(
-                    color: const Color(0xFF323232),
-                  ),
+                  borderSide: BorderSide(color: const Color(0xFF323232)),
                 ),
 
                 errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18.r),
-                  borderSide: BorderSide(
-                    color: Colors.red,
-                  ),
+                  borderSide: BorderSide(color: Colors.red),
                 ),
 
                 focusedErrorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18.r),
-                  borderSide: BorderSide(
-                    color: Colors.red,
-                  ),
+                  borderSide: BorderSide(color: Colors.red),
                 ),
               ),
             ),
@@ -319,8 +296,6 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
       ),
     );
   }
-
-
 
   Widget _buildContent() {
     if (_isLoading) {
@@ -340,16 +315,10 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
             Text(
               _errorMessage!,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 14.sp,
-              ),
+              style: TextStyle(color: Colors.white, fontSize: 14.sp),
             ),
             SizedBox(height: 16.h),
-            TextButton(
-              onPressed: _loadFriends,
-              child: const Text("Retry"),
-            ),
+            TextButton(onPressed: _loadFriends, child: const Text("Retry")),
           ],
         ),
       );
@@ -360,18 +329,11 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.people_outline,
-                color: Colors.grey,
-                size: 48.w),
+            Icon(Icons.people_outline, color: Colors.grey, size: 48.w),
             SizedBox(height: 14.h),
             Text(
-              _searchQuery.isNotEmpty
-                  ? 'No friends found'
-                  : 'No friends found',
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 15.sp,
-              ),
+              _searchQuery.isNotEmpty ? 'No friends found' : 'No friends found',
+              style: TextStyle(color: Colors.white70, fontSize: 15.sp),
             ),
           ],
         ),
@@ -400,11 +362,7 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
 
         Expanded(
           child: ListView.builder(
-            padding: EdgeInsets.only(
-              left: 22.w,
-              right: 22.w,
-              bottom: 20.h,
-            ),
+            padding: EdgeInsets.only(left: 22.w, right: 22.w, bottom: 20.h),
             itemCount: _friends.length,
             itemBuilder: (context, index) {
               final friend = _friends[index];
@@ -423,14 +381,10 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
       ],
     );
   }
+
   Widget _buildDoneButton() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20.w,
-        8.h,
-        20.w,
-        16.h,
-      ),
+      padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 16.h),
       child: SizedBox(
         width: double.infinity,
         height: 50.h,
@@ -439,11 +393,7 @@ class _TagFriendsBottomSheetState extends State<TagFriendsBottomSheet> {
             gradient: const LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
-              colors: [
-                Color(0xFF299FF1),
-                Color(0xFFB33BC2),
-                Color(0xFFF9246B),
-              ],
+              colors: [Color(0xFF299FF1), Color(0xFFB33BC2), Color(0xFFF9246B)],
             ),
             borderRadius: BorderRadius.circular(14.r),
           ),
@@ -490,10 +440,7 @@ class _FriendItem extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: EdgeInsets.symmetric(
-          horizontal: 4.w,
-          vertical: 4.h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14.r),
           color: isSelected
@@ -505,18 +452,14 @@ class _FriendItem extends StatelessWidget {
             Container(
               width: 46.w,
               height: 46.w,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-              ),
+              decoration: const BoxDecoration(shape: BoxShape.circle),
               child: ClipOval(
-                child: friend.userImage != null &&
-                    friend.userImage!.isNotEmpty
+                child: friend.userImage != null && friend.userImage!.isNotEmpty
                     ? Image.network(
-                  friend.userImage!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      _buildDefaultAvatar(),
-                )
+                        friend.userImage!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => _buildDefaultAvatar(),
+                      )
                     : _buildDefaultAvatar(),
               ),
             ),
@@ -550,11 +493,7 @@ class _FriendItem extends StatelessWidget {
                     ],
                   ),
                 ),
-                child: Icon(
-                  Icons.check,
-                  color: Colors.white,
-                  size: 15.sp,
-                ),
+                child: Icon(Icons.check, color: Colors.white, size: 15.sp),
               ),
           ],
         ),
@@ -565,11 +504,7 @@ class _FriendItem extends StatelessWidget {
   Widget _buildDefaultAvatar() {
     return Container(
       color: Colors.grey.shade700,
-      child: Icon(
-        Icons.person,
-        color: Colors.white,
-        size: 22.sp,
-      ),
+      child: Icon(Icons.person, color: Colors.white, size: 22.sp),
     );
   }
 }

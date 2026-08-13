@@ -239,7 +239,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     for (var uid in _participants.keys) {
       final isSpeaking = speakingUids.contains(uid);
       if (_participants[uid]!.isSpeaking != isSpeaking) {
-        _participants[uid] = _participants[uid]!.copyWith(isSpeaking: isSpeaking);
+        _participants[uid] = _participants[uid]!.copyWith(
+          isSpeaking: isSpeaking,
+        );
         changed = true;
       }
     }
@@ -1981,8 +1983,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     try {
       final success = await _repository.toggleHighlightLive(liveId);
       if (success && _liveSummary != null && _liveSummary!.liveId == liveId) {
-        _liveSummary =
-            _liveSummary!.copyWith(isHighlighted: !_liveSummary!.isHighlighted);
+        _liveSummary = _liveSummary!.copyWith(
+          isHighlighted: !_liveSummary!.isHighlighted,
+        );
         notifyListeners();
       }
       return success;

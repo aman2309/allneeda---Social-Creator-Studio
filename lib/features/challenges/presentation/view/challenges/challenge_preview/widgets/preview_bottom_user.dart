@@ -14,7 +14,7 @@ class PreviewBottomUser extends StatelessWidget {
     required this.username,
     required this.musicName,
     required this.caption,
-    this.hasTag
+    this.hasTag,
   });
 
   @override
@@ -27,36 +27,28 @@ class PreviewBottomUser extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-
           /// User Row
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-
               Container(
                 width: 46.w,
                 height: 46.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white,
-                    width: 1.2,
-                  ),
+                  border: Border.all(color: Colors.white, width: 1.2),
                 ),
                 child: ClipOval(
                   child: profileImage.isEmpty
                       ? Container(
-                    color: Colors.white24,
-                    child: Icon(
-                      Icons.person,
-                      color: Colors.white,
-                      size: 22.sp,
-                    ),
-                  )
-                      : Image.network(
-                    profileImage,
-                    fit: BoxFit.cover,
-                  ),
+                          color: Colors.white24,
+                          child: Icon(
+                            Icons.person,
+                            color: Colors.white,
+                            size: 22.sp,
+                          ),
+                        )
+                      : Image.network(profileImage, fit: BoxFit.cover),
                 ),
               ),
 
@@ -66,7 +58,6 @@ class PreviewBottomUser extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     Text(
                       username,
                       maxLines: 1,
@@ -82,7 +73,6 @@ class PreviewBottomUser extends StatelessWidget {
 
                     Row(
                       children: [
-
                         Icon(
                           Icons.music_note,
                           color: Colors.white70,
@@ -115,10 +105,7 @@ class PreviewBottomUser extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: Colors.white,
-                    width: 1,
-                  ),
+                  border: Border.all(color: Colors.white, width: 1),
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -130,7 +117,6 @@ class PreviewBottomUser extends StatelessWidget {
                   ),
                 ),
               ),
-
             ],
           ),
 

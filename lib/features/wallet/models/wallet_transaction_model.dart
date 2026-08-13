@@ -37,9 +37,7 @@ class WalletTransactionModel {
     required this.walletTransactionId,
   });
 
-  factory WalletTransactionModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory WalletTransactionModel.fromJson(Map<String, dynamic> json) {
     return WalletTransactionModel(
       id: json["_id"] ?? "",
 
@@ -67,16 +65,11 @@ class WalletTransactionModel {
           ? null
           : (json["balanceAfter"] as num).toDouble(),
 
-      createdAt: DateTime.parse(
-        json["created_at"],
-      ),
+      createdAt: DateTime.parse(json["created_at"]),
 
-      updatedAt: DateTime.parse(
-        json["updated_at"],
-      ),
+      updatedAt: DateTime.parse(json["updated_at"]),
 
-      walletTransactionId:
-      json["walletTransaction_id"] ?? 0,
+      walletTransactionId: json["walletTransaction_id"] ?? 0,
     );
   }
 

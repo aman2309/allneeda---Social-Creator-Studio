@@ -161,7 +161,9 @@ class _SocialVoteOverlayState extends State<SocialVoteOverlay> {
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: AppColors.dashboardPink.withValues(alpha: 0.6)),
+          border: Border.all(
+            color: AppColors.dashboardPink.withValues(alpha: 0.6),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -285,7 +287,9 @@ class _SocialVoteOverlayState extends State<SocialVoteOverlay> {
                               child: ThemedLinearProgress(
                                 value: percent,
                                 minHeight: 4.h,
-                                backgroundColor: Colors.white.withValues(alpha: 0.1),
+                                backgroundColor: Colors.white.withValues(
+                                  alpha: 0.1,
+                                ),
                                 color: AppColors.dashboardPink,
                               ),
                             ),

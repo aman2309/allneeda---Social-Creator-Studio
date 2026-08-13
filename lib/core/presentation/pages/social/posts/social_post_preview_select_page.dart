@@ -769,7 +769,8 @@ class _SocialPostPreviewSelectPageState
             ),
             Paint()
               ..color =
-                  overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5),
+                  overlay.backgroundColor ??
+                  Colors.black.withValues(alpha: 0.5),
           );
         }
 

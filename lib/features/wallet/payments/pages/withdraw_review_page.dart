@@ -12,22 +12,17 @@ import 'package:slide_to_act/slide_to_act.dart';
 class WithdrawReviewPage extends StatefulWidget {
   final ConfirmWithdrawResponse response;
 
-  const WithdrawReviewPage({
-    super.key,
-    required this.response,
-  });
+  const WithdrawReviewPage({super.key, required this.response});
 
   @override
   State<WithdrawReviewPage> createState() => _WithdrawReviewPageState();
 }
 
 class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
-
   @override
   Widget build(BuildContext context) {
     return Consumer<WalletController>(
       builder: (_, controller, __) {
-
         final response = widget.response;
 
         final transaction = response.transaction;
@@ -40,36 +35,25 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
           body: SafeArea(
             child: Column(
               children: [
-
                 _buildHeader(),
 
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20.w,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
                     child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        SizedBox(height: 24.h),
+
+                        _buildAmountCard(transaction.amount),
 
                         SizedBox(height: 24.h),
 
-                        _buildAmountCard(
-                          transaction.amount,
-                        ),
+                        _buildBalanceCard(wallet.balance),
 
                         SizedBox(height: 24.h),
 
-                        _buildBalanceCard(
-                          wallet.balance,
-                        ),
-
-                        SizedBox(height: 24.h),
-
-                        _buildAccountCard(
-                          account,
-                        ),
+                        _buildAccountCard(account),
 
                         SizedBox(height: 30.h),
                       ],
@@ -77,9 +61,7 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
                   ),
                 ),
 
-                _buildSlideButton(
-                  controller,
-                ),
+                _buildSlideButton(controller),
               ],
             ),
           ),
@@ -91,19 +73,12 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
   Widget _buildHeader() {
     return Container(
       height: 60.h,
-      padding: EdgeInsets.symmetric(
-        horizontal: 20.w,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Color(0xff1E1E1E),
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xff1E1E1E))),
       ),
       child: Row(
         children: [
-
           GestureDetector(
             onTap: () {
               context.pop();
@@ -134,22 +109,14 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
     );
   }
 
-  Widget _buildAmountCard(
-      double amount,
-      ) {
+  Widget _buildAmountCard(double amount) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: 18.w,
-        vertical: 18.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 18.h),
       decoration: BoxDecoration(
         color: const Color(0xff171717),
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: const Color(0xff2A2A2A),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xff2A2A2A), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,22 +145,15 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
       ),
     );
   }
-  Widget _buildBalanceCard(
-      double balance,
-      ) {
+
+  Widget _buildBalanceCard(double balance) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: 18.w,
-        vertical: 16.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 16.h),
       decoration: BoxDecoration(
         color: const Color(0xff171717),
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: const Color(0xff2A2A2A),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xff2A2A2A), width: 1),
       ),
       child: Row(
         children: [
@@ -245,10 +205,7 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
     );
   }
 
-
-  Widget _buildAccountCard(
-      dynamic account,
-      ) {
+  Widget _buildAccountCard(dynamic account) {
     IconData icon = Icons.credit_card_outlined;
 
     switch (account.method) {
@@ -281,17 +238,11 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
 
         Container(
           width: double.infinity,
-          padding: EdgeInsets.symmetric(
-            horizontal: 12.w,
-            vertical: 12.h,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
           decoration: BoxDecoration(
             color: const Color(0xff171717),
             borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(
-              color: const Color(0xff2A2A2A),
-              width: 1,
-            ),
+            border: Border.all(color: const Color(0xff2A2A2A), width: 1),
           ),
           child: Row(
             children: [
@@ -302,11 +253,7 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
                   color: const Color(0xff2B1633),
                   borderRadius: BorderRadius.circular(16.r),
                 ),
-                child: Icon(
-                  icon,
-                  color: const Color(0xffFF1D73),
-                  size: 29.w,
-                ),
+                child: Icon(icon, color: const Color(0xffFF1D73), size: 29.w),
               ),
 
               SizedBox(width: 16.w),
@@ -419,18 +366,11 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
   //     ),
   //   );
   // }
-  Widget _buildSlideButton(
-      WalletController controller,
-      ) {
+  Widget _buildSlideButton(WalletController controller) {
     return SafeArea(
       top: false,
       child: Container(
-        padding: EdgeInsets.fromLTRB(
-          20.w,
-          10.h,
-          20.w,
-          20.h,
-        ),
+        padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
         color: Colors.black,
         child: SizedBox(
           height: 58.h,
@@ -455,20 +395,14 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
               fontWeight: FontWeight.w700,
             ),
 
-            submittedIcon: const Icon(
-              Icons.check,
-              color: Colors.white,
-            ),
+            submittedIcon: const Icon(Icons.check, color: Colors.white),
 
             onSubmit: () async {
               await controller.loadWallet();
 
               if (!mounted) return;
 
-              context.go(
-                AppRoutes.withdrawSuccess,
-                extra: widget.response,
-              );
+              context.go(AppRoutes.withdrawSuccess, extra: widget.response);
             },
           ),
         ),

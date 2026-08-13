@@ -21,12 +21,10 @@ class CoinBreakdownCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xff171717),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: const Color(0xff2F2F2F),
-        ),
+        border: Border.all(color: const Color(0xff2F2F2F)),
       ),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 18,vertical: 18),
+        padding: EdgeInsets.symmetric(horizontal: 18, vertical: 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -72,9 +70,7 @@ class CoinBreakdownCard extends StatelessWidget {
                 itemBuilder: (_, index) {
                   final item = transactions[index];
 
-                  return _CoinTransactionTile(
-                    item: item,
-                  );
+                  return _CoinTransactionTile(item: item);
                 },
               ),
           ],
@@ -85,16 +81,13 @@ class CoinBreakdownCard extends StatelessWidget {
 }
 
 class _CoinTransactionTile extends StatelessWidget {
-  const _CoinTransactionTile({
-    required this.item,
-  });
+  const _CoinTransactionTile({required this.item});
 
   final CoinTransactionModel item;
 
   @override
   Widget build(BuildContext context) {
-    final bool recharge =
-        item.category.toLowerCase() == "recharge";
+    final bool recharge = item.category.toLowerCase() == "recharge";
 
     return Row(
       children: [
@@ -120,13 +113,11 @@ class _CoinTransactionTile extends StatelessWidget {
 
         Expanded(
           child: Column(
-            crossAxisAlignment:
-            CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 recharge ? "Recharge" : "LIVE gift",
-                style:
-                AppTypography.bodyMedium.copyWith(
+                style: AppTypography.bodyMedium.copyWith(
                   color: Colors.white,
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w500,
@@ -136,10 +127,8 @@ class _CoinTransactionTile extends StatelessWidget {
               SizedBox(height: 4.h),
 
               Text(
-                DateFormat("dd MMMM, yyyy")
-                    .format(item.createdAt),
-                style:
-                AppTypography.bodyMedium.copyWith(
+                DateFormat("dd MMMM, yyyy").format(item.createdAt),
+                style: AppTypography.bodyMedium.copyWith(
                   color: Colors.white54,
                   fontSize: 13.sp,
                 ),
@@ -149,11 +138,8 @@ class _CoinTransactionTile extends StatelessWidget {
         ),
 
         Text(
-          item.isCredit
-              ? "+${item.coins}"
-              : "-${item.coins}",
-          style:
-          AppTypography.bodyMedium.copyWith(
+          item.isCredit ? "+${item.coins}" : "-${item.coins}",
+          style: AppTypography.bodyMedium.copyWith(
             color: item.isCredit
                 ? const Color(0xff3BB54A)
                 : const Color(0xffFF5A52),

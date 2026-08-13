@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-
 /// Social chat notification settings page matching Image 1
 class SocialChatNotificationSettingsPage extends StatefulWidget {
   const SocialChatNotificationSettingsPage({super.key});
@@ -31,11 +30,7 @@ class _SocialChatNotificationSettingsPageState
             Expanded(
               child: SingleChildScrollView(
                 padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
-                child: Column(
-                  children: [
-                    _buildSettingsCard(),
-                  ],
-                ),
+                child: Column(children: [_buildSettingsCard()]),
               ),
             ),
           ],

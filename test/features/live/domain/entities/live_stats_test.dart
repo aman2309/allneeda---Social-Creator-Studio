@@ -32,9 +32,12 @@ void main() {
       expect(_goal().hashCode, _goal().hashCode);
     });
 
-    test('differs when currentQuantity changes (the field the progress pill displays)', () {
-      expect(_goal(currentQuantity: 10), isNot(_goal(currentQuantity: 11)));
-    });
+    test(
+      'differs when currentQuantity changes (the field the progress pill displays)',
+      () {
+        expect(_goal(currentQuantity: 10), isNot(_goal(currentQuantity: 11)));
+      },
+    );
 
     test('differs when targetQuantity changes', () {
       expect(_goal(targetQuantity: 100), isNot(_goal(targetQuantity: 200)));
@@ -44,13 +47,16 @@ void main() {
       expect(_goal(isActive: true), isNot(_goal(isActive: false)));
     });
 
-    test('differs when giftId, giftName, emoji, imageUrl, coinCost, or description changes', () {
-      expect(_goal(giftId: 'a'), isNot(_goal(giftId: 'b')));
-      expect(_goal(giftName: 'Rose'), isNot(_goal(giftName: 'Diamond')));
-      expect(_goal(emoji: '🌹'), isNot(_goal(emoji: '💎')));
-      expect(_goal(imageUrl: 'a.png'), isNot(_goal(imageUrl: 'b.png')));
-      expect(_goal(coinCost: 10), isNot(_goal(coinCost: 20)));
-      expect(_goal(description: 'a'), isNot(_goal(description: 'b')));
-    });
+    test(
+      'differs when giftId, giftName, emoji, imageUrl, coinCost, or description changes',
+      () {
+        expect(_goal(giftId: 'a'), isNot(_goal(giftId: 'b')));
+        expect(_goal(giftName: 'Rose'), isNot(_goal(giftName: 'Diamond')));
+        expect(_goal(emoji: '🌹'), isNot(_goal(emoji: '💎')));
+        expect(_goal(imageUrl: 'a.png'), isNot(_goal(imageUrl: 'b.png')));
+        expect(_goal(coinCost: 10), isNot(_goal(coinCost: 20)));
+        expect(_goal(description: 'a'), isNot(_goal(description: 'b')));
+      },
+    );
   });
 }

@@ -261,6 +261,7 @@ class PermissionHelper {
     if (!await isDeviceLocationAllowed()) return null;
     return Geolocator.getCurrentPosition(desiredAccuracy: desiredAccuracy);
   }
+
   //
   // Future<void> _showDeniedDialog(
   //   BuildContext context, {
@@ -362,22 +363,18 @@ class PermissionHelper {
   }
 
   Future<void> _showDeniedDialog(
-      BuildContext context, {
-        Permission? permission,
-        String? permissionName,
-        String? featureName,
-      }) async {
+    BuildContext context, {
+    Permission? permission,
+    String? permissionName,
+    String? featureName,
+  }) async {
     final name = permissionName ?? _permissionDisplayName(permission!);
 
     final openSettings = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black.withValues(alpha: .75),
-      builder: (ctx) => _buildDeniedDialog(
-        ctx,
-        name,
-        featureName,
-      ),
+      builder: (ctx) => _buildDeniedDialog(ctx, name, featureName),
     );
 
     if (openSettings == true) {
@@ -386,20 +383,17 @@ class PermissionHelper {
   }
 
   Widget _buildDeniedDialog(
-      BuildContext ctx,
-      String name,
-      String? featureName,
-      ) {
+    BuildContext ctx,
+    String name,
+    String? featureName,
+  ) {
     return Dialog(
       elevation: 0,
       backgroundColor: Colors.transparent,
       insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.symmetric(
-          horizontal: 24.w,
-          vertical: 28.h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 28.h),
         decoration: BoxDecoration(
           color: const Color(0xFF0E0E0E),
           borderRadius: BorderRadius.circular(30.r),
@@ -407,13 +401,8 @@ class PermissionHelper {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
             /// Permission Icon
-            Icon(
-              _permissionIcon(name),
-              color: Colors.white,
-              size: 50.sp,
-            ),
+            Icon(_permissionIcon(name), color: Colors.white, size: 50.sp),
 
             SizedBox(height: 22.h),
 
@@ -451,10 +440,7 @@ class PermissionHelper {
                 style: OutlinedButton.styleFrom(
                   backgroundColor: const Color(0xFF171717),
                   foregroundColor: Colors.white,
-                  side: BorderSide(
-                    color: const Color(0xFF3A3A3A),
-                    width: 1.2,
-                  ),
+                  side: BorderSide(color: const Color(0xFF3A3A3A), width: 1.2),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18.r),
                   ),
@@ -482,10 +468,7 @@ class PermissionHelper {
                 style: OutlinedButton.styleFrom(
                   backgroundColor: const Color(0xFF171717),
                   foregroundColor: Colors.white,
-                  side: BorderSide(
-                    color: const Color(0xFF3A3A3A),
-                    width: 1.2,
-                  ),
+                  side: BorderSide(color: const Color(0xFF3A3A3A), width: 1.2),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18.r),
                   ),
@@ -507,6 +490,7 @@ class PermissionHelper {
       ),
     );
   }
+
   IconData _permissionIcon(String permission) {
     switch (permission.toLowerCase()) {
       case 'camera':
@@ -534,6 +518,7 @@ class PermissionHelper {
         return Icons.security_outlined;
     }
   }
+
   String _permissionDisplayName(Permission permission) {
     if (permission == Permission.camera) return 'Camera';
     if (permission == Permission.microphone) return 'Microphone';

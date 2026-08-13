@@ -8,10 +8,7 @@ import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/wallet/payments/models/confirm_withdraw_response.dart';
 
 class WithdrawSuccessPage extends StatelessWidget {
-  const WithdrawSuccessPage({
-    super.key,
-    required this.response,
-  });
+  const WithdrawSuccessPage({super.key, required this.response});
 
   final ConfirmWithdrawResponse response;
 
@@ -20,19 +17,15 @@ class WithdrawSuccessPage extends StatelessWidget {
     final transaction = response.transaction;
     final account = response.receivingAccount;
 
-
     return Scaffold(
       backgroundColor: Colors.black,
 
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 24.w,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-
               _successIcon(),
 
               SizedBox(height: 20.h),
@@ -74,7 +67,6 @@ class WithdrawSuccessPage extends StatelessWidget {
               SizedBox(height: 20.h),
 
               _doneButton(context),
-
             ],
           ),
         ),
@@ -98,11 +90,7 @@ class WithdrawSuccessPage extends StatelessWidget {
             color: Colors.white,
             shape: BoxShape.circle,
           ),
-          child: Icon(
-            Icons.check,
-            color: Color(0xff16A34A),
-            size: 42,
-          ),
+          child: Icon(Icons.check, color: Color(0xff16A34A), size: 42),
         ),
       ),
     );
@@ -114,20 +102,14 @@ class WithdrawSuccessPage extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: 12.w,
-        vertical: 18.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 18.h),
       decoration: BoxDecoration(
         color: const Color(0xff171717),
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: const Color(0xff2B2B2B),
-        ),
+        border: Border.all(color: const Color(0xff2B2B2B)),
       ),
       child: Column(
         children: [
-
           _detailRow(
             "Receiving account:",
             "${account.brand ?? ""} ${account.maskedNumber}",
@@ -135,10 +117,7 @@ class WithdrawSuccessPage extends StatelessWidget {
 
           SizedBox(height: 18.h),
 
-          Divider(
-            color: Colors.white10,
-            height: 1,
-          ),
+          Divider(color: Colors.white10, height: 1),
 
           SizedBox(height: 18.h),
 
@@ -146,23 +125,17 @@ class WithdrawSuccessPage extends StatelessWidget {
             "Date & time:",
             DateFormat(
               "MMM d, yyyy 'at' h:mm a",
-            ).format(
-              transaction.createdAt.toLocal(),
-            ),
+            ).format(transaction.createdAt.toLocal()),
           ),
 
           SizedBox(height: 18.h),
 
-          Divider(
-            color: Colors.white10,
-            height: 1,
-          ),
+          Divider(color: Colors.white10, height: 1),
 
           SizedBox(height: 18.h),
 
           Row(
             children: [
-
               Expanded(
                 child: Text(
                   "Transaction ID:",
@@ -190,19 +163,13 @@ class WithdrawSuccessPage extends StatelessWidget {
                 onTap: () {
                   Clipboard.setData(
                     ClipboardData(
-                      text: transaction.walletTransactionId
-                          .toString(),
+                      text: transaction.walletTransactionId.toString(),
                     ),
                   );
 
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        "Copied",
-                      ),
-                    ),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(const SnackBar(content: Text("Copied")));
                 },
                 child: Icon(
                   Icons.copy_rounded,
@@ -217,13 +184,9 @@ class WithdrawSuccessPage extends StatelessWidget {
     );
   }
 
-  Widget _detailRow(
-      String title,
-      String value,
-      ) {
+  Widget _detailRow(String title, String value) {
     return Row(
       children: [
-
         Expanded(
           child: Text(
             title,
@@ -246,9 +209,7 @@ class WithdrawSuccessPage extends StatelessWidget {
     );
   }
 
-  Widget _doneButton(
-      BuildContext context,
-      ) {
+  Widget _doneButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 50.h,
@@ -259,7 +220,9 @@ class WithdrawSuccessPage extends StatelessWidget {
             context.pop();
           } else {
             final timestamp = DateTime.now().millisecondsSinceEpoch;
-            context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
+            context.go(
+              '${AppRoutes.socialNavigation}?refresh=true&t=$timestamp',
+            );
           }
         },
         style: ElevatedButton.styleFrom(
@@ -281,4 +244,3 @@ class WithdrawSuccessPage extends StatelessWidget {
     );
   }
 }
-

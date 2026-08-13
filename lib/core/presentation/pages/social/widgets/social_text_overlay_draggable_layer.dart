@@ -223,7 +223,9 @@ class SocialTextOverlayDraggableLayer extends StatelessWidget {
         ? Container(
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
             decoration: BoxDecoration(
-              color: overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5),
+              color:
+                  overlay.backgroundColor ??
+                  Colors.black.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: textWidget,

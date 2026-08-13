@@ -133,10 +133,14 @@ class SocialViewVotesPage extends StatelessWidget {
                               child: ThemedLinearProgress(
                                 value: percent / 100,
                                 minHeight: 8.h,
-                                backgroundColor: Colors.white.withValues(alpha: 0.1),
+                                backgroundColor: Colors.white.withValues(
+                                  alpha: 0.1,
+                                ),
                                 color: isMyVote
                                     ? AppColors.dashboardPink
-                                    : AppColors.dashboardPink.withValues(alpha: 0.5),
+                                    : AppColors.dashboardPink.withValues(
+                                        alpha: 0.5,
+                                      ),
                               ),
                             ),
                             if (isMyVote) ...[

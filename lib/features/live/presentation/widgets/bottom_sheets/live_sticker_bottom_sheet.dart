@@ -87,9 +87,8 @@ class LiveStickerBottomSheet extends StatelessWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => LiveStickerBottomSheet(
-        onStickerSelected: onStickerSelected,
-      ),
+      builder: (context) =>
+          LiveStickerBottomSheet(onStickerSelected: onStickerSelected),
     );
   }
 

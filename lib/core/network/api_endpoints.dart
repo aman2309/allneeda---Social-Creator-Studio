@@ -122,9 +122,7 @@ class ApiEndpoints {
   static const String walletTransactions =
       "/payment/api/v2/payment/wallet/transactions";
 
-
-  static const String walletCoins =
-      "/payment/api/v2/payment/wallet/coins";
+  static const String walletCoins = "/payment/api/v2/payment/wallet/coins";
 
   static const String walletCoinTransactions =
       "/payment/api/v2/payment/wallet/coins/transactions";
@@ -198,13 +196,11 @@ class ApiEndpoints {
   static const String getPaymentMethodsByAuth =
       '/api/v2/payment_method/getByAuth';
 
-
   // Stripe Payment endpoints
   static const String createStripePaymentIntent =
       '/payment/api/v2/payment/stripe/create-payment-intent';
   static const String confirmStripePaymentIntent =
       '/payment/api/v2/payment/stripe/confirm-payment-intent';
-
 
   // Privacy Policy endpoints
   static const String privacyPolicies = '/user/api/v2/Privacy_Policy/getAll';

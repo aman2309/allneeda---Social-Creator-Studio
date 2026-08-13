@@ -894,8 +894,7 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     /// remove loader after delay
     Future.delayed(const Duration(seconds: 1), () {
       if (mounted) {
-        setState(() {
-        });
+        setState(() {});
       }
     });
 
@@ -1161,7 +1160,6 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
       print("❌ REEL FIND ERROR => $e");
       return;
     }
-
 
     /// ✅ FIRST SHOW POPUP
     _showStoryDownloadConfirmation(originalReel);
@@ -3902,7 +3900,8 @@ class _FriendCard extends StatelessWidget {
 }
 
 class AppShareCard extends StatelessWidget {
-  const AppShareCard({super.key, 
+  const AppShareCard({
+    super.key,
     required this.label,
     required this.icon,
     required this.onTap,
@@ -3946,7 +3945,8 @@ class AppShareCard extends StatelessWidget {
 }
 
 class ActionRow extends StatelessWidget {
-  const ActionRow({super.key, 
+  const ActionRow({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,

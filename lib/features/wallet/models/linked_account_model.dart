@@ -21,40 +21,27 @@ class LinkedAccountModel {
     required this.isDefault,
   });
 
-  factory LinkedAccountModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory LinkedAccountModel.fromJson(Map<String, dynamic> json) {
     return LinkedAccountModel(
       id: json['id'] is int
           ? json['id']
-          : int.tryParse(
-        json['id']?.toString() ?? '',
-      ) ??
-          0,
+          : int.tryParse(json['id']?.toString() ?? '') ?? 0,
 
-      method:
-      json['method']?.toString() ?? '',
+      method: json['method']?.toString() ?? '',
 
-      label:
-      json['label']?.toString() ?? '',
+      label: json['label']?.toString() ?? '',
 
-      accountHolderName:
-      json['accountHolderName']?.toString() ?? '',
+      accountHolderName: json['accountHolderName']?.toString() ?? '',
 
-      bankName:
-      json['bankName']?.toString(),
+      bankName: json['bankName']?.toString(),
 
-      brand:
-      json['brand']?.toString(),
+      brand: json['brand']?.toString(),
 
-      maskedNumber:
-      json['maskedNumber']?.toString(),
+      maskedNumber: json['maskedNumber']?.toString(),
 
-      identifier:
-      json['identifier']?.toString(),
+      identifier: json['identifier']?.toString(),
 
-      isDefault:
-      json['isDefault'] == true,
+      isDefault: json['isDefault'] == true,
     );
   }
 
@@ -87,16 +74,12 @@ class LinkedAccountModel {
       id: id ?? this.id,
       method: method ?? this.method,
       label: label ?? this.label,
-      accountHolderName:
-      accountHolderName ?? this.accountHolderName,
+      accountHolderName: accountHolderName ?? this.accountHolderName,
       bankName: bankName ?? this.bankName,
       brand: brand ?? this.brand,
-      maskedNumber:
-      maskedNumber ?? this.maskedNumber,
-      identifier:
-      identifier ?? this.identifier,
-      isDefault:
-      isDefault ?? this.isDefault,
+      maskedNumber: maskedNumber ?? this.maskedNumber,
+      identifier: identifier ?? this.identifier,
+      isDefault: isDefault ?? this.isDefault,
     );
   }
 }

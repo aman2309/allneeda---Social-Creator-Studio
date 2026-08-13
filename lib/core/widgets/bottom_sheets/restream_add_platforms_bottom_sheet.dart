@@ -450,7 +450,9 @@ class _CopyableFieldState extends State<_CopyableField> {
                 onTap: _copyToClipboard,
                 child: Icon(
                   _copied ? Icons.check : Icons.copy,
-                  color: _copied ? Colors.green : Colors.white.withValues(alpha: 0.5),
+                  color: _copied
+                      ? Colors.green
+                      : Colors.white.withValues(alpha: 0.5),
                   size: 18.w,
                 ),
               ),

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
@@ -21,20 +20,13 @@ class WalletCard extends StatelessWidget {
     return Container(
       height: 182.h,
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: 18.w,
-        vertical: 18.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 18.h),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24.r),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xff299FF1),
-            Color(0xffB33BC2),
-            Color(0xffF9246B),
-          ],
+          colors: [Color(0xff299FF1), Color(0xffB33BC2), Color(0xffF9246B)],
         ),
       ),
       child: Row(
@@ -83,7 +75,7 @@ class WalletCard extends StatelessWidget {
                   ),
                 ),
 
-                SizedBox(height: 9.h,),
+                SizedBox(height: 9.h),
 
                 Container(
                   padding: EdgeInsets.symmetric(
@@ -98,7 +90,7 @@ class WalletCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        wallet?.currency ??'',
+                        wallet?.currency ?? '',
                         style: AppTypography.bodyMedium.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w500,

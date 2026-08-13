@@ -102,7 +102,6 @@ class ReelModel extends Reel {
     super.maxParticipants,
 
     super.allowMultipleAnswers,
-
   });
 
   static const Object _copyWithUnset = Object();
@@ -218,14 +217,11 @@ class ReelModel extends Reel {
 
       rewardUsage: rewardUsage ?? this.rewardUsage,
 
-      participantCount:
-      participantCount ?? this.participantCount,
+      participantCount: participantCount ?? this.participantCount,
 
-      maxParticipants:
-      maxParticipants ?? this.maxParticipants,
+      maxParticipants: maxParticipants ?? this.maxParticipants,
 
       allowMultipleAnswers: allowMultipleAnswers,
-
     );
   }
 
@@ -580,16 +576,12 @@ class ReelModel extends Reel {
         // trackId:
         //     (json['trackId'] ?? json['TrackId'] ?? json['track_id']) as String?,
         trackId: (() {
-          final value =
-              json['trackId'] ??
-                  json['TrackId'] ??
-                  json['track_id'];
+          final value = json['trackId'] ?? json['TrackId'] ?? json['track_id'];
 
           if (value == null) return null;
           if (value is String) return value;
           if (value is Map<String, dynamic>) {
-            return value['_id']?.toString() ??
-                value['id']?.toString();
+            return value['_id']?.toString() ?? value['id']?.toString();
           }
           return value.toString();
         })(),
@@ -604,9 +596,7 @@ class ReelModel extends Reel {
         createdBy: createdByValue,
         creatorMongoId: creatorMongoId,
 
-        qrCode: (json['qrCode'] ??
-            json['QrCode'] ??
-            json['qr_code'])
+        qrCode: (json['qrCode'] ?? json['QrCode'] ?? json['qr_code'])
             ?.toString(),
 
         // updatedBy: json['updated_by'] != null
@@ -664,7 +654,7 @@ class ReelModel extends Reel {
         senderBio: json['SenderBio']?.toString(),
 
         isFollowedByMe:
-        json['isFollowedByMe'] as bool? ??
+            json['isFollowedByMe'] as bool? ??
             json['SenderIsFollowed'] as bool? ??
             json['is_followed_by_me'] as bool?,
         challenName: (json['ChallenName'] ?? json['challenName']) as String?,
@@ -687,18 +677,18 @@ class ReelModel extends Reel {
         // myVote: json['myVote'] as String?,
         voteOptions: (json['vote_options'] as List?)
             ?.map((e) {
-          if (e is String) return e;
+              if (e is String) return e;
 
-          if (e is Map<String, dynamic>) {
-            return e['title']?.toString() ??
-                e['name']?.toString() ??
-                e['option']?.toString() ??
-                e['text']?.toString() ??
-                '';
-          }
+              if (e is Map<String, dynamic>) {
+                return e['title']?.toString() ??
+                    e['name']?.toString() ??
+                    e['option']?.toString() ??
+                    e['text']?.toString() ??
+                    '';
+              }
 
-          return e.toString();
-        })
+              return e.toString();
+            })
             .where((e) => e.isNotEmpty)
             .toList(),
 
@@ -752,24 +742,16 @@ class ReelModel extends Reel {
         voteSummary: _parseVoteSummary(json['voteSummary']),
 
         contentType:
-        (json['contentType'] ??
-            json['content_type'] ??
-            json['ContentType'])
-            ?.toString(),
+            (json['contentType'] ?? json['content_type'] ?? json['ContentType'])
+                ?.toString(),
 
-        emotionTag:
-        (json['emotionTag'] ??
-            json['emotion_tag'])
-            ?.toString(),
+        emotionTag: (json['emotionTag'] ?? json['emotion_tag'])?.toString(),
 
         isEffectApplied: json['IsEffectApplied'] as bool?,
 
         // effectName: (json['EffectName'] ?? json['effectName']) as String?,
         // effectImage: json['EffectImage'] as String?,
-        effectName:
-        (json['EffectName'] ??
-            json['effectName'])
-            ?.toString(),
+        effectName: (json['EffectName'] ?? json['effectName'])?.toString(),
 
         effectImage: json['EffectImage']?.toString(),
 
@@ -779,7 +761,7 @@ class ReelModel extends Reel {
         //     json['ChallengeEffectName'])
         // as String?,
         textPostContent:
-        (json['textPostContent'] ?? json['text_post_content']) as String?,
+            (json['textPostContent'] ?? json['text_post_content']) as String?,
         // location: json['location'] as Map<String, dynamic>?,
         location: json['location'] is Map<String, dynamic>
             ? json['location'] as Map<String, dynamic>
@@ -787,7 +769,7 @@ class ReelModel extends Reel {
 
         locationAddress: _parseLocationAddress(json),
         isVisibility:
-        json['isVisibility'] as bool? ??
+            json['isVisibility'] as bool? ??
             json['is_visibility'] as bool? ??
             (json['visibility'] != null ? json['visibility'] as bool : null),
         policies: json['policies']?.toString(),
@@ -799,9 +781,7 @@ class ReelModel extends Reel {
           json['contentDisclosureAds'] ?? json['content_disclosure_ads'],
         ),
 
-        alternativeText:
-        (json['alternativeText'] ??
-            json['alternative_text'])
+        alternativeText: (json['alternativeText'] ?? json['alternative_text'])
             ?.toString(),
 
         aiGeneratedContent: _parseNullableBool(
@@ -821,7 +801,7 @@ class ReelModel extends Reel {
         ),
         pinVideo: json['pinVideo'] as bool?,
         audienceControl:
-        (json['audienceControl'] ?? json['audience_control']) as String?,
+            (json['audienceControl'] ?? json['audience_control']) as String?,
         viewCount: _parseViewCount(json),
 
         averageRating: (() {
@@ -867,11 +847,9 @@ class ReelModel extends Reel {
 
         rules: json["Rules"]?.toString(),
 
-        rewardTitle:
-        json["RewardInfo"]?["title"]?.toString(),
+        rewardTitle: json["RewardInfo"]?["title"]?.toString(),
 
-        rewardUsage:
-        json["RewardInfo"]?["usage"]?.toString(),
+        rewardUsage: json["RewardInfo"]?["usage"]?.toString(),
 
         participantCount: (() {
           final value = json["ParticipantCount"];
@@ -900,31 +878,22 @@ class ReelModel extends Reel {
         allowMultipleAnswers: json['allowMultipleAnswers'] as bool?,
 
         options: (json['options'] as List?)
-            ?.map(
-              (e) => ReelVoteOption.fromJson(
-            Map<String, dynamic>.from(e),
-          ),
-        )
+            ?.map((e) => ReelVoteOption.fromJson(Map<String, dynamic>.from(e)))
             .toList(),
 
         vsItem1: json['vsItem1'] is Map
-            ? ReelVsItem.fromJson(
-          Map<String, dynamic>.from(json['vsItem1']),
-        )
+            ? ReelVsItem.fromJson(Map<String, dynamic>.from(json['vsItem1']))
             : null,
 
         vsItem2: json['vsItem2'] is Map
-            ? ReelVsItem.fromJson(
-          Map<String, dynamic>.from(json['vsItem2']),
-        )
+            ? ReelVsItem.fromJson(Map<String, dynamic>.from(json['vsItem2']))
             : null,
       );
-    }catch (e, s) {
+    } catch (e, s) {
       debugPrint("ERROR => $e");
       debugPrint("$s");
       rethrow;
     }
-
   }
 
   Map<String, dynamic> toJson() {
@@ -993,29 +962,20 @@ class ReelModel extends Reel {
       if (totalRatings != null) 'totalRatings': totalRatings,
       if (myStarRating != null) 'myStarRating': myStarRating,
 
-      if (rules != null)
-        "Rules": rules,
+      if (rules != null) "Rules": rules,
 
       if (rewardTitle != null || rewardUsage != null)
-        "RewardInfo": {
-          "title": rewardTitle,
-          "usage": rewardUsage,
-        },
+        "RewardInfo": {"title": rewardTitle, "usage": rewardUsage},
 
-      if (participantCount != null)
-        "ParticipantCount": participantCount,
+      if (participantCount != null) "ParticipantCount": participantCount,
 
-      if (maxParticipants != null)
-        "MaxParticipants": maxParticipants,
+      if (maxParticipants != null) "MaxParticipants": maxParticipants,
 
       if (allowMultipleAnswers != null)
         'allowMultipleAnswers': allowMultipleAnswers,
-      if (options != null)
-        'options': options!.map((e) => e.toJson()).toList(),
-      if (vsItem1 != null)
-        'vsItem1': vsItem1!.toJson(),
-      if (vsItem2 != null)
-        'vsItem2': vsItem2!.toJson(),
+      if (options != null) 'options': options!.map((e) => e.toJson()).toList(),
+      if (vsItem1 != null) 'vsItem1': vsItem1!.toJson(),
+      if (vsItem2 != null) 'vsItem2': vsItem2!.toJson(),
     };
   }
 

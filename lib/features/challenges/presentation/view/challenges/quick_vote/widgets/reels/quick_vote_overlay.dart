@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/home/dashboard_page.dart';
 
-
 class QuickVoteOverlay extends StatelessWidget {
   const QuickVoteOverlay({
     super.key,
@@ -17,16 +16,12 @@ class QuickVoteOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final options = reel.options ?? [];
 
-    final totalVotes = options.fold<int>(
-      0,
-          (sum, e) => sum + (e.voteCount),
-    );
+    final totalVotes = options.fold<int>(0, (sum, e) => sum + (e.voteCount));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-
         /// Question
         Text(
           reel.question ?? "",
@@ -40,10 +35,7 @@ class QuickVoteOverlay extends StatelessWidget {
         SizedBox(height: 4.h),
         Text(
           reel.captionKey,
-          style: TextStyle(
-            color: Colors.white70,
-            fontSize: 13.sp,
-          ),
+          style: TextStyle(color: Colors.white70, fontSize: 13.sp),
         ),
 
         SizedBox(height: 5.h),
@@ -51,10 +43,7 @@ class QuickVoteOverlay extends StatelessWidget {
         if (reel.expiresAt != null)
           Text(
             "Ends Soon",
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 13.sp,
-            ),
+            style: TextStyle(color: Colors.white70, fontSize: 13.sp),
           ),
 
         SizedBox(height: 5.h),
@@ -67,9 +56,7 @@ class QuickVoteOverlay extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: Colors.white24,
-              ),
+              border: Border.all(color: Colors.white24),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -90,9 +77,7 @@ class QuickVoteOverlay extends StatelessWidget {
 
           final voteCount = option.voteCount;
 
-          final percent = totalVotes == 0
-              ? 0.0
-              : (voteCount / totalVotes);
+          final percent = totalVotes == 0 ? 0.0 : (voteCount / totalVotes);
 
           Color progressColor;
           IconData icon;
@@ -112,12 +97,10 @@ class QuickVoteOverlay extends StatelessWidget {
             padding: EdgeInsets.only(bottom: 12.h),
             child: Column(
               children: [
-
                 /// Top Row
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-
                     Container(
                       width: 25.w,
                       height: 25.w,
@@ -125,11 +108,7 @@ class QuickVoteOverlay extends StatelessWidget {
                         color: progressColor,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        icon,
-                        color: Colors.white,
-                        size: 14.sp,
-                      ),
+                      child: Icon(icon, color: Colors.white, size: 14.sp),
                     ),
 
                     SizedBox(width: 8.w),
@@ -164,7 +143,6 @@ class QuickVoteOverlay extends StatelessWidget {
 
                 Row(
                   children: [
-
                     SizedBox(width: 33.w),
 
                     Expanded(

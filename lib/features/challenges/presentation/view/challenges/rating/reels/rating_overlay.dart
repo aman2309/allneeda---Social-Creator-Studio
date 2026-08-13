@@ -4,11 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/home/dashboard_page.dart';
 
 class RatingOverlay extends StatefulWidget {
-  const RatingOverlay({
-    super.key,
-    required this.reel,
-    required this.onStarTap,
-  });
+  const RatingOverlay({super.key, required this.reel, required this.onStarTap});
 
   final DashboardFeedItemData reel;
 
@@ -32,8 +28,7 @@ class _RatingOverlayState extends State<RatingOverlay> {
     _selectedRating = widget.reel.myStarRating ?? 0;
 
     _alreadyRated =
-        widget.reel.votedByMe == true ||
-            (widget.reel.myStarRating ?? 0) > 0;
+        widget.reel.votedByMe == true || (widget.reel.myStarRating ?? 0) > 0;
   }
 
   @override
@@ -43,9 +38,7 @@ class _RatingOverlayState extends State<RatingOverlay> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          widget.reel.captionKey.isEmpty
-              ? "Rate this"
-              : widget.reel.captionKey,
+          widget.reel.captionKey.isEmpty ? "Rate this" : widget.reel.captionKey,
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w700,
@@ -57,9 +50,7 @@ class _RatingOverlayState extends State<RatingOverlay> {
 
         const Text(
           "Rate and earn points.",
-          style: TextStyle(
-            color: Colors.white70,
-          ),
+          style: TextStyle(color: Colors.white70),
         ),
 
         SizedBox(height: 4.h),
@@ -77,9 +68,7 @@ class _RatingOverlayState extends State<RatingOverlay> {
 
               Text(
                 _timeLeft(widget.reel.expiresAt!),
-                style: const TextStyle(
-                  color: Colors.white70,
-                ),
+                style: const TextStyle(color: Colors.white70),
               ),
             ],
           ),
@@ -87,64 +76,56 @@ class _RatingOverlayState extends State<RatingOverlay> {
         SizedBox(height: 18.h),
 
         Row(
-          children: List.generate(
-            5,
-                (index) {
-              final rating = index + 1;
+          children: List.generate(5, (index) {
+            final rating = index + 1;
 
-              final selected = rating <= _selectedRating;
+            final selected = rating <= _selectedRating;
 
-              return GestureDetector(
-                onTap: (_alreadyRated || _isSubmitting)
-                    ? null
-                    : () async {
-                  setState(() {
-                    _selectedRating = rating;
-                    _isSubmitting = true;
-                  });
-
-                  try {
-                    await widget.onStarTap(rating);
-
-                    if (!mounted) return;
-
-                    setState(() {
-                      _alreadyRated = true;
-                    });
-                  } catch (_) {
-                    if (!mounted) return;
-
-                    setState(() {
-                      _selectedRating =
-                          widget.reel.myStarRating ?? 0;
-                    });
-                  } finally {
-                    if (mounted) {
+            return GestureDetector(
+              onTap: (_alreadyRated || _isSubmitting)
+                  ? null
+                  : () async {
                       setState(() {
-                        _isSubmitting = false;
+                        _selectedRating = rating;
+                        _isSubmitting = true;
                       });
-                    }
-                  }
-                },
-                child: Padding(
-                  padding: EdgeInsets.only(right: 10.w),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
-                    child: Icon(
-                      selected
-                          ? Icons.star
-                          : Icons.star_border,
-                      key: ValueKey(selected),
-                      size: 32.sp,
-                      color: selected
-                          ? Colors.amber
-                          : Colors.white,
-                    ),
+
+                      try {
+                        await widget.onStarTap(rating);
+
+                        if (!mounted) return;
+
+                        setState(() {
+                          _alreadyRated = true;
+                        });
+                      } catch (_) {
+                        if (!mounted) return;
+
+                        setState(() {
+                          _selectedRating = widget.reel.myStarRating ?? 0;
+                        });
+                      } finally {
+                        if (mounted) {
+                          setState(() {
+                            _isSubmitting = false;
+                          });
+                        }
+                      }
+                    },
+              child: Padding(
+                padding: EdgeInsets.only(right: 10.w),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: Icon(
+                    selected ? Icons.star : Icons.star_border,
+                    key: ValueKey(selected),
+                    size: 32.sp,
+                    color: selected ? Colors.amber : Colors.white,
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          }),
         ),
 
         SizedBox(height: 12.h),
@@ -152,10 +133,7 @@ class _RatingOverlayState extends State<RatingOverlay> {
         if ((widget.reel.totalRatings ?? 0) > 0)
           Text(
             "${widget.reel.averageRating ?? 0} ★  •  ${widget.reel.totalRatings} Ratings",
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 13.sp,
-            ),
+            style: TextStyle(color: Colors.white70, fontSize: 13.sp),
           ),
       ],
     );

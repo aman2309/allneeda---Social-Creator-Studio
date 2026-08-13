@@ -198,7 +198,9 @@ class ChatProvider extends ChangeNotifier {
 
   Future<void> connect() async {
     if (kDebugMode) {
-      debugPrint('[CHAT_PROVIDER] connect() requested. State: isConnecting=$_isConnecting, isConnected=$_isConnected');
+      debugPrint(
+        '[CHAT_PROVIDER] connect() requested. State: isConnecting=$_isConnecting, isConnected=$_isConnected',
+      );
     }
     if (_isConnecting || _isConnected) return;
     _setupStreamListeners();
@@ -234,7 +236,9 @@ class ChatProvider extends ChangeNotifier {
       _isConnected = connected;
       _isConnecting = false;
       if (connected) {
-        print('[CHAT_PROVIDER] Re-joining ${_joinedConversationIds.length} active rooms');
+        print(
+          '[CHAT_PROVIDER] Re-joining ${_joinedConversationIds.length} active rooms',
+        );
         for (final id in _joinedConversationIds) {
           unawaited(_manageChatConversation.join(id));
         }
@@ -243,7 +247,9 @@ class ChatProvider extends ChangeNotifier {
     });
 
     _messageSub = _repository.receiveMessage().listen((message) {
-      print('[CHAT_PROVIDER] Received message: ${message.chatId} for conv: ${message.conversationId}');
+      print(
+        '[CHAT_PROVIDER] Received message: ${message.chatId} for conv: ${message.conversationId}',
+      );
       _appendMessage(message);
       notifyListeners();
     });
@@ -259,7 +265,9 @@ class ChatProvider extends ChangeNotifier {
       final last = data['lastMessage'];
       ChatMessage? lastMessage;
       if (last is Map) {
-        final parsed = ChatMessageModel.fromJson(Map<String, dynamic>.from(last));
+        final parsed = ChatMessageModel.fromJson(
+          Map<String, dynamic>.from(last),
+        );
         lastMessage = parsed.conversationId == 0
             ? parsed.copyWith(conversationId: conversationId)
             : parsed;
@@ -314,7 +322,8 @@ class ChatProvider extends ChangeNotifier {
       final at = DateTime.tryParse(data['at']?.toString() ?? '');
 
       if (messageId != null) {
-        final targetConvId = conversationId ?? _findConversationIdForMessage(messageId);
+        final targetConvId =
+            conversationId ?? _findConversationIdForMessage(messageId);
         if (targetConvId != null) {
           _updateMessageStatus(
             targetConvId,
@@ -331,10 +340,7 @@ class ChatProvider extends ChangeNotifier {
             if (m.userId == _currentUserId) {
               messages[i] = m.copyWith(
                 deliveredAt: at,
-                deliveredUserIds: {
-                  ...m.deliveredUserIds,
-                  ...userIds,
-                }.toList(),
+                deliveredUserIds: {...m.deliveredUserIds, ...userIds}.toList(),
               );
             }
           }
@@ -364,7 +370,8 @@ class ChatProvider extends ChangeNotifier {
       final userId = _asInt(data['userId'] ?? data['User_id']);
       final at = DateTime.tryParse(data['at']?.toString() ?? '');
 
-      final ids = (data['messageIds'] as List?)?.map(_asInt).whereType<int>().toSet() ??
+      final ids =
+          (data['messageIds'] as List?)?.map(_asInt).whereType<int>().toSet() ??
           (messageId != null ? {messageId} : const <int>{});
 
       if (conversationId != null) {

@@ -1291,14 +1291,18 @@ class _OptionItem extends StatelessWidget {
           Icon(
             icon,
             size: 18.w,
-            color: isDisabled ? Colors.white.withValues(alpha: 0.4) : Colors.white,
+            color: isDisabled
+                ? Colors.white.withValues(alpha: 0.4)
+                : Colors.white,
           ),
           SizedBox(width: 10.w),
           Text(
             label,
             style: AppTypography.bodyMedium.copyWith(
               fontSize: 16.sp,
-              color: isDisabled ? Colors.white.withValues(alpha: 0.4) : Colors.white,
+              color: isDisabled
+                  ? Colors.white.withValues(alpha: 0.4)
+                  : Colors.white,
               fontWeight: FontWeight.w500,
               letterSpacing: 0.2,
             ),

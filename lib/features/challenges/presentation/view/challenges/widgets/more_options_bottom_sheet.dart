@@ -150,7 +150,6 @@ class MoreOptionsBottomSheet {
                     //     });
                     //   },
                     // ),
-
                     _tile(
                       icon: Icons.download_outlined,
                       title: "Save to device",

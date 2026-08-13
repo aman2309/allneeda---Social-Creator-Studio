@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -221,7 +220,9 @@ class HeaderTextItem extends StatelessWidget {
         final labelStyle = TextStyle(
           fontSize: 13.sp,
           fontWeight: FontWeight.w400,
-          color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.55),
+          color: isSelected
+              ? Colors.white
+              : Colors.white.withValues(alpha: 0.55),
           letterSpacing: 0,
         );
 

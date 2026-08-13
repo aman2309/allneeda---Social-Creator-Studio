@@ -96,16 +96,16 @@ class SocketService {
     // Origin: https://api-dev.allneeda.com/chat
     // Path: /socket.io/chat
     // Namespace: /chat
-    
+
     final String socketBaseUrl;
     final String socketPath;
-    
+
     if (AppConstants.useServerApi) {
       // Host + Namespace. Use a clean origin to avoid port 0 parsing issues.
-      socketBaseUrl = 'https://api-dev.allneeda.com/chat'; 
-      socketPath = '/chat/socket.io/chat'; 
+      socketBaseUrl = 'https://api-dev.allneeda.com/chat';
+      socketPath = '/chat/socket.io/chat';
     } else {
-      socketBaseUrl = AppConstants.chatSocketUrl; 
+      socketBaseUrl = AppConstants.chatSocketUrl;
       socketPath = '/socket.io/chat';
     }
 
@@ -129,7 +129,7 @@ class SocketService {
     );
     _socket = socket;
     _registerListeners(socket);
-    
+
     print('[CHAT_SOCKET] Invoking socket.connect()');
     socket.connect();
 

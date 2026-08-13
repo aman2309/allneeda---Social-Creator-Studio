@@ -25,8 +25,7 @@ class CoinTransactionModel {
     required this.transactionId,
   });
 
-  factory CoinTransactionModel.fromJson(
-      Map<String, dynamic> json) {
+  factory CoinTransactionModel.fromJson(Map<String, dynamic> json) {
     return CoinTransactionModel(
       id: json["_id"] ?? "",
       userId: json["user_id"] ?? 0,
@@ -36,14 +35,9 @@ class CoinTransactionModel {
       description: json["description"] ?? "",
       reference: json["reference"] ?? "",
       balanceAfter: json["balanceAfter"] ?? 0,
-      createdAt: DateTime.parse(
-        json["created_at"],
-      ),
-      updatedAt: DateTime.parse(
-        json["updated_at"],
-      ),
-      transactionId:
-      json["coinTransaction_id"] ?? 0,
+      createdAt: DateTime.parse(json["created_at"]),
+      updatedAt: DateTime.parse(json["updated_at"]),
+      transactionId: json["coinTransaction_id"] ?? 0,
     );
   }
 

@@ -15,12 +15,36 @@ class SearchTabs extends StatelessWidget {
   });
 
   static const List<Map<String, dynamic>> categories = [
-    {"key": "all", "label": "All", "asset": "assets/images/social/ic_mage_dots.png"},
-    {"key": "users", "label": "Users", "asset": "assets/images/social/double_user.svg"},
-    {"key": "sounds", "label": "Songs", "asset": "assets/images/social/ic_sound.png"},
-    {"key": "videos", "label": "Videos", "asset": "assets/images/social/ic_video.png"},
-    {"key": "live", "label": "Live", "asset": "assets/icons/social/live_video_icon.svg"},
-    {"key": "hashtags", "label": "Hashtags", "asset": "assets/icons/social/hashtag_icon.svg"},
+    {
+      "key": "all",
+      "label": "All",
+      "asset": "assets/images/social/ic_mage_dots.png",
+    },
+    {
+      "key": "users",
+      "label": "Users",
+      "asset": "assets/images/social/double_user.svg",
+    },
+    {
+      "key": "sounds",
+      "label": "Songs",
+      "asset": "assets/images/social/ic_sound.png",
+    },
+    {
+      "key": "videos",
+      "label": "Videos",
+      "asset": "assets/images/social/ic_video.png",
+    },
+    {
+      "key": "live",
+      "label": "Live",
+      "asset": "assets/icons/social/live_video_icon.svg",
+    },
+    {
+      "key": "hashtags",
+      "label": "Hashtags",
+      "asset": "assets/icons/social/hashtag_icon.svg",
+    },
   ];
 
   @override
@@ -40,7 +64,9 @@ class SearchTabs extends StatelessWidget {
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.socialPrimaryAction : const Color(0xFF1A1A1A),
+                  color: isSelected
+                      ? AppColors.socialPrimaryAction
+                      : const Color(0xFF1A1A1A),
                   borderRadius: BorderRadius.circular(100.r),
                   border: Border.all(
                     color: isSelected ? Colors.transparent : Colors.white10,
@@ -55,7 +81,9 @@ class SearchTabs extends StatelessWidget {
                       style: GoogleFonts.sora(
                         color: isSelected ? Colors.white : Colors.white70,
                         fontSize: 13.sp,
-                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
                   ],
@@ -89,10 +117,6 @@ class SearchTabs extends StatelessWidget {
         );
       }
     }
-    return Icon(
-      item["icon"] as IconData,
-      size: 16.w,
-      color: color,
-    );
+    return Icon(item["icon"] as IconData, size: 16.w, color: color);
   }
 }

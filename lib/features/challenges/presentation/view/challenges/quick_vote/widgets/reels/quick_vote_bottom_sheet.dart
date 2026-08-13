@@ -16,17 +16,12 @@ class QuickVoteBottomSheet extends StatefulWidget {
   final String question;
   final List<ReelVoteOption> options;
 
-
   final Future<bool> Function(int index) onSubmit;
   @override
-  State<QuickVoteBottomSheet> createState() =>
-      _QuickVoteBottomSheetState();
+  State<QuickVoteBottomSheet> createState() => _QuickVoteBottomSheetState();
 }
 
-class _QuickVoteBottomSheetState
-    extends State<QuickVoteBottomSheet> {
-
-
+class _QuickVoteBottomSheetState extends State<QuickVoteBottomSheet> {
   int? selectedIndex;
   bool isSubmitting = false;
   String message = "";
@@ -37,16 +32,13 @@ class _QuickVoteBottomSheetState
       width: double.infinity,
       decoration: BoxDecoration(
         color: const Color(0xff0D0D0D),
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(28.r),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
       ),
       child: Padding(
         padding: EdgeInsets.all(0.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
             SizedBox(height: 10.h),
 
             Container(
@@ -75,11 +67,7 @@ class _QuickVoteBottomSheetState
                   const Spacer(),
                   InkWell(
                     onTap: () => Navigator.pop(context),
-                    child: Icon(
-                      Icons.close,
-                      color: Colors.white,
-                      size: 26.sp,
-                    ),
+                    child: Icon(Icons.close, color: Colors.white, size: 26.sp),
                   ),
                 ],
               ),
@@ -87,10 +75,7 @@ class _QuickVoteBottomSheetState
 
             SizedBox(height: 12.h),
 
-            const Divider(
-              color: Colors.white10,
-              height: 1,
-            ),
+            const Divider(color: Colors.white10, height: 1),
 
             SizedBox(height: 28.h),
 
@@ -123,45 +108,45 @@ class _QuickVoteBottomSheetState
                   onTap: isSubmitting
                       ? null
                       : () async {
-                    setState(() {
-                      selectedIndex = index;
-                      isSubmitting = true;
-                      message = "";
-                    });
+                          setState(() {
+                            selectedIndex = index;
+                            isSubmitting = true;
+                            message = "";
+                          });
 
-                    await Future.delayed(
-                      const Duration(milliseconds: 350),
-                    );
+                          await Future.delayed(
+                            const Duration(milliseconds: 350),
+                          );
 
-                    final success = await widget.onSubmit(index);
+                          final success = await widget.onSubmit(index);
 
-                    if (!mounted) return;
+                          if (!mounted) return;
 
-                    final controller =
-                    Get.isRegistered<ChallengeController>()
-                        ? Get.find<ChallengeController>()
-                        : Get.put(ChallengeController());
+                          final controller =
+                              Get.isRegistered<ChallengeController>()
+                              ? Get.find<ChallengeController>()
+                              : Get.put(ChallengeController());
 
-                    if (success) {
-                      setState(() {
-                        message = controller.voteMessage.value;
-                      });
+                          if (success) {
+                            setState(() {
+                              message = controller.voteMessage.value;
+                            });
 
-                      await Future.delayed(
-                        const Duration(milliseconds: 700),
-                      );
+                            await Future.delayed(
+                              const Duration(milliseconds: 700),
+                            );
 
-                      if (mounted) {
-                        Navigator.pop(context, true);
-                      }
-                    } else {
-                      setState(() {
-                        selectedIndex = null;
-                        isSubmitting = false;
-                        message = controller.voteMessage.value;
-                      });
-                    }
-                  },
+                            if (mounted) {
+                              Navigator.pop(context, true);
+                            }
+                          } else {
+                            setState(() {
+                              selectedIndex = null;
+                              isSubmitting = false;
+                              message = controller.voteMessage.value;
+                            });
+                          }
+                        },
                   child: AnimatedScale(
                     duration: const Duration(milliseconds: 250),
                     scale: selected ? 1.08 : 1,
@@ -171,7 +156,6 @@ class _QuickVoteBottomSheetState
 
                       child: Column(
                         children: [
-
                           AnimatedContainer(
                             duration: const Duration(milliseconds: 250),
                             width: 60.w,
@@ -186,17 +170,19 @@ class _QuickVoteBottomSheetState
                               ),
                               boxShadow: selected
                                   ? [
-                                BoxShadow(
-                                  color: Colors.white.withValues(alpha: .20),
-                                  blurRadius: 18,
-                                )
-                              ]
+                                      BoxShadow(
+                                        color: Colors.white.withValues(
+                                          alpha: .20,
+                                        ),
+                                        blurRadius: 18,
+                                      ),
+                                    ]
                                   : [],
                             ),
                             child: ClipOval(
                               child: Container(
                                 color: Colors.white12,
-                                child:Container(
+                                child: Container(
                                   width: 58.w,
                                   height: 58.w,
                                   decoration: BoxDecoration(
@@ -226,7 +212,6 @@ class _QuickVoteBottomSheetState
                           ),
 
                           SizedBox(height: 12.h),
-
 
                           SizedBox(
                             width: double.infinity,
@@ -258,20 +243,20 @@ class _QuickVoteBottomSheetState
               child: message.isEmpty
                   ? const SizedBox.shrink()
                   : Padding(
-                key: ValueKey(message),
-                padding: EdgeInsets.symmetric(horizontal: 24.w),
-                child: Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: message.toLowerCase().contains("submitted")
-                        ? Colors.green
-                        : Colors.orange,
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+                      key: ValueKey(message),
+                      padding: EdgeInsets.symmetric(horizontal: 24.w),
+                      child: Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: message.toLowerCase().contains("submitted")
+                              ? Colors.green
+                              : Colors.orange,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
             ),
 
             SizedBox(height: 30.h),

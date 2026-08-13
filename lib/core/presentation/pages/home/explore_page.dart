@@ -14,7 +14,6 @@ import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 
-
 final Map<String, Future<Uint8List?>> _exploreVideoThumbnailFutures = {};
 
 Future<Uint8List?> _loadExploreVideoThumbnail(String videoUrl) {
@@ -323,7 +322,6 @@ class _ExplorePageState extends State<ExplorePage> {
   }
 }
 
-
 class ExploreShimmer extends StatelessWidget {
   const ExploreShimmer({super.key});
 
@@ -438,7 +436,9 @@ class ExploreReelCard extends StatelessWidget {
                     width: 40.w,
                     height: 40.w,
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.35), // optional, can remove if Figma has no bg
+                      color: Colors.black.withValues(
+                        alpha: 0.35,
+                      ), // optional, can remove if Figma has no bg
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -455,7 +455,6 @@ class ExploreReelCard extends StatelessWidget {
                 bottom: 6.h,
                 child: Row(
                   children: [
-
                     SvgPicture.asset("assets/icons/social/eye.svg"),
                     SizedBox(width: 8.w),
                     Text(

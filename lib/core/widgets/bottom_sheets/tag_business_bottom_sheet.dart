@@ -28,21 +28,19 @@ class TagBusinessBottomSheet extends StatefulWidget {
   const TagBusinessBottomSheet({
     super.key,
     this.initialSelectedIds = const <String>[],
-
   });
   final List<String> initialSelectedIds;
 
   static Future<TagBusinessSheetResult?> show(
     BuildContext context, {
-        List<String> initialSelectedIds = const <String>[],
-      }) {
+    List<String> initialSelectedIds = const <String>[],
+  }) {
     return showModalBottomSheet<TagBusinessSheetResult>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) {
-        return TagBusinessBottomSheet(
-            initialSelectedIds: initialSelectedIds);
+        return TagBusinessBottomSheet(initialSelectedIds: initialSelectedIds);
       },
     );
   }
@@ -106,16 +104,11 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
     );
   }
 
-
-
   void _toggleSelection(BusinessTag tag) {
     final key = tag.googlePlaceId;
 
     if (key.trim().isEmpty) {
-      AppSnackbar.showError(
-        'Unable to tag this business.',
-        context: context,
-      );
+      AppSnackbar.showError('Unable to tag this business.', context: context);
       return;
     }
 
@@ -124,21 +117,17 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
     if (isAlreadySelected) {
       _selectedPlaceIds.remove(key);
 
-      Navigator.of(context).pop(
-        const TagBusinessSheetResult(
-          selected: <BusinessTag>[],
-        ),
-      );
+      Navigator.of(
+        context,
+      ).pop(const TagBusinessSheetResult(selected: <BusinessTag>[]));
     } else {
       _selectedPlaceIds
         ..clear()
         ..add(key);
 
-      Navigator.of(context).pop(
-        TagBusinessSheetResult(
-          selected: <BusinessTag>[tag],
-        ),
-      );
+      Navigator.of(
+        context,
+      ).pop(TagBusinessSheetResult(selected: <BusinessTag>[tag]));
     }
   }
 
@@ -340,8 +329,9 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
                       shrinkWrap: true,
                       itemBuilder: (context, index) {
                         final tag = visibleTags[index];
-                        final isSelected =
-                        _selectedPlaceIds.contains(tag.googlePlaceId);
+                        final isSelected = _selectedPlaceIds.contains(
+                          tag.googlePlaceId,
+                        );
                         debugPrint(
                           "Index: $index | id: ${tag.id} | name: ${tag.name}",
                         );
@@ -443,15 +433,17 @@ class _TagBusinessBottomSheetState extends State<TagBusinessBottomSheet> {
                                 // ),
                                 isSelected
                                     ? Icon(
-                                  Icons.check_circle,
-                                  color: Colors.green,
-                                  size: 22.w,
-                                )
+                                        Icons.check_circle,
+                                        color: Colors.green,
+                                        size: 22.w,
+                                      )
                                     : Icon(
-                                  Icons.chevron_right,
-                                  color: Colors.white.withValues(alpha: 0.5),
-                                  size: 22.w,
-                                ),
+                                        Icons.chevron_right,
+                                        color: Colors.white.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                        size: 22.w,
+                                      ),
                               ],
                             ),
                           ),

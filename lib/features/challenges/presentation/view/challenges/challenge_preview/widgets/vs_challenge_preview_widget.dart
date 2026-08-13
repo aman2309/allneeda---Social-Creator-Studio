@@ -8,16 +8,12 @@ class _PreviewImage extends StatelessWidget {
   final String image;
   final BoxFit fit;
 
-  const _PreviewImage({
-    required this.image,
-  }) : fit = BoxFit.cover;
+  const _PreviewImage({required this.image}) : fit = BoxFit.cover;
 
   @override
   Widget build(BuildContext context) {
     if (image.isEmpty) {
-      return Container(
-        color: Colors.grey.shade900,
-      );
+      return Container(color: Colors.grey.shade900);
     }
 
     if (image.startsWith("http")) {
@@ -37,26 +33,21 @@ class _PreviewImage extends StatelessWidget {
     );
   }
 }
+
 class VsChallengePreviewWidget extends StatelessWidget {
   final ChallengePreviewModel model;
 
-  const VsChallengePreviewWidget({
-    super.key,
-    required this.model,
-  });
+  const VsChallengePreviewWidget({super.key, required this.model});
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
-
         /// LEFT IMAGE
         Positioned.fill(
           child: ClipPath(
             clipper: _LeftClipper(),
-            child: _PreviewImage(
-              image: model.image1,
-            ),
+            child: _PreviewImage(image: model.image1),
           ),
         ),
 
@@ -64,17 +55,13 @@ class VsChallengePreviewWidget extends StatelessWidget {
         Positioned.fill(
           child: ClipPath(
             clipper: _RightClipper(),
-            child: _PreviewImage(
-              image: model.image2,
-            ),
+            child: _PreviewImage(image: model.image2),
           ),
         ),
 
         /// Dark Overlay
         Positioned.fill(
-          child: Container(
-            color: Colors.black.withValues(alpha: .18),
-          ),
+          child: Container(color: Colors.black.withValues(alpha: .18)),
         ),
 
         /// Top Gradient
@@ -88,10 +75,7 @@ class VsChallengePreviewWidget extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black87,
-                  Colors.transparent,
-                ],
+                colors: [Colors.black87, Colors.transparent],
               ),
             ),
           ),
@@ -108,10 +92,7 @@ class VsChallengePreviewWidget extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
-                colors: [
-                  Colors.black,
-                  Colors.transparent,
-                ],
+                colors: [Colors.black, Colors.transparent],
               ),
             ),
           ),
@@ -126,7 +107,8 @@ class VsChallengePreviewWidget extends StatelessWidget {
               "assets/images/social/challenge/vs_challenge.webp",
               width: 90.w,
               height: 90.w,
-              fit: BoxFit.contain,color: Colors.white,
+              fit: BoxFit.contain,
+              color: Colors.white,
             ),
           ),
         ),
@@ -187,26 +169,20 @@ class VsChallengePreviewWidget extends StatelessWidget {
             model.caption,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 15.sp,
-              height: 1.4,
-            ),
+            style: TextStyle(color: Colors.white, fontSize: 15.sp, height: 1.4),
           ),
         ),
         Positioned(
           left: 10.w,
           right: 20.w,
           bottom: 145.h,
-          child: _VsVoteSection(
-            model: model,
-          ),
+          child: _VsVoteSection(model: model),
         ),
-
       ],
     );
   }
 }
+
 class _LeftClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
@@ -224,8 +200,8 @@ class _LeftClipper extends CustomClipper<Path> {
     return false;
   }
 }
-class _RightClipper extends CustomClipper<Path> {
 
+class _RightClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final path = Path();
@@ -239,14 +215,12 @@ class _RightClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(CustomClipper<Path> oldClipper) {
-
     return false;
   }
 }
+
 class _VsVoteSection extends StatelessWidget {
-  const _VsVoteSection({
-    required this.model,
-  });
+  const _VsVoteSection({required this.model});
 
   final ChallengePreviewModel model;
 
@@ -254,7 +228,6 @@ class _VsVoteSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-
         Align(
           alignment: Alignment.topLeft,
           child: Container(
@@ -263,9 +236,7 @@ class _VsVoteSection extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: Colors.white24,
-              ),
+              border: Border.all(color: Colors.white24),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -279,7 +250,6 @@ class _VsVoteSection extends StatelessWidget {
           ),
         ),
         SizedBox(height: 18.h),
-
 
         _voteRow(
           image: model.image1,
@@ -300,10 +270,10 @@ class _VsVoteSection extends StatelessWidget {
           progress: .25,
           progressColor: const Color(0xffFF3B30),
         ),
-
       ],
     );
   }
+
   Widget _voteRow({
     required String image,
     required String title,
@@ -315,7 +285,6 @@ class _VsVoteSection extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         // ClipOval(
         //   child: image.startsWith("http")
         //       ? Image.network(
@@ -334,48 +303,44 @@ class _VsVoteSection extends StatelessWidget {
         ClipOval(
           child: image.isEmpty
               ? Container(
-            width: 35.w,
-            height: 35.w,
-            color: Colors.grey.shade700,
-            child: Icon(
-              Icons.image,
-              color: Colors.white70,
-              size: 18.sp,
-            ),
-          )
+                  width: 35.w,
+                  height: 35.w,
+                  color: Colors.grey.shade700,
+                  child: Icon(Icons.image, color: Colors.white70, size: 18.sp),
+                )
               : image.startsWith("http")
               ? Image.network(
-            image,
-            width: 35.w,
-            height: 35.w,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
-              width: 35.w,
-              height: 35.w,
-              color: Colors.grey.shade700,
-              child: Icon(
-                Icons.broken_image,
-                color: Colors.white70,
-                size: 18.sp,
-              ),
-            ),
-          )
+                  image,
+                  width: 35.w,
+                  height: 35.w,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    width: 35.w,
+                    height: 35.w,
+                    color: Colors.grey.shade700,
+                    child: Icon(
+                      Icons.broken_image,
+                      color: Colors.white70,
+                      size: 18.sp,
+                    ),
+                  ),
+                )
               : Image.file(
-            File(image),
-            width: 35.w,
-            height: 35.w,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
-              width: 35.w,
-              height: 35.w,
-              color: Colors.grey.shade700,
-              child: Icon(
-                Icons.broken_image,
-                color: Colors.white70,
-                size: 18.sp,
-              ),
-            ),
-          ),
+                  File(image),
+                  width: 35.w,
+                  height: 35.w,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    width: 35.w,
+                    height: 35.w,
+                    color: Colors.grey.shade700,
+                    child: Icon(
+                      Icons.broken_image,
+                      color: Colors.white70,
+                      size: 18.sp,
+                    ),
+                  ),
+                ),
         ),
 
         SizedBox(width: 12.w),
@@ -385,11 +350,9 @@ class _VsVoteSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               /// Title + %
               Row(
                 children: [
-
                   SizedBox(
                     width: 150.w,
                     child: Text(
@@ -403,7 +366,7 @@ class _VsVoteSection extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(width: 60.w,),
+                  SizedBox(width: 60.w),
 
                   Text(
                     percent,
@@ -421,7 +384,6 @@ class _VsVoteSection extends StatelessWidget {
               /// Progress + Votes
               Row(
                 children: [
-
                   SizedBox(
                     width: 170.w,
                     child: ClipRRect(
@@ -441,10 +403,7 @@ class _VsVoteSection extends StatelessWidget {
                     child: Text(
                       votes,
                       textAlign: TextAlign.left,
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 13.sp,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 13.sp),
                     ),
                   ),
                 ],
@@ -454,4 +413,5 @@ class _VsVoteSection extends StatelessWidget {
         ),
       ],
     );
-  }}
+  }
+}

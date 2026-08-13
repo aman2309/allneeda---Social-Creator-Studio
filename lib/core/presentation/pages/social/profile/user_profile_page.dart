@@ -1603,11 +1603,8 @@ class _GalleryTile extends StatelessWidget {
 }
 
 class _RoomGrid extends StatelessWidget {
-  const _RoomGrid({
-    required this.rooms,
-    this.isLoading = false,
-    this.error,
-  }) : onRetry = null;
+  const _RoomGrid({required this.rooms, this.isLoading = false, this.error})
+    : onRetry = null;
 
   final List<RoomModel> rooms;
   final bool isLoading;

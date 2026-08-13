@@ -26,10 +26,7 @@ class WalletActionButton extends StatelessWidget {
         child: Container(
           width: double.infinity,
           height: 122.h,
-          padding: EdgeInsets.symmetric(
-            horizontal: 8.w,
-            vertical: 0.h,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 0.h),
           decoration: BoxDecoration(
             color: const Color(0xff111111),
             borderRadius: BorderRadius.circular(16.r),
@@ -41,10 +38,7 @@ class WalletActionButton extends StatelessWidget {
               SizedBox(
                 width: 58.w,
                 height: 58.w,
-                child: Image.asset(
-                  image,
-                  fit: BoxFit.contain,
-                ),
+                child: Image.asset(image, fit: BoxFit.contain),
               ),
 
               // SizedBox(height: 8.h),

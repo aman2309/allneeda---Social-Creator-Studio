@@ -529,7 +529,9 @@ class _PhoneInputSection extends StatelessWidget {
           Container(
             height: 1.h,
             margin: EdgeInsets.symmetric(horizontal: 12.75.w),
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1)),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.1),
+            ),
           ),
           _PhoneNumberInput(
             controller: phoneController,

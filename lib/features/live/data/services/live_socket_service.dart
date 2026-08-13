@@ -511,18 +511,9 @@ class LiveSocketServiceImpl implements LiveSocketService {
       }
     });
 
-    _bindMapEvent(
-      'live:guest-invite-received',
-      _guestInviteReceivedController,
-    );
-    _bindMapEvent(
-      'live:guest-invite-accepted',
-      _guestInviteAcceptedController,
-    );
-    _bindMapEvent(
-      'live:guest-invite-declined',
-      _guestInviteDeclinedController,
-    );
+    _bindMapEvent('live:guest-invite-received', _guestInviteReceivedController);
+    _bindMapEvent('live:guest-invite-accepted', _guestInviteAcceptedController);
+    _bindMapEvent('live:guest-invite-declined', _guestInviteDeclinedController);
     _bindMapEvent(
       'live:moderator-invite-received',
       _moderatorInviteReceivedController,

@@ -4,7 +4,6 @@ import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 
 import 'package:get/get.dart';
 
-
 class TemplateController extends GetxController {
   final TemplateService service = TemplateService();
 

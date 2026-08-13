@@ -3,10 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class RewardBottomSheet extends StatelessWidget {
-  const RewardBottomSheet({super.key,
-    required this.title,
-    this.description,
-  });
+  const RewardBottomSheet({super.key, required this.title, this.description});
 
   final String title;
   final String? description;
@@ -18,9 +15,7 @@ class RewardBottomSheet extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.black,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(34.r),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(34.r)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -71,27 +66,17 @@ class RewardBottomSheet extends StatelessWidget {
 
             SizedBox(height: 18.h),
 
-            Divider(
-              color: Colors.white10,
-              height: 1,
-            ),
+            Divider(color: Colors.white10, height: 1),
 
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                24.w,
-                12.h,
-                24.w,
-                30.h,
-              ),
+              padding: EdgeInsets.fromLTRB(24.w, 12.h, 24.w, 30.h),
               child: Container(
                 width: double.infinity,
                 padding: EdgeInsets.all(18.w),
                 decoration: BoxDecoration(
                   color: const Color(0xff171717),
                   borderRadius: BorderRadius.circular(20.r),
-                  border: Border.all(
-                    color: Colors.white12,
-                  ),
+                  border: Border.all(color: Colors.white12),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,8 +99,7 @@ class RewardBottomSheet extends StatelessWidget {
 
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             title,

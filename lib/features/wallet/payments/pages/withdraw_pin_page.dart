@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 
 import '../models/withdraw_account_model.dart';
 
-
 class WithdrawPinArgs {
   final int transactionId;
   final double amount;
@@ -20,27 +19,21 @@ class WithdrawPinArgs {
     required this.account,
   });
 }
+
 class WithdrawPinPage extends StatefulWidget {
   final WithdrawPinArgs args;
 
-  const WithdrawPinPage({
-    super.key,
-    required this.args,
-  });
+  const WithdrawPinPage({super.key, required this.args});
 
   @override
-  State<WithdrawPinPage> createState() =>
-      _WithdrawPinPageState();
+  State<WithdrawPinPage> createState() => _WithdrawPinPageState();
 }
 
-class _WithdrawPinPageState
-    extends State<WithdrawPinPage> {
-
+class _WithdrawPinPageState extends State<WithdrawPinPage> {
   @override
   Widget build(BuildContext context) {
     return Consumer<WalletController>(
       builder: (_, controller, __) {
-
         final account = widget.args.account;
 
         return Scaffold(
@@ -49,53 +42,35 @@ class _WithdrawPinPageState
           body: SafeArea(
             child: Column(
               children: [
-
                 _buildHeader(),
 
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20.w,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
                     child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
                         SizedBox(height: 15.h),
 
-                        _buildAmountCard(
-                          controller,
-                        ),
-
-
+                        _buildAmountCard(controller),
 
                         ...[
-                        SizedBox(height: 15.h),
+                          SizedBox(height: 15.h),
 
-                        _buildReceivingAccountCard(
-                          account,
-                        ),
-                      ],
-
+                          _buildReceivingAccountCard(account),
+                        ],
 
                         SizedBox(height: 15.h),
 
-                        _buildPinSection(
-                          controller,
-                        ),
+                        _buildPinSection(controller),
                       ],
                     ),
                   ),
                 ),
 
-                _buildConfirmButton(
-                  controller,
-                ),
+                _buildConfirmButton(controller),
 
-                _buildNumberPad(
-                  controller,
-                ),
+                _buildNumberPad(controller),
               ],
             ),
           ),
@@ -109,12 +84,7 @@ class _WithdrawPinPageState
       height: 54.h,
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Color(0xff1A1A1A),
-            width: 1,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xff1A1A1A), width: 1)),
       ),
       child: Row(
         children: [
@@ -149,28 +119,20 @@ class _WithdrawPinPageState
       ),
     );
   }
-  Widget _buildAmountCard(
-      WalletController controller,
-      ) {
+
+  Widget _buildAmountCard(WalletController controller) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: 18.w,
-        vertical: 16.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 16.h),
       decoration: BoxDecoration(
         color: const Color(0xff171717),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: const Color(0xff2A2A2A),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xff2A2A2A), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-
           Text(
             "Withdraw amount",
             style: AppTypography.bodyMedium.copyWith(
@@ -197,9 +159,7 @@ class _WithdrawPinPageState
     );
   }
 
-  Widget _buildReceivingAccountCard(
-      WithdrawAccountModel account,
-      ) {
+  Widget _buildReceivingAccountCard(WithdrawAccountModel account) {
     IconData icon = Icons.credit_card;
 
     switch (account.method) {
@@ -222,7 +182,6 @@ class _WithdrawPinPageState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         Text(
           "Receiving account",
           style: AppTypography.bodyMedium.copyWith(
@@ -236,20 +195,14 @@ class _WithdrawPinPageState
         SizedBox(height: 10.h),
 
         Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: 14.w,
-            vertical: 14.h,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
           decoration: BoxDecoration(
             color: const Color(0xff171717),
             borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(
-              color: const Color(0xff2A2A2A),
-            ),
+            border: Border.all(color: const Color(0xff2A2A2A)),
           ),
           child: Row(
             children: [
-
               Container(
                 width: 54.w,
                 height: 54.w,
@@ -257,11 +210,7 @@ class _WithdrawPinPageState
                   color: const Color(0xff31141F),
                   borderRadius: BorderRadius.circular(14.r),
                 ),
-                child: Icon(
-                  icon,
-                  color: const Color(0xffFF1D73),
-                  size: 24.w,
-                ),
+                child: Icon(icon, color: const Color(0xffFF1D73), size: 24.w),
               ),
 
               SizedBox(width: 14.w),
@@ -271,7 +220,6 @@ class _WithdrawPinPageState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-
                     Text(
                       account.label,
                       maxLines: 1,
@@ -305,15 +253,12 @@ class _WithdrawPinPageState
     );
   }
 
-  Widget _buildPinSection(
-      WalletController controller,
-      ) {
+  Widget _buildPinSection(WalletController controller) {
     final pin = controller.withdrawPin;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         Text(
           "Enter PIN",
           style: AppTypography.bodyMedium.copyWith(
@@ -333,10 +278,7 @@ class _WithdrawPinPageState
           decoration: BoxDecoration(
             color: const Color(0xff171717),
             borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: const Color(0xff2A2A2A),
-              width: 1,
-            ),
+            border: Border.all(color: const Color(0xff2A2A2A), width: 1),
           ),
           child: Text(
             "*" * pin.length,
@@ -353,25 +295,17 @@ class _WithdrawPinPageState
     );
   }
 
-  Widget _buildConfirmButton(
-      WalletController controller,
-      ) {
+  Widget _buildConfirmButton(WalletController controller) {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          0.w,
-          0.h,
-          0.w,
-          0.h,
-        ),
+        padding: EdgeInsets.fromLTRB(0.w, 0.h, 0.w, 0.h),
         child: SizedBox(
           width: double.infinity,
           height: 50.h,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius:
-              BorderRadius.circular(0.r),
+              borderRadius: BorderRadius.circular(0.r),
               gradient: const LinearGradient(
                 colors: [
                   Color(0xff3AA8FF),
@@ -382,102 +316,81 @@ class _WithdrawPinPageState
             ),
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor:
-                Colors.transparent,
-                shadowColor:
-                Colors.transparent,
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                  BorderRadius.circular(
-                    16.r,
-                  ),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
               ),
               onPressed:
-              controller.withdrawPin.length != 4 ||
-                  controller.isConfirmWithdrawLoading
+                  controller.withdrawPin.length != 4 ||
+                      controller.isConfirmWithdrawLoading
                   ? null
                   : () async {
+                      final success = await controller.confirmWithdraw(
+                        transactionId: widget.args.transactionId,
+                      );
 
-                final success = await controller.confirmWithdraw(
-                  transactionId: widget.args.transactionId,
-                );
+                      if (!mounted) return;
 
-                if (!mounted) return;
+                      if (!success) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              "Unable to confirm withdrawal. Please check your PIN and try again.",
+                            ),
+                          ),
+                        );
 
-                if (!success) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        "Unable to confirm withdrawal. Please check your PIN and try again.",
-                      ),
-                    ),
-                  );
+                        return;
+                      }
 
-                  return;
-                }
+                      final response = controller.confirmWithdrawResponse;
 
-                final response = controller.confirmWithdrawResponse;
+                      if (response == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              "Withdrawal completed, but review details could not be loaded.",
+                            ),
+                          ),
+                        );
 
-                if (response == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        "Withdrawal completed, but review details could not be loaded.",
-                      ),
-                    ),
-                  );
+                        return;
+                      }
 
-                  return;
-                }
-
-                context.push(
-                  AppRoutes.withdrawReview,
-                  extra: response,
-                );
-              },
-              child:
-              controller.isConfirmWithdrawLoading
+                      context.push(AppRoutes.withdrawReview, extra: response);
+                    },
+              child: controller.isConfirmWithdrawLoading
                   ? const SizedBox(
-                width: 22,
-                height: 22,
-                child:
-                CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : Row(
-                mainAxisAlignment:
-                MainAxisAlignment
-                    .center,
-                children: [
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Confirm PIN",
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 18.sp,
+                          ),
+                        ),
 
-                  Text(
-                    "Confirm PIN",
-                    style:
-                    AppTypography
-                        .bodyMedium
-                        .copyWith(
-                      color:
-                      Colors.white,
-                      fontWeight:
-                      FontWeight
-                          .w700,
-                      fontSize: 18.sp,
+                        SizedBox(width: 10.w),
+
+                        Icon(
+                          Icons.arrow_forward,
+                          color: Colors.white,
+                          size: 22.w,
+                        ),
+                      ],
                     ),
-                  ),
-
-                  SizedBox(width: 10.w),
-
-                  Icon(
-                    Icons.arrow_forward,
-                    color:
-                    Colors.white,
-                    size: 22.w,
-                  ),
-                ],
-              ),
             ),
           ),
         ),
@@ -485,26 +398,18 @@ class _WithdrawPinPageState
     );
   }
 
-  Widget _numberButton(
-      String value,
-      WalletController controller,
-      ) {
+  Widget _numberButton(String value, WalletController controller) {
     return GestureDetector(
       onTap: () {
-        controller.addWithdrawPin(
-          value,
-        );
+        controller.addWithdrawPin(value);
       },
       child: Container(
         height: 50.h,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: const Color(0xff0F0F10),
-          borderRadius:
-          BorderRadius.circular(14.r),
-          border: Border.all(
-            color: const Color(0xff222222),
-          ),
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(color: const Color(0xff222222)),
         ),
         child: Text(
           value,
@@ -518,10 +423,7 @@ class _WithdrawPinPageState
     );
   }
 
-
-  Widget _backspaceButton(
-      WalletController controller,
-      ) {
+  Widget _backspaceButton(WalletController controller) {
     return GestureDetector(
       onTap: () {
         controller.removeWithdrawPin();
@@ -531,78 +433,42 @@ class _WithdrawPinPageState
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: const Color(0xff0F0F10),
-          borderRadius:
-          BorderRadius.circular(14.r),
-          border: Border.all(
-            color: const Color(0xff222222),
-          ),
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(color: const Color(0xff222222)),
         ),
-        child: Icon(
-          Icons.backspace_outlined,
-          color: Colors.white,
-          size: 28.w,
-        ),
+        child: Icon(Icons.backspace_outlined, color: Colors.white, size: 28.w),
       ),
     );
   }
 
-  Widget _buildNumberPad(
-      WalletController controller,
-      ) {
+  Widget _buildNumberPad(WalletController controller) {
     return Container(
       color: Colors.black,
-      padding: EdgeInsets.only(
-        left: 16.w,
-        right: 16.w,
-        top: 8.h,
-        bottom: 12.h,
-      ),
+      padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 8.h, bottom: 12.h),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-
-          _buildNumberRow(
-            ["1", "2", "3"],
-            controller,
-          ),
+          _buildNumberRow(["1", "2", "3"], controller),
 
           SizedBox(height: 8.h),
 
-          _buildNumberRow(
-            ["4", "5", "6"],
-            controller,
-          ),
+          _buildNumberRow(["4", "5", "6"], controller),
 
           SizedBox(height: 8.h),
 
-          _buildNumberRow(
-            ["7", "8", "9"],
-            controller,
-          ),
+          _buildNumberRow(["7", "8", "9"], controller),
 
           SizedBox(height: 8.h),
 
           Row(
             children: [
+              Expanded(child: SizedBox()),
 
-              Expanded(
-                child: SizedBox(),
-              ),
-
-              Expanded(
-                child: _numberButton(
-                  "0",
-                  controller,
-                ),
-              ),
+              Expanded(child: _numberButton("0", controller)),
 
               SizedBox(width: 8.w),
 
-              Expanded(
-                child: _backspaceButton(
-                  controller,
-                ),
-              ),
+              Expanded(child: _backspaceButton(controller)),
             ],
           ),
         ],
@@ -610,39 +476,19 @@ class _WithdrawPinPageState
     );
   }
 
-  Widget _buildNumberRow(
-      List<String> numbers,
-      WalletController controller,
-      ) {
+  Widget _buildNumberRow(List<String> numbers, WalletController controller) {
     return Row(
       children: [
-
-        Expanded(
-          child: _numberButton(
-            numbers[0],
-            controller,
-          ),
-        ),
+        Expanded(child: _numberButton(numbers[0], controller)),
 
         SizedBox(width: 8.w),
 
-        Expanded(
-          child: _numberButton(
-            numbers[1],
-            controller,
-          ),
-        ),
+        Expanded(child: _numberButton(numbers[1], controller)),
 
         SizedBox(width: 8.w),
 
-        Expanded(
-          child: _numberButton(
-            numbers[2],
-            controller,
-          ),
-        ),
+        Expanded(child: _numberButton(numbers[2], controller)),
       ],
     );
   }
-
 }

@@ -932,7 +932,8 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           child: GestureDetector(
-                            onTap: () => context.push(AppRoutes.socialNotifications),
+                            onTap: () =>
+                                context.push(AppRoutes.socialNotifications),
                             child: Container(
                               padding: EdgeInsets.all(16.w),
                               decoration: BoxDecoration(
@@ -948,15 +949,21 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                                       color: Color(0xFF222222),
                                       shape: BoxShape.circle,
                                     ),
-                                    child: Icon(Icons.notifications_none, color: Colors.white, size: 24.w),
+                                    child: Icon(
+                                      Icons.notifications_none,
+                                      color: Colors.white,
+                                      size: 24.w,
+                                    ),
                                   ),
                                   SizedBox(width: 14.w),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text(
                                               'System notifications',
@@ -966,7 +973,11 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                                                 fontWeight: FontWeight.w600,
                                               ),
                                             ),
-                                            Icon(Icons.chevron_right, color: Colors.white54, size: 20.w),
+                                            Icon(
+                                              Icons.chevron_right,
+                                              color: Colors.white54,
+                                              size: 20.w,
+                                            ),
                                           ],
                                         ),
                                         Text(

@@ -9,12 +9,10 @@ class WalletPinRecoverPage extends StatefulWidget {
   const WalletPinRecoverPage({super.key});
 
   @override
-  State<WalletPinRecoverPage> createState() =>
-      _WalletPinRecoverPageState();
+  State<WalletPinRecoverPage> createState() => _WalletPinRecoverPageState();
 }
 
-class _WalletPinRecoverPageState
-    extends State<WalletPinRecoverPage> {
+class _WalletPinRecoverPageState extends State<WalletPinRecoverPage> {
   bool isConfirmStep = false;
 
   @override
@@ -60,9 +58,7 @@ class _WalletPinRecoverPageState
                       if (controller.pinError != null) ...[
                         SizedBox(height: 10.h),
                         Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 20.w,
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 20.w),
                           child: Text(
                             controller.pinError!,
                             textAlign: TextAlign.center,
@@ -76,10 +72,7 @@ class _WalletPinRecoverPageState
 
                       const Spacer(),
 
-                      _buildActionButton(
-                        controller,
-                        canContinue,
-                      ),
+                      _buildActionButton(controller, canContinue),
 
                       _buildKeypad(controller),
                     ],
@@ -93,9 +86,7 @@ class _WalletPinRecoverPageState
     );
   }
 
-  Widget _buildHeader(
-      WalletPinController controller,
-      ) {
+  Widget _buildHeader(WalletPinController controller) {
     return SizedBox(
       height: 70.h,
       child: Stack(
@@ -109,16 +100,16 @@ class _WalletPinRecoverPageState
                 onTap: controller.isCreatingPin
                     ? null
                     : () {
-                  if (isConfirmStep) {
-                    setState(() {
-                      isConfirmStep = false;
-                    });
+                        if (isConfirmStep) {
+                          setState(() {
+                            isConfirmStep = false;
+                          });
 
-                    controller.updateConfirmPin('');
-                  } else {
-                    context.pop();
-                  }
-                },
+                          controller.updateConfirmPin('');
+                        } else {
+                          context.pop();
+                        }
+                      },
                 child: Icon(
                   Icons.arrow_back,
                   color: controller.isCreatingPin
@@ -147,15 +138,11 @@ class _WalletPinRecoverPageState
     return SizedBox(
       width: 60.w,
       height: 60.w,
-      child: CustomPaint(
-        painter: _KeyPainter(),
-      ),
+      child: CustomPaint(painter: _KeyPainter()),
     );
   }
 
-  Widget _buildPinField(
-      WalletPinController controller,
-      ) {
+  Widget _buildPinField(WalletPinController controller) {
     final String pin = isConfirmStep
         ? controller.confirmPin
         : controller.enteredPin;
@@ -195,13 +182,12 @@ class _WalletPinRecoverPageState
             onPressed: controller.isCreatingPin
                 ? null
                 : () {
-              if (isConfirmStep) {
-                controller
-                    .toggleConfirmPinVisibility();
-              } else {
-                controller.togglePinVisibility();
-              }
-            },
+                    if (isConfirmStep) {
+                      controller.toggleConfirmPinVisibility();
+                    } else {
+                      controller.togglePinVisibility();
+                    }
+                  },
             icon: Icon(
               obscured
                   ? Icons.visibility_outlined
@@ -212,93 +198,72 @@ class _WalletPinRecoverPageState
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18.r),
-            borderSide: const BorderSide(
-              color: Color(0xff303030),
-            ),
+            borderSide: const BorderSide(color: Color(0xff303030)),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18.r),
-            borderSide: const BorderSide(
-              color: Color(0xff303030),
-            ),
+            borderSide: const BorderSide(color: Color(0xff303030)),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildActionButton(
-      WalletPinController controller,
-      bool enabled,
-      ) {
+  Widget _buildActionButton(WalletPinController controller, bool enabled) {
     final bool loading = controller.isCreatingPin;
 
     return GestureDetector(
-      onTap: (!enabled || loading)
-          ? null
-          : () => _handleButton(controller),
+      onTap: (!enabled || loading) ? null : () => _handleButton(controller),
       child: Container(
         width: double.infinity,
         height: 50.h,
         decoration: BoxDecoration(
           gradient: enabled && !loading
               ? const LinearGradient(
-            colors: [
-              Color(0xff24A8F0),
-              Color(0xffB83FE3),
-              Color(0xffff1765),
-            ],
-          )
+                  colors: [
+                    Color(0xff24A8F0),
+                    Color(0xffB83FE3),
+                    Color(0xffff1765),
+                  ],
+                )
               : null,
-          color: enabled && !loading
-              ? null
-              : const Color(0xff202020),
+          color: enabled && !loading ? null : const Color(0xff202020),
         ),
         child: Center(
           child: loading
               ? SizedBox(
-            width: 23.w,
-            height: 23.w,
-            child:
-            const CircularProgressIndicator(
-              strokeWidth: 2.5,
-              color: Colors.white,
-            ),
-          )
+                  width: 23.w,
+                  height: 23.w,
+                  child: const CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: Colors.white,
+                  ),
+                )
               : Row(
-            mainAxisAlignment:
-            MainAxisAlignment.center,
-            children: [
-              Text(
-                isConfirmStep
-                    ? "Confirm"
-                    : "Next",
-                style: TextStyle(
-                  color: enabled
-                      ? Colors.white
-                      : Colors.white38,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w700,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      isConfirmStep ? "Confirm" : "Next",
+                      style: TextStyle(
+                        color: enabled ? Colors.white : Colors.white38,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Icon(
+                      Icons.arrow_forward,
+                      color: enabled ? Colors.white : Colors.white38,
+                      size: 25.w,
+                    ),
+                  ],
                 ),
-              ),
-              SizedBox(width: 12.w),
-              Icon(
-                Icons.arrow_forward,
-                color: enabled
-                    ? Colors.white
-                    : Colors.white38,
-                size: 25.w,
-              ),
-            ],
-          ),
         ),
       ),
     );
   }
 
-  Future<void> _handleButton(
-      WalletPinController controller,
-      ) async {
+  Future<void> _handleButton(WalletPinController controller) async {
     if (!isConfirmStep) {
       setState(() {
         isConfirmStep = true;
@@ -308,8 +273,7 @@ class _WalletPinRecoverPageState
       return;
     }
 
-    final bool success =
-    await controller.createPin();
+    final bool success = await controller.createPin();
 
     if (!mounted) return;
 
@@ -318,17 +282,10 @@ class _WalletPinRecoverPageState
     }
   }
 
-  Widget _buildKeypad(
-      WalletPinController controller,
-      ) {
+  Widget _buildKeypad(WalletPinController controller) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(
-        10.w,
-        15.h,
-        10.w,
-        12.h,
-      ),
+      padding: EdgeInsets.fromLTRB(10.w, 15.h, 10.w, 12.h),
       color: const Color(0xff111111),
       child: Column(
         children: [
@@ -368,10 +325,7 @@ class _WalletPinRecoverPageState
     );
   }
 
-  Widget _key(
-      String value,
-      WalletPinController controller,
-      ) {
+  Widget _key(String value, WalletPinController controller) {
     return Expanded(
       child: Container(
         height: 50.h,
@@ -384,21 +338,20 @@ class _WalletPinRecoverPageState
             onTap: controller.isCreatingPin
                 ? null
                 : () {
-              final String current = isConfirmStep
-                  ? controller.confirmPin
-                  : controller.enteredPin;
+                    final String current = isConfirmStep
+                        ? controller.confirmPin
+                        : controller.enteredPin;
 
-              if (current.length >= 4) return;
+                    if (current.length >= 4) return;
 
-              final String updated =
-                  "$current$value";
+                    final String updated = "$current$value";
 
-              if (isConfirmStep) {
-                controller.updateConfirmPin(updated);
-              } else {
-                controller.updateEnteredPin(updated);
-              }
-            },
+                    if (isConfirmStep) {
+                      controller.updateConfirmPin(updated);
+                    } else {
+                      controller.updateEnteredPin(updated);
+                    }
+                  },
             child: Center(
               child: Text(
                 value,
@@ -415,9 +368,7 @@ class _WalletPinRecoverPageState
     );
   }
 
-  Widget _deleteKey(
-      WalletPinController controller,
-      ) {
+  Widget _deleteKey(WalletPinController controller) {
     return Expanded(
       child: Container(
         height: 61.h,
@@ -430,25 +381,23 @@ class _WalletPinRecoverPageState
             onTap: controller.isCreatingPin
                 ? null
                 : () {
-              final String current =
-              isConfirmStep
-                  ? controller.confirmPin
-                  : controller.enteredPin;
+                    final String current = isConfirmStep
+                        ? controller.confirmPin
+                        : controller.enteredPin;
 
-              if (current.isEmpty) return;
+                    if (current.isEmpty) return;
 
-              final String updated =
-              current.substring(
-                0,
-                current.length - 1,
-              );
+                    final String updated = current.substring(
+                      0,
+                      current.length - 1,
+                    );
 
-              if (isConfirmStep) {
-                controller.updateConfirmPin(updated);
-              } else {
-                controller.updateEnteredPin(updated);
-              }
-            },
+                    if (isConfirmStep) {
+                      controller.updateConfirmPin(updated);
+                    } else {
+                      controller.updateEnteredPin(updated);
+                    }
+                  },
             child: const Center(
               child: Icon(
                 Icons.backspace_outlined,
@@ -470,22 +419,14 @@ class _WalletPinRecoverPageState
       builder: (dialogContext) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding:
-          EdgeInsets.symmetric(horizontal: 12.w),
+          insetPadding: EdgeInsets.symmetric(horizontal: 12.w),
           child: Container(
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(
-              24.w,
-              34.h,
-              24.w,
-              24.h,
-            ),
+            padding: EdgeInsets.fromLTRB(24.w, 34.h, 24.w, 24.h),
             decoration: BoxDecoration(
               color: Colors.black,
               borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(
-                color: const Color(0xff282828),
-              ),
+              border: Border.all(color: const Color(0xff282828)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -508,7 +449,7 @@ class _WalletPinRecoverPageState
 
                 Text(
                   "Now you can use this PIN during sending "
-                      "money to everyone.",
+                  "money to everyone.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white60,
@@ -534,8 +475,7 @@ class _WalletPinRecoverPageState
                     height: 52.h,
                     decoration: BoxDecoration(
                       color: const Color(0xffff1765),
-                      borderRadius:
-                      BorderRadius.circular(18.r),
+                      borderRadius: BorderRadius.circular(18.r),
                     ),
                     child: Center(
                       child: Text(
@@ -560,10 +500,7 @@ class _WalletPinRecoverPageState
 
 class _KeyPainter extends CustomPainter {
   @override
-  void paint(
-      Canvas canvas,
-      Size size,
-      ) {
+  void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
@@ -571,67 +508,33 @@ class _KeyPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    final center = Offset(
-      size.width * 0.62,
-      size.height * 0.35,
-    );
+    final center = Offset(size.width * 0.62, size.height * 0.35);
 
     final radius = size.width * 0.27;
 
-    canvas.drawCircle(
-      center,
-      radius,
-      paint,
-    );
+    canvas.drawCircle(center, radius, paint);
 
-    canvas.drawCircle(
-      center,
-      radius * 0.18,
-      paint,
-    );
+    canvas.drawCircle(center, radius * 0.18, paint);
 
     final path = Path();
 
-    path.moveTo(
-      center.dx - radius * 0.65,
-      center.dy + radius * 0.65,
-    );
+    path.moveTo(center.dx - radius * 0.65, center.dy + radius * 0.65);
 
-    path.lineTo(
-      size.width * 0.20,
-      size.height * 0.78,
-    );
+    path.lineTo(size.width * 0.20, size.height * 0.78);
 
-    path.lineTo(
-      size.width * 0.17,
-      size.height * 0.94,
-    );
+    path.lineTo(size.width * 0.17, size.height * 0.94);
 
-    path.lineTo(
-      size.width * 0.38,
-      size.height * 0.91,
-    );
+    path.lineTo(size.width * 0.38, size.height * 0.91);
 
-    path.lineTo(
-      size.width * 0.43,
-      size.height * 0.76,
-    );
+    path.lineTo(size.width * 0.43, size.height * 0.76);
 
-    path.lineTo(
-      size.width * 0.58,
-      size.height * 0.62,
-    );
+    path.lineTo(size.width * 0.58, size.height * 0.62);
 
-    canvas.drawPath(
-      path,
-      paint,
-    );
+    canvas.drawPath(path, paint);
   }
 
   @override
-  bool shouldRepaint(
-      covariant CustomPainter oldDelegate,
-      ) {
+  bool shouldRepaint(covariant CustomPainter oldDelegate) {
     return false;
   }
 }

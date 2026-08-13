@@ -505,7 +505,6 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ),
-
                   ],
                   SizedBox(height: 15.h),
 
@@ -797,7 +796,9 @@ class _LoginMethodTab extends StatelessWidget {
             Icon(
               isPhone ? Icons.phone_outlined : Icons.mail_outline_rounded,
               size: 18.sp,
-              color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.45),
+              color: isSelected
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.45),
             ),
             SizedBox(width: 8.w),
             Flexible(

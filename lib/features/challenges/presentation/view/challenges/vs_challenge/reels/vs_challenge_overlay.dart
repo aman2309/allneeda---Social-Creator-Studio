@@ -28,17 +28,14 @@ class VsChallengeOverlay extends StatelessWidget {
 
     final totalVotes = vote1 + vote2;
 
-    final percent1 =
-    totalVotes == 0 ? 0.0 : vote1 / totalVotes;
+    final percent1 = totalVotes == 0 ? 0.0 : vote1 / totalVotes;
 
-    final percent2 =
-    totalVotes == 0 ? 0.0 : vote2 / totalVotes;
+    final percent2 = totalVotes == 0 ? 0.0 : vote2 / totalVotes;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-
         /// Title
         Text(
           "${item1.title} vs ${item2.title}",
@@ -55,10 +52,7 @@ class VsChallengeOverlay extends StatelessWidget {
         if ((reel.captionKey).isNotEmpty)
           Text(
             reel.captionKey,
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 13.sp,
-            ),
+            style: TextStyle(color: Colors.white70, fontSize: 13.sp),
           ),
 
         SizedBox(height: 8.h),
@@ -66,7 +60,6 @@ class VsChallengeOverlay extends StatelessWidget {
         if (reel.expiresAt != null)
           Row(
             children: [
-
               const Icon(
                 Icons.access_time_rounded,
                 color: Colors.white70,
@@ -77,10 +70,7 @@ class VsChallengeOverlay extends StatelessWidget {
 
               Text(
                 _timeLeft(reel.expiresAt!),
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 13.sp,
-                ),
+                style: TextStyle(color: Colors.white70, fontSize: 13.sp),
               ),
             ],
           ),
@@ -96,9 +86,7 @@ class VsChallengeOverlay extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: Colors.white24,
-              ),
+              border: Border.all(color: Colors.white24),
             ),
             child: Text(
               "Vote",
@@ -133,6 +121,7 @@ class VsChallengeOverlay extends StatelessWidget {
       ],
     );
   }
+
   Widget _voteRow({
     required String image,
     required String title,
@@ -142,31 +131,22 @@ class VsChallengeOverlay extends StatelessWidget {
   }) {
     return Column(
       children: [
-
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-
             ClipOval(
               child: CachedNetworkImage(
                 imageUrl: image,
                 width: 34.w,
                 height: 34.w,
                 fit: BoxFit.cover,
-                placeholder: (_, __) => Container(
-                  width: 34.w,
-                  height: 34.w,
-                  color: Colors.white10,
-                ),
+                placeholder: (_, __) =>
+                    Container(width: 34.w, height: 34.w, color: Colors.white10),
                 errorWidget: (_, __, ___) => Container(
                   width: 34.w,
                   height: 34.w,
                   color: Colors.white10,
-                  child: Icon(
-                    Icons.image,
-                    color: Colors.white54,
-                    size: 16.sp,
-                  ),
+                  child: Icon(Icons.image, color: Colors.white54, size: 16.sp),
                 ),
               ),
             ),
@@ -203,7 +183,6 @@ class VsChallengeOverlay extends StatelessWidget {
 
         Row(
           children: [
-
             SizedBox(width: 44.w),
 
             Expanded(
@@ -213,8 +192,7 @@ class VsChallengeOverlay extends StatelessWidget {
                   value: percent.clamp(0.0, 1.0),
                   minHeight: 6.h,
                   backgroundColor: Colors.white,
-                  valueColor:
-                  AlwaysStoppedAnimation(progressColor),
+                  valueColor: AlwaysStoppedAnimation(progressColor),
                 ),
               ),
             ),
@@ -226,10 +204,7 @@ class VsChallengeOverlay extends StatelessWidget {
               child: Text(
                 "$voteCount votes",
                 textAlign: TextAlign.right,
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12.sp,
-                ),
+                style: TextStyle(color: Colors.white70, fontSize: 12.sp),
               ),
             ),
           ],

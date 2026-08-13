@@ -28,7 +28,8 @@ class StudioCreatorAcademySection extends StatelessWidget {
     _CourseItem(
       title: 'Monetization on Allneeda',
       lessonCount: 6,
-      imagePath: 'assets/images/social/studio/creator_academy_monetization.webp',
+      imagePath:
+          'assets/images/social/studio/creator_academy_monetization.webp',
     ),
   ];
 

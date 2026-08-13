@@ -10,15 +10,10 @@ class ConfirmAddMoneyResponse {
     required this.transaction,
   });
 
-  factory ConfirmAddMoneyResponse.fromJson(
-      Map<String, dynamic> json) {
+  factory ConfirmAddMoneyResponse.fromJson(Map<String, dynamic> json) {
     return ConfirmAddMoneyResponse(
-      wallet: WalletBalance.fromJson(
-        json["wallet"],
-      ),
-      transaction: AddMoneyTransaction.fromJson(
-        json["transaction"],
-      ),
+      wallet: WalletBalance.fromJson(json["wallet"]),
+      transaction: AddMoneyTransaction.fromJson(json["transaction"]),
     );
   }
 }

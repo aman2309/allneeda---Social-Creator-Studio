@@ -11,14 +11,13 @@ class PaymentConnectionModel {
     this.message,
   });
 
-  factory PaymentConnectionModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory PaymentConnectionModel.fromJson(Map<String, dynamic> json) {
     final dynamic data = json['data'];
 
     if (data is Map) {
       return PaymentConnectionModel(
-        connected: data['connected'] == true ||
+        connected:
+            data['connected'] == true ||
             data['isConnected'] == true ||
             json['success'] == true,
         identifier: data['identifier']?.toString(),

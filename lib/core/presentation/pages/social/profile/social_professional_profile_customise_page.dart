@@ -166,7 +166,9 @@ class _SocialProfessionalProfileCustomisePageState
                                         borderRadius: BorderRadius.circular(
                                           10.r,
                                         ),
-                                        color: Colors.black.withValues(alpha: 0.4),
+                                        color: Colors.black.withValues(
+                                          alpha: 0.4,
+                                        ),
                                       ),
                                     ),
 
@@ -572,7 +574,9 @@ class _SocialProfessionalProfileCustomisePageState
                               AppColors.dashboardOrange,
                             ],
                           ),
-                    color: _isUploading ? Colors.grey.withValues(alpha: 0.5) : null,
+                    color: _isUploading
+                        ? Colors.grey.withValues(alpha: 0.5)
+                        : null,
                     borderRadius: BorderRadius.circular(14.r),
                   ),
                   alignment: Alignment.center,

@@ -150,7 +150,6 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
 
         final userId = item["userId"]?.toString();
 
-
         try {
           final existing = _platforms.firstWhere(
             (e) => e.id.toLowerCase().trim() == platform,
@@ -564,10 +563,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
                 ),
                 Text(
                   "Connected",
-                  style: TextStyle(
-                    color: Colors.green,
-                    fontSize: 12.sp,
-                  ),
+                  style: TextStyle(color: Colors.green, fontSize: 12.sp),
                 ),
               ],
             ),
@@ -599,10 +595,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
                 ),
                 Text(
                   item.subtitle,
-                  style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 12.sp,
-                  ),
+                  style: TextStyle(color: Colors.white54, fontSize: 12.sp),
                 ),
               ],
             ),
@@ -643,9 +636,7 @@ class _SocialConnectPageState extends State<SocialConnectPage> {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-      ),
+      decoration: const BoxDecoration(shape: BoxShape.circle),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(size / 2),
         child: Image.asset(path, fit: BoxFit.cover),

@@ -633,7 +633,9 @@ class _SocialPostPreviewPageState extends State<SocialPostPreviewPage> {
                                       child: Icon(
                                         Icons.image_outlined,
                                         size: 24.w,
-                                        color: Colors.white.withValues(alpha: 0.5),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.5,
+                                        ),
                                       ),
                                     );
                                   },

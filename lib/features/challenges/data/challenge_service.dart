@@ -141,7 +141,6 @@ class ChallengeService {
     }
   }
 
-
   Future<Response> voteChallenge({
     required int challengeId,
     required int optionIndex,
@@ -154,9 +153,7 @@ class ChallengeService {
 
       final response = await dio.post(
         url,
-        data: {
-          "optionIndex": optionIndex,
-        },
+        data: {"optionIndex": optionIndex},
         options: Options(
           headers: {
             "Authorization": "Bearer $token",
@@ -174,6 +171,7 @@ class ChallengeService {
       rethrow;
     }
   }
+
   Future<Response> voteVsChallenge({
     required int challengeId,
     required String vsChoice,
@@ -191,9 +189,7 @@ class ChallengeService {
 
       final response = await dio.post(
         url,
-        data: {
-          "vsChoice": vsChoice,
-        },
+        data: {"vsChoice": vsChoice},
         options: Options(
           headers: {
             "Authorization": "Bearer $token",
@@ -229,9 +225,7 @@ class ChallengeService {
 
       final response = await dio.post(
         url,
-        data: {
-          "starRating": starRating,
-        },
+        data: {"starRating": starRating},
         options: Options(
           headers: {
             "Authorization": "Bearer $token",
@@ -265,18 +259,15 @@ class ChallengeService {
         url,
         data: {
           "replyType": replyType,
-          if (textContent != null)
-            "textContent": textContent,
-          if (mediaUrl != null)
-            "mediaUrl": mediaUrl,
+          if (textContent != null) "textContent": textContent,
+          if (mediaUrl != null) "mediaUrl": mediaUrl,
         },
         options: Options(
           headers: {
             "Authorization": "Bearer $token",
             "Content-Type": "application/json",
           },
-          validateStatus: (status) =>
-          status != null && status < 500,
+          validateStatus: (status) => status != null && status < 500,
         ),
       );
 
@@ -287,7 +278,6 @@ class ChallengeService {
       rethrow;
     }
   }
-
 
   Future<Response> submitChallenge({
     required int challengeId,

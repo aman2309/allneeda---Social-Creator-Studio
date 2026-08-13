@@ -2785,7 +2785,10 @@ class _SelectFieldState extends State<_SelectField> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Separator line
-                Container(height: 1.w, color: Colors.white.withValues(alpha: 0.1)),
+                Container(
+                  height: 1.w,
+                  color: Colors.white.withValues(alpha: 0.1),
+                ),
                 // Options
                 ...widget.documentTypes!.map(
                   (type) => GestureDetector(

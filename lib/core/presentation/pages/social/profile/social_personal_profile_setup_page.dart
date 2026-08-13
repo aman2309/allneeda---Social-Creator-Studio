@@ -760,7 +760,9 @@ class _ProfileSelectionBottomSheetState
                               height: 24.w,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: AppColors.dashboardPink.withValues(alpha: 0.2),
+                                color: AppColors.dashboardPink.withValues(
+                                  alpha: 0.2,
+                                ),
                               ),
                               child: Icon(
                                 Icons.person_outline,
@@ -856,7 +858,9 @@ class _ProfileSelectionBottomSheetState
                               height: 24.w,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: AppColors.dashboardPink.withValues(alpha: 0.2),
+                                color: AppColors.dashboardPink.withValues(
+                                  alpha: 0.2,
+                                ),
                               ),
                               child: Icon(
                                 Icons.flag_outlined,

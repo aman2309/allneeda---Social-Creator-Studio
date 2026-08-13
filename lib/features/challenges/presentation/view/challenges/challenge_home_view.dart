@@ -7,17 +7,12 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/trending_challenge_section.dart';
 
 class ChallengeHomeView extends StatelessWidget {
-  const ChallengeHomeView({
-    super.key,
-    this.onItemTap,
-    required this.onClose,
-  });
+  const ChallengeHomeView({super.key, this.onItemTap, required this.onClose});
 
   final ValueChanged<ChallengeType>? onItemTap;
   final VoidCallback onClose;
 
   static const List<_ChallengeItemData> _items = [
-
     _ChallengeItemData(
       type: ChallengeType.quickVote,
       title: "Quick vote",
@@ -52,7 +47,6 @@ class ChallengeHomeView extends StatelessWidget {
     //   image: "assets/images/social/challenge/group.webp",
     //   backgroundColor: Color(0xFF7115E2),
     // ),
-
     _ChallengeItemData(
       type: ChallengeType.local,
       title: "Local",
@@ -73,10 +67,7 @@ class ChallengeHomeView extends StatelessWidget {
     return SafeArea(
       child: Column(
         children: [
-
-          _ChallengeHeader(
-            onClose: onClose,
-          ),
+          _ChallengeHeader(onClose: onClose),
 
           Expanded(
             child: SingleChildScrollView(
@@ -96,7 +87,7 @@ class ChallengeHomeView extends StatelessWidget {
                           (constraints.maxWidth -
                               horizontalPadding -
                               ((crossAxisCount - 1) * spacing)) /
-                              crossAxisCount;
+                          crossAxisCount;
 
                       return GridView.builder(
                         shrinkWrap: true,
@@ -127,15 +118,11 @@ class ChallengeHomeView extends StatelessWidget {
 
                   SizedBox(height: 20.h),
 
-                  TrendingChallengesSection(
-                    onTap: (item) {},
-                  ),
+                  TrendingChallengesSection(onTap: (item) {}),
 
                   SizedBox(height: 20.h),
 
-                  RewardChallengesSection(
-                    onTap: (item) {},
-                  ),
+                  RewardChallengesSection(onTap: (item) {}),
 
                   SizedBox(height: 28.h),
                 ],
@@ -147,8 +134,6 @@ class ChallengeHomeView extends StatelessWidget {
     );
   }
 }
-
-
 
 class _ChallengeItemData {
   final ChallengeType type;
@@ -225,10 +210,9 @@ class _ChallengeItem extends StatelessWidget {
     );
   }
 }
+
 class _ChallengeHeader extends StatelessWidget {
-  const _ChallengeHeader({
-    required this.onClose,
-  });
+  const _ChallengeHeader({required this.onClose});
 
   final VoidCallback onClose;
 
@@ -239,12 +223,7 @@ class _ChallengeHeader extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       decoration: const BoxDecoration(
         color: Color(0xff111111),
-        border: Border(
-          bottom: BorderSide(
-            color: Color(0xff2B2B2B),
-            width: 1,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xff2B2B2B), width: 1)),
       ),
       child: Row(
         children: [
@@ -281,13 +260,17 @@ class _ChallengeHeader extends StatelessWidget {
     );
   }
 }
+
 class _ManageChallengeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(12.r),
       onTap: () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) => ManageChallengeScreen(),));
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => ManageChallengeScreen()),
+        );
       },
       child: Container(
         height: 50.h,
@@ -295,9 +278,7 @@ class _ManageChallengeCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xff171717),
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(
-            color: const Color(0xff333333),
-          ),
+          border: Border.all(color: const Color(0xff333333)),
         ),
 
         child: Row(
@@ -309,16 +290,12 @@ class _ManageChallengeCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12.r),
                 color: Colors.transparent,
               ),
-              child: const Icon(
-                Icons.assignment_outlined,
-                color: Colors.white,
-              ),
+              child: const Icon(Icons.assignment_outlined, color: Colors.white),
             ),
 
             SizedBox(width: 5.w),
 
             Expanded(
-
               child: Text(
                 "Manage your challenges",
                 style: GoogleFonts.poppins(
@@ -329,11 +306,7 @@ class _ManageChallengeCard extends StatelessWidget {
               ),
             ),
 
-            Icon(
-              Icons.arrow_forward,
-              color: Colors.white,
-              size: 24.sp,
-            ),
+            Icon(Icons.arrow_forward, color: Colors.white, size: 24.sp),
           ],
         ),
       ),

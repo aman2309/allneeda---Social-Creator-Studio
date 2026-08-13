@@ -68,12 +68,9 @@ class ReelDraftModel extends ReelDraft {
           json['IsEffectApplied'] as bool? ??
           json['isEffectApplied'] as bool? ??
           false,
-      challengeDetails:
-      json["challengeDetails"] == null
+      challengeDetails: json["challengeDetails"] == null
           ? null
-          : ChallengeDetailsModel.fromJson(
-        json["challengeDetails"],
-      ),
+          : ChallengeDetailsModel.fromJson(json["challengeDetails"]),
     );
   }
 
@@ -162,4 +159,3 @@ class CreateReelDraftParams {
     };
   }
 }
-

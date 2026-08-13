@@ -23,16 +23,13 @@ class BusinessTagModel extends BusinessTag {
       category: json['category']?.toString(),
       title: json['title']?.toString(),
       description:
-      json['description']?.toString() ??
-          json['Discription']?.toString(),
+          json['description']?.toString() ?? json['Discription']?.toString(),
       slug: json['slug']?.toString(),
       image: json['image']?.toString(),
       color: json['color']?.toString(),
       status: json['Status'] as bool? ?? json['status'] as bool? ?? true,
       isStatic:
-      json['isStatic'] as bool? ??
-          json['is_static'] as bool? ??
-          false,
+          json['isStatic'] as bool? ?? json['is_static'] as bool? ?? false,
     );
   }
 

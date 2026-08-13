@@ -82,10 +82,11 @@ enum _StoryArtLayer {
 
 /// One selectable story template: gradient/solid base, optional art pass, damask, optional emoji.
 class _TextStoryTemplate {
-  const _TextStoryTemplate({
-    required this.base,
-    this.imageAsset,
-  }) : emojiAlignment = Alignment.center, emoji = null, showDamask = false, art = _StoryArtLayer.none;
+  const _TextStoryTemplate({required this.base, this.imageAsset})
+    : emojiAlignment = Alignment.center,
+      emoji = null,
+      showDamask = false,
+      art = _StoryArtLayer.none;
 
   final _StoryStyle base;
   final String? imageAsset;
@@ -98,16 +99,12 @@ class _TextStoryTemplate {
   // BoxDecoration boxDecoration({BorderRadiusGeometry? borderRadius}) =>
   //     base.boxDecoration(borderRadius: borderRadius);
 
-
   BoxDecoration boxDecoration({BorderRadiusGeometry? borderRadius}) {
     return BoxDecoration(
       color: base.color,
       gradient: imageAsset == null ? base.gradient : null,
       image: imageAsset != null
-          ? DecorationImage(
-        image: AssetImage(imageAsset!),
-        fit: BoxFit.cover,
-      )
+          ? DecorationImage(image: AssetImage(imageAsset!), fit: BoxFit.cover)
           : null,
       borderRadius: borderRadius,
     );
@@ -134,7 +131,6 @@ class _TextStoryTemplate {
   }
 }
 
-
 class _SocialTextPostStyleSelectPageState
     extends State<SocialTextPostStyleSelectPage> {
   final ValueNotifier<bool> _isPostingNotifier = ValueNotifier<bool>(false);
@@ -152,13 +148,9 @@ class _SocialTextPostStyleSelectPageState
     _selectedStyleIndex = widget.initialSelectedStyleIndex;
   }
 
-
   static const List<_TextStoryTemplate> _presetTemplates = [
-
     // Black
-    _TextStoryTemplate(
-      base: _StoryStyle.solid(Color(0xFF101010)),
-    ),
+    _TextStoryTemplate(base: _StoryStyle.solid(Color(0xFF101010))),
 
     // BG 1
     _TextStoryTemplate(
@@ -643,9 +635,7 @@ class _SocialTextPostStyleSelectPageState
         fit: StackFit.expand,
         children: [
           // DecoratedBox(decoration: template.boxDecoration()),
-          DecoratedBox(
-            decoration: template.boxDecoration(),
-          ),
+          DecoratedBox(decoration: template.boxDecoration()),
           // if (template.art != _StoryArtLayer.none)
           //   CustomPaint(painter: _StoryArtLayerPainter(layer: template.art)),
           // if (template.showDamask)
@@ -1307,11 +1297,7 @@ class TextPostCoverGenerator {
 
       final bgRect = Rect.fromLTWH(0, 0, size, size);
       // template.paintLayers(canvas, bgRect);
-      await _drawBackground(
-        canvas,
-        bgRect,
-        template,
-      );
+      await _drawBackground(canvas, bgRect, template);
       _SocialTextPostStyleSelectPageState._paintEmojiOnCanvas(
         canvas,
         bgRect,
@@ -1325,13 +1311,11 @@ class TextPostCoverGenerator {
     }
   }
 
-
   static Future<void> _drawBackground(
-      Canvas canvas,
-      Rect rect,
-      _TextStoryTemplate template,
-      ) async {
-
+    Canvas canvas,
+    Rect rect,
+    _TextStoryTemplate template,
+  ) async {
     // First template = black
     if (template.imageAsset == null) {
       template.paintLayers(canvas, rect);
@@ -1351,9 +1335,7 @@ class TextPostCoverGenerator {
 
     final png = img.encodePng(decoded);
 
-    final codec = await ui.instantiateImageCodec(
-      Uint8List.fromList(png),
-    );
+    final codec = await ui.instantiateImageCodec(Uint8List.fromList(png));
 
     final frame = await codec.getNextFrame();
 
@@ -1383,11 +1365,7 @@ class TextPostCoverGenerator {
 
       final bgRect = Rect.fromLTWH(0, 0, size, size);
       // template.paintLayers(canvas, bgRect);
-      await _drawBackground(
-        canvas,
-        bgRect,
-        template,
-      );
+      await _drawBackground(canvas, bgRect, template);
       _SocialTextPostStyleSelectPageState._paintEmojiOnCanvas(
         canvas,
         bgRect,

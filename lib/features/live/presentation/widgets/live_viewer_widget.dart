@@ -408,8 +408,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     if (mounted) {
       setState(() {
         _isJoined = _isJoined || _rtcController.isJoined;
-        if (_isJoined) {
-        }
+        if (_isJoined) {}
       });
 
       // joinChannel() returns before Agora emits onJoinChannelSuccess. For an
@@ -489,8 +488,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
 
       if (viewerToken.isEmpty) {
         if (mounted) {
-          setState(() {
-          });
+          setState(() {});
         }
         return;
       }
@@ -523,8 +521,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       }
     } catch (e) {
       if (mounted) {
-        setState(() {
-        });
+        setState(() {});
       }
     } finally {
       _isInitializingAgora = false;
@@ -1286,7 +1283,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                           vertical: 6.h,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(alpha: 0.15),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.15,
+                                          ),
                                           borderRadius: BorderRadius.circular(
                                             25.r,
                                           ),
@@ -1323,7 +1322,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                           vertical: 6.h,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(alpha: 0.15),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.15,
+                                          ),
                                           borderRadius: BorderRadius.circular(
                                             25.r,
                                           ),
@@ -1634,7 +1635,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                                         .bodySmall
                                                         .copyWith(
                                                           color: Colors.white
-                                                              .withValues(alpha: 0.5),
+                                                              .withValues(
+                                                                alpha: 0.5,
+                                                              ),
                                                           fontSize: 14.sp,
                                                         ),
                                                     border: InputBorder.none,
@@ -1662,8 +1665,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                                             .sentiment_satisfied_alt,
                                                   color: _showEmojiPicker
                                                       ? const Color(0xFFFF467E)
-                                                      : Colors.white
-                                                            .withValues(alpha: 0.8),
+                                                      : Colors.white.withValues(
+                                                          alpha: 0.8,
+                                                        ),
                                                   size: 20.w,
                                                 ),
                                               ),
@@ -1850,7 +1854,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFF467E).withValues(alpha: 0.3),
+                              color: const Color(
+                                0xFFFF467E,
+                              ).withValues(alpha: 0.3),
                               blurRadius: 20,
                               spreadRadius: 2,
                             ),

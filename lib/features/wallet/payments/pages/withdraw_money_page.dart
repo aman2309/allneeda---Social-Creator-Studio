@@ -12,25 +12,19 @@ import 'package:provider/provider.dart';
 import '../models/withdraw_account_model.dart';
 
 class WithdrawPage extends StatefulWidget {
-  const WithdrawPage({
-    super.key,
-  });
+  const WithdrawPage({super.key});
 
   @override
-  State<WithdrawPage> createState() =>
-      _WithdrawPageState();
+  State<WithdrawPage> createState() => _WithdrawPageState();
 }
 
-class _WithdrawPageState
-    extends State<WithdrawPage> {
-
+class _WithdrawPageState extends State<WithdrawPage> {
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final controller =
-      context.read<WalletController>();
+      final controller = context.read<WalletController>();
 
       await controller.loadWallet();
 
@@ -48,18 +42,13 @@ class _WithdrawPageState
           body: SafeArea(
             child: Column(
               children: [
-
                 _header(),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20.w,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
                     child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
                         SizedBox(height: 24.h),
 
                         _amountSection(controller),
@@ -70,10 +59,7 @@ class _WithdrawPageState
 
                         SizedBox(height: 15.h),
 
-
-                        _buildReceivingAccountSection(
-                          controller,
-                        ),
+                        _buildReceivingAccountSection(controller),
 
                         SizedBox(height: 40.h),
                       ],
@@ -81,10 +67,7 @@ class _WithdrawPageState
                   ),
                 ),
 
-                _nextButton(
-                  controller,
-                ),
-
+                _nextButton(controller),
               ],
             ),
           ),
@@ -93,28 +76,19 @@ class _WithdrawPageState
     );
   }
 
-
   Widget _header() {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 20.w,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: SizedBox(
-
         height: 36.h,
         child: Stack(
           alignment: Alignment.center,
           children: [
-
             Align(
               alignment: Alignment.centerLeft,
               child: GestureDetector(
                 onTap: () => context.pop(),
-                child: Icon(
-                  Icons.arrow_back,
-                  color: Colors.white,
-                  size: 24.w,
-                ),
+                child: Icon(Icons.arrow_back, color: Colors.white, size: 24.w),
               ),
             ),
 
@@ -132,17 +106,11 @@ class _WithdrawPageState
     );
   }
 
-  Widget _amountSection(
-      WalletController controller,
-      ) {
+  Widget _amountSection(WalletController controller) {
     return Column(
-      crossAxisAlignment:
-      CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
-        const PaymentSectionTitle(
-          title: "Select amount",
-        ),
+        const PaymentSectionTitle(title: "Select amount"),
 
         SizedBox(height: 18.h),
 
@@ -153,18 +121,16 @@ class _WithdrawPageState
             children: controller.quickAmounts
                 .map(
                   (e) => Padding(
-                padding: EdgeInsets.only(
-                  right: 8.w,
-                ),
-                child: AmountChip(
-                  amount: e,
-                  selected: controller.withdrawAmount == e,
-                  onTap: () {
-                    controller.selectWithdrawQuickAmount(e);
-                  },
-                ),
-              ),
-            )
+                    padding: EdgeInsets.only(right: 8.w),
+                    child: AmountChip(
+                      amount: e,
+                      selected: controller.withdrawAmount == e,
+                      onTap: () {
+                        controller.selectWithdrawQuickAmount(e);
+                      },
+                    ),
+                  ),
+                )
                 .toList(),
           ),
         ),
@@ -172,31 +138,22 @@ class _WithdrawPageState
     );
   }
 
-  Widget _enterAmount(
-      WalletController controller,
-      ) {
+  Widget _enterAmount(WalletController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const PaymentSectionTitle(
-          title: "Enter amount",
-        ),
+        const PaymentSectionTitle(title: "Enter amount"),
 
         SizedBox(height: 14.h),
 
         Container(
           height: 60.h,
           width: double.infinity,
-          padding: EdgeInsets.symmetric(
-            horizontal: 22.w,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 22.w),
           decoration: BoxDecoration(
             color: const Color(0xFF171717),
             borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: const Color(0xFF2A2A2A),
-              width: 1,
-            ),
+            border: Border.all(color: const Color(0xFF2A2A2A), width: 1),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -213,26 +170,20 @@ class _WithdrawPageState
 
               SizedBox(width: 14.w),
 
-              Container(
-                width: 1,
-                height: 28.h,
-                color: const Color(0xFF4A4A4A),
-              ),
+              Container(width: 1, height: 28.h, color: const Color(0xFF4A4A4A)),
 
               SizedBox(width: 16.w),
 
               Expanded(
                 child: TextField(
                   controller: controller.amountController,
-                  keyboardType:
-                  const TextInputType.numberWithOptions(
+                  keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   // onChanged: controller.onAmountChanged,
                   onChanged: controller.onWithdrawAmountChanged,
                   cursorColor: Colors.white,
-                  textAlignVertical:
-                  TextAlignVertical.center,
+                  textAlignVertical: TextAlignVertical.center,
                   style: AppTypography.bodyMedium.copyWith(
                     color: Colors.white,
                     fontSize: 24.sp,
@@ -246,8 +197,7 @@ class _WithdrawPageState
                     focusedBorder: InputBorder.none,
                     contentPadding: EdgeInsets.zero,
                     hintText: "0.00",
-                    hintStyle:
-                    AppTypography.bodyMedium.copyWith(
+                    hintStyle: AppTypography.bodyMedium.copyWith(
                       color: const Color(0xFF6F6F6F),
                       fontSize: 24.sp,
                       fontWeight: FontWeight.w700,
@@ -262,28 +212,18 @@ class _WithdrawPageState
     );
   }
 
-
-  Widget _buildReceivingAccountSection(
-      WalletController controller,
-      ) {
+  Widget _buildReceivingAccountSection(WalletController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         Row(
           children: [
-
             Expanded(
-              child: PaymentSectionTitle(
-                title: "Choose receiving account",
-              ),
+              child: PaymentSectionTitle(title: "Choose receiving account"),
             ),
 
-
-
             GestureDetector(
-              onTap: () {
-              },
+              onTap: () {},
               child: Text(
                 "Manage",
                 style: AppTypography.bodyMedium.copyWith(
@@ -299,90 +239,62 @@ class _WithdrawPageState
         SizedBox(height: 18.h),
 
         if (controller.isWithdrawAccountsLoading)
-
-          const Center(
-            child: CircularProgressIndicator(),
-          )
-
+          const Center(child: CircularProgressIndicator())
         else if (controller.withdrawAccounts.isEmpty)
-
           Container(
             width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              vertical: 30.h,
-            ),
+            padding: EdgeInsets.symmetric(vertical: 30.h),
             alignment: Alignment.center,
             child: Text(
               "No receiving account found",
-              style: AppTypography.bodyMedium.copyWith(
-                color: Colors.white54,
-              ),
+              style: AppTypography.bodyMedium.copyWith(color: Colors.white54),
             ),
           )
-
         else
-
           ...controller.withdrawAccounts.map(
-                (account) => Padding(
-              padding: EdgeInsets.only(
-                bottom: 14.h,
-              ),
-              child: _buildAccountCard(
-                account,
-                controller,
-              ),
+            (account) => Padding(
+              padding: EdgeInsets.only(bottom: 14.h),
+              child: _buildAccountCard(account, controller),
             ),
           ),
       ],
     );
   }
-  Widget _buildAccountCard(
-      WithdrawAccountModel account,
-      WalletController controller,
-      ) {
-    final selected =
-        controller.selectedWithdrawAccount?.id ==
-            account.id;
 
-    final isBank =
-        account.method == "bank_transfer";
+  Widget _buildAccountCard(
+    WithdrawAccountModel account,
+    WalletController controller,
+  ) {
+    final selected = controller.selectedWithdrawAccount?.id == account.id;
+
+    final isBank = account.method == "bank_transfer";
 
     return GestureDetector(
       onTap: () {
-        controller.selectWithdrawAccount(
-          account,
-        );
+        controller.selectWithdrawAccount(account);
       },
       child: AnimatedContainer(
-        duration: const Duration(
-          milliseconds: 220,
-        ),
+        duration: const Duration(milliseconds: 220),
         padding: EdgeInsets.all(18.w),
         decoration: BoxDecoration(
           color: const Color(0xff171717),
           borderRadius: BorderRadius.circular(18.r),
           border: Border.all(
-            color: selected
-                ? const Color(0xffFF1D73)
-                : const Color(0xff2A2A2A),
+            color: selected ? const Color(0xffFF1D73) : const Color(0xff2A2A2A),
             width: 1.3,
           ),
         ),
         child: Row(
           children: [
-
             Container(
               width: 54.w,
               height: 54.w,
               decoration: BoxDecoration(
                 color: const Color(0xff262626),
-                borderRadius:
-                BorderRadius.circular(14.r),
+                borderRadius: BorderRadius.circular(14.r),
               ),
               child: Icon(
-                isBank
-                    ? Icons.account_balance
-                    : Icons.credit_card,
+                isBank ? Icons.account_balance : Icons.credit_card,
                 color: Colors.white,
                 size: 26.w,
               ),
@@ -392,14 +304,11 @@ class _WithdrawPageState
 
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   Text(
                     account.label,
-                    style:
-                    AppTypography.bodyMedium.copyWith(
+                    style: AppTypography.bodyMedium.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
                       fontSize: 16.sp,
@@ -410,23 +319,18 @@ class _WithdrawPageState
 
                   Text(
                     account.maskedNumber,
-                    style:
-                    AppTypography.bodyMedium.copyWith(
+                    style: AppTypography.bodyMedium.copyWith(
                       color: Colors.white60,
                       fontSize: 14.sp,
                     ),
                   ),
 
                   if (account.brand != null)
-
                     Padding(
-                      padding: EdgeInsets.only(
-                        top: 4.h,
-                      ),
+                      padding: EdgeInsets.only(top: 4.h),
                       child: Text(
                         account.brand!,
-                        style: AppTypography.bodyMedium
-                            .copyWith(
+                        style: AppTypography.bodyMedium.copyWith(
                           color: Colors.white38,
                           fontSize: 13.sp,
                         ),
@@ -437,32 +341,27 @@ class _WithdrawPageState
             ),
 
             AnimatedContainer(
-              duration: const Duration(
-                milliseconds: 220,
-              ),
+              duration: const Duration(milliseconds: 220),
               width: 24.w,
               height: 24.w,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: selected
-                      ? const Color(0xffFF1D73)
-                      : Colors.white38,
+                  color: selected ? const Color(0xffFF1D73) : Colors.white38,
                   width: 2,
                 ),
               ),
               child: selected
                   ? Center(
-                child: Container(
-                  width: 12.w,
-                  height: 12.w,
-                  decoration:
-                  const BoxDecoration(
-                    color: Color(0xffFF1D73),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              )
+                      child: Container(
+                        width: 12.w,
+                        height: 12.w,
+                        decoration: const BoxDecoration(
+                          color: Color(0xffFF1D73),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    )
                   : null,
             ),
           ],
@@ -471,14 +370,9 @@ class _WithdrawPageState
     );
   }
 
-
-  Widget _nextButton(
-      WalletController controller,
-      ) {
+  Widget _nextButton(WalletController controller) {
     return Padding(
-      padding: EdgeInsets.symmetric(
-          horizontal: 20,vertical: 20
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       child: Container(
         width: double.infinity,
         height: 52.h,
@@ -486,26 +380,24 @@ class _WithdrawPageState
           borderRadius: BorderRadius.circular(12.r),
           gradient: controller.canWithdraw
               ? const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [
-              Color(0xff299FF1),
-              Color(0xffB33BC2),
-              Color(0xffF9246B),
-            ],
-          )
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Color(0xff299FF1),
+                    Color(0xffB33BC2),
+                    Color(0xffF9246B),
+                  ],
+                )
               : null,
-          color: controller.canWithdraw
-              ? null
-              : const Color(0xff2A2A2A),
+          color: controller.canWithdraw ? null : const Color(0xff2A2A2A),
           boxShadow: controller.canWithdraw
               ? [
-            BoxShadow(
-              color: const Color(0xffF9246B).withValues(alpha: .22),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ]
+                  BoxShadow(
+                    color: const Color(0xffF9246B).withValues(alpha: .22),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ]
               : null,
         ),
         child: Material(
@@ -514,79 +406,69 @@ class _WithdrawPageState
             borderRadius: BorderRadius.circular(18.r),
             onTap: controller.canWithdraw
                 ? () async {
-              final transactionId =
-              await controller.initiateWithdraw();
+                    final transactionId = await controller.initiateWithdraw();
 
-              if (!mounted) return;
+                    if (!mounted) return;
 
+                    if (transactionId == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Unable to initiate withdrawal"),
+                        ),
+                      );
 
-              if (transactionId == null) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      "Unable to initiate withdrawal",
-                    ),
-                  ),
-                );
+                      return;
+                    }
 
-                return;
-              }
+                    final account = controller.selectedWithdrawAccount!;
 
-              final account =
-              controller.selectedWithdrawAccount!;
+                    final amount = controller.withdrawAmount;
 
-              final amount =
-                  controller.withdrawAmount;
-
-              context.push(
-                AppRoutes.withdrawPin,
-                extra: WithdrawPinArgs(
-                  transactionId: transactionId,
-                  amount: amount,
-                  account: account,
-                ),
-              );
-            }
+                    context.push(
+                      AppRoutes.withdrawPin,
+                      extra: WithdrawPinArgs(
+                        transactionId: transactionId,
+                        amount: amount,
+                        account: account,
+                      ),
+                    );
+                  }
                 : null,
             child: Center(
-              child:
-              controller.isInitiateWithdrawLoading
+              child: controller.isInitiateWithdrawLoading
                   ? const SizedBox(
-                height: 22,
-                width: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "Next",
-                    style:
-                    AppTypography.bodyMedium.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 18.sp,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          "Next",
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 18.sp,
+                          ),
+                        ),
+
+                        SizedBox(width: 10.w),
+
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          color: Colors.white,
+                          size: 24.w,
+                        ),
+                      ],
                     ),
-                  ),
-
-                  SizedBox(width: 10.w),
-
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Colors.white,
-                    size: 24.w,
-                  ),
-                ],
-              ),
             ),
           ),
         ),
       ),
     );
   }
-
 }

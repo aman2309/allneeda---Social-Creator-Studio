@@ -8,10 +8,7 @@ import '../models/wallet_pin_otp_verify_model.dart';
 import '../models/wallet_pin_status_model.dart';
 import '../repository/wallet_repository.dart';
 
-enum WalletPinFlowMode {
-  setup,
-  reset,
-}
+enum WalletPinFlowMode { setup, reset }
 
 class WalletPinController extends ChangeNotifier {
   WalletPinController(this._repository);
@@ -36,14 +33,11 @@ class WalletPinController extends ChangeNotifier {
   // FLOW
   // =========================================================
 
-  WalletPinFlowMode flowMode =
-      WalletPinFlowMode.setup;
+  WalletPinFlowMode flowMode = WalletPinFlowMode.setup;
 
-  bool get isSetupFlow =>
-      flowMode == WalletPinFlowMode.setup;
+  bool get isSetupFlow => flowMode == WalletPinFlowMode.setup;
 
-  bool get isResetFlow =>
-      flowMode == WalletPinFlowMode.reset;
+  bool get isResetFlow => flowMode == WalletPinFlowMode.reset;
 
   // =========================================================
   // OTP CHANNEL
@@ -51,11 +45,9 @@ class WalletPinController extends ChangeNotifier {
 
   String selectedChannel = "phone";
 
-  bool get isEmailChannel =>
-      selectedChannel == "email";
+  bool get isEmailChannel => selectedChannel == "email";
 
-  bool get isPhoneChannel =>
-      selectedChannel == "phone";
+  bool get isPhoneChannel => selectedChannel == "phone";
 
   // =========================================================
   // OTP
@@ -107,25 +99,23 @@ class WalletPinController extends ChangeNotifier {
   // GETTERS
   // =========================================================
 
-  bool get isOtpTimerRunning =>
-      remainingSeconds > 0;
+  bool get isOtpTimerRunning => remainingSeconds > 0;
 
-  bool get canSendOtp =>
-      !isSendingOtp;
+  bool get canSendOtp => !isSendingOtp;
 
   bool get canVerifyOtp =>
       otpSent &&
-          otpId != null &&
-          !isVerifyingOtp &&
-          otpCode.length == 6 &&
-          remainingSeconds > 0;
+      otpId != null &&
+      !isVerifyingOtp &&
+      otpCode.length == 6 &&
+      remainingSeconds > 0;
 
   bool get canCreatePin =>
       otpVerified &&
-          enteredPin.length == 4 &&
-          confirmPin.length == 4 &&
-          enteredPin == confirmPin &&
-          !isCreatingPin;
+      enteredPin.length == 4 &&
+      confirmPin.length == 4 &&
+      enteredPin == confirmPin &&
+      !isCreatingPin;
 
   String get otpCode => _otpController.text;
 
@@ -133,12 +123,9 @@ class WalletPinController extends ChangeNotifier {
   // INTERNAL OTP CONTROLLER
   // =========================================================
 
-  final TextEditingController _otpController =
-  TextEditingController();
+  final TextEditingController _otpController = TextEditingController();
 
-  TextEditingController get otpController =>
-      _otpController;
-
+  TextEditingController get otpController => _otpController;
 
   // =========================================================
   // UPDATE PIN
@@ -158,15 +145,12 @@ class WalletPinController extends ChangeNotifier {
 
   bool get canUpdatePin =>
       currentPin.length == 4 &&
-          newPin.length == 4 &&
-          confirmNewPin.length == 4 &&
-          newPin == confirmNewPin &&
-          !isUpdatingPin;
+      newPin.length == 4 &&
+      confirmNewPin.length == 4 &&
+      newPin == confirmNewPin &&
+      !isUpdatingPin;
   void updateCurrentPin(String value) {
-    String digits = value.replaceAll(
-      RegExp(r'[^0-9]'),
-      '',
-    );
+    String digits = value.replaceAll(RegExp(r'[^0-9]'), '');
 
     if (digits.length > 4) {
       digits = digits.substring(0, 4);
@@ -179,10 +163,7 @@ class WalletPinController extends ChangeNotifier {
   }
 
   void updateNewPin(String value) {
-    String digits = value.replaceAll(
-      RegExp(r'[^0-9]'),
-      '',
-    );
+    String digits = value.replaceAll(RegExp(r'[^0-9]'), '');
 
     if (digits.length > 4) {
       digits = digits.substring(0, 4);
@@ -195,10 +176,7 @@ class WalletPinController extends ChangeNotifier {
   }
 
   void updateConfirmNewPin(String value) {
-    String digits = value.replaceAll(
-      RegExp(r'[^0-9]'),
-      '',
-    );
+    String digits = value.replaceAll(RegExp(r'[^0-9]'), '');
 
     if (digits.length > 4) {
       digits = digits.substring(0, 4);
@@ -253,8 +231,7 @@ class WalletPinController extends ChangeNotifier {
     }
 
     if (currentPin == newPin) {
-      updatePinError =
-      "New PIN must be different from your current PIN.";
+      updatePinError = "New PIN must be different from your current PIN.";
       _safeNotify();
       return false;
     }
@@ -283,37 +260,25 @@ class WalletPinController extends ChangeNotifier {
         confirmNewPin: confirmNewPin,
       );
 
-      final bool success =
-          result["success"] == true;
+      final bool success = result["success"] == true;
 
       if (!success) {
         updatePinError =
-            result["message"]?.toString() ??
-                "Unable to update PIN.";
+            result["message"]?.toString() ?? "Unable to update PIN.";
         return false;
       }
 
-      debugPrint(
-        "========================================",
-      );
-      debugPrint(
-        "🔐 WALLET PIN UPDATED SUCCESSFULLY",
-      );
-      debugPrint(
-        "========================================",
-      );
+      debugPrint("========================================");
+      debugPrint("🔐 WALLET PIN UPDATED SUCCESSFULLY");
+      debugPrint("========================================");
 
       return true;
     } catch (e, stackTrace) {
       updatePinError = _extractErrorMessage(e);
 
-      debugPrint(
-        "Wallet PIN Update Error: $e",
-      );
+      debugPrint("Wallet PIN Update Error: $e");
 
-      debugPrint(
-        "Wallet PIN Update StackTrace: $stackTrace",
-      );
+      debugPrint("Wallet PIN Update StackTrace: $stackTrace");
 
       return false;
     } finally {
@@ -365,9 +330,7 @@ class WalletPinController extends ChangeNotifier {
     _safeNotify();
   }
 
-  void setFlowMode(
-      WalletPinFlowMode mode,
-      ) {
+  void setFlowMode(WalletPinFlowMode mode) {
     flowMode = mode;
 
     clearOtpData();
@@ -391,28 +354,23 @@ class WalletPinController extends ChangeNotifier {
     _safeNotify();
 
     try {
-      final WalletPinStatusModel result =
-      await _repository.getWalletPinStatus();
+      final WalletPinStatusModel result = await _repository
+          .getWalletPinStatus();
 
       isPinSet = result.isPinSet;
 
       debugPrint(
         "Wallet PIN Status Loaded | "
-            "isPinSet=$isPinSet",
+        "isPinSet=$isPinSet",
       );
 
       return true;
     } catch (e, stackTrace) {
-      pinStatusError =
-          _extractErrorMessage(e);
+      pinStatusError = _extractErrorMessage(e);
 
-      debugPrint(
-        "Wallet PIN Status Error: $e",
-      );
+      debugPrint("Wallet PIN Status Error: $e");
 
-      debugPrint(
-        "Wallet PIN Status StackTrace: $stackTrace",
-      );
+      debugPrint("Wallet PIN Status StackTrace: $stackTrace");
 
       return false;
     } finally {
@@ -427,8 +385,7 @@ class WalletPinController extends ChangeNotifier {
   // =========================================================
 
   void selectChannel(String channel) {
-    if (channel != "phone" &&
-        channel != "email") {
+    if (channel != "phone" && channel != "email") {
       return;
     }
 
@@ -451,16 +408,11 @@ class WalletPinController extends ChangeNotifier {
   // SEND OTP
   // =========================================================
 
-  Future<bool> sendOtp({
-    String? channel,
-  }) async {
-    final String requestChannel =
-        channel ?? selectedChannel;
+  Future<bool> sendOtp({String? channel}) async {
+    final String requestChannel = channel ?? selectedChannel;
 
-    if (requestChannel != "phone" &&
-        requestChannel != "email") {
-      otpError =
-      "Please select a valid verification method.";
+    if (requestChannel != "phone" && requestChannel != "email") {
+      otpError = "Please select a valid verification method.";
 
       _safeNotify();
 
@@ -482,21 +434,17 @@ class WalletPinController extends ChangeNotifier {
     _safeNotify();
 
     try {
-      final WalletPinOtpSendModel result =
-      await _repository.sendWalletPinOtp(
+      final WalletPinOtpSendModel result = await _repository.sendWalletPinOtp(
         channel: requestChannel,
       );
 
       otpId = result.otpId;
 
-      maskedDestination =
-          result.maskedDestination;
+      maskedDestination = result.maskedDestination;
 
-      expiresInSeconds =
-          result.expiresInSeconds;
+      expiresInSeconds = result.expiresInSeconds;
 
-      remainingSeconds =
-          result.expiresInSeconds;
+      remainingSeconds = result.expiresInSeconds;
 
       devCode = result.devCode;
 
@@ -510,25 +458,20 @@ class WalletPinController extends ChangeNotifier {
 
       debugPrint(
         "Wallet PIN OTP Sent | "
-            "channel=$requestChannel | "
-            "otpId=$otpId | "
-            "expiresIn=$expiresInSeconds",
+        "channel=$requestChannel | "
+        "otpId=$otpId | "
+        "expiresIn=$expiresInSeconds",
       );
 
       return true;
     } catch (e, stackTrace) {
       otpSent = false;
 
-      otpError =
-          _extractErrorMessage(e);
+      otpError = _extractErrorMessage(e);
 
-      debugPrint(
-        "Wallet PIN Send OTP Error: $e",
-      );
+      debugPrint("Wallet PIN Send OTP Error: $e");
 
-      debugPrint(
-        "Wallet PIN Send OTP StackTrace: $stackTrace",
-      );
+      debugPrint("Wallet PIN Send OTP StackTrace: $stackTrace");
 
       return false;
     } finally {
@@ -547,9 +490,7 @@ class WalletPinController extends ChangeNotifier {
       return false;
     }
 
-    return sendOtp(
-      channel: selectedChannel,
-    );
+    return sendOtp(channel: selectedChannel);
   }
 
   // =========================================================
@@ -557,31 +498,19 @@ class WalletPinController extends ChangeNotifier {
   // =========================================================
 
   void updateOtp(String value) {
-    final String digits =
-    value.replaceAll(
-      RegExp(r'[^0-9]'),
-      '',
-    );
+    final String digits = value.replaceAll(RegExp(r'[^0-9]'), '');
 
     if (digits.length > 6) {
-      _otpController.text =
-          digits.substring(0, 6);
+      _otpController.text = digits.substring(0, 6);
 
-      _otpController.selection =
-          TextSelection.fromPosition(
-            TextPosition(
-              offset: _otpController.text.length,
-            ),
-          );
+      _otpController.selection = TextSelection.fromPosition(
+        TextPosition(offset: _otpController.text.length),
+      );
     } else {
-      _otpController.value =
-          TextEditingValue(
-            text: digits,
-            selection:
-            TextSelection.collapsed(
-              offset: digits.length,
-            ),
-          );
+      _otpController.value = TextEditingValue(
+        text: digits,
+        selection: TextSelection.collapsed(offset: digits.length),
+      );
     }
 
     otpError = null;
@@ -595,8 +524,7 @@ class WalletPinController extends ChangeNotifier {
 
   Future<bool> verifyOtp() async {
     if (otpId == null) {
-      otpError =
-      "Verification session not found.";
+      otpError = "Verification session not found.";
 
       _safeNotify();
 
@@ -604,8 +532,7 @@ class WalletPinController extends ChangeNotifier {
     }
 
     if (otpCode.length != 6) {
-      otpError =
-      "Please enter a valid 6 digit verification code.";
+      otpError = "Please enter a valid 6 digit verification code.";
 
       _safeNotify();
 
@@ -613,8 +540,7 @@ class WalletPinController extends ChangeNotifier {
     }
 
     if (remainingSeconds <= 0) {
-      otpError =
-      "Verification code has expired. Please request a new code.";
+      otpError = "Verification code has expired. Please request a new code.";
 
       _safeNotify();
 
@@ -632,17 +558,13 @@ class WalletPinController extends ChangeNotifier {
     _safeNotify();
 
     try {
-      final WalletPinOtpVerifyModel result =
-      await _repository.verifyWalletPinOtp(
-        otpId: otpId!,
-        code: otpCode,
-      );
+      final WalletPinOtpVerifyModel result = await _repository
+          .verifyWalletPinOtp(otpId: otpId!, code: otpCode);
 
       if (!result.verified) {
         otpVerified = false;
 
-        otpError =
-        "Verification failed. Please try again.";
+        otpError = "Verification failed. Please try again.";
 
         return false;
       }
@@ -653,23 +575,18 @@ class WalletPinController extends ChangeNotifier {
 
       debugPrint(
         "Wallet PIN OTP Verified | "
-            "otpId=${result.otpId}",
+        "otpId=${result.otpId}",
       );
 
       return true;
     } catch (e, stackTrace) {
       otpVerified = false;
 
-      otpError =
-          _extractErrorMessage(e);
+      otpError = _extractErrorMessage(e);
 
-      debugPrint(
-        "Wallet PIN Verify OTP Error: $e",
-      );
+      debugPrint("Wallet PIN Verify OTP Error: $e");
 
-      debugPrint(
-        "Wallet PIN Verify OTP StackTrace: $stackTrace",
-      );
+      debugPrint("Wallet PIN Verify OTP StackTrace: $stackTrace");
 
       return false;
     } finally {
@@ -684,11 +601,7 @@ class WalletPinController extends ChangeNotifier {
   // =========================================================
 
   void updateEnteredPin(String value) {
-    String digits =
-    value.replaceAll(
-      RegExp(r'[^0-9]'),
-      '',
-    );
+    String digits = value.replaceAll(RegExp(r'[^0-9]'), '');
 
     if (digits.length > 4) {
       digits = digits.substring(0, 4);
@@ -702,11 +615,7 @@ class WalletPinController extends ChangeNotifier {
   }
 
   void updateConfirmPin(String value) {
-    String digits =
-    value.replaceAll(
-      RegExp(r'[^0-9]'),
-      '',
-    );
+    String digits = value.replaceAll(RegExp(r'[^0-9]'), '');
 
     if (digits.length > 4) {
       digits = digits.substring(0, 4);
@@ -726,8 +635,7 @@ class WalletPinController extends ChangeNotifier {
   }
 
   void toggleConfirmPinVisibility() {
-    isConfirmPinVisible =
-    !isConfirmPinVisible;
+    isConfirmPinVisible = !isConfirmPinVisible;
 
     _safeNotify();
   }
@@ -740,8 +648,7 @@ class WalletPinController extends ChangeNotifier {
     pinError = null;
 
     if (!otpVerified) {
-      pinError =
-      "Please verify your account first.";
+      pinError = "Please verify your account first.";
 
       _safeNotify();
 
@@ -749,8 +656,7 @@ class WalletPinController extends ChangeNotifier {
     }
 
     if (enteredPin.length != 4) {
-      pinError =
-      "PIN must be 4 digits.";
+      pinError = "PIN must be 4 digits.";
 
       _safeNotify();
 
@@ -758,8 +664,7 @@ class WalletPinController extends ChangeNotifier {
     }
 
     if (confirmPin.length != 4) {
-      pinError =
-      "Please confirm your 4 digit PIN.";
+      pinError = "Please confirm your 4 digit PIN.";
 
       _safeNotify();
 
@@ -767,8 +672,7 @@ class WalletPinController extends ChangeNotifier {
     }
 
     if (enteredPin != confirmPin) {
-      pinError =
-      "PIN and confirm PIN do not match.";
+      pinError = "PIN and confirm PIN do not match.";
 
       _safeNotify();
 
@@ -788,8 +692,7 @@ class WalletPinController extends ChangeNotifier {
     }
 
     if (otpId == null) {
-      pinError =
-      "Verification session not found.";
+      pinError = "Verification session not found.";
 
       _safeNotify();
 
@@ -807,8 +710,7 @@ class WalletPinController extends ChangeNotifier {
     _safeNotify();
 
     try {
-      final WalletPinCreateModel result =
-      await _repository.createWalletPin(
+      final WalletPinCreateModel result = await _repository.createWalletPin(
         otpId: otpId!,
         pin: enteredPin,
         confirmPin: confirmPin,
@@ -817,8 +719,7 @@ class WalletPinController extends ChangeNotifier {
       createPinResponse = result;
 
       if (!result.isPinSet) {
-        pinError =
-        "PIN setup could not be completed.";
+        pinError = "PIN setup could not be completed.";
 
         return false;
       }
@@ -827,21 +728,16 @@ class WalletPinController extends ChangeNotifier {
 
       debugPrint(
         "Wallet PIN Created Successfully | "
-            "isPinSet=${result.isPinSet}",
+        "isPinSet=${result.isPinSet}",
       );
 
       return true;
     } catch (e, stackTrace) {
-      pinError =
-          _extractErrorMessage(e);
+      pinError = _extractErrorMessage(e);
 
-      debugPrint(
-        "Wallet PIN Create Error: $e",
-      );
+      debugPrint("Wallet PIN Create Error: $e");
 
-      debugPrint(
-        "Wallet PIN Create StackTrace: $stackTrace",
-      );
+      debugPrint("Wallet PIN Create StackTrace: $stackTrace");
 
       return false;
     } finally {
@@ -858,27 +754,24 @@ class WalletPinController extends ChangeNotifier {
   void _startOtpTimer() {
     _otpTimer?.cancel();
 
-    _otpTimer = Timer.periodic(
-      const Duration(seconds: 1),
-          (timer) {
-        if (_disposed) {
-          timer.cancel();
-          return;
-        }
+    _otpTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_disposed) {
+        timer.cancel();
+        return;
+      }
 
-        if (remainingSeconds <= 0) {
-          timer.cancel();
-
-          _safeNotify();
-
-          return;
-        }
-
-        remainingSeconds--;
+      if (remainingSeconds <= 0) {
+        timer.cancel();
 
         _safeNotify();
-      },
-    );
+
+        return;
+      }
+
+      remainingSeconds--;
+
+      _safeNotify();
+    });
   }
 
   void _stopOtpTimer() {
@@ -892,11 +785,9 @@ class WalletPinController extends ChangeNotifier {
   // =========================================================
 
   String get formattedRemainingTime {
-    final int minutes =
-        remainingSeconds ~/ 60;
+    final int minutes = remainingSeconds ~/ 60;
 
-    final int seconds =
-        remainingSeconds % 60;
+    final int seconds = remainingSeconds % 60;
 
     return "$minutes:"
         "${seconds.toString().padLeft(2, '0')}";
@@ -955,8 +846,7 @@ class WalletPinController extends ChangeNotifier {
   void resetFlow() {
     _stopOtpTimer();
 
-    flowMode =
-        WalletPinFlowMode.setup;
+    flowMode = WalletPinFlowMode.setup;
 
     selectedChannel = "phone";
 
@@ -977,31 +867,24 @@ class WalletPinController extends ChangeNotifier {
   // ERROR MESSAGE
   // =========================================================
 
-  String _extractErrorMessage(
-      dynamic error,
-      ) {
+  String _extractErrorMessage(dynamic error) {
     try {
-      final dynamic response =
-          error.response;
+      final dynamic response = error.response;
 
       if (response != null) {
-        final dynamic data =
-            response.data;
+        final dynamic data = response.data;
 
         if (data is Map) {
-          final dynamic message =
-          data["message"];
+          final dynamic message = data["message"];
 
-          if (message != null &&
-              message.toString().trim().isNotEmpty) {
+          if (message != null && message.toString().trim().isNotEmpty) {
             return message.toString();
           }
         }
       }
     } catch (_) {}
 
-    final String message =
-    error.toString();
+    final String message = error.toString();
 
     if (message.trim().isEmpty) {
       return "Something went wrong. Please try again.";

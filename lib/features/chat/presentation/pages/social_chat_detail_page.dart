@@ -1250,7 +1250,8 @@ class _SocialChatDetailPageState extends State<SocialChatDetailPage> {
       if (widget.isGroup) {
         final conversation = _conversation(provider);
         final canAddMembers =
-            conversation?.isAdmin == true || conversation?.canAddMembers == true;
+            conversation?.isAdmin == true ||
+            conversation?.canAddMembers == true;
         return _GroupConversationHero(
           name: widget.contactName,
           avatar: widget.avatarAsset,
@@ -1683,7 +1684,8 @@ class _MessageRow extends StatelessWidget {
 
     if (isOwn) {
       final isRead = message.readUserIds.isNotEmpty || message.readAt != null;
-      final isDelivered = message.deliveredUserIds.isNotEmpty || message.deliveredAt != null;
+      final isDelivered =
+          message.deliveredUserIds.isNotEmpty || message.deliveredAt != null;
       final isSent = message.chatId > 0;
 
       return Align(
@@ -1717,8 +1719,8 @@ class _MessageRow extends StatelessWidget {
                     color: isRead
                         ? const Color(0xFF4CAF50) // Green for read
                         : isSent
-                            ? Colors.white54
-                            : Colors.white24, // Faded for pending
+                        ? Colors.white54
+                        : Colors.white24, // Faded for pending
                     size: 17,
                   ),
                 ],
@@ -2059,7 +2061,9 @@ class _MessageActionOverlay extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: isOwn ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  crossAxisAlignment: isOwn
+                      ? CrossAxisAlignment.end
+                      : CrossAxisAlignment.start,
                   children: [
                     if (emojis.isNotEmpty) ...[
                       _ReactionSlider(
@@ -2076,10 +2080,7 @@ class _MessageActionOverlay extends StatelessWidget {
                       name: name,
                     ),
                     SizedBox(height: 12.h),
-                    _MessageActionsMenu(
-                      isOwn: isOwn,
-                      onAction: onAction,
-                    ),
+                    _MessageActionsMenu(isOwn: isOwn, onAction: onAction),
                   ],
                 ),
               ),
@@ -2116,17 +2117,14 @@ class _ReactionSlider extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: emojis.map((emoji) {
-          return GestureDetector(
-            onTap: () => onSelected(emoji),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6.w),
-              child: Text(
-                emoji,
-                style: TextStyle(fontSize: 24.sp),
+            return GestureDetector(
+              onTap: () => onSelected(emoji),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6.w),
+                child: Text(emoji, style: TextStyle(fontSize: 24.sp)),
               ),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
         ),
       ),
     );
@@ -2596,7 +2594,9 @@ class _MessageComposer extends StatelessWidget {
                           fontSize: 15.sp,
                         ),
                         decoration: InputDecoration(
-                          hintText: enabled ? 'Type here...' : 'Only admins can post',
+                          hintText: enabled
+                              ? 'Type here...'
+                              : 'Only admins can post',
                           hintStyle: GoogleFonts.poppins(
                             color: Colors.white54,
                             fontSize: 15.sp,

@@ -11,23 +11,13 @@ class WalletPinOtpSendModel {
     this.devCode,
   });
 
-  factory WalletPinOtpSendModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory WalletPinOtpSendModel.fromJson(Map<String, dynamic> json) {
     return WalletPinOtpSendModel(
-      otpId: int.tryParse(
-        json["otpId"]?.toString() ?? "",
-      ) ??
-          0,
-      maskedDestination:
-      json["maskedDestination"]?.toString() ?? "",
+      otpId: int.tryParse(json["otpId"]?.toString() ?? "") ?? 0,
+      maskedDestination: json["maskedDestination"]?.toString() ?? "",
       expiresInSeconds:
-      int.tryParse(
-        json["expiresInSeconds"]?.toString() ?? "",
-      ) ??
-          0,
-      devCode:
-      json["devCode"]?.toString(),
+          int.tryParse(json["expiresInSeconds"]?.toString() ?? "") ?? 0,
+      devCode: json["devCode"]?.toString(),
     );
   }
 }

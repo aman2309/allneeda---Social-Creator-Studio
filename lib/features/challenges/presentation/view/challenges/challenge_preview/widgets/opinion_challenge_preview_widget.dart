@@ -5,10 +5,7 @@ import '../challenge_preview_model.dart';
 class OpinionChallengePreviewWidget extends StatelessWidget {
   final ChallengePreviewModel model;
 
-  const OpinionChallengePreviewWidget({
-    super.key,
-    required this.model,
-  });
+  const OpinionChallengePreviewWidget({super.key, required this.model});
 
   @override
   Widget build(BuildContext context) {
@@ -19,12 +16,9 @@ class OpinionChallengePreviewWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// Caption
           Text(
-            model.caption.isEmpty
-                ? "What's your opinion?"
-                : model.caption,
+            model.caption.isEmpty ? "What's your opinion?" : model.caption,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -39,7 +33,6 @@ class OpinionChallengePreviewWidget extends StatelessWidget {
 
           Row(
             children: [
-
               Container(
                 width: 5.w,
                 height: 5.w,
@@ -72,9 +65,7 @@ class OpinionChallengePreviewWidget extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: .10),
               borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: Colors.white24,
-              ),
+              border: Border.all(color: Colors.white24),
             ),
             alignment: Alignment.center,
             child: Text(

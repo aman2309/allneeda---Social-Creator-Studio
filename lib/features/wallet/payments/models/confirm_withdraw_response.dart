@@ -1,4 +1,3 @@
-
 import 'package:mr_amani_customer_app/features/wallet/payments/models/wallet_balance.dart';
 
 import 'initiate_withdraw_response.dart';
@@ -15,19 +14,11 @@ class ConfirmWithdrawResponse {
     required this.receivingAccount,
   });
 
-  factory ConfirmWithdrawResponse.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory ConfirmWithdrawResponse.fromJson(Map<String, dynamic> json) {
     return ConfirmWithdrawResponse(
-      wallet: WalletBalance.fromJson(
-        json["wallet"],
-      ),
-      transaction: WithdrawTransaction.fromJson(
-        json["transaction"],
-      ),
-      receivingAccount: WithdrawAccountModel.fromJson(
-        json["receivingAccount"],
-      ),
+      wallet: WalletBalance.fromJson(json["wallet"]),
+      transaction: WithdrawTransaction.fromJson(json["transaction"]),
+      receivingAccount: WithdrawAccountModel.fromJson(json["receivingAccount"]),
     );
   }
 }

@@ -15,7 +15,8 @@ LiveParticipant _participant({
   bool isVideoAvailable = true,
   bool isAudioAvailable = true,
   bool isSpeaking = false,
-  LiveParticipantConnectionState connectionState = LiveParticipantConnectionState.connected,
+  LiveParticipantConnectionState connectionState =
+      LiveParticipantConnectionState.connected,
   DateTime? joinedAt,
   LiveParticipantSource source = LiveParticipantSource.rtc,
 }) {
@@ -56,7 +57,10 @@ void main() {
     // rendering) — regressing any of them out of `props` would silently
     // suppress the rebuild that state change is supposed to trigger.
     test('differs when appUserId changes', () {
-      expect(_participant(appUserId: 'user-1'), isNot(_participant(appUserId: 'user-2')));
+      expect(
+        _participant(appUserId: 'user-1'),
+        isNot(_participant(appUserId: 'user-2')),
+      );
     });
 
     test('differs when agoraUid changes', () {
@@ -89,18 +93,28 @@ void main() {
     });
 
     test('differs when isSpeaking changes', () {
-      expect(_participant(isSpeaking: false), isNot(_participant(isSpeaking: true)));
+      expect(
+        _participant(isSpeaking: false),
+        isNot(_participant(isSpeaking: true)),
+      );
     });
 
     test('differs when connectionState changes', () {
       expect(
         _participant(connectionState: LiveParticipantConnectionState.connected),
-        isNot(_participant(connectionState: LiveParticipantConnectionState.reconnecting)),
+        isNot(
+          _participant(
+            connectionState: LiveParticipantConnectionState.reconnecting,
+          ),
+        ),
       );
     });
 
     test('differs when displayName or avatarUrl changes', () {
-      expect(_participant(displayName: 'Alice'), isNot(_participant(displayName: 'Bob')));
+      expect(
+        _participant(displayName: 'Alice'),
+        isNot(_participant(displayName: 'Bob')),
+      );
       expect(
         _participant(avatarUrl: 'https://a'),
         isNot(_participant(avatarUrl: 'https://b')),
@@ -115,13 +129,16 @@ void main() {
       );
     });
 
-    test('unrelated field changes do not mask a real change (sanity check on props completeness)', () {
-      // If `props` were missing a field, this pair would incorrectly
-      // compare equal even though isVideoAvailable/isAudioAvailable differ.
-      expect(
-        _participant(isVideoAvailable: true, isAudioAvailable: true),
-        isNot(_participant(isVideoAvailable: false, isAudioAvailable: false)),
-      );
-    });
+    test(
+      'unrelated field changes do not mask a real change (sanity check on props completeness)',
+      () {
+        // If `props` were missing a field, this pair would incorrectly
+        // compare equal even though isVideoAvailable/isAudioAvailable differ.
+        expect(
+          _participant(isVideoAvailable: true, isAudioAvailable: true),
+          isNot(_participant(isVideoAvailable: false, isAudioAvailable: false)),
+        );
+      },
+    );
   });
 }

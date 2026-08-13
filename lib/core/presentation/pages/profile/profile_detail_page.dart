@@ -267,7 +267,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
     }
   }
 
-    String muteLabel(BuildContext context) {
+  String muteLabel(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     switch (_muteSelection) {
       case 0:
@@ -332,7 +332,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
 
   void showReportSheet() {
     final l10n = AppLocalizations.of(context)!;
-        showConfirmationSheet(
+    showConfirmationSheet(
       title: l10n.socialReportTitle(_profile.fullName),
       descriptionLines: [
         l10n.socialReportDescriptionOne,
@@ -505,7 +505,10 @@ class _ProfileAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
-          colors: [AppColors.brandRed.withValues(alpha: 0.65), AppColors.brandRed],
+          colors: [
+            AppColors.brandRed.withValues(alpha: 0.65),
+            AppColors.brandRed,
+          ],
         ),
         boxShadow: [
           BoxShadow(
@@ -583,7 +586,8 @@ class _ProfileDetailItem extends StatelessWidget {
 }
 
 class ChatControlsSection extends StatelessWidget {
-  const ChatControlsSection({super.key,
+  const ChatControlsSection({
+    super.key,
     required this.onDisappearingTap,
     required this.onMuteTap,
     required this.onBlockTap,

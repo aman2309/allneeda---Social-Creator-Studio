@@ -151,7 +151,8 @@ class ApiInterceptors {
         // Show snackbar for error message (skip silent background endpoints)
         final requestPath = error.requestOptions.path;
         final isSilentShareTracking = requestPath.contains('Reel_share/create');
-        final isRecordingEndpoint = requestPath.contains('recording/start') ||
+        final isRecordingEndpoint =
+            requestPath.contains('recording/start') ||
             requestPath.contains('recording/stop');
 
         final isUserNotFoundInLive =

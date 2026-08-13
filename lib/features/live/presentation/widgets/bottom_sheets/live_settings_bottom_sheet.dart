@@ -636,7 +636,8 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                       ),
                       children: [
                         _platformRow(
-                          assetPath: 'assets/images/allneeda_logo_transparent.webp',
+                          assetPath:
+                              'assets/images/allneeda_logo_transparent.webp',
                           label: 'Alneeda',
                           value: true,
                           // The live is always broadcasting on Alneeda itself —
@@ -747,7 +748,8 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-            final isPrivate = provider.livePrivacy == LivePrivacyOption.private_;
+            final isPrivate =
+                provider.livePrivacy == LivePrivacyOption.private_;
 
             return Container(
               constraints: BoxConstraints(
@@ -835,7 +837,11 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                           ),
                           if (isPrivate) ...[
                             SizedBox(height: 16.h),
-                            _selectFollowersCard(context, provider, setModalState),
+                            _selectFollowersCard(
+                              context,
+                              provider,
+                              setModalState,
+                            ),
                           ],
                         ],
                       ),
@@ -988,7 +994,10 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                 height: 24.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFF6D6D6D), width: 1.5),
+                  border: Border.all(
+                    color: const Color(0xFF6D6D6D),
+                    width: 1.5,
+                  ),
                   gradient: isSelected
                       ? const LinearGradient(
                           colors: [
@@ -1038,8 +1047,9 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
               child: Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFF111111),
-                  borderRadius:
-                      BorderRadius.vertical(top: Radius.circular(28.r)),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(28.r),
+                  ),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1206,7 +1216,8 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
 
                                   debugPrint(provider.aboutMeController.text);
                                   debugPrint(
-                                      provider.aboutMeEnabled.toString());
+                                    provider.aboutMeEnabled.toString(),
+                                  );
 
                                   FocusScope.of(context).unfocus();
 
@@ -1283,8 +1294,9 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
               child: Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFF111111),
-                  borderRadius:
-                      BorderRadius.vertical(top: Radius.circular(28.r)),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(28.r),
+                  ),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1430,7 +1442,8 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                                         final success = await liveProvider
                                             .sendAnnouncement(
                                               text: text,
-                                              enabled: isEnabled && text.isNotEmpty,
+                                              enabled:
+                                                  isEnabled && text.isNotEmpty,
                                             );
 
                                         if (!success && context.mounted) {
@@ -1471,9 +1484,9 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
                                             height: 20.w,
                                             child:
                                                 const CircularProgressIndicator(
-                                              color: Colors.white,
-                                              strokeWidth: 2,
-                                            ),
+                                                  color: Colors.white,
+                                                  strokeWidth: 2,
+                                                ),
                                           )
                                         : Text(
                                             "Save",

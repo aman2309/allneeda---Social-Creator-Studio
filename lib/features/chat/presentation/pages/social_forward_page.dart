@@ -42,16 +42,22 @@ class _SocialForwardPageState extends State<SocialForwardPage> {
                 itemCount: conversations.length,
                 itemBuilder: (context, index) {
                   final conversation = conversations[index];
-                  final isSelected = _selectedConversationIds.contains(conversation.conversationId);
+                  final isSelected = _selectedConversationIds.contains(
+                    conversation.conversationId,
+                  );
                   return _RecipientTile(
                     conversation: conversation,
                     isSelected: isSelected,
                     onTap: () {
                       setState(() {
                         if (isSelected) {
-                          _selectedConversationIds.remove(conversation.conversationId);
+                          _selectedConversationIds.remove(
+                            conversation.conversationId,
+                          );
                         } else {
-                          _selectedConversationIds.add(conversation.conversationId);
+                          _selectedConversationIds.add(
+                            conversation.conversationId,
+                          );
                         }
                       });
                     },
@@ -192,7 +198,10 @@ class _RecipientTile extends StatelessWidget {
         child: SizedBox.square(
           dimension: 48.w,
           child: conversation.otherUserAvatar != null
-              ? AppCachedNetworkImage(imageUrl: conversation.otherUserAvatar!, fit: BoxFit.cover)
+              ? AppCachedNetworkImage(
+                  imageUrl: conversation.otherUserAvatar!,
+                  fit: BoxFit.cover,
+                )
               : Container(color: Colors.white12),
         ),
       ),
@@ -208,7 +217,9 @@ class _RecipientTile extends StatelessWidget {
           border: Border.all(color: Colors.white54),
           color: isSelected ? Colors.white : Colors.transparent,
         ),
-        child: isSelected ? const Icon(Icons.check, color: Colors.black, size: 16) : null,
+        child: isSelected
+            ? const Icon(Icons.check, color: Colors.black, size: 16)
+            : null,
       ),
     );
   }

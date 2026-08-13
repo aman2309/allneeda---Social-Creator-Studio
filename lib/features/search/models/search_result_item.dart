@@ -17,7 +17,7 @@ abstract class SearchResultItem {
       default:
         // Default to Video if type is missing but typical video fields are present
         if (json.containsKey('Real_Post_id')) {
-           return VideoResult.fromJson({...json, 'type': 'video'});
+          return VideoResult.fromJson({...json, 'type': 'video'});
         }
         throw FormatException('Unknown search result type: ${json['type']}');
     }
@@ -40,12 +40,12 @@ class UserResult extends SearchResultItem {
   }) : super('user');
 
   factory UserResult.fromJson(Map<String, dynamic> j) => UserResult(
-        userId: j['user_id'] as int? ?? 0,
-        name: j['name'] as String? ?? '',
-        userImage: j['user_image'] as String? ?? '',
-        personType: j['personType'] as String?,
-        followerCount: j['followerCount'] as int? ?? 0,
-      );
+    userId: j['user_id'] as int? ?? 0,
+    name: j['name'] as String? ?? '',
+    userImage: j['user_image'] as String? ?? '',
+    personType: j['personType'] as String?,
+    followerCount: j['followerCount'] as int? ?? 0,
+  );
 }
 
 class VideoResult extends SearchResultItem {
@@ -84,24 +84,24 @@ class VideoResult extends SearchResultItem {
   }) : super('video');
 
   factory VideoResult.fromJson(Map<String, dynamic> j) => VideoResult(
-        realPostId: j['Real_Post_id'] as int? ?? 0,
-        title: j['title'] as String? ?? '',
-        caption: j['caption'] as String? ?? '',
-        description: j['Discription'] as String? ?? '',
-        hashtag: j['hashtag'] as String? ?? '',
-        songs: j['Songs'] as String? ?? '',
-        songImage: j['SongImage'] as String? ?? '',
-        coverImage: j['Coverimage'] as String? ?? '',
-        videoUrl: _parseMediaList(j['VideoUrl']),
-        reelType: j['ReelType'] as String? ?? 'Post',
-        likeCount: j['likeCount'] as int? ?? 0,
-        commentCount: j['commentCount'] as int? ?? 0,
-        viewCount: j['viewCount'] as int? ?? 0,
-        createdBy: j['created_by'] as int? ?? 0,
-        createdAt: j['created_at'] != null 
-            ? DateTime.tryParse(j['created_at'].toString()) ?? DateTime.now()
-            : DateTime.now(),
-      );
+    realPostId: j['Real_Post_id'] as int? ?? 0,
+    title: j['title'] as String? ?? '',
+    caption: j['caption'] as String? ?? '',
+    description: j['Discription'] as String? ?? '',
+    hashtag: j['hashtag'] as String? ?? '',
+    songs: j['Songs'] as String? ?? '',
+    songImage: j['SongImage'] as String? ?? '',
+    coverImage: j['Coverimage'] as String? ?? '',
+    videoUrl: _parseMediaList(j['VideoUrl']),
+    reelType: j['ReelType'] as String? ?? 'Post',
+    likeCount: j['likeCount'] as int? ?? 0,
+    commentCount: j['commentCount'] as int? ?? 0,
+    viewCount: j['viewCount'] as int? ?? 0,
+    createdBy: j['created_by'] as int? ?? 0,
+    createdAt: j['created_at'] != null
+        ? DateTime.tryParse(j['created_at'].toString()) ?? DateTime.now()
+        : DateTime.now(),
+  );
 
   static List<String> _parseMediaList(dynamic raw) {
     if (raw == null) return const [];
@@ -131,23 +131,21 @@ class SoundResult extends SearchResultItem {
   }) : super('sound');
 
   factory SoundResult.fromJson(Map<String, dynamic> j) => SoundResult(
-        song: j['song'] as String? ?? '',
-        songImage: j['SongImage'] as String? ?? '',
-        usageCount: j['usageCount'] as int? ?? 0,
-      );
+    song: j['song'] as String? ?? '',
+    songImage: j['SongImage'] as String? ?? '',
+    usageCount: j['usageCount'] as int? ?? 0,
+  );
 }
 
 class HashtagResult extends SearchResultItem {
   final String hashtag;
   final int postCount;
 
-  HashtagResult({
-    required this.hashtag,
-    required this.postCount,
-  }) : super('hashtag');
+  HashtagResult({required this.hashtag, required this.postCount})
+    : super('hashtag');
 
   factory HashtagResult.fromJson(Map<String, dynamic> j) => HashtagResult(
-        hashtag: j['hashtag'] as String? ?? '',
-        postCount: j['postCount'] as int? ?? 0,
-      );
+    hashtag: j['hashtag'] as String? ?? '',
+    postCount: j['postCount'] as int? ?? 0,
+  );
 }

@@ -15,12 +15,7 @@ class SearchApi {
   }) {
     return _dioClient.get(
       ApiEndpoints.searchBase,
-      queryParameters: {
-        'q': q,
-        'type': type,
-        'page': page,
-        'limit': limit,
-      },
+      queryParameters: {'q': q, 'type': type, 'page': page, 'limit': limit},
     );
   }
 

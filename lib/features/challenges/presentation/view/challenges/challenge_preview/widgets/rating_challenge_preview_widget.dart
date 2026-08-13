@@ -5,10 +5,7 @@ import '../challenge_preview_model.dart';
 class RatingChallengePreviewWidget extends StatelessWidget {
   final ChallengePreviewModel model;
 
-  const RatingChallengePreviewWidget({
-    super.key,
-    required this.model,
-  });
+  const RatingChallengePreviewWidget({super.key, required this.model});
 
   @override
   Widget build(BuildContext context) {
@@ -19,12 +16,9 @@ class RatingChallengePreviewWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// Caption (Main Heading)
           Text(
-            model.caption.isEmpty
-                ? "Rate my outfit."
-                : model.caption,
+            model.caption.isEmpty ? "Rate my outfit." : model.caption,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -80,11 +74,7 @@ class RatingChallengePreviewWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(
               5,
-                  (_) => Icon(
-                Icons.star_rounded,
-                color: Colors.white,
-                size: 54.sp,
-              ),
+              (_) => Icon(Icons.star_rounded, color: Colors.white, size: 54.sp),
             ),
           ),
         ],

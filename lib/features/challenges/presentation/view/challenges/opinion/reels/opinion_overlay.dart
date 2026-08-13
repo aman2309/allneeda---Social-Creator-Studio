@@ -20,12 +20,9 @@ class OpinionOverlay extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-
         /// Caption
         Text(
-          reel.captionKey.isEmpty
-              ? "Opinion Challenge"
-              : reel.captionKey,
+          reel.captionKey.isEmpty ? "Opinion Challenge" : reel.captionKey,
           style: TextStyle(
             color: Colors.white,
             fontSize: 20.sp,
@@ -40,12 +37,7 @@ class OpinionOverlay extends StatelessWidget {
         if ((reel.expiresAt ?? "").isNotEmpty)
           Row(
             children: [
-
-              const Icon(
-                Icons.circle,
-                color: Colors.white70,
-                size: 5,
-              ),
+              const Icon(Icons.circle, color: Colors.white70, size: 5),
 
               SizedBox(width: 8.w),
 

@@ -482,9 +482,7 @@ class SocialMediaLiveRemoteDataSourceImpl
       return response.statusCode == 200 || response.statusCode == 201;
     } on DioException catch (e) {
       throw ServerException(
-        e.response?.data?['message'] ??
-            e.message ??
-            'Failed to highlight live',
+        e.response?.data?['message'] ?? e.message ?? 'Failed to highlight live',
         statusCode: e.response?.statusCode,
       );
     }

@@ -8,30 +8,23 @@ import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/wallet/payments/models/confirm_add_money_response.dart';
 
 class AddMoneySuccessPage extends StatelessWidget {
-   const AddMoneySuccessPage({
-     super.key,
-     required this.response,
-   });
+  const AddMoneySuccessPage({super.key, required this.response});
 
-   final ConfirmAddMoneyResponse response;
+  final ConfirmAddMoneyResponse response;
 
-   @override
+  @override
   Widget build(BuildContext context) {
     final transaction = response.transaction;
-
 
     return Scaffold(
       backgroundColor: Colors.black,
 
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 24.w,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-
               _successIcon(),
 
               SizedBox(height: 20.h),
@@ -73,7 +66,6 @@ class AddMoneySuccessPage extends StatelessWidget {
               SizedBox(height: 30.h),
 
               _doneButton(context),
-
             ],
           ),
         ),
@@ -97,11 +89,7 @@ class AddMoneySuccessPage extends StatelessWidget {
             color: Colors.white,
             shape: BoxShape.circle,
           ),
-          child: Icon(
-            Icons.check,
-            color: Color(0xff16A34A),
-            size: 42,
-          ),
+          child: Icon(Icons.check, color: Color(0xff16A34A), size: 42),
         ),
       ),
     );
@@ -111,31 +99,19 @@ class AddMoneySuccessPage extends StatelessWidget {
     final transaction = response.transaction;
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: 20.w,
-        vertical: 22.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 22.h),
       decoration: BoxDecoration(
         color: const Color(0xff171717),
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: const Color(0xff2B2B2B),
-        ),
+        border: Border.all(color: const Color(0xff2B2B2B)),
       ),
       child: Column(
         children: [
-
-          _detailRow(
-            "Payment method:",
-            _paymentMethod(transaction.method),
-          ),
+          _detailRow("Payment method:", _paymentMethod(transaction.method)),
 
           SizedBox(height: 18.h),
 
-          Divider(
-            color: Colors.white10,
-            height: 1,
-          ),
+          Divider(color: Colors.white10, height: 1),
 
           SizedBox(height: 18.h),
 
@@ -143,23 +119,17 @@ class AddMoneySuccessPage extends StatelessWidget {
             "Date & time:",
             DateFormat(
               "MMM d, yyyy 'at' h:mm a",
-            ).format(
-              transaction.createdAt.toLocal(),
-            ),
+            ).format(transaction.createdAt.toLocal()),
           ),
 
           SizedBox(height: 18.h),
 
-          Divider(
-            color: Colors.white10,
-            height: 1,
-          ),
+          Divider(color: Colors.white10, height: 1),
 
           SizedBox(height: 18.h),
 
           Row(
             children: [
-
               Expanded(
                 child: Text(
                   "Transaction ID:",
@@ -187,19 +157,13 @@ class AddMoneySuccessPage extends StatelessWidget {
                 onTap: () {
                   Clipboard.setData(
                     ClipboardData(
-                      text: transaction.walletTransactionId
-                          .toString(),
+                      text: transaction.walletTransactionId.toString(),
                     ),
                   );
 
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        "Copied",
-                      ),
-                    ),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(const SnackBar(content: Text("Copied")));
                 },
                 child: Icon(
                   Icons.copy_rounded,
@@ -214,13 +178,9 @@ class AddMoneySuccessPage extends StatelessWidget {
     );
   }
 
-  Widget _detailRow(
-      String title,
-      String value,
-      ) {
+  Widget _detailRow(String title, String value) {
     return Row(
       children: [
-
         Expanded(
           child: Text(
             title,
@@ -264,22 +224,21 @@ class AddMoneySuccessPage extends StatelessWidget {
         return method;
     }
   }
-  Widget _doneButton(
-      BuildContext context,
-      ) {
+
+  Widget _doneButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 50.h,
       child: ElevatedButton(
         onPressed: () async {
-
           if (context.canPop()) {
             context.pop();
           } else {
             final timestamp = DateTime.now().millisecondsSinceEpoch;
-            context.go('${AppRoutes.socialNavigation}?refresh=true&t=$timestamp');
+            context.go(
+              '${AppRoutes.socialNavigation}?refresh=true&t=$timestamp',
+            );
           }
-
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xffF9246B),
@@ -300,4 +259,3 @@ class AddMoneySuccessPage extends StatelessWidget {
     );
   }
 }
-

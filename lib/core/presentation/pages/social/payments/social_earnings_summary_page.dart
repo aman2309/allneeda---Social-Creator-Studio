@@ -49,11 +49,7 @@ class SocialEarningsSummaryPage extends StatelessWidget {
         children: [
           GestureDetector(
             onTap: () => context.pop(),
-            child: Icon(
-              Icons.arrow_back,
-              color: Colors.white,
-              size: 30.w,
-            ),
+            child: Icon(Icons.arrow_back, color: Colors.white, size: 30.w),
           ),
           SizedBox(width: 10.w),
           Align(
@@ -189,7 +185,10 @@ class SocialEarningsSummaryPage extends StatelessWidget {
             left: 0,
             right: 0,
             top: maxBarHeight.h,
-            child: Container(height: 1.h, color: Colors.white.withValues(alpha: 0.1)),
+            child: Container(
+              height: 1.h,
+              color: Colors.white.withValues(alpha: 0.1),
+            ),
           ),
           // Earnings cards
           Positioned(

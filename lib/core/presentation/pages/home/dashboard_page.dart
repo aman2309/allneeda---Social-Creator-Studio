@@ -601,7 +601,9 @@ class _DashboardPageState extends State<DashboardPage>
       _isVideoPlayingNotifier.value = false;
     } else if (notification is ScrollEndNotification) {
       _isFeedScrolling = false;
-      if (_selectedTabIndex == 0 || _selectedTabIndex == 2 || _selectedTabIndex == 6) {
+      if (_selectedTabIndex == 0 ||
+          _selectedTabIndex == 2 ||
+          _selectedTabIndex == 6) {
         resumeVideos();
       }
     }
@@ -1369,8 +1371,7 @@ class _DashboardPageState extends State<DashboardPage>
 
                 // Header - hidden in clear display mode and while the Live
                 // tab is showing its own full-screen chrome.
-                if (!reelProvider.isClearDisplayMode &&
-                    _selectedTabIndex != 6)
+                if (!reelProvider.isClearDisplayMode && _selectedTabIndex != 6)
                   Positioned(
                     top: 0,
                     left: 0,
@@ -1870,7 +1871,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   bool _isEmojiPickerOpen = false;
   bool _showHeartAnimation = false;
   bool _showDoubleTapHeartOverlay = false;
-// ✅ ADD THIS
+  // ✅ ADD THIS
   bool _isExpanded = false; // ✅ only ONE
 
   bool _isSoundEnabled = true;
@@ -1910,11 +1911,9 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   //       !_isOffline;
   // }
 
-
   List<ReelVoteOption> get _quickVoteOptions {
     return widget.data.options ?? const [];
   }
-
 
   Future<void> _openQuickVoteSheet() async {
     if (_quickVoteOptions.isEmpty) return;
@@ -1931,8 +1930,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
           question: widget.data.question ?? "",
           options: _quickVoteOptions,
           onSubmit: (index) async {
-            final controller =
-            Get.isRegistered<ChallengeController>()
+            final controller = Get.isRegistered<ChallengeController>()
                 ? Get.find<ChallengeController>()
                 : Get.put(ChallengeController());
 
@@ -2044,8 +2042,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       builder: (_) {
         return TextReplyBottomSheet(
           onSubmit: (text) async {
-            final controller =
-            Get.isRegistered<ChallengeController>()
+            final controller = Get.isRegistered<ChallengeController>()
                 ? Get.find<ChallengeController>()
                 : Get.put(ChallengeController());
 
@@ -2079,8 +2076,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       builder: (_) {
         return MediaReplyBottomSheet(
           onSubmit: (file, type) async {
-            final controller =
-            Get.isRegistered<ChallengeController>()
+            final controller = Get.isRegistered<ChallengeController>()
                 ? Get.find<ChallengeController>()
                 : Get.put(ChallengeController());
 
@@ -2373,7 +2369,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     return painter.didExceedMaxLines;
   }
 
-
   bool _isLiked = false;
   bool _isSaved = false;
   int? _currentLikes;
@@ -2474,10 +2469,8 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     widget.currentVideoIndexNotifier.addListener(_onVideoPlayingChanged);
     widget.preloadDepthNotifier.addListener(_onVideoPlayingChanged);
     _connectivitySub = Connectivity().onConnectivityChanged.listen((result) {
-
       if (mounted) {
-        setState(() {
-        });
+        setState(() {});
       }
     });
   }
@@ -3611,7 +3604,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
     }
   }
 
-
   // Widget _buildBottomLoader() {
   //   /// ❌ Never show if buffering or offline
   //   if (_isOffline || _isBuffering) return const SizedBox();
@@ -3788,7 +3780,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       }
     }
   }
-
 
   /// Called when carousel page changes - pause old video, play new video
   void _onMediaPageChanged(int newIndex) {
@@ -4225,7 +4216,6 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       ],
     );
   }
-
 
   Widget _buildAudioTextOverlayLayer(String url) {
     if (url.startsWith('http')) {
@@ -6384,7 +6374,6 @@ class _CreatorChipState extends State<_CreatorChip> {
   bool _showFollowedText = false;
   Timer? _followedTimer;
 
-
   @override
   void initState() {
     super.initState();
@@ -7743,7 +7732,6 @@ int _totalGiftsFromReel(dynamic reel) {
   final diamond = reel.diamondCount ?? 0;
   return rose + diamond;
 }
-
 
 /// Derives save count from a reel.
 /// Prefer savedUser.length when available (from API).

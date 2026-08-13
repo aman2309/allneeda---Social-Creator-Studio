@@ -8,13 +8,11 @@ class CreatePinSetupPage extends StatefulWidget {
   const CreatePinSetupPage({super.key});
 
   @override
-  State<CreatePinSetupPage> createState() =>
-      _CreatePinSetupPageState();
+  State<CreatePinSetupPage> createState() => _CreatePinSetupPageState();
 }
 
 class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
-  final TextEditingController pinController =
-  TextEditingController();
+  final TextEditingController pinController = TextEditingController();
 
   bool isConfirmStep = false;
   bool isObscured = true;
@@ -22,8 +20,7 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
 
   String createdPin = '';
 
-  bool get canContinue =>
-      pinController.text.length == 4;
+  bool get canContinue => pinController.text.length == 4;
 
   @override
   void dispose() {
@@ -91,8 +88,7 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
   Future<void> _confirmPin() async {
     final confirmPin = pinController.text;
 
-    if (createdPin.length != 4 ||
-        confirmPin.length != 4) {
+    if (createdPin.length != 4 || confirmPin.length != 4) {
       return;
     }
 
@@ -101,7 +97,6 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
     // ==========================================================
 
     if (createdPin != confirmPin) {
-
       _showError('PINs do not match. Please try again.');
 
       setState(() {
@@ -121,7 +116,6 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
     });
 
     try {
-
       final bool success = await _createPinApi(
         pin: createdPin,
         confirmPin: confirmPin,
@@ -138,12 +132,9 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
       if (success) {
         _showSuccessDialog();
       } else {
-        _showError(
-          'Unable to setup your PIN. Please try again.',
-        );
+        _showError('Unable to setup your PIN. Please try again.');
       }
     } catch (e) {
-
       if (!mounted) {
         return;
       }
@@ -152,18 +143,14 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
         isLoading = false;
       });
 
-      _showError(
-        'Something went wrong. Please try again.',
-      );
+      _showError('Something went wrong. Please try again.');
     }
   }
-
 
   Future<bool> _createPinApi({
     required String pin,
     required String confirmPin,
   }) async {
-
     return true;
   }
 
@@ -180,18 +167,10 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            message,
-            style: const TextStyle(
-              color: Colors.white,
-            ),
-          ),
+          content: Text(message, style: const TextStyle(color: Colors.white)),
           backgroundColor: const Color(0xff252525),
           behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.symmetric(
-            horizontal: 20.w,
-            vertical: 20.h,
-          ),
+          margin: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.r),
           ),
@@ -211,24 +190,14 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
       builder: (dialogContext) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: EdgeInsets.symmetric(
-            horizontal: 12.w,
-          ),
+          insetPadding: EdgeInsets.symmetric(horizontal: 12.w),
           child: Container(
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(
-              24.w,
-              34.h,
-              24.w,
-              24.h,
-            ),
+            padding: EdgeInsets.fromLTRB(24.w, 34.h, 24.w, 24.h),
             decoration: BoxDecoration(
               color: Colors.black,
               borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(
-                color: const Color(0xff282828),
-                width: 1,
-              ),
+              border: Border.all(color: const Color(0xff282828), width: 1),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -237,9 +206,7 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
                 SizedBox(
                   width: 60.w,
                   height: 60.w,
-                  child: CustomPaint(
-                    painter: _KeyPainter(),
-                  ),
+                  child: CustomPaint(painter: _KeyPainter()),
                 ),
 
                 SizedBox(height: 25.h),
@@ -247,8 +214,7 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
                 Text(
                   'Wallet PIN setup successful',
                   textAlign: TextAlign.center,
-                  style:
-                  AppTypography.bodyMedium.copyWith(
+                  style: AppTypography.bodyMedium.copyWith(
                     color: Colors.white,
                     fontSize: 20.sp,
                     fontWeight: FontWeight.w700,
@@ -259,10 +225,9 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
 
                 Text(
                   'Now you can use this PIN during sending '
-                      'money to everyone.',
+                  'money to everyone.',
                   textAlign: TextAlign.center,
-                  style:
-                  AppTypography.bodyMedium.copyWith(
+                  style: AppTypography.bodyMedium.copyWith(
                     color: Colors.white60,
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w400,
@@ -286,14 +251,12 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
                     height: 52.h,
                     decoration: BoxDecoration(
                       color: const Color(0xffff1765),
-                      borderRadius:
-                      BorderRadius.circular(18.r),
+                      borderRadius: BorderRadius.circular(18.r),
                     ),
                     child: Center(
                       child: Text(
                         'Done',
-                        style:
-                        AppTypography.bodyMedium.copyWith(
+                        style: AppTypography.bodyMedium.copyWith(
                           color: Colors.white,
                           fontSize: 18.sp,
                           fontWeight: FontWeight.w700,
@@ -334,11 +297,8 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
                   SizedBox(height: 22.h),
 
                   Text(
-                    isConfirmStep
-                        ? 'Confirm your PIN'
-                        : 'Enter a 4 digit PIN',
-                    style:
-                    AppTypography.bodyMedium.copyWith(
+                    isConfirmStep ? 'Confirm your PIN' : 'Enter a 4 digit PIN',
+                    style: AppTypography.bodyMedium.copyWith(
                       color: Colors.white,
                       fontSize: 20.sp,
                       fontWeight: FontWeight.w700,
@@ -376,29 +336,24 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
           Align(
             alignment: Alignment.centerLeft,
             child: Padding(
-              padding: EdgeInsets.only(
-                left: 22.w,
-              ),
+              padding: EdgeInsets.only(left: 22.w),
               child: GestureDetector(
                 onTap: isLoading
                     ? null
                     : () {
-                  if (isConfirmStep) {
-                    setState(() {
-                      isConfirmStep = false;
-                      pinController.text =
-                          createdPin;
-                      isObscured = true;
-                    });
-                  } else {
-                    context.pop();
-                  }
-                },
+                        if (isConfirmStep) {
+                          setState(() {
+                            isConfirmStep = false;
+                            pinController.text = createdPin;
+                            isObscured = true;
+                          });
+                        } else {
+                          context.pop();
+                        }
+                      },
                 child: Icon(
                   Icons.arrow_back,
-                  color: isLoading
-                      ? Colors.white38
-                      : Colors.white,
+                  color: isLoading ? Colors.white38 : Colors.white,
                   size: 25.w,
                 ),
               ),
@@ -407,8 +362,7 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
 
           Text(
             'PIN setup',
-            style:
-            AppTypography.bodyMedium.copyWith(
+            style: AppTypography.bodyMedium.copyWith(
               color: Colors.white,
               fontSize: 20.sp,
               fontWeight: FontWeight.w700,
@@ -427,9 +381,7 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
     return SizedBox(
       width: 60.w,
       height: 60.w,
-      child: CustomPaint(
-        painter: _KeyPainter(),
-      ),
+      child: CustomPaint(painter: _KeyPainter()),
     );
   }
 
@@ -439,9 +391,7 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
 
   Widget _buildPinField() {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 12.w,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 12.w),
       child: TextField(
         controller: pinController,
         readOnly: true,
@@ -471,33 +421,25 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
             onPressed: isLoading
                 ? null
                 : () {
-              setState(() {
-                isObscured = !isObscured;
-              });
-            },
+                    setState(() {
+                      isObscured = !isObscured;
+                    });
+                  },
             icon: Icon(
               isObscured
                   ? Icons.visibility_outlined
                   : Icons.visibility_off_outlined,
-              color: isLoading
-                  ? Colors.white38
-                  : Colors.white,
+              color: isLoading ? Colors.white38 : Colors.white,
               size: 25.w,
             ),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius:
-            BorderRadius.circular(18.r),
-            borderSide: const BorderSide(
-              color: Color(0xff303030),
-            ),
+            borderRadius: BorderRadius.circular(18.r),
+            borderSide: const BorderSide(color: Color(0xff303030)),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius:
-            BorderRadius.circular(18.r),
-            borderSide: const BorderSide(
-              color: Color(0xff303030),
-            ),
+            borderRadius: BorderRadius.circular(18.r),
+            borderSide: const BorderSide(color: Color(0xff303030)),
           ),
         ),
       ),
@@ -516,64 +458,50 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
       child: Container(
         width: double.infinity,
         height: 50.h,
-        margin: EdgeInsets.symmetric(
-          horizontal: 0.w,
-        ),
+        margin: EdgeInsets.symmetric(horizontal: 0.w),
         decoration: BoxDecoration(
           gradient: enabled
               ? const LinearGradient(
-            colors: [
-              Color(0xff24A8F0),
-              Color(0xffB83FE3),
-              Color(0xffff1765),
-            ],
-          )
+                  colors: [
+                    Color(0xff24A8F0),
+                    Color(0xffB83FE3),
+                    Color(0xffff1765),
+                  ],
+                )
               : null,
-          color: enabled
-              ? null
-              : const Color(0xff202020),
+          color: enabled ? null : const Color(0xff202020),
         ),
         child: Center(
           child: isLoading
               ? SizedBox(
-            width: 23.w,
-            height: 23.w,
-            child:
-            const CircularProgressIndicator(
-              strokeWidth: 2.5,
-              color: Colors.white,
-            ),
-          )
+                  width: 23.w,
+                  height: 23.w,
+                  child: const CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: Colors.white,
+                  ),
+                )
               : Row(
-            mainAxisAlignment:
-            MainAxisAlignment.center,
-            children: [
-              Text(
-                isConfirmStep
-                    ? 'Confirm'
-                    : 'Next',
-                style:
-                AppTypography.bodyMedium
-                    .copyWith(
-                  color: enabled
-                      ? Colors.white
-                      : Colors.white38,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w700,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      isConfirmStep ? 'Confirm' : 'Next',
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: enabled ? Colors.white : Colors.white38,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+
+                    SizedBox(width: 12.w),
+
+                    Icon(
+                      Icons.arrow_forward,
+                      color: enabled ? Colors.white : Colors.white38,
+                      size: 25.w,
+                    ),
+                  ],
                 ),
-              ),
-
-              SizedBox(width: 12.w),
-
-              Icon(
-                Icons.arrow_forward,
-                color: enabled
-                    ? Colors.white
-                    : Colors.white38,
-                size: 25.w,
-              ),
-            ],
-          ),
         ),
       ),
     );
@@ -586,52 +514,23 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
   Widget _buildKeypad() {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(
-        10.w,
-        15.h,
-        10.w,
-        12.h,
-      ),
+      padding: EdgeInsets.fromLTRB(10.w, 15.h, 10.w, 12.h),
       color: const Color(0xff111111),
       child: Column(
         children: [
-          Row(
-            children: [
-              _key('1'),
-              _key('2'),
-              _key('3'),
-            ],
-          ),
+          Row(children: [_key('1'), _key('2'), _key('3')]),
 
           SizedBox(height: 7.h),
 
-          Row(
-            children: [
-              _key('4'),
-              _key('5'),
-              _key('6'),
-            ],
-          ),
+          Row(children: [_key('4'), _key('5'), _key('6')]),
 
           SizedBox(height: 7.h),
 
-          Row(
-            children: [
-              _key('7'),
-              _key('8'),
-              _key('9'),
-            ],
-          ),
+          Row(children: [_key('7'), _key('8'), _key('9')]),
 
           SizedBox(height: 7.h),
 
-          Row(
-            children: [
-              const Spacer(),
-              _key('0'),
-              _deleteKey(),
-            ],
-          ),
+          Row(children: [const Spacer(), _key('0'), _deleteKey()]),
         ],
       ),
     );
@@ -641,29 +540,22 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
     return Expanded(
       child: Container(
         height: 50.h,
-        margin: EdgeInsets.symmetric(
-          horizontal: 3.w,
-        ),
+        margin: EdgeInsets.symmetric(horizontal: 3.w),
         child: Material(
           color: Colors.black,
-          borderRadius:
-          BorderRadius.circular(14.r),
+          borderRadius: BorderRadius.circular(14.r),
           child: InkWell(
-            borderRadius:
-            BorderRadius.circular(14.r),
+            borderRadius: BorderRadius.circular(14.r),
             onTap: isLoading
                 ? null
                 : () {
-              _addDigit(value);
-            },
+                    _addDigit(value);
+                  },
             child: Center(
               child: Text(
                 value,
-                style:
-                AppTypography.bodyMedium.copyWith(
-                  color: isLoading
-                      ? Colors.white38
-                      : Colors.white,
+                style: AppTypography.bodyMedium.copyWith(
+                  color: isLoading ? Colors.white38 : Colors.white,
                   fontSize: 18.sp,
                   fontWeight: FontWeight.w600,
                 ),
@@ -679,25 +571,17 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
     return Expanded(
       child: Container(
         height: 61.h,
-        margin: EdgeInsets.symmetric(
-          horizontal: 3.w,
-        ),
+        margin: EdgeInsets.symmetric(horizontal: 3.w),
         child: Material(
           color: Colors.black,
-          borderRadius:
-          BorderRadius.circular(14.r),
+          borderRadius: BorderRadius.circular(14.r),
           child: InkWell(
-            borderRadius:
-            BorderRadius.circular(14.r),
-            onTap: isLoading
-                ? null
-                : _removeDigit,
+            borderRadius: BorderRadius.circular(14.r),
+            onTap: isLoading ? null : _removeDigit,
             child: Center(
               child: Icon(
                 Icons.backspace_outlined,
-                color: isLoading
-                    ? Colors.white38
-                    : Colors.white,
+                color: isLoading ? Colors.white38 : Colors.white,
                 size: 23.w,
               ),
             ),
@@ -714,10 +598,7 @@ class _CreatePinSetupPageState extends State<CreatePinSetupPage> {
 
 class _KeyPainter extends CustomPainter {
   @override
-  void paint(
-      Canvas canvas,
-      Size size,
-      ) {
+  void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
@@ -725,67 +606,33 @@ class _KeyPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    final center = Offset(
-      size.width * 0.62,
-      size.height * 0.35,
-    );
+    final center = Offset(size.width * 0.62, size.height * 0.35);
 
     final radius = size.width * 0.27;
 
-    canvas.drawCircle(
-      center,
-      radius,
-      paint,
-    );
+    canvas.drawCircle(center, radius, paint);
 
-    canvas.drawCircle(
-      center,
-      radius * 0.18,
-      paint,
-    );
+    canvas.drawCircle(center, radius * 0.18, paint);
 
     final path = Path();
 
-    path.moveTo(
-      center.dx - radius * 0.65,
-      center.dy + radius * 0.65,
-    );
+    path.moveTo(center.dx - radius * 0.65, center.dy + radius * 0.65);
 
-    path.lineTo(
-      size.width * 0.20,
-      size.height * 0.78,
-    );
+    path.lineTo(size.width * 0.20, size.height * 0.78);
 
-    path.lineTo(
-      size.width * 0.17,
-      size.height * 0.94,
-    );
+    path.lineTo(size.width * 0.17, size.height * 0.94);
 
-    path.lineTo(
-      size.width * 0.38,
-      size.height * 0.91,
-    );
+    path.lineTo(size.width * 0.38, size.height * 0.91);
 
-    path.lineTo(
-      size.width * 0.43,
-      size.height * 0.76,
-    );
+    path.lineTo(size.width * 0.43, size.height * 0.76);
 
-    path.lineTo(
-      size.width * 0.58,
-      size.height * 0.62,
-    );
+    path.lineTo(size.width * 0.58, size.height * 0.62);
 
-    canvas.drawPath(
-      path,
-      paint,
-    );
+    canvas.drawPath(path, paint);
   }
 
   @override
-  bool shouldRepaint(
-      covariant CustomPainter oldDelegate,
-      ) {
+  bool shouldRepaint(covariant CustomPainter oldDelegate) {
     return false;
   }
 }

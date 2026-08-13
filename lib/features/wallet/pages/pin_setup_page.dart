@@ -18,9 +18,7 @@ class PinSetupOnboardPage extends StatelessWidget {
 
             Expanded(
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 20.w,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: Column(
                   children: [
                     SizedBox(height: 35.h),
@@ -65,18 +63,14 @@ class PinSetupOnboardPage extends StatelessWidget {
                       height: 52.h,
                       child: ElevatedButton(
                         onPressed: () {
-                          context.push(
-                            AppRoutes.createPinEnterPhoneEmail,
-                          );
+                          context.push(AppRoutes.createPinEnterPhoneEmail);
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                          const Color(0xffFF246B),
+                          backgroundColor: const Color(0xffFF246B),
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius:
-                            BorderRadius.circular(16.r),
+                            borderRadius: BorderRadius.circular(16.r),
                           ),
                         ),
                         child: Text(

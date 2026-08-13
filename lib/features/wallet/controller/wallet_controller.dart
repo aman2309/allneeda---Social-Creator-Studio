@@ -27,7 +27,6 @@ class WalletController extends ChangeNotifier {
 
   bool hideBalance = false;
 
-
   /// =====================
   /// Coin Transactions
   /// =====================
@@ -85,8 +84,7 @@ class WalletController extends ChangeNotifier {
 
   PaymentMethodModel? selectedPaymentMethod;
 
-  final TextEditingController amountController =
-  TextEditingController();
+  final TextEditingController amountController = TextEditingController();
 
   double selectedAmount = 50;
 
@@ -96,14 +94,7 @@ class WalletController extends ChangeNotifier {
 
   ConfirmAddMoneyResponse? confirmResponse;
 
-
-  final List<double> quickAmounts = [
-    10,
-    25,
-    50,
-    100,
-    200,
-  ];
+  final List<double> quickAmounts = [10, 25, 50, 100, 200];
 
   int availableCoins = 0;
 
@@ -156,9 +147,7 @@ class WalletController extends ChangeNotifier {
 
   ConfirmWithdrawResponse? confirmWithdrawResponse;
 
-  final TextEditingController withdrawPinController =
-  TextEditingController();
-
+  final TextEditingController withdrawPinController = TextEditingController();
 
   double withdrawAmount = 50;
 
@@ -181,11 +170,8 @@ class WalletController extends ChangeNotifier {
 
       await loadRecentTransactions();
 
-      amountController.text =
-          selectedAmount.toStringAsFixed(2);
+      amountController.text = selectedAmount.toStringAsFixed(2);
       notifyListeners();
-
-
     } catch (e) {
       debugPrint(e.toString());
     } finally {
@@ -193,7 +179,6 @@ class WalletController extends ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   // ======================================================
   // Payment Connection
@@ -225,17 +210,14 @@ class WalletController extends ChangeNotifier {
     //
     // This is the main fix.
     // --------------------------------------------------
-    final String? requestedType =
-    refresh ? type : selectedTransactionType;
+    final String? requestedType = refresh ? type : selectedTransactionType;
 
     // --------------------------------------------------
     // Detect filter/tab change
     // --------------------------------------------------
-    final bool isNewFilter =
-        selectedTransactionType != requestedType;
+    final bool isNewFilter = selectedTransactionType != requestedType;
 
-    final bool shouldReset =
-        refresh || isNewFilter;
+    final bool shouldReset = refresh || isNewFilter;
 
     // --------------------------------------------------
     // RESET ONLY FOR:
@@ -276,11 +258,9 @@ class WalletController extends ChangeNotifier {
     // --------------------------------------------------
     final int requestId = _transactionRequestId;
 
-    final String? requestType =
-        selectedTransactionType;
+    final String? requestType = selectedTransactionType;
 
-    final int requestPage =
-        transactionPage;
+    final int requestPage = transactionPage;
 
     // --------------------------------------------------
     // Mark request running
@@ -302,8 +282,7 @@ class WalletController extends ChangeNotifier {
       // --------------------------------------------------
       // API
       // --------------------------------------------------
-      final result =
-      await _repository.getWalletTransactions(
+      final result = await _repository.getWalletTransactions(
         page: requestPage,
         limit: 10,
         type: requestType,
@@ -320,8 +299,8 @@ class WalletController extends ChangeNotifier {
       if (requestId != _transactionRequestId) {
         debugPrint(
           "Ignoring old transaction response | "
-              "requestId=$requestId | "
-              "currentId=$_transactionRequestId",
+          "requestId=$requestId | "
+          "currentId=$_transactionRequestId",
         );
         return;
       }
@@ -332,8 +311,8 @@ class WalletController extends ChangeNotifier {
       if (requestType != selectedTransactionType) {
         debugPrint(
           "Ignoring transaction response | "
-              "requestType=$requestType | "
-              "currentType=$selectedTransactionType",
+          "requestType=$requestType | "
+          "currentType=$selectedTransactionType",
         );
         return;
       }
@@ -341,11 +320,9 @@ class WalletController extends ChangeNotifier {
       // --------------------------------------------------
       // Parse transactions
       // --------------------------------------------------
-      final List<WalletTransactionModel> list =
-          result["transactions"] ?? [];
+      final List<WalletTransactionModel> list = result["transactions"] ?? [];
 
-      final dynamic paginationData =
-      result["pagination"];
+      final dynamic paginationData = result["pagination"];
 
       // --------------------------------------------------
       // Add ONLY current tab data
@@ -356,8 +333,7 @@ class WalletController extends ChangeNotifier {
       // Pagination
       // --------------------------------------------------
       if (paginationData is Map) {
-        transactionHasNextPage =
-            paginationData["hasNextPage"] ?? false;
+        transactionHasNextPage = paginationData["hasNextPage"] ?? false;
       } else {
         transactionHasNextPage = false;
       }
@@ -368,19 +344,15 @@ class WalletController extends ChangeNotifier {
 
       debugPrint(
         "Wallet Transactions Loaded | "
-            "type=$requestType | "
-            "page=$requestPage | "
-            "count=${list.length} | "
-            "hasNext=$transactionHasNextPage",
+        "type=$requestType | "
+        "page=$requestPage | "
+        "count=${list.length} | "
+        "hasNext=$transactionHasNextPage",
       );
     } catch (e, stackTrace) {
-      debugPrint(
-        "Wallet Transaction Error : $e",
-      );
+      debugPrint("Wallet Transaction Error : $e");
 
-      debugPrint(
-        "Wallet Transaction StackTrace : $stackTrace",
-      );
+      debugPrint("Wallet Transaction StackTrace : $stackTrace");
     } finally {
       // --------------------------------------------------
       // Only current request can change loading state.
@@ -395,14 +367,13 @@ class WalletController extends ChangeNotifier {
       }
     }
   }
+
   void toggleBalance() {
     hideBalance = !hideBalance;
     notifyListeners();
   }
 
-  Future<void> loadCoinTransactions({
-    bool refresh = false,
-  }) async {
+  Future<void> loadCoinTransactions({bool refresh = false}) async {
     try {
       if (refresh) {
         currentPage = 1;
@@ -420,31 +391,24 @@ class WalletController extends ChangeNotifier {
 
       notifyListeners();
 
-
-      final result =
-      await _repository.getCoinTransactions(
+      final result = await _repository.getCoinTransactions(
         page: currentPage,
         limit: 10,
       );
 
-      final List<CoinTransactionModel> list =
-      result["transactions"];
+      final List<CoinTransactionModel> list = result["transactions"];
 
-      final pagination =
-      result["pagination"];
+      final pagination = result["pagination"];
 
       coinTransactions.addAll(list);
 
-      hasNextPage =
-          pagination["hasNextPage"] ?? false;
+      hasNextPage = pagination["hasNextPage"] ?? false;
 
       if (hasNextPage) {
         currentPage++;
       }
     } catch (e) {
-      debugPrint(
-        "Coin Transaction Error : $e",
-      );
+      debugPrint("Coin Transaction Error : $e");
     } finally {
       isCoinLoading = false;
       isPaginationLoading = false;
@@ -453,10 +417,9 @@ class WalletController extends ChangeNotifier {
   }
 
   Future<void> refreshCoinTransactions() async {
-    await loadCoinTransactions(
-      refresh: true,
-    );
+    await loadCoinTransactions(refresh: true);
   }
+
   // Future<void> refreshWalletTransactions() async {
   //   await loadWalletTransactions(
   //     refresh: true,
@@ -464,11 +427,9 @@ class WalletController extends ChangeNotifier {
   //   );
   // }
   Future<void> refreshWalletTransactions() async {
-    await loadWalletTransactions(
-      refresh: true,
-      type: selectedTransactionType,
-    );
+    await loadWalletTransactions(refresh: true, type: selectedTransactionType);
   }
+
   // void changeTransactionTab(String? type) {
   //   loadWalletTransactions(
   //     refresh: true,
@@ -481,51 +442,38 @@ class WalletController extends ChangeNotifier {
       return;
     }
 
-    await loadWalletTransactions(
-      refresh: true,
-      type: type,
-    );
+    await loadWalletTransactions(refresh: true, type: type);
   }
+
   Future<void> loadRecentTransactions() async {
     try {
-      final result =
-      await _repository.getWalletTransactions(
-        page: 1,
-        limit: 3,
-      );
+      final result = await _repository.getWalletTransactions(page: 1, limit: 3);
 
-      walletTransactions =
-      result["transactions"];
+      walletTransactions = result["transactions"];
     } catch (e) {
-      debugPrint(
-        "Recent Transaction Error : $e",
-      );
+      debugPrint("Recent Transaction Error : $e");
     }
 
     notifyListeners();
   }
 
-
   void selectQuickAmount(double amount) {
     selectedAmount = amount;
 
-    amountController.text =
-        amount.toStringAsFixed(2);
+    amountController.text = amount.toStringAsFixed(2);
 
     notifyListeners();
   }
 
   void onAmountChanged(String value) {
-    final amount =
-        double.tryParse(value) ?? 0;
+    final amount = double.tryParse(value) ?? 0;
 
     selectedAmount = amount;
 
     notifyListeners();
   }
 
-  void selectPaymentMethod(
-      PaymentMethodModel method) {
+  void selectPaymentMethod(PaymentMethodModel method) {
     selectedPaymentMethod = method;
 
     notifyListeners();
@@ -537,13 +485,10 @@ class WalletController extends ChangeNotifier {
 
       notifyListeners();
 
-      paymentMethods =
-      await _repository.getPaymentMethods();
+      paymentMethods = await _repository.getPaymentMethods();
 
-      if (paymentMethods.isNotEmpty &&
-          selectedPaymentMethod == null) {
-        selectedPaymentMethod =
-            paymentMethods.first;
+      if (paymentMethods.isNotEmpty && selectedPaymentMethod == null) {
+        selectedPaymentMethod = paymentMethods.first;
       }
     } catch (e) {
       debugPrint(e.toString());
@@ -568,8 +513,7 @@ class WalletController extends ChangeNotifier {
 
       notifyListeners();
 
-      initiateResponse =
-      await _repository.initiateAddMoney(
+      initiateResponse = await _repository.initiateAddMoney(
         InitiateAddMoneyRequest(
           amount: selectedAmount,
           method: selectedPaymentMethod!.key,
@@ -589,7 +533,6 @@ class WalletController extends ChangeNotifier {
     }
   }
 
-
   Future<bool> confirmAddMoney() async {
     try {
       if (initiateResponse == null) {
@@ -600,12 +543,8 @@ class WalletController extends ChangeNotifier {
 
       notifyListeners();
 
-      confirmResponse =
-      await _repository.confirmAddMoney(
-        initiateResponse!
-            .transaction
-            .walletTransactionId
-            .toString(),
+      confirmResponse = await _repository.confirmAddMoney(
+        initiateResponse!.transaction.walletTransactionId.toString(),
       );
 
       await loadWallet();
@@ -623,21 +562,17 @@ class WalletController extends ChangeNotifier {
   }
 
   bool get canContinue {
-    return selectedAmount > 0 &&
-        selectedPaymentMethod != null;
+    return selectedAmount > 0 && selectedPaymentMethod != null;
   }
-
 
   bool isRechargeCoinLoading = false;
 
   Future<bool> rechargeCoins(int packageId) async {
     try {
-
       isRechargeCoinLoading = true;
       notifyListeners();
 
       await _repository.rechargeCoins(packageId);
-
 
       await loadWallet();
       await loadAvailableCoins();
@@ -653,22 +588,18 @@ class WalletController extends ChangeNotifier {
     }
   }
 
-
   Future<void> loadWithdrawAccounts() async {
     try {
       isWithdrawAccountsLoading = true;
       notifyListeners();
 
-      withdrawAccounts =
-      await _repository.getWithdrawAccounts();
+      withdrawAccounts = await _repository.getWithdrawAccounts();
 
-      if (withdrawAccounts.isNotEmpty &&
-          selectedWithdrawAccount == null) {
-        selectedWithdrawAccount =
-            withdrawAccounts.firstWhere(
-                  (e) => e.isDefault,
-              orElse: () => withdrawAccounts.first,
-            );
+      if (withdrawAccounts.isNotEmpty && selectedWithdrawAccount == null) {
+        selectedWithdrawAccount = withdrawAccounts.firstWhere(
+          (e) => e.isDefault,
+          orElse: () => withdrawAccounts.first,
+        );
       }
     } catch (e) {
       debugPrint(e.toString());
@@ -678,9 +609,7 @@ class WalletController extends ChangeNotifier {
     }
   }
 
-
-  void selectWithdrawAccount(
-      WithdrawAccountModel account) {
+  void selectWithdrawAccount(WithdrawAccountModel account) {
     selectedWithdrawAccount = account;
 
     notifyListeners();
@@ -693,28 +622,22 @@ class WalletController extends ChangeNotifier {
 
     notifyListeners();
   }
-  void onWithdrawAmountChanged(
-      String value) {
-    withdrawAmount =
-        double.tryParse(value) ?? 0;
+
+  void onWithdrawAmountChanged(String value) {
+    withdrawAmount = double.tryParse(value) ?? 0;
 
     notifyListeners();
   }
 
-
   Future<int?> initiateWithdraw() async {
     try {
       if (withdrawAmount <= 0) {
-        debugPrint(
-          "❌ [WITHDRAW] Invalid amount",
-        );
+        debugPrint("❌ [WITHDRAW] Invalid amount");
         return null;
       }
 
       if (selectedWithdrawAccount == null) {
-        debugPrint(
-          "❌ [WITHDRAW] Account not selected",
-        );
+        debugPrint("❌ [WITHDRAW] Account not selected");
         return null;
       }
 
@@ -723,47 +646,34 @@ class WalletController extends ChangeNotifier {
 
       final request = InitiateWithdrawRequest(
         amount: withdrawAmount,
-        accountId:
-        selectedWithdrawAccount!.id.toString(),
+        accountId: selectedWithdrawAccount!.id.toString(),
       );
 
       debugPrint(
         "📤 [WITHDRAW] INITIATE REQUEST => "
-            "${request.toJson()}",
+        "${request.toJson()}",
       );
 
-      initiateWithdrawResponse =
-      await _repository.initiateWithdraw(
-        request,
-      );
+      initiateWithdrawResponse = await _repository.initiateWithdraw(request);
 
       final transactionId =
-          initiateWithdrawResponse!
-              .transaction
-              .walletTransactionId;
+          initiateWithdrawResponse!.transaction.walletTransactionId;
 
-      debugPrint(
-        "✅ [WITHDRAW] INITIATE SUCCESS",
-      );
+      debugPrint("✅ [WITHDRAW] INITIATE SUCCESS");
 
-      debugPrint(
-        "✅ [WITHDRAW] Transaction ID: $transactionId",
-      );
+      debugPrint("✅ [WITHDRAW] Transaction ID: $transactionId");
 
-      debugPrint(
-        "✅ [WITHDRAW] Amount: $withdrawAmount",
-      );
+      debugPrint("✅ [WITHDRAW] Amount: $withdrawAmount");
 
       debugPrint(
         "✅ [WITHDRAW] Account ID: "
-            "${selectedWithdrawAccount!.id}",
+        "${selectedWithdrawAccount!.id}",
       );
 
       debugPrint("========================================");
 
       return transactionId;
     } catch (e) {
-
       return null;
     } finally {
       isInitiateWithdrawLoading = false;
@@ -771,26 +681,20 @@ class WalletController extends ChangeNotifier {
     }
   }
 
-  Future<bool> confirmWithdraw({
-    required int transactionId,
-  }) async {
+  Future<bool> confirmWithdraw({required int transactionId}) async {
     debugPrint("========================================");
     debugPrint("💰 [WITHDRAW] CONFIRM START");
 
-    debugPrint(
-      "💰 [WITHDRAW] Transaction ID: $transactionId",
-    );
+    debugPrint("💰 [WITHDRAW] Transaction ID: $transactionId");
 
     debugPrint(
       "💰 [WITHDRAW] PIN length: "
-          "${withdrawPin.length}",
+      "${withdrawPin.length}",
     );
 
     try {
       if (withdrawPin.length != 4) {
-        debugPrint(
-          "❌ [WITHDRAW] Invalid PIN",
-        );
+        debugPrint("❌ [WITHDRAW] Invalid PIN");
 
         return false;
       }
@@ -798,62 +702,44 @@ class WalletController extends ChangeNotifier {
       isConfirmWithdrawLoading = true;
       notifyListeners();
 
-      final pin =
-      withdrawPinController.text.trim();
+      final pin = withdrawPinController.text.trim();
 
-      debugPrint(
-        "📤 [WITHDRAW] Calling CONFIRM API",
-      );
+      debugPrint("📤 [WITHDRAW] Calling CONFIRM API");
 
       debugPrint(
         "📤 [WITHDRAW] Transaction ID: "
-            "$transactionId",
+        "$transactionId",
       );
 
-      debugPrint(
-        "📤 [WITHDRAW] PIN length: ${pin.length}",
-      );
+      debugPrint("📤 [WITHDRAW] PIN length: ${pin.length}");
 
-      confirmWithdrawResponse =
-      await _repository.confirmWithdraw(
+      confirmWithdrawResponse = await _repository.confirmWithdraw(
         transactionId: transactionId,
         pin: pin,
       );
 
-      debugPrint(
-        "✅ [WITHDRAW] CONFIRM API SUCCESS",
-      );
+      debugPrint("✅ [WITHDRAW] CONFIRM API SUCCESS");
 
       debugPrint(
         "✅ [WITHDRAW] Response: "
-            "${confirmWithdrawResponse.toString()}",
+        "${confirmWithdrawResponse.toString()}",
       );
 
       await loadWallet();
 
-      debugPrint(
-        "✅ [WITHDRAW] Wallet refreshed",
-      );
+      debugPrint("✅ [WITHDRAW] Wallet refreshed");
 
-      debugPrint(
-        "✅ [WITHDRAW] CONFIRM COMPLETE",
-      );
+      debugPrint("✅ [WITHDRAW] CONFIRM COMPLETE");
 
       debugPrint("========================================");
 
       return true;
     } catch (e, stackTrace) {
-      debugPrint(
-        "❌ [WITHDRAW] CONFIRM ERROR: $e",
-      );
+      debugPrint("❌ [WITHDRAW] CONFIRM ERROR: $e");
 
-      debugPrint(
-        "❌ [WITHDRAW] STACK TRACE:",
-      );
+      debugPrint("❌ [WITHDRAW] STACK TRACE:");
 
-      debugPrint(
-        stackTrace.toString(),
-      );
+      debugPrint(stackTrace.toString());
 
       debugPrint("========================================");
 
@@ -863,6 +749,7 @@ class WalletController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> loadPaymentMethodSummary() async {
     try {
       isPaymentMethodSummaryLoading = true;
@@ -870,62 +757,50 @@ class WalletController extends ChangeNotifier {
 
       notifyListeners();
 
-      paymentMethodSummary =
-      await _repository.getPaymentMethodSummary();
+      paymentMethodSummary = await _repository.getPaymentMethodSummary();
 
       debugPrint(
         "Payment Method Summary Loaded: "
-            "${paymentMethodSummary.length}",
+        "${paymentMethodSummary.length}",
       );
     } catch (e) {
-      paymentMethodSummaryError =
-      "Unable to load payment methods.";
+      paymentMethodSummaryError = "Unable to load payment methods.";
 
-      debugPrint(
-        "Payment Method Summary Error: $e",
-      );
+      debugPrint("Payment Method Summary Error: $e");
     } finally {
       isPaymentMethodSummaryLoading = false;
 
       notifyListeners();
     }
   }
-  PaymentMethodSummaryModel? getPaymentMethodSummaryByMethod(
-      String method,
-      ) {
+
+  PaymentMethodSummaryModel? getPaymentMethodSummaryByMethod(String method) {
     try {
-      return paymentMethodSummary.firstWhere(
-            (item) => item.method == method,
-      );
+      return paymentMethodSummary.firstWhere((item) => item.method == method);
     } catch (_) {
       return null;
     }
   }
 
   bool isPaymentMethodConnected(String method) {
-    final item =
-    getPaymentMethodSummaryByMethod(method);
+    final item = getPaymentMethodSummaryByMethod(method);
 
     return item?.connected ?? false;
   }
 
   int getPaymentMethodCount(String method) {
-    final item =
-    getPaymentMethodSummaryByMethod(method);
+    final item = getPaymentMethodSummaryByMethod(method);
 
     return item?.count ?? 0;
   }
 
   bool get canWithdraw {
-    return withdrawAmount > 0 &&
-        selectedWithdrawAccount != null;
+    return withdrawAmount > 0 && selectedWithdrawAccount != null;
   }
 
   void addWithdrawPin(String value) {
     if (withdrawPin.length >= 4) {
-      debugPrint(
-        "🔐 [WITHDRAW PIN] Already 4 digits",
-      );
+      debugPrint("🔐 [WITHDRAW PIN] Already 4 digits");
       return;
     }
 
@@ -934,21 +809,17 @@ class WalletController extends ChangeNotifier {
     // Keep controller in sync as well
     withdrawPinController.text = withdrawPin;
 
-    debugPrint(
-      "🔐 [WITHDRAW PIN] Digit added | length=${withdrawPin.length}",
-    );
+    debugPrint("🔐 [WITHDRAW PIN] Digit added | length=${withdrawPin.length}");
 
     notifyListeners();
   }
+
   void removeWithdrawPin() {
     if (withdrawPin.isEmpty) {
       return;
     }
 
-    withdrawPin = withdrawPin.substring(
-      0,
-      withdrawPin.length - 1,
-    );
+    withdrawPin = withdrawPin.substring(0, withdrawPin.length - 1);
 
     withdrawPinController.text = withdrawPin;
 
@@ -962,21 +833,14 @@ class WalletController extends ChangeNotifier {
     notifyListeners();
   }
 
-
-
-  Future<void> loadLinkedAccounts({
-    required String method,
-  }) async {
+  Future<void> loadLinkedAccounts({required String method}) async {
     try {
       isLinkedAccountsLoading = true;
       linkedAccountsError = null;
 
       notifyListeners();
 
-      final accounts =
-      await _repository.getLinkedAccounts(
-        method: method,
-      );
+      final accounts = await _repository.getLinkedAccounts(method: method);
 
       linkedAccounts = accounts;
 
@@ -987,17 +851,14 @@ class WalletController extends ChangeNotifier {
       // automatically use the first account as
       // the UI default.
       if (linkedAccounts.isNotEmpty) {
-        final defaultAccount =
-        linkedAccounts.where(
-              (account) => account.isDefault,
+        final defaultAccount = linkedAccounts.where(
+          (account) => account.isDefault,
         );
 
         if (defaultAccount.isNotEmpty) {
-          selectedLinkedAccount =
-              defaultAccount.first;
+          selectedLinkedAccount = defaultAccount.first;
         } else {
-          selectedLinkedAccount =
-              linkedAccounts.first;
+          selectedLinkedAccount = linkedAccounts.first;
         }
       } else {
         selectedLinkedAccount = null;
@@ -1005,9 +866,7 @@ class WalletController extends ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      debugPrint(
-        "Load Linked Accounts Error: $e",
-      );
+      debugPrint("Load Linked Accounts Error: $e");
 
       linkedAccounts = [];
       selectedLinkedAccount = null;
@@ -1018,13 +877,11 @@ class WalletController extends ChangeNotifier {
       notifyListeners();
     }
   }
-  void selectLinkedAccount(
-      LinkedAccountModel account,
-      ) {
+
+  void selectLinkedAccount(LinkedAccountModel account) {
     selectedLinkedAccount = account;
     notifyListeners();
   }
-
 
   Future<bool> addLinkedAccount({
     required String method,
@@ -1041,8 +898,7 @@ class WalletController extends ChangeNotifier {
 
       await _repository.addLinkedAccount(
         method: method,
-        accountHolderName:
-        accountHolderName,
+        accountHolderName: accountHolderName,
         bankName: bankName,
         accountNumber: accountNumber,
         routingNumber: routingNumber,
@@ -1050,15 +906,11 @@ class WalletController extends ChangeNotifier {
         cardNumber: cardNumber,
       );
 
-      await loadLinkedAccounts(
-        method: method,
-      );
+      await loadLinkedAccounts(method: method);
 
       return true;
     } catch (e) {
-      debugPrint(
-        "Add Linked Account Error: $e",
-      );
+      debugPrint("Add Linked Account Error: $e");
 
       return false;
     } finally {
@@ -1079,20 +931,15 @@ class WalletController extends ChangeNotifier {
 
       await _repository.updateLinkedAccount(
         id: id,
-        accountHolderName:
-        accountHolderName,
+        accountHolderName: accountHolderName,
         bankName: bankName,
       );
 
-      await loadLinkedAccounts(
-        method: method,
-      );
+      await loadLinkedAccounts(method: method);
 
       return true;
     } catch (e) {
-      debugPrint(
-        "Update Linked Account Error: $e",
-      );
+      debugPrint("Update Linked Account Error: $e");
 
       return false;
     } finally {
@@ -1115,15 +962,11 @@ class WalletController extends ChangeNotifier {
         selectedLinkedAccount = null;
       }
 
-      await loadLinkedAccounts(
-        method: method,
-      );
+      await loadLinkedAccounts(method: method);
 
       return true;
     } catch (e) {
-      debugPrint(
-        "Delete Linked Account Error: $e",
-      );
+      debugPrint("Delete Linked Account Error: $e");
 
       return false;
     } finally {
@@ -1131,6 +974,7 @@ class WalletController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<bool> setDefaultLinkedAccount({
     required int id,
     required String method,
@@ -1139,20 +983,13 @@ class WalletController extends ChangeNotifier {
       isSetDefaultLinkedAccountLoading = true;
       notifyListeners();
 
-      await _repository.setDefaultLinkedAccount(
-        id,
-      );
+      await _repository.setDefaultLinkedAccount(id);
 
-      await loadLinkedAccounts(
-        method: method,
-      );
+      await loadLinkedAccounts(method: method);
 
       return true;
     } catch (e) {
-      debugPrint(
-        "Set Default Linked Account Error: $e",
-      );
-
+      debugPrint("Set Default Linked Account Error: $e");
 
       return false;
     } finally {
@@ -1166,12 +1003,10 @@ class WalletController extends ChangeNotifier {
     required String identifier,
   }) async {
     try {
-      final String cleanIdentifier =
-      identifier.trim();
+      final String cleanIdentifier = identifier.trim();
 
       if (cleanIdentifier.isEmpty) {
-        paymentConnectionError =
-        "Please enter your email address.";
+        paymentConnectionError = "Please enter your email address.";
 
         notifyListeners();
         return false;
@@ -1181,8 +1016,7 @@ class WalletController extends ChangeNotifier {
 
       paymentConnectionMethod = method;
 
-      paymentConnectionIdentifier =
-          cleanIdentifier;
+      paymentConnectionIdentifier = cleanIdentifier;
 
       paymentConnectionError = null;
 
@@ -1190,8 +1024,7 @@ class WalletController extends ChangeNotifier {
 
       notifyListeners();
 
-      final response =
-      await _repository.connectPaymentMethod(
+      final response = await _repository.connectPaymentMethod(
         method: method,
         identifier: cleanIdentifier,
       );
@@ -1206,10 +1039,7 @@ class WalletController extends ChangeNotifier {
 
       return true;
     } catch (e) {
-      debugPrint(
-        "Connect Payment Method Error: $e",
-      );
-
+      debugPrint("Connect Payment Method Error: $e");
 
       return false;
     } finally {
@@ -1219,18 +1049,15 @@ class WalletController extends ChangeNotifier {
     }
   }
 
-
   Future<bool> disconnectPaymentMethod({
     required String method,
     required String identifier,
   }) async {
     try {
-      final String cleanIdentifier =
-      identifier.trim();
+      final String cleanIdentifier = identifier.trim();
 
       if (cleanIdentifier.isEmpty) {
-        paymentConnectionError =
-        "Payment identifier is missing.";
+        paymentConnectionError = "Payment identifier is missing.";
 
         notifyListeners();
         return false;
@@ -1240,8 +1067,7 @@ class WalletController extends ChangeNotifier {
 
       paymentConnectionMethod = method;
 
-      paymentConnectionIdentifier =
-          cleanIdentifier;
+      paymentConnectionIdentifier = cleanIdentifier;
 
       paymentConnectionError = null;
 
@@ -1262,10 +1088,7 @@ class WalletController extends ChangeNotifier {
 
       return true;
     } catch (e) {
-      debugPrint(
-        "Disconnect Payment Method Error: $e",
-      );
-
+      debugPrint("Disconnect Payment Method Error: $e");
 
       return false;
     } finally {
@@ -1275,68 +1098,32 @@ class WalletController extends ChangeNotifier {
     }
   }
 
-  Future<bool> connectPaypal({
-    required String email,
-  }) async {
-    return connectPaymentMethod(
-      method: "paypal",
-      identifier: email,
-    );
+  Future<bool> connectPaypal({required String email}) async {
+    return connectPaymentMethod(method: "paypal", identifier: email);
   }
 
-  Future<bool> disconnectPaypal({
-    required String email,
-  }) async {
-    return disconnectPaymentMethod(
-      method: "paypal",
-      identifier: email,
-    );
+  Future<bool> disconnectPaypal({required String email}) async {
+    return disconnectPaymentMethod(method: "paypal", identifier: email);
   }
 
-
-  Future<bool> connectApplePay({
-    required String email,
-  }) async {
-    return connectPaymentMethod(
-      method: "apple_pay",
-      identifier: email,
-    );
+  Future<bool> connectApplePay({required String email}) async {
+    return connectPaymentMethod(method: "apple_pay", identifier: email);
   }
 
-  Future<bool> disconnectApplePay({
-    required String email,
-  }) async {
-    return disconnectPaymentMethod(
-      method: "apple_pay",
-      identifier: email,
-    );
+  Future<bool> disconnectApplePay({required String email}) async {
+    return disconnectPaymentMethod(method: "apple_pay", identifier: email);
   }
 
-
-  Future<bool> connectGooglePay({
-    required String email,
-  }) async {
-    return connectPaymentMethod(
-      method: "google_pay",
-      identifier: email,
-    );
+  Future<bool> connectGooglePay({required String email}) async {
+    return connectPaymentMethod(method: "google_pay", identifier: email);
   }
 
-
-  Future<bool> disconnectGooglePay({
-    required String email,
-  }) async {
-    return disconnectPaymentMethod(
-      method: "google_pay",
-      identifier: email,
-    );
+  Future<bool> disconnectGooglePay({required String email}) async {
+    return disconnectPaymentMethod(method: "google_pay", identifier: email);
   }
 
-  bool isConnectingPaymentMethod(
-      String method,
-      ) {
-    return isPaymentConnectionLoading &&
-        paymentConnectionMethod == method;
+  bool isConnectingPaymentMethod(String method) {
+    return isPaymentConnectionLoading && paymentConnectionMethod == method;
   }
 
   void clearPaymentConnectionState() {
@@ -1352,7 +1139,6 @@ class WalletController extends ChangeNotifier {
 
     notifyListeners();
   }
-  
 
   @override
   void dispose() {

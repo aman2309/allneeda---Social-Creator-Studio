@@ -2,23 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TextReplyBottomSheet extends StatefulWidget {
-  const TextReplyBottomSheet({
-    super.key,
-    required this.onSubmit,
-  });
+  const TextReplyBottomSheet({super.key, required this.onSubmit});
 
   final Future<void> Function(String text) onSubmit;
 
   @override
-  State<TextReplyBottomSheet> createState() =>
-      _TextReplyBottomSheetState();
+  State<TextReplyBottomSheet> createState() => _TextReplyBottomSheetState();
 }
 
-class _TextReplyBottomSheetState
-    extends State<TextReplyBottomSheet> {
-
-  final TextEditingController controller =
-  TextEditingController();
+class _TextReplyBottomSheetState extends State<TextReplyBottomSheet> {
+  final TextEditingController controller = TextEditingController();
 
   bool isSubmitting = false;
 
@@ -29,7 +22,6 @@ class _TextReplyBottomSheetState
   }
 
   Future<void> _submit() async {
-
     if (controller.text.trim().isEmpty) {
       return;
     }
@@ -38,9 +30,7 @@ class _TextReplyBottomSheetState
       isSubmitting = true;
     });
 
-    await widget.onSubmit(
-      controller.text.trim(),
-    );
+    await widget.onSubmit(controller.text.trim());
 
     if (!mounted) return;
 
@@ -53,33 +43,27 @@ class _TextReplyBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
-          bottom:
-          MediaQuery.of(context).viewInsets.bottom,
+          bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
         child: Container(
           decoration: const BoxDecoration(
             color: Colors.black,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(30),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
           ),
           child: Padding(
             padding: EdgeInsets.all(20.w),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-
                 Container(
                   width: 52.w,
                   height: 5.h,
                   decoration: BoxDecoration(
                     color: Colors.grey.shade700,
-                    borderRadius:
-                    BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                 ),
 
@@ -87,7 +71,6 @@ class _TextReplyBottomSheetState
 
                 Row(
                   children: [
-
                     Text(
                       "Text reply",
                       style: TextStyle(
@@ -100,14 +83,11 @@ class _TextReplyBottomSheetState
                     const Spacer(),
 
                     InkWell(
-                      onTap: (){
+                      onTap: () {
                         Navigator.pop(context);
                       },
-                      child: const Icon(
-                        Icons.close,
-                        color: Colors.white,
-                      ),
-                    )
+                      child: const Icon(Icons.close, color: Colors.white),
+                    ),
                   ],
                 ),
 
@@ -132,57 +112,32 @@ class _TextReplyBottomSheetState
                   maxLines: 6,
                   minLines: 6,
 
-                  style: const TextStyle(
-                    color: Colors.white,
-                  ),
+                  style: const TextStyle(color: Colors.white),
 
                   decoration: InputDecoration(
-                    hintText:
-                    "Write your reply here...",
-                    hintStyle: const TextStyle(
-                      color: Colors.white38,
-                    ),
+                    hintText: "Write your reply here...",
+                    hintStyle: const TextStyle(color: Colors.white38),
 
                     filled: true,
 
-                    fillColor:
-                    const Color(0xff0F0F0F),
+                    fillColor: const Color(0xff0F0F0F),
 
-                    contentPadding:
-                    EdgeInsets.all(18.w),
+                    contentPadding: EdgeInsets.all(18.w),
 
-                    border:
-                    OutlineInputBorder(
-                      borderRadius:
-                      BorderRadius.circular(18),
-                      borderSide:
-                      BorderSide(
-                        color:
-                        Colors.white10,
-                      ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      borderSide: BorderSide(color: Colors.white10),
                     ),
 
-                    enabledBorder:
-                    OutlineInputBorder(
-                      borderRadius:
-                      BorderRadius.circular(18),
-                      borderSide:
-                      BorderSide(
-                        color:
-                        Colors.white10,
-                      ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      borderSide: BorderSide(color: Colors.white10),
                     ),
 
-                    focusedBorder:
-                    OutlineInputBorder(
-                      borderRadius:
-                      BorderRadius.circular(18),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(18),
 
-                      borderSide:
-                      const BorderSide(
-                        color:
-                        Colors.white24,
-                      ),
+                      borderSide: const BorderSide(color: Colors.white24),
                     ),
                   ),
                 ),
@@ -194,10 +149,8 @@ class _TextReplyBottomSheetState
                   height: 50.h,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius:
-                      BorderRadius.circular(12),
-                      gradient:
-                      const LinearGradient(
+                      borderRadius: BorderRadius.circular(12),
+                      gradient: const LinearGradient(
                         colors: [
                           Color(0xff38B6FF),
                           Color(0xffC53DFF),
@@ -207,50 +160,37 @@ class _TextReplyBottomSheetState
                     ),
 
                     child: ElevatedButton(
-                      onPressed:
-                      isSubmitting
-                          ? null
-                          : _submit,
-                      style:
-                      ElevatedButton.styleFrom(
-                        backgroundColor:
-                        Colors.transparent,
-                        shadowColor:
-                        Colors.transparent,
-                        shape:
-                        RoundedRectangleBorder(
-                          borderRadius:
-                          BorderRadius.circular(30),
+                      onPressed: isSubmitting ? null : _submit,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
                         ),
                       ),
 
                       child: isSubmitting
                           ? const SizedBox(
-                        height: 22,
-                        width: 22,
-                        child:
-                        CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
+                              height: 22,
+                              width: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
                           : Text(
-                        "Submit",
-                        style: TextStyle(
-                          color:
-                          Colors.white,
-                          fontWeight:
-                          FontWeight.w700,
-                          fontSize:
-                          20.sp,
-                        ),
-                      ),
+                              "Submit",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 20.sp,
+                              ),
+                            ),
                     ),
                   ),
                 ),
 
                 SizedBox(height: 10.h),
-
               ],
             ),
           ),

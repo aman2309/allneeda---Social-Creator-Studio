@@ -241,7 +241,9 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
 
   @override
   Future<void> deleteConversation(int conversationId) async {
-    await _request(() => _client.delete(ApiEndpoints.chatConversation(conversationId)));
+    await _request(
+      () => _client.delete(ApiEndpoints.chatConversation(conversationId)),
+    );
   }
 
   @override

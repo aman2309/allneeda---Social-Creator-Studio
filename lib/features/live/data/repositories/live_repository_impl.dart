@@ -321,8 +321,9 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
       final user = e.commentBy ?? e.createdBy;
 
       final isSticker = e.commentText.startsWith('[sticker]');
-      final stickerUrl =
-          isSticker ? e.commentText.replaceFirst('[sticker]', '') : null;
+      final stickerUrl = isSticker
+          ? e.commentText.replaceFirst('[sticker]', '')
+          : null;
 
       return LiveComment(
         id: e.id,
@@ -330,10 +331,9 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
         userAvatarUrl: user?.userImage,
         message: isSticker ? 'sent a sticker' : e.commentText,
         userId: user?.id ?? '',
-        type:
-            isSticker
-                ? LiveInteractionType.sticker
-                : LiveInteractionType.comment,
+        type: isSticker
+            ? LiveInteractionType.sticker
+            : LiveInteractionType.comment,
         stickerUrl: stickerUrl,
       );
     }).toList();

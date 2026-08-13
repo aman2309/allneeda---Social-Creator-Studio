@@ -125,12 +125,13 @@ class _LiveSelectFollowersPageState extends State<LiveSelectFollowersPage> {
       final rows = body['data'];
       final items = rows is List
           ? rows
-              .whereType<Map>()
-              .map(
-                (row) =>
-                    _FollowerListItem.fromJson(Map<String, dynamic>.from(row)),
-              )
-              .toList()
+                .whereType<Map>()
+                .map(
+                  (row) => _FollowerListItem.fromJson(
+                    Map<String, dynamic>.from(row),
+                  ),
+                )
+                .toList()
           : <_FollowerListItem>[];
       final pagination = body['pagination'] is Map
           ? Map<String, dynamic>.from(body['pagination'] as Map)
@@ -149,11 +150,10 @@ class _LiveSelectFollowersPageState extends State<LiveSelectFollowersPage> {
       setState(() {
         _isLoading = false;
         _isLoadingMore = false;
-        _error =
-            e.response?.data is Map
-                ? (e.response?.data['message']?.toString() ??
-                    'Failed to load followers')
-                : 'Failed to load followers';
+        _error = e.response?.data is Map
+            ? (e.response?.data['message']?.toString() ??
+                  'Failed to load followers')
+            : 'Failed to load followers';
       });
     } catch (_) {
       if (!mounted) return;
@@ -220,7 +220,10 @@ class _LiveSelectFollowersPageState extends State<LiveSelectFollowersPage> {
                   controller: _searchController,
                   onChanged: (_) => setState(() {}),
                   cursorColor: Colors.white,
-                  style: GoogleFonts.poppins(color: Colors.white, fontSize: 15.sp),
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 15.sp,
+                  ),
                   decoration: InputDecoration(
                     isCollapsed: true,
                     contentPadding: EdgeInsets.symmetric(
@@ -265,7 +268,10 @@ class _LiveSelectFollowersPageState extends State<LiveSelectFollowersPage> {
           children: [
             Text(
               _error!,
-              style: GoogleFonts.poppins(color: Colors.white70, fontSize: 14.sp),
+              style: GoogleFonts.poppins(
+                color: Colors.white70,
+                fontSize: 14.sp,
+              ),
               textAlign: TextAlign.center,
             ),
             SizedBox(height: 12.h),
@@ -373,9 +379,7 @@ class _LiveSelectFollowersPageState extends State<LiveSelectFollowersPage> {
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
       child: GestureDetector(
-        onTap: isEnabled
-            ? () => Navigator.pop(context, _selectedIds)
-            : null,
+        onTap: isEnabled ? () => Navigator.pop(context, _selectedIds) : null,
         child: Container(
           width: double.infinity,
           height: 52.h,

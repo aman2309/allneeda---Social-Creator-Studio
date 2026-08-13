@@ -11,10 +11,7 @@ import 'package:provider/provider.dart';
 class LiveSummaryPage extends StatefulWidget {
   final LiveSessionSummaryData data;
 
-  const LiveSummaryPage({
-    super.key,
-    required this.data,
-  });
+  const LiveSummaryPage({super.key, required this.data});
 
   @override
   State<LiveSummaryPage> createState() => _LiveSummaryPageState();
@@ -29,7 +26,9 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Fetch latest summary from server on entry
       context.read<SocialMediaLiveProvider>().getSocialMediaLiveSummary(
-        widget.data.liveId.isNotEmpty ? widget.data.liveId : widget.data.socialMediaLiveId,
+        widget.data.liveId.isNotEmpty
+            ? widget.data.liveId
+            : widget.data.socialMediaLiveId,
       );
     });
   }
@@ -38,9 +37,9 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
     final provider = context.read<SocialMediaLiveProvider>();
     final liveId = provider.liveSummary?.liveId ?? widget.data.liveId;
     final downloadUrl = await provider.fetchLiveDownloadUrl(liveId);
-    
+
     if (!mounted) return;
-    
+
     if (downloadUrl == null || downloadUrl.isEmpty) {
       return;
     }
@@ -81,7 +80,10 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
         backgroundColor: const Color(0xFF1A1A1A),
         title: Text(
           'Delete Recording?',
-          style: GoogleFonts.sora(color: Colors.white, fontWeight: FontWeight.w600),
+          style: GoogleFonts.sora(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         content: Text(
           'Are you sure you want to delete this live recording?',
@@ -90,13 +92,19 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Cancel', style: GoogleFonts.sora(color: Colors.white70)),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.sora(color: Colors.white70),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               'Delete',
-              style: GoogleFonts.sora(color: Colors.redAccent, fontWeight: FontWeight.w600),
+              style: GoogleFonts.sora(
+                color: Colors.redAccent,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -183,11 +191,12 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                             ),
                           ),
                           SizedBox(height: 30.h),
-                          
+
                           // Live Summary Section (Matching reference image)
                           Consumer<SocialMediaLiveProvider>(
                             builder: (context, provider, _) {
-                              final summary = provider.liveSummary ?? widget.data;
+                              final summary =
+                                  provider.liveSummary ?? widget.data;
                               return Container(
                                 padding: EdgeInsets.all(20.w),
                                 decoration: BoxDecoration(
@@ -212,10 +221,11 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                           SizedBox(
                                             width: 14.w,
                                             height: 14.w,
-                                            child: const CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Colors.white70,
-                                            ),
+                                            child:
+                                                const CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  color: Colors.white70,
+                                                ),
                                           ),
                                         ],
                                       ],
@@ -224,7 +234,8 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                     GridView.count(
                                       shrinkWrap: true,
                                       padding: EdgeInsets.zero,
-                                      physics: const NeverScrollableScrollPhysics(),
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
                                       crossAxisCount: 2,
                                       mainAxisSpacing: 12.h,
                                       crossAxisSpacing: 12.w,
@@ -238,7 +249,9 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                             color: Colors.white,
                                           ),
                                           label: 'Total views',
-                                          value: _formatCount(summary.totalViews),
+                                          value: _formatCount(
+                                            summary.totalViews,
+                                          ),
                                         ),
                                         _buildSummaryItem(
                                           icon: Image.asset(
@@ -277,7 +290,9 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                             size: 24.w,
                                           ),
                                           label: 'New followers',
-                                          value: _formatCount(summary.newFollowers),
+                                          value: _formatCount(
+                                            summary.newFollowers,
+                                          ),
                                         ),
                                         _buildSummaryItem(
                                           icon: Icon(
@@ -286,7 +301,9 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                             size: 24.w,
                                           ),
                                           label: 'Peak viewers',
-                                          value: _formatCount(summary.peakViewers),
+                                          value: _formatCount(
+                                            summary.peakViewers,
+                                          ),
                                         ),
                                         _buildSummaryItem(
                                           icon: Icon(
@@ -295,7 +312,8 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                             size: 24.w,
                                           ),
                                           label: 'Gifts earned',
-                                          value: '\$${_formatCount(summary.giftsEarned)}',
+                                          value:
+                                              '\$${_formatCount(summary.giftsEarned)}',
                                         ),
                                         _buildSummaryItem(
                                           icon: Icon(
@@ -304,7 +322,9 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                             size: 24.w,
                                           ),
                                           label: 'Live duration',
-                                          value: _formatDuration(summary.duration),
+                                          value: _formatDuration(
+                                            summary.duration,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -313,9 +333,9 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                               );
                             },
                           ),
-                          
+
                           SizedBox(height: 30.h),
-                          
+
                           // Next Actions Section
                           Align(
                             alignment: Alignment.centerLeft,
@@ -332,7 +352,8 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
 
                           Consumer<SocialMediaLiveProvider>(
                             builder: (context, provider, _) {
-                              final summary = provider.liveSummary ?? widget.data;
+                              final summary =
+                                  provider.liveSummary ?? widget.data;
                               return GridView.count(
                                 shrinkWrap: true,
                                 padding: EdgeInsets.only(bottom: 20.h),
@@ -347,7 +368,9 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                       summary.isSaved
                                           ? Icons.bookmark_rounded
                                           : Icons.bookmark_border_rounded,
-                                      color: Colors.white.withValues(alpha: 0.9),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.9,
+                                      ),
                                       size: 26.w,
                                     ),
                                     label: summary.isSaved ? 'Unsave' : 'Save',
@@ -382,12 +405,9 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                       summary.isHighlighted
                                           ? Icons.star_rounded
                                           : Icons.star_outline_rounded,
-                                      color:
-                                          summary.isHighlighted
-                                              ? Colors.amber
-                                              : Colors.white.withValues(
-                                                alpha: 0.9,
-                                              ),
+                                      color: summary.isHighlighted
+                                          ? Colors.amber
+                                          : Colors.white.withValues(alpha: 0.9),
                                       size: 26.w,
                                     ),
                                     label: 'Highlights',
@@ -419,7 +439,7 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
               ],
             ),
           ),
-          
+
           // Fixed Done Button at bottom
           Positioned(
             left: 20.w,

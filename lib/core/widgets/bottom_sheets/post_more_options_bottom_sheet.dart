@@ -249,6 +249,7 @@ class _PostMoreOptionsBottomSheetState
         _buildSectionTitle("Advanced settings"),
 
         SizedBox(height: 6.h),
+
         // _buildOptionCard(
         //   icon: Icons.auto_awesome_outlined,
         //   title: "AI-generated content",
@@ -264,7 +265,6 @@ class _PostMoreOptionsBottomSheetState
         //   },
         // ),
         // SizedBox(height: 12.h),
-
         _buildOptionCard(
           icon: Icons.download_outlined,
           title: "Save to device",

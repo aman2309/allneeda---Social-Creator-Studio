@@ -40,7 +40,10 @@ class RecentSearchWidget extends StatelessWidget {
               GestureDetector(
                 onTap: onClearAll,
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 8.h,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF1A1A1A),
                     borderRadius: BorderRadius.circular(100.r),
@@ -84,7 +87,11 @@ class RecentSearchWidget extends StatelessWidget {
                     ),
                     GestureDetector(
                       onTap: () => onDelete(item.searchId),
-                      child: const Icon(Icons.close, color: Colors.white38, size: 20),
+                      child: const Icon(
+                        Icons.close,
+                        color: Colors.white38,
+                        size: 20,
+                      ),
                     ),
                   ],
                 ),

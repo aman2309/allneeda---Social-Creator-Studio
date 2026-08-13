@@ -31,7 +31,7 @@ class DeepARService {
   bool _isRecording = false;
 
   // Stream controllers for state management
- final StreamController<bool> _initializationController =
+  final StreamController<bool> _initializationController =
       StreamController<bool>.broadcast();
   final StreamController<String> _effectChangeController =
       StreamController<String>.broadcast();

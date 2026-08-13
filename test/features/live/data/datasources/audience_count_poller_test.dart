@@ -81,29 +81,34 @@ void main() {
       expect(reported, [5]);
     });
 
-    test('does not call onCountChanged again when the count is unchanged', () async {
-      dio.onGet = (_) async => _successResponse(5);
+    test(
+      'does not call onCountChanged again when the count is unchanged',
+      () async {
+        dio.onGet = (_) async => _successResponse(5);
 
-      final reported = <int>[];
-      poller.start(
-        liveId: () => 42,
-        liveMongoId: () => null,
-        onCountChanged: reported.add,
-      );
-      await Future<void>.delayed(Duration.zero);
-      expect(reported, [5]);
+        final reported = <int>[];
+        poller.start(
+          liveId: () => 42,
+          liveMongoId: () => null,
+          onCountChanged: reported.add,
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(reported, [5]);
 
-      // A second start() (simulating a restart with the same session) with
-      // the same backend count must not re-notify.
-      poller.start(
-        liveId: () => 42,
-        liveMongoId: () => null,
-        onCountChanged: reported.add,
-      );
-      await Future<void>.delayed(Duration.zero);
+        // A second start() (simulating a restart with the same session) with
+        // the same backend count must not re-notify.
+        poller.start(
+          liveId: () => 42,
+          liveMongoId: () => null,
+          onCountChanged: reported.add,
+        );
+        await Future<void>.delayed(Duration.zero);
 
-      expect(reported, [5], reason: 'unchanged count should not re-fire onCountChanged');
-    });
+        expect(reported, [
+          5,
+        ], reason: 'unchanged count should not re-fire onCountChanged');
+      },
+    );
 
     test('stop() resets the count and cancels the timer', () async {
       dio.onGet = (_) async => _successResponse(5);
@@ -129,7 +134,9 @@ void main() {
         var callCount = 0;
         dio.onGet = (_) {
           callCount++;
-          return callCount == 1 ? firstCallCompleter.future : Future.value(_successResponse(0));
+          return callCount == 1
+              ? firstCallCompleter.future
+              : Future.value(_successResponse(0));
         };
 
         final reported = <int>[];
@@ -150,9 +157,14 @@ void main() {
         expect(
           poller.count,
           0,
-          reason: 'a fetch started before stop() must not overwrite the reset count',
+          reason:
+              'a fetch started before stop() must not overwrite the reset count',
         );
-        expect(reported, isEmpty, reason: 'onCountChanged must not fire for a stale generation');
+        expect(
+          reported,
+          isEmpty,
+          reason: 'onCountChanged must not fire for a stale generation',
+        );
       },
     );
   });

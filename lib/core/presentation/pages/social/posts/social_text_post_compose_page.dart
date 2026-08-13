@@ -280,7 +280,6 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
@@ -472,7 +471,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                     textAlign: _textAlign,
                     textAlignVertical: TextAlignVertical.center,
                     textCapitalization:
-                    _textStylePreset == _TextStylePreset.uppercase
+                        _textStylePreset == _TextStylePreset.uppercase
                         ? TextCapitalization.characters
                         : TextCapitalization.sentences,
 
@@ -497,9 +496,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                       filled: true,
                       fillColor: _bgColor,
 
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 28.w,
-                      ),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 28.w),
 
                       counterText: "",
 
@@ -526,10 +523,7 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
               decoration: const BoxDecoration(
                 color: Color(0xFF101010),
                 border: Border(
-                  top: BorderSide(
-                    color: Color(0xFF232323),
-                    width: .8,
-                  ),
+                  top: BorderSide(color: Color(0xFF232323), width: .8),
                 ),
               ),
               child: Row(
@@ -539,39 +533,42 @@ class _SocialTextPostComposePageState extends State<SocialTextPostComposePage> {
                   //   style: TextStyle(color: Colors.white54, fontSize: 12.sp),
                   // ),
                   const Spacer(),
-                  _textController.text.isNotEmpty? GestureDetector(
-                    onTap: _textController.text.isNotEmpty?
-                    _onProceed:null,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      width: 56.w,
-                      height: 56.w,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18.r),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Color(0xFF299FF1),
-                            Color(0xFFB33BC2),
-                            Color(0xFFF9246B),
-                          ],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0x55FF6B6B),
-                            blurRadius: 16,
-                            offset: Offset(0, 6),
+                  _textController.text.isNotEmpty
+                      ? GestureDetector(
+                          onTap: _textController.text.isNotEmpty
+                              ? _onProceed
+                              : null,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            width: 56.w,
+                            height: 56.w,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18.r),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Color(0xFF299FF1),
+                                  Color(0xFFB33BC2),
+                                  Color(0xFFF9246B),
+                                ],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Color(0x55FF6B6B),
+                                  blurRadius: 16,
+                                  offset: Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: Icon(
+                              Icons.arrow_forward_rounded,
+                              color: Colors.white,
+                              size: 26.sp,
+                            ),
                           ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.arrow_forward_rounded,
-                        color: Colors.white,
-                        size: 26.sp,
-                      ),
-                    ),
-                  ):SizedBox.shrink(),
+                        )
+                      : SizedBox.shrink(),
                 ],
               ),
             ),

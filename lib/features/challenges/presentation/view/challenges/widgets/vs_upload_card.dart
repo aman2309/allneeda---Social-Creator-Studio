@@ -61,8 +61,7 @@ class VsUploadCard extends StatelessWidget {
             ),
 
             // if (image != null)
-            if (image != null ||
-                (imageUrl != null && imageUrl!.isNotEmpty))
+            if (image != null || (imageUrl != null && imageUrl!.isNotEmpty))
               Positioned(
                 right: 12,
                 top: 12,
@@ -135,6 +134,7 @@ class VsUploadCard extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildNetworkPreview() {
     return ClipRRect(
       borderRadius: BorderRadius.circular(18.r),
@@ -146,9 +146,7 @@ class VsUploadCard extends StatelessWidget {
         loadingBuilder: (_, child, loading) {
           if (loading == null) return child;
 
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         },
         errorBuilder: (_, __, ___) {
           return _placeholder();

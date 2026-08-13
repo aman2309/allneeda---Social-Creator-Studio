@@ -64,7 +64,6 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
   /// Location from Add Location flow (address for display)
   String? _location;
 
-
   /// Visibility: "Everyone can view this post", "Followers only", etc.
   String _visibility = 'Privacy setting';
 
@@ -100,10 +99,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
 
     if (result == null || !mounted) return;
 
-    final tag = result.selected.isNotEmpty
-        ? result.selected.first
-        : null;
-
+    final tag = result.selected.isNotEmpty ? result.selected.first : null;
 
     setState(() {
       _selectedBusinessPlaceId = tag?.googlePlaceId;
@@ -115,6 +111,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
           : null;
     });
   }
+
   @override
   void initState() {
     super.initState();
@@ -370,20 +367,18 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
           maxLines: null,
 
           maxLength: 50,
-          buildCounter: (
-              BuildContext context, {
+          buildCounter:
+              (
+                BuildContext context, {
                 required int currentLength,
                 required bool isFocused,
                 required int? maxLength,
               }) {
-            return Text(
-              "$currentLength/$maxLength",
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 12.sp,
-              ),
-            );
-          },
+                return Text(
+                  "$currentLength/$maxLength",
+                  style: TextStyle(color: Colors.grey, fontSize: 12.sp),
+                );
+              },
 
           onChanged: (_) {
             validation.clearTitle();
@@ -992,7 +987,6 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
     validation.clearImage();
   }
 
-
   void _fillDraftData() {
     if (!widget.isEdit || widget.draft == null) return;
 
@@ -1006,19 +1000,16 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
     _location = details.location;
 
     /// ---------------- TITLE ----------------
-    controller.businessTitleController.text =
-        details.title ?? "";
+    controller.businessTitleController.text = details.title ?? "";
 
     /// ---------------- HASHTAG ----------------
-    controller.businessHashtagController.text =
-        details.hashtag ?? "";
+    controller.businessHashtagController.text = details.hashtag ?? "";
 
     /// ---------------- DURATION ----------------
-    if (details.duration != null &&
-        details.duration!.isNotEmpty) {
+    if (details.duration != null && details.duration!.isNotEmpty) {
       try {
         final item = controller.durationItems.firstWhere(
-              (e) => e["value"] == details.duration,
+          (e) => e["value"] == details.duration,
         );
 
         controller.selectDuration(item);
@@ -1026,33 +1017,27 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
     }
 
     /// ---------------- BUSINESS ----------------
-    _selectedBusinessName =
-        details.taggedBusiness?.name;
+    _selectedBusinessName = details.taggedBusiness?.name;
 
-    _selectedBusinessPlaceId =
-        details.taggedBusiness?.businessId;
+    _selectedBusinessPlaceId = details.taggedBusiness?.businessId;
 
-    _selectedBusiness =
-        details.taggedBusiness?.name;
+    _selectedBusiness = details.taggedBusiness?.name;
 
     /// ---------------- PRIVACY ----------------
     switch ((details.privacy ?? "").toLowerCase()) {
       case "friends":
-        controller.postPrivacy.value =
-            PostPrivacy.friends;
+        controller.postPrivacy.value = PostPrivacy.friends;
         _visibility = "Friends";
         break;
 
       case "only_me":
       case "onlyme":
-        controller.postPrivacy.value =
-            PostPrivacy.onlyMe;
+        controller.postPrivacy.value = PostPrivacy.onlyMe;
         _visibility = "Only you";
         break;
 
       default:
-        controller.postPrivacy.value =
-            PostPrivacy.everyone;
+        controller.postPrivacy.value = PostPrivacy.everyone;
         _visibility = "Everyone";
     }
 
@@ -1067,6 +1052,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
       setState(() {});
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1101,9 +1087,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
 
                   options: const [],
 
-                  mention: _taggedFriends
-                      .map((e) => e.fullName)
-                      .join(", "),
+                  mention: _taggedFriends.map((e) => e.fullName).join(", "),
 
                   link: _links.join(", "),
                 );
@@ -1149,8 +1133,8 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
                       },
                     ),
                     GetBuilder<ValidationController>(
-          tag: "business_challenge_validation",
-          builder: (_) {
+                      tag: "business_challenge_validation",
+                      builder: (_) {
                         return ValidationText(error: validation.errors.image);
                       },
                     ),

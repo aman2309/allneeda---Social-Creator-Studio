@@ -5,23 +5,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 
 class MediaReplyBottomSheet extends StatefulWidget {
-  const MediaReplyBottomSheet({
-    super.key,
-    required this.onSubmit,
-  });
+  const MediaReplyBottomSheet({super.key, required this.onSubmit});
 
-  final Future<void> Function(
-      File file,
-      String replyType,
-      ) onSubmit;
+  final Future<void> Function(File file, String replyType) onSubmit;
 
   @override
-  State<MediaReplyBottomSheet> createState() =>
-      _MediaReplyBottomSheetState();
+  State<MediaReplyBottomSheet> createState() => _MediaReplyBottomSheetState();
 }
 
-class _MediaReplyBottomSheetState
-    extends State<MediaReplyBottomSheet> {
+class _MediaReplyBottomSheetState extends State<MediaReplyBottomSheet> {
   final ImagePicker picker = ImagePicker();
 
   File? selectedFile;
@@ -41,20 +33,14 @@ class _MediaReplyBottomSheetState
                 leading: const Icon(Icons.photo),
                 title: const Text("Gallery"),
                 onTap: () {
-                  Navigator.pop(
-                    context,
-                    ImageSource.gallery,
-                  );
+                  Navigator.pop(context, ImageSource.gallery);
                 },
               ),
               ListTile(
                 leading: const Icon(Icons.camera_alt),
                 title: const Text("Camera"),
                 onTap: () {
-                  Navigator.pop(
-                    context,
-                    ImageSource.camera,
-                  );
+                  Navigator.pop(context, ImageSource.camera);
                 },
               ),
             ],
@@ -65,9 +51,7 @@ class _MediaReplyBottomSheetState
 
     if (source == null) return;
 
-    final file = await picker.pickMedia(
-      imageQuality: 80,
-    );
+    final file = await picker.pickMedia(imageQuality: 80);
 
     if (file == null) return;
 
@@ -94,10 +78,7 @@ class _MediaReplyBottomSheetState
       isSubmitting = true;
     });
 
-    await widget.onSubmit(
-      selectedFile!,
-      replyType,
-    );
+    await widget.onSubmit(selectedFile!, replyType);
 
     if (!mounted) return;
 
@@ -114,9 +95,7 @@ class _MediaReplyBottomSheetState
         child: Container(
           decoration: const BoxDecoration(
             color: Colors.black,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(30),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
           ),
           child: Padding(
             padding: EdgeInsets.all(20.w),
@@ -128,8 +107,7 @@ class _MediaReplyBottomSheetState
                   height: 5.h,
                   decoration: BoxDecoration(
                     color: Colors.grey.shade700,
-                    borderRadius:
-                    BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                 ),
 
@@ -150,11 +128,8 @@ class _MediaReplyBottomSheetState
                       onTap: () {
                         Navigator.pop(context);
                       },
-                      child: const Icon(
-                        Icons.close,
-                        color: Colors.white,
-                      ),
-                    )
+                      child: const Icon(Icons.close, color: Colors.white),
+                    ),
                   ],
                 ),
 
@@ -167,79 +142,59 @@ class _MediaReplyBottomSheetState
                     width: double.infinity,
                     decoration: BoxDecoration(
                       color: const Color(0xff121212),
-                      borderRadius:
-                      BorderRadius.circular(18),
-                      border: Border.all(
-                        color: Colors.white24,
-                      ),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Colors.white24),
                     ),
                     child: selectedFile == null
                         ? Column(
-                      mainAxisAlignment:
-                      MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.upload,
-                          color: Colors.white,
-                          size: 30.sp,
-                        ),
-                        SizedBox(height: 12.h),
-                        Text(
-                          "Upload content",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16.sp,
-                            fontWeight:
-                            FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    )
-                        : ClipRRect(
-                      borderRadius:
-                      BorderRadius.circular(18),
-                      child: replyType == "image"
-                          ? Image.file(
-                        selectedFile!,
-                        fit: BoxFit.cover,
-                      )
-                          : Container(
-                        color: Colors.black,
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment:
-                            MainAxisAlignment
-                                .center,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
-                                Icons
-                                    .play_circle_fill,
-                                color:
-                                Colors.white,
-                                size: 70.sp,
+                                Icons.upload,
+                                color: Colors.white,
+                                size: 30.sp,
                               ),
-                              SizedBox(
-                                  height: 10.h),
+                              SizedBox(height: 12.h),
                               Text(
-                                selectedFile!
-                                    .path
-                                    .split("/")
-                                    .last,
-                                style:
-                                const TextStyle(
-                                  color: Colors
-                                      .white,
+                                "Upload content",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w600,
                                 ),
-                                textAlign:
-                                TextAlign
-                                    .center,
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
+                          )
+                        : ClipRRect(
+                            borderRadius: BorderRadius.circular(18),
+                            child: replyType == "image"
+                                ? Image.file(selectedFile!, fit: BoxFit.cover)
+                                : Container(
+                                    color: Colors.black,
+                                    child: Center(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.play_circle_fill,
+                                            color: Colors.white,
+                                            size: 70.sp,
+                                          ),
+                                          SizedBox(height: 10.h),
+                                          Text(
+                                            selectedFile!.path.split("/").last,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                            ),
+                                            textAlign: TextAlign.center,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                           ),
-                        ),
-                      ),
-                    ),
                   ),
                 ),
 
@@ -250,10 +205,8 @@ class _MediaReplyBottomSheetState
                   height: 50.h,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius:
-                      BorderRadius.circular(13),
-                      gradient:
-                      const LinearGradient(
+                      borderRadius: BorderRadius.circular(13),
+                      gradient: const LinearGradient(
                         colors: [
                           Color(0xff38B6FF),
                           Color(0xffC53DFF),
@@ -262,41 +215,31 @@ class _MediaReplyBottomSheetState
                       ),
                     ),
                     child: ElevatedButton(
-                      onPressed: isSubmitting
-                          ? null
-                          : _submit,
-                      style:
-                      ElevatedButton.styleFrom(
-                        backgroundColor:
-                        Colors.transparent,
-                        shadowColor:
-                        Colors.transparent,
-                        shape:
-                        RoundedRectangleBorder(
-                          borderRadius:
-                          BorderRadius.circular(
-                              30),
+                      onPressed: isSubmitting ? null : _submit,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
                         ),
                       ),
                       child: isSubmitting
                           ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child:
-                        CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
                           : Text(
-                        "Submit",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18.sp,
-                          fontWeight:
-                          FontWeight.w700,
-                        ),
-                      ),
+                              "Submit",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                     ),
                   ),
                 ),

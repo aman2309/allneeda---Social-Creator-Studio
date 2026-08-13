@@ -1,13 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class RulesBottomSheet extends StatelessWidget {
-  const RulesBottomSheet({
-    super.key,
-    required this.rules,
-  });
+  const RulesBottomSheet({super.key, required this.rules});
 
   final String rules;
 
@@ -26,9 +22,7 @@ class RulesBottomSheet extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: Colors.black,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(34.r),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(34.r)),
         ),
         child: Column(
           children: [
@@ -78,74 +72,55 @@ class RulesBottomSheet extends StatelessWidget {
 
             SizedBox(height: 18.h),
 
-            Divider(
-              color: Colors.white10,
-              height: 1,
-            ),
+            Divider(color: Colors.white10, height: 1),
 
             Expanded(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  24.w,
-                  24.h,
-                  24.w,
-                  24.h,
-                ),
+                padding: EdgeInsets.fromLTRB(24.w, 24.h, 24.w, 24.h),
                 child: SingleChildScrollView(
                   child: rulesList.isEmpty
                       ? Text(
-                    "No rules available.",
-                    style: GoogleFonts.poppins(
-                      color: Colors.white70,
-                      fontSize: 16.sp,
-                    ),
-                  )
-                      : Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                    children: List.generate(
-                      rulesList.length,
-                          (index) {
-                        return Padding(
-                          padding:
-                          EdgeInsets.only(bottom: 20.h),
-                          child: Row(
-                            crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "${index + 1}.",
-                                style:
-                                GoogleFonts.poppins(
-                                  color: Colors.white,
-                                  fontSize: 17.sp,
-                                  fontWeight:
-                                  FontWeight.w500,
-                                ),
-                              ),
-
-                              SizedBox(width: 10.w),
-
-                              Expanded(
-                                child: Text(
-                                  rulesList[index],
-                                  style:
-                                  GoogleFonts.poppins(
-                                    color:
-                                    Colors.white70,
-                                    fontSize: 17.sp,
-                                    height: 1.45,
-                                    fontWeight:
-                                    FontWeight.w400,
-                                  ),
-                                ),
-                              ),
-                            ],
+                          "No rules available.",
+                          style: GoogleFonts.poppins(
+                            color: Colors.white70,
+                            fontSize: 16.sp,
                           ),
-                        );
-                      },
-                    ),
-                  ),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: List.generate(rulesList.length, (index) {
+                            return Padding(
+                              padding: EdgeInsets.only(bottom: 20.h),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "${index + 1}.",
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white,
+                                      fontSize: 17.sp,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+
+                                  SizedBox(width: 10.w),
+
+                                  Expanded(
+                                    child: Text(
+                                      rulesList[index],
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white70,
+                                        fontSize: 17.sp,
+                                        height: 1.45,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        ),
                 ),
               ),
             ),

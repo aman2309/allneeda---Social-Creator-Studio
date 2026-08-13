@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:dotted_border/dotted_border.dart';
@@ -13,12 +12,8 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/controlle
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:provider/provider.dart';
 
-
 class SubmitContentBottomSheet extends StatefulWidget {
-  const SubmitContentBottomSheet({
-    super.key,
-    required this.challengeId,
-  });
+  const SubmitContentBottomSheet({super.key, required this.challengeId});
 
   final int challengeId;
 
@@ -27,11 +22,8 @@ class SubmitContentBottomSheet extends StatefulWidget {
       _SubmitContentBottomSheetState();
 }
 
-class _SubmitContentBottomSheetState
-    extends State<SubmitContentBottomSheet> {
-
-  final TextEditingController remarksController =
-  TextEditingController();
+class _SubmitContentBottomSheetState extends State<SubmitContentBottomSheet> {
+  final TextEditingController remarksController = TextEditingController();
 
   File? selectedFile;
 
@@ -59,7 +51,7 @@ class _SubmitContentBottomSheetState
 
     try {
       final ChallengeController controller =
-      Get.isRegistered<ChallengeController>()
+          Get.isRegistered<ChallengeController>()
           ? Get.find<ChallengeController>()
           : Get.put(ChallengeController());
 
@@ -85,7 +77,6 @@ class _SubmitContentBottomSheetState
         );
 
         Navigator.pop(context);
-
       }
     } catch (e, s) {
       print("══════════════════════════════════════");
@@ -101,6 +92,7 @@ class _SubmitContentBottomSheetState
       }
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -111,9 +103,7 @@ class _SubmitContentBottomSheetState
         ),
         decoration: BoxDecoration(
           color: Colors.black,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(34.r),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(34.r)),
         ),
         child: Padding(
           padding: EdgeInsets.only(
@@ -122,7 +112,6 @@ class _SubmitContentBottomSheetState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-
               SizedBox(height: 10.h),
 
               Container(
@@ -140,7 +129,6 @@ class _SubmitContentBottomSheetState
                 padding: EdgeInsets.symmetric(horizontal: 22.w),
                 child: Row(
                   children: [
-
                     Text(
                       "Submit your content",
                       style: GoogleFonts.poppins(
@@ -166,10 +154,7 @@ class _SubmitContentBottomSheetState
 
               SizedBox(height: 8.h),
 
-              Divider(
-                color: Colors.white10,
-                height: 1,
-              ),
+              Divider(color: Colors.white10, height: 1),
 
               Expanded(
                 child: SingleChildScrollView(
@@ -177,7 +162,6 @@ class _SubmitContentBottomSheetState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       _mediaPicker(),
 
                       SizedBox(height: 12.h),
@@ -199,11 +183,11 @@ class _SubmitContentBottomSheetState
       ),
     );
   }
+
   Widget _mediaPicker() {
     return GestureDetector(
       onTap: _showMediaOptions,
       child: DottedBorder(
-
         options: RoundedRectDottedBorderOptions(
           color: Colors.white38,
           strokeWidth: 1.2,
@@ -214,111 +198,102 @@ class _SubmitContentBottomSheetState
         child: Container(
           width: double.infinity,
           height: 120.h,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12.r),
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12.r)),
           child: selectedFile == null
               ? Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 44.w,
-                height: 44.w,
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.white70,
-                    width: 1.5,
-                  ),
-                  borderRadius:
-                  BorderRadius.circular(14.r),
-                ),
-                child: Icon(
-                  Icons.file_upload_outlined,
-                  color: Colors.white,
-                  size: 25.sp,
-                ),
-              ),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 44.w,
+                      height: 44.w,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.white70, width: 1.5),
+                        borderRadius: BorderRadius.circular(14.r),
+                      ),
+                      child: Icon(
+                        Icons.file_upload_outlined,
+                        color: Colors.white,
+                        size: 25.sp,
+                      ),
+                    ),
 
-              SizedBox(height: 20.h),
+                    SizedBox(height: 20.h),
 
-              Text(
-                "Upload content",
-                style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          )
-              : Stack(
-            children: [
-              ClipRRect(
-                borderRadius:
-                BorderRadius.circular(22.r),
-                child: contentType == "image"
-                    ? Image.file(
-                  selectedFile!,
-                  width: double.infinity,
-                  height: double.infinity,
-                  fit: BoxFit.cover,
+                    Text(
+                      "Upload content",
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 )
-                    : Container(
-                  width: double.infinity,
-                  height: double.infinity,
-                  color: Colors.black87,
-                  child: Center(
-                    child: Icon(
-                      Icons.play_circle_fill,
-                      color: Colors.white,
-                      size: 70.sp,
+              : Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(22.r),
+                      child: contentType == "image"
+                          ? Image.file(
+                              selectedFile!,
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: BoxFit.cover,
+                            )
+                          : Container(
+                              width: double.infinity,
+                              height: double.infinity,
+                              color: Colors.black87,
+                              child: Center(
+                                child: Icon(
+                                  Icons.play_circle_fill,
+                                  color: Colors.white,
+                                  size: 70.sp,
+                                ),
+                              ),
+                            ),
                     ),
-                  ),
-                ),
-              ),
 
-              Positioned(
-                right: 12.w,
-                top: 12.h,
-                child: InkWell(
-                  onTap: () {
-                    setState(() {
-                      selectedFile = null;
-                      uploadedUrl = null;
-                    });
-                  },
-                  child: Container(
-                    padding: EdgeInsets.all(6.w),
-                    decoration: const BoxDecoration(
-                      color: Colors.black54,
-                      shape: BoxShape.circle,
+                    Positioned(
+                      right: 12.w,
+                      top: 12.h,
+                      child: InkWell(
+                        onTap: () {
+                          setState(() {
+                            selectedFile = null;
+                            uploadedUrl = null;
+                          });
+                        },
+                        child: Container(
+                          padding: EdgeInsets.all(6.w),
+                          decoration: const BoxDecoration(
+                            color: Colors.black54,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 18.sp,
+                          ),
+                        ),
+                      ),
                     ),
-                    child: Icon(
-                      Icons.close,
-                      color: Colors.white,
-                      size: 18.sp,
-                    ),
-                  ),
-                ),
-              ),
 
-              if (isLoading)
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.black45,
-                    borderRadius:
-                    BorderRadius.circular(22.r),
-                  ),
-                  child: const Center(
-                    child: CircularProgressIndicator(),
-                  ),
+                    if (isLoading)
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.black45,
+                          borderRadius: BorderRadius.circular(22.r),
+                        ),
+                        child: const Center(child: CircularProgressIndicator()),
+                      ),
+                  ],
                 ),
-            ],
-          ),
         ),
       ),
     );
   }
+
   Widget _remarksField() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -340,37 +315,27 @@ class _SubmitContentBottomSheetState
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: "Write something about your content...",
-            hintStyle: const TextStyle(
-              color: Colors.white54,fontSize: 14
-            ),
+            hintStyle: const TextStyle(color: Colors.white54, fontSize: 14),
             filled: true,
             fillColor: Colors.white.withValues(alpha: .05),
             border: OutlineInputBorder(
-              borderRadius:
-              BorderRadius.circular(12.r),
-              borderSide:
-              const BorderSide(color: Colors.white),
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: const BorderSide(color: Colors.white),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius:
-              BorderRadius.circular(12.r),
-              borderSide:
-              const BorderSide(color: Colors.white12),
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: const BorderSide(color: Colors.white12),
             ),
 
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16.r),
-              borderSide:
-              const BorderSide(color: Colors.white12),
-
+              borderSide: const BorderSide(color: Colors.white12),
             ),
-
           ),
         ),
       ],
     );
   }
-
 
   Widget _submitButton() {
     return GestureDetector(
@@ -385,11 +350,7 @@ class _SubmitContentBottomSheetState
             gradient: const LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
-              colors: [
-                Color(0xFF35C8FF),
-                Color(0xFF7B61FF),
-                Color(0xFFFF3B8D),
-              ],
+              colors: [Color(0xFF35C8FF), Color(0xFF7B61FF), Color(0xFFFF3B8D)],
             ),
             boxShadow: [
               BoxShadow(
@@ -402,23 +363,22 @@ class _SubmitContentBottomSheetState
           child: Center(
             child: isLoading
                 ? SizedBox(
-              width: 24.w,
-              height: 24.w,
-              child: const CircularProgressIndicator(
-                strokeWidth: 2.5,
-                valueColor:
-                AlwaysStoppedAnimation<Color>(Colors.white),
-              ),
-            )
+                    width: 24.w,
+                    height: 24.w,
+                    child: const CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  )
                 : Text(
-              "Submit",
-              style: GoogleFonts.poppins(
-                color: Colors.white,
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.2,
-              ),
-            ),
+                    "Submit",
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
           ),
         ),
       ),
@@ -479,15 +439,11 @@ class _SubmitContentBottomSheetState
 
     try {
       final ChallengeController controller =
-      Get.isRegistered<ChallengeController>()
+          Get.isRegistered<ChallengeController>()
           ? Get.find<ChallengeController>()
           : Get.put(ChallengeController());
 
-
-      uploadedUrl = await controller.uploadImage(
-        selectedFile!,
-      );
-
+      uploadedUrl = await controller.uploadImage(selectedFile!);
     } catch (e) {
       print("❌ Upload Error");
       print(e);
@@ -498,13 +454,10 @@ class _SubmitContentBottomSheetState
         isLoading = false;
       });
     }
-
   }
 
   Future<void> _pickVideo() async {
-    final XFile? file = await _picker.pickVideo(
-      source: ImageSource.gallery,
-    );
+    final XFile? file = await _picker.pickVideo(source: ImageSource.gallery);
 
     if (file == null) return;
 
@@ -515,17 +468,13 @@ class _SubmitContentBottomSheetState
       isLoading = true;
     });
 
-
     try {
       final ChallengeController controller =
-      Get.isRegistered<ChallengeController>()
+          Get.isRegistered<ChallengeController>()
           ? Get.find<ChallengeController>()
           : Get.put(ChallengeController());
 
-      uploadedUrl = await controller.uploadImage(
-        selectedFile!,
-      );
-
+      uploadedUrl = await controller.uploadImage(selectedFile!);
     } catch (e) {
       print("❌ Upload Error");
       print(e);
@@ -537,5 +486,4 @@ class _SubmitContentBottomSheetState
       });
     }
   }
-
 }

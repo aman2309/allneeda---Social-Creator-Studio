@@ -14,7 +14,6 @@ class TermsConditionsPage extends StatefulWidget {
 }
 
 class _TermsConditionsPageState extends State<TermsConditionsPage> {
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

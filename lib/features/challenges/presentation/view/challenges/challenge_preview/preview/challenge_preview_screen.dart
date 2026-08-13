@@ -19,8 +19,7 @@ class ChallengePreviewScreen extends StatefulWidget {
   const ChallengePreviewScreen({super.key});
 
   @override
-  State<ChallengePreviewScreen> createState() =>
-      _ChallengePreviewScreenState();
+  State<ChallengePreviewScreen> createState() => _ChallengePreviewScreenState();
 }
 
 class _ChallengePreviewScreenState extends State<ChallengePreviewScreen> {
@@ -69,25 +68,16 @@ class _ChallengePreviewScreenState extends State<ChallengePreviewScreen> {
           children: [
             /// IMAGE / VS IMAGE
             if (model.type == ChallengeType.vsChallenge)
-              Positioned.fill(
-                child: VsChallengePreviewWidget(
-                  model: model,
-                ),
-              )
+              Positioned.fill(child: VsChallengePreviewWidget(model: model))
             else
               Positioned.fill(
                 child: model.image.isEmpty
                     ? Container(color: Colors.grey.shade900)
                     : model.image.startsWith("http")
-                    ? Image.network(
-                  model.image,
-                  fit: BoxFit.cover,
-                )
-                    : Image.file(
-                  File(model.image),
-                  fit: BoxFit.cover,
-                ),
+                    ? Image.network(model.image, fit: BoxFit.cover)
+                    : Image.file(File(model.image), fit: BoxFit.cover),
               ),
+
             /// TOP GRADIENT
             Positioned(
               top: 0,
@@ -99,10 +89,7 @@ class _ChallengePreviewScreenState extends State<ChallengePreviewScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black87,
-                      Colors.transparent,
-                    ],
+                    colors: [Colors.black87, Colors.transparent],
                   ),
                 ),
               ),
@@ -119,10 +106,7 @@ class _ChallengePreviewScreenState extends State<ChallengePreviewScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    colors: [
-                      Colors.black,
-                      Colors.transparent,
-                    ],
+                    colors: [Colors.black, Colors.transparent],
                   ),
                 ),
               ),
@@ -137,24 +121,16 @@ class _ChallengePreviewScreenState extends State<ChallengePreviewScreen> {
               ),
 
             if (model.type == ChallengeType.rating)
-              RatingChallengePreviewWidget(
-                model: model,
-              ),
+              RatingChallengePreviewWidget(model: model),
 
             if (model.type == ChallengeType.opinion)
-              OpinionChallengePreviewWidget(
-                model: model,
-              ),
+              OpinionChallengePreviewWidget(model: model),
 
             if (model.type == ChallengeType.local)
-              LocalChallengePreviewWidget(
-                model: model,
-              ),
+              LocalChallengePreviewWidget(model: model),
 
             if (model.type == ChallengeType.business)
-              BusinessChallengePreviewWidget(
-                model: model,
-              ),
+              BusinessChallengePreviewWidget(model: model),
 
             PreviewBottomUser(
               profileImage: profileImage,

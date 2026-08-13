@@ -13,14 +13,11 @@ class WalletTransactionsPage extends StatefulWidget {
   const WalletTransactionsPage({super.key});
 
   @override
-  State<WalletTransactionsPage> createState() =>
-      _WalletTransactionsPageState();
+  State<WalletTransactionsPage> createState() => _WalletTransactionsPageState();
 }
 
-class _WalletTransactionsPageState
-    extends State<WalletTransactionsPage> {
-  final ScrollController _scrollController =
-  ScrollController();
+class _WalletTransactionsPageState extends State<WalletTransactionsPage> {
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -53,8 +50,7 @@ class _WalletTransactionsPageState
       final position = _scrollController.position;
 
       // Load next page near bottom.
-      if (position.pixels >=
-          position.maxScrollExtent - 150) {
+      if (position.pixels >= position.maxScrollExtent - 150) {
         controller.loadWalletTransactions();
       }
     });
@@ -74,15 +70,11 @@ class _WalletTransactionsPageState
           backgroundColor: Colors.black,
           body: SafeArea(
             child: RefreshIndicator(
-              onRefresh:
-              controller.refreshWalletTransactions,
+              onRefresh: controller.refreshWalletTransactions,
               child: SingleChildScrollView(
                 controller: _scrollController,
-                physics:
-                const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.symmetric(
-                  horizontal: 20.w,
-                ),
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: Column(
                   children: [
                     SizedBox(height: 12.h),
@@ -102,9 +94,7 @@ class _WalletTransactionsPageState
                     if (controller.isTransactionPaginationLoading)
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 20.h),
-                        child: const Center(
-                          child: CircularProgressIndicator(),
-                        ),
+                        child: const Center(child: CircularProgressIndicator()),
                       ),
 
                     SizedBox(height: 20.h),
@@ -128,17 +118,12 @@ class _WalletTransactionsPageState
             alignment: Alignment.centerLeft,
             child: GestureDetector(
               onTap: () => context.pop(),
-              child: Icon(
-                Icons.arrow_back,
-                color: Colors.white,
-                size: 24.w,
-              ),
+              child: Icon(Icons.arrow_back, color: Colors.white, size: 24.w),
             ),
           ),
           Text(
             "Transactions",
-            style:
-            AppTypography.bodyMedium.copyWith(
+            style: AppTypography.bodyMedium.copyWith(
               color: Colors.white,
               fontSize: 18.sp,
               fontWeight: FontWeight.w700,
@@ -153,12 +138,7 @@ class _WalletTransactionsPageState
     return Container(
       height: 52.h,
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Color(0xff222222),
-            width: 1,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xff222222), width: 1)),
       ),
       child: Row(
         children: [
@@ -223,6 +203,7 @@ class _WalletTransactionsPageState
       ),
     );
   }
+
   Widget _tab({
     required String title,
     required bool selected,
@@ -243,9 +224,7 @@ class _WalletTransactionsPageState
                   style: AppTypography.bodyMedium.copyWith(
                     fontSize: 17.sp,
                     fontWeight: FontWeight.w500,
-                    color: selected
-                        ? Colors.white
-                        : const Color(0xff8E8E93),
+                    color: selected ? Colors.white : const Color(0xff8E8E93),
                   ),
                   child: Text(title),
                 ),
@@ -268,30 +247,21 @@ class _WalletTransactionsPageState
     );
   }
 
-  Widget _buildTransactionList(
-      WalletController controller,
-      ) {
+  Widget _buildTransactionList(WalletController controller) {
     if (controller.isTransactionLoading &&
         controller.walletTransactions.isEmpty) {
       return const Padding(
         padding: EdgeInsets.all(40),
-        child: Center(
-          child: CircularProgressIndicator(),
-        ),
+        child: Center(child: CircularProgressIndicator()),
       );
     }
 
     if (controller.walletTransactions.isEmpty) {
       return Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: 80.h,
-        ),
+        padding: EdgeInsets.symmetric(vertical: 80.h),
         child: Column(
           children: [
-            Image.asset(
-              "assets/images/empty_transaction.png",
-              width: 140.w,
-            ),
+            Image.asset("assets/images/empty_transaction.png", width: 140.w),
 
             SizedBox(height: 20.h),
 
@@ -309,19 +279,14 @@ class _WalletTransactionsPageState
 
     return ListView.separated(
       shrinkWrap: true,
-      physics:
-      const NeverScrollableScrollPhysics(),
+      physics: const NeverScrollableScrollPhysics(),
 
-      itemCount:
-      controller.walletTransactions.length,
+      itemCount: controller.walletTransactions.length,
 
-      separatorBuilder: (_, __) => SizedBox(
-        height: 2.h,
-      ),
+      separatorBuilder: (_, __) => SizedBox(height: 2.h),
 
       itemBuilder: (_, index) {
-        final item =
-        controller.walletTransactions[index];
+        final item = controller.walletTransactions[index];
 
         return WalletTransactionTile(
           icon: _icon(item.category),
@@ -334,10 +299,7 @@ class _WalletTransactionsPageState
 
           isCredit: item.isCredit,
 
-          showDivider:
-          index !=
-              controller.walletTransactions.length -
-                  1,
+          showDivider: index != controller.walletTransactions.length - 1,
 
           onTap: () {
             // Transaction Details
@@ -365,9 +327,8 @@ class _WalletTransactionsPageState
         return "assets/images/send_money.png";
     }
   }
-  String _title(
-      WalletTransactionModel item,
-      ) {
+
+  String _title(WalletTransactionModel item) {
     switch (item.category) {
       case "add_money":
         return "Added Money";
@@ -385,9 +346,8 @@ class _WalletTransactionsPageState
         return item.description;
     }
   }
+
   String _date(DateTime date) {
-    return DateFormat(
-      "dd MMMM, yyyy",
-    ).format(date);
+    return DateFormat("dd MMMM, yyyy").format(date);
   }
 }

@@ -30,10 +30,7 @@ class PaymentMethodCard extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),
             height: 82.h,
-            padding: EdgeInsets.symmetric(
-              horizontal: 18.w,
-              vertical: 14.h,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 14.h),
             decoration: BoxDecoration(
               color: selected
                   ? const Color(0xFF250B16)
@@ -54,10 +51,8 @@ class PaymentMethodCard extends StatelessWidget {
 
                 Expanded(
                   child: Column(
-                    mainAxisAlignment:
-                    MainAxisAlignment.center,
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         method.label,
@@ -100,10 +95,7 @@ class PaymentMethodCard extends StatelessWidget {
         height: 20.w,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(
-            color: const Color(0xFF707070),
-            width: 1.4,
-          ),
+          border: Border.all(color: const Color(0xFF707070), width: 1.4),
         ),
       );
     }
@@ -116,11 +108,7 @@ class PaymentMethodCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF5CC2FF),
-            Color(0xFFC73BFF),
-            Color(0xFFFF2F77),
-          ],
+          colors: [Color(0xFF5CC2FF), Color(0xFFC73BFF), Color(0xFFFF2F77)],
         ),
       ),
       child: Center(
@@ -141,9 +129,7 @@ class PaymentMethodCard extends StatelessWidget {
       width: 60.w,
       height: 60.w,
       decoration: BoxDecoration(
-        color: selected
-            ? const Color(0xFF3A222B)
-            : Colors.black,
+        color: selected ? const Color(0xFF3A222B) : Colors.black,
         borderRadius: BorderRadius.circular(18.r),
       ),
       alignment: Alignment.center,

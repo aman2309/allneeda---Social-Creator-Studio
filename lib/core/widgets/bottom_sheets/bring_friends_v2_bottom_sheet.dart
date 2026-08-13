@@ -13,7 +13,6 @@ import 'package:provider/provider.dart';
 
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
 
-
 class BringFriendsV2BottomSheet extends StatefulWidget {
   const BringFriendsV2BottomSheet({
     super.key,
@@ -202,17 +201,12 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
 
   final TextEditingController _searchController = TextEditingController();
 
-
   /// Provider
   late final SocialMediaLiveProvider _provider;
-
 
   /// Staged max-guest-slots pick, committed to the provider only once the
   /// host also sends at least one invite (see _buildInviteButton).
   int _selectedMaxGuests = 0;
-
-
-
 
   StreamSubscription? _onAcceptedSubscription;
 
@@ -304,8 +298,7 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
 
     setState(() {
       if (query.isEmpty) {
-      } else {
-      }
+      } else {}
     });
   }
 
@@ -907,9 +900,7 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
                     if (_selectedMaxGuests == 0) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text(
-                            "Select the maximum number of guests",
-                          ),
+                          content: Text("Select the maximum number of guests"),
                         ),
                       );
 

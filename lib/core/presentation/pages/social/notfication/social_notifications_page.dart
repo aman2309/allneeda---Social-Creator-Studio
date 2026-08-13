@@ -21,7 +21,12 @@ class SocialNotificationPage extends StatefulWidget {
 class _SocialNotificationPageState extends State<SocialNotificationPage> {
   late NotificationProvider _notificationProvider;
   int _selectedFilterIndex = 0;
-  final List<String> _filters = ['All', 'Report', 'Allneeda', 'Account updates'];
+  final List<String> _filters = [
+    'All',
+    'Report',
+    'Allneeda',
+    'Account updates',
+  ];
 
   @override
   void initState() {
@@ -50,7 +55,9 @@ class _SocialNotificationPageState extends State<SocialNotificationPage> {
                       return const Center(child: ThemedLoader());
                     }
 
-                    final notifications = _getFilteredNotifications(provider.notifications);
+                    final notifications = _getFilteredNotifications(
+                      provider.notifications,
+                    );
 
                     if (notifications.isEmpty) {
                       return Center(
@@ -64,10 +71,15 @@ class _SocialNotificationPageState extends State<SocialNotificationPage> {
                     return RefreshIndicator(
                       onRefresh: provider.refreshNotifications,
                       child: ListView.builder(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 12.h,
+                        ),
                         itemCount: notifications.length,
                         itemBuilder: (context, index) {
-                          return _NotificationCard(notification: notifications[index]);
+                          return _NotificationCard(
+                            notification: notifications[index],
+                          );
                         },
                       ),
                     );
@@ -82,10 +94,13 @@ class _SocialNotificationPageState extends State<SocialNotificationPage> {
   }
 
   List<notification_entity.Notification> _getFilteredNotifications(
-      List<notification_entity.Notification> all) {
+    List<notification_entity.Notification> all,
+  ) {
     if (_selectedFilterIndex == 0) return all;
     final filter = _filters[_selectedFilterIndex].toLowerCase();
-    return all.where((n) => n.notification.toLowerCase().contains(filter)).toList();
+    return all
+        .where((n) => n.notification.toLowerCase().contains(filter))
+        .toList();
   }
 
   Widget _buildHeader(BuildContext context) {
@@ -109,7 +124,8 @@ class _SocialNotificationPageState extends State<SocialNotificationPage> {
             ),
           ),
           IconButton(
-            onPressed: () => context.push(AppRoutes.socialChatNotificationSettings),
+            onPressed: () =>
+                context.push(AppRoutes.socialChatNotificationSettings),
             icon: const Icon(Icons.settings_outlined, color: Colors.white),
           ),
         ],
@@ -211,10 +227,7 @@ class _NotificationCard extends StatelessWidget {
           SizedBox(height: 4.h),
           Text(
             notification.notification,
-            style: GoogleFonts.sora(
-              color: Colors.white70,
-              fontSize: 13.sp,
-            ),
+            style: GoogleFonts.sora(color: Colors.white70, fontSize: 13.sp),
           ),
           SizedBox(height: 12.h),
           Text(
@@ -257,16 +270,22 @@ class _NotificationCard extends StatelessWidget {
   }
 
   String _getTypeLabel() {
-    if (notification.notification.toLowerCase().contains('report')) return 'Report';
-    if (notification.notification.toLowerCase().contains('allneeda')) return 'Allneeda';
-    if (notification.notification.toLowerCase().contains('account')) return 'Account updates';
+    if (notification.notification.toLowerCase().contains('report'))
+      return 'Report';
+    if (notification.notification.toLowerCase().contains('allneeda'))
+      return 'Allneeda';
+    if (notification.notification.toLowerCase().contains('account'))
+      return 'Account updates';
     return 'Notification';
   }
 
   String _getTitle() {
-    if (notification.notification.toLowerCase().contains('report')) return 'Report result updated';
-    if (notification.notification.toLowerCase().contains('allneeda')) return 'About visual search tags';
-    if (notification.notification.toLowerCase().contains('account')) return 'About visual search tags';
+    if (notification.notification.toLowerCase().contains('report'))
+      return 'Report result updated';
+    if (notification.notification.toLowerCase().contains('allneeda'))
+      return 'About visual search tags';
+    if (notification.notification.toLowerCase().contains('account'))
+      return 'About visual search tags';
     return 'System Notification';
   }
 

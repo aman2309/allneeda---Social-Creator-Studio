@@ -7,7 +7,11 @@ class ResultTileHashtag extends StatelessWidget {
   final HashtagResult hashtag;
   final VoidCallback onTap;
 
-  const ResultTileHashtag({super.key, required this.hashtag, required this.onTap});
+  const ResultTileHashtag({
+    super.key,
+    required this.hashtag,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -99,7 +99,9 @@ class ChatConversationModel extends ChatConversation {
         json['otherUserAvatar'],
         json['avatar'],
       ]),
-      groupDescription: json['groupDescription']?.toString() ?? json['description']?.toString(),
+      groupDescription:
+          json['groupDescription']?.toString() ??
+          json['description']?.toString(),
       lastMessage: parseLastMessage(json['lastMessage']),
       lastMessageTime: parseDateTime(
         json['lastMessageTime'] ??
@@ -119,7 +121,9 @@ class ChatConversationModel extends ChatConversation {
       isOwner: json['isOwner'] as bool? ?? false,
       isAdmin: json['isAdmin'] as bool? ?? false,
       canEditInfo:
-          json['canEditInfo'] as bool? ?? json['can_edit_info'] as bool? ?? false,
+          json['canEditInfo'] as bool? ??
+          json['can_edit_info'] as bool? ??
+          false,
       canSendMessages:
           json['canSendMessages'] as bool? ??
           json['can_send_messages'] as bool? ??

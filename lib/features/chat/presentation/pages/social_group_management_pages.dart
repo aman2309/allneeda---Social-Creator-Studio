@@ -104,14 +104,11 @@ class _SocialEditGroupInfoPageState extends State<SocialEditGroupInfoPage> {
 
     if (_localAvatarPath != null) {
       final uploadResult = await di.sl<UploadFile>()(_localAvatarPath!);
-      uploadResult.fold(
-        (failure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(failure.message ?? 'Photo upload failed')),
-          );
-        },
-        (file) => avatarUrl = file.url,
-      );
+      uploadResult.fold((failure) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(failure.message ?? 'Photo upload failed')),
+        );
+      }, (file) => avatarUrl = file.url);
       if (avatarUrl == null && mounted) return;
     }
 
@@ -250,7 +247,6 @@ class SocialManageGroupPage extends StatefulWidget {
 }
 
 class _SocialManageGroupPageState extends State<SocialManageGroupPage> {
-
   List<ChatParticipant> get _admins => widget.args.participants
       .where((participant) => participant.isAdmin && !participant.isOwner)
       .toList(growable: false);
@@ -356,7 +352,8 @@ class _SocialManageGroupPageState extends State<SocialManageGroupPage> {
                             canEditInfo: widget.args.canEditInfo,
                             canSendMessages: widget.args.canSendMessages,
                             canAddMembers: widget.args.canAddMembers,
-                            requireAdminApproval: widget.args.requireAdminApproval,
+                            requireAdminApproval:
+                                widget.args.requireAdminApproval,
                             allowLinkInvites: widget.args.allowLinkInvites,
                           ),
                         ),
@@ -398,8 +395,8 @@ class _SocialManageGroupPageState extends State<SocialManageGroupPage> {
                         icon: Icons.delete_outline,
                         color: const Color(0xFFFF453A),
                         centered: true,
-                          onTap: deleteGroup,
-                        ),
+                        onTap: deleteGroup,
+                      ),
                     ],
                   ),
                 ],
@@ -596,11 +593,13 @@ class _SocialGroupMembersPageState extends State<SocialGroupMembersPage> {
               icon: Icons.admin_panel_settings_outlined,
               onTap: () async {
                 context.pop();
-                final success = await context.read<ChatProvider>().updateMemberRole(
-                  conversationId: widget.args.conversationId,
-                  userId: member.userId,
-                  role: member.isAdmin ? 'member' : 'admin',
-                );
+                final success = await context
+                    .read<ChatProvider>()
+                    .updateMemberRole(
+                      conversationId: widget.args.conversationId,
+                      userId: member.userId,
+                      role: member.isAdmin ? 'member' : 'admin',
+                    );
                 if (success && mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -805,7 +804,10 @@ class _SocialGroupMembersPageState extends State<SocialGroupMembersPage> {
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     onTap: () => _showMemberActions(member),
-                    leading: _ParticipantAvatar(participant: member, size: 48.w),
+                    leading: _ParticipantAvatar(
+                      participant: member,
+                      size: 48.w,
+                    ),
                     title: Text(
                       member.name,
                       style: GoogleFonts.poppins(color: Colors.white),

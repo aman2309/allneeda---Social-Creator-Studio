@@ -24,7 +24,9 @@ class SocialMainTabBar extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 10.h),
       decoration: BoxDecoration(
         color: Colors.black,
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .08))),
+        border: Border(
+          top: BorderSide(color: Colors.white.withValues(alpha: .08)),
+        ),
       ),
       child: Row(
         children: [

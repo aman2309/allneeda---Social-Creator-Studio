@@ -254,7 +254,9 @@ class _SocialProfessionalProfileNotificationsPageState
                               AppColors.dashboardOrange,
                             ],
                           ),
-                    color: _isSubmitting ? Colors.grey.withValues(alpha: 0.5) : null,
+                    color: _isSubmitting
+                        ? Colors.grey.withValues(alpha: 0.5)
+                        : null,
                     borderRadius: BorderRadius.circular(14.r),
                   ),
                   alignment: Alignment.center,

@@ -1971,7 +1971,9 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                                                       style: TextStyle(
                                                         fontSize: 12.sp,
                                                         color: Colors.white
-                                                            .withValues(alpha: 0.9),
+                                                            .withValues(
+                                                              alpha: 0.9,
+                                                            ),
                                                         fontWeight:
                                                             FontWeight.w500,
                                                       ),
@@ -2066,7 +2068,9 @@ class _SocialSinglePostPageState extends State<SocialSinglePostPage>
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.75),
                     border: Border(
-                      top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                      top: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.1),
+                      ),
                     ),
                   ),
                   child: GestureDetector(

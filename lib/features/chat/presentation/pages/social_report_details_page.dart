@@ -120,19 +120,22 @@ class SocialReportDetailsPage extends StatelessWidget {
         _buildTimelineItem(
           date: '21-06-2024 at 09:30 PM',
           title: 'Report submitted',
-          description: "You reported John Doe's video for violating our community guidelines.",
+          description:
+              "You reported John Doe's video for violating our community guidelines.",
           isLast: false,
         ),
         _buildTimelineItem(
           date: '21-06-2024 at 09:30 PM',
           title: 'Reviewing your report',
-          description: "You reported John Doe's video for violating our community guidelines.",
+          description:
+              "You reported John Doe's video for violating our community guidelines.",
           isLast: false,
         ),
         _buildTimelineItem(
           date: '07-04-2023 at 09:30 PM',
           title: 'No violation found',
-          description: "We reviewed the video you reported and found that it doesn't violate our community guidelines.",
+          description:
+              "We reviewed the video you reported and found that it doesn't violate our community guidelines.",
           isLast: true,
         ),
       ],
@@ -160,12 +163,7 @@ class SocialReportDetailsPage extends StatelessWidget {
                 ),
               ),
               if (!isLast)
-                Expanded(
-                  child: Container(
-                    width: 1,
-                    color: Colors.white24,
-                  ),
-                ),
+                Expanded(child: Container(width: 1, color: Colors.white24)),
             ],
           ),
           SizedBox(width: 12.w),

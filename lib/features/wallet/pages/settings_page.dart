@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -51,9 +50,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           title: "Payment methods",
                           subtitle: "Manage your payment methods.",
                           onTap: () {
-                            context.push(
-                              AppRoutes.paymentMethodPage,
-                            );
+                            context.push(AppRoutes.paymentMethodPage);
                           },
                         ),
 
@@ -70,20 +67,16 @@ class _SettingsPageState extends State<SettingsPage> {
                           onTap: controller.isCheckingPinStatus
                               ? () {}
                               : () {
-                            if (controller.isPinSet) {
-                              // PIN already exists
-                              context.push(
-                                AppRoutes.updatePin,
-                              );
-                            } else {
-                              // PIN not created yet
-                              controller.startSetupFlow();
+                                  if (controller.isPinSet) {
+                                    // PIN already exists
+                                    context.push(AppRoutes.updatePin);
+                                  } else {
+                                    // PIN not created yet
+                                    controller.startSetupFlow();
 
-                              context.push(
-                                AppRoutes.pinSetupOnboard,
-                              );
-                            }
-                          },
+                                    context.push(AppRoutes.pinSetupOnboard);
+                                  }
+                                },
                         ),
                       ],
                     ),
@@ -151,9 +144,7 @@ class _SettingsPageState extends State<SettingsPage> {
         child: Container(
           width: double.infinity,
           height: 74.h,
-          padding: EdgeInsets.symmetric(
-            horizontal: 20.w,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
           decoration: BoxDecoration(
             color: const Color(0xff171717),
             borderRadius: BorderRadius.circular(16.r),
@@ -207,11 +198,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
               SizedBox(width: 12.w),
 
-              Icon(
-                Icons.chevron_right,
-                color: Colors.white,
-                size: 26.w,
-              ),
+              Icon(Icons.chevron_right, color: Colors.white, size: 26.w),
             ],
           ),
         ),

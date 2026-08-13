@@ -42,13 +42,13 @@ class SearchProvider extends ChangeNotifier {
   final Map<String, String?> _typeError = {};
   final Map<String, String> _typeLastQuery = {};
 
-  bool get isLoading => _activeType == 'all' 
+  bool get isLoading => _activeType == 'all'
       ? (_typeIsLoading['all'] ?? false)
       : (_typeIsLoading[_activeType] ?? false);
 
   bool get isLoadingMore => _typeIsLoadingMore[_activeType] ?? false;
   String? get errorMessage => _typeError[_activeType];
-  
+
   List<SearchResultItem> get currentTypeItems => _typeItems[_activeType] ?? [];
   bool get hasNextPage => _typePagination[_activeType]?.hasNextPage ?? false;
 
@@ -56,7 +56,7 @@ class SearchProvider extends ChangeNotifier {
     if (_activeType == type) return;
     _activeType = type;
     notifyListeners();
-    
+
     final query = searchController.text.trim();
     if (query.isNotEmpty) {
       if (type == 'all') {
@@ -93,31 +93,25 @@ class SearchProvider extends ChangeNotifier {
 
     _typeIsLoading[type] = true;
     _typeError[type] = null;
-    
+
     // Defer notification to avoid "setState() or markNeedsBuild() called during build" errors
     // if this is triggered during a build or transition.
     scheduleMicrotask(() => notifyListeners());
 
     if (type == 'all') {
       final result = await _repository.searchAll(query);
-      result.fold(
-        (failure) => _typeError['all'] = failure.message,
-        (data) {
-          _allResults = data;
-          _allResultsQuery = query;
-          _typeItems['all'] = []; 
-        },
-      );
+      result.fold((failure) => _typeError['all'] = failure.message, (data) {
+        _allResults = data;
+        _allResultsQuery = query;
+        _typeItems['all'] = [];
+      });
     } else {
       final result = await _repository.searchType(q: query, type: type);
-      result.fold(
-        (failure) => _typeError[type] = failure.message,
-        (data) {
-          _typeItems[type] = data.value1;
-          _typePagination[type] = data.value2;
-          _typeLastQuery[type] = query;
-        },
-      );
+      result.fold((failure) => _typeError[type] = failure.message, (data) {
+        _typeItems[type] = data.value1;
+        _typePagination[type] = data.value2;
+        _typeLastQuery[type] = query;
+      });
     }
 
     _typeIsLoading[type] = false;
@@ -126,26 +120,27 @@ class SearchProvider extends ChangeNotifier {
 
   Future<void> loadMore() async {
     final query = searchController.text.trim();
-    if (query.isEmpty || _activeType == 'all' || !hasNextPage || isLoadingMore) return;
+    if (query.isEmpty || _activeType == 'all' || !hasNextPage || isLoadingMore)
+      return;
 
     final currentPage = _typePagination[_activeType]?.currentPage ?? 1;
-    
+
     _typeIsLoadingMore[_activeType] = true;
     notifyListeners();
 
     final result = await _repository.searchType(
-      q: query, 
-      type: _activeType, 
+      q: query,
+      type: _activeType,
       page: currentPage + 1,
     );
 
-    result.fold(
-      (failure) => _typeError[_activeType] = failure.message,
-      (data) {
-        _typeItems[_activeType] = [...(_typeItems[_activeType] ?? []), ...data.value1];
-        _typePagination[_activeType] = data.value2;
-      },
-    );
+    result.fold((failure) => _typeError[_activeType] = failure.message, (data) {
+      _typeItems[_activeType] = [
+        ...(_typeItems[_activeType] ?? []),
+        ...data.value1,
+      ];
+      _typePagination[_activeType] = data.value2;
+    });
 
     _typeIsLoadingMore[_activeType] = false;
     notifyListeners();
@@ -161,14 +156,11 @@ class SearchProvider extends ChangeNotifier {
     notifyListeners();
 
     final result = await _repository.getRecentSearches(limit: 5);
-    result.fold(
-      (failure) {
-        if (failure is AuthFailure) {
-          _recentSearches = [];
-        }
-      },
-      (data) => _recentSearches = data,
-    );
+    result.fold((failure) {
+      if (failure is AuthFailure) {
+        _recentSearches = [];
+      }
+    }, (data) => _recentSearches = data);
 
     _isLoadingRecent = false;
     notifyListeners();
@@ -185,12 +177,9 @@ class SearchProvider extends ChangeNotifier {
     notifyListeners();
 
     final result = await _repository.getSuggestions(page: 1);
-    result.fold(
-      (failure) {},
-      (data) {
-        _suggestions = data.value1;
-      },
-    );
+    result.fold((failure) {}, (data) {
+      _suggestions = data.value1;
+    });
 
     _isLoadingSuggestions = false;
     notifyListeners();
@@ -198,9 +187,11 @@ class SearchProvider extends ChangeNotifier {
 
   Future<void> submitSearch(String keyword) async {
     searchController.text = keyword;
-    searchController.selection = TextSelection.collapsed(offset: keyword.length);
+    searchController.selection = TextSelection.collapsed(
+      offset: keyword.length,
+    );
     onSearchChanged(keyword);
-    
+
     // Save to recent
     _repository.saveRecentSearch(keyword: keyword, searchType: _activeType);
     fetchRecentSearches();

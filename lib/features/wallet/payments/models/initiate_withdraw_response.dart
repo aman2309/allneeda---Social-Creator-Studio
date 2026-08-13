@@ -9,16 +9,10 @@ class InitiateWithdrawResponse {
     required this.receivingAccount,
   });
 
-  factory InitiateWithdrawResponse.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory InitiateWithdrawResponse.fromJson(Map<String, dynamic> json) {
     return InitiateWithdrawResponse(
-      transaction: WithdrawTransaction.fromJson(
-        json["transaction"],
-      ),
-      receivingAccount: WithdrawAccountModel.fromJson(
-        json["receivingAccount"],
-      ),
+      transaction: WithdrawTransaction.fromJson(json["transaction"]),
+      receivingAccount: WithdrawAccountModel.fromJson(json["receivingAccount"]),
     );
   }
 }
@@ -42,9 +36,7 @@ class WithdrawTransaction {
     required this.createdAt,
   });
 
-  factory WithdrawTransaction.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory WithdrawTransaction.fromJson(Map<String, dynamic> json) {
     return WithdrawTransaction(
       walletTransactionId: json["walletTransaction_id"],
       amount: (json["amount"] as num).toDouble(),
@@ -52,9 +44,7 @@ class WithdrawTransaction {
       status: json["status"] ?? "",
       description: json["description"] ?? "",
       reference: json["reference"] ?? "",
-      createdAt: DateTime.parse(
-        json["created_at"],
-      ),
+      createdAt: DateTime.parse(json["created_at"]),
     );
   }
 }

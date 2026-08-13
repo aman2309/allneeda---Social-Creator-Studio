@@ -112,7 +112,7 @@ class _SocialTemplatesViewState extends State<SocialTemplatesView> {
                 controller.fetchTemplates(selectedCategory);
               },
             ),
-  
+
             SizedBox(height: 10.h),
 
             Expanded(
@@ -580,8 +580,8 @@ class _TemplatePreviewBottomSheetState
                               Transform.scale(scale: scale, child: content),
                               if (flashOpacity > 0)
                                 Container(
-                                  color: Colors.white.withValues(alpha: 
-                                    0.3 * flashOpacity,
+                                  color: Colors.white.withValues(
+                                    alpha: 0.3 * flashOpacity,
                                   ),
                                 ),
                             ],
@@ -740,7 +740,7 @@ class _TemplatePreviewBottomSheetState
                                   vertical: 4.h,
                                 ),
                                 decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.45),
+                                  color: Colors.black.withValues(alpha: 0.45),
                                   borderRadius: BorderRadius.circular(20.r),
                                   border: Border.all(
                                     color: Colors.white.withValues(alpha: 0.3),
@@ -794,7 +794,9 @@ class _TemplatePreviewBottomSheetState
                                     style: GoogleFonts.poppins(
                                       fontSize: 11.sp,
                                       fontWeight: FontWeight.w400,
-                                      color: Colors.white.withValues(alpha: 0.8),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.8,
+                                      ),
                                     ),
                                   ),
                                 ),

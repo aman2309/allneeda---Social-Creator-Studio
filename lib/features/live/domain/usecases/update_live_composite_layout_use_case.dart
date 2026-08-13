@@ -1,6 +1,4 @@
-
 class UpdateLiveCompositeLayoutUseCase {
-
   UpdateLiveCompositeLayoutUseCase();
 
   Future<void> call({required String liveId}) async {

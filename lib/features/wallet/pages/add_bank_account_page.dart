@@ -9,20 +9,14 @@ import 'package:provider/provider.dart';
 
 class AddBankAccountPage extends StatefulWidget {
   final dynamic account;
-  const AddBankAccountPage({
-    super.key,
-    this.account,
-  });
+  const AddBankAccountPage({super.key, this.account});
 
   bool get isEditMode => account != null;
   @override
-  State<AddBankAccountPage> createState() =>
-      _AddBankAccountPageState();
+  State<AddBankAccountPage> createState() => _AddBankAccountPageState();
 }
 
-class _AddBankAccountPageState
-    extends State<AddBankAccountPage> {
-
+class _AddBankAccountPageState extends State<AddBankAccountPage> {
   bool get _isEditMode => widget.account != null;
 
   // =========================================================
@@ -31,17 +25,15 @@ class _AddBankAccountPageState
 
   final _formKey = GlobalKey<FormState>();
 
-  final TextEditingController _nameController =
-  TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
 
   final TextEditingController _accountNumberController =
-  TextEditingController();
+      TextEditingController();
 
   final TextEditingController _routingNumberController =
-  TextEditingController();
+      TextEditingController();
 
-  final TextEditingController _addressController =
-  TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
 
   // =========================================================
   // STATE
@@ -96,15 +88,11 @@ class _AddBankAccountPageState
   void _prefillAccount() {
     final account = widget.account;
 
-    _nameController.text =
-        account.accountHolderName?.toString() ?? '';
+    _nameController.text = account.accountHolderName?.toString() ?? '';
 
-    final bankName =
-    account.bankName?.toString();
+    final bankName = account.bankName?.toString();
 
-    if (bankName != null &&
-        bankName.isNotEmpty &&
-        _banks.contains(bankName)) {
+    if (bankName != null && bankName.isNotEmpty && _banks.contains(bankName)) {
       _selectedBank = bankName;
     }
 
@@ -120,6 +108,7 @@ class _AddBankAccountPageState
       setState(() {});
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -136,48 +125,29 @@ class _AddBankAccountPageState
               child: Form(
                 key: _formKey,
                 child: SingleChildScrollView(
-                  physics:
-                  const BouncingScrollPhysics(),
+                  physics: const BouncingScrollPhysics(),
 
-                  padding: EdgeInsets.fromLTRB(
-                    15.w,
-                    5.h,
-                    15.w,
-                    120.h,
-                  ),
+                  padding: EdgeInsets.fromLTRB(15.w, 5.h, 15.w, 120.h),
 
                   child: Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildLabel(
-                        'Name',
-                        required: true,
-                      ),
+                      _buildLabel('Name', required: true),
 
                       SizedBox(height: 8.h),
 
                       _buildTextField(
-                        controller:
-                        _nameController,
-                        hintText:
-                        'Enter account holder name here',
-                        keyboardType:
-                        TextInputType.name,
-                        textCapitalization:
-                        TextCapitalization.words,
-                        textInputAction:
-                        TextInputAction.next,
-                        validator:
-                        _validateName,
+                        controller: _nameController,
+                        hintText: 'Enter account holder name here',
+                        keyboardType: TextInputType.name,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        validator: _validateName,
                       ),
 
                       SizedBox(height: 10.h),
 
-                      _buildLabel(
-                        'Bank',
-                        required: true,
-                      ),
+                      _buildLabel('Bank', required: true),
 
                       SizedBox(height: 8.h),
 
@@ -185,10 +155,7 @@ class _AddBankAccountPageState
 
                       SizedBox(height: 10.h),
 
-                      _buildLabel(
-                        'Account number',
-                        required: true,
-                      ),
+                      _buildLabel('Account number', required: true),
 
                       SizedBox(height: 8.h),
 
@@ -216,18 +183,13 @@ class _AddBankAccountPageState
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                         ],
-                        validator: _isEditMode
-                            ? null
-                            : _validateAccountNumber,
+                        validator: _isEditMode ? null : _validateAccountNumber,
                         readOnly: _isEditMode,
                       ),
 
                       SizedBox(height: 10.h),
 
-                      _buildLabel(
-                        'Routing number',
-                        required: true,
-                      ),
+                      _buildLabel('Routing number', required: true),
 
                       SizedBox(height: 8.h),
 
@@ -257,18 +219,13 @@ class _AddBankAccountPageState
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         maxLength: 9,
-                        validator: _isEditMode
-                            ? null
-                            : _validateRoutingNumber,
+                        validator: _isEditMode ? null : _validateRoutingNumber,
                         readOnly: _isEditMode,
                       ),
 
                       SizedBox(height: 10.h),
 
-                      _buildLabel(
-                        'Address',
-                        required: false,
-                      ),
+                      _buildLabel('Address', required: false),
 
                       SizedBox(height: 8.h),
 
@@ -288,12 +245,9 @@ class _AddBankAccountPageState
                       _buildTextField(
                         controller: _addressController,
                         hintText: 'Enter your bank address',
-                        keyboardType:
-                        TextInputType.streetAddress,
-                        textCapitalization:
-                        TextCapitalization.sentences,
-                        textInputAction:
-                        TextInputAction.done,
+                        keyboardType: TextInputType.streetAddress,
+                        textCapitalization: TextCapitalization.sentences,
+                        textInputAction: TextInputAction.done,
                         maxLines: 1,
                         readOnly: _isEditMode,
                       ),
@@ -306,8 +260,7 @@ class _AddBankAccountPageState
         ),
       ),
 
-      bottomNavigationBar:
-      _buildBottomButton(),
+      bottomNavigationBar: _buildBottomButton(),
     );
   }
 
@@ -324,12 +277,9 @@ class _AddBankAccountPageState
           Align(
             alignment: Alignment.centerLeft,
             child: Padding(
-              padding: EdgeInsets.only(
-                left: 13.w,
-              ),
+              padding: EdgeInsets.only(left: 13.w),
               child: GestureDetector(
-                behavior:
-                HitTestBehavior.opaque,
+                behavior: HitTestBehavior.opaque,
                 onTap: () {
                   if (_isAdding) return;
 
@@ -349,9 +299,7 @@ class _AddBankAccountPageState
           ),
 
           Text(
-            _isEditMode
-                ? 'Edit bank account'
-                : 'Add new bank account',
+            _isEditMode ? 'Edit bank account' : 'Add new bank account',
             style: AppTypography.bodyMedium.copyWith(
               color: Colors.white,
               fontSize: 17.sp,
@@ -367,24 +315,15 @@ class _AddBankAccountPageState
   // LABEL
   // =========================================================
 
-  Widget _buildLabel(
-      String title, {
-        required bool required,
-      }) {
+  Widget _buildLabel(String title, {required bool required}) {
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(
-            text: title,
-          ),
-          if (required)
-            const TextSpan(
-              text: ' *',
-            ),
+          TextSpan(text: title),
+          if (required) const TextSpan(text: ' *'),
         ],
       ),
-      style:
-      AppTypography.bodyMedium.copyWith(
+      style: AppTypography.bodyMedium.copyWith(
         color: Colors.white,
         fontSize: 12.5.sp,
         fontWeight: FontWeight.w600,
@@ -531,8 +470,7 @@ class _AddBankAccountPageState
     required String hintText,
     required TextInputType keyboardType,
     TextInputAction? textInputAction,
-    TextCapitalization textCapitalization =
-        TextCapitalization.none,
+    TextCapitalization textCapitalization = TextCapitalization.none,
     List<TextInputFormatter>? inputFormatters,
     String? Function(String?)? validator,
     int? maxLength,
@@ -553,26 +491,21 @@ class _AddBankAccountPageState
         readOnly: readOnly,
 
         style: AppTypography.bodyMedium.copyWith(
-          color: readOnly
-              ? const Color(0xff777777)
-              : Colors.white,
+          color: readOnly ? const Color(0xff777777) : Colors.white,
           fontSize: 12.5.sp,
           fontWeight: FontWeight.w400,
         ),
 
-        cursorColor:
-        const Color(0xffFF1D73),
+        cursorColor: const Color(0xffFF1D73),
 
         cursorWidth: 1.2,
 
-        autovalidateMode:
-        AutovalidateMode.onUserInteraction,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
 
         decoration: InputDecoration(
           hintText: hintText,
 
-          hintStyle:
-          AppTypography.bodyMedium.copyWith(
+          hintStyle: AppTypography.bodyMedium.copyWith(
             color: const Color(0xff777777),
             fontSize: 12.5.sp,
             fontWeight: FontWeight.w400,
@@ -580,66 +513,40 @@ class _AddBankAccountPageState
 
           filled: true,
 
-          fillColor:
-          const Color(0xff111111),
+          fillColor: const Color(0xff111111),
 
-          contentPadding:
-          EdgeInsets.symmetric(
-            horizontal: 14.w,
-            vertical: 14,
-          ),
+          contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14),
 
           counterText: '',
 
           isDense: true,
 
           border: OutlineInputBorder(
-            borderRadius:
-            BorderRadius.circular(10.r),
-            borderSide: const BorderSide(
-              color: Color(0xff292929),
-              width: 1,
-            ),
+            borderRadius: BorderRadius.circular(10.r),
+            borderSide: const BorderSide(color: Color(0xff292929), width: 1),
           ),
 
           enabledBorder: OutlineInputBorder(
-            borderRadius:
-            BorderRadius.circular(10.r),
-            borderSide: const BorderSide(
-              color: Color(0xff292929),
-              width: 1,
-            ),
+            borderRadius: BorderRadius.circular(10.r),
+            borderSide: const BorderSide(color: Color(0xff292929), width: 1),
           ),
 
           focusedBorder: OutlineInputBorder(
-            borderRadius:
-            BorderRadius.circular(10.r),
-            borderSide: const BorderSide(
-              color: Color(0xff3A3A3A),
-              width: 1,
-            ),
+            borderRadius: BorderRadius.circular(10.r),
+            borderSide: const BorderSide(color: Color(0xff3A3A3A), width: 1),
           ),
 
           errorBorder: OutlineInputBorder(
-            borderRadius:
-            BorderRadius.circular(10.r),
-            borderSide: const BorderSide(
-              color: Color(0xffFF3B30),
-              width: 1,
-            ),
+            borderRadius: BorderRadius.circular(10.r),
+            borderSide: const BorderSide(color: Color(0xffFF3B30), width: 1),
           ),
 
           focusedErrorBorder: OutlineInputBorder(
-            borderRadius:
-            BorderRadius.circular(10.r),
-            borderSide: const BorderSide(
-              color: Color(0xffFF3B30),
-              width: 1,
-            ),
+            borderRadius: BorderRadius.circular(10.r),
+            borderSide: const BorderSide(color: Color(0xffFF3B30), width: 1),
           ),
 
-          errorStyle:
-          AppTypography.bodyMedium.copyWith(
+          errorStyle: AppTypography.bodyMedium.copyWith(
             color: const Color(0xffFF453A),
             fontSize: 9.5.sp,
             height: 1.1,
@@ -661,17 +568,11 @@ class _AddBankAccountPageState
 
         isExpanded: true,
 
-        icon: Icon(
-          Icons.keyboard_arrow_down,
-          color: Colors.white,
-          size: 21.w,
-        ),
+        icon: Icon(Icons.keyboard_arrow_down, color: Colors.white, size: 21.w),
 
-        dropdownColor:
-        const Color(0xff181818),
+        dropdownColor: const Color(0xff181818),
 
-        style:
-        AppTypography.bodyMedium.copyWith(
+        style: AppTypography.bodyMedium.copyWith(
           color: Colors.white,
           fontSize: 12.5.sp,
           fontWeight: FontWeight.w400,
@@ -680,8 +581,7 @@ class _AddBankAccountPageState
         decoration: InputDecoration(
           hintText: '- select bank -',
 
-          hintStyle:
-          AppTypography.bodyMedium.copyWith(
+          hintStyle: AppTypography.bodyMedium.copyWith(
             color: const Color(0xff777777),
             fontSize: 12.5.sp,
             fontWeight: FontWeight.w400,
@@ -689,93 +589,60 @@ class _AddBankAccountPageState
 
           filled: true,
 
-          fillColor:
-          const Color(0xff111111),
+          fillColor: const Color(0xff111111),
 
-          contentPadding:
-          EdgeInsets.symmetric(
-            horizontal: 14.w,
-            vertical: 14,
-          ),
+          contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14),
 
           isDense: true,
 
           border: OutlineInputBorder(
-            borderRadius:
-            BorderRadius.circular(10.r),
-            borderSide: const BorderSide(
-              color: Color(0xff292929),
-            ),
+            borderRadius: BorderRadius.circular(10.r),
+            borderSide: const BorderSide(color: Color(0xff292929)),
           ),
 
-          enabledBorder:
-          OutlineInputBorder(
-            borderRadius:
-            BorderRadius.circular(10.r),
-            borderSide: const BorderSide(
-              color: Color(0xff292929),
-            ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10.r),
+            borderSide: const BorderSide(color: Color(0xff292929)),
           ),
 
-          focusedBorder:
-          OutlineInputBorder(
-            borderRadius:
-            BorderRadius.circular(10.r),
-            borderSide: const BorderSide(
-              color: Color(0xff3A3A3A),
-            ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10.r),
+            borderSide: const BorderSide(color: Color(0xff3A3A3A)),
           ),
 
-          errorBorder:
-          OutlineInputBorder(
-            borderRadius:
-            BorderRadius.circular(10.r),
-            borderSide: const BorderSide(
-              color: Color(0xffFF3B30),
-            ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10.r),
+            borderSide: const BorderSide(color: Color(0xffFF3B30)),
           ),
 
-          focusedErrorBorder:
-          OutlineInputBorder(
-            borderRadius:
-            BorderRadius.circular(10.r),
-            borderSide: const BorderSide(
-              color: Color(0xffFF3B30),
-            ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10.r),
+            borderSide: const BorderSide(color: Color(0xffFF3B30)),
           ),
 
-          errorStyle:
-          AppTypography.bodyMedium.copyWith(
+          errorStyle: AppTypography.bodyMedium.copyWith(
             color: const Color(0xffFF453A),
             fontSize: 9.5.sp,
           ),
         ),
 
-        items: _banks.map(
-              (bank) {
-            return DropdownMenuItem<String>(
-              value: bank,
-              child: Text(
-                bank,
-                maxLines: 1,
-                overflow:
-                TextOverflow.ellipsis,
-              ),
-            );
-          },
-        ).toList(),
+        items: _banks.map((bank) {
+          return DropdownMenuItem<String>(
+            value: bank,
+            child: Text(bank, maxLines: 1, overflow: TextOverflow.ellipsis),
+          );
+        }).toList(),
 
         onChanged: _isAdding
             ? null
             : (value) {
-          setState(() {
-            _selectedBank = value;
-          });
-        },
+                setState(() {
+                  _selectedBank = value;
+                });
+              },
 
         validator: (value) {
-          if (value == null ||
-              value.trim().isEmpty) {
+          if (value == null || value.trim().isEmpty) {
             return 'Please select a bank';
           }
 
@@ -794,62 +661,48 @@ class _AddBankAccountPageState
       top: false,
       child: Container(
         color: Colors.black,
-        padding: EdgeInsets.fromLTRB(
-          15.w,
-          10.h,
-          15.w,
-          15.h,
-        ),
+        padding: EdgeInsets.fromLTRB(15.w, 10.h, 15.w, 15.h),
         child: SizedBox(
           height: 39.h,
           width: double.infinity,
           child: ElevatedButton(
-            onPressed:
-            _isAdding ? null : _handleAdd,
+            onPressed: _isAdding ? null : _handleAdd,
             style: ElevatedButton.styleFrom(
-              backgroundColor:
-              const Color(0xffFF1D73),
+              backgroundColor: const Color(0xffFF1D73),
 
-              disabledBackgroundColor:
-              const Color(0xffFF1D73)
-                  .withValues(alpha: 0.65),
+              disabledBackgroundColor: const Color(
+                0xffFF1D73,
+              ).withValues(alpha: 0.65),
 
-              foregroundColor:
-              Colors.white,
+              foregroundColor: Colors.white,
 
               elevation: 0,
 
-              shadowColor:
-              Colors.transparent,
+              shadowColor: Colors.transparent,
 
-              shape:
-              RoundedRectangleBorder(
-                borderRadius:
-                BorderRadius.circular(
-                  10.r,
-                ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.r),
               ),
 
               padding: EdgeInsets.zero,
             ),
             child: _isAdding
                 ? SizedBox(
-              width: 19.w,
-              height: 19.w,
-              child:
-              const CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            )
+                    width: 19.w,
+                    height: 19.w,
+                    child: const CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
                 : Text(
-              _isEditMode ? 'Update' : 'Add',
-              style: AppTypography.bodyMedium.copyWith(
-                color: Colors.white,
-                fontSize: 12.5.sp,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+                    _isEditMode ? 'Update' : 'Add',
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: Colors.white,
+                      fontSize: 12.5.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
           ),
         ),
       ),
@@ -860,9 +713,7 @@ class _AddBankAccountPageState
   // VALIDATION
   // =========================================================
 
-  String? _validateName(
-      String? value,
-      ) {
+  String? _validateName(String? value) {
     final name = value?.trim() ?? '';
 
     if (name.isEmpty) {
@@ -876,11 +727,8 @@ class _AddBankAccountPageState
     return null;
   }
 
-  String? _validateAccountNumber(
-      String? value,
-      ) {
-    final accountNumber =
-        value?.trim() ?? '';
+  String? _validateAccountNumber(String? value) {
+    final accountNumber = value?.trim() ?? '';
 
     if (accountNumber.isEmpty) {
       return 'Account number is required';
@@ -893,11 +741,8 @@ class _AddBankAccountPageState
     return null;
   }
 
-  String? _validateRoutingNumber(
-      String? value,
-      ) {
-    final routingNumber =
-        value?.trim() ?? '';
+  String? _validateRoutingNumber(String? value) {
+    final routingNumber = value?.trim() ?? '';
 
     if (routingNumber.isEmpty) {
       return 'Routing number is required';
@@ -1132,31 +977,20 @@ class _AddBankAccountPageState
         return;
       }
 
-      if (_selectedBank == null ||
-          _selectedBank!.trim().isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Please select a bank',
-            ),
-          ),
-        );
+      if (_selectedBank == null || _selectedBank!.trim().isEmpty) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Please select a bank')));
         return;
       }
 
-      final name =
-      _nameController.text.trim();
+      final name = _nameController.text.trim();
 
-      final bank =
-      _selectedBank!.trim();
+      final bank = _selectedBank!.trim();
 
       if (name.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Account holder name is required',
-            ),
-          ),
+          const SnackBar(content: Text('Account holder name is required')),
         );
         return;
       }
@@ -1166,35 +1000,18 @@ class _AddBankAccountPageState
       });
 
       try {
-        final controller =
-        context.read<WalletController>();
+        final controller = context.read<WalletController>();
 
-        final int accountId =
-        int.parse(
-          widget.account.id.toString(),
-        );
+        final int accountId = int.parse(widget.account.id.toString());
 
-        debugPrint(
-          '================================',
-        );
-        debugPrint(
-          'UPDATE BANK ACCOUNT',
-        );
-        debugPrint(
-          'ID: $accountId',
-        );
-        debugPrint(
-          'Account Holder: $name',
-        );
-        debugPrint(
-          'Bank: $bank',
-        );
-        debugPrint(
-          '================================',
-        );
+        debugPrint('================================');
+        debugPrint('UPDATE BANK ACCOUNT');
+        debugPrint('ID: $accountId');
+        debugPrint('Account Holder: $name');
+        debugPrint('Bank: $bank');
+        debugPrint('================================');
 
-        final success =
-        await controller.updateLinkedAccount(
+        final success = await controller.updateLinkedAccount(
           id: accountId,
           accountHolderName: name,
           bankName: bank,
@@ -1211,11 +1028,7 @@ class _AddBankAccountPageState
 
         if (success) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Bank account updated successfully.',
-              ),
-            ),
+            const SnackBar(content: Text('Bank account updated successfully.')),
           );
 
           context.pop(true);
@@ -1224,17 +1037,12 @@ class _AddBankAccountPageState
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'Unable to update bank account.',
-            ),
-            backgroundColor:
-            Color(0xffD32F2F),
+            content: Text('Unable to update bank account.'),
+            backgroundColor: Color(0xffD32F2F),
           ),
         );
       } catch (e) {
-        debugPrint(
-          'Update Bank Account Error: $e',
-        );
+        debugPrint('Update Bank Account Error: $e');
 
         if (!mounted) {
           return;
@@ -1246,11 +1054,8 @@ class _AddBankAccountPageState
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              'Unable to update bank account: $e',
-            ),
-            backgroundColor:
-            const Color(0xffD32F2F),
+            content: Text('Unable to update bank account: $e'),
+            backgroundColor: const Color(0xffD32F2F),
           ),
         );
       }
@@ -1266,51 +1071,37 @@ class _AddBankAccountPageState
       return;
     }
 
-    if (_selectedBank == null ||
-        _selectedBank!.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Please select a bank',
-          ),
-        ),
-      );
+    if (_selectedBank == null || _selectedBank!.trim().isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please select a bank')));
       return;
     }
 
-    final name =
-    _nameController.text.trim();
+    final name = _nameController.text.trim();
 
-    final bank =
-    _selectedBank!.trim();
+    final bank = _selectedBank!.trim();
 
-    final accountNumber =
-    _accountNumberController.text.trim();
+    final accountNumber = _accountNumberController.text.trim();
 
-    final routingNumber =
-    _routingNumberController.text.trim();
+    final routingNumber = _routingNumberController.text.trim();
 
-    final address =
-    _addressController.text.trim();
+    final address = _addressController.text.trim();
 
     setState(() {
       _isAdding = true;
     });
 
     try {
-      final controller =
-      context.read<WalletController>();
+      final controller = context.read<WalletController>();
 
-      final success =
-      await controller.addLinkedAccount(
+      final success = await controller.addLinkedAccount(
         method: 'bank_transfer',
         accountHolderName: name,
         bankName: bank,
         accountNumber: accountNumber,
         routingNumber: routingNumber,
-        address: address.isEmpty
-            ? null
-            : address,
+        address: address.isEmpty ? null : address,
       );
 
       if (!mounted) {
@@ -1323,11 +1114,7 @@ class _AddBankAccountPageState
 
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Bank account added successfully.',
-            ),
-          ),
+          const SnackBar(content: Text('Bank account added successfully.')),
         );
 
         context.pop(true);
@@ -1336,17 +1123,12 @@ class _AddBankAccountPageState
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Unable to add bank account.',
-          ),
-          backgroundColor:
-          Color(0xffD32F2F),
+          content: Text('Unable to add bank account.'),
+          backgroundColor: Color(0xffD32F2F),
         ),
       );
     } catch (e) {
-      debugPrint(
-        'Add Bank Account Error: $e',
-      );
+      debugPrint('Add Bank Account Error: $e');
 
       if (!mounted) {
         return;
@@ -1358,11 +1140,8 @@ class _AddBankAccountPageState
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Unable to add bank account: $e',
-          ),
-          backgroundColor:
-          const Color(0xffD32F2F),
+          content: Text('Unable to add bank account: $e'),
+          backgroundColor: const Color(0xffD32F2F),
         ),
       );
     }

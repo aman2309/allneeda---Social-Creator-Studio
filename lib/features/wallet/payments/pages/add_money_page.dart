@@ -22,7 +22,6 @@ class AddMoneyPage extends StatefulWidget {
 }
 
 class _AddMoneyPageState extends State<AddMoneyPage> {
-
   @override
   void initState() {
     super.initState();
@@ -36,8 +35,6 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
     });
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return Consumer<WalletController>(
@@ -47,14 +44,10 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
 
           body: SafeArea(
             child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: 20.w,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   SizedBox(height: 12.h),
 
                   _header(),
@@ -84,22 +77,18 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
       },
     );
   }
+
   Widget _header() {
     return SizedBox(
       height: 36.h,
       child: Stack(
         alignment: Alignment.center,
         children: [
-
           Align(
             alignment: Alignment.centerLeft,
             child: GestureDetector(
               onTap: () => context.pop(),
-              child: Icon(
-                Icons.arrow_back,
-                color: Colors.white,
-                size: 24.w,
-              ),
+              child: Icon(Icons.arrow_back, color: Colors.white, size: 24.w),
             ),
           ),
 
@@ -116,17 +105,11 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
     );
   }
 
-  Widget _amountSection(
-      WalletController controller,
-      ) {
+  Widget _amountSection(WalletController controller) {
     return Column(
-      crossAxisAlignment:
-      CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
-        const PaymentSectionTitle(
-          title: "Select amount",
-        ),
+        const PaymentSectionTitle(title: "Select amount"),
 
         SizedBox(height: 18.h),
 
@@ -137,20 +120,16 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
             children: controller.quickAmounts
                 .map(
                   (e) => Padding(
-                padding: EdgeInsets.only(
-                  right: 8.w,
-                ),
-                child: AmountChip(
-                  amount: e,
-                  selected:
-                  controller.selectedAmount ==
-                      e,
-                  onTap: () {
-                    controller.selectQuickAmount(e);
-                  },
-                ),
-              ),
-            )
+                    padding: EdgeInsets.only(right: 8.w),
+                    child: AmountChip(
+                      amount: e,
+                      selected: controller.selectedAmount == e,
+                      onTap: () {
+                        controller.selectQuickAmount(e);
+                      },
+                    ),
+                  ),
+                )
                 .toList(),
           ),
         ),
@@ -158,31 +137,22 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
     );
   }
 
-  Widget _enterAmount(
-      WalletController controller,
-      ) {
+  Widget _enterAmount(WalletController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const PaymentSectionTitle(
-          title: "Enter amount",
-        ),
+        const PaymentSectionTitle(title: "Enter amount"),
 
         SizedBox(height: 14.h),
 
         Container(
           height: 60.h,
           width: double.infinity,
-          padding: EdgeInsets.symmetric(
-            horizontal: 22.w,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 22.w),
           decoration: BoxDecoration(
             color: const Color(0xFF171717),
             borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: const Color(0xFF2A2A2A),
-              width: 1,
-            ),
+            border: Border.all(color: const Color(0xFF2A2A2A), width: 1),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -199,25 +169,19 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
 
               SizedBox(width: 14.w),
 
-              Container(
-                width: 1,
-                height: 28.h,
-                color: const Color(0xFF4A4A4A),
-              ),
+              Container(width: 1, height: 28.h, color: const Color(0xFF4A4A4A)),
 
               SizedBox(width: 16.w),
 
               Expanded(
                 child: TextField(
                   controller: controller.amountController,
-                  keyboardType:
-                  const TextInputType.numberWithOptions(
+                  keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   onChanged: controller.onAmountChanged,
                   cursorColor: Colors.white,
-                  textAlignVertical:
-                  TextAlignVertical.center,
+                  textAlignVertical: TextAlignVertical.center,
                   style: AppTypography.bodyMedium.copyWith(
                     color: Colors.white,
                     fontSize: 24.sp,
@@ -231,8 +195,7 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                     focusedBorder: InputBorder.none,
                     contentPadding: EdgeInsets.zero,
                     hintText: "0.00",
-                    hintStyle:
-                    AppTypography.bodyMedium.copyWith(
+                    hintStyle: AppTypography.bodyMedium.copyWith(
                       color: const Color(0xFF6F6F6F),
                       fontSize: 24.sp,
                       fontWeight: FontWeight.w700,
@@ -247,9 +210,7 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
     );
   }
 
-  Widget _paymentMethods(
-      WalletController controller,
-      ) {
+  Widget _paymentMethods(WalletController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -268,9 +229,7 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
         if (controller.isPaymentMethodLoading)
           SizedBox(
             height: 120.h,
-            child: const Center(
-              child: CircularProgressIndicator(),
-            ),
+            child: const Center(child: CircularProgressIndicator()),
           )
         else if (controller.paymentMethods.isEmpty)
           Container(
@@ -282,9 +241,7 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
             ),
             child: Text(
               "No payment methods found",
-              style: AppTypography.bodyMedium.copyWith(
-                color: Colors.white54,
-              ),
+              style: AppTypography.bodyMedium.copyWith(color: Colors.white54),
             ),
           )
         else
@@ -293,14 +250,11 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
             physics: const NeverScrollableScrollPhysics(),
             itemCount: controller.paymentMethods.length,
             itemBuilder: (_, index) {
-              final item =
-              controller.paymentMethods[index];
+              final item = controller.paymentMethods[index];
 
               return PaymentMethodCard(
                 method: item,
-                selected:
-                controller.selectedPaymentMethod?.key ==
-                    item.key,
+                selected: controller.selectedPaymentMethod?.key == item.key,
                 onTap: () {
                   controller.selectPaymentMethod(item);
                 },
@@ -311,9 +265,7 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
     );
   }
 
-  Widget _nextButton(
-      WalletController controller,
-      ) {
+  Widget _nextButton(WalletController controller) {
     return Container(
       width: double.infinity,
       height: 52.h,
@@ -321,27 +273,24 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
         borderRadius: BorderRadius.circular(12.r),
         gradient: controller.canContinue
             ? const LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [
-            Color(0xff299FF1),
-            Color(0xffB33BC2),
-            Color(0xffF9246B),
-          ],
-        )
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  Color(0xff299FF1),
+                  Color(0xffB33BC2),
+                  Color(0xffF9246B),
+                ],
+              )
             : null,
-        color: controller.canContinue
-            ? null
-            : const Color(0xff2A2A2A),
+        color: controller.canContinue ? null : const Color(0xff2A2A2A),
         boxShadow: controller.canContinue
             ? [
-          BoxShadow(
-            color: const Color(0xffF9246B)
-                .withValues(alpha: .22),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ]
+                BoxShadow(
+                  color: const Color(0xffF9246B).withValues(alpha: .22),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ]
             : null,
       ),
       child: Material(
@@ -375,144 +324,133 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
           //     : null,
           onTap: controller.canContinue
               ? () async {
-            final profileProvider = Provider.of<ProfileProvider>(
-              context,
-              listen: false,
-            );
+                  final profileProvider = Provider.of<ProfileProvider>(
+                    context,
+                    listen: false,
+                  );
 
-            final userEmail =
-                profileProvider.userProfile?.email ??
-                    'customer@example.com';
+                  final userEmail =
+                      profileProvider.userProfile?.email ??
+                      'customer@example.com';
 
-            final createPaymentIntent =
-            di.sl<CreateStripePaymentIntent>();
+                  final createPaymentIntent = di
+                      .sl<CreateStripePaymentIntent>();
 
-            final createResult = await createPaymentIntent(
-              CreateStripePaymentIntentParams(
-                amount: controller.selectedAmount,
-                currency: 'USD',
-                customerEmail: userEmail,
-              ),
-            );
-
-            if (!mounted) return;
-
-            createResult.fold(
-                  (failure) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      failure.message ??
-                          'Failed to create payment intent',
-                    ),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-              },
-                  (paymentIntentResponse) async {
-                try {
-                  await Stripe.instance.initPaymentSheet(
-                    paymentSheetParameters:
-                    SetupPaymentSheetParameters(
-                      paymentIntentClientSecret:
-                      paymentIntentResponse
-                          .data.clientSecret,
-                      merchantDisplayName:
-                      'Mr. Amani',
-                      style: ThemeMode.system,
+                  final createResult = await createPaymentIntent(
+                    CreateStripePaymentIntentParams(
+                      amount: controller.selectedAmount,
+                      currency: 'USD',
+                      customerEmail: userEmail,
                     ),
                   );
 
-                  await Stripe.instance
-                      .presentPaymentSheet();
-                } on StripeException catch (e) {
-                  if (e.error.code !=
-                      FailureCode.Canceled &&
-                      mounted) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          e.error.message ??
-                              "Payment failed",
+                  if (!mounted) return;
+
+                  createResult.fold(
+                    (failure) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            failure.message ??
+                                'Failed to create payment intent',
+                          ),
+                          backgroundColor: Colors.red,
                         ),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                  }
-                  return;
-                } catch (_) {
-                  return;
+                      );
+                    },
+                    (paymentIntentResponse) async {
+                      try {
+                        await Stripe.instance.initPaymentSheet(
+                          paymentSheetParameters: SetupPaymentSheetParameters(
+                            paymentIntentClientSecret:
+                                paymentIntentResponse.data.clientSecret,
+                            merchantDisplayName: 'Mr. Amani',
+                            style: ThemeMode.system,
+                          ),
+                        );
+
+                        await Stripe.instance.presentPaymentSheet();
+                      } on StripeException catch (e) {
+                        if (e.error.code != FailureCode.Canceled && mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                e.error.message ?? "Payment failed",
+                              ),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                        return;
+                      } catch (_) {
+                        return;
+                      }
+
+                      if (!mounted) return;
+
+                      /// PAYMENT SUCCESS
+                      final initiateSuccess = await controller
+                          .initiateAddMoney();
+
+                      if (!mounted) return;
+
+                      if (!initiateSuccess) return;
+
+                      /// CONFIRM API
+                      final confirmSuccess = await controller.confirmAddMoney();
+
+                      if (!mounted) return;
+
+                      if (!confirmSuccess) return;
+
+                      /// Refresh profile (optional)
+                      profileProvider.invalidateProfileCache();
+                      await profileProvider.fetchUserProfileFromAPI(
+                        forceRefresh: true,
+                      );
+
+                      if (!mounted) return;
+
+                      /// Success Screen
+                      context.push(
+                        AppRoutes.addMoneySuccess,
+                        extra: controller.confirmResponse,
+                      );
+                    },
+                  );
                 }
-
-                if (!mounted) return;
-
-                /// PAYMENT SUCCESS
-                final initiateSuccess =
-                await controller.initiateAddMoney();
-
-                if (!mounted) return;
-
-                if (!initiateSuccess) return;
-
-                /// CONFIRM API
-                final confirmSuccess =
-                await controller.confirmAddMoney();
-
-                if (!mounted) return;
-
-                if (!confirmSuccess) return;
-
-                /// Refresh profile (optional)
-                profileProvider.invalidateProfileCache();
-                await profileProvider
-                    .fetchUserProfileFromAPI(
-                  forceRefresh: true,
-                );
-
-                if (!mounted) return;
-
-                /// Success Screen
-                context.push(
-                  AppRoutes.addMoneySuccess,
-                  extra: controller.confirmResponse,
-                );
-              },
-            );
-          }
               : null,
           child: Center(
             child: controller.isInitiateAddMoneyLoading
                 ? const SizedBox(
-              height: 22,
-              width: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            )
+                    height: 22,
+                    width: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
                 : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  "Next",
-                  style:
-                  AppTypography.bodyMedium.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 18.sp,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        "Next",
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 18.sp,
+                        ),
+                      ),
+
+                      SizedBox(width: 10.w),
+
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        color: Colors.white,
+                        size: 24.w,
+                      ),
+                    ],
                   ),
-                ),
-
-                SizedBox(width: 10.w),
-
-                Icon(
-                  Icons.arrow_forward_rounded,
-                  color: Colors.white,
-                  size: 24.w,
-                ),
-              ],
-            ),
           ),
         ),
       ),

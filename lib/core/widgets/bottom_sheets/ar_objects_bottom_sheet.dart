@@ -283,7 +283,7 @@ class _ArObjectsBottomSheetState extends State<ArObjectsBottomSheet> {
               color: const Color(0xFF111111),
               boxShadow: [
                 BoxShadow(
-                    color: const Color(0xFF696969).withValues(alpha: 0.3),
+                  color: const Color(0xFF696969).withValues(alpha: 0.3),
                   offset: Offset(0, 1.h),
                   blurRadius: 0,
                 ),

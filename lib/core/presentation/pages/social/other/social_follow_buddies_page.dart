@@ -1080,7 +1080,9 @@ class _FriendSuggestionItem extends StatefulWidget {
     required this.isFollowed,
     required this.isExpanded,
     this.friendsWidget,
-  }) : rejectLabel = 'Remove', acceptLabel = 'Follow', showRemoveButton = true;
+  }) : rejectLabel = 'Remove',
+       acceptLabel = 'Follow',
+       showRemoveButton = true;
 
   final String name;
   final String? userImage;

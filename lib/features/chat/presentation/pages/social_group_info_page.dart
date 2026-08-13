@@ -83,7 +83,8 @@ class SocialGroupInfoPage extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  if ((conversation?.groupDescription ?? args.description).isNotEmpty) ...[
+                  if ((conversation?.groupDescription ?? args.description)
+                      .isNotEmpty) ...[
                     SizedBox(height: 6.h),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 40.w),

@@ -15,9 +15,7 @@ class WithdrawAccountModel {
     required this.isDefault,
   });
 
-  factory WithdrawAccountModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory WithdrawAccountModel.fromJson(Map<String, dynamic> json) {
     return WithdrawAccountModel(
       id: json["id"] ?? 0,
       method: json["method"] ?? "",

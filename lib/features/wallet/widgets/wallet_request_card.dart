@@ -2,13 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
-
 class WalletRequestCard extends StatelessWidget {
-  const WalletRequestCard({
-    super.key,
-    required this.count,
-    this.onTap,
-  });
+  const WalletRequestCard({super.key, required this.count, this.onTap});
 
   final int count;
   final VoidCallback? onTap;
@@ -22,15 +17,11 @@ class WalletRequestCard extends StatelessWidget {
         onTap: onTap,
         child: Container(
           height: 64.h,
-          padding: EdgeInsets.symmetric(
-            horizontal: 18.w,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 18.w),
           decoration: BoxDecoration(
             color: const Color(0xff171717),
             borderRadius: BorderRadius.circular(22.r),
-            border: Border.all(
-              color: const Color(0xff303030),
-            ),
+            border: Border.all(color: const Color(0xff303030)),
           ),
           child: Row(
             children: [
@@ -75,11 +66,7 @@ class WalletRequestCard extends StatelessWidget {
 
               const Spacer(),
 
-              Icon(
-                Icons.arrow_forward,
-                color: Colors.white,
-                size: 24.w,
-              ),
+              Icon(Icons.arrow_forward, color: Colors.white, size: 24.w),
             ],
           ),
         ),

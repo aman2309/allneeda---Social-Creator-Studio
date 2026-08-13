@@ -28,7 +28,8 @@ class _MockLiveStreamingRepository extends Mock
 /// unreliable in practice. A real class with real fields is simpler to
 /// reason about and only needs the one stream this test actually drives.
 class _FakeLiveSocketService implements LiveSocketService {
-  final StreamController<List<LiveCoHostJoinedEvent>> _participantsSnapshotController =
+  final StreamController<List<LiveCoHostJoinedEvent>>
+  _participantsSnapshotController =
       StreamController<List<LiveCoHostJoinedEvent>>.broadcast();
 
   void emitParticipantsSnapshot(List<LiveCoHostJoinedEvent> snapshot) {
@@ -50,7 +51,10 @@ class _FakeLiveSocketService implements LiveSocketService {
   Future<void> leaveLive() async {}
 
   @override
-  Future<void> connect({required String baseUrl, required String accessToken}) async {}
+  Future<void> connect({
+    required String baseUrl,
+    required String accessToken,
+  }) async {}
 
   @override
   Future<LiveSocketAck> notifyCoHostJoined({
@@ -113,13 +117,17 @@ class _FakeLiveSocketService implements LiveSocketService {
   Stream<LiveGuestLimitUpdatedEvent> get guestLimitUpdated =>
       const Stream.empty();
   @override
-  Stream<LiveSocketConnectionState> get connectionStatus => const Stream.empty();
+  Stream<LiveSocketConnectionState> get connectionStatus =>
+      const Stream.empty();
   @override
-  Stream<LiveGuestRequestEvent> get guestRequestReceived => const Stream.empty();
+  Stream<LiveGuestRequestEvent> get guestRequestReceived =>
+      const Stream.empty();
   @override
-  Stream<LiveGuestAcceptedEvent> get guestRequestAccepted => const Stream.empty();
+  Stream<LiveGuestAcceptedEvent> get guestRequestAccepted =>
+      const Stream.empty();
   @override
-  Stream<LiveGuestRejectedEvent> get guestRequestRejected => const Stream.empty();
+  Stream<LiveGuestRejectedEvent> get guestRequestRejected =>
+      const Stream.empty();
   @override
   Stream<LiveCoHostJoinedEvent> get coHostJoined => const Stream.empty();
   @override
@@ -127,7 +135,8 @@ class _FakeLiveSocketService implements LiveSocketService {
   @override
   Stream<String> get coHostRemoved => const Stream.empty();
   @override
-  Stream<LiveCoHostMediaStateEvent> get coHostMediaState => const Stream.empty();
+  Stream<LiveCoHostMediaStateEvent> get coHostMediaState =>
+      const Stream.empty();
   @override
   Stream<Map<String, dynamic>> get guestInviteReceived => const Stream.empty();
   @override
@@ -135,11 +144,14 @@ class _FakeLiveSocketService implements LiveSocketService {
   @override
   Stream<Map<String, dynamic>> get guestInviteDeclined => const Stream.empty();
   @override
-  Stream<Map<String, dynamic>> get moderatorInviteReceived => const Stream.empty();
+  Stream<Map<String, dynamic>> get moderatorInviteReceived =>
+      const Stream.empty();
   @override
-  Stream<Map<String, dynamic>> get moderatorInviteAccepted => const Stream.empty();
+  Stream<Map<String, dynamic>> get moderatorInviteAccepted =>
+      const Stream.empty();
   @override
-  Stream<Map<String, dynamic>> get moderatorInviteDeclined => const Stream.empty();
+  Stream<Map<String, dynamic>> get moderatorInviteDeclined =>
+      const Stream.empty();
   @override
   Stream<Map<String, dynamic>> get moderatorAdded => const Stream.empty();
 }
@@ -189,17 +201,20 @@ void main() {
       await socketService.closeStreams();
     });
 
-    test('a snapshot with a genuinely new participant notifies once and adds it', () async {
-      var notifyCount = 0;
-      provider.addListener(() => notifyCount++);
+    test(
+      'a snapshot with a genuinely new participant notifies once and adds it',
+      () async {
+        var notifyCount = 0;
+        provider.addListener(() => notifyCount++);
 
-      socketService.emitParticipantsSnapshot([_snapshotEntry()]);
-      await Future<void>.delayed(Duration.zero);
+        socketService.emitParticipantsSnapshot([_snapshotEntry()]);
+        await Future<void>.delayed(Duration.zero);
 
-      expect(provider.participants, hasLength(1));
-      expect(provider.participants.single.appUserId, 'cohost-1');
-      expect(notifyCount, 1);
-    });
+        expect(provider.participants, hasLength(1));
+        expect(provider.participants.single.appUserId, 'cohost-1');
+        expect(notifyCount, 1);
+      },
+    );
 
     test(
       'repeating the exact same snapshot does not notify again (the equality-driven dedup)',
@@ -228,34 +243,50 @@ void main() {
       },
     );
 
-    test('a snapshot with an actual field change (camera toggled) notifies and updates', () async {
-      socketService.emitParticipantsSnapshot([_snapshotEntry(cameraEnabled: true)]);
-      await Future<void>.delayed(Duration.zero);
-      expect(provider.participants.single.isCameraEnabled, isTrue);
+    test(
+      'a snapshot with an actual field change (camera toggled) notifies and updates',
+      () async {
+        socketService.emitParticipantsSnapshot([
+          _snapshotEntry(cameraEnabled: true),
+        ]);
+        await Future<void>.delayed(Duration.zero);
+        expect(provider.participants.single.isCameraEnabled, isTrue);
 
-      var notifyCount = 0;
-      provider.addListener(() => notifyCount++);
+        var notifyCount = 0;
+        provider.addListener(() => notifyCount++);
 
-      socketService.emitParticipantsSnapshot([_snapshotEntry(cameraEnabled: false)]);
-      await Future<void>.delayed(Duration.zero);
+        socketService.emitParticipantsSnapshot([
+          _snapshotEntry(cameraEnabled: false),
+        ]);
+        await Future<void>.delayed(Duration.zero);
 
-      expect(notifyCount, 1, reason: 'a real field change must still notify exactly once');
-      expect(provider.participants.single.isCameraEnabled, isFalse);
-    });
+        expect(
+          notifyCount,
+          1,
+          reason: 'a real field change must still notify exactly once',
+        );
+        expect(provider.participants.single.isCameraEnabled, isFalse);
+      },
+    );
 
-    test('a snapshot removing a participant notifies and shrinks the list', () async {
-      socketService.emitParticipantsSnapshot([_snapshotEntry(agoraUid: 2001)]);
-      await Future<void>.delayed(Duration.zero);
-      expect(provider.participants, hasLength(1));
+    test(
+      'a snapshot removing a participant notifies and shrinks the list',
+      () async {
+        socketService.emitParticipantsSnapshot([
+          _snapshotEntry(agoraUid: 2001),
+        ]);
+        await Future<void>.delayed(Duration.zero);
+        expect(provider.participants, hasLength(1));
 
-      var notifyCount = 0;
-      provider.addListener(() => notifyCount++);
+        var notifyCount = 0;
+        provider.addListener(() => notifyCount++);
 
-      socketService.emitParticipantsSnapshot(const []);
-      await Future<void>.delayed(Duration.zero);
+        socketService.emitParticipantsSnapshot(const []);
+        await Future<void>.delayed(Duration.zero);
 
-      expect(provider.participants, isEmpty);
-      expect(notifyCount, 1);
-    });
+        expect(provider.participants, isEmpty);
+        expect(notifyCount, 1);
+      },
+    );
   });
 }

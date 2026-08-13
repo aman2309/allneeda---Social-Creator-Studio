@@ -53,7 +53,10 @@ class StatisticsGraphWidget extends StatelessWidget {
         horizontalInterval: 20,
 
         getDrawingHorizontalLine: (value) {
-          return FlLine(color: Colors.white.withValues(alpha: .06), strokeWidth: 1);
+          return FlLine(
+            color: Colors.white.withValues(alpha: .06),
+            strokeWidth: 1,
+          );
         },
       ),
 

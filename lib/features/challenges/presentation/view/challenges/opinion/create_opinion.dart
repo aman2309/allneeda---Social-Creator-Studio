@@ -74,11 +74,8 @@ class _CreateOpinionState extends State<CreateOpinion> {
   /// Location from Add Location flow (address for display)
   String? _location;
 
-
-
   List<Friend> _taggedFriends = [];
   final Dio _dio = Dio();
-
 
   final List<String> _hashtags = [];
   final List<String> _links = [];
@@ -976,10 +973,9 @@ class _CreateOpinionState extends State<CreateOpinion> {
         .toList();
   }
 
-
   /// Safe cross-post publish (no [BuildContext] — for use after navigation).
-        Future<void> publishCrossPostInBackground({
-          required List<Map<String, String>> targets,
+  Future<void> publishCrossPostInBackground({
+    required List<Map<String, String>> targets,
     required String caption,
     required String title,
     required List<SelectedVideo> videosForUpload,
@@ -1004,7 +1000,6 @@ class _CreateOpinionState extends State<CreateOpinion> {
       videoLocalOrRemotePath: videoPath.isEmpty ? null : videoPath,
     );
   }
-
 
   late List<TextEditingController> optionControllers;
 
@@ -1037,16 +1032,13 @@ class _CreateOpinionState extends State<CreateOpinion> {
     controller.coverImage.value = details.coverImage ?? "";
 
     /// CAPTION
-    controller.opinionCaptionController.text =
-        details.caption ?? "";
+    controller.opinionCaptionController.text = details.caption ?? "";
 
     /// HASHTAG
-    controller.opinionHashtagController.text =
-        details.hashtag ?? "";
+    controller.opinionHashtagController.text = details.hashtag ?? "";
 
     /// LOCATION
     _location = details.location;
-
 
     /// OPTIONS
     for (final controller in optionControllers) {
@@ -1057,11 +1049,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
     if (details.options.isNotEmpty) {
       for (final item in details.options) {
-        optionControllers.add(
-          TextEditingController(
-            text: item.text,
-          ),
-        );
+        optionControllers.add(TextEditingController(text: item.text));
       }
     } else {
       optionControllers.add(TextEditingController());
@@ -1072,7 +1060,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
     if (details.duration != null) {
       try {
         final item = controller.durationItems.firstWhere(
-              (e) => e["value"] == details.duration,
+          (e) => e["value"] == details.duration,
         );
 
         controller.selectDuration(item);
@@ -1091,20 +1079,19 @@ class _CreateOpinionState extends State<CreateOpinion> {
         break;
 
       default:
-        controller.postPrivacy.value =
-            PostPrivacy.everyone;
+        controller.postPrivacy.value = PostPrivacy.everyone;
     }
 
     /// MORE OPTIONS
     controller.moreOptions.value = PostMoreOptions(
       allowComments: details.allowComments,
       allowReuse: details.allowReuse,
-      aiGeneratedContent:
-      details.aiGeneratedContent,
+      aiGeneratedContent: details.aiGeneratedContent,
     );
 
     setState(() {});
   }
+
   @override
   void dispose() {
     _dio.close();
@@ -1808,9 +1795,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
                       .map((e) => e.text.trim())
                       .toList(),
 
-                  mention: _taggedFriends
-                      .map((e) => e.fullName)
-                      .join(", "),
+                  mention: _taggedFriends.map((e) => e.fullName).join(", "),
 
                   link: _links.join(", "),
                 );
@@ -1856,8 +1841,8 @@ class _CreateOpinionState extends State<CreateOpinion> {
                       },
                     ),
                     GetBuilder<ValidationController>(
-          tag: "opinion_challenge_validation",
-          builder: (_) {
+                      tag: "opinion_challenge_validation",
+                      builder: (_) {
                         return ValidationText(error: validation.errors.image);
                       },
                     ),

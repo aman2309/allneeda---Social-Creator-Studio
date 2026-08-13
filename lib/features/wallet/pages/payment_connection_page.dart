@@ -5,13 +5,8 @@ import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/wallet/controller/wallet_controller.dart';
 import 'package:provider/provider.dart';
 
-
 class PaymentConnectionPage extends StatefulWidget {
-  const PaymentConnectionPage({
-    super.key,
-    required this.method,
-    this.email,
-  });
+  const PaymentConnectionPage({super.key, required this.method, this.email});
 
   /// Supported values:
   /// paypal
@@ -23,12 +18,10 @@ class PaymentConnectionPage extends StatefulWidget {
   final String? email;
 
   @override
-  State<PaymentConnectionPage> createState() =>
-      _PaymentConnectionPageState();
+  State<PaymentConnectionPage> createState() => _PaymentConnectionPageState();
 }
 
-class _PaymentConnectionPageState
-    extends State<PaymentConnectionPage> {
+class _PaymentConnectionPageState extends State<PaymentConnectionPage> {
   late final TextEditingController _emailController;
 
   late final FocusNode _emailFocusNode;
@@ -123,9 +116,7 @@ class _PaymentConnectionPageState
   void initState() {
     super.initState();
 
-    _emailController = TextEditingController(
-      text: widget.email ?? '',
-    );
+    _emailController = TextEditingController(text: widget.email ?? '');
 
     _emailFocusNode = FocusNode();
 
@@ -141,8 +132,7 @@ class _PaymentConnectionPageState
   Future<void> _loadConnectionState() async {
     if (!mounted) return;
 
-    final controller =
-    context.read<WalletController>();
+    final controller = context.read<WalletController>();
 
     try {
       // Refresh summary so connected state is always current.
@@ -150,19 +140,14 @@ class _PaymentConnectionPageState
 
       if (!mounted) return;
 
-      final connected =
-      controller.isPaymentMethodConnected(
-        _method,
-      );
+      final connected = controller.isPaymentMethodConnected(_method);
 
       setState(() {
         _isEnabled = connected;
         _isInitialLoading = false;
       });
     } catch (e) {
-      debugPrint(
-        'Payment connection state error: $e',
-      );
+      debugPrint('Payment connection state error: $e');
 
       if (!mounted) return;
 
@@ -183,9 +168,7 @@ class _PaymentConnectionPageState
       return false;
     }
 
-    return RegExp(
-      r'^[\w\.-]+@[\w\.-]+\.\w+$',
-    ).hasMatch(email);
+    return RegExp(r'^[\w\.-]+@[\w\.-]+\.\w+$').hasMatch(email);
   }
 
   // =========================================================
@@ -198,37 +181,25 @@ class _PaymentConnectionPageState
     final email = _emailController.text.trim();
 
     if (!_isValidEmail(email)) {
-      _showMessage(
-        'Please enter a valid email address.',
-      );
+      _showMessage('Please enter a valid email address.');
       return;
     }
 
-    final controller =
-    context.read<WalletController>();
+    final controller = context.read<WalletController>();
 
     bool success = false;
 
     switch (_method) {
       case 'paypal':
-        success =
-        await controller.connectPaypal(
-          email: email,
-        );
+        success = await controller.connectPaypal(email: email);
         break;
 
       case 'apple_pay':
-        success =
-        await controller.connectApplePay(
-          email: email,
-        );
+        success = await controller.connectApplePay(email: email);
         break;
 
       case 'google_pay':
-        success =
-        await controller.connectGooglePay(
-          email: email,
-        );
+        success = await controller.connectGooglePay(email: email);
         break;
     }
 
@@ -239,17 +210,13 @@ class _PaymentConnectionPageState
         _isEnabled = true;
       });
 
-      _showMessage(
-        '$_methodName connected successfully.',
-        success: true,
-      );
+      _showMessage('$_methodName connected successfully.', success: true);
 
       return;
     }
 
     _showMessage(
-      controller.paymentConnectionError ??
-          'Unable to connect $_methodName.',
+      controller.paymentConnectionError ?? 'Unable to connect $_methodName.',
     );
   }
 
@@ -291,57 +258,38 @@ class _PaymentConnectionPageState
   // =========================================================
 
   Future<void> _showDisconnectDialog() async {
-    final bool? confirmed =
-    await showDialog<bool>(
+    final bool? confirmed = await showDialog<bool>(
       context: context,
       barrierDismissible: true,
       builder: (dialogContext) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding:
-          EdgeInsets.symmetric(
-            horizontal: 30.w,
-          ),
+          insetPadding: EdgeInsets.symmetric(horizontal: 30.w),
           child: Container(
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(
-              18.w,
-              22.h,
-              18.w,
-              18.h,
-            ),
+            padding: EdgeInsets.fromLTRB(18.w, 22.h, 18.w, 18.h),
             decoration: BoxDecoration(
               color: Colors.black,
-              borderRadius:
-              BorderRadius.circular(18.r),
-              border: Border.all(
-                color:
-                const Color(0xff242424),
-              ),
+              borderRadius: BorderRadius.circular(18.r),
+              border: Border.all(color: const Color(0xff242424)),
             ),
             child: Column(
-              mainAxisSize:
-              MainAxisSize.min,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 // ------------------------------------------------
                 // DISCONNECT ICON
                 // ------------------------------------------------
-
                 Container(
                   width: 58.w,
                   height: 58.w,
-                  decoration:
-                  BoxDecoration(
-                    color:
-                    const Color(0xff321717),
+                  decoration: BoxDecoration(
+                    color: const Color(0xff321717),
                     shape: BoxShape.circle,
                   ),
-                  alignment:
-                  Alignment.center,
+                  alignment: Alignment.center,
                   child: Icon(
                     Icons.link_off_rounded,
-                    color:
-                    const Color(0xffff3f3f),
+                    color: const Color(0xffff3f3f),
                     size: 30.w,
                   ),
                 ),
@@ -351,19 +299,14 @@ class _PaymentConnectionPageState
                 // ------------------------------------------------
                 // TITLE
                 // ------------------------------------------------
-
                 Text(
                   'Disconnect Allneeda from your '
-                      '$_methodName account ?',
-                  textAlign:
-                  TextAlign.center,
-                  style:
-                  AppTypography.bodyMedium
-                      .copyWith(
+                  '$_methodName account ?',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium.copyWith(
                     color: Colors.white,
                     fontSize: 16.sp,
-                    fontWeight:
-                    FontWeight.w700,
+                    fontWeight: FontWeight.w700,
                     height: 1.25,
                   ),
                 ),
@@ -373,20 +316,14 @@ class _PaymentConnectionPageState
                 // ------------------------------------------------
                 // DESCRIPTION
                 // ------------------------------------------------
-
                 Text(
                   'You won’t be able to transfer or '
-                      'receive money through $_methodName anymore.',
-                  textAlign:
-                  TextAlign.center,
-                  style:
-                  AppTypography.bodyMedium
-                      .copyWith(
-                    color:
-                    Colors.white54,
+                  'receive money through $_methodName anymore.',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: Colors.white54,
                     fontSize: 12.sp,
-                    fontWeight:
-                    FontWeight.w400,
+                    fontWeight: FontWeight.w400,
                     height: 1.35,
                   ),
                 ),
@@ -396,25 +333,15 @@ class _PaymentConnectionPageState
                 // ------------------------------------------------
                 // BUTTONS
                 // ------------------------------------------------
-
                 Row(
                   children: [
                     Expanded(
-                      child:
-                      _dialogButton(
+                      child: _dialogButton(
                         title: 'Cancel',
-                        backgroundColor:
-                        const Color(
-                          0xff151515,
-                        ),
-                        borderColor:
-                        const Color(
-                          0xff303030,
-                        ),
+                        backgroundColor: const Color(0xff151515),
+                        borderColor: const Color(0xff303030),
                         onTap: () {
-                          Navigator.of(
-                            dialogContext,
-                          ).pop(false);
+                          Navigator.of(dialogContext).pop(false);
                         },
                       ),
                     ),
@@ -422,21 +349,12 @@ class _PaymentConnectionPageState
                     SizedBox(width: 10.w),
 
                     Expanded(
-                      child:
-                      _dialogButton(
+                      child: _dialogButton(
                         title: 'Disconnect',
-                        backgroundColor:
-                        const Color(
-                          0xffff403b,
-                        ),
-                        borderColor:
-                        const Color(
-                          0xffff403b,
-                        ),
+                        backgroundColor: const Color(0xffff403b),
+                        borderColor: const Color(0xffff403b),
                         onTap: () {
-                          Navigator.of(
-                            dialogContext,
-                          ).pop(true);
+                          Navigator.of(dialogContext).pop(true);
                         },
                       ),
                     ),
@@ -467,8 +385,7 @@ class _PaymentConnectionPageState
   // =========================================================
 
   Future<void> _disconnectPayment() async {
-    final email =
-    _emailController.text.trim();
+    final email = _emailController.text.trim();
 
     if (email.isEmpty) {
       setState(() {
@@ -478,31 +395,21 @@ class _PaymentConnectionPageState
       return;
     }
 
-    final controller =
-    context.read<WalletController>();
+    final controller = context.read<WalletController>();
 
     bool success = false;
 
     switch (_method) {
       case 'paypal':
-        success =
-        await controller.disconnectPaypal(
-          email: email,
-        );
+        success = await controller.disconnectPaypal(email: email);
         break;
 
       case 'apple_pay':
-        success =
-        await controller.disconnectApplePay(
-          email: email,
-        );
+        success = await controller.disconnectApplePay(email: email);
         break;
 
       case 'google_pay':
-        success =
-        await controller.disconnectGooglePay(
-          email: email,
-        );
+        success = await controller.disconnectGooglePay(email: email);
         break;
     }
 
@@ -513,10 +420,7 @@ class _PaymentConnectionPageState
         _isEnabled = false;
       });
 
-      _showMessage(
-        '$_methodName disconnected.',
-        success: true,
-      );
+      _showMessage('$_methodName disconnected.', success: true);
 
       return;
     }
@@ -526,8 +430,7 @@ class _PaymentConnectionPageState
     });
 
     _showMessage(
-      controller.paymentConnectionError ??
-          'Unable to disconnect $_methodName.',
+      controller.paymentConnectionError ?? 'Unable to disconnect $_methodName.',
     );
   }
 
@@ -545,32 +448,22 @@ class _PaymentConnectionPageState
       height: 46.h,
       child: Material(
         color: backgroundColor,
-        borderRadius:
-        BorderRadius.circular(10.r),
+        borderRadius: BorderRadius.circular(10.r),
         child: InkWell(
           onTap: onTap,
-          borderRadius:
-          BorderRadius.circular(10.r),
+          borderRadius: BorderRadius.circular(10.r),
           child: Container(
-            alignment:
-            Alignment.center,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              borderRadius:
-              BorderRadius.circular(10.r),
-              border: Border.all(
-                color: borderColor,
-                width: 1,
-              ),
+              borderRadius: BorderRadius.circular(10.r),
+              border: Border.all(color: borderColor, width: 1),
             ),
             child: Text(
               title,
-              style:
-              AppTypography.bodyMedium
-                  .copyWith(
+              style: AppTypography.bodyMedium.copyWith(
                 color: Colors.white,
                 fontSize: 13.sp,
-                fontWeight:
-                FontWeight.w500,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -594,96 +487,64 @@ class _PaymentConnectionPageState
             // =================================================
             // TOP LEFT STAR
             // =================================================
-
             Positioned(
               left: 54.w,
               top: 45.h,
-              child: _star(
-                color:
-                const Color(0xffffd600),
-                size: 14.w,
-              ),
+              child: _star(color: const Color(0xffffd600), size: 14.w),
             ),
 
             // =================================================
             // TOP CENTER LEFT
             // =================================================
-
             Positioned(
               left: 84.w,
               top: 24.h,
-              child: _star(
-                color:
-                const Color(0xffff1d73),
-                size: 11.w,
-              ),
+              child: _star(color: const Color(0xffff1d73), size: 11.w),
             ),
 
             // =================================================
             // TOP RIGHT
             // =================================================
-
             Positioned(
               right: 62.w,
               top: 28.h,
-              child: _star(
-                color:
-                const Color(0xff00c2e8),
-                size: 12.w,
-              ),
+              child: _star(color: const Color(0xff00c2e8), size: 12.w),
             ),
 
             // =================================================
             // RIGHT ORANGE STAR
             // =================================================
-
             Positioned(
               right: 38.w,
               top: 50.h,
-              child: _star(
-                color:
-                const Color(0xffff8a00),
-                size: 13.w,
-              ),
+              child: _star(color: const Color(0xffff8a00), size: 13.w),
             ),
 
             // =================================================
             // LEFT PURPLE STAR
             // =================================================
-
             Positioned(
               left: 76.w,
               top: 75.h,
-              child: _star(
-                color:
-                const Color(0xffa847ff),
-                size: 16.w,
-              ),
+              child: _star(color: const Color(0xffa847ff), size: 16.w),
             ),
 
             // =================================================
             // RIGHT GREEN STAR
             // =================================================
-
             Positioned(
               right: 66.w,
               top: 76.h,
-              child: _star(
-                color:
-                const Color(0xff39b54a),
-                size: 16.w,
-              ),
+              child: _star(color: const Color(0xff39b54a), size: 16.w),
             ),
 
             // =================================================
             // METHOD LOGO
             // =================================================
-
             Container(
               width: 92.w,
               height: 92.w,
-              alignment:
-              Alignment.center,
+              alignment: Alignment.center,
               child: Image.asset(
                 _methodImage,
                 width: 88.w,
@@ -701,15 +562,8 @@ class _PaymentConnectionPageState
   // STAR
   // =========================================================
 
-  Widget _star({
-    required Color color,
-    required double size,
-  }) {
-    return Icon(
-      Icons.star,
-      color: color,
-      size: size,
-    );
+  Widget _star({required Color color, required double size}) {
+    return Icon(Icons.star, color: color, size: size);
   }
 
   // =========================================================
@@ -718,30 +572,17 @@ class _PaymentConnectionPageState
 
   Widget _buildStatus() {
     return Container(
-      padding:
-      EdgeInsets.symmetric(
-        horizontal: 14.w,
-        vertical: 7.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
       decoration: BoxDecoration(
-        borderRadius:
-        BorderRadius.circular(30.r),
-        border: Border.all(
-          color:
-          const Color(0xff1e9b45),
-          width: 1,
-        ),
+        borderRadius: BorderRadius.circular(30.r),
+        border: Border.all(color: const Color(0xff1e9b45), width: 1),
       ),
       child: Text(
         'Connected',
-        style:
-        AppTypography.bodyMedium
-            .copyWith(
-          color:
-          const Color(0xff36c759),
+        style: AppTypography.bodyMedium.copyWith(
+          color: const Color(0xff36c759),
           fontSize: 12.sp,
-          fontWeight:
-          FontWeight.w500,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );
@@ -753,21 +594,17 @@ class _PaymentConnectionPageState
 
   Widget _buildEmailSection() {
     return Column(
-      crossAxisAlignment:
-      CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             Expanded(
               child: Text(
                 'Email address',
-                style:
-                AppTypography.bodyMedium
-                    .copyWith(
+                style: AppTypography.bodyMedium.copyWith(
                   color: Colors.white,
                   fontSize: 15.sp,
-                  fontWeight:
-                  FontWeight.w700,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -775,28 +612,14 @@ class _PaymentConnectionPageState
             // =================================================
             // FIGMA SWITCH
             // =================================================
-
             Switch.adaptive(
               value: _isEnabled,
-              onChanged:
-              _isInitialLoading
-                  ? null
-                  : _onToggle,
-              activeColor:
-              Colors.white,
-              activeTrackColor:
-              const Color(
-                0xff32d74b,
-              ),
-              inactiveThumbColor:
-              Colors.white,
-              inactiveTrackColor:
-              const Color(
-                0xff4a4a4a,
-              ),
-              materialTapTargetSize:
-              MaterialTapTargetSize
-                  .shrinkWrap,
+              onChanged: _isInitialLoading ? null : _onToggle,
+              activeColor: Colors.white,
+              activeTrackColor: const Color(0xff32d74b),
+              inactiveThumbColor: Colors.white,
+              inactiveTrackColor: const Color(0xff4a4a4a),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ],
         ),
@@ -805,14 +628,11 @@ class _PaymentConnectionPageState
 
         Text(
           'Enter the email address associated with your '
-              '$_methodName account.',
-          style:
-          AppTypography.bodyMedium
-              .copyWith(
+          '$_methodName account.',
+          style: AppTypography.bodyMedium.copyWith(
             color: Colors.white54,
             fontSize: 11.sp,
-            fontWeight:
-            FontWeight.w400,
+            fontWeight: FontWeight.w400,
             height: 1.3,
           ),
         ),
@@ -822,70 +642,37 @@ class _PaymentConnectionPageState
         // =====================================================
         // EMAIL FIELD
         // =====================================================
-
         Container(
           height: 48.h,
           decoration: BoxDecoration(
-            color:
-            const Color(0xff171717),
-            borderRadius:
-            BorderRadius.circular(
-              11.r,
-            ),
-            border: Border.all(
-              color:
-              const Color(0xff2a2a2a),
-              width: 1,
-            ),
+            color: const Color(0xff171717),
+            borderRadius: BorderRadius.circular(11.r),
+            border: Border.all(color: const Color(0xff2a2a2a), width: 1),
           ),
           child: TextField(
-            controller:
-            _emailController,
-            focusNode:
-            _emailFocusNode,
-            keyboardType:
-            TextInputType.emailAddress,
-            textInputAction:
-            TextInputAction.done,
+            controller: _emailController,
+            focusNode: _emailFocusNode,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.done,
             autocorrect: false,
-            enableSuggestions:
-            false,
-            style:
-            AppTypography.bodyMedium
-                .copyWith(
+            enableSuggestions: false,
+            style: AppTypography.bodyMedium.copyWith(
               color: Colors.white,
               fontSize: 13.sp,
-              fontWeight:
-              FontWeight.w400,
+              fontWeight: FontWeight.w400,
             ),
-            cursorColor:
-            const Color(0xffff1d73),
-            inputFormatters: [
-              FilteringTextInputFormatter
-                  .deny(
-                RegExp(r'\s'),
-              ),
-            ],
-            decoration:
-            InputDecoration(
-              hintText:
-              'example@gmail.com',
-              hintStyle:
-              AppTypography
-                  .bodyMedium
-                  .copyWith(
-                color:
-                Colors.white54,
+            cursorColor: const Color(0xffff1d73),
+            inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
+            decoration: InputDecoration(
+              hintText: 'example@gmail.com',
+              hintStyle: AppTypography.bodyMedium.copyWith(
+                color: Colors.white54,
                 fontSize: 13.sp,
               ),
-              border:
-              InputBorder.none,
-              enabledBorder:
-              InputBorder.none,
-              focusedBorder:
-              InputBorder.none,
-              contentPadding:
-              EdgeInsets.symmetric(
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: EdgeInsets.symmetric(
                 horizontal: 14.w,
                 vertical: 13.h,
               ),
@@ -903,54 +690,36 @@ class _PaymentConnectionPageState
   // SAVE BUTTON
   // =========================================================
 
-  Widget _buildSaveButton(
-      WalletController controller,
-      ) {
-    final loading =
-    controller.isConnectingPaymentMethod(
-      _method,
-    );
+  Widget _buildSaveButton(WalletController controller) {
+    final loading = controller.isConnectingPaymentMethod(_method);
 
     return SizedBox(
       width: double.infinity,
       height: 48.h,
       child: Material(
-        color: const Color(
-          0xffff1d73,
-        ),
-        borderRadius:
-        BorderRadius.circular(10.r),
+        color: const Color(0xffff1d73),
+        borderRadius: BorderRadius.circular(10.r),
         child: InkWell(
-          onTap: loading
-              ? null
-              : _onSaveChanges,
-          borderRadius:
-          BorderRadius.circular(
-            10.r,
-          ),
+          onTap: loading ? null : _onSaveChanges,
+          borderRadius: BorderRadius.circular(10.r),
           child: Center(
             child: loading
                 ? SizedBox(
-              width: 20.w,
-              height: 20.w,
-              child:
-              const CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            )
+                    width: 20.w,
+                    height: 20.w,
+                    child: const CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
                 : Text(
-              'Save changes',
-              style:
-              AppTypography
-                  .bodyMedium
-                  .copyWith(
-                color: Colors.white,
-                fontSize: 14.sp,
-                fontWeight:
-                FontWeight.w700,
-              ),
-            ),
+                    'Save changes',
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: Colors.white,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
           ),
         ),
       ),
@@ -961,80 +730,49 @@ class _PaymentConnectionPageState
   // DISCONNECT CARD
   // =========================================================
 
-  Widget _buildDisconnectCard(
-      WalletController controller,
-      ) {
-    final loading =
-    controller.isConnectingPaymentMethod(
-      _method,
-    );
+  Widget _buildDisconnectCard(WalletController controller) {
+    final loading = controller.isConnectingPaymentMethod(_method);
 
     return Material(
       color: Colors.transparent,
-      borderRadius:
-      BorderRadius.circular(16.r),
+      borderRadius: BorderRadius.circular(16.r),
       child: InkWell(
-        onTap: loading
-            ? null
-            : _showDisconnectDialog,
-        borderRadius:
-        BorderRadius.circular(16.r),
+        onTap: loading ? null : _showDisconnectDialog,
+        borderRadius: BorderRadius.circular(16.r),
         child: Container(
           width: double.infinity,
-          padding:
-          EdgeInsets.symmetric(
-            horizontal: 13.w,
-            vertical: 13.h,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 13.h),
           decoration: BoxDecoration(
-            color:
-            const Color(0xff171717),
-            borderRadius:
-            BorderRadius.circular(
-              16.r,
-            ),
+            color: const Color(0xff171717),
+            borderRadius: BorderRadius.circular(16.r),
           ),
           child: Row(
             children: [
               // =================================================
               // ICON
               // =================================================
-
               Container(
                 width: 50.w,
                 height: 50.w,
-                decoration:
-                BoxDecoration(
-                  color:
-                  const Color(
-                    0xff301717,
-                  ),
+                decoration: BoxDecoration(
+                  color: const Color(0xff301717),
                   shape: BoxShape.circle,
                 ),
-                alignment:
-                Alignment.center,
+                alignment: Alignment.center,
                 child: loading
                     ? SizedBox(
-                  width: 19.w,
-                  height: 19.w,
-                  child:
-                  const CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color:
-                    Color(
-                      0xffff403b,
-                    ),
-                  ),
-                )
+                        width: 19.w,
+                        height: 19.w,
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(0xffff403b),
+                        ),
+                      )
                     : Icon(
-                  Icons
-                      .link_off_rounded,
-                  color:
-                  const Color(
-                    0xffff403b,
-                  ),
-                  size: 22.w,
-                ),
+                        Icons.link_off_rounded,
+                        color: const Color(0xffff403b),
+                        size: 22.w,
+                      ),
               ),
 
               SizedBox(width: 14.w),
@@ -1042,42 +780,25 @@ class _PaymentConnectionPageState
               // =================================================
               // TEXT
               // =================================================
-
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment
-                      .start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Disconnect',
-                      style:
-                      AppTypography
-                          .bodyMedium
-                          .copyWith(
-                        color:
-                        const Color(
-                          0xffff403b,
-                        ),
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: const Color(0xffff403b),
                         fontSize: 14.sp,
-                        fontWeight:
-                        FontWeight.w700,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    SizedBox(
-                      height: 4.h,
-                    ),
+                    SizedBox(height: 4.h),
                     Text(
                       'Remove $_methodName connection',
-                      style:
-                      AppTypography
-                          .bodyMedium
-                          .copyWith(
-                        color:
-                        Colors.white54,
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: Colors.white54,
                         fontSize: 11.sp,
-                        fontWeight:
-                        FontWeight.w400,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                   ],
@@ -1094,35 +815,21 @@ class _PaymentConnectionPageState
   // MESSAGE
   // =========================================================
 
-  void _showMessage(
-      String message, {
-        bool success = false,
-      }) {
+  void _showMessage(String message, {bool success = false}) {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            message,
-            style: const TextStyle(
-              color: Colors.white,
-            ),
-          ),
+          content: Text(message, style: const TextStyle(color: Colors.white)),
           backgroundColor: success
               ? const Color(0xff1d8f42)
               : const Color(0xffd93636),
-          behavior:
-          SnackBarBehavior.floating,
-          margin:
-          EdgeInsets.all(16.w),
-          shape:
-          RoundedRectangleBorder(
-            borderRadius:
-            BorderRadius.circular(
-              10.r,
-            ),
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.all(16.w),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10.r),
           ),
         ),
       );
@@ -1140,7 +847,6 @@ class _PaymentConnectionPageState
       // =====================================================
       // APP BAR
       // =====================================================
-
       appBar: AppBar(
         backgroundColor: Colors.black,
         elevation: 0,
@@ -1157,13 +863,10 @@ class _PaymentConnectionPageState
         ),
         title: Text(
           _pageTitle,
-          style:
-          AppTypography.bodyMedium
-              .copyWith(
+          style: AppTypography.bodyMedium.copyWith(
             color: Colors.white,
             fontSize: 14.sp,
-            fontWeight:
-            FontWeight.w700,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
@@ -1171,19 +874,12 @@ class _PaymentConnectionPageState
       // =====================================================
       // BODY
       // =====================================================
-
       body: Consumer<WalletController>(
-        builder: (
-            context,
-            controller,
-            child,
-            ) {
+        builder: (context, controller, child) {
           if (_isInitialLoading) {
             return const Center(
-              child:
-              CircularProgressIndicator(
-                color:
-                Color(0xffff1d73),
+              child: CircularProgressIndicator(
+                color: Color(0xffff1d73),
                 strokeWidth: 2,
               ),
             );
@@ -1191,27 +887,18 @@ class _PaymentConnectionPageState
 
           return SafeArea(
             child: SingleChildScrollView(
-              physics:
-              const BouncingScrollPhysics(),
-              padding:
-              EdgeInsets.fromLTRB(
-                20.w,
-                0,
-                20.w,
-                30.h,
-              ),
+              physics: const BouncingScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 30.h),
               child: Column(
                 children: [
                   // =================================================
                   // TOP ILLUSTRATION
                   // =================================================
-
                   _buildTopIllustration(),
 
                   // =================================================
                   // CONNECTED STATUS
                   // =================================================
-
                   if (_isEnabled) ...[
                     _buildStatus(),
                     SizedBox(height: 28.h),
@@ -1221,7 +908,6 @@ class _PaymentConnectionPageState
                   // =================================================
                   // EMAIL
                   // =================================================
-
                   _buildEmailSection(),
 
                   SizedBox(height: 18.h),
@@ -1229,20 +915,14 @@ class _PaymentConnectionPageState
                   // =================================================
                   // SAVE
                   // =================================================
-
-                  _buildSaveButton(
-                    controller,
-                  ),
+                  _buildSaveButton(controller),
 
                   // =================================================
                   // DISCONNECT
                   // =================================================
-
                   if (_isEnabled) ...[
                     SizedBox(height: 14.h),
-                    _buildDisconnectCard(
-                      controller,
-                    ),
+                    _buildDisconnectCard(controller),
                   ],
                 ],
               ),

@@ -13,25 +13,18 @@ class UpdatePinPage extends StatefulWidget {
   State<UpdatePinPage> createState() => _UpdatePinPageState();
 }
 
-enum _PinField {
-  current,
-  newPin,
-  confirm,
-}
+enum _PinField { current, newPin, confirm }
 
 class _UpdatePinPageState extends State<UpdatePinPage> {
   // ---------------------------------------------------------------------------
   // PIN CONTROLLERS
   // ---------------------------------------------------------------------------
 
-  final TextEditingController _currentPinController =
-  TextEditingController();
+  final TextEditingController _currentPinController = TextEditingController();
 
-  final TextEditingController _newPinController =
-  TextEditingController();
+  final TextEditingController _newPinController = TextEditingController();
 
-  final TextEditingController _confirmPinController =
-  TextEditingController();
+  final TextEditingController _confirmPinController = TextEditingController();
 
   // ---------------------------------------------------------------------------
   // SCREEN STATE
@@ -168,13 +161,9 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   // INPUT SCREEN
   // ---------------------------------------------------------------------------
 
-  Widget _buildInputContent(
-      WalletPinController controller,
-      ) {
+  Widget _buildInputContent(WalletPinController controller) {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 0.w,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 0.w),
       child: Column(
         children: [
           SizedBox(height: 8.h),
@@ -213,9 +202,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
 
           if (controller.updatePinError != null)
             Padding(
-              padding: EdgeInsets.only(
-                top: 6.h,
-              ),
+              padding: EdgeInsets.only(top: 6.h),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -235,11 +222,9 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
             behavior: HitTestBehavior.opaque,
             onTap: controller.isUpdatingPin
                 ? null
-                : (){
-              context.push(
-                AppRoutes.createPinEnterPhoneEmail,
-              );
-            },
+                : () {
+                    context.push(AppRoutes.createPinEnterPhoneEmail);
+                  },
             child: Text(
               "Forgot PIN ?",
               textAlign: TextAlign.center,
@@ -265,15 +250,11 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   // REVIEW SCREEN
   // ---------------------------------------------------------------------------
 
-  Widget _buildReviewContent(
-      WalletPinController controller,
-      ) {
+  Widget _buildReviewContent(WalletPinController controller) {
     final String newPin = _newPinController.text;
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 0.w,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 0.w),
       child: Column(
         children: [
           SizedBox(height: 28.h),
@@ -298,9 +279,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12.0),
 
-            child: _buildReviewPinField(
-              pin: newPin,
-            ),
+            child: _buildReviewPinField(pin: newPin),
           ),
 
           const Spacer(),
@@ -379,23 +358,15 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
                 // No blue.
                 // No purple.
                 // No white focus border.
-                border: Border.all(
-                  color: const Color(0xff2d2d2d),
-                  width: 1,
-                ),
+                border: Border.all(color: const Color(0xff2d2d2d), width: 1),
               ),
               child: Row(
                 children: [
                   Expanded(
                     child: Padding(
-                      padding: EdgeInsets.only(
-                        left: 20.w,
-                      ),
+                      padding: EdgeInsets.only(left: 20.w),
                       child: Text(
-                        _maskedValue(
-                          controller.text,
-                          obscure,
-                        ),
+                        _maskedValue(controller.text, obscure),
                         maxLines: 1,
                         overflow: TextOverflow.clip,
                         style: TextStyle(
@@ -439,31 +410,22 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   // REVIEW PIN FIELD
   // ---------------------------------------------------------------------------
 
-  Widget _buildReviewPinField({
-    required String pin,
-  }) {
+  Widget _buildReviewPinField({required String pin}) {
     return Container(
       height: 72.h,
       width: double.infinity,
       decoration: BoxDecoration(
         color: const Color(0xff111111),
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: const Color(0xff2d2d2d),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xff2d2d2d), width: 1),
       ),
       child: Row(
         children: [
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(
-                left: 20.w,
-              ),
+              padding: EdgeInsets.only(left: 20.w),
               child: Text(
-                _reviewPinVisible
-                    ? pin
-                    : "•" * pin.length,
+                _reviewPinVisible ? pin : "•" * pin.length,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 24.sp,
@@ -483,8 +445,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
               hoverColor: Colors.transparent,
               onPressed: () {
                 setState(() {
-                  _reviewPinVisible =
-                  !_reviewPinVisible;
+                  _reviewPinVisible = !_reviewPinVisible;
                 });
               },
               icon: Icon(
@@ -505,10 +466,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   // MASK
   // ---------------------------------------------------------------------------
 
-  String _maskedValue(
-      String value,
-      bool obscure,
-      ) {
+  String _maskedValue(String value, bool obscure) {
     if (value.isEmpty) {
       return "";
     }
@@ -524,23 +482,18 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   // NEXT BUTTON
   // ---------------------------------------------------------------------------
 
-  Widget _buildNextButton(
-      WalletPinController controller,
-      ) {
+  Widget _buildNextButton(WalletPinController controller) {
     final bool enabled =
         _currentPinController.text.length == 4 &&
-            _newPinController.text.length == 4 &&
-            _confirmPinController.text.length == 4 &&
-            _newPinController.text ==
-                _confirmPinController.text;
+        _newPinController.text.length == 4 &&
+        _confirmPinController.text.length == 4 &&
+        _newPinController.text == _confirmPinController.text;
 
     return _gradientButton(
       title: "Next",
       enabled: enabled,
       loading: false,
-      onTap: enabled
-          ? _goToReview
-          : null,
+      onTap: enabled ? _goToReview : null,
     );
   }
 
@@ -548,16 +501,12 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   // CONFIRM BUTTON
   // ---------------------------------------------------------------------------
 
-  Widget _buildConfirmButton(
-      WalletPinController controller,
-      ) {
+  Widget _buildConfirmButton(WalletPinController controller) {
     return _gradientButton(
       title: "Confirm",
       enabled: !controller.isUpdatingPin,
       loading: controller.isUpdatingPin,
-      onTap: controller.isUpdatingPin
-          ? null
-          : _confirmUpdate,
+      onTap: controller.isUpdatingPin ? null : _confirmUpdate,
     );
   }
 
@@ -572,7 +521,6 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
     required VoidCallback? onTap,
   }) {
     return SizedBox(
-
       width: double.infinity,
       height: 50.h,
       child: Material(
@@ -586,54 +534,51 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
             decoration: BoxDecoration(
               gradient: enabled
                   ? const LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  Color(0xff299ff1),
-                  Color(0xffb33bc2),
-                  Color(0xffff246b),
-                ],
-              )
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        Color(0xff299ff1),
+                        Color(0xffb33bc2),
+                        Color(0xffff246b),
+                      ],
+                    )
                   : const LinearGradient(
-                colors: [
-                  Color(0xff242424),
-                  Color(0xff242424),
-                ],
-              ),
+                      colors: [Color(0xff242424), Color(0xff242424)],
+                    ),
             ),
             child: Center(
               child: loading
                   ? SizedBox(
-                width: 20.w,
-                height: 20.w,
-                child: const CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
+                      width: 20.w,
+                      height: 20.w,
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: enabled
-                          ? Colors.white
-                          : const Color(0xff777777),
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w500,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            color: enabled
+                                ? Colors.white
+                                : const Color(0xff777777),
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        SizedBox(width: 10.w),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          color: enabled
+                              ? Colors.white
+                              : const Color(0xff777777),
+                          size: 24.w,
+                        ),
+                      ],
                     ),
-                  ),
-                  SizedBox(width: 10.w),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: enabled
-                        ? Colors.white
-                        : const Color(0xff777777),
-                    size: 24.w,
-                  ),
-                ],
-              ),
             ),
           ),
         ),
@@ -646,8 +591,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   // ---------------------------------------------------------------------------
 
   void _goToReview() {
-    final controller =
-    context.read<WalletPinController>();
+    final controller = context.read<WalletPinController>();
 
     if (_currentPinController.text.length != 4) {
       return;
@@ -661,23 +605,16 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
       return;
     }
 
-    if (_newPinController.text !=
-        _confirmPinController.text) {
+    if (_newPinController.text != _confirmPinController.text) {
       return;
     }
 
     // Keep controller values synchronized.
-    controller.updateCurrentPin(
-      _currentPinController.text,
-    );
+    controller.updateCurrentPin(_currentPinController.text);
 
-    controller.updateNewPin(
-      _newPinController.text,
-    );
+    controller.updateNewPin(_newPinController.text);
 
-    controller.updateConfirmNewPin(
-      _confirmPinController.text,
-    );
+    controller.updateConfirmNewPin(_confirmPinController.text);
 
     setState(() {
       _showReviewScreen = true;
@@ -690,17 +627,13 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   // ---------------------------------------------------------------------------
 
   Future<void> _confirmUpdate() async {
-    final controller =
-    context.read<WalletPinController>();
+    final controller = context.read<WalletPinController>();
 
-    final String currentPin =
-        _currentPinController.text;
+    final String currentPin = _currentPinController.text;
 
-    final String newPin =
-        _newPinController.text;
+    final String newPin = _newPinController.text;
 
-    final String confirmPin =
-        _confirmPinController.text;
+    final String confirmPin = _confirmPinController.text;
 
     if (currentPin.length != 4 ||
         newPin.length != 4 ||
@@ -716,8 +649,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
     controller.updateNewPin(newPin);
     controller.updateConfirmNewPin(confirmPin);
 
-    final bool success =
-    await controller.updatePin();
+    final bool success = await controller.updatePin();
 
     if (!mounted) return;
 
@@ -733,53 +665,24 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   Widget _buildKeypad() {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(
-        10.w,
-        9.h,
-        10.w,
-        10.h,
-      ),
+      padding: EdgeInsets.fromLTRB(10.w, 9.h, 10.w, 10.h),
       color: const Color(0xff111111),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              _key('1'),
-              _key('2'),
-              _key('3'),
-            ],
-          ),
+          Row(children: [_key('1'), _key('2'), _key('3')]),
 
           SizedBox(height: 5.h),
 
-          Row(
-            children: [
-              _key('4'),
-              _key('5'),
-              _key('6'),
-            ],
-          ),
+          Row(children: [_key('4'), _key('5'), _key('6')]),
 
           SizedBox(height: 5.h),
 
-          Row(
-            children: [
-              _key('7'),
-              _key('8'),
-              _key('9'),
-            ],
-          ),
+          Row(children: [_key('7'), _key('8'), _key('9')]),
 
           SizedBox(height: 5.h),
 
-          Row(
-            children: [
-              const Spacer(),
-              _key('0'),
-              _deleteKey(),
-            ],
-          ),
+          Row(children: [const Spacer(), _key('0'), _deleteKey()]),
         ],
       ),
     );
@@ -793,9 +696,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
     return Expanded(
       child: Container(
         height: 48.h,
-        margin: EdgeInsets.symmetric(
-          horizontal: 3.w,
-        ),
+        margin: EdgeInsets.symmetric(horizontal: 3.w),
         child: Material(
           color: Colors.black,
           borderRadius: BorderRadius.circular(12.r),
@@ -831,9 +732,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
     return Expanded(
       child: Container(
         height: 48.h,
-        margin: EdgeInsets.symmetric(
-          horizontal: 3.w,
-        ),
+        margin: EdgeInsets.symmetric(horizontal: 3.w),
         child: Material(
           color: Colors.black,
           borderRadius: BorderRadius.circular(12.r),
@@ -861,18 +760,16 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   // ---------------------------------------------------------------------------
 
   void _addDigit(String value) {
-    final controller =
-    context.read<WalletPinController>();
+    final controller = context.read<WalletPinController>();
 
-    if (controller.isUpdatingPin ||
-        _showReviewScreen) {
+    if (controller.isUpdatingPin || _showReviewScreen) {
       return;
     }
 
     switch (_activeField) {
-    // -----------------------------------------------------------------------
-    // CURRENT PIN
-    // -----------------------------------------------------------------------
+      // -----------------------------------------------------------------------
+      // CURRENT PIN
+      // -----------------------------------------------------------------------
 
       case _PinField.current:
         if (_currentPinController.text.length >= 4) {
@@ -881,9 +778,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
 
         _currentPinController.text += value;
 
-        controller.updateCurrentPin(
-          _currentPinController.text,
-        );
+        controller.updateCurrentPin(_currentPinController.text);
 
         if (_currentPinController.text.length == 4) {
           setState(() {
@@ -895,9 +790,9 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
 
         break;
 
-    // -----------------------------------------------------------------------
-    // NEW PIN
-    // -----------------------------------------------------------------------
+      // -----------------------------------------------------------------------
+      // NEW PIN
+      // -----------------------------------------------------------------------
 
       case _PinField.newPin:
         if (_newPinController.text.length >= 4) {
@@ -906,9 +801,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
 
         _newPinController.text += value;
 
-        controller.updateNewPin(
-          _newPinController.text,
-        );
+        controller.updateNewPin(_newPinController.text);
 
         if (_newPinController.text.length == 4) {
           setState(() {
@@ -920,9 +813,9 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
 
         break;
 
-    // -----------------------------------------------------------------------
-    // CONFIRM PIN
-    // -----------------------------------------------------------------------
+      // -----------------------------------------------------------------------
+      // CONFIRM PIN
+      // -----------------------------------------------------------------------
 
       case _PinField.confirm:
         if (_confirmPinController.text.length >= 4) {
@@ -931,9 +824,7 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
 
         _confirmPinController.text += value;
 
-        controller.updateConfirmNewPin(
-          _confirmPinController.text,
-        );
+        controller.updateConfirmNewPin(_confirmPinController.text);
 
         setState(() {});
 
@@ -946,41 +837,36 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   // ---------------------------------------------------------------------------
 
   void _removeDigit() {
-    final controller =
-    context.read<WalletPinController>();
+    final controller = context.read<WalletPinController>();
 
-    if (controller.isUpdatingPin ||
-        _showReviewScreen) {
+    if (controller.isUpdatingPin || _showReviewScreen) {
       return;
     }
 
     switch (_activeField) {
-    // -----------------------------------------------------------------------
-    // CURRENT PIN
-    // -----------------------------------------------------------------------
+      // -----------------------------------------------------------------------
+      // CURRENT PIN
+      // -----------------------------------------------------------------------
 
       case _PinField.current:
         if (_currentPinController.text.isEmpty) {
           return;
         }
 
-        _currentPinController.text =
-            _currentPinController.text.substring(
-              0,
-              _currentPinController.text.length - 1,
-            );
-
-        controller.updateCurrentPin(
-          _currentPinController.text,
+        _currentPinController.text = _currentPinController.text.substring(
+          0,
+          _currentPinController.text.length - 1,
         );
+
+        controller.updateCurrentPin(_currentPinController.text);
 
         setState(() {});
 
         break;
 
-    // -----------------------------------------------------------------------
-    // NEW PIN
-    // -----------------------------------------------------------------------
+      // -----------------------------------------------------------------------
+      // NEW PIN
+      // -----------------------------------------------------------------------
 
       case _PinField.newPin:
         if (_newPinController.text.isEmpty) {
@@ -990,23 +876,20 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
           return;
         }
 
-        _newPinController.text =
-            _newPinController.text.substring(
-              0,
-              _newPinController.text.length - 1,
-            );
-
-        controller.updateNewPin(
-          _newPinController.text,
+        _newPinController.text = _newPinController.text.substring(
+          0,
+          _newPinController.text.length - 1,
         );
+
+        controller.updateNewPin(_newPinController.text);
 
         setState(() {});
 
         break;
 
-    // -----------------------------------------------------------------------
-    // CONFIRM PIN
-    // -----------------------------------------------------------------------
+      // -----------------------------------------------------------------------
+      // CONFIRM PIN
+      // -----------------------------------------------------------------------
 
       case _PinField.confirm:
         if (_confirmPinController.text.isEmpty) {
@@ -1016,15 +899,12 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
           return;
         }
 
-        _confirmPinController.text =
-            _confirmPinController.text.substring(
-              0,
-              _confirmPinController.text.length - 1,
-            );
-
-        controller.updateConfirmNewPin(
-          _confirmPinController.text,
+        _confirmPinController.text = _confirmPinController.text.substring(
+          0,
+          _confirmPinController.text.length - 1,
         );
+
+        controller.updateConfirmNewPin(_confirmPinController.text);
 
         setState(() {});
 
@@ -1037,30 +917,21 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
   // ---------------------------------------------------------------------------
 
   Future<void> onForgotPin() async {
-    final controller =
-    context.read<WalletPinController>();
+    final controller = context.read<WalletPinController>();
 
-    if (controller.isUpdatingPin ||
-        controller.isSendingOtp) {
+    if (controller.isUpdatingPin || controller.isSendingOtp) {
       return;
     }
 
     controller.startResetFlow();
 
-    final bool sent = await controller.sendOtp(
-      channel: "email",
-    );
+    final bool sent = await controller.sendOtp(channel: "email");
 
     if (!mounted) return;
 
     if (!sent) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            controller.otpError ??
-                "Unable to send OTP.",
-          ),
-        ),
+        SnackBar(content: Text(controller.otpError ?? "Unable to send OTP.")),
       );
 
       return;
@@ -1093,24 +964,14 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
       builder: (dialogContext) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: EdgeInsets.symmetric(
-            horizontal: 12.w,
-          ),
+          insetPadding: EdgeInsets.symmetric(horizontal: 12.w),
           child: Container(
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(
-              18.w,
-              20.h,
-              18.w,
-              24.h,
-            ),
+            padding: EdgeInsets.fromLTRB(18.w, 20.h, 18.w, 24.h),
             decoration: BoxDecoration(
               color: Colors.black,
               borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(
-                color: const Color(0xff252525),
-                width: 1,
-              ),
+              border: Border.all(color: const Color(0xff252525), width: 1),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1163,14 +1024,12 @@ class _UpdatePinPageState extends State<UpdatePinPage> {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                      const Color(0xffff176b),
+                      backgroundColor: const Color(0xffff176b),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                        BorderRadius.circular(14.r),
+                        borderRadius: BorderRadius.circular(14.r),
                       ),
                     ),
                     child: Text(

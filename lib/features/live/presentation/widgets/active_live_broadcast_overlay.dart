@@ -262,7 +262,9 @@ class _ActiveLiveBroadcastOverlayState
                       // color: Colors.black.withOpacity(0.3),
                       color: Colors.white.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(30.r),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.12),
+                      ),
                     ),
                     child: Center(
                       child: LiveSessionTimer(
@@ -434,7 +436,10 @@ class _ActiveLiveBroadcastOverlayState
               gradient: LinearGradient(
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
-                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
+                colors: [
+                  Colors.black.withValues(alpha: 0.6),
+                  Colors.transparent,
+                ],
               ),
             ),
             child: Column(
@@ -486,7 +491,9 @@ class _ActiveLiveBroadcastOverlayState
                                     decoration: InputDecoration(
                                       hintText: 'Write your comment.',
                                       hintStyle: GoogleFonts.inter(
-                                        color: Colors.white.withValues(alpha: 0.5),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.5,
+                                        ),
                                         fontSize: 14.sp,
                                       ),
                                       border: InputBorder.none,
@@ -736,7 +743,10 @@ class _ActiveLiveBroadcastOverlayState
 
                     SizedBox(height: 18.h),
 
-                    Divider(color: Colors.white.withValues(alpha: .12), height: 1),
+                    Divider(
+                      color: Colors.white.withValues(alpha: .12),
+                      height: 1,
+                    ),
 
                     Padding(
                       padding: EdgeInsets.all(20.w),
@@ -971,7 +981,8 @@ class _ActionColumn extends StatelessWidget {
     this.onTap,
     this.enabled = true,
     this.showSlash = false,
-  }) : iconColor = Colors.white, listenable = null;
+  }) : iconColor = Colors.white,
+       listenable = null;
 
   @override
   Widget build(BuildContext context) {

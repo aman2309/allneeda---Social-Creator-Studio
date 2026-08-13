@@ -145,6 +145,7 @@ class ChallengeController extends GetxController {
   final RxBool isSubmitLoading = false.obs;
 
   final RxString submitMessage = "".obs;
+
   /// Manage Challenges
   final RxBool isManageLoading = false.obs;
 
@@ -439,30 +440,26 @@ class ChallengeController extends GetxController {
         token: token,
       );
 
-
       final body = Map<String, dynamic>.from(response.data);
 
       if ((response.statusCode == 200 || response.statusCode == 201) &&
           body["success"] == true) {
         latestVote.value = body;
 
-        voteMessage.value =
-            body["message"]?.toString() ?? "Vote Submitted";
+        voteMessage.value = body["message"]?.toString() ?? "Vote Submitted";
 
         debugPrint("Message : ${voteMessage.value}");
 
         return true;
       }
 
-      voteMessage.value =
-          body["message"]?.toString() ?? "Something went wrong";
+      voteMessage.value = body["message"]?.toString() ?? "Something went wrong";
 
       debugPrint("Message : ${voteMessage.value}");
 
       return false;
     } catch (e) {
       voteMessage.value = "Something went wrong";
-
 
       return false;
     } finally {
@@ -496,8 +493,7 @@ class ChallengeController extends GetxController {
         return true;
       }
 
-      voteMessage.value =
-          body["message"]?.toString() ?? "Something went wrong";
+      voteMessage.value = body["message"]?.toString() ?? "Something went wrong";
 
       return false;
     } catch (e) {
@@ -530,40 +526,30 @@ class ChallengeController extends GetxController {
 
       final body = Map<String, dynamic>.from(response.data);
 
-      if ((response.statusCode == 200 ||
-          response.statusCode == 201) &&
+      if ((response.statusCode == 200 || response.statusCode == 201) &&
           body["success"] == true) {
-
         latestVote.value = body;
 
         selectedRating.value = starRating;
 
         ratingSubmitted.value = true;
 
-        voteMessage.value =
-            body["message"]?.toString() ?? "";
+        voteMessage.value = body["message"]?.toString() ?? "";
 
         return true;
       }
 
       /// Already voted
-      if (body["message"]
-          ?.toString()
-          .toLowerCase()
-          .contains("already voted") ==
+      if (body["message"]?.toString().toLowerCase().contains("already voted") ==
           true) {
-
         ratingSubmitted.value = true;
 
-        voteMessage.value =
-            body["message"].toString();
+        voteMessage.value = body["message"].toString();
 
         return false;
       }
 
-      voteMessage.value =
-          body["message"]?.toString() ??
-              "Something went wrong";
+      voteMessage.value = body["message"]?.toString() ?? "Something went wrong";
 
       return false;
     } catch (e) {
@@ -580,10 +566,7 @@ class ChallengeController extends GetxController {
 
       final token = await TokenStorage.getAccessToken();
 
-      final url = await service.uploadImage(
-        file: file,
-        token: token,
-      );
+      final url = await service.uploadImage(file: file, token: token);
 
       return url;
     } catch (e) {
@@ -593,7 +576,6 @@ class ChallengeController extends GetxController {
       isUploadingImage.value = false;
     }
   }
-
 
   Future<bool> replyChallenge({
     required int challengeId,
@@ -616,8 +598,7 @@ class ChallengeController extends GetxController {
 
       final body = response.data;
 
-      if ((response.statusCode == 200 ||
-          response.statusCode == 201) &&
+      if ((response.statusCode == 200 || response.statusCode == 201) &&
           body["success"] == true) {
         replyMessage.value = body["message"] ?? "";
 
@@ -625,8 +606,7 @@ class ChallengeController extends GetxController {
       }
 
       replyMessage.value =
-          body["message"]?.toString() ??
-              "Something went wrong";
+          body["message"]?.toString() ?? "Something went wrong";
 
       return false;
     } catch (e) {
@@ -659,18 +639,15 @@ class ChallengeController extends GetxController {
 
       final body = Map<String, dynamic>.from(response.data);
 
-      if ((response.statusCode == 200 ||
-          response.statusCode == 201) &&
+      if ((response.statusCode == 200 || response.statusCode == 201) &&
           body["success"] == true) {
-        submitMessage.value =
-            body["message"]?.toString() ?? "";
+        submitMessage.value = body["message"]?.toString() ?? "";
 
         return true;
       }
 
       submitMessage.value =
-          body["message"]?.toString() ??
-              "Something went wrong";
+          body["message"]?.toString() ?? "Something went wrong";
 
       return false;
     } catch (e) {

@@ -32,11 +32,7 @@ class SearchBarWidget extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white10),
             ),
-            child: Icon(
-              Icons.arrow_back,
-              size: 22.w,
-              color: Colors.white,
-            ),
+            child: Icon(Icons.arrow_back, size: 22.w, color: Colors.white),
           ),
         ),
         SizedBox(width: 12.w),
@@ -66,11 +62,18 @@ class SearchBarWidget extends StatelessWidget {
                 errorBorder: InputBorder.none,
                 disabledBorder: InputBorder.none,
                 isDense: true,
-                contentPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 14.h),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 20.w,
+                  vertical: 14.h,
+                ),
                 suffixIcon: controller.text.isNotEmpty
                     ? GestureDetector(
                         onTap: onClear,
-                        child: Icon(Icons.close, size: 20.w, color: Colors.white54),
+                        child: Icon(
+                          Icons.close,
+                          size: 20.w,
+                          color: Colors.white54,
+                        ),
                       )
                     : Icon(Icons.search, size: 22.w, color: Colors.white54),
               ),

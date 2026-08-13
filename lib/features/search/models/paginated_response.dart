@@ -18,13 +18,13 @@ class Pagination {
   });
 
   factory Pagination.fromJson(Map<String, dynamic> j) => Pagination(
-        currentPage: j['currentPage'] as int? ?? 1,
-        totalPages: j['totalPages'] as int? ?? 1,
-        totalItems: j['totalItems'] as int? ?? 0,
-        itemsPerPage: j['itemsPerPage'] as int? ?? 20,
-        hasNextPage: j['hasNextPage'] as bool? ?? false,
-        hasPrevPage: j['hasPrevPage'] as bool? ?? false,
-      );
+    currentPage: j['currentPage'] as int? ?? 1,
+    totalPages: j['totalPages'] as int? ?? 1,
+    totalItems: j['totalItems'] as int? ?? 0,
+    itemsPerPage: j['itemsPerPage'] as int? ?? 20,
+    hasNextPage: j['hasNextPage'] as bool? ?? false,
+    hasPrevPage: j['hasPrevPage'] as bool? ?? false,
+  );
 }
 
 class SearchAllSection<T> {
@@ -40,17 +40,20 @@ class SearchAllResult {
   final SearchAllSection<HashtagResult> hashtags;
 
   SearchAllResult({
-    required this.users, 
-    required this.sounds, 
-    required this.videos, 
+    required this.users,
+    required this.sounds,
+    required this.videos,
     required this.hashtags,
   });
 
   factory SearchAllResult.fromJson(Map<String, dynamic> j) {
-    SearchAllSection<T> section<T>(String key, T Function(Map<String, dynamic>) fromJson) {
+    SearchAllSection<T> section<T>(
+      String key,
+      T Function(Map<String, dynamic>) fromJson,
+    ) {
       final s = j[key] as Map<String, dynamic>?;
       if (s == null) return SearchAllSection<T>(items: [], totalItems: 0);
-      
+
       return SearchAllSection<T>(
         items: (s['items'] as List? ?? [])
             .map((e) => fromJson(e as Map<String, dynamic>))

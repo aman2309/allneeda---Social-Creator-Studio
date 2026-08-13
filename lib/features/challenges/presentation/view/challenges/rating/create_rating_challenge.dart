@@ -75,7 +75,6 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
   /// Location from Add Location flow (address for display)
   String? _location;
 
-
   /// Visibility: "Everyone can view this post", "Followers only", etc.
   String _visibility = 'Privacy setting';
 
@@ -966,7 +965,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
   }
 
   /// Selected external platforms with a valid OAuth connection.
-    List<Map<String, String>> buildCrossPostTargets() {
+  List<Map<String, String>> buildCrossPostTargets() {
     final targets = <Map<String, String>>[];
     for (final platform in _platforms) {
       if (!platform.isSelected || !platform.isConnected) continue;
@@ -1036,9 +1035,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
 
     if (result == null || !mounted) return;
 
-    final tag = result.selected.isNotEmpty
-        ? result.selected.first
-        : null;
+    final tag = result.selected.isNotEmpty ? result.selected.first : null;
 
     setState(() {
       _selectedBusinessPlaceId = tag?.googlePlaceId;
@@ -1059,7 +1056,6 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     if (widget.isEdit && widget.draft != null) {
       _fillDraftData();
     }
-
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _clearLocationIfPermissionDenied();
@@ -1967,7 +1963,6 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     validation.clearImage();
   }
 
-
   void _fillDraftData() {
     if (!widget.isEdit || widget.draft == null) return;
 
@@ -1978,16 +1973,13 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     controller.coverImage.value = details.coverImage ?? "";
 
     /// Caption
-    controller.ratingCaptionController.text =
-        details.caption ?? "";
+    controller.ratingCaptionController.text = details.caption ?? "";
 
     /// Hashtag
-    controller.ratingHashtagController.text =
-        details.hashtag ?? "";
+    controller.ratingHashtagController.text = details.hashtag ?? "";
 
     /// Location
     _location = details.location;
-
 
     /// Business
     _selectedBusinessName = details.taggedBusiness?.name;
@@ -1997,14 +1989,12 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
     if (details.duration != null) {
       try {
         final durationItem = controller.durationItems.firstWhere(
-              (e) => e["value"] == details.duration,
+          (e) => e["value"] == details.duration,
         );
 
-        controller.selectedDuration.value =
-            durationItem["title"] ?? "";
+        controller.selectedDuration.value = durationItem["title"] ?? "";
 
-        controller.selectedDurationApi.value =
-            durationItem["value"] ?? "";
+        controller.selectedDurationApi.value = durationItem["value"] ?? "";
       } catch (_) {}
     }
 
@@ -2072,9 +2062,7 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
 
                   options: const [],
 
-                  mention: _taggedFriends
-                      .map((e) => e.fullName)
-                      .join(", "),
+                  mention: _taggedFriends.map((e) => e.fullName).join(", "),
 
                   link: _links.join(", "),
                 );
@@ -2120,8 +2108,8 @@ class _CreateRatingChallengeState extends State<CreateRatingChallenge> {
                       },
                     ),
                     GetBuilder<ValidationController>(
-          tag: "rating_challenge_validation",
-          builder: (_) {
+                      tag: "rating_challenge_validation",
+                      builder: (_) {
                         return ValidationText(error: validation.errors.image);
                       },
                     ),

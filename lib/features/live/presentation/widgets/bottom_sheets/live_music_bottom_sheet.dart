@@ -194,11 +194,15 @@ class _LiveMusicBottomSheetState extends State<LiveMusicBottomSheet> {
                 contentPadding: EdgeInsets.zero,
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18.r),
-                  borderSide: BorderSide(color: Colors.white.withValues(alpha: .12)),
+                  borderSide: BorderSide(
+                    color: Colors.white.withValues(alpha: .12),
+                  ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18.r),
-                  borderSide: BorderSide(color: Colors.white.withValues(alpha: .20)),
+                  borderSide: BorderSide(
+                    color: Colors.white.withValues(alpha: .20),
+                  ),
                 ),
               ),
             ),
@@ -259,7 +263,8 @@ class _LiveMusicBottomSheetState extends State<LiveMusicBottomSheet> {
     return ListenableBuilder(
       listenable: _rtcService,
       builder: (context, _) {
-        if (_rtcService.currentMusicPath == null) return const SizedBox.shrink();
+        if (_rtcService.currentMusicPath == null)
+          return const SizedBox.shrink();
         final song = _currentSong;
         return Container(
           margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, 12.h),
@@ -267,7 +272,9 @@ class _LiveMusicBottomSheetState extends State<LiveMusicBottomSheet> {
           decoration: BoxDecoration(
             color: const Color(0xFFFF467E).withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: const Color(0xFFFF467E).withValues(alpha: 0.3)),
+            border: Border.all(
+              color: const Color(0xFFFF467E).withValues(alpha: 0.3),
+            ),
           ),
           child: Row(
             children: [
@@ -315,7 +322,11 @@ class _LiveMusicBottomSheetState extends State<LiveMusicBottomSheet> {
                 onPressed: _rtcService.isMusicPlaying ? _pause : _resume,
               ),
               IconButton(
-                icon: Icon(Icons.stop_circle, color: Colors.white70, size: 26.w),
+                icon: Icon(
+                  Icons.stop_circle,
+                  color: Colors.white70,
+                  size: 26.w,
+                ),
                 onPressed: _stop,
               ),
             ],
@@ -339,7 +350,9 @@ class _LiveMusicBottomSheetState extends State<LiveMusicBottomSheet> {
           contentPadding: EdgeInsets.symmetric(vertical: 4.h),
           selected: isCurrent,
           selectedTileColor: Colors.white.withValues(alpha: 0.04),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10.r),
+          ),
           leading: Container(
             width: 48.w,
             height: 48.w,

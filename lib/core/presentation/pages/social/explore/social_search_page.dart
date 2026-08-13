@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -36,7 +35,8 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 300) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 300) {
       context.read<SearchProvider>().loadMore();
     }
   }
@@ -94,20 +94,23 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                     return _buildEmptyState(provider);
                   }
 
-                  final hasResults = provider.activeType == 'all' 
-                      ? provider.allResults != null 
+                  final hasResults = provider.activeType == 'all'
+                      ? provider.allResults != null
                       : provider.currentTypeItems.isNotEmpty;
 
                   if (provider.isLoading && !hasResults) {
-                    return const Center(child: CircularProgressIndicator(color: Colors.white24));
+                    return const Center(
+                      child: CircularProgressIndicator(color: Colors.white24),
+                    );
                   }
 
                   if (provider.errorMessage != null) {
                     return _buildErrorState(provider.errorMessage!);
                   }
 
-                  final isEmpty = provider.activeType == 'all' 
-                      ? (provider.allResults == null || _isAllResultEmpty(provider.allResults!))
+                  final isEmpty = provider.activeType == 'all'
+                      ? (provider.allResults == null ||
+                            _isAllResultEmpty(provider.allResults!))
                       : provider.currentTypeItems.isEmpty;
 
                   if (isEmpty && !provider.isLoading) {
@@ -127,10 +130,10 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
   }
 
   bool _isAllResultEmpty(dynamic results) {
-    return results.users.items.isEmpty && 
-           results.videos.items.isEmpty && 
-           results.sounds.items.isEmpty && 
-           results.hashtags.items.isEmpty;
+    return results.users.items.isEmpty &&
+        results.videos.items.isEmpty &&
+        results.sounds.items.isEmpty &&
+        results.hashtags.items.isEmpty;
   }
 
   Widget _buildEmptyState(SearchProvider provider) {
@@ -222,10 +225,12 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
       children: [
         if (results.users.items.isNotEmpty) ...[
           _buildSectionHeader("Users", () => provider.setActiveType('users')),
-          ...results.users.items.map((user) => ResultTileUser(
-                user: user,
-                onTap: () => _onUserTap(context, user),
-              )),
+          ...results.users.items.map(
+            (user) => ResultTileUser(
+              user: user,
+              onTap: () => _onUserTap(context, user),
+            ),
+          ),
         ],
         if (results.videos.items.isNotEmpty) ...[
           _buildSectionHeader("Videos", () => provider.setActiveType('videos')),
@@ -251,17 +256,24 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
         ],
         if (results.sounds.items.isNotEmpty) ...[
           _buildSectionHeader("Sounds", () => provider.setActiveType('sounds')),
-          ...results.sounds.items.map((sound) => ResultTileSound(
-                sound: sound,
-                onTap: () => provider.submitSearch(sound.song),
-              )),
+          ...results.sounds.items.map(
+            (sound) => ResultTileSound(
+              sound: sound,
+              onTap: () => provider.submitSearch(sound.song),
+            ),
+          ),
         ],
         if (results.hashtags.items.isNotEmpty) ...[
-          _buildSectionHeader("Hashtags", () => provider.setActiveType('hashtags')),
-          ...results.hashtags.items.map((hashtag) => ResultTileHashtag(
-                hashtag: hashtag,
-                onTap: () => provider.submitSearch(hashtag.hashtag),
-              )),
+          _buildSectionHeader(
+            "Hashtags",
+            () => provider.setActiveType('hashtags'),
+          ),
+          ...results.hashtags.items.map(
+            (hashtag) => ResultTileHashtag(
+              hashtag: hashtag,
+              onTap: () => provider.submitSearch(hashtag.hashtag),
+            ),
+          ),
         ],
         SizedBox(height: 40.h),
       ],
@@ -290,10 +302,12 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
               onTap: () => _onVideoTap(context, video),
             );
           }
-          return const Center(child: Padding(
-            padding: EdgeInsets.all(8.0),
-            child: CircularProgressIndicator(color: Colors.white12),
-          ));
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(8.0),
+              child: CircularProgressIndicator(color: Colors.white12),
+            ),
+          );
         },
       );
     }
@@ -307,9 +321,15 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
         if (index < items.length) {
           final item = items[index];
           if (item is UserResult) {
-            return ResultTileUser(user: item, onTap: () => _onUserTap(context, item));
+            return ResultTileUser(
+              user: item,
+              onTap: () => _onUserTap(context, item),
+            );
           } else if (item is SoundResult) {
-            return ResultTileSound(sound: item, onTap: () => provider.submitSearch(item.song));
+            return ResultTileSound(
+              sound: item,
+              onTap: () => provider.submitSearch(item.song),
+            );
           } else if (item is HashtagResult) {
             return ResultTileHashtag(
               hashtag: item,
@@ -317,10 +337,12 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
             );
           }
         }
-        return const Center(child: Padding(
-          padding: EdgeInsets.all(16.0),
-          child: CircularProgressIndicator(color: Colors.white12),
-        ));
+        return const Center(
+          child: Padding(
+            padding: EdgeInsets.all(16.0),
+            child: CircularProgressIndicator(color: Colors.white12),
+          ),
+        );
       },
     );
   }

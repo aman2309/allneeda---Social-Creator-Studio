@@ -706,20 +706,19 @@ class _VideoPreviewDialogState extends State<_VideoPreviewDialog> {
     final fixedPath = UrlUtil.fixDigitalOceanUrl(widget.videoPath);
     // Handle both local files and network URLs
     if (fixedPath.startsWith('http')) {
-      _controller =
-          VideoPlayerController.networkUrl(Uri.parse(fixedPath))
-            ..initialize()
-                .then((_) {
-                  if (mounted) {
-                    setState(() => _isInitialized = true);
-                    _controller.play();
-                  }
-                })
-                .catchError((error) {
-                  if (mounted) {
-                    setState(() => _isInitialized = false);
-                  }
-                });
+      _controller = VideoPlayerController.networkUrl(Uri.parse(fixedPath))
+        ..initialize()
+            .then((_) {
+              if (mounted) {
+                setState(() => _isInitialized = true);
+                _controller.play();
+              }
+            })
+            .catchError((error) {
+              if (mounted) {
+                setState(() => _isInitialized = false);
+              }
+            });
     } else {
       _controller = VideoPlayerController.file(File(widget.videoPath))
         ..initialize().then((_) {

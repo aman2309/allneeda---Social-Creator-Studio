@@ -50,7 +50,6 @@ class _EffectsBottomSheetState extends State<EffectsBottomSheet> {
   int _selectedTabIndex = 0; // Trending is default
   String? _selectedEffectId;
 
-
   // Generate effects dynamically from DeepAR configuration
   List<EffectItem> get _trendingEffects {
     // Old effects (not DeepAR)

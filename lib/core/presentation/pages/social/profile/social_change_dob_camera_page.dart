@@ -243,7 +243,9 @@ class _SocialChangeDobCameraPageState extends State<SocialChangeDobCameraPage> {
                               AppColors.dashboardOrange,
                             ],
                           ),
-                    color: _isCapturing ? Colors.white.withValues(alpha: 0.3) : null,
+                    color: _isCapturing
+                        ? Colors.white.withValues(alpha: 0.3)
+                        : null,
                   ),
                   child: _isCapturing
                       ? SizedBox(

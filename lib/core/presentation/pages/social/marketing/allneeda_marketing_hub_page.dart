@@ -440,8 +440,10 @@ class _AllneedaMarketingHubPageState extends State<AllneedaMarketingHubPage> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) =>
-                SocialChatDetailPage(contactName: data["name"], avatarAsset: data["image"]),
+            builder: (_) => SocialChatDetailPage(
+              contactName: data["name"],
+              avatarAsset: data["image"],
+            ),
           ),
         );
       },

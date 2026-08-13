@@ -3,11 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
 class WalletCoinCard extends StatelessWidget {
-  const WalletCoinCard({
-    super.key,
-    required this.coins,
-    this.onTap,
-  });
+  const WalletCoinCard({super.key, required this.coins, this.onTap});
 
   final int coins;
   final VoidCallback? onTap;
@@ -26,9 +22,7 @@ class WalletCoinCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFF171717),
               borderRadius: BorderRadius.circular(100.r),
-              border: Border.all(
-                color: const Color(0xFF323232),
-              ),
+              border: Border.all(color: const Color(0xFF323232)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -53,11 +47,7 @@ class WalletCoinCard extends StatelessWidget {
 
                 SizedBox(width: 14.w),
 
-                Container(
-                  width: 1,
-                  height: 24.h,
-                  color: Colors.white24,
-                ),
+                Container(width: 1, height: 24.h, color: Colors.white24),
 
                 SizedBox(width: 14.w),
 
@@ -72,11 +62,7 @@ class WalletCoinCard extends StatelessWidget {
 
                 SizedBox(width: 10.w),
 
-                Icon(
-                  Icons.chevron_right,
-                  color: Colors.white,
-                  size: 24.w,
-                ),
+                Icon(Icons.chevron_right, color: Colors.white, size: 24.w),
               ],
             ),
           ),

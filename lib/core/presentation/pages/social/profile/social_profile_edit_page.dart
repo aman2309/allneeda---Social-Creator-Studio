@@ -1074,7 +1074,10 @@ class _PersonTypeSearchFieldState extends State<_PersonTypeSearchField> {
                 ),
               ),
               if (showSuggestions) ...[
-                Divider(height: 1.h, color: Colors.white.withValues(alpha: 0.1)),
+                Divider(
+                  height: 1.h,
+                  color: Colors.white.withValues(alpha: 0.1),
+                ),
                 ...filtered.map((option) {
                   return GestureDetector(
                     onTap: () {

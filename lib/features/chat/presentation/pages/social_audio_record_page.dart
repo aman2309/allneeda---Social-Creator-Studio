@@ -22,7 +22,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 
-
 /// Audio recording page for social media content creation
 class SocialAudioRecordPage extends StatefulWidget {
   const SocialAudioRecordPage({super.key});
@@ -86,12 +85,9 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
   VoiceFilterOption get _activeVoiceFilter =>
       VoiceFilterService.optionFor(_selectedVoiceFilter);
 
-
   String firstName = "";
   String lastName = "";
   String profileImage = "";
-
-
 
   @override
   void initState() {
@@ -457,7 +453,7 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
     final localizations = AppLocalizations.of(context)!;
 
     // Same as post creation screen: only 60s and Text modes
-// 60s is selected (audio mode)
+    // 60s is selected (audio mode)
 
     return Scaffold(
       backgroundColor: _backgroundColor,
@@ -676,19 +672,21 @@ class _SocialAudioRecordPageState extends State<SocialAudioRecordPage> {
                               : null,
                           child: profileImage.trim().isEmpty
                               ? Text(
-                            "${firstName.isNotEmpty ? firstName[0].toUpperCase() : ""}"
-                                "${lastName.isNotEmpty ? lastName[0].toUpperCase() : ""}",
-                            style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          )
+                                  "${firstName.isNotEmpty ? firstName[0].toUpperCase() : ""}"
+                                  "${lastName.isNotEmpty ? lastName[0].toUpperCase() : ""}",
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.white,
+                                    fontSize: 15.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                )
                               : null,
                         ),
                         SizedBox(width: 10.w),
                         Text(
-                          "${firstName.trim()} ${lastName.trim()}".trim().isEmpty
+                          "${firstName.trim()} ${lastName.trim()}"
+                                  .trim()
+                                  .isEmpty
                               ? "Your Name"
                               : "${firstName.trim()} ${lastName.trim()}",
                           style: GoogleFonts.poppins(
@@ -1320,7 +1318,8 @@ class _BlinkDotState extends State<_BlinkDot>
 
 /// Tap to record voice button
 class RecordVoiceButton extends StatelessWidget {
-  const RecordVoiceButton({super.key,
+  const RecordVoiceButton({
+    super.key,
     required this.isRecording,
     required this.duration,
     required this.onTap,
@@ -1382,7 +1381,8 @@ class RecordVoiceButton extends StatelessWidget {
 
 /// Mode selector tabs
 class ModeSelector extends StatelessWidget {
-  const ModeSelector({super.key,
+  const ModeSelector({
+    super.key,
     required this.labels,
     required this.selectedIndex,
     required this.onModeTap,
@@ -1439,9 +1439,10 @@ class ModeSelector extends StatelessWidget {
 
 /// Add title and post input field
 class AddTitleInput extends StatelessWidget {
-  const AddTitleInput({super.key,
-    required this.controller,
-  }) : onPostTap = null, isProcessing = false, hasRecordedAudio = false;
+  const AddTitleInput({super.key, required this.controller})
+    : onPostTap = null,
+      isProcessing = false,
+      hasRecordedAudio = false;
 
   final TextEditingController controller;
   final bool hasRecordedAudio;

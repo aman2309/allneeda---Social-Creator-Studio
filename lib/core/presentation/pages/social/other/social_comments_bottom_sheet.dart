@@ -1647,7 +1647,8 @@ class ActionButton extends StatelessWidget {
 }
 
 class CommentInputField extends StatelessWidget {
-    const CommentInputField({super.key,
+  const CommentInputField({
+    super.key,
     required this.controller,
     this.focusNode,
     this.realPostId,

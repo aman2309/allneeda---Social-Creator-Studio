@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
-
 class PaymentSectionTitle extends StatelessWidget {
   const PaymentSectionTitle({
     super.key,
@@ -22,7 +21,7 @@ class PaymentSectionTitle extends StatelessWidget {
         Text(
           title,
           style: AppTypography.bodyMedium.copyWith(
-            color:Color(0xffAFAFAF),
+            color: Color(0xffAFAFAF),
             fontSize: 16.sp,
             fontWeight: FontWeight.w700,
           ),
@@ -35,8 +34,7 @@ class PaymentSectionTitle extends StatelessWidget {
             onTap: onTap,
             child: Text(
               action!,
-              style:
-              AppTypography.bodyMedium.copyWith(
+              style: AppTypography.bodyMedium.copyWith(
                 color: const Color(0xffFF2F77),
                 fontWeight: FontWeight.w700,
                 fontSize: 16.sp,

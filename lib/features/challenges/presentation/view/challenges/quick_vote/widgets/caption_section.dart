@@ -68,20 +68,18 @@ class CaptionSection extends StatelessWidget {
           maxLength: 300,
           maxLines: 4,
           minLines: 3,
-          buildCounter: (
-              BuildContext context, {
+          buildCounter:
+              (
+                BuildContext context, {
                 required int currentLength,
                 required bool isFocused,
                 required int? maxLength,
               }) {
-            return Text(
-              "$currentLength/$maxLength",
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 12.sp,
-              ),
-            );
-          },
+                return Text(
+                  "$currentLength/$maxLength",
+                  style: TextStyle(color: Colors.grey, fontSize: 12.sp),
+                );
+              },
           onChanged: (_) {
             onCaptionChanged?.call();
           },
@@ -102,7 +100,6 @@ class CaptionSection extends StatelessWidget {
         ),
 
         SizedBox(height: 10.h),
-
 
         TextField(
           controller: hashtagController,

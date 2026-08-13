@@ -1237,7 +1237,9 @@ class _SocialCameraTextEditorPageState
         filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
         child: Container(
           width: double.infinity,
-          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.42)),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.42),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

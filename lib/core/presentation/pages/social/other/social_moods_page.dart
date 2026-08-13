@@ -105,7 +105,9 @@ class SocialMoodsPage extends StatelessWidget {
                           decoration: BoxDecoration(
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFFFF467E).withValues(alpha: 0.5),
+                                color: const Color(
+                                  0xFFFF467E,
+                                ).withValues(alpha: 0.5),
                                 blurRadius: 46.5.r,
                                 spreadRadius: 0,
                               ),

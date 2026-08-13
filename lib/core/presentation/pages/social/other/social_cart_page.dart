@@ -344,7 +344,10 @@ class _CartItemCard extends StatelessWidget {
           ],
         ),
         SizedBox(height: 17.h),
-        Container(height: 1.h, color: const Color(0xFF696969).withValues(alpha: 0.3)),
+        Container(
+          height: 1.h,
+          color: const Color(0xFF696969).withValues(alpha: 0.3),
+        ),
         SizedBox(height: 17.h),
       ],
     );

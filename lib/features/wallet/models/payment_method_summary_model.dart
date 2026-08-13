@@ -13,18 +13,13 @@ class PaymentMethodSummaryModel {
     this.identifier,
   });
 
-  factory PaymentMethodSummaryModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory PaymentMethodSummaryModel.fromJson(Map<String, dynamic> json) {
     return PaymentMethodSummaryModel(
       method: json['method']?.toString() ?? '',
       label: json['label']?.toString() ?? '',
       count: json['count'] is int
           ? json['count'] as int
-          : int.tryParse(
-        json['count']?.toString() ?? '0',
-      ) ??
-          0,
+          : int.tryParse(json['count']?.toString() ?? '0') ?? 0,
       connected: json['connected'] == true,
       identifier: json['identifier']?.toString(),
     );

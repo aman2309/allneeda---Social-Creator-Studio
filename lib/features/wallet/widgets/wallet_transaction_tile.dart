@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
-
 class WalletTransactionTile extends StatelessWidget {
   const WalletTransactionTile({
     super.key,
@@ -33,9 +32,7 @@ class WalletTransactionTile extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: 14.h,
-              ),
+              padding: EdgeInsets.symmetric(vertical: 14.h),
               child: Row(
                 children: [
                   /// Icon

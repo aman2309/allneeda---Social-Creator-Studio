@@ -11,8 +11,7 @@ class WalletResponseModel {
     required this.data,
   });
 
-  factory WalletResponseModel.fromJson(
-      Map<String, dynamic> json) {
+  factory WalletResponseModel.fromJson(Map<String, dynamic> json) {
     return WalletResponseModel(
       success: json['success'] ?? false,
       message: json['message'] ?? '',

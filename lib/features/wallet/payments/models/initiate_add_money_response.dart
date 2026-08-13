@@ -1,4 +1,3 @@
-
 import 'package:mr_amani_customer_app/features/wallet/payments/models/add_money_transaction.dart';
 
 class InitiateAddMoneyResponse {
@@ -10,12 +9,9 @@ class InitiateAddMoneyResponse {
     this.clientSecret,
   });
 
-  factory InitiateAddMoneyResponse.fromJson(
-      Map<String, dynamic> json) {
+  factory InitiateAddMoneyResponse.fromJson(Map<String, dynamic> json) {
     return InitiateAddMoneyResponse(
-      transaction: AddMoneyTransaction.fromJson(
-        json["transaction"],
-      ),
+      transaction: AddMoneyTransaction.fromJson(json["transaction"]),
       clientSecret: json["clientSecret"],
     );
   }

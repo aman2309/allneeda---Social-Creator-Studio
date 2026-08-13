@@ -41,12 +41,15 @@ class ChatMessageModel extends ChatMessage {
 
     List<int> parseUserIds(dynamic list) {
       if (list is! List) return const [];
-      return list.map((item) {
-        if (item is Map) {
-          return _asInt(item['userId'] ?? item['User_id'] ?? item['id']);
-        }
-        return _asInt(item);
-      }).whereType<int>().toList(growable: false);
+      return list
+          .map((item) {
+            if (item is Map) {
+              return _asInt(item['userId'] ?? item['User_id'] ?? item['id']);
+            }
+            return _asInt(item);
+          })
+          .whereType<int>()
+          .toList(growable: false);
     }
 
     return ChatMessageModel(
@@ -91,7 +94,9 @@ class ChatMessageModel extends ChatMessage {
       isDeleted: json['isDeleted'] as bool? ?? false,
       clientRequestId: json['clientRequestId']?.toString(),
       deliveredAt: parseDateTime(json['deliveredAt']),
-      deliveredUserIds: parseUserIds(json['deliveredTo'] ?? json['deliveredUserIds']),
+      deliveredUserIds: parseUserIds(
+        json['deliveredTo'] ?? json['deliveredUserIds'],
+      ),
       readAt: parseDateTime(json['readAt']),
       readUserIds: parseUserIds(json['readBy'] ?? json['readUserIds']),
     );

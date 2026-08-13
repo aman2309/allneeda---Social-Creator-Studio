@@ -214,8 +214,7 @@ class _StoryViewPageState extends State<StoryViewPage>
           final decodedString = utf8.decode(base64Decoded);
           json.decode(decodedString);
           if (mounted) {
-            setState(() {
-            });
+            setState(() {});
           }
         }
       }
@@ -785,7 +784,10 @@ class _StoryViewPageState extends State<StoryViewPage>
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
+                    colors: [
+                      Colors.black.withValues(alpha: 0.6),
+                      Colors.transparent,
+                    ],
                   ),
                 ),
               ),
@@ -1174,7 +1176,7 @@ class _StoryLocationChip extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
             decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(20.r),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.3),

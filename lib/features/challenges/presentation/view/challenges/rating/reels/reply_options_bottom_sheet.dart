@@ -16,17 +16,12 @@ class ReplyOptionsBottomSheet extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.black,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(28),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 20.w,
-            vertical: 16.h,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -57,10 +52,7 @@ class ReplyOptionsBottomSheet extends StatelessWidget {
                   InkWell(
                     onTap: () => Navigator.pop(context),
                     borderRadius: BorderRadius.circular(20),
-                    child: const Icon(
-                      Icons.close,
-                      color: Colors.white,
-                    ),
+                    child: const Icon(Icons.close, color: Colors.white),
                   ),
                 ],
               ),
@@ -121,11 +113,7 @@ class _ReplyTile extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                color: Colors.white,
-                size: 22.sp,
-              ),
+              Icon(icon, color: Colors.white, size: 22.sp),
 
               SizedBox(width: 16.w),
 

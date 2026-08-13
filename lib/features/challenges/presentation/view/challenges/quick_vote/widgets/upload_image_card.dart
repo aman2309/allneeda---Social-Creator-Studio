@@ -60,8 +60,7 @@ class UploadImageCard extends StatelessWidget {
             ),
 
             // if (imageFile != null)
-            if (imageFile != null ||
-                (imageUrl != null && imageUrl!.isNotEmpty))
+            if (imageFile != null || (imageUrl != null && imageUrl!.isNotEmpty))
               Positioned(
                 top: 10,
                 right: 10,
@@ -120,6 +119,7 @@ class UploadImageCard extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildFilePreview() {
     return ClipRRect(
       borderRadius: BorderRadius.circular(18.r),
@@ -131,6 +131,7 @@ class UploadImageCard extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildNetworkPreview() {
     return ClipRRect(
       borderRadius: BorderRadius.circular(18.r),
@@ -142,9 +143,7 @@ class UploadImageCard extends StatelessWidget {
         loadingBuilder: (_, child, progress) {
           if (progress == null) return child;
 
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         },
         errorBuilder: (_, __, ___) {
           return _buildPlaceholder();
@@ -152,5 +151,4 @@ class UploadImageCard extends StatelessWidget {
       ),
     );
   }
-
 }

@@ -9,17 +9,13 @@ import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
 class BankAccountsPage extends StatefulWidget {
-  const BankAccountsPage({
-    super.key,
-  });
+  const BankAccountsPage({super.key});
 
   @override
-  State<BankAccountsPage> createState() =>
-      _BankAccountsPageState();
+  State<BankAccountsPage> createState() => _BankAccountsPageState();
 }
 
-class _BankAccountsPageState
-    extends State<BankAccountsPage> {
+class _BankAccountsPageState extends State<BankAccountsPage> {
   static const String _method = 'bank_transfer';
 
   @override
@@ -29,30 +25,18 @@ class _BankAccountsPageState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      context
-          .read<WalletController>()
-          .loadLinkedAccounts(
-        method: _method,
-      );
+      context.read<WalletController>().loadLinkedAccounts(method: _method);
     });
   }
 
   Future<void> _refresh() async {
-    await context
-        .read<WalletController>()
-        .loadLinkedAccounts(
-      method: _method,
-    );
+    await context.read<WalletController>().loadLinkedAccounts(method: _method);
   }
 
   @override
   Widget build(BuildContext context) {
     return Consumer<WalletController>(
-      builder: (
-          context,
-          controller,
-          child,
-          ) {
+      builder: (context, controller, child) {
         return Scaffold(
           backgroundColor: Colors.black,
           body: SafeArea(
@@ -63,13 +47,9 @@ class _BankAccountsPageState
                 Expanded(
                   child: RefreshIndicator(
                     color: const Color(0xffFF1D73),
-                    backgroundColor:
-                    const Color(0xff151515),
+                    backgroundColor: const Color(0xff151515),
                     onRefresh: _refresh,
-                    child: _buildBody(
-                      context,
-                      controller,
-                    ),
+                    child: _buildBody(context, controller),
                   ),
                 ),
               ],
@@ -84,9 +64,7 @@ class _BankAccountsPageState
   // HEADER
   // =========================================================
 
-  Widget _buildHeader(
-      BuildContext context,
-      ) {
+  Widget _buildHeader(BuildContext context) {
     return SizedBox(
       height: 68.h,
       child: Stack(
@@ -95,9 +73,7 @@ class _BankAccountsPageState
           Align(
             alignment: Alignment.centerLeft,
             child: Padding(
-              padding: EdgeInsets.only(
-                left: 20.w,
-              ),
+              padding: EdgeInsets.only(left: 20.w),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
@@ -133,21 +109,15 @@ class _BankAccountsPageState
   // BODY
   // =========================================================
 
-  bool _hasDefaultAccount(
-      WalletController controller,
-      ) {
-    return controller.linkedAccounts
-        .any((account) => account.isDefault);
+  bool _hasDefaultAccount(WalletController controller) {
+    return controller.linkedAccounts.any((account) => account.isDefault);
   }
-  Widget _buildBody(
-      BuildContext context,
-      WalletController controller,
-      ) {
+
+  Widget _buildBody(BuildContext context, WalletController controller) {
     if (controller.isLinkedAccountsLoading &&
         controller.linkedAccounts.isEmpty) {
       return ListView(
-        physics:
-        const AlwaysScrollableScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(),
         children: [
           SizedBox(
             height: 260.h,
@@ -164,21 +134,12 @@ class _BankAccountsPageState
 
     if (controller.linkedAccountsError != null &&
         controller.linkedAccounts.isEmpty) {
-      return _buildErrorState(
-        context,
-        controller,
-      );
+      return _buildErrorState(context, controller);
     }
 
     return ListView(
-      physics:
-      const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(
-        20.w,
-        8.h,
-        20.w,
-        30.h,
-      ),
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 30.h),
       children: [
         _buildTopIllustration(),
 
@@ -191,7 +152,7 @@ class _BankAccountsPageState
         if (controller.linkedAccounts.isNotEmpty)
           Text(
             '${controller.linkedAccounts.length} '
-                '${controller.linkedAccounts.length == 1 ? 'account' : 'accounts'} added',
+            '${controller.linkedAccounts.length == 1 ? 'account' : 'accounts'} added',
             style: AppTypography.bodyMedium.copyWith(
               color: Colors.white70,
               fontSize: 14.sp,
@@ -199,30 +160,21 @@ class _BankAccountsPageState
             ),
           ),
 
-        if (controller.linkedAccounts.isNotEmpty)
-          SizedBox(height: 12.h),
+        if (controller.linkedAccounts.isNotEmpty) SizedBox(height: 12.h),
 
         if (controller.linkedAccounts.isEmpty)
           _buildEmptyState()
         else
           ...controller.linkedAccounts.map(
-                (account) => Padding(
-              padding: EdgeInsets.only(
-                bottom: 10.h,
-              ),
-              child: _buildAccountCard(
-                context,
-                controller,
-                account,
-              ),
+            (account) => Padding(
+              padding: EdgeInsets.only(bottom: 10.h),
+              child: _buildAccountCard(context, controller, account),
             ),
           ),
 
         if (controller.isLinkedAccountsLoading)
           Padding(
-            padding: EdgeInsets.only(
-              top: 12.h,
-            ),
+            padding: EdgeInsets.only(top: 12.h),
             child: const Center(
               child: SizedBox(
                 width: 22,
@@ -255,42 +207,31 @@ class _BankAccountsPageState
     );
   }
 
-
   // =========================================================
   // ADD BUTTON
   // =========================================================
 
-  Widget _buildAddButton(
-      BuildContext context,
-      ) {
+  Widget _buildAddButton(BuildContext context) {
     return Center(
       child: GestureDetector(
         onTap: _onAddAccount,
         child: Container(
           height: 42.h,
-          padding: EdgeInsets.symmetric(
-            horizontal: 18.w,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 18.w),
           decoration: BoxDecoration(
             color: const Color(0xffFF1D73),
-            borderRadius:
-            BorderRadius.circular(22.r),
+            borderRadius: BorderRadius.circular(22.r),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.add,
-                color: Colors.white,
-                size: 20.w,
-              ),
+              Icon(Icons.add, color: Colors.white, size: 20.w),
 
               SizedBox(width: 7.w),
 
               Text(
                 'Add new account',
-                style:
-                AppTypography.bodyMedium.copyWith(
+                style: AppTypography.bodyMedium.copyWith(
                   color: Colors.white,
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w700,
@@ -308,65 +249,43 @@ class _BankAccountsPageState
   // =========================================================
 
   Widget _buildAccountCard(
-      BuildContext context,
-      WalletController controller,
-      LinkedAccountModel account,
-      ) {
-    final bool hasDefault =
-    _hasDefaultAccount(controller);
+    BuildContext context,
+    WalletController controller,
+    LinkedAccountModel account,
+  ) {
+    final bool hasDefault = _hasDefaultAccount(controller);
 
     final bool selected =
         account.isDefault ||
-            (!hasDefault &&
-                controller.selectedLinkedAccount?.id ==
-                    account.id);
+        (!hasDefault && controller.selectedLinkedAccount?.id == account.id);
 
     return GestureDetector(
-      onTap: selected
-          ? null
-          : () => _setDefaultAccount(
-        controller,
-        account,
-      ),
+      onTap: selected ? null : () => _setDefaultAccount(controller, account),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius:
-          BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(16.r),
           gradient: selected
               ? const LinearGradient(
-            colors: [
-              Color(0xff00AEEF),
-              Color(0xffB000FF),
-              Color(0xffff1d73),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          )
+                  colors: [
+                    Color(0xff00AEEF),
+                    Color(0xffB000FF),
+                    Color(0xffff1d73),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
               : null,
           border: selected
               ? null
-              : Border.all(
-            color: const Color(0xff2B2B2B),
-            width: 1,
-          ),
+              : Border.all(color: const Color(0xff2B2B2B), width: 1),
         ),
-        padding: selected
-            ? EdgeInsets.all(1.w)
-            : EdgeInsets.zero,
+        padding: selected ? EdgeInsets.all(1.w) : EdgeInsets.zero,
         child: Container(
-          constraints: BoxConstraints(
-            minHeight: 80.h,
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: 14.w,
-            vertical: 12.h,
-          ),
+          constraints: BoxConstraints(minHeight: 80.h),
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
           decoration: BoxDecoration(
             color: const Color(0xff101010),
-            borderRadius:
-            BorderRadius.circular(
-              selected ? 15.r : 16.r,
-            ),
+            borderRadius: BorderRadius.circular(selected ? 15.r : 16.r),
           ),
           child: Row(
             children: [
@@ -374,29 +293,20 @@ class _BankAccountsPageState
 
               SizedBox(width: 12.w),
 
-              Expanded(
-                child: _buildAccountInfo(
-                  account,
-                ),
-              ),
+              Expanded(child: _buildAccountInfo(account)),
 
               SizedBox(width: 8.w),
 
               _buildRadio(
                 selected: selected,
                 loading:
-                controller
-                    .isSetDefaultLinkedAccountLoading &&
-                    controller.selectedLinkedAccount?.id ==
-                        account.id,
+                    controller.isSetDefaultLinkedAccountLoading &&
+                    controller.selectedLinkedAccount?.id == account.id,
               ),
 
               SizedBox(width: 10.w),
 
-              _buildMoreButton(
-                context,
-                account,
-              ),
+              _buildMoreButton(context, account),
             ],
           ),
         ),
@@ -414,8 +324,7 @@ class _BankAccountsPageState
       height: 54.w,
       decoration: BoxDecoration(
         color: const Color(0xff262626),
-        borderRadius:
-        BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(14.r),
       ),
       child: Icon(
         Icons.account_balance_outlined,
@@ -429,24 +338,18 @@ class _BankAccountsPageState
   // ACCOUNT INFORMATION
   // =========================================================
 
-  Widget _buildAccountInfo(
-      LinkedAccountModel account,
-      ) {
-    final String name =
-    account.accountHolderName.isNotEmpty
+  Widget _buildAccountInfo(LinkedAccountModel account) {
+    final String name = account.accountHolderName.isNotEmpty
         ? account.accountHolderName
         : 'Bank account';
 
-    final String masked =
-    account.maskedNumber?.isNotEmpty == true
+    final String masked = account.maskedNumber?.isNotEmpty == true
         ? account.maskedNumber!
         : 'Bank transfer';
 
     return Column(
-      crossAxisAlignment:
-      CrossAxisAlignment.start,
-      mainAxisAlignment:
-      MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           name,
@@ -479,55 +382,41 @@ class _BankAccountsPageState
   // RADIO
   // =========================================================
 
-  Widget _buildRadio({
-    required bool selected,
-    required bool loading,
-  }) {
+  Widget _buildRadio({required bool selected, required bool loading}) {
     return AnimatedContainer(
-      duration:
-      const Duration(milliseconds: 180),
+      duration: const Duration(milliseconds: 180),
       width: 20.w,
       height: 20.w,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: selected
             ? const LinearGradient(
-          colors: [
-            Color(0xffB000FF),
-            Color(0xffFF1D73),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        )
+                colors: [Color(0xffB000FF), Color(0xffFF1D73)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              )
             : null,
-        border: selected
-            ? null
-            : Border.all(
-          color: Colors.white38,
-          width: 1.5,
-        ),
+        border: selected ? null : Border.all(color: Colors.white38, width: 1.5),
       ),
       child: loading
           ? Padding(
-        padding: EdgeInsets.all(4.w),
-        child:
-        const CircularProgressIndicator(
-          strokeWidth: 1.5,
-          color: Color(0xffFF1D73),
-        ),
-      )
+              padding: EdgeInsets.all(4.w),
+              child: const CircularProgressIndicator(
+                strokeWidth: 1.5,
+                color: Color(0xffFF1D73),
+              ),
+            )
           : selected
           ? Center(
-        child: Container(
-          width: 8.w,
-          height: 8.w,
-          decoration:
-          const BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white,
-          ),
-        ),
-      )
+              child: Container(
+                width: 8.w,
+                height: 8.w,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                ),
+              ),
+            )
           : null,
     );
   }
@@ -536,25 +425,16 @@ class _BankAccountsPageState
   // THREE DOT
   // =========================================================
 
-  Widget _buildMoreButton(
-      BuildContext context,
-      LinkedAccountModel account,
-      ) {
+  Widget _buildMoreButton(BuildContext context, LinkedAccountModel account) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        _showAccountOptions(
-          account,
-        );
+        _showAccountOptions(account);
       },
       child: SizedBox(
         width: 24.w,
         height: 40.h,
-        child: Icon(
-          Icons.more_vert,
-          color: Colors.white,
-          size: 23.w,
-        ),
+        child: Icon(Icons.more_vert, color: Colors.white, size: 23.w),
       ),
     );
   }
@@ -563,16 +443,11 @@ class _BankAccountsPageState
   // ADD ACCOUNT
   // =========================================================
 
-
   Future<void> _onAddAccount() async {
-    final result = await context.push(
-      AppRoutes.addBankAccount,
-    );
+    final result = await context.push(AppRoutes.addBankAccount);
 
     if (result == true && mounted) {
-      await context
-          .read<WalletController>()
-          .loadLinkedAccounts(
+      await context.read<WalletController>().loadLinkedAccounts(
         method: _method,
       );
     }
@@ -595,19 +470,12 @@ class _BankAccountsPageState
               topLeft: Radius.circular(20.r),
               topRight: Radius.circular(20.r),
             ),
-            border: Border.all(
-              color: const Color(0xff202020),
-            ),
+            border: Border.all(color: const Color(0xff202020)),
           ),
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                15.w,
-                14.h,
-                15.w,
-                18.h,
-              ),
+              padding: EdgeInsets.fromLTRB(15.w, 14.h, 15.w, 18.h),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -616,21 +484,16 @@ class _BankAccountsPageState
                       Expanded(
                         child: Text(
                           'Options',
-                          style:
-                          AppTypography.bodyMedium
-                              .copyWith(
+                          style: AppTypography.bodyMedium.copyWith(
                             color: Colors.white,
                             fontSize: 15.sp,
-                            fontWeight:
-                            FontWeight.w700,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                       GestureDetector(
                         onTap: () {
-                          Navigator.pop(
-                            sheetContext,
-                          );
+                          Navigator.pop(sheetContext);
                         },
                         child: Icon(
                           Icons.close,
@@ -643,59 +506,39 @@ class _BankAccountsPageState
 
                   SizedBox(height: 14.h),
 
-                  Container(
-                    height: 1,
-                    color:
-                    const Color(0xff202020),
-                  ),
+                  Container(height: 1, color: const Color(0xff202020)),
 
                   SizedBox(height: 18.h),
 
                   // EDIT
                   GestureDetector(
                     onTap: () async {
-                      Navigator.pop(
-                        sheetContext,
-                      );
+                      Navigator.pop(sheetContext);
 
-                      await _editAccount(
-                        account,
-                      );
+                      await _editAccount(account);
                     },
                     child: Container(
                       height: 52.h,
                       width: double.infinity,
-                      padding:
-                      EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                      ),
-                      decoration:
-                      BoxDecoration(
-                        color:
-                        const Color(0xff111111),
-                        borderRadius:
-                        BorderRadius.circular(
-                          12.r,
-                        ),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      decoration: BoxDecoration(
+                        color: const Color(0xff111111),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Row(
                         children: [
                           Icon(
-                            Icons
-                                .edit_outlined,
+                            Icons.edit_outlined,
                             color: Colors.white,
                             size: 21.w,
                           ),
                           SizedBox(width: 12.w),
                           Text(
                             'Edit bank account details',
-                            style: AppTypography
-                                .bodyMedium
-                                .copyWith(
+                            style: AppTypography.bodyMedium.copyWith(
                               color: Colors.white,
                               fontSize: 13.sp,
-                              fontWeight:
-                              FontWeight.w600,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -708,51 +551,32 @@ class _BankAccountsPageState
                   // DELETE
                   GestureDetector(
                     onTap: () async {
-                      Navigator.pop(
-                        sheetContext,
-                      );
+                      Navigator.pop(sheetContext);
 
-                      await _deleteAccount(
-                        account,
-                      );
+                      await _deleteAccount(account);
                     },
                     child: Container(
                       height: 52.h,
                       width: double.infinity,
-                      padding:
-                      EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                      ),
-                      decoration:
-                      BoxDecoration(
-                        color:
-                        const Color(0xff111111),
-                        borderRadius:
-                        BorderRadius.circular(
-                          12.r,
-                        ),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      decoration: BoxDecoration(
+                        color: const Color(0xff111111),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Row(
                         children: [
                           Icon(
-                            Icons
-                                .delete_outline,
-                            color:
-                            const Color(
-                              0xffFF453A,
-                            ),
+                            Icons.delete_outline,
+                            color: const Color(0xffFF453A),
                             size: 21.w,
                           ),
                           SizedBox(width: 12.w),
                           Text(
                             'Delete bank account',
-                            style: AppTypography
-                                .bodyMedium
-                                .copyWith(
+                            style: AppTypography.bodyMedium.copyWith(
                               color: Colors.white,
                               fontSize: 13.sp,
-                              fontWeight:
-                              FontWeight.w600,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -769,36 +593,27 @@ class _BankAccountsPageState
   }
 
   Future<void> _editAccount(dynamic account) async {
-    final result = await context.push(
-      AppRoutes.addBankAccount,
-      extra: account,
-    );
+    final result = await context.push(AppRoutes.addBankAccount, extra: account);
 
     if (result == true && mounted) {
-      await context
-          .read<WalletController>()
-          .loadLinkedAccounts(
+      await context.read<WalletController>().loadLinkedAccounts(
         method: 'bank_transfer',
       );
     }
   }
 
   Future<void> _deleteAccount(dynamic account) async {
-    final confirmed =
-    await _showDeleteConfirmation();
+    final confirmed = await _showDeleteConfirmation();
 
     if (confirmed != true || !mounted) {
       return;
     }
 
-    final controller =
-    context.read<WalletController>();
+    final controller = context.read<WalletController>();
 
-    final accountId =
-    int.parse(account.id.toString());
+    final accountId = int.parse(account.id.toString());
 
-    final success =
-    await controller.deleteLinkedAccount(
+    final success = await controller.deleteLinkedAccount(
       id: accountId,
       method: 'bank_transfer',
     );
@@ -809,20 +624,13 @@ class _BankAccountsPageState
 
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Bank account deleted successfully.',
-          ),
-        ),
+        const SnackBar(content: Text('Bank account deleted successfully.')),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Unable to delete bank account.',
-          ),
-          backgroundColor:
-          Color(0xffD32F2F),
+          content: Text('Unable to delete bank account.'),
+          backgroundColor: Color(0xffD32F2F),
         ),
       );
     }
@@ -831,28 +639,17 @@ class _BankAccountsPageState
   Future<bool?> _showDeleteConfirmation() {
     return showDialog<bool>(
       context: context,
-      barrierColor:
-      Colors.black.withValues(alpha: 0.65),
+      barrierColor: Colors.black.withValues(alpha: 0.65),
       builder: (dialogContext) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: EdgeInsets.symmetric(
-            horizontal: 30.w,
-          ),
+          insetPadding: EdgeInsets.symmetric(horizontal: 30.w),
           child: Container(
-            padding: EdgeInsets.fromLTRB(
-              16.w,
-              25.h,
-              16.w,
-              18.h,
-            ),
+            padding: EdgeInsets.fromLTRB(16.w, 25.h, 16.w, 18.h),
             decoration: BoxDecoration(
               color: Colors.black,
-              borderRadius:
-              BorderRadius.circular(16.r),
-              border: Border.all(
-                color: const Color(0xff202020),
-              ),
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(color: const Color(0xff202020)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -868,12 +665,10 @@ class _BankAccountsPageState
                 Text(
                   'Delete bank account?',
                   textAlign: TextAlign.center,
-                  style:
-                  AppTypography.bodyMedium.copyWith(
+                  style: AppTypography.bodyMedium.copyWith(
                     color: Colors.white,
                     fontSize: 17.sp,
-                    fontWeight:
-                    FontWeight.w700,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
 
@@ -886,37 +681,21 @@ class _BankAccountsPageState
                         height: 47.h,
                         child: OutlinedButton(
                           onPressed: () {
-                            Navigator.of(
-                              dialogContext,
-                            ).pop(false);
+                            Navigator.of(dialogContext).pop(false);
                           },
-                          style:
-                          OutlinedButton.styleFrom(
-                            backgroundColor:
-                            const Color(
-                              0xff111111,
-                            ),
-                            side: const BorderSide(
-                              color:
-                              Color(0xff292929),
-                            ),
-                            shape:
-                            RoundedRectangleBorder(
-                              borderRadius:
-                              BorderRadius.circular(
-                                12.r,
-                              ),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: const Color(0xff111111),
+                            side: const BorderSide(color: Color(0xff292929)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r),
                             ),
                           ),
                           child: Text(
                             'Cancel',
-                            style: AppTypography
-                                .bodyMedium
-                                .copyWith(
+                            style: AppTypography.bodyMedium.copyWith(
                               color: Colors.white,
                               fontSize: 13.sp,
-                              fontWeight:
-                              FontWeight.w500,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -930,34 +709,21 @@ class _BankAccountsPageState
                         height: 47.h,
                         child: ElevatedButton(
                           onPressed: () {
-                            Navigator.of(
-                              dialogContext,
-                            ).pop(true);
+                            Navigator.of(dialogContext).pop(true);
                           },
-                          style:
-                          ElevatedButton.styleFrom(
-                            backgroundColor:
-                            const Color(
-                              0xffFF453A,
-                            ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xffFF453A),
                             elevation: 0,
-                            shape:
-                            RoundedRectangleBorder(
-                              borderRadius:
-                              BorderRadius.circular(
-                                12.r,
-                              ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r),
                             ),
                           ),
                           child: Text(
                             'Delete',
-                            style: AppTypography
-                                .bodyMedium
-                                .copyWith(
+                            style: AppTypography.bodyMedium.copyWith(
                               color: Colors.white,
                               fontSize: 13.sp,
-                              fontWeight:
-                              FontWeight.w700,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -977,15 +743,12 @@ class _BankAccountsPageState
   // =========================================================
 
   Future<void> _setDefaultAccount(
-      WalletController controller,
-      LinkedAccountModel account,
-      ) async {
-    controller.selectLinkedAccount(
-      account,
-    );
+    WalletController controller,
+    LinkedAccountModel account,
+  ) async {
+    controller.selectLinkedAccount(account);
 
-    final success =
-    await controller.setDefaultLinkedAccount(
+    final success = await controller.setDefaultLinkedAccount(
       id: account.id,
       method: _method,
     );
@@ -993,15 +756,12 @@ class _BankAccountsPageState
     if (!mounted) return;
 
     if (!success) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            controller.linkedAccountsError ??
-                'Unable to set default account',
+            controller.linkedAccountsError ?? 'Unable to set default account',
           ),
-          backgroundColor:
-          const Color(0xffD32F2F),
+          backgroundColor: const Color(0xffD32F2F),
         ),
       );
     }
@@ -1013,9 +773,7 @@ class _BankAccountsPageState
 
   Widget _buildEmptyState() {
     return Padding(
-      padding: EdgeInsets.only(
-        top: 70.h,
-      ),
+      padding: EdgeInsets.only(top: 70.h),
       child: Column(
         children: [
           Icon(
@@ -1054,33 +812,22 @@ class _BankAccountsPageState
   // ERROR STATE
   // =========================================================
 
-  Widget _buildErrorState(
-      BuildContext context,
-      WalletController controller,
-      ) {
+  Widget _buildErrorState(BuildContext context, WalletController controller) {
     return ListView(
-      physics:
-      const AlwaysScrollableScrollPhysics(),
+      physics: const AlwaysScrollableScrollPhysics(),
       children: [
         SizedBox(height: 220.h),
 
-        Icon(
-          Icons.error_outline,
-          color: Colors.white38,
-          size: 46.w,
-        ),
+        Icon(Icons.error_outline, color: Colors.white38, size: 46.w),
 
         SizedBox(height: 14.h),
 
         Padding(
-          padding:
-          EdgeInsets.symmetric(horizontal: 30.w),
+          padding: EdgeInsets.symmetric(horizontal: 30.w),
           child: Text(
-            controller.linkedAccountsError ??
-                'Unable to load bank accounts.',
+            controller.linkedAccountsError ?? 'Unable to load bank accounts.',
             textAlign: TextAlign.center,
-            style:
-            AppTypography.bodyMedium.copyWith(
+            style: AppTypography.bodyMedium.copyWith(
               color: Colors.white60,
               fontSize: 14.sp,
             ),
@@ -1093,26 +840,17 @@ class _BankAccountsPageState
           child: GestureDetector(
             onTap: _refresh,
             child: Container(
-              padding:
-              EdgeInsets.symmetric(
-                horizontal: 24.w,
-                vertical: 11.h,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 11.h),
               decoration: BoxDecoration(
-                color:
-                const Color(0xffFF1D73),
-                borderRadius:
-                BorderRadius.circular(12.r),
+                color: const Color(0xffFF1D73),
+                borderRadius: BorderRadius.circular(12.r),
               ),
               child: Text(
                 'Retry',
-                style: AppTypography
-                    .bodyMedium
-                    .copyWith(
+                style: AppTypography.bodyMedium.copyWith(
                   color: Colors.white,
                   fontSize: 14.sp,
-                  fontWeight:
-                  FontWeight.w700,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),

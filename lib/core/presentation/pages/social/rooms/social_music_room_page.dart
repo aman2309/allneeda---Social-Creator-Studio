@@ -593,7 +593,9 @@ class _LiveRoomCard extends StatelessWidget {
                           vertical: 3.h,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFDADADA).withValues(alpha: 0.36),
+                          color: const Color(
+                            0xFFDADADA,
+                          ).withValues(alpha: 0.36),
                           borderRadius: BorderRadius.circular(100.r),
                         ),
                         child: Center(

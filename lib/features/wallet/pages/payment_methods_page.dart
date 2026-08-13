@@ -7,18 +7,13 @@ import 'package:mr_amani_customer_app/features/wallet/controller/wallet_controll
 import 'package:provider/provider.dart';
 
 class PaymentMethodsPage extends StatefulWidget {
-  const PaymentMethodsPage({
-    super.key,
-  });
+  const PaymentMethodsPage({super.key});
 
   @override
-  State<PaymentMethodsPage> createState() =>
-      _PaymentMethodsPageState();
+  State<PaymentMethodsPage> createState() => _PaymentMethodsPageState();
 }
 
-class _PaymentMethodsPageState
-    extends State<PaymentMethodsPage> {
-
+class _PaymentMethodsPageState extends State<PaymentMethodsPage> {
   @override
   void initState() {
     super.initState();
@@ -26,27 +21,20 @@ class _PaymentMethodsPageState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      context
-          .read<WalletController>()
-          .loadPaymentMethodSummary();
+      context.read<WalletController>().loadPaymentMethodSummary();
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Consumer<WalletController>(
-      builder: (
-          context,
-          controller,
-          child,
-          ) {
+      builder: (context, controller, child) {
         return Scaffold(
           backgroundColor: Colors.black,
 
           body: SafeArea(
             child: Column(
               children: [
-
                 // =========================
                 // HEADER
                 // =========================
@@ -55,12 +43,7 @@ class _PaymentMethodsPageState
                 // =========================
                 // BODY
                 // =========================
-                Expanded(
-                  child: _buildBody(
-                    context,
-                    controller,
-                  ),
-                ),
+                Expanded(child: _buildBody(context, controller)),
               ],
             ),
           ),
@@ -73,21 +56,16 @@ class _PaymentMethodsPageState
   // HEADER
   // =========================================================
 
-  Widget _buildHeader(
-      BuildContext context,
-      ) {
+  Widget _buildHeader(BuildContext context) {
     return SizedBox(
       height: 70.h,
       child: Stack(
         alignment: Alignment.center,
         children: [
-
           Align(
             alignment: Alignment.centerLeft,
             child: Padding(
-              padding: EdgeInsets.only(
-                left: 20.w,
-              ),
+              padding: EdgeInsets.only(left: 20.w),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
@@ -123,10 +101,7 @@ class _PaymentMethodsPageState
   // BODY
   // =========================================================
 
-  Widget _buildBody(
-      BuildContext context,
-      WalletController controller,
-      ) {
+  Widget _buildBody(BuildContext context, WalletController controller) {
     if (controller.isPaymentMethodSummaryLoading) {
       return const Center(
         child: CircularProgressIndicator(
@@ -144,13 +119,10 @@ class _PaymentMethodsPageState
         controller.paymentMethodSummary.isEmpty) {
       return Center(
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 30.w,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 30.w),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-
               Text(
                 controller.paymentMethodSummaryError!,
                 textAlign: TextAlign.center,
@@ -173,8 +145,7 @@ class _PaymentMethodsPageState
                   ),
                   decoration: BoxDecoration(
                     color: const Color(0xffFF1D73),
-                    borderRadius:
-                    BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Text(
                     "Retry",
@@ -221,27 +192,20 @@ class _PaymentMethodsPageState
       },
 
       child: SingleChildScrollView(
-        physics:
-        const AlwaysScrollableScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(),
 
-        padding: EdgeInsets.symmetric(
-          horizontal: 12.w,
-          vertical: 0.h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 0.h),
 
         child: Column(
           children: [
-
             // =========================
             // BANK TRANSFER
             // =========================
-
             _buildPaymentMethodCard(
               controller: controller,
               method: "bank_transfer",
               fallbackTitle: "Bank transfer",
               fallbackSubtitle: "0 accounts",
-
             ),
 
             SizedBox(height: 8.h),
@@ -249,7 +213,6 @@ class _PaymentMethodsPageState
             // =========================
             // BANK CARD
             // =========================
-
             _buildPaymentMethodCard(
               controller: controller,
               method: "bank_card",
@@ -262,7 +225,6 @@ class _PaymentMethodsPageState
             // =========================
             // PAYPAL
             // =========================
-
             _buildPaymentMethodCard(
               controller: controller,
               method: "paypal",
@@ -275,7 +237,6 @@ class _PaymentMethodsPageState
             // =========================
             // APPLE PAY
             // =========================
-
             _buildPaymentMethodCard(
               controller: controller,
               method: "apple_pay",
@@ -288,7 +249,6 @@ class _PaymentMethodsPageState
             // =========================
             // GOOGLE PAY
             // =========================
-
             _buildPaymentMethodCard(
               controller: controller,
               method: "google_pay",
@@ -313,22 +273,14 @@ class _PaymentMethodsPageState
     required String fallbackTitle,
     required String fallbackSubtitle,
   }) {
-    final item =
-    controller.getPaymentMethodSummaryByMethod(
-      method,
-    );
+    final item = controller.getPaymentMethodSummaryByMethod(method);
 
-    final String title =
-        item?.label ?? fallbackTitle;
+    final String title = item?.label ?? fallbackTitle;
 
     final bool isBankMethod =
-        method == "bank_transfer" ||
-            method == "bank_card";
+        method == "bank_transfer" || method == "bank_card";
 
-    final bool connected =
-    isBankMethod
-        ? false
-        : (item?.connected ?? false);
+    final bool connected = isBankMethod ? false : (item?.connected ?? false);
 
     String subtitle;
 
@@ -340,22 +292,16 @@ class _PaymentMethodsPageState
       final int count = item?.count ?? 0;
 
       if (method == "bank_transfer") {
-        subtitle =
-        "$count ${count == 1 ? "account" : "accounts"}";
+        subtitle = "$count ${count == 1 ? "account" : "accounts"}";
       } else {
-        subtitle =
-        "$count ${count == 1 ? "card" : "cards"}";
+        subtitle = "$count ${count == 1 ? "card" : "cards"}";
       }
     }
-
     // =========================
     // CONNECTED METHODS
     // =========================
-
     else {
-      subtitle = connected
-          ? "Connected"
-          : "Connect now";
+      subtitle = connected ? "Connected" : "Connect now";
     }
 
     return Material(
@@ -363,95 +309,68 @@ class _PaymentMethodsPageState
 
       child: InkWell(
         onTap: () {
-
           if (method == 'bank_transfer') {
-            context.push(
-              AppRoutes.bankAccounts,
-            );
+            context.push(AppRoutes.bankAccounts);
           }
 
           if (method == 'bank_card') {
-            context.push(
-              AppRoutes.bankCards,
-            );
+            context.push(AppRoutes.bankCards);
           }
           if (method == 'paypal' ||
               method == 'apple_pay' ||
               method == 'google_pay') {
             context.push(
               AppRoutes.paymentConnection,
-              extra: {
-                'method': method,
-                'email': null,
-              },
+              extra: {'method': method, 'email': null},
             );
             return;
           }
         },
 
-        borderRadius:
-        BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(16.r),
 
         child: Container(
           width: double.infinity,
           height: 92.h,
 
-          padding: EdgeInsets.symmetric(
-            horizontal: 18.w,
-            vertical: 14.h,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 14.h),
 
           decoration: BoxDecoration(
             color: const Color(0xff171717),
 
-            borderRadius:
-            BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(16.r),
 
-            border: Border.all(
-              color: const Color(0xff2A2A2A),
-              width: 1,
-            ),
+            border: Border.all(color: const Color(0xff2A2A2A), width: 1),
           ),
 
           child: Row(
             children: [
-
               // =========================
               // IMAGE
               // =========================
-
-              _buildMethodIcon(
-                method,
-              ),
+              _buildMethodIcon(method),
 
               SizedBox(width: 16.w),
 
               // =========================
               // TITLE + SUBTITLE
               // =========================
-
               Expanded(
                 child: Column(
-                  mainAxisAlignment:
-                  MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
 
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
 
                   children: [
-
                     Text(
                       title,
                       maxLines: 1,
-                      overflow:
-                      TextOverflow.ellipsis,
+                      overflow: TextOverflow.ellipsis,
 
-                      style:
-                      AppTypography.bodyMedium.copyWith(
+                      style: AppTypography.bodyMedium.copyWith(
                         color: Colors.white,
                         fontSize: 16.sp,
-                        fontWeight:
-                        FontWeight.w700,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
 
@@ -460,23 +379,16 @@ class _PaymentMethodsPageState
                     Text(
                       subtitle,
                       maxLines: 1,
-                      overflow:
-                      TextOverflow.ellipsis,
+                      overflow: TextOverflow.ellipsis,
 
-                      style:
-                      AppTypography.bodyMedium.copyWith(
+                      style: AppTypography.bodyMedium.copyWith(
                         color: isBankMethod
                             ? Colors.white
                             : connected
-                            ? const Color(
-                          0xff36C759,
-                        )
-                            : const Color(
-                          0xffFF1D73,
-                        ),
+                            ? const Color(0xff36C759)
+                            : const Color(0xffFF1D73),
                         fontSize: 16.sp,
-                        fontWeight:
-                        FontWeight.w400,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                   ],
@@ -488,12 +400,7 @@ class _PaymentMethodsPageState
               // =========================
               // ARROW
               // =========================
-
-              Icon(
-                Icons.chevron_right,
-                color: Colors.white,
-                size: 26.w,
-              ),
+              Icon(Icons.chevron_right, color: Colors.white, size: 26.w),
             ],
           ),
         ),
@@ -505,17 +412,14 @@ class _PaymentMethodsPageState
   // METHOD IMAGE
   // =========================================================
 
-  Widget _buildMethodIcon(
-      String method,
-      ) {
+  Widget _buildMethodIcon(String method) {
     return Container(
       width: 60.w,
       height: 60.w,
 
       decoration: BoxDecoration(
         color: Colors.black,
-        borderRadius:
-        BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(16.r),
       ),
 
       alignment: Alignment.center,
@@ -535,11 +439,8 @@ class _PaymentMethodsPageState
   // METHOD IMAGE PATH
   // =========================================================
 
-  String _getMethodImage(
-      String method,
-      ) {
+  String _getMethodImage(String method) {
     switch (method) {
-
       case "bank_card":
         return "assets/images/bank_card.png";
 

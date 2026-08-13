@@ -118,7 +118,9 @@ class CommentManager extends ChangeNotifier {
       final exists = _comments.any((c) => c.id == commentIdStr);
       if (!exists) {
         final isSticker = event.commentText.startsWith('[sticker]');
-        final stickerUrl = isSticker ? event.commentText.replaceFirst('[sticker]', '') : null;
+        final stickerUrl = isSticker
+            ? event.commentText.replaceFirst('[sticker]', '')
+            : null;
 
         final comment = LiveComment(
           id: commentIdStr,
@@ -126,7 +128,9 @@ class CommentManager extends ChangeNotifier {
           message: isSticker ? 'sent a sticker' : event.commentText,
           userAvatarUrl: event.userImage,
           userId: event.userId,
-          type: isSticker ? LiveInteractionType.sticker : LiveInteractionType.comment,
+          type: isSticker
+              ? LiveInteractionType.sticker
+              : LiveInteractionType.comment,
           stickerUrl: stickerUrl,
         );
 
@@ -136,7 +140,9 @@ class CommentManager extends ChangeNotifier {
               c.id.startsWith('temp_') &&
               (c.userId == event.userId ||
                   (c.userName == comment.userName &&
-                      (isSticker ? c.stickerUrl == stickerUrl : c.message == event.commentText))),
+                      (isSticker
+                          ? c.stickerUrl == stickerUrl
+                          : c.message == event.commentText))),
         );
 
         _comments.add(comment);

@@ -238,15 +238,11 @@ class _SocialCreatePageState extends State<SocialCreatePage>
 
   // Ant Media service (replaces Restream)
 
-
-
   /// Ant Media room ID for the current conference session.
   String? _currentAntMediaRoomId;
 
-
   /// True after connection failed - user must tap Go Live to retry
   bool _antMediaConnectionFailed = false;
-
 
   /// Prevents overlapping end-live / download flows from power or close taps.
   bool _isEndingLive = false;
@@ -1664,7 +1660,8 @@ class _SocialCreatePageState extends State<SocialCreatePage>
             ),
             Paint()
               ..color =
-                  overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5),
+                  overlay.backgroundColor ??
+                  Colors.black.withValues(alpha: 0.5),
           );
         }
 
@@ -3850,7 +3847,6 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       // Figma asset fallbacks (use network if local asset missing)
       // Local asset paths (downloaded from Figma)
 
-
       // Show Live tab selection UI with sub-tabs + practice overlay and Go LIVE CTA
       return Scaffold(
         backgroundColor: AppColors.cameraBackground,
@@ -4169,7 +4165,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
                                       height: 104.w,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color: Colors.white.withValues(alpha: .12),
+                                        color: Colors.white.withValues(
+                                          alpha: .12,
+                                        ),
                                       ),
                                       child: Center(
                                         child: Container(

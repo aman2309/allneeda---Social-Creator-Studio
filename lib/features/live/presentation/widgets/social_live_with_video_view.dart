@@ -331,7 +331,8 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
     Widget localPreview,
   ) {
     return Selector<SocialMediaLiveProvider, (List<LiveParticipant>, int)>(
-      selector: (_, provider) => (provider.participants, provider.maxGuestSlots),
+      selector: (_, provider) =>
+          (provider.participants, provider.maxGuestSlots),
       shouldRebuild: (prev, next) =>
           !listEquals(prev.$1, next.$1) || prev.$2 != next.$2,
       builder: (context, data, _) {

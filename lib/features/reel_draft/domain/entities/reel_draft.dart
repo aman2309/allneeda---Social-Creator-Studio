@@ -24,7 +24,6 @@ class ReelDraft extends Equatable {
     this.effectName,
     this.isEffectApplied = false,
     this.challengeDetails,
-
   });
 
   final String? id;
@@ -48,7 +47,6 @@ class ReelDraft extends Equatable {
   final String? effectName;
   final bool isEffectApplied;
   final ChallengeDetailsModel? challengeDetails;
-
 
   @override
   List<Object?> get props => [
@@ -75,17 +73,14 @@ class ReelDraft extends Equatable {
     challengeDetails,
   ];
 }
+
 class ChallengeOptionModel {
   final String text;
 
-  const ChallengeOptionModel({
-    required this.text,
-  });
+  const ChallengeOptionModel({required this.text});
 
   factory ChallengeOptionModel.fromJson(Map<String, dynamic> json) {
-    return ChallengeOptionModel(
-      text: json["text"] ?? "",
-    );
+    return ChallengeOptionModel(text: json["text"] ?? "");
   }
 }
 
@@ -93,16 +88,10 @@ class VsItemModel {
   final String image;
   final String title;
 
-  const VsItemModel({
-    required this.image,
-    required this.title,
-  });
+  const VsItemModel({required this.image, required this.title});
 
   factory VsItemModel.fromJson(Map<String, dynamic> json) {
-    return VsItemModel(
-      image: json["image"] ?? "",
-      title: json["title"] ?? "",
-    );
+    return VsItemModel(image: json["image"] ?? "", title: json["title"] ?? "");
   }
 }
 
@@ -110,10 +99,7 @@ class TaggedBusinessModel {
   final String? businessId;
   final String? name;
 
-  const TaggedBusinessModel({
-    this.businessId,
-    this.name,
-  });
+  const TaggedBusinessModel({this.businessId, this.name});
 
   factory TaggedBusinessModel.fromJson(Map<String, dynamic> json) {
     return TaggedBusinessModel(
@@ -122,6 +108,7 @@ class TaggedBusinessModel {
     );
   }
 }
+
 class ChallengeDetailsModel {
   final String? title;
 
@@ -218,27 +205,20 @@ class ChallengeDetailsModel {
 
       taggedBusiness: json["taggedBusiness"] == null
           ? null
-          : TaggedBusinessModel.fromJson(
-        json["taggedBusiness"],
-      ),
+          : TaggedBusinessModel.fromJson(json["taggedBusiness"]),
 
       vsItem1: json["vsItem1"] == null
           ? null
-          : VsItemModel.fromJson(
-        json["vsItem1"],
-      ),
+          : VsItemModel.fromJson(json["vsItem1"]),
 
       vsItem2: json["vsItem2"] == null
           ? null
-          : VsItemModel.fromJson(
-        json["vsItem2"],
-      ),
+          : VsItemModel.fromJson(json["vsItem2"]),
 
-      options: (json["options"] as List?)
-          ?.map(
-            (e) => ChallengeOptionModel.fromJson(e),
-      )
-          .toList() ??
+      options:
+          (json["options"] as List?)
+              ?.map((e) => ChallengeOptionModel.fromJson(e))
+              .toList() ??
           [],
     );
   }

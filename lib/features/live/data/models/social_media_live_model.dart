@@ -109,14 +109,14 @@ class SocialMediaLiveModel extends SocialMediaLive {
       contentType: _parseContentType(json),
       recording: json['recording'] != null
           ? LiveRecordingModel.fromJson(
-            json['recording'] as Map<String, dynamic>,
-          )
+              json['recording'] as Map<String, dynamic>,
+            )
           : (json['recordingUrl'] != null
-              ? LiveRecordingModel(
-                playbackUrl: json['recordingUrl'] as String,
-                status: LiveRecordingStatus.published,
-              )
-              : null),
+                ? LiveRecordingModel(
+                    playbackUrl: json['recordingUrl'] as String,
+                    status: LiveRecordingStatus.published,
+                  )
+                : null),
       replayViewCount: json['replayViewCount'] as int? ?? 0,
       likeCount: _parseInt(json['likeCount']) ?? 0,
       commentCount: _parseInt(json['commentCount']) ?? 0,
@@ -127,15 +127,16 @@ class SocialMediaLiveModel extends SocialMediaLive {
 
   static LiveContentType _parseContentType(Map<String, dynamic> json) {
     final status = json['Status'] as bool? ?? false;
-    final type = json['contentType']?.toString() ??
-        json['liveContentType']?.toString();
+    final type =
+        json['contentType']?.toString() ?? json['liveContentType']?.toString();
 
     if (type?.toLowerCase() == 'recordedreplay' ||
         type?.toLowerCase() == 'replay') {
       return LiveContentType.recordedReplay;
     }
 
-    if (!status && (json['recordingUrl'] != null || json['recording'] != null)) {
+    if (!status &&
+        (json['recordingUrl'] != null || json['recording'] != null)) {
       return LiveContentType.recordedReplay;
     }
 

@@ -1448,10 +1448,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
     if (result == null || !mounted) return;
 
-    final tag = result.selected.isNotEmpty
-        ? result.selected.first
-        : null;
-
+    final tag = result.selected.isNotEmpty ? result.selected.first : null;
 
     setState(() {
       _selectedBusinessPlaceId = tag?.googlePlaceId;
@@ -1463,6 +1460,7 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
           : null;
     });
   }
+
   @override
   void initState() {
     super.initState();
@@ -2529,7 +2527,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
             ),
             Paint()
               ..color =
-                  overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5),
+                  overlay.backgroundColor ??
+                  Colors.black.withValues(alpha: 0.5),
           );
         }
 
@@ -4204,7 +4203,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                           Navigator.pop(context);
                         },
                         child: Container(
-
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
                               begin: Alignment.centerLeft,
@@ -4934,7 +4932,6 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
 
   bool _allowStoryDownload = false; // ✅ default off
   Future<void> _showPostOptionsBottomSheet() async {
-
     /// ✅ VIDEO CHECK
     if (_videos.isNotEmpty) {
       final file = File(_videos.first.path);
@@ -5802,7 +5799,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
             textPainter.height + paddingY * 2,
           );
           final bgPaint = Paint()
-            ..color = overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5);
+            ..color =
+                overlay.backgroundColor ?? Colors.black.withValues(alpha: 0.5);
           drawCanvas.drawRRect(
             RRect.fromRectAndRadius(bgRect, Radius.circular(12 * scaleX)),
             bgPaint,
@@ -6141,7 +6139,9 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20.r),
                             border: Border.all(
-                              color: AppColors.dashboardPink.withValues(alpha: 0.5),
+                              color: AppColors.dashboardPink.withValues(
+                                alpha: 0.5,
+                              ),
                               width: 2,
                             ),
                           ),

@@ -135,10 +135,9 @@ class _SocialLiveCommentListState extends State<SocialLiveCommentList> {
               reverse: true,
               shrinkWrap: true,
               padding: EdgeInsets.only(bottom: 4.h),
-              physics:
-                  widget.scrollable
-                      ? const BouncingScrollPhysics()
-                      : const NeverScrollableScrollPhysics(),
+              physics: widget.scrollable
+                  ? const BouncingScrollPhysics()
+                  : const NeverScrollableScrollPhysics(),
               // reverse: true means index 0 is at the bottom of the
               // viewport, so index i maps to the i-th most recent comment
               // (comments.last is newest). Indexing directly instead of
@@ -150,7 +149,10 @@ class _SocialLiveCommentListState extends State<SocialLiveCommentList> {
                     widget.comments[widget.comments.length - 1 - index];
                 return Padding(
                   padding: EdgeInsets.only(bottom: padding.h),
-                  child: _CommentItem(comment: comment, compact: widget.compact),
+                  child: _CommentItem(
+                    comment: comment,
+                    compact: widget.compact,
+                  ),
                 );
               },
             ),

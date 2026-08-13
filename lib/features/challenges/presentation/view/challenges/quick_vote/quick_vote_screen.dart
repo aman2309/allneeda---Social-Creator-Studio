@@ -24,24 +24,23 @@ import 'widgets/upload_image_card.dart';
 
 class QuickVoteScreen extends StatefulWidget {
   const QuickVoteScreen({
-  super.key,
-  this.title,
-  required this.challengeType,
+    super.key,
+    this.title,
+    required this.challengeType,
     this.draft,
     this.isEdit = false,
     this.reelDraftPostId,
-});
+  });
 
-final String? title;
-final ChallengeType challengeType;
+  final String? title;
+  final ChallengeType challengeType;
 
   /// Draft Edit
   final ReelDraftModel? draft;
   final bool isEdit;
   final int? reelDraftPostId;
 
-
-@override
+  @override
   State<QuickVoteScreen> createState() => _QuickVoteScreenState();
 }
 
@@ -92,17 +91,14 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
         c.dispose();
       }
 
-      optionControllers =
-          options
-              .map(
-                (e) => TextEditingController(
-              text: e.text,
-            ),
-          ).toList();
+      optionControllers = options
+          .map((e) => TextEditingController(text: e.text))
+          .toList();
     }
 
     setState(() {});
   }
+
   @override
   void dispose() {
     questionController.dispose();
@@ -224,12 +220,7 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
           questionController.text,
           "Please enter your question",
         ) ??
-            AppValidator.maxLength(
-              questionController.text,
-              100,
-              "Question",
-            );
-
+        AppValidator.maxLength(questionController.text, 100, "Question");
 
     final optionCount = optionControllers
         .where((e) => e.text.trim().isNotEmpty)
@@ -238,15 +229,8 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
     validation.errors.option = AppValidator.minimumOptions(optionCount);
 
     validation.errors.caption =
-        AppValidator.required(
-          captionController.text,
-          "Please enter caption",
-        ) ??
-            AppValidator.maxLength(
-              captionController.text,
-              300,
-              "Caption",
-            );
+        AppValidator.required(captionController.text, "Please enter caption") ??
+        AppValidator.maxLength(captionController.text, 300, "Caption");
 
     if (validation.errors.image != null ||
         validation.errors.question != null ||
@@ -326,8 +310,8 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                   },
                 ),
                 GetBuilder<ValidationController>(
-          tag: "quick_vote_validation",
-          builder: (_) {
+                  tag: "quick_vote_validation",
+                  builder: (_) {
                     return ValidationText(error: validation.errors.image);
                   },
                 ),
@@ -358,20 +342,18 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                   controller: questionController,
                   maxLength: 100,
                   maxLines: null,
-                  buildCounter: (
-                      BuildContext context, {
+                  buildCounter:
+                      (
+                        BuildContext context, {
                         required int currentLength,
                         required bool isFocused,
                         required int? maxLength,
                       }) {
-                    return Text(
-                      "$currentLength/$maxLength",
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 12.sp,
-                      ),
-                    );
-                  },
+                        return Text(
+                          "$currentLength/$maxLength",
+                          style: TextStyle(color: Colors.grey, fontSize: 12.sp),
+                        );
+                      },
                   onChanged: (_) {
                     validation.clearQuestion();
                   },
@@ -403,8 +385,8 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                   ),
                 ),
                 GetBuilder<ValidationController>(
-          tag: "quick_vote_validation",
-          builder: (_) {
+                  tag: "quick_vote_validation",
+                  builder: (_) {
                     return ValidationText(error: validation.errors.question);
                   },
                 ),
@@ -432,8 +414,8 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                 ),
                 SizedBox(height: 12.h),
                 GetBuilder<ValidationController>(
-          tag: "quick_vote_validation",
-          builder: (_) {
+                  tag: "quick_vote_validation",
+                  builder: (_) {
                     return OptionsSection(
                       controllers: optionControllers,
                       optionError: validation.errors.option,
@@ -458,16 +440,16 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
                   },
                 ),
                 GetBuilder<ValidationController>(
-          tag: "quick_vote_validation",
-          builder: (_) {
+                  tag: "quick_vote_validation",
+                  builder: (_) {
                     return ValidationText(error: validation.errors.option);
                   },
                 ),
                 SizedBox(height: 26.h),
 
                 GetBuilder<ValidationController>(
-          tag: "quick_vote_validation",
-          builder: (_) {
+                  tag: "quick_vote_validation",
+                  builder: (_) {
                     return CaptionSection(
                       captionController: captionController,
                       hashtagController: hashtagController,

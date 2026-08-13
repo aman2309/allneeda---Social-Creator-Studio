@@ -8,10 +8,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/home/dashboard_pag
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/submit_content_bottomsheet.dart';
 
 class BusinessChallengeOverlay extends StatelessWidget {
-  const BusinessChallengeOverlay({
-    super.key,
-    required this.data,
-  });
+  const BusinessChallengeOverlay({super.key, required this.data});
 
   final DashboardFeedItemData data;
 
@@ -25,7 +22,6 @@ class BusinessChallengeOverlay extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             /// Title
             Text(
               data.titleKey,
@@ -76,10 +72,7 @@ class BusinessChallengeOverlay extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(18.r),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: 15,
-                    sigmaY: 15,
-                  ),
+                  filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
                   child: Container(
                     width: double.infinity,
                     height: 50.h,
@@ -131,9 +124,7 @@ class BusinessChallengeOverlay extends StatelessWidget {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) {
-        return SubmitContentBottomSheet(
-          challengeId: data.realPostId ?? 0,
-        );
+        return SubmitContentBottomSheet(challengeId: data.realPostId ?? 0);
       },
     );
   }

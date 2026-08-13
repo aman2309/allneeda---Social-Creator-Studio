@@ -21,20 +21,16 @@ import 'package:mr_amani_customer_app/features/wallet/payments/models/withdraw_a
 import '../models/wallet_model.dart';
 import '../payments/models/payment_method_model.dart';
 
-
 class WalletRepository {
   WalletRepository(this._dio);
 
   final Dio _dio;
 
   Future<WalletModel> getWallet() async {
-    final response = await _dio.get(
-      ApiEndpoints.wallet,
-    );
+    final response = await _dio.get(ApiEndpoints.wallet);
 
     return WalletModel.fromJson(response.data['data']);
   }
-
 
   Future<Map<String, dynamic>> getWalletTransactions({
     int page = 1,
@@ -54,9 +50,7 @@ class WalletRepository {
 
     return {
       "transactions": list
-          .map(
-            (e) => WalletTransactionModel.fromJson(e),
-      )
+          .map((e) => WalletTransactionModel.fromJson(e))
           .toList(),
 
       "pagination": response.data["pagination"],
@@ -64,9 +58,7 @@ class WalletRepository {
   }
 
   Future<int> getAvailableCoins() async {
-    final response = await _dio.get(
-      ApiEndpoints.walletCoins,
-    );
+    final response = await _dio.get(ApiEndpoints.walletCoins);
 
     return response.data["data"]["availableCoins"] as int;
   }
@@ -77,19 +69,14 @@ class WalletRepository {
   }) async {
     final response = await _dio.get(
       ApiEndpoints.walletCoinTransactions,
-      queryParameters: {
-        "page": page,
-        "limit": limit,
-      },
+      queryParameters: {"page": page, "limit": limit},
     );
 
     final List list = response.data["data"] ?? [];
 
     return {
       "transactions": list
-          .map(
-            (e) => CoinTransactionModel.fromJson(e),
-      )
+          .map((e) => CoinTransactionModel.fromJson(e))
           .toList(),
 
       "pagination": response.data["pagination"],
@@ -97,55 +84,39 @@ class WalletRepository {
   }
 
   Future<List<PaymentMethodModel>> getPaymentMethods() async {
-    final response = await _dio.get(
-      ApiEndpoints.walletPaymentMethods,
-    );
+    final response = await _dio.get(ApiEndpoints.walletPaymentMethods);
 
     final List list = response.data["data"] ?? [];
 
-    return list
-        .map(
-          (e) => PaymentMethodModel.fromJson(e),
-    )
-        .toList();
+    return list.map((e) => PaymentMethodModel.fromJson(e)).toList();
   }
 
   Future<InitiateAddMoneyResponse> initiateAddMoney(
-      InitiateAddMoneyRequest request) async {
+    InitiateAddMoneyRequest request,
+  ) async {
     final response = await _dio.post(
       ApiEndpoints.initiateAddMoney,
       data: request.toJson(),
     );
 
-    return InitiateAddMoneyResponse.fromJson(
-      response.data["data"],
-    );
+    return InitiateAddMoneyResponse.fromJson(response.data["data"]);
   }
 
-  Future<ConfirmAddMoneyResponse> confirmAddMoney(
-      String transactionId) async {
+  Future<ConfirmAddMoneyResponse> confirmAddMoney(String transactionId) async {
     final response = await _dio.post(
       ApiEndpoints.confirmAddMoney,
-      data: {
-        "transactionId": transactionId,
-      },
+      data: {"transactionId": transactionId},
     );
 
-    return ConfirmAddMoneyResponse.fromJson(
-      response.data["data"],
-    );
+    return ConfirmAddMoneyResponse.fromJson(response.data["data"]);
   }
 
   Future<void> rechargeCoins(int packageId) async {
     try {
-
       await _dio.post(
         ApiEndpoints.rechargeCoins,
-        data: {
-          "packageId": packageId.toString(),
-        },
+        data: {"packageId": packageId.toString()},
       );
-
     } on DioException {
       rethrow;
     } catch (e) {
@@ -154,34 +125,24 @@ class WalletRepository {
     }
   }
 
-
   Future<List<WithdrawAccountModel>> getWithdrawAccounts() async {
-    final response = await _dio.get(
-      ApiEndpoints.withdrawAccounts,
-    );
+    final response = await _dio.get(ApiEndpoints.withdrawAccounts);
 
     final List list = response.data["data"] ?? [];
 
-    return list
-        .map(
-          (e) => WithdrawAccountModel.fromJson(e),
-    )
-        .toList();
+    return list.map((e) => WithdrawAccountModel.fromJson(e)).toList();
   }
 
   Future<InitiateWithdrawResponse> initiateWithdraw(
-      InitiateWithdrawRequest request,
-      ) async {
+    InitiateWithdrawRequest request,
+  ) async {
     final response = await _dio.post(
       ApiEndpoints.initiateWithdraw,
       data: request.toJson(),
     );
 
-    return InitiateWithdrawResponse.fromJson(
-      response.data["data"],
-    );
+    return InitiateWithdrawResponse.fromJson(response.data["data"]);
   }
-
 
   Future<ConfirmWithdrawResponse> confirmWithdraw({
     required int transactionId,
@@ -189,62 +150,41 @@ class WalletRepository {
   }) async {
     final response = await _dio.post(
       ApiEndpoints.confirmWithdraw,
-      data: {
-        "transactionId": transactionId.toString(),
-        "pin": pin,
-      },
+      data: {"transactionId": transactionId.toString(), "pin": pin},
     );
 
-    return ConfirmWithdrawResponse.fromJson(
-      response.data["data"],
-    );
+    return ConfirmWithdrawResponse.fromJson(response.data["data"]);
   }
 
+  Future<List<PaymentMethodSummaryModel>> getPaymentMethodSummary() async {
+    final response = await _dio.get(ApiEndpoints.walletPaymentMethodsSummary);
 
-  Future<List<PaymentMethodSummaryModel>>
-  getPaymentMethodSummary() async {
-    final response = await _dio.get(
-      ApiEndpoints.walletPaymentMethodsSummary,
-    );
+    debugPrint("Payment Methods Summary Status: ${response.statusCode}");
 
-    debugPrint(
-      "Payment Methods Summary Status: ${response.statusCode}",
-    );
-
-    debugPrint(
-        "Payment Methods Summary Response: ${response.data}",);
+    debugPrint("Payment Methods Summary Response: ${response.data}");
 
     final List list = response.data['data'] ?? [];
 
     return list
         .map(
-          (e) => PaymentMethodSummaryModel.fromJson(
-        Map<String, dynamic>.from(e),
-      ),
-    )
+          (e) =>
+              PaymentMethodSummaryModel.fromJson(Map<String, dynamic>.from(e)),
+        )
         .toList();
   }
-
 
   Future<List<LinkedAccountModel>> getLinkedAccounts({
     required String method,
   }) async {
     final response = await _dio.get(
       ApiEndpoints.linkedAccounts,
-      queryParameters: {
-        "method": method,
-      },
+      queryParameters: {"method": method},
     );
 
-    final List list =
-        response.data["data"] ?? [];
+    final List list = response.data["data"] ?? [];
 
     return list
-        .map(
-          (e) => LinkedAccountModel.fromJson(
-        Map<String, dynamic>.from(e),
-      ),
-    )
+        .map((e) => LinkedAccountModel.fromJson(Map<String, dynamic>.from(e)))
         .toList();
   }
 
@@ -262,40 +202,30 @@ class WalletRepository {
       "accountHolderName": accountHolderName,
     };
 
-    if (bankName != null &&
-        bankName.trim().isNotEmpty) {
+    if (bankName != null && bankName.trim().isNotEmpty) {
       data["bankName"] = bankName;
     }
 
-    if (accountNumber != null &&
-        accountNumber.trim().isNotEmpty) {
+    if (accountNumber != null && accountNumber.trim().isNotEmpty) {
       data["accountNumber"] = accountNumber;
     }
 
-    if (routingNumber != null &&
-        routingNumber.trim().isNotEmpty) {
+    if (routingNumber != null && routingNumber.trim().isNotEmpty) {
       data["routingNumber"] = routingNumber;
     }
 
-    if (address != null &&
-        address.trim().isNotEmpty) {
+    if (address != null && address.trim().isNotEmpty) {
       data["address"] = address;
     }
 
-    if (cardNumber != null &&
-        cardNumber.trim().isNotEmpty) {
+    if (cardNumber != null && cardNumber.trim().isNotEmpty) {
       data["cardNumber"] = cardNumber;
     }
 
-    final response = await _dio.post(
-      ApiEndpoints.linkedAccounts,
-      data: data,
-    );
+    final response = await _dio.post(ApiEndpoints.linkedAccounts, data: data);
 
     return LinkedAccountModel.fromJson(
-      Map<String, dynamic>.from(
-        response.data["data"],
-      ),
+      Map<String, dynamic>.from(response.data["data"]),
     );
   }
 
@@ -307,42 +237,27 @@ class WalletRepository {
     final response = await _dio.put(
       ApiEndpoints.linkedAccountById(id),
       data: {
-        "accountHolderName":
-        accountHolderName.trim(),
-        "bankName":
-        bankName.trim(),
+        "accountHolderName": accountHolderName.trim(),
+        "bankName": bankName.trim(),
       },
     );
 
     return LinkedAccountModel.fromJson(
-      Map<String, dynamic>.from(
-        response.data["data"],
-      ),
+      Map<String, dynamic>.from(response.data["data"]),
     );
   }
 
-  Future<void> deleteLinkedAccount(
-      int id,
-      ) async {
-    await _dio.delete(
-      ApiEndpoints.linkedAccountById(id),
-    );
+  Future<void> deleteLinkedAccount(int id) async {
+    await _dio.delete(ApiEndpoints.linkedAccountById(id));
   }
 
-  Future<LinkedAccountModel> setDefaultLinkedAccount(
-      int id,
-      ) async {
-    final response = await _dio.patch(
-      ApiEndpoints.linkedAccountSetDefault(id),
-    );
+  Future<LinkedAccountModel> setDefaultLinkedAccount(int id) async {
+    final response = await _dio.patch(ApiEndpoints.linkedAccountSetDefault(id));
 
     return LinkedAccountModel.fromJson(
-      Map<String, dynamic>.from(
-        response.data["data"],
-      ),
+      Map<String, dynamic>.from(response.data["data"]),
     );
   }
-
 
   Future<PaymentConnectionModel> connectPaymentMethod({
     required String method,
@@ -350,18 +265,13 @@ class WalletRepository {
   }) async {
     final response = await _dio.post(
       ApiEndpoints.paymentMethodConnect(method),
-      data: {
-        "identifier": identifier.trim(),
-      },
+      data: {"identifier": identifier.trim()},
     );
 
     return PaymentConnectionModel.fromJson(
-      Map<String, dynamic>.from(
-        response.data,
-      ),
+      Map<String, dynamic>.from(response.data),
     );
   }
-
 
   Future<void> disconnectPaymentMethod({
     required String method,
@@ -369,23 +279,15 @@ class WalletRepository {
   }) async {
     await _dio.delete(
       ApiEndpoints.paymentMethodConnect(method),
-      data: {
-        "identifier": identifier.trim(),
-      },
+      data: {"identifier": identifier.trim()},
     );
-
   }
 
-
   Future<WalletPinStatusModel> getWalletPinStatus() async {
-    final response = await _dio.get(
-      ApiEndpoints.walletPinStatus,
-    );
+    final response = await _dio.get(ApiEndpoints.walletPinStatus);
 
     return WalletPinStatusModel.fromJson(
-      Map<String, dynamic>.from(
-        response.data["data"] ?? {},
-      ),
+      Map<String, dynamic>.from(response.data["data"] ?? {}),
     );
   }
 
@@ -394,16 +296,11 @@ class WalletRepository {
   }) async {
     final response = await _dio.post(
       ApiEndpoints.walletPinOtpSend,
-      data: {
-        "channel": channel,
-      },
+      data: {"channel": channel},
     );
 
-
     return WalletPinOtpSendModel.fromJson(
-      Map<String, dynamic>.from(
-        response.data["data"] ?? {},
-      ),
+      Map<String, dynamic>.from(response.data["data"] ?? {}),
     );
   }
 
@@ -413,16 +310,11 @@ class WalletRepository {
   }) async {
     final response = await _dio.post(
       ApiEndpoints.walletPinOtpVerify,
-      data: {
-        "otpId": otpId.toString(),
-        "code": code,
-      },
+      data: {"otpId": otpId.toString(), "code": code},
     );
 
     return WalletPinOtpVerifyModel.fromJson(
-      Map<String, dynamic>.from(
-        response.data["data"] ?? {},
-      ),
+      Map<String, dynamic>.from(response.data["data"] ?? {}),
     );
   }
 
@@ -433,20 +325,13 @@ class WalletRepository {
   }) async {
     final response = await _dio.post(
       ApiEndpoints.walletPinCreate,
-      data: {
-        "otpId": otpId.toString(),
-        "pin": pin,
-        "confirmPin": confirmPin,
-      },
+      data: {"otpId": otpId.toString(), "pin": pin, "confirmPin": confirmPin},
     );
 
     return WalletPinCreateModel.fromJson(
-      Map<String, dynamic>.from(
-        response.data["data"] ?? {},
-      ),
+      Map<String, dynamic>.from(response.data["data"] ?? {}),
     );
   }
-
 
   Future<Map<String, dynamic>> updateWalletPin({
     required String currentPin,
@@ -462,8 +347,6 @@ class WalletRepository {
       },
     );
 
-    return Map<String, dynamic>.from(
-      response.data,
-    );
+    return Map<String, dynamic>.from(response.data);
   }
 }

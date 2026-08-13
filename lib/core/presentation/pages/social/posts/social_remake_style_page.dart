@@ -26,7 +26,7 @@ class SocialRemakeStylePage extends StatelessWidget {
       id: 'continueStory',
       title: 'Continue story',
       description:
-      'The user will pick up the story right where the owner stopped.',
+          'The user will pick up the story right where the owner stopped.',
       preview: _RemakePreview.continueStory,
     ),
     _RemakeStyle(

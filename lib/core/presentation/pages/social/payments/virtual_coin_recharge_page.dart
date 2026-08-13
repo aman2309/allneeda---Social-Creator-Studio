@@ -97,8 +97,7 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
     setState(() => _isProcessing = true);
 
     try {
-      final walletController =
-      context.read<WalletController>();
+      final walletController = context.read<WalletController>();
 
       final success = await walletController.rechargeCoins(
         selected.giftCardRechargeCoinId ?? 0,
@@ -111,11 +110,9 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
       setState(() => _isProcessing = false);
 
       if (!success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Recharge failed"),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text("Recharge failed")));
         return;
       }
 
@@ -125,16 +122,13 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
 
       context.pop(true);
     } catch (e) {
-
       if (!mounted) return;
 
       setState(() => _isProcessing = false);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString()),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 
@@ -149,10 +143,7 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: 28,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -163,11 +154,7 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                     color: Color(0xff22C55E),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.check,
-                    color: Colors.white,
-                    size: 42,
-                  ),
+                  child: const Icon(Icons.check, color: Colors.white, size: 42),
                 ),
                 const SizedBox(height: 20),
                 const Text(
@@ -195,7 +182,6 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
 
   @override
   Widget build(BuildContext context) {
-
     return Consumer<WalletController>(
       builder: (_, controller, __) {
         final balance = controller.availableCoins;
@@ -233,7 +219,6 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                               ),
                             ),
                             SizedBox(height: 4.h),
-
                           ],
                         ),
                       ),
@@ -256,7 +241,6 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                           ),
                         ],
                       ),
-
                     ],
                   ),
                 ),
@@ -266,72 +250,73 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                   child: _isLoading
                       ? const Center(child: ThemedLoader())
                       : Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: GridView.builder(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        childAspectRatio: 1.4,
-                        crossAxisSpacing: 10.w,
-                        mainAxisSpacing: 10.h,
-                      ),
-                      itemCount: _options.length,
-                      itemBuilder: (context, index) {
-                        final opt = _options[index];
-                        final isSelected = _selected?.id == opt.id;
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() => _selected = opt);
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(10.r),
-                              border: isSelected
-                                  ? Border.all(
-                                color: Colors.green,
-                                width: 2,
-                              )
-                                  : null,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-
-                                    Image.asset(
-                                      "assets/images/coin.png",
-                                      width: 16.w,
-                                      height: 16.w,
-                                      fit: BoxFit.contain,
-                                    ),
-                                    SizedBox(width: 6.w),
-                                    Text(
-                                      '${opt.coin}',
-                                      style: GoogleFonts.inter(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: GridView.builder(
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  childAspectRatio: 1.4,
+                                  crossAxisSpacing: 10.w,
+                                  mainAxisSpacing: 10.h,
                                 ),
-                                SizedBox(height: 4.h),
-                                Text(
-                                  '\$ ${opt.price.toStringAsFixed(2)}',
-                                  style: GoogleFonts.roboto(
-                                    fontSize: 14.sp,
-                                    color: const Color(0xFFCDCDCD),
+                            itemCount: _options.length,
+                            itemBuilder: (context, index) {
+                              final opt = _options[index];
+                              final isSelected = _selected?.id == opt.id;
+                              return GestureDetector(
+                                onTap: () {
+                                  setState(() => _selected = opt);
+                                },
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(10.r),
+                                    border: isSelected
+                                        ? Border.all(
+                                            color: Colors.green,
+                                            width: 2,
+                                          )
+                                        : null,
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Image.asset(
+                                            "assets/images/coin.png",
+                                            width: 16.w,
+                                            height: 16.w,
+                                            fit: BoxFit.contain,
+                                          ),
+                                          SizedBox(width: 6.w),
+                                          Text(
+                                            '${opt.coin}',
+                                            style: GoogleFonts.inter(
+                                              fontSize: 16.sp,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      SizedBox(height: 4.h),
+                                      Text(
+                                        '\$ ${opt.price.toStringAsFixed(2)}',
+                                        style: GoogleFonts.roboto(
+                                          fontSize: 14.sp,
+                                          color: const Color(0xFFCDCDCD),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
-                            ),
+                              );
+                            },
                           ),
-                        );
-                      },
-                    ),
-                  ),
+                        ),
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 34.h),
@@ -354,21 +339,21 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                       child: Center(
                         child: _isProcessing
                             ? SizedBox(
-                          width: 24.w,
-                          height: 24.w,
-                          child: const ThemedLoader(
-                            useLightColor: true,
-                            strokeWidth: 2,
-                          ),
-                        )
+                                width: 24.w,
+                                height: 24.w,
+                                child: const ThemedLoader(
+                                  useLightColor: true,
+                                  strokeWidth: 2,
+                                ),
+                              )
                             : Text(
-                          'Recharge',
-                          style: GoogleFonts.roboto(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
+                                'Recharge',
+                                style: GoogleFonts.roboto(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
                       ),
                     ),
                   ),
@@ -379,6 +364,5 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
         );
       },
     );
-
   }
 }

@@ -21,7 +21,7 @@ class _SocialInsightAnalyticsPageState extends State<SocialInsightAnalyticsPage>
     '15 days',
     '30 days',
     '60 days',
-    '90 days'
+    '90 days',
   ];
 
   @override
@@ -68,8 +68,10 @@ class _SocialInsightAnalyticsPageState extends State<SocialInsightAnalyticsPage>
                   child: Text('Viewers', style: TextStyle(color: Colors.white)),
                 ),
                 const Center(
-                  child:
-                      Text('Followers', style: TextStyle(color: Colors.white)),
+                  child: Text(
+                    'Followers',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             ),
@@ -86,7 +88,9 @@ class _SocialInsightAnalyticsPageState extends State<SocialInsightAnalyticsPage>
       indicatorWeight: 3.h,
       labelColor: Colors.white,
       unselectedLabelColor: Colors.grey,
-      labelStyle: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+      labelStyle: AppTypography.bodyMedium.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
       tabs: const [
         Tab(text: 'Overview'),
         Tab(text: 'Content'),
@@ -106,8 +110,10 @@ class _SocialInsightAnalyticsPageState extends State<SocialInsightAnalyticsPage>
           SizedBox(height: 24.h),
           Text(
             'Key metrics',
-            style: AppTypography.h4
-                .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+            style: AppTypography.h4.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           Text(
             'Jul 8 - Jul 15',
@@ -118,8 +124,10 @@ class _SocialInsightAnalyticsPageState extends State<SocialInsightAnalyticsPage>
           SizedBox(height: 32.h),
           Text(
             'Views Insights',
-            style: AppTypography.h4
-                .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+            style: AppTypography.h4.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           SizedBox(height: 24.h),
           _buildViewsChart(),
@@ -144,7 +152,9 @@ class _SocialInsightAnalyticsPageState extends State<SocialInsightAnalyticsPage>
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFFF2D73) : const Color(0xFF1A1A1A),
+                color: isSelected
+                    ? const Color(0xFFFF2D73)
+                    : const Color(0xFF1A1A1A),
                 borderRadius: BorderRadius.circular(18.r),
               ),
               alignment: Alignment.center,
@@ -165,41 +175,47 @@ class _SocialInsightAnalyticsPageState extends State<SocialInsightAnalyticsPage>
   Widget _buildMetricsGrid() {
     final metrics = [
       _MetricData(
-          title: 'Views',
-          value: '2.5K',
-          percentage: '32%',
-          isUp: true,
-          icon: Icons.visibility_outlined),
+        title: 'Views',
+        value: '2.5K',
+        percentage: '32%',
+        isUp: true,
+        icon: Icons.visibility_outlined,
+      ),
       _MetricData(
-          title: 'Profile views',
-          value: '568',
-          percentage: '26%',
-          isUp: true,
-          icon: Icons.person_search_outlined),
+        title: 'Profile views',
+        value: '568',
+        percentage: '26%',
+        isUp: true,
+        icon: Icons.person_search_outlined,
+      ),
       _MetricData(
-          title: 'Likes',
-          value: '1.4K',
-          percentage: '12%',
-          isUp: false,
-          icon: Icons.favorite_border),
+        title: 'Likes',
+        value: '1.4K',
+        percentage: '12%',
+        isUp: false,
+        icon: Icons.favorite_border,
+      ),
       _MetricData(
-          title: 'Comments',
-          value: '667',
-          percentage: '20%',
-          isUp: true,
-          icon: Icons.chat_bubble_outline),
+        title: 'Comments',
+        value: '667',
+        percentage: '20%',
+        isUp: true,
+        icon: Icons.chat_bubble_outline,
+      ),
       _MetricData(
-          title: 'Shares',
-          value: '334',
-          percentage: '19%',
-          isUp: true,
-          icon: Icons.send_outlined),
+        title: 'Shares',
+        value: '334',
+        percentage: '19%',
+        isUp: true,
+        icon: Icons.send_outlined,
+      ),
       _MetricData(
-          title: 'saved',
-          value: '00',
-          percentage: '00%',
-          isUp: true,
-          icon: Icons.bookmark_border),
+        title: 'saved',
+        value: '00',
+        percentage: '00%',
+        isUp: true,
+        icon: Icons.bookmark_border,
+      ),
     ];
 
     return GridView.builder(
@@ -238,7 +254,9 @@ class _SocialInsightAnalyticsPageState extends State<SocialInsightAnalyticsPage>
                       Text(
                         metric.value,
                         style: AppTypography.h4.copyWith(
-                            color: Colors.white, fontWeight: FontWeight.bold),
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       SizedBox(width: 4.w),
                       Icon(
@@ -295,19 +313,27 @@ class _SocialInsightAnalyticsPageState extends State<SocialInsightAnalyticsPage>
                 },
               ),
             ),
-            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            leftTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
                 getTitlesWidget: (value, meta) {
                   switch (value.toInt()) {
                     case 0:
-                      return Text('July 1',
-                          style: TextStyle(color: Colors.grey, fontSize: 10.sp));
+                      return Text(
+                        'July 1',
+                        style: TextStyle(color: Colors.grey, fontSize: 10.sp),
+                      );
                     case 6:
-                      return Text('July 8',
-                          style: TextStyle(color: Colors.grey, fontSize: 10.sp));
+                      return Text(
+                        'July 8',
+                        style: TextStyle(color: Colors.grey, fontSize: 10.sp),
+                      );
                   }
                   return const Text('');
                 },

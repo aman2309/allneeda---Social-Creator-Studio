@@ -1,15 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-enum LiveContentType {
-  activeLive,
-  recordedReplay,
-}
+enum LiveContentType { activeLive, recordedReplay }
 
-enum LiveRecordingMode {
-  localHostOnly,
-  cloudComposite,
-  cloudIndividual,
-}
+enum LiveRecordingMode { localHostOnly, cloudComposite, cloudIndividual }
 
 enum LiveRecordingStatus {
   none,
@@ -101,8 +94,11 @@ class LiveRecording extends Equatable {
     this.uploadProgress,
   });
 
-  bool get isPublished => status == LiveRecordingStatus.published && playbackUrl != null;
-  bool get isProcessing => status == LiveRecordingStatus.processing || status == LiveRecordingStatus.uploading;
+  bool get isPublished =>
+      status == LiveRecordingStatus.published && playbackUrl != null;
+  bool get isProcessing =>
+      status == LiveRecordingStatus.processing ||
+      status == LiveRecordingStatus.uploading;
 
   LiveRecording copyWith({
     String? recordingId,
@@ -142,20 +138,20 @@ class LiveRecording extends Equatable {
 
   @override
   List<Object?> get props => [
-        recordingId,
-        mode,
-        status,
-        localFilePath,
-        playbackUrl,
-        thumbnailUrl,
-        duration,
-        width,
-        height,
-        fileSize,
-        recordedAt,
-        publishedAt,
-        failureCode,
-        failureMessage,
-        uploadProgress,
-      ];
+    recordingId,
+    mode,
+    status,
+    localFilePath,
+    playbackUrl,
+    thumbnailUrl,
+    duration,
+    width,
+    height,
+    fileSize,
+    recordedAt,
+    publishedAt,
+    failureCode,
+    failureMessage,
+    uploadProgress,
+  ];
 }
