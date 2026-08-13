@@ -19,11 +19,20 @@ abstract class SocialMediaLiveRepository {
   Future<bool> inviteLiveGuests({
     required String liveId,
     required List<String> userIds,
+    int? maxGuestSlots,
   });
 
   Future<void> inviteLiveGuest({
     required String liveId,
     required String userId,
+  });
+
+  /// Updates the host's guest-limit setting without re-sending invites.
+  /// Host-only on the backend; broadcasts `live:guest-limit-updated` to the
+  /// room on success.
+  Future<int> updateGuestLimit({
+    required String liveId,
+    required int maxGuestSlots,
   });
 
   Future<GuestInviteAcceptResult> acceptLiveGuestInvite({
@@ -113,6 +122,15 @@ abstract class SocialMediaLiveRepository {
   });
 
   Future<List<LiveComment>> getLiveComments(int liveId);
+
+  /// Returns the server's authoritative (text, enabled) — may differ from
+  /// what was sent, e.g. the backend forces enabled:false when text is
+  /// empty.
+  Future<({String text, bool enabled})> sendLiveAnnouncement({
+    required String liveId,
+    required String text,
+    required bool enabled,
+  });
 
   Future<bool> giveVirtualCoin({required int liveId, required int virtualCoin});
 

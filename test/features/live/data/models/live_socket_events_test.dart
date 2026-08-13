@@ -96,4 +96,59 @@ void main() {
     expect(event.participants.single.userId, 'cohost-id');
     expect(event.participants.single.liveId, '6a5e1028477adc07f18269e3');
   });
+
+  test('session snapshot parses maxGuestSlots when the backend sends it', () {
+    final event = LiveSessionSnapshotEvent.fromJson({
+      'liveId': '6a5e1028477adc07f18269e3',
+      'socialMediaLiveId': 480,
+      'status': 'active',
+      'startedAt': '2026-07-20T11:50:00.000Z',
+      'duration': '00.05.12',
+      'version': 12,
+      'maxGuestSlots': 5,
+      'participants': [],
+    });
+
+    expect(event.maxGuestSlots, 5);
+  });
+
+  test('session snapshot leaves maxGuestSlots null when omitted', () {
+    final event = LiveSessionSnapshotEvent.fromJson({
+      'liveId': '6a5e1028477adc07f18269e3',
+      'socialMediaLiveId': 480,
+      'status': 'active',
+      'startedAt': '2026-07-20T11:50:00.000Z',
+      'duration': '00.05.12',
+      'version': 12,
+      'participants': [],
+    });
+
+    expect(event.maxGuestSlots, isNull);
+  });
+
+  group('LiveGuestLimitUpdatedEvent', () {
+    test('parses a host-changed guest limit', () {
+      final event = LiveGuestLimitUpdatedEvent.fromJson({
+        'liveId': '6a5e1028477adc07f18269e3',
+        'socialMediaLiveId': 480,
+        'maxGuestSlots': 5,
+        'version': 7,
+      });
+
+      expect(event.liveId, '6a5e1028477adc07f18269e3');
+      expect(event.socialMediaLiveId, 480);
+      expect(event.maxGuestSlots, 5);
+      expect(event.version, 7);
+    });
+
+    test('falls back to socialMediaLiveId when liveId is missing', () {
+      final event = LiveGuestLimitUpdatedEvent.fromJson({
+        'socialMediaLiveId': 480,
+        'maxGuestSlots': 3,
+        'version': 1,
+      });
+
+      expect(event.liveId, '480');
+    });
+  });
 }

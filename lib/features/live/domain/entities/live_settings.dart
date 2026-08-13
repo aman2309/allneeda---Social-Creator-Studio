@@ -9,6 +9,10 @@ class LiveSettings {
   final bool allowLiveGift;
   final bool ranking;
 
+  /// "everyone" | "followers" | "private"; null = not being changed by
+  /// this update.
+  final String? privacy;
+
   const LiveSettings({
     required this.allowComments,
     required this.filterUnkind,
@@ -19,5 +23,6 @@ class LiveSettings {
     required this.showIntro,
     required this.allowLiveGift,
     required this.ranking,
+    this.privacy,
   });
 }

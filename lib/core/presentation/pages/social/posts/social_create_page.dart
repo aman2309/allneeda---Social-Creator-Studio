@@ -1978,6 +1978,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         captionsEnabled: _provider.liveCaptionsEnabled,
         allowGifts: _provider.liveGiftsEnabled,
         useFrontCamera: _provider.liveUseFrontCamera,
+        privacy: _provider.livePrivacy.wireValue,
       );
 
       if (!channelJoined) {
@@ -2365,6 +2366,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         audience18Plus: _provider.liveAudience18Plus,
         captionsEnabled: _provider.liveCaptionsEnabled,
         allowGifts: _provider.liveGiftsEnabled,
+        privacy: _provider.livePrivacy.wireValue,
       );
 
       if (!channelJoined) {
@@ -2440,6 +2442,61 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   //     ),
   //   );
   // }
+  /// Static content shown on the Go Live selection screen instead of a
+  /// camera preview. The camera only turns on once the user taps Go live.
+  Widget _buildLiveStartPlaceholder() {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(_liveVideoBackgroundPath, fit: BoxFit.cover),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withOpacity(0.6),
+                Colors.black.withOpacity(0.25),
+                Colors.black.withOpacity(0.7),
+              ],
+            ),
+          ),
+        ),
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.wifi_tethering_rounded,
+                color: Colors.white,
+                size: 48.w,
+              ),
+              SizedBox(height: 12.h),
+              Text(
+                'Ready to go live?',
+                style: AppTypography.h5.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              SizedBox(height: 6.h),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 40.w),
+                child: Text(
+                  'Your camera turns on once you tap Go live',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: Colors.white70,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildLiveSubTab(
     String label,
     IconData icon,
@@ -3639,6 +3696,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               LiveSettingsBottomSheet.show(
                 context,
                 provider: _provider,
+                liveProvider: context.read<SocialMediaLiveProvider>(),
                 liveId: _liveStreamingService.currentLiveMongoId.toString(),
               );
             },
@@ -3820,51 +3878,10 @@ class _SocialCreatePageState extends State<SocialCreatePage>
         backgroundColor: AppColors.cameraBackground,
         body: Stack(
           children: [
-            // // Camera preview (background) - if a DeepAR effect is selected show DeepAR preview
-            // if (_provider.useDeepARCamera && _provider.selectedEffect != null)
-            //   Positioned.fill(
-            //     child: DeepARCameraWidget(
-            //       initialEffect: _provider.selectedEffect?.id,
-            //       onInitialized: () {
-            //         debugPrint('DeepAR initialized in Live selection preview');
-            //       },
-            //       onError: (error) {
-            //         debugPrint('DeepAR error in Live preview: $error');
-            //       },
-            //     ),
-            //   )
-            // else
-            //   SocialCameraBackground(
-            //     isPhotoMode: true,
-            //     isVideoMode: false,
-            //     hasCameraPermission: _cameraManager.hasCameraPermission,
-            //     cameraController: _cameraManager.cameraController,
-            //     backgroundImagePath: _liveVideoBackgroundPath,
-            //   ),
-            Positioned.fill(
-              child: _liveVisualSelectedIndex == 1
-                  ? const ColoredBox(color: Colors.black)
-                  : (_provider.useDeepARCamera &&
-                        _provider.selectedEffect != null)
-                  ? DeepARCameraWidget(
-                      initialEffect: _provider.selectedEffect?.id,
-                      onInitialized: () {
-                        debugPrint(
-                          'DeepAR initialized in Live selection preview',
-                        );
-                      },
-                      onError: (error) {
-                        debugPrint(error.toString());
-                      },
-                    )
-                  : SocialCameraBackground(
-                      isPhotoMode: true,
-                      isVideoMode: false,
-                      hasCameraPermission: _cameraManager.hasCameraPermission,
-                      cameraController: _cameraManager.cameraController,
-                      backgroundImagePath: _liveVideoBackgroundPath,
-                    ),
-            ),
+            // Static "go live" background - no camera is opened on this
+            // selection screen; the real camera preview only starts once
+            // the user taps Go live.
+            Positioned.fill(child: _buildLiveStartPlaceholder()),
             // Safe area content
             SafeArea(
               child: Stack(
@@ -4669,6 +4686,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               LiveSettingsBottomSheet.show(
                 context,
                 provider: _provider,
+                liveProvider: context.read<SocialMediaLiveProvider>(),
                 liveId: _liveStreamingService.currentLiveMongoId.toString(),
               );
             },

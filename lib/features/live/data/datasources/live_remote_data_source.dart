@@ -98,6 +98,13 @@ abstract class SocialMediaLiveRemoteDataSource {
     required String userId,
   });
 
+  /// PATCH the host's guest-limit setting outside of an invite call. Returns
+  /// the persisted value echoed back by the server.
+  Future<int> updateGuestLimit({
+    required String liveId,
+    required int maxGuestSlots,
+  });
+
   Future<GuestInviteAcceptResult> acceptLiveGuestInvite({
     required String liveId,
   });
@@ -204,6 +211,12 @@ abstract class SocialMediaLiveRemoteDataSource {
   );
 
   Future<GetLiveCommentsResponse> getAllLiveComments(int liveId);
+
+  Future<({String text, bool enabled})> sendLiveAnnouncement({
+    required String liveId,
+    required String text,
+    required bool enabled,
+  });
 
   Future<void> giveVirtualCoin({required int liveId, required int virtualCoin});
 

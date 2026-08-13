@@ -34,6 +34,7 @@ class SocialMediaLive extends Equatable {
     this.likeCount = 0,
     this.commentCount = 0,
     this.isHighlighted = false,
+    this.maxGuestSlots,
   });
 
   final String id;
@@ -76,6 +77,11 @@ class SocialMediaLive extends Equatable {
   final int commentCount;
   final bool isHighlighted;
 
+  /// Host's configured cap on extra guest/co-host seats (0-9), synced from
+  /// the backend. Null means the host hasn't configured it yet — distinct
+  /// from 0 (host explicitly opened zero extra seats).
+  final int? maxGuestSlots;
+
   /// Check if this is an audio-only live stream
   bool get isAudioLive => typeOfCall == 'audio' || isAudioOnly;
 
@@ -110,6 +116,7 @@ class SocialMediaLive extends Equatable {
     int? likeCount,
     int? commentCount,
     bool? isHighlighted,
+    int? maxGuestSlots,
   }) {
     return SocialMediaLive(
       id: id ?? this.id,
@@ -142,6 +149,7 @@ class SocialMediaLive extends Equatable {
       likeCount: likeCount ?? this.likeCount,
       commentCount: commentCount ?? this.commentCount,
       isHighlighted: isHighlighted ?? this.isHighlighted,
+      maxGuestSlots: maxGuestSlots ?? this.maxGuestSlots,
     );
   }
 
@@ -177,6 +185,7 @@ class SocialMediaLive extends Equatable {
     likeCount,
     commentCount,
     isHighlighted,
+    maxGuestSlots,
   ];
 }
 

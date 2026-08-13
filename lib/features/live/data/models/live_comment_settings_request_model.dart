@@ -7,6 +7,10 @@ class LiveCommentSettingsRequestModel {
   final bool allowLiveGift;
   final bool ranking;
 
+  /// "everyone" | "followers" | "private". Optional — omitted means "don't
+  /// change privacy" server-side, per LIVE_SETTINGS_BACKEND_REQUIREMENTS.md.
+  final String? privacy;
+
   const LiveCommentSettingsRequestModel({
     required this.allowComments,
     required this.filterComment,
@@ -15,6 +19,7 @@ class LiveCommentSettingsRequestModel {
     required this.about,
     required this.allowLiveGift,
     required this.ranking,
+    this.privacy,
   });
 
   Map<String, dynamic> toJson() {
@@ -26,6 +31,7 @@ class LiveCommentSettingsRequestModel {
       "about": about.toJson(),
       "alowLiveGift": allowLiveGift, // Backend key
       "ranking": ranking,
+      if (privacy != null) "privacy": privacy,
     };
   }
 

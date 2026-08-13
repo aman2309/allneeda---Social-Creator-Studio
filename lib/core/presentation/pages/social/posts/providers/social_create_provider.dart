@@ -14,6 +14,34 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/ar_objects_bottom_sheet.dart'
     show ArObjectItem;
 
+/// Who can view/join the live. Sent to the backend on live create and on
+/// the settings PATCH; enforcement (feed listing, getById, live:join) is
+/// server-side per LIVE_SETTINGS_BACKEND_REQUIREMENTS.md. The per-follower
+/// allow-list for `private_` (see privateLiveViewerIds below) is still
+/// UI-only — the backend cut so far only persists/enforces the 3-way enum.
+enum LivePrivacyOption { everyone, followers, private_ }
+
+extension LivePrivacyOptionLabel on LivePrivacyOption {
+  String get label => switch (this) {
+    LivePrivacyOption.everyone => 'Everyone',
+    LivePrivacyOption.followers => 'Followers',
+    LivePrivacyOption.private_ => 'Private',
+  };
+
+  /// Backend wire value: "everyone" | "followers" | "private".
+  String get wireValue => switch (this) {
+    LivePrivacyOption.everyone => 'everyone',
+    LivePrivacyOption.followers => 'followers',
+    LivePrivacyOption.private_ => 'private',
+  };
+}
+
+LivePrivacyOption livePrivacyFromWire(String? value) => switch (value) {
+  'followers' => LivePrivacyOption.followers,
+  'private' => LivePrivacyOption.private_,
+  _ => LivePrivacyOption.everyone,
+};
+
 /// Provider for managing social create page state
 class SocialCreateProvider extends ChangeNotifier {
   // Main tab state (0 = Post, 1 = Templates, 2 = Live)
@@ -318,6 +346,61 @@ class SocialCreateProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ===== CROSS-PLATFORM LIVE (local-only session state; no relay wired up
+  // yet — see LIVE_SETTINGS_BACKEND_REQUIREMENTS.md) =====
+  bool _crossPostFacebook = false;
+  bool _crossPostInstagram = false;
+  bool _crossPostTiktok = false;
+  bool _crossPostTwitter = false;
+
+  bool get crossPostFacebook => _crossPostFacebook;
+  bool get crossPostInstagram => _crossPostInstagram;
+  bool get crossPostTiktok => _crossPostTiktok;
+  bool get crossPostTwitter => _crossPostTwitter;
+
+  void setCrossPostFacebook(bool v) {
+    _crossPostFacebook = v;
+    notifyListeners();
+  }
+
+  void setCrossPostInstagram(bool v) {
+    _crossPostInstagram = v;
+    notifyListeners();
+  }
+
+  void setCrossPostTiktok(bool v) {
+    _crossPostTiktok = v;
+    notifyListeners();
+  }
+
+  void setCrossPostTwitter(bool v) {
+    _crossPostTwitter = v;
+    notifyListeners();
+  }
+
+  // ===== LIVE PRIVACY (local-only; no backend field yet) =====
+  LivePrivacyOption _livePrivacy = LivePrivacyOption.everyone;
+  LivePrivacyOption get livePrivacy => _livePrivacy;
+
+  void setLivePrivacy(LivePrivacyOption value) {
+    if (_livePrivacy != value) {
+      _livePrivacy = value;
+      notifyListeners();
+    }
+  }
+
+  /// Followers allowed to view when livePrivacy is `private_`. UI-only for
+  /// now — no backend field to persist/enforce this yet (see
+  /// LIVE_SETTINGS_BACKEND_REQUIREMENTS.md).
+  Set<String> _privateLiveViewerIds = {};
+  Set<String> get privateLiveViewerIds =>
+      Set.unmodifiable(_privateLiveViewerIds);
+
+  void setPrivateLiveViewerIds(Set<String> ids) {
+    _privateLiveViewerIds = {...ids};
+    notifyListeners();
+  }
+
   final List<String> _blockedKeywords = [];
 
   final TextEditingController blockKeywordController = TextEditingController();
@@ -561,6 +644,8 @@ class SocialCreateProvider extends ChangeNotifier {
       allowLiveGift: liveGiftsEnabled,
 
       ranking: rankingEnabled,
+
+      privacy: livePrivacy.wireValue,
     );
 
     debugPrint(request.toJson().toString());

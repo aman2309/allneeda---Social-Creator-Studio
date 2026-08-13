@@ -9,11 +9,13 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../firebase_options.dart';
 import '../di/injection_container.dart' as di;
+import '../error/exceptions.dart';
 import '../navigation/app_router.dart';
 import '../navigation/app_routes.dart';
 import '../network/api_endpoints.dart';
 import '../network/dio_client.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_detail_page.dart';
+import '../utils/app_snackbar.dart';
 import '../utils/token_storage.dart';
 import '../../features/live/data/datasources/live_remote_data_source.dart';
 
@@ -408,7 +410,11 @@ class FirebasePushNotificationService {
       return;
     }
     if (title != null && title.contains('live')) {
-      AppRouter.router.go(AppRoutes.socialLiveStreams);
+      // Land inside the shell's Live tab, not the bare AppRoutes.socialLiveStreams
+      // route — that route mounts SocialLiveStreamsPage with no onExitLiveFeed
+      // callback and no SocialMainNavigationPage shell, so its close button is
+      // inert and the bottom nav bar never comes back on any other tab.
+      AppRouter.router.go('${AppRoutes.socialNavigation}?tab=6');
       return;
     }
 
@@ -438,7 +444,9 @@ class FirebasePushNotificationService {
       return true;
     }
     if (normalized.toLowerCase().startsWith('/live')) {
-      AppRouter.router.go(AppRoutes.socialLiveStreams);
+      // See the comment above the other socialLiveStreams -> socialNavigation
+      // switch: the bare route strands the user without a bottom nav bar.
+      AppRouter.router.go('${AppRoutes.socialNavigation}?tab=6');
       return true;
     }
     if (normalized.toLowerCase().startsWith('/follow')) {
@@ -464,7 +472,7 @@ class FirebasePushNotificationService {
           .sl<SocialMediaLiveRemoteDataSource>()
           .getSocialMediaLive(liveId);
       if (!liveStream.status) {
-        AppRouter.router.go(AppRoutes.socialLiveStreams);
+        AppRouter.router.go('${AppRoutes.socialNavigation}?tab=6');
         return;
       }
 
@@ -477,14 +485,22 @@ class FirebasePushNotificationService {
             if (AppRouter.router.canPop()) {
               AppRouter.router.pop();
             } else {
-              AppRouter.router.go(AppRoutes.socialLiveStreams);
+              AppRouter.router.go('${AppRoutes.socialNavigation}?tab=6');
             }
           },
         },
       );
+    } on ServerException catch (error) {
+      debugPrint('[PUSH][LIVE_TAP_ERROR] $error');
+      if (error.statusCode == 403) {
+        AppSnackbar.showWarning(
+          error.message.isEmpty ? 'This live is private' : error.message,
+        );
+      }
+      AppRouter.router.go('${AppRoutes.socialNavigation}?tab=6');
     } catch (error) {
       debugPrint('[PUSH][LIVE_TAP_ERROR] $error');
-      AppRouter.router.go(AppRoutes.socialLiveStreams);
+      AppRouter.router.go('${AppRoutes.socialNavigation}?tab=6');
     }
   }
 

@@ -125,9 +125,10 @@ class LiveViewerWidget extends StatefulWidget {
   final GuestInviteAcceptResult? invitedCohostCredentials;
   final ModeratorControl? moderatorControls;
 
-  /// Promo/announcement message shown under the stats pills row (e.g. a
-  /// discount callout). Null/empty (the default) hides it — there's no
-  /// backend field for this yet, so it's caller-supplied static text.
+  /// Static fallback shown under the stats pills row when the host hasn't
+  /// pushed a live announcement (SocialMediaLiveProvider.announcementText
+  /// takes priority — see the Selector in _buildLiveContent). Null/empty
+  /// (the default) hides the banner.
   final String? announcementText;
 
   bool get isModerator => moderatorControls != null;
@@ -1079,12 +1080,11 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                       widget.topOffset ??
                       (MediaQuery.of(context).padding.top + 10.h),
                   left: 16.w,
-                  // Leave room on the right for the close button, which is
-                  // pinned in its own corner below so it never competes
-                  // with this row for space.
-                  right: (widget.showCloseButton && widget.onClose != null)
-                      ? 56.w
-                      : 16.w,
+                  // The pills row and announcement banner sit below the
+                  // close button, so they use the standard 15dp margin;
+                  // only the name/Follow row (padded separately below)
+                  // needs extra room to dodge the button.
+                  right: 15.w,
                   child:
                       Selector<
                         SocialMediaLiveProvider,
@@ -1094,6 +1094,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                           GiftGoal?,
                           ModeratorControl?,
                           int,
+                          String?,
                         )
                       >(
                         selector: (_, provider) => (
@@ -1102,19 +1103,22 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                           provider.giftGoal,
                           provider.moderatorControls,
                           provider.viewerCount,
+                          provider.announcementText,
                         ),
                         shouldRebuild: (prev, next) =>
                             prev.$1 != next.$1 ||
                             !listEquals(prev.$2, next.$2) ||
                             prev.$3 != next.$3 ||
                             prev.$4 != next.$4 ||
-                            prev.$5 != next.$5,
+                            prev.$5 != next.$5 ||
+                            prev.$6 != next.$6,
                         builder: (context, data, _) {
                           final sessionStatus = data.$1;
                           final participants = data.$2;
                           final giftGoal = data.$3;
                           final moderatorControls = data.$4;
                           final viewerCount = data.$5;
+                          final liveAnnouncementText = data.$6;
 
                           final isTerminal = sessionStatus.isTerminal;
                           final isHostCameraEnabled = _isHostCameraEnabled(
@@ -1127,147 +1131,163 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Row(
-                                children: [
-                                  GestureDetector(
-                                    onTap: canInteract
-                                        ? () => widget.onAvatarTap?.call(
-                                            widget.hostId,
-                                          )
-                                        : null,
-                                    child: Container(
-                                      width: 52.w,
-                                      height: 52.w,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: Colors.white.withOpacity(
-                                            canInteract ? 1.0 : 0.5,
-                                          ),
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                      child:
-                                          widget.hostAvatarUrl != null &&
-                                              widget.hostAvatarUrl!.isNotEmpty
-                                          ? ClipOval(
-                                              child: Opacity(
-                                                opacity: canInteract
-                                                    ? 1.0
-                                                    : 0.5,
-                                                child: AppCachedNetworkImage(
-                                                  imageUrl: _fixUrl(
-                                                    widget.hostAvatarUrl!,
-                                                  ),
-                                                  fit: BoxFit.cover,
-                                                  errorWidget:
-                                                      (context, url, error) =>
-                                                          _buildAvatarPlaceholder(
-                                                            size: 24.w,
-                                                          ),
-                                                ),
-                                              ),
-                                            )
-                                          : _buildAvatarPlaceholder(size: 24.w),
-                                    ),
-                                  ),
-                                  SizedBox(width: 12.w),
-                                  Expanded(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        GestureDetector(
-                                          onTap: canInteract
-                                              ? () => widget.onAvatarTap?.call(
-                                                  widget.hostId,
-                                                )
-                                              : null,
-                                          child: Opacity(
-                                            opacity: canInteract ? 1.0 : 0.5,
-                                            child: Text(
-                                              widget.hostName,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: GoogleFonts.inter(
-                                                color: Colors.white,
-                                                fontSize: 16.sp,
-                                                fontWeight: FontWeight.w700,
-                                                height: 1.1,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        if (!isTerminal) ...[
-                                          Opacity(
-                                            opacity: canInteract ? 1.0 : 0.5,
-                                            child: Row(
-                                              children: [
-                                                Container(
-                                                  width: 6.w,
-                                                  height: 6.w,
-                                                  decoration:
-                                                      const BoxDecoration(
-                                                        color: Colors.red,
-                                                        shape: BoxShape.circle,
-                                                      ),
-                                                ),
-                                                SizedBox(width: 4.w),
-                                                Text(
-                                                  'Join LIVE',
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.white,
-                                                    fontSize: 12.sp,
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                  if (widget.onFollowTap != null &&
-                                      !widget.isFollowed) ...[
+                              Padding(
+                                // Reserve room so the name/Follow row never
+                                // slides under the close button, which is
+                                // pinned in its own corner at right: 16.w.
+                                padding: EdgeInsets.only(
+                                  right:
+                                      (widget.showCloseButton &&
+                                          widget.onClose != null)
+                                      ? 40.w
+                                      : 0,
+                                ),
+                                child: Row(
+                                  children: [
                                     GestureDetector(
-                                      onTap: widget.onFollowTap,
+                                      onTap: canInteract
+                                          ? () => widget.onAvatarTap?.call(
+                                              widget.hostId,
+                                            )
+                                          : null,
                                       child: Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 14.w,
-                                          vertical: 6.h,
-                                        ),
+                                        width: 52.w,
+                                        height: 52.w,
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            20.r,
-                                          ),
+                                          shape: BoxShape.circle,
                                           border: Border.all(
-                                            color: Colors.white,
-                                            width: 1,
+                                            color: Colors.white.withOpacity(
+                                              canInteract ? 1.0 : 0.5,
+                                            ),
+                                            width: 1.5,
                                           ),
                                         ),
-                                        child: Text(
-                                          'Follow',
-                                          style: GoogleFonts.inter(
-                                            color: Colors.white,
-                                            fontSize: 12.sp,
-                                            fontWeight: FontWeight.w600,
+                                        child:
+                                            widget.hostAvatarUrl != null &&
+                                                widget.hostAvatarUrl!.isNotEmpty
+                                            ? ClipOval(
+                                                child: Opacity(
+                                                  opacity: canInteract
+                                                      ? 1.0
+                                                      : 0.5,
+                                                  child: AppCachedNetworkImage(
+                                                    imageUrl: _fixUrl(
+                                                      widget.hostAvatarUrl!,
+                                                    ),
+                                                    fit: BoxFit.cover,
+                                                    errorWidget:
+                                                        (context, url, error) =>
+                                                            _buildAvatarPlaceholder(
+                                                              size: 24.w,
+                                                            ),
+                                                  ),
+                                                ),
+                                              )
+                                            : _buildAvatarPlaceholder(
+                                                size: 24.w,
+                                              ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 12.w),
+                                    Expanded(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          GestureDetector(
+                                            onTap: canInteract
+                                                ? () => widget.onAvatarTap
+                                                      ?.call(widget.hostId)
+                                                : null,
+                                            child: Opacity(
+                                              opacity: canInteract ? 1.0 : 0.5,
+                                              child: Text(
+                                                widget.hostName,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.inter(
+                                                  color: Colors.white,
+                                                  fontSize: 16.sp,
+                                                  fontWeight: FontWeight.w700,
+                                                  height: 1.1,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          if (!isTerminal) ...[
+                                            Opacity(
+                                              opacity: canInteract ? 1.0 : 0.5,
+                                              child: Row(
+                                                children: [
+                                                  Container(
+                                                    width: 6.w,
+                                                    height: 6.w,
+                                                    decoration:
+                                                        const BoxDecoration(
+                                                          color: Colors.red,
+                                                          shape:
+                                                              BoxShape.circle,
+                                                        ),
+                                                  ),
+                                                  SizedBox(width: 4.w),
+                                                  Text(
+                                                    'Join LIVE',
+                                                    style: GoogleFonts.inter(
+                                                      color: Colors.white,
+                                                      fontSize: 12.sp,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                    if (widget.onFollowTap != null &&
+                                        !widget.isFollowed) ...[
+                                      GestureDetector(
+                                        onTap: widget.onFollowTap,
+                                        child: Container(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 14.w,
+                                            vertical: 6.h,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(
+                                              20.r,
+                                            ),
+                                            border: Border.all(
+                                              color: Colors.white,
+                                              width: 1,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Follow',
+                                            style: GoogleFonts.inter(
+                                              color: Colors.white,
+                                              fontSize: 12.sp,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                    SizedBox(width: 8.w),
+                                      SizedBox(width: 8.w),
+                                    ],
                                   ],
-                                ],
+                                ),
                               ),
                               SizedBox(height: 10.h),
                               Row(
+                                // Pin the pills to the right edge (15dp
+                                // margin from the outer Positioned) instead
+                                // of left-packing them, so the row doesn't
+                                // float in the middle when few pills show.
+                                mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  // Indent to line up under the name column
-                                  // (avatar width + gap) instead of sitting
-                                  // flush with the avatar's left edge.
-                                  SizedBox(width: 64.w),
                                   if (!isTerminal) ...[
                                     if (giftGoal != null &&
                                         giftGoal.isActive) ...[
@@ -1421,13 +1441,17 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                 ],
                               ),
                               if (!isTerminal &&
-                                  widget.announcementText != null &&
-                                  widget.announcementText!
+                                  (liveAnnouncementText ??
+                                          widget.announcementText) !=
+                                      null &&
+                                  (liveAnnouncementText ??
+                                          widget.announcementText)!
                                       .trim()
                                       .isNotEmpty) ...[
                                 SizedBox(height: 10.h),
                                 _buildAnnouncementBanner(
-                                  widget.announcementText!,
+                                  (liveAnnouncementText ??
+                                      widget.announcementText)!,
                                 ),
                               ],
                             ],
@@ -1953,6 +1977,10 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                     _joinedChannelName ??
                     widget.channelName,
                 localUid: _rtcController.localAgoraUid ?? 0,
+                // The host's guest limit is now synced from the backend
+                // (REST getById + live:session-snapshot + live:guest-limit-updated,
+                // seeded in SocialMediaLiveProvider), so provider.maxGuestSlots
+                // reflects the host's real setting here, not a local guess.
                 maxGuestSlots: provider.maxGuestSlots,
                 onRequestSeatTap: () {
                   if (widget.isModerator) {

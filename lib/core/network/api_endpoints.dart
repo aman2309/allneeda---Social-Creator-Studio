@@ -427,6 +427,8 @@ class ApiEndpoints {
       '/social/api/v2/SocialMedia_Live_Like/create';
   static const String createLiveComment =
       '/social/api/v2/SocialMedia_Live_Comment/create';
+  static String liveAnnouncement(String liveId) =>
+      '/social/api/v2/SocialMedia_Live/announcement/$liveId';
   static const String getAllSocialMediaLives =
       '/social/api/v2/SocialMedia_Live/getAll';
   static String getSocialMediaLiveById(int liveId) =>
@@ -467,6 +469,10 @@ class ApiEndpoints {
 
   static String declineLiveGuestInvite(String liveId) =>
       '/social/api/v2/SocialMedia_Live/guests/invite/decline/$liveId';
+
+  /// Host-only. Updates the guest-limit setting without re-sending invites.
+  static String updateGuestLimit(String liveId) =>
+      '/social/api/v2/SocialMedia_Live/$liveId/guest-limit';
 
   /// liveId: MongoDB ObjectId (24 hex chars) - API expects Mongo _id in path
   static String addUserToSocialMediaLive(String liveMongoId) =>

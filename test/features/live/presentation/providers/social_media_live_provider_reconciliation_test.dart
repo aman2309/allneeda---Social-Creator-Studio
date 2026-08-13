@@ -102,11 +102,16 @@ class _FakeLiveSocketService implements LiveSocketService {
   @override
   Stream<LiveViewerMutedEvent> get viewerMuted => const Stream.empty();
   @override
+  Stream<LiveAnnouncementEvent> get announcements => const Stream.empty();
+  @override
   Stream<LiveEndedEvent> get liveEnded => const Stream.empty();
   @override
   Stream<LiveStateChangedEvent> get liveStateChanged => const Stream.empty();
   @override
   Stream<LiveSessionSnapshotEvent> get sessionSnapshot => const Stream.empty();
+  @override
+  Stream<LiveGuestLimitUpdatedEvent> get guestLimitUpdated =>
+      const Stream.empty();
   @override
   Stream<LiveSocketConnectionState> get connectionStatus => const Stream.empty();
   @override

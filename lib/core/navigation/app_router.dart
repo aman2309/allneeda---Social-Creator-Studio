@@ -18,11 +18,28 @@ import 'package:mr_amani_customer_app/core/presentation/pages/legal/privacy_poli
 import 'package:mr_amani_customer_app/core/presentation/pages/legal/terms_conditions_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notification_settings_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notifications_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/confirm_add_money_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/confirm_withdraw_response.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/add_money_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/add_money_success_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/withdraw_money_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/withdraw_pin_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/withdraw_review_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/withdraw_success_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/linked_account_model.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/add_bank_account_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/bank_accounts_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/coin_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/payment_methods_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/settings_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/wallet_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/wallet_transactions_page.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/quick_vote_screen.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/interest_selection_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/permissions_request_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/splash_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/payments/product_payment_success_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/profile/add_address_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/profile/profile_detail_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/profile/profile_edit_page.dart';
@@ -39,10 +56,12 @@ import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_ch
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_notification_settings_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_profile_edit_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_settings_page.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_choose_wallpaper_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_contact_info_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_create_group_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_group_info_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_group_management_pages.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_messages_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_report_details_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_forward_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_explore_page.dart';
@@ -198,6 +217,8 @@ import 'package:provider/provider.dart';
 
 import '../../features/live/data/models/social_media_live_model.dart';
 import '../di/injection_container.dart' as di;
+import '../presentation/pages/social/wallet/controller/wallet_controller.dart';
+import '../error/exceptions.dart';
 import '../services/deep_link_service.dart';
 import '../utils/app_snackbar.dart';
 import 'app_routes.dart';
@@ -245,6 +266,16 @@ class AppRouter {
           },
         },
       );
+    } on ServerException catch (error) {
+      debugPrint('[DEEP_LINK][LIVE_OPEN_ERROR] $error');
+      if (error.statusCode == 403) {
+        AppSnackbar.showWarning(
+          error.message.isEmpty
+              ? 'This live is private'
+              : error.message,
+        );
+      }
+      router.go(AppRoutes.socialLiveStreams);
     } catch (error) {
       debugPrint('[DEEP_LINK][LIVE_OPEN_ERROR] $error');
       router.go(AppRoutes.socialLiveStreams);

@@ -56,15 +56,19 @@ class SocialLiveViewingPage extends StatelessWidget {
       // Invitation flows may not have a durable page underneath the live route.
       // Send an invited co-host to a known-good app destination when the host
       // ends the session, instead of revealing that transient/blank route.
+      // AppRoutes.socialNavigation (not the bare AppRoutes.dashboard route) is
+      // used here because it's the only route that mounts SocialMainNavigationPage,
+      // the shell that owns the bottom nav bar — landing on the shell-less
+      // dashboard route left the bottom nav missing on every other tab too.
       if (invitedCohostCredentials != null) {
-        context.go(AppRoutes.dashboard);
+        context.go(AppRoutes.socialNavigation);
         return;
       }
 
       if (context.canPop()) {
         context.pop();
       } else {
-        context.go(AppRoutes.dashboard);
+        context.go(AppRoutes.socialNavigation);
       }
     }
 

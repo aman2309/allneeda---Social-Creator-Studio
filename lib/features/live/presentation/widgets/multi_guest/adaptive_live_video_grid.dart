@@ -8,13 +8,21 @@ import 'live_participant_tile.dart';
 /// Renders the host + guest video tiles for a live session as a set of
 /// rounded, gapped cards.
 ///
-/// The host tile stays the most prominent cell. As guests join, a rail on
-/// the right grows — first as a single column, then (once it's full) as a
-/// 2-column grid — and shrinks the host to make room. At full capacity
-/// a second tile is promoted to sit alongside the host and the rest fill
-/// a 4-column grid below. Every remaining open seat, up to the host-set
-/// [maxGuestSlots], is shown as an empty "+ Request" tile so viewers can
-/// see exactly how much room is left.
+/// The host tile stays the most prominent cell. Total participant count
+/// (host + guests + open "+ Request" seats) selects one of several fixed
+/// arrangements, matching a design reference rather than one smooth
+/// formula:
+/// - 2, 3, 4, 6: host on the left (62.5% width), guests stacked in a
+///   single column on the right.
+/// - 5, 7: host alone across the top, guests filling a 2- or 3-column
+///   grid below.
+/// - 8, 9: host on the left (42.86% width), guests filling a 2-column
+///   grid on the right.
+/// - 10 (max): host + a promoted second tile side by side on top, the
+///   remaining 8 filling a 4-column grid below.
+/// Every remaining open seat, up to the host-set [maxGuestSlots], is
+/// shown as an empty "+ Request" tile so viewers can see exactly how
+/// much room is left.
 class AdaptiveLiveVideoGrid extends StatelessWidget {
   final List<LiveParticipant> participants;
   final RtcEngine engine;
@@ -22,9 +30,9 @@ class AdaptiveLiveVideoGrid extends StatelessWidget {
   final int localUid;
   final VoidCallback? onRequestSeatTap;
 
-  /// Host-configured number of open guest seats (0-9). Drives both the
-  /// total seat cap (1 host + this many guests) and how many empty
-  /// "+ Request" tiles are shown.
+  /// Host-configured number of open guest seats (0-9). Only drives how
+  /// many empty "+ Request" tiles are shown alongside real participants —
+  /// it never caps or drops participants who have actually joined.
   final int maxGuestSlots;
 
   static const double _gap = 3;
@@ -60,21 +68,19 @@ class AdaptiveLiveVideoGrid extends StatelessWidget {
         return a.seatIndex.compareTo(b.seatIndex);
       });
 
-    var visible = sortedParticipants;
-    if (visible.length > maxTotalSeats) {
-      debugPrint(
-        '[LIVE_GRID] ${visible.length} participants exceeds the '
-        '$maxTotalSeats-seat cap; showing the first $maxTotalSeats, '
-        'dropping ${visible.length - maxTotalSeats}.',
-      );
-      visible = visible.sublist(0, maxTotalSeats);
-    }
-
-    final realCount = visible.length;
+    // Real, already-joined participants must never be dropped from the
+    // layout — maxGuestSlots only limits how many *additional* empty
+    // "+ Request" tiles are offered, not who's actually on stage. This
+    // value can be stale/out of sync on a viewer's device (it's host-local
+    // client state, not broadcast over the socket), so treating it as a
+    // hard cap on real participants would silently hide already-joined
+    // guests — including the local viewer's own tile right after they're
+    // promoted to co-host.
+    final realCount = sortedParticipants.length;
     // Solo host with no guest seats opened: fill the whole screen instead
     // of reserving space for seats nobody can request yet.
     if (realCount == 1 && maxGuestSlots <= 0) {
-      return _buildTile(visible[0], cardStyle: false);
+      return _buildTile(sortedParticipants[0], cardStyle: false);
     }
 
     final openSeats = maxGuestSlots <= 0
@@ -82,31 +88,56 @@ class AdaptiveLiveVideoGrid extends StatelessWidget {
         : (maxTotalSeats - realCount).clamp(0, maxGuestSlots);
 
     final cells = <Widget>[
-      for (final p in visible) _buildTile(p),
+      for (final p in sortedParticipants) _buildTile(p),
       for (var i = 0; i < openSeats; i++)
         LiveOpenSeatTile(onTap: onRequestSeatTap),
     ];
 
+    // Per the confirmed design reference, layout doesn't scale as one
+    // smooth progression — 5 and 7 total participants each get a
+    // "host-on-top + grid below" treatment instead of continuing the
+    // side rail, while 2, 3, 4, and 6 use the rail and 8-9-10 keep their
+    // existing arrangements untouched.
     final totalSeats = cells.length;
-    if (totalSeats <= 5) return _buildRailLayout(cells, railColumns: 1);
+    if (totalSeats == 5) return _buildHostTopGrid(cells, columns: 2);
+    if (totalSeats <= 6) return _buildRailLayout(cells, railColumns: 1);
+    if (totalSeats == 7) return _buildHostTopGrid(cells, columns: 3);
     if (totalSeats <= 9) return _buildRailLayout(cells, railColumns: 2);
     return _buildDualHostGrid(cells);
   }
 
   /// Host large on the left; the rest stacked in a rail of 1 or 2 columns
-  /// on the right.
+  /// on the right. Host:rail width ratios are 5:3 (62.5%/37.5%) for a
+  /// single-column rail (2, 3, 4, 6 total participants) and 3:4
+  /// (42.86%/57.14%) for a two-column rail (8-9).
   Widget _buildRailLayout(List<Widget> cells, {required int railColumns}) {
     final rail = cells.sublist(1);
     final rows = _chunkIntoRows(rail, railColumns);
 
     return Row(
       children: [
-        Expanded(flex: railColumns == 1 ? 1 : 3, child: cells[0]),
+        Expanded(flex: railColumns == 1 ? 5 : 3, child: cells[0]),
         SizedBox(width: _gap.w),
         Expanded(
-          flex: railColumns == 1 ? 1 : 4,
+          flex: railColumns == 1 ? 3 : 4,
           child: _stackRows(rows, axis: Axis.vertical),
         ),
+      ],
+    );
+  }
+
+  /// Host alone, full width, across the top; the rest fill a grid of
+  /// [columns] columns below (used for 5 total participants at 2 columns,
+  /// 7 at 3 columns).
+  Widget _buildHostTopGrid(List<Widget> cells, {required int columns}) {
+    final guests = cells.sublist(1);
+    final rows = _chunkIntoRows(guests, columns);
+
+    return Column(
+      children: [
+        Expanded(flex: 4, child: cells[0]),
+        SizedBox(height: _gap.h),
+        Expanded(flex: 5, child: _stackRows(rows, axis: Axis.vertical)),
       ],
     );
   }

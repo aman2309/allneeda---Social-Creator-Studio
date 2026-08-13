@@ -353,17 +353,18 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
                                     label: summary.isSaved ? 'Unsave' : 'Save',
                                     onTap: _handleSave,
                                   ),
-                                  _buildActionItem(
-                                    icon: Icon(
-                                      Icons.download_for_offline_outlined,
-                                      color: Colors.white.withValues(
-                                        alpha: 0.9,
+                                  if (provider.autoDownloadEnabled)
+                                    _buildActionItem(
+                                      icon: Icon(
+                                        Icons.download_for_offline_outlined,
+                                        color: Colors.white.withValues(
+                                          alpha: 0.9,
+                                        ),
+                                        size: 26.w,
                                       ),
-                                      size: 26.w,
+                                      label: 'Download',
+                                      onTap: _handleDownload,
                                     ),
-                                    label: 'Download',
-                                    onTap: _handleDownload,
-                                  ),
                                   _buildActionItem(
                                     icon: Image.asset(
                                       'assets/icons/social/home_feed/ic_share.webp',

@@ -153,7 +153,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
 
     debugPrint(
       '[LIVE_REPLAY][INIT] liveId=${widget.liveStream.id} '
-      'host=${uri.host} path=${uri.path}',
+          'host=${uri.host} path=${uri.path}',
     );
 
     try {
@@ -182,8 +182,9 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
       }
       debugPrint(
         '[LIVE_REPLAY][READY] liveId=${widget.liveStream.id} '
-        'duration=${controller.value.duration} size=${controller.value.size} '
-        'playing=${controller.value.isPlaying}',
+            'duration=${controller.value.duration} size=${controller.value
+            .size} '
+            'playing=${controller.value.isPlaying}',
       );
     } catch (e) {
       debugPrint(
@@ -209,7 +210,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
     if (controller.value.hasError && !_hasError) {
       debugPrint(
         '[LIVE_REPLAY][PLAYBACK_ERROR] liveId=${widget.liveStream.id} '
-        'error=${controller.value.errorDescription}',
+            'error=${controller.value.errorDescription}',
       );
       setState(() {
         _hasError = true;
@@ -252,7 +253,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
     final profileProvider = context.read<ProfileProvider>();
     final myId =
         profileProvider.userProfile?.id ??
-        profileProvider.userProfile?.userId.toString();
+            profileProvider.userProfile?.userId.toString();
     final isOwnProfile = myId == hostIdStr;
 
     context.push(
@@ -260,7 +261,8 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
       extra: {
         'userId': hostIdStr,
         'userName': widget.liveStream.createdBy != null
-            ? '${widget.liveStream.createdBy!.firstName} ${widget.liveStream.createdBy!.lastName}'
+            ? '${widget.liveStream.createdBy!.firstName} ${widget.liveStream
+            .createdBy!.lastName}'
             : 'Host',
         'userAvatar': widget.liveStream.createdBy?.userImage ?? '',
         'isFollowed': widget.liveStream.isFollowedByMe ?? false,
@@ -348,7 +350,7 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
     if (!_isInitialized) {
       final thumb =
           widget.liveStream.recording?.thumbnailUrl ??
-          widget.liveStream.profilePic;
+              widget.liveStream.profilePic;
       return Container(
         color: Colors.black,
         child: Stack(
@@ -368,7 +370,8 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
     }
 
     final hostName = widget.liveStream.createdBy != null
-        ? '${widget.liveStream.createdBy!.firstName} ${widget.liveStream.createdBy!.lastName}'
+        ? '${widget.liveStream.createdBy!.firstName} ${widget.liveStream
+        .createdBy!.lastName}'
         : 'Host';
     final avatarUrl = widget.liveStream.createdBy?.userImage;
 
@@ -390,7 +393,10 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
 
         // Header (Same as Live)
         Positioned(
-          top: MediaQuery.of(context).padding.top + 10.h,
+          top: MediaQuery
+              .of(context)
+              .padding
+              .top + 10.h,
           left: 16.w,
           // Leave room on the right for the close button pinned in its own
           // corner below, so it never competes with this row for space.
@@ -410,11 +416,11 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
                   child: ClipOval(
                     child: avatarUrl != null && avatarUrl.isNotEmpty
                         ? AppCachedNetworkImage(
-                            imageUrl: UrlUtil.fixDigitalOceanUrl(avatarUrl),
-                            fit: BoxFit.cover,
-                            errorWidget: (context, url, error) =>
-                                _buildAvatarPlaceholder(size: 24.w),
-                          )
+                      imageUrl: UrlUtil.fixDigitalOceanUrl(avatarUrl),
+                      fit: BoxFit.cover,
+                      errorWidget: (context, url, error) =>
+                          _buildAvatarPlaceholder(size: 24.w),
+                    )
                         : _buildAvatarPlaceholder(size: 24.w),
                   ),
                 ),
@@ -507,7 +513,10 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
         // content.
         if (widget.onClose != null)
           Positioned(
-            top: MediaQuery.of(context).padding.top + 10.h,
+            top: MediaQuery
+                .of(context)
+                .padding
+                .top + 10.h,
             right: 16.w,
             // Match the header row's height (driven by the 52.w avatar) so
             // this centers on the same line as the volume/duration pills
@@ -537,26 +546,19 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
         // Comments (Same as Live)
         Positioned(
           left: 12.w,
+          right: 12.w,
           bottom: 24.h,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.60,
-                child: ListenableBuilder(
-                  listenable: _commentManager,
-                  builder: (context, _) {
-                    return SocialLiveCommentList(
-                      comments: _commentManager.comments,
-                      compact: true,
-                      visibleItemCount: 6,
-                      isLoading: _commentManager.isLoadingPreviousComments,
-                      error: _commentManager.commentError,
-                    );
-                  },
-                ),
-              ),
-            ],
+          child: ListenableBuilder(
+            listenable: _commentManager,
+            builder: (context, _) {
+              return SocialLiveCommentList(
+                comments: _commentManager.comments,
+                compact: true,
+                visibleItemCount: 6,
+                isLoading: _commentManager.isLoadingPreviousComments,
+                error: _commentManager.commentError,
+              );
+            },
           ),
         ),
 
@@ -598,4 +600,5 @@ class _RecordedLivePlayerState extends State<RecordedLivePlayer>
       ),
     );
   }
+
 }

@@ -44,10 +44,14 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
   Future<bool> inviteLiveGuests({
     required String liveId,
     required List<String> userIds,
+    int? maxGuestSlots,
   }) async {
     final response = await _remoteDataSource.inviteLiveGuests(
       liveId: liveId,
-      request: InviteLiveGuestRequestModel(userIds: userIds),
+      request: InviteLiveGuestRequestModel(
+        userIds: userIds,
+        maxGuestSlots: maxGuestSlots,
+      ),
     );
     return response.success;
   }
@@ -58,6 +62,17 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
     required String userId,
   }) {
     return _remoteDataSource.inviteLiveGuest(liveId: liveId, userId: userId);
+  }
+
+  @override
+  Future<int> updateGuestLimit({
+    required String liveId,
+    required int maxGuestSlots,
+  }) {
+    return _remoteDataSource.updateGuestLimit(
+      liveId: liveId,
+      maxGuestSlots: maxGuestSlots,
+    );
   }
 
   @override
@@ -269,6 +284,7 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
         ),
         allowLiveGift: settings.allowLiveGift,
         ranking: settings.ranking,
+        privacy: settings.privacy,
       ),
     );
     return response.success;
@@ -321,6 +337,19 @@ class SocialMediaLiveRepositoryImpl implements SocialMediaLiveRepository {
         stickerUrl: stickerUrl,
       );
     }).toList();
+  }
+
+  @override
+  Future<({String text, bool enabled})> sendLiveAnnouncement({
+    required String liveId,
+    required String text,
+    required bool enabled,
+  }) {
+    return _remoteDataSource.sendLiveAnnouncement(
+      liveId: liveId,
+      text: text,
+      enabled: enabled,
+    );
   }
 
   @override

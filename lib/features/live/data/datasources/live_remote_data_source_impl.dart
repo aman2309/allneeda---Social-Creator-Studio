@@ -143,6 +143,43 @@ class SocialMediaLiveRemoteDataSourceImpl
   }
 
   @override
+  Future<int> updateGuestLimit({
+    required String liveId,
+    required int maxGuestSlots,
+  }) async {
+    try {
+      final response = await _dioClient.patch(
+        ApiEndpoints.updateGuestLimit(liveId),
+        data: {'maxGuestSlots': maxGuestSlots},
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        final success = data is Map<String, dynamic> ? data['success'] : null;
+        if (success == false) {
+          throw ServerException(
+            data['message']?.toString() ?? 'Failed to update guest limit',
+            statusCode: response.statusCode,
+          );
+        }
+        final innerData = data is Map<String, dynamic> ? data['data'] : null;
+        final updated = innerData is Map ? innerData['maxGuestSlots'] : null;
+        return updated is int ? updated : maxGuestSlots;
+      }
+
+      throw ServerException(
+        'Failed to update guest limit',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] ?? e.message ?? 'Server Error',
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  @override
   Future<void> inviteLiveGuest({
     required String liveId,
     required String userId,
@@ -198,6 +235,7 @@ class SocialMediaLiveRemoteDataSourceImpl
             e.message ??
             'Failed to accept guest invitation',
         statusCode: e.response?.statusCode,
+        code: e.response?.data?['errors']?['code'] as String?,
       );
     }
   }
@@ -593,6 +631,7 @@ class SocialMediaLiveRemoteDataSourceImpl
       throw ServerException(
         e.response?.data?["message"] ?? e.message ?? "Server Error",
         statusCode: e.response?.statusCode,
+        code: e.response?.data?["errors"]?["code"] as String?,
       );
     }
   }
@@ -1119,6 +1158,47 @@ class SocialMediaLiveRemoteDataSourceImpl
           statusCode: response.statusCode,
         );
       }
+    } on DioException catch (e) {
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<({String text, bool enabled})> sendLiveAnnouncement({
+    required String liveId,
+    required String text,
+    required bool enabled,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.liveAnnouncement(liveId),
+        data: {'text': text, 'enabled': enabled},
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          'Failed to send live announcement',
+          statusCode: response.statusCode,
+        );
+      }
+
+      // Server is authoritative — e.g. it forces enabled:false whenever the
+      // stored text is empty, which the client mirrors but shouldn't assume.
+      final data = response.data;
+      final body = data is Map<String, dynamic> && data['data'] is Map
+          ? Map<String, dynamic>.from(data['data'] as Map)
+          : const <String, dynamic>{};
+      return (
+        text: body['text']?.toString() ?? text,
+        enabled: body['enabled'] is bool ? body['enabled'] as bool : enabled,
+      );
     } on DioException catch (e) {
       throw ServerException(
         e.response?.data?['message'] as String? ??

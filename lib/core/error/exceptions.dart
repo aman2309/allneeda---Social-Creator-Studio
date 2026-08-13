@@ -12,9 +12,13 @@ abstract class AppException implements Exception {
 
 /// Server-related exceptions
 class ServerException extends AppException {
-  const ServerException(super.message, {this.statusCode});
+  const ServerException(super.message, {this.statusCode, this.code});
 
   final int? statusCode;
+
+  /// Machine-readable error code from the backend's `errors.code` field
+  /// (e.g. `GUEST_LIMIT_REACHED`), when the response includes one.
+  final String? code;
 
   @override
   String toString() =>

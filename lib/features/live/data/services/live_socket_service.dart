@@ -46,9 +46,11 @@ abstract class LiveSocketService {
   Stream<LiveLikeEvent> get likes;
   Stream<LiveGiftEvent> get gifts;
   Stream<LiveViewerMutedEvent> get viewerMuted;
+  Stream<LiveAnnouncementEvent> get announcements;
   Stream<LiveEndedEvent> get liveEnded;
   Stream<LiveStateChangedEvent> get liveStateChanged;
   Stream<LiveSessionSnapshotEvent> get sessionSnapshot;
+  Stream<LiveGuestLimitUpdatedEvent> get guestLimitUpdated;
   Stream<LiveSocketConnectionState> get connectionStatus;
 
   // New guest/co-host events
@@ -86,11 +88,15 @@ class LiveSocketServiceImpl implements LiveSocketService {
   final _giftsController = StreamController<LiveGiftEvent>.broadcast();
   final _viewerMutedController =
       StreamController<LiveViewerMutedEvent>.broadcast();
+  final _announcementController =
+      StreamController<LiveAnnouncementEvent>.broadcast();
   final _liveEndedController = StreamController<LiveEndedEvent>.broadcast();
   final _liveStateChangedController =
       StreamController<LiveStateChangedEvent>.broadcast();
   final _sessionSnapshotController =
       StreamController<LiveSessionSnapshotEvent>.broadcast();
+  final _guestLimitUpdatedController =
+      StreamController<LiveGuestLimitUpdatedEvent>.broadcast();
   final _connectionStatusController =
       StreamController<LiveSocketConnectionState>.broadcast();
 
@@ -139,6 +145,9 @@ class LiveSocketServiceImpl implements LiveSocketService {
   @override
   Stream<LiveViewerMutedEvent> get viewerMuted => _viewerMutedController.stream;
   @override
+  Stream<LiveAnnouncementEvent> get announcements =>
+      _announcementController.stream;
+  @override
   Stream<LiveEndedEvent> get liveEnded => _liveEndedController.stream;
   @override
   Stream<LiveStateChangedEvent> get liveStateChanged =>
@@ -146,6 +155,9 @@ class LiveSocketServiceImpl implements LiveSocketService {
   @override
   Stream<LiveSessionSnapshotEvent> get sessionSnapshot =>
       _sessionSnapshotController.stream;
+  @override
+  Stream<LiveGuestLimitUpdatedEvent> get guestLimitUpdated =>
+      _guestLimitUpdatedController.stream;
   @override
   Stream<LiveSocketConnectionState> get connectionStatus =>
       _connectionStatusController.stream;
@@ -386,6 +398,18 @@ class LiveSocketServiceImpl implements LiveSocketService {
       }
     });
 
+    _socket!.off('live:announcement');
+    _socket!.on('live:announcement', (data) {
+      debugPrint('[LIVE_SOCKET][ANNOUNCEMENT_RAW] data=$data');
+      try {
+        _announcementController.add(
+          LiveAnnouncementEvent.fromJson(Map<String, dynamic>.from(data)),
+        );
+      } catch (e) {
+        debugPrint('[LIVE_SOCKET][ANNOUNCEMENT_PARSE_ERROR] error=$e');
+      }
+    });
+
     _socket!.off('live:ended');
     _socket!.on('live:ended', (data) {
       debugPrint('[LIVE_SOCKET][ENDED_RAW] data=$data');
@@ -419,6 +443,18 @@ class LiveSocketServiceImpl implements LiveSocketService {
         );
       } catch (e) {
         debugPrint('[LIVE_SOCKET][SESSION_SNAPSHOT_PARSE_ERROR] error=$e');
+      }
+    });
+
+    _socket!.off('live:guest-limit-updated');
+    _socket!.on('live:guest-limit-updated', (data) {
+      debugPrint('[LIVE_SOCKET][GUEST_LIMIT_UPDATED_RAW] data=$data');
+      try {
+        _guestLimitUpdatedController.add(
+          LiveGuestLimitUpdatedEvent.fromJson(Map<String, dynamic>.from(data)),
+        );
+      } catch (e) {
+        debugPrint('[LIVE_SOCKET][GUEST_LIMIT_UPDATED_PARSE_ERROR] error=$e');
       }
     });
 
@@ -792,9 +828,11 @@ class LiveSocketServiceImpl implements LiveSocketService {
     _likesController.close();
     _giftsController.close();
     _viewerMutedController.close();
+    _announcementController.close();
     _liveEndedController.close();
     _liveStateChangedController.close();
     _sessionSnapshotController.close();
+    _guestLimitUpdatedController.close();
     _connectionStatusController.close();
     _guestRequestReceivedController.close();
     _guestRequestAcceptedController.close();

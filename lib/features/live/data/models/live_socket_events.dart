@@ -180,6 +180,32 @@ class LiveGiftEvent {
   }
 }
 
+class LiveAnnouncementEvent {
+  final String liveId;
+  final int? socialMediaLiveId;
+  final String text;
+  final bool enabled;
+  final String? announcedBy;
+
+  LiveAnnouncementEvent({
+    required this.liveId,
+    this.socialMediaLiveId,
+    required this.text,
+    required this.enabled,
+    this.announcedBy,
+  });
+
+  factory LiveAnnouncementEvent.fromJson(Map<String, dynamic> json) {
+    return LiveAnnouncementEvent(
+      liveId: json['liveId']?.toString() ?? '',
+      socialMediaLiveId: _asInt(json['socialMediaLiveId']),
+      text: json['text']?.toString() ?? '',
+      enabled: json['enabled'] ?? true,
+      announcedBy: json['announcedBy']?.toString(),
+    );
+  }
+}
+
 class LiveViewerMutedEvent {
   final String userId;
   final bool isMuted;
@@ -286,6 +312,17 @@ class LiveSessionSnapshotEvent {
   final int version;
   final List<LiveCoHostJoinedEvent> participants;
 
+  /// Host's persisted guest-limit setting (0-9), or null if never
+  /// configured. See SocialMediaLiveProvider.setMaxGuestSlots.
+  final int? maxGuestSlots;
+
+  /// Currently-stored announcement text, independent of whether it's
+  /// enabled — treat as inert metadata when [announcementEnabled] is
+  /// false. Lets a viewer who joins mid-stream see an already-active
+  /// announcement without the host re-saving.
+  final String? announcementText;
+  final bool announcementEnabled;
+
   LiveSessionSnapshotEvent({
     required this.liveId,
     this.socialMediaLiveId,
@@ -296,6 +333,9 @@ class LiveSessionSnapshotEvent {
     this.endedAt,
     required this.version,
     required this.participants,
+    this.maxGuestSlots,
+    this.announcementText,
+    this.announcementEnabled = false,
   });
 
   factory LiveSessionSnapshotEvent.fromJson(Map<String, dynamic> json) {
@@ -322,6 +362,39 @@ class LiveSessionSnapshotEvent {
             return LiveCoHostJoinedEvent.fromJson(participant);
           })
           .toList(),
+      maxGuestSlots: _asInt(json['maxGuestSlots']),
+      announcementText: json['announcementText']?.toString(),
+      announcementEnabled: json['announcementEnabled'] == true,
+    );
+  }
+}
+
+/// Fired as `live:guest-limit-updated` the instant the host changes their
+/// guest-limit setting mid-broadcast (via the invite endpoint or the
+/// dedicated guest-limit PATCH), broadcast to everyone in the live room.
+class LiveGuestLimitUpdatedEvent {
+  final String liveId;
+  final int? socialMediaLiveId;
+  final int maxGuestSlots;
+  final int version;
+
+  LiveGuestLimitUpdatedEvent({
+    required this.liveId,
+    this.socialMediaLiveId,
+    required this.maxGuestSlots,
+    required this.version,
+  });
+
+  factory LiveGuestLimitUpdatedEvent.fromJson(Map<String, dynamic> json) {
+    final socialMediaLiveId = _asInt(json['socialMediaLiveId']);
+    return LiveGuestLimitUpdatedEvent(
+      liveId:
+          json['liveId']?.toString() ??
+          socialMediaLiveId?.toString() ??
+          '',
+      socialMediaLiveId: socialMediaLiveId,
+      maxGuestSlots: _asInt(json['maxGuestSlots']) ?? 0,
+      version: _asInt(json['version']) ?? 0,
     );
   }
 }

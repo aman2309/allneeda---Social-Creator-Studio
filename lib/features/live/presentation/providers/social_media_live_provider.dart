@@ -21,6 +21,7 @@ import '../../domain/entities/live_session_summary_data.dart';
 import '../../domain/entities/live_share_data.dart';
 import '../../data/models/live_comment_settings_request_model.dart';
 import '../../../../core/error/exceptions.dart';
+import '../../../../core/utils/app_snackbar.dart';
 
 import '../../domain/usecases/publish_live_replay_use_case.dart';
 import '../../domain/usecases/discard_live_recording_use_case.dart';
@@ -47,8 +48,10 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   StreamSubscription? _viewerJoinedSub;
   StreamSubscription? _viewerLeftSub;
   StreamSubscription? _liveEndedSub;
+  StreamSubscription? _announcementSub;
   StreamSubscription? _liveStateChangedSub;
   StreamSubscription? _sessionSnapshotSub;
+  StreamSubscription? _guestLimitUpdatedSub;
   StreamSubscription? _connectionSub;
   Timer? _sessionReconciliationTimer;
   bool _isReconcilingSession = false;
@@ -369,10 +372,96 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
   GiftGoal? get giftGoal => _liveStats?.giftGoal;
 
+  //=====================================================
+  // ANNOUNCEMENT
+  //=====================================================
+
+  String? _announcementText;
+  bool _announcementEnabled = false;
+
+  /// Null/empty whenever there's nothing to show — pinned announcement
+  /// banner, hidden by the host's toggle, or never set for this session.
+  String? get announcementText =>
+      (_announcementEnabled && (_announcementText?.trim().isNotEmpty ?? false))
+      ? _announcementText
+      : null;
+
+  bool get announcementEnabled => _announcementEnabled;
+
+  //=====================================================
+  // HOST AUDIO / RECORDING PREFERENCES (local to this device; no server
+  // persistence — see the More sheet's "Remove background noise" and
+  // "Download LIVE" rows)
+  //=====================================================
+
+  bool _noiseSuppressionEnabled = false;
+  bool get noiseSuppressionEnabled => _noiseSuppressionEnabled;
+
+  Future<void> setNoiseSuppression(bool enabled) async {
+    _noiseSuppressionEnabled = enabled;
+    notifyListeners();
+    try {
+      await _liveStreamingService.setNoiseSuppression(enabled);
+    } catch (e) {
+      debugPrint('[LIVE_AUDIO][NOISE_SUPPRESSION_FAILED] error=$e');
+    }
+  }
+
+  /// When true, LiveSummaryPage auto-runs the same download flow the host
+  /// would otherwise tap manually, as soon as the live ends, and shows the
+  /// manual "Download" action. Defaults on; turning it off in the More
+  /// sheet also hides that action from the summary screen entirely.
+  bool _autoDownloadEnabled = true;
+  bool get autoDownloadEnabled => _autoDownloadEnabled;
+
+  void setAutoDownloadEnabled(bool enabled) {
+    _autoDownloadEnabled = enabled;
+    notifyListeners();
+  }
+
+  Future<bool> sendAnnouncement({
+    required String text,
+    required bool enabled,
+  }) async {
+    if (_activeLiveId == null) return false;
+    // The announcement endpoint requires the Mongo _id (24-hex), same rule
+    // as addUser/guests-invite/guest-limit — _activeLiveId itself is often
+    // the numeric socialMediaLiveId (whichever id the viewer joined with),
+    // so resolve the Mongo form out of the tracked aliases instead of
+    // assuming _activeLiveId already is one.
+    final liveMongoId = <String>{_activeLiveId!, ..._activeLiveAliases}
+        .firstWhere(
+          (id) => RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(id),
+          orElse: () => _activeLiveId!,
+        );
+    try {
+      final result = await _repository.sendLiveAnnouncement(
+        liveId: liveMongoId,
+        text: text,
+        enabled: enabled,
+      );
+      // Use the server's authoritative values (e.g. it forces enabled:false
+      // when text is empty) rather than echoing back what was sent.
+      _announcementText = result.text;
+      _announcementEnabled = result.enabled;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('[LIVE_ANNOUNCEMENT][SEND_FAILED] error=$e');
+      return false;
+    }
+  }
+
   bool get isLoading => _isLoading;
   String? get error => _error;
   List<SocialMediaLive> get liveStreams => _liveStreams;
   bool get hasMore => _hasMore;
+
+  /// True when the current/last join attempt was rejected by the live's
+  /// privacy setting (REST 403 or socket `LIVE_ACCESS_DENIED`), as opposed
+  /// to a generic failure or the live simply having ended.
+  bool _accessDenied = false;
+  bool get accessDenied => _accessDenied;
 
   //=====================================================
   // INVITE GUEST
@@ -409,6 +498,27 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   void setMaxGuestSlots(int value) {
     _maxGuestSlots = value.clamp(0, 9);
     notifyListeners();
+  }
+
+  /// Host-only. Changes the persisted guest limit mid-broadcast without
+  /// re-sending invites; the backend broadcasts `live:guest-limit-updated`
+  /// to the room so every other client picks up the new value too.
+  Future<bool> updateGuestLimit({
+    required String liveId,
+    required int maxGuestSlots,
+  }) async {
+    try {
+      final updated = await _repository.updateGuestLimit(
+        liveId: liveId,
+        maxGuestSlots: maxGuestSlots,
+      );
+      setMaxGuestSlots(updated);
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
   }
 
   //=====================================================
@@ -539,6 +649,16 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       await handleLiveEnded(liveId: ack.liveId ?? liveId);
       return;
     }
+    if (!ack.success && ack.code == 'LIVE_ACCESS_DENIED') {
+      _accessDenied = true;
+      _sessionStatus = LiveSessionStatus.failed;
+      _error = ack.message.isEmpty
+          ? 'You do not have permission to view this live'
+          : ack.message;
+      AppSnackbar.showWarning(_error!);
+      notifyListeners();
+      return;
+    }
     if (!ack.success) {
       _sessionStatus = LiveSessionStatus.failed;
       _error = ack.message.isEmpty
@@ -581,6 +701,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       ..add(liveId)
       ..addAll(aliases.where((id) => id.isNotEmpty));
     _error = null;
+    _accessDenied = false;
     _sessionStatus = LiveSessionStatus.starting;
     _viewerCount = null; // Reset to uninitialized state
     _sessionClock = LiveSessionClock(startedAt: DateTime.now());
@@ -599,6 +720,13 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       if (index != -1) {
         _liveStreams[index] = latestLive;
         notifyListeners();
+      }
+
+      // Seed this device's guest-limit setting from the host's real,
+      // persisted value so viewer/co-host grids stop guessing (previously
+      // always 0 on non-host devices — see live_viewer_widget.dart).
+      if (latestLive.maxGuestSlots != null) {
+        setMaxGuestSlots(latestLive.maxGuestSlots!);
       }
 
       if (!latestLive.status) {
@@ -620,6 +748,19 @@ class SocialMediaLiveProvider extends ChangeNotifier {
           notifyListeners();
         }
         _error = "Live has ended";
+        notifyListeners();
+        return;
+      }
+      // Live's privacy setting (followers/private) rejected this viewer —
+      // the socket join we're about to attempt would be rejected the same
+      // way, so short-circuit here instead of waiting on a round trip.
+      if (e is ServerException && e.statusCode == 403) {
+        _accessDenied = true;
+        _sessionStatus = LiveSessionStatus.failed;
+        _error = e.message.isEmpty
+            ? 'You do not have permission to view this live'
+            : e.message;
+        AppSnackbar.showWarning(_error!);
         notifyListeners();
         return;
       }
@@ -649,6 +790,14 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       if (index != -1) {
         _liveStreams[index] = _liveStreams[index].copyWith(status: false);
       }
+      notifyListeners();
+    } else if (!ack.success && ack.code == 'LIVE_ACCESS_DENIED') {
+      _accessDenied = true;
+      _sessionStatus = LiveSessionStatus.failed;
+      _error = ack.message.isEmpty
+          ? 'You do not have permission to view this live'
+          : ack.message;
+      AppSnackbar.showWarning(_error!);
       notifyListeners();
     } else if (!ack.success) {
       _sessionStatus = LiveSessionStatus.failed;
@@ -758,6 +907,14 @@ class SocialMediaLiveProvider extends ChangeNotifier {
         _filteredViewers = List.from(_viewers);
         notifyListeners();
       }
+    });
+
+    _announcementSub = _socketService.announcements.listen((event) {
+      final numericId = event.socialMediaLiveId?.toString();
+      if (!_matchesActiveLiveId(event.liveId, alternateId: numericId)) return;
+      _announcementText = event.text;
+      _announcementEnabled = event.enabled;
+      notifyListeners();
     });
 
     _liveEndedSub = _socketService.liveEnded.listen((event) {
@@ -874,6 +1031,15 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       if (numericId != null) _activeLiveAliases.add(numericId);
       debugPrint('[LIVE_PROVIDER][SESSION_SNAPSHOT] status=${event.status}');
 
+      if (event.maxGuestSlots != null) {
+        setMaxGuestSlots(event.maxGuestSlots!);
+      }
+
+      // Late-joiner replay: show whatever the host already had active
+      // instead of waiting for the next live:announcement broadcast.
+      _announcementText = event.announcementText;
+      _announcementEnabled = event.announcementEnabled;
+
       final snapshotStatus = _statusFromSocket(event.status);
       if (snapshotStatus.isTerminal) {
         unawaited(handleLiveEnded(liveId: event.liveId));
@@ -893,6 +1059,15 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
       _reconcileParticipants(event.participants);
       notifyListeners();
+    });
+
+    _guestLimitUpdatedSub = _socketService.guestLimitUpdated.listen((event) {
+      final numericId = event.socialMediaLiveId?.toString();
+      if (!_matchesActiveLiveId(event.liveId, alternateId: numericId)) return;
+      debugPrint(
+        '[LIVE_PROVIDER][GUEST_LIMIT_UPDATED] maxGuestSlots=${event.maxGuestSlots}',
+      );
+      setMaxGuestSlots(event.maxGuestSlots);
     });
 
     _guestRequestReceivedSub = _socketService.guestRequestReceived.listen((
@@ -1119,9 +1294,11 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _viewerJoinedSub?.cancel();
     _viewerLeftSub?.cancel();
     _viewerMutedSub?.cancel();
+    _announcementSub?.cancel();
     _liveEndedSub?.cancel();
     _liveStateChangedSub?.cancel();
     _sessionSnapshotSub?.cancel();
+    _guestLimitUpdatedSub?.cancel();
 
     _guestRequestReceivedSub?.cancel();
     _guestRequestAcceptedSub?.cancel();
@@ -1136,6 +1313,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _viewerJoinedSub = null;
     _viewerLeftSub = null;
     _viewerMutedSub = null;
+    _announcementSub = null;
     _liveEndedSub = null;
     _liveStateChangedSub = null;
 
@@ -1159,6 +1337,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _clearParticipantDisconnectTracking();
     _participants.clear();
     _acceptedWaitingForGuest.clear();
+    _announcementText = null;
+    _announcementEnabled = false;
+    _accessDenied = false;
     _cancelSocketSubscriptions();
     if (!keepStatus) {
       _sessionStatus = LiveSessionStatus.preparing;
@@ -1439,6 +1620,9 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       _activeLiveAliases
         ..add(live.id)
         ..add(live.socialMediaLiveId.toString());
+      if (live.maxGuestSlots != null) {
+        setMaxGuestSlots(live.maxGuestSlots!);
+      }
       if (!live.status) {
         debugPrint('[LIVE_SESSION][REST_TERMINAL_FALLBACK] liveId=$liveId');
         await handleLiveEnded(liveId: liveId);
@@ -1573,6 +1757,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       final success = await _repository.inviteLiveGuests(
         liveId: liveId,
         userIds: userIds,
+        maxGuestSlots: _maxGuestSlots > 0 ? _maxGuestSlots : null,
       );
 
       _isInviting = false;
@@ -1912,6 +2097,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       await _repository.inviteLiveGuests(
         liveId: liveId,
         userIds: _selectedGuestIds.toList(),
+        maxGuestSlots: _maxGuestSlots > 0 ? _maxGuestSlots : null,
       );
 
       _selectedGuestIds.clear();
@@ -2083,7 +2269,14 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     } catch (e, stackTrace) {
       debugPrint('[LIVE_ACCEPT][API_ERROR] error=$e');
       debugPrint('[LIVE_ACCEPT][API_ERROR_STACK] $stackTrace');
-      _error = e.toString();
+      // The local `_participants.length >= _maxGuestSlots` check above is
+      // only an optimistic fast-fail now that _maxGuestSlots is synced from
+      // the backend — it can still be stale (e.g. two moderators accepting
+      // near-simultaneously) or, in principle, bypassed by a tampered
+      // client. The server is authoritative: surface its real message
+      // (not the generic "ServerException: ..." toString()) whenever it
+      // rejects with GUEST_LIMIT_REACHED, same as any other server error.
+      _error = e is ServerException ? e.message : e.toString();
       _processingRequestUserId = null;
       notifyListeners();
       return false;
@@ -2297,6 +2490,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
           showIntro: request.about.showIntro,
           allowLiveGift: request.allowLiveGift,
           ranking: request.ranking,
+          privacy: request.privacy,
         ),
       );
 

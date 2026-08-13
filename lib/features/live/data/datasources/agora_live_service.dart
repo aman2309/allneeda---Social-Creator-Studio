@@ -572,6 +572,7 @@ class LiveStreamingService extends LiveStreamingRepository {
     bool captionsEnabled = false,
     bool allowGifts = true,
     bool useFrontCamera = false,
+    String privacy = 'everyone',
   }) async {
     debugPrint('LiveStreamingService.startStreaming() called');
     debugPrint(
@@ -622,6 +623,7 @@ class LiveStreamingService extends LiveStreamingRepository {
         audience18Plus: audience18Plus,
         captionsEnabled: captionsEnabled,
         allowGifts: allowGifts,
+        privacy: privacy,
       );
 
       if (liveConfig == null) {
@@ -824,6 +826,7 @@ class LiveStreamingService extends LiveStreamingRepository {
     bool audience18Plus = false,
     bool captionsEnabled = false,
     bool allowGifts = true,
+    String privacy = 'everyone',
   }) async {
     try {
       debugPrint('LiveStreamingService: Creating social media live entry');
@@ -843,6 +846,7 @@ class LiveStreamingService extends LiveStreamingRepository {
           'audience18Plus': audience18Plus,
           'captionsEnabled': captionsEnabled,
           'allowGifts': allowGifts,
+          'privacy': privacy,
           'typeOfCall': typeOfCall,
           if (profilePic != null && profilePic.isNotEmpty)
             'profilePic': profilePic,
@@ -1929,6 +1933,24 @@ class LiveStreamingService extends LiveStreamingRepository {
       debugPrint('LiveStreamingService: Mute toggled to $mute');
     } catch (e) {
       debugPrint('LiveStreamingService: Failed to toggle mute - $e');
+    }
+  }
+
+  /// AI noise suppression on the host's mic — "Remove background noise" in
+  /// the More sheet. Balanced mode trades a little latency for the least
+  /// audible voice distortion, which suits a live host talking continuously.
+  @override
+  Future<void> setNoiseSuppression(bool enabled) async {
+    if (!_isInitialized) return;
+
+    try {
+      await _engine?.setAINSMode(
+        enabled: enabled,
+        mode: AudioAinsMode.ainsModeBalanced,
+      );
+      debugPrint('LiveStreamingService: Noise suppression set to $enabled');
+    } catch (e) {
+      debugPrint('LiveStreamingService: Failed to set noise suppression - $e');
     }
   }
 

@@ -35,6 +35,7 @@ class SocialMediaLiveModel extends SocialMediaLive {
     super.likeCount,
     super.commentCount,
     super.isHighlighted,
+    super.maxGuestSlots,
   });
 
   static int? _parseInt(dynamic v) {
@@ -120,6 +121,7 @@ class SocialMediaLiveModel extends SocialMediaLive {
       likeCount: _parseInt(json['likeCount']) ?? 0,
       commentCount: _parseInt(json['commentCount']) ?? 0,
       isHighlighted: json['isHighlighted'] as bool? ?? false,
+      maxGuestSlots: _parseInt(json['maxGuestSlots']),
     );
   }
 
@@ -157,6 +159,7 @@ class SocialMediaLiveModel extends SocialMediaLive {
         'created_by': (createdBy as LiveCreatorModel).toJson(),
       if (updatedBy != null)
         'updated_by': (updatedBy as LiveCreatorModel).toJson(),
+      if (maxGuestSlots != null) 'maxGuestSlots': maxGuestSlots,
     };
   }
 }

@@ -23,12 +23,14 @@ class LiveCommentSettingsData {
   final AboutResponse about;
   final bool allowGifts;
   final bool ranking;
+  final String? privacy;
 
   const LiveCommentSettingsData({
     required this.commentSettings,
     required this.about,
     required this.allowGifts,
     required this.ranking,
+    this.privacy,
   });
 
   factory LiveCommentSettingsData.fromJson(Map<String, dynamic> json) {
@@ -37,6 +39,7 @@ class LiveCommentSettingsData {
       about: AboutResponse.fromJson(json["about"] ?? {}),
       allowGifts: json["allowGifts"] ?? false,
       ranking: json["ranking"] ?? false,
+      privacy: json["privacy"]?.toString(),
     );
   }
 }

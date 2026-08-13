@@ -35,6 +35,7 @@ abstract class LiveStreamingRepository extends ChangeNotifier {
     bool captionsEnabled = false,
     bool allowGifts = true,
     bool useFrontCamera = false,
+    String privacy = 'everyone',
   });
   Future<void> stopStreaming();
   Future<void> stopLocalRecording();
@@ -42,6 +43,7 @@ abstract class LiveStreamingRepository extends ChangeNotifier {
   Future<SocialMediaLive?> terminateLiveSession();
   Future<void> switchCamera();
   Future<void> toggleMute(bool mute);
+  Future<void> setNoiseSuppression(bool enabled);
   Future<void> reset();
   void startAudienceCountPolling();
   void stopAudienceCountPolling();
