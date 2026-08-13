@@ -5,6 +5,10 @@ import 'package:mr_amani_customer_app/features/wallet/models/coin_transaction_mo
 import 'package:mr_amani_customer_app/features/wallet/models/linked_account_model.dart';
 import 'package:mr_amani_customer_app/features/wallet/models/payment_connection_model.dart';
 import 'package:mr_amani_customer_app/features/wallet/models/payment_method_summary_model.dart';
+import 'package:mr_amani_customer_app/features/wallet/models/wallet_pin_create_model.dart';
+import 'package:mr_amani_customer_app/features/wallet/models/wallet_pin_otp_send_model.dart';
+import 'package:mr_amani_customer_app/features/wallet/models/wallet_pin_otp_verify_model.dart';
+import 'package:mr_amani_customer_app/features/wallet/models/wallet_pin_status_model.dart';
 import 'package:mr_amani_customer_app/features/wallet/models/wallet_transaction_model.dart';
 import 'package:mr_amani_customer_app/features/wallet/payments/models/confirm_add_money_response.dart';
 import 'package:mr_amani_customer_app/features/wallet/payments/models/confirm_withdraw_response.dart';
@@ -142,15 +146,7 @@ class WalletRepository {
         },
       );
 
-      debugPrint("StatusCode : ${response.statusCode}");
-      debugPrint("Response : ${response.data}");
-      debugPrint("====================================");
     } on DioException catch (e) {
-      debugPrint("=========== RECHARGE ERROR ===========");
-      debugPrint("Status : ${e.response?.statusCode}");
-      debugPrint("Response : ${e.response?.data}");
-      debugPrint("Message : ${e.message}");
-      debugPrint("======================================");
       rethrow;
     } catch (e) {
       debugPrint("Recharge Exception : $e");
@@ -378,5 +374,96 @@ class WalletRepository {
       },
     );
 
+  }
+
+
+  Future<WalletPinStatusModel> getWalletPinStatus() async {
+    final response = await _dio.get(
+      ApiEndpoints.walletPinStatus,
+    );
+
+    return WalletPinStatusModel.fromJson(
+      Map<String, dynamic>.from(
+        response.data["data"] ?? {},
+      ),
+    );
+  }
+
+  Future<WalletPinOtpSendModel> sendWalletPinOtp({
+    required String channel,
+  }) async {
+    final response = await _dio.post(
+      ApiEndpoints.walletPinOtpSend,
+      data: {
+        "channel": channel,
+      },
+    );
+
+
+    return WalletPinOtpSendModel.fromJson(
+      Map<String, dynamic>.from(
+        response.data["data"] ?? {},
+      ),
+    );
+  }
+
+  Future<WalletPinOtpVerifyModel> verifyWalletPinOtp({
+    required int otpId,
+    required String code,
+  }) async {
+    final response = await _dio.post(
+      ApiEndpoints.walletPinOtpVerify,
+      data: {
+        "otpId": otpId.toString(),
+        "code": code,
+      },
+    );
+
+    return WalletPinOtpVerifyModel.fromJson(
+      Map<String, dynamic>.from(
+        response.data["data"] ?? {},
+      ),
+    );
+  }
+
+  Future<WalletPinCreateModel> createWalletPin({
+    required int otpId,
+    required String pin,
+    required String confirmPin,
+  }) async {
+    final response = await _dio.post(
+      ApiEndpoints.walletPinCreate,
+      data: {
+        "otpId": otpId.toString(),
+        "pin": pin,
+        "confirmPin": confirmPin,
+      },
+    );
+
+    return WalletPinCreateModel.fromJson(
+      Map<String, dynamic>.from(
+        response.data["data"] ?? {},
+      ),
+    );
+  }
+
+
+  Future<Map<String, dynamic>> updateWalletPin({
+    required String currentPin,
+    required String newPin,
+    required String confirmNewPin,
+  }) async {
+    final response = await _dio.post(
+      ApiEndpoints.walletPinUpdate,
+      data: {
+        "currentPin": currentPin,
+        "newPin": newPin,
+        "confirmNewPin": confirmNewPin,
+      },
+    );
+
+    return Map<String, dynamic>.from(
+      response.data,
+    );
   }
 }

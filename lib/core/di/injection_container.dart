@@ -10,6 +10,7 @@ import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/repo
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/confirm_stripe_payment_intent.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/create_stripe_payment_intent.dart';
 import 'package:mr_amani_customer_app/features/wallet/controller/wallet_controller.dart';
+import 'package:mr_amani_customer_app/features/wallet/controller/wallet_pin_controller.dart';
 import 'package:mr_amani_customer_app/features/wallet/repository/wallet_repository.dart';
 import 'package:mr_amani_customer_app/update_pin_status.dart';
 
@@ -918,6 +919,9 @@ Future<void> init() async {
 
   sl.registerFactory(
         () => WalletController(sl()),
+  );
+  sl.registerFactory(
+        () => WalletPinController(sl()),
   );
 
   // Search feature - API & Repository

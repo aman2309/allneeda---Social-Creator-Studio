@@ -176,6 +176,24 @@ class ApiEndpoints {
   static String paymentMethodConnect(String method) =>
       "/payment/api/v2/payment/wallet/linked-accounts/$method/connect";
 
+  // =========================================================
+  // WALLET PIN
+  // =========================================================
+
+  static const String walletPinStatus =
+      "/payment/api/v2/payment/wallet/pin/status";
+
+  static const String walletPinOtpSend =
+      "/payment/api/v2/payment/wallet/pin/otp/send";
+
+  static const String walletPinOtpVerify =
+      "/payment/api/v2/payment/wallet/pin/otp/verify";
+
+  static const String walletPinCreate =
+      "/payment/api/v2/payment/wallet/pin/create";
+  static const String walletPinUpdate =
+      "payment//api/v2/payment/wallet/pin/update";
+
   // Payment Methods endpoints
   static const String getPaymentMethodsByAuth =
       '/api/v2/payment_method/getByAuth';

@@ -168,15 +168,21 @@ import 'package:mr_amani_customer_app/features/social_reels/data/models/reel_mod
 import 'package:mr_amani_customer_app/features/social_reels/data/models/story_model.dart';
 import 'package:mr_amani_customer_app/features/user_addresses/domain/entities/user_address.dart';
 import 'package:mr_amani_customer_app/features/wallet/controller/wallet_controller.dart';
+import 'package:mr_amani_customer_app/features/wallet/controller/wallet_pin_controller.dart';
 import 'package:mr_amani_customer_app/features/wallet/models/linked_account_model.dart';
 import 'package:mr_amani_customer_app/features/wallet/pages/add_bank_account_page.dart';
 import 'package:mr_amani_customer_app/features/wallet/pages/add_bank_card_page.dart';
 import 'package:mr_amani_customer_app/features/wallet/pages/bank_accounts_page.dart';
 import 'package:mr_amani_customer_app/features/wallet/pages/bank_cards_page.dart';
 import 'package:mr_amani_customer_app/features/wallet/pages/coin_page.dart';
+import 'package:mr_amani_customer_app/features/wallet/pages/create_pin_otp_page.dart';
+import 'package:mr_amani_customer_app/features/wallet/pages/create_pin_page.dart';
+import 'package:mr_amani_customer_app/features/wallet/pages/create_pin_setup_page.dart';
 import 'package:mr_amani_customer_app/features/wallet/pages/payment_connection_page.dart';
 import 'package:mr_amani_customer_app/features/wallet/pages/payment_methods_page.dart';
+import 'package:mr_amani_customer_app/features/wallet/pages/pin_setup_page.dart';
 import 'package:mr_amani_customer_app/features/wallet/pages/settings_page.dart';
+import 'package:mr_amani_customer_app/features/wallet/pages/update_pin_page.dart';
 import 'package:mr_amani_customer_app/features/wallet/pages/wallet_page.dart';
 import 'package:mr_amani_customer_app/features/wallet/pages/wallet_transactions_page.dart';
 import 'package:mr_amani_customer_app/features/wallet/payments/models/confirm_add_money_response.dart';
@@ -1437,8 +1443,11 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.settings,
-        builder: (context, state) {
-          return const SettingsPage();
+        builder: (_, __) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<WalletPinController>(),
+            child: const SettingsPage(),
+          );
         },
       ),
       GoRoute(
@@ -1529,6 +1538,88 @@ class AppRouter {
           );
         },
 
+      ),
+
+      GoRoute(
+        path: AppRoutes.pinSetupOnboard,
+        name: 'pinSetupOnboard',
+        builder: (context, state) {
+          return const PinSetupOnboardPage();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.createPinEnterPhoneEmail,
+        name: 'createPinEnterPhoneEmail',
+        builder: (context, state) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<WalletPinController>(),
+            child: CreatePinEnterPhoneEmailPage(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.updatePin,
+        name: 'updatePin',
+        builder: (context, state) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<WalletPinController>(),
+            child: UpdatePinPage(),
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.createPinOtp,
+        name: 'createPinOtp',
+        builder: (context, state) {
+          final email =
+          state.uri.queryParameters['email'];
+
+          final phoneNumber =
+          state.uri.queryParameters['phoneNumber'];
+          final controller =
+          state.extra as WalletPinController;
+
+
+          return CreatePinOtpPage(
+            email: email,
+            phoneNumber: phoneNumber,
+            controller: controller,
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.createPinSetup,
+        name: 'createPinSetup',
+        builder: (context, state) {
+          final controller =
+          state.extra is WalletPinController
+              ? state.extra as WalletPinController
+              : null;
+
+          if (controller == null) {
+            return const Scaffold(
+              backgroundColor: Colors.black,
+              body: Center(
+                child: Text(
+                  'Verification session expired. Please start again.',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
+
+          return ChangeNotifierProvider.value(
+            value: controller,
+            child: const CreatePinSetupPage(),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.socialEarningsDetails,

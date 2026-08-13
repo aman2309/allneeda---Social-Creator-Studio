@@ -153,6 +153,19 @@ class AppRoutes {
   static const String paymentConnection =
       '/payment-connection';
   static const String addMoneySuccess = '/addMoneySuccess';
+  static const String pinSetupOnboard = '/pin-setup-onboard';
+  static const String createPinEnterPhoneEmail = '/create-pin-enter-phone-email';
+
+  static const String createPinOtp =
+      '/create-pin/otp';
+  static const String updatePin =
+      '/update/pin';
+
+  static const String createPinSetup =
+      '/create-pin/setup';
+
+  static const String pinConfirm =
+      '/create-pin/confirm';
   static const String socialEarningsDetails = '/social/earnings-details';
   static const String socialTransactionDetail = '/social/transaction-detail';
   static const String socialAnalyticsInsights = '/social/analytics-insights';

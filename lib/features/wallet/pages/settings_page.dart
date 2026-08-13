@@ -1,11 +1,31 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mr_amani_customer_app/features/wallet/controller/wallet_pin_controller.dart';
+import 'package:provider/provider.dart';
+
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      context.read<WalletPinController>().loadPinStatus();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,37 +37,58 @@ class SettingsPage extends StatelessWidget {
             _buildHeader(context),
 
             Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 20.w,
-                  vertical: 18.h,
-                ),
-                child: Column(
-                  children: [
-                    _buildSettingsCard(
-                      image: "assets/images/payment_card.png",
-                      title: "Payment methods",
-                      subtitle: "Manage your payment methods.",
-                      onTap: () {
-                        context.push(
-                          AppRoutes.paymentMethodPage,
-                        );
-                        // Payment methods navigation later
-                      },
+              child: Consumer<WalletPinController>(
+                builder: (context, controller, child) {
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20.w,
+                      vertical: 18.h,
                     ),
+                    child: Column(
+                      children: [
+                        _buildSettingsCard(
+                          image: "assets/images/payment_card.png",
+                          title: "Payment methods",
+                          subtitle: "Manage your payment methods.",
+                          onTap: () {
+                            context.push(
+                              AppRoutes.paymentMethodPage,
+                            );
+                          },
+                        ),
 
-                    SizedBox(height: 14.h),
+                        SizedBox(height: 14.h),
 
-                    _buildSettingsCard(
-                      image: "assets/images/key.png",
-                      title: "PIN",
-                      subtitle: "Setup your payment PIN",
-                      onTap: () {
-                        // PIN navigation later
-                      },
+                        _buildSettingsCard(
+                          image: "assets/images/key.png",
+                          title: "PIN",
+                          subtitle: controller.isCheckingPinStatus
+                              ? "Checking your payment PIN..."
+                              : controller.isPinSet
+                              ? "Update,Forgot PIN."
+                              : "Setup your payment PIN",
+                          onTap: controller.isCheckingPinStatus
+                              ? () {}
+                              : () {
+                            if (controller.isPinSet) {
+                              // PIN already exists
+                              context.push(
+                                AppRoutes.updatePin,
+                              );
+                            } else {
+                              // PIN not created yet
+                              controller.startSetupFlow();
+
+                              context.push(
+                                AppRoutes.pinSetupOnboard,
+                              );
+                            }
+                          },
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ],
@@ -135,8 +176,7 @@ class SettingsPage extends StatelessWidget {
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
