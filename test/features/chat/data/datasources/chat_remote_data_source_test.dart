@@ -57,10 +57,8 @@ void main() {
         currentUserId: 12,
       );
 
-      expect(client.lastPath, ApiEndpoints.chatGroups);
+      expect(client.lastPath, ApiEndpoints.chatConversationMembers(7));
       expect(client.lastData, {
-        'conversationId': 7,
-        'name': 'Team',
         'participantIds': [20, 21],
       });
     },

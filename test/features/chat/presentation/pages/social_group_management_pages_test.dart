@@ -58,7 +58,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Require admin approval to join'), findsOneWidget);
+    expect(find.text('Group permissions'), findsOneWidget);
     expect(find.text('Manage admins (0/5)'), findsOneWidget);
 
     await tester.tap(find.text('Manage admins (0/5)'));

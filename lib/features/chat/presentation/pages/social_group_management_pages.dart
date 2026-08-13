@@ -1672,18 +1672,21 @@ class _ManageActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      onTap: onTap,
-      contentPadding: EdgeInsets.zero,
-      leading: icon == null ? null : Icon(icon, color: color),
-      title: Text(
-        label,
-        textAlign: centered ? TextAlign.center : TextAlign.start,
-        style: GoogleFonts.poppins(color: color, fontWeight: FontWeight.w600),
+    return Material(
+      color: Colors.transparent,
+      child: ListTile(
+        onTap: onTap,
+        contentPadding: EdgeInsets.zero,
+        leading: icon == null ? null : Icon(icon, color: color),
+        title: Text(
+          label,
+          textAlign: centered ? TextAlign.center : TextAlign.start,
+          style: GoogleFonts.poppins(color: color, fontWeight: FontWeight.w600),
+        ),
+        trailing: centered
+            ? null
+            : const Icon(Icons.chevron_right, color: Colors.white),
       ),
-      trailing: centered
-          ? null
-          : const Icon(Icons.chevron_right, color: Colors.white),
     );
   }
 }
