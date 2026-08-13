@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/home/social_intro_overlay.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
@@ -12,15 +11,11 @@ class SocialBottomNavigationBar extends StatelessWidget {
     required this.currentIndex,
     required this.onItemTap,
     required this.localizations,
-    this.enableIntroShowcase = false,
   });
 
   final int currentIndex;
   final ValueChanged<int> onItemTap;
   final AppLocalizations localizations;
-
-  /// When true, wraps Services with the first-time [Showcase] target.
-  final bool enableIntroShowcase;
 
   static List<SocialNavItemConfig> get _items => [
     SocialNavItemConfig(
@@ -114,16 +109,6 @@ class SocialBottomNavigationBar extends StatelessWidget {
         isActive: isActive,
         onTap: () => onItemTap(index),
         gradient: _gradient,
-      );
-    }
-
-    if (!enableIntroShowcase) return item;
-
-    // 3 = Services
-    if (index == 3) {
-      return SocialIntroTargetAnchor(
-        anchorKey: SocialIntroShowcase.servicesKey,
-        child: item,
       );
     }
 

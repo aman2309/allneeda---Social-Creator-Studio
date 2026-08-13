@@ -5,7 +5,6 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../constants/app_constants.dart';
 import 'firebase_push_notification_service.dart';
 import '../navigation/app_routes.dart';
 import '../utils/profile_storage.dart';
@@ -42,8 +41,7 @@ class LogoutService {
     final keys = prefs.getKeys();
 
     for (final key in keys) {
-      if (key == 'interest_screen_shown' ||
-          key == AppConstants.socialIntroShownKey) {
+      if (key == 'interest_screen_shown') {
         continue;
       }
       await prefs.remove(key);

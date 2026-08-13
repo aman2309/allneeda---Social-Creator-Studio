@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/home/social_intro_overlay.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
 /// Configuration for a dashboard tab
@@ -30,7 +29,6 @@ class DashboardHeader extends StatelessWidget {
     this.topSpacing,
     this.separatorWidth,
     this.customHeaderItems,
-    this.enableIntroShowcase = false,
   });
 
   final List<DashboardTab>? tabs;
@@ -43,7 +41,6 @@ class DashboardHeader extends StatelessWidget {
   final double? topSpacing;
   final double? separatorWidth;
   final List<Widget>? customHeaderItems;
-  final bool enableIntroShowcase;
 
   static const _searchIconPath =
       'assets/icons/dashboard/dashboard_search_icon.webp';
@@ -164,15 +161,10 @@ class DashboardHeader extends StatelessWidget {
         isSelected: tabsList.isEmpty ? true : isSelected(0),
         onTap: () => onTabSelected?.call(0),
       ),
-      _wrapLiveShowcase(
-        HeaderTextItem(
-          label: 'Live',
-          isSelected: selectedTabIndex == 6,
-          onTap: () {
-            onTabSelected?.call(6);
-            SocialIntroShowcase.onLiveOpened();
-          },
-        ),
+      HeaderTextItem(
+        label: 'Live',
+        isSelected: selectedTabIndex == 6,
+        onTap: () => onTabSelected?.call(6),
       ),
       HeaderTextItem(
         label: 'Friends',
@@ -196,14 +188,6 @@ class DashboardHeader extends StatelessWidget {
         onTap: () => context.push(AppRoutes.socialSearch),
       ),
     ];
-  }
-
-  Widget _wrapLiveShowcase(Widget child) {
-    if (!enableIntroShowcase) return child;
-    return SocialIntroTargetAnchor(
-      anchorKey: SocialIntroShowcase.liveKey,
-      child: child,
-    );
   }
 }
 

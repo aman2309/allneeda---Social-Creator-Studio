@@ -183,7 +183,6 @@ class AppConstants {
   static const String socialRoomsDialogShownKey = 'social_rooms_dialog_shown';
   static const String pendingDeepLinkPostIdKey = 'pending_deep_link_post_id';
   static const String pendingDeepLinkLiveIdKey = 'pending_deep_link_live_id';
-  static const String socialIntroShownKey = 'social_intro_shown';
 
   // API Timeouts
   // Keep connection timeout reasonable to fail fast on unreachable servers

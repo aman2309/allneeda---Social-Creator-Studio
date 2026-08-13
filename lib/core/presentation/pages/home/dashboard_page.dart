@@ -87,16 +87,12 @@ class DashboardPage extends StatefulWidget {
     this.showBottomNav = true,
     this.initialTabIndex,
     this.shouldRefresh = false,
-    this.enableIntroShowcase = false,
     this.onLiveFullScreenChanged,
   });
 
   final bool showBottomNav;
   final int? initialTabIndex;
   final bool shouldRefresh;
-
-  /// When true, wraps the Live tab for the first-time showcase tour.
-  final bool enableIntroShowcase;
 
   /// Called with `true` when the Live tab becomes the active tab (so the
   /// live feed can go full-screen, hiding the app's own header/bottom nav)
@@ -1160,7 +1156,6 @@ class _DashboardPageState extends State<DashboardPage>
                           context.push(AppRoutes.mainNavigation),
                       onTabSelected: _onTabSelected,
                       selectedTabIndex: _selectedTabIndex,
-                      enableIntroShowcase: widget.enableIntroShowcase,
                     ),
                   ),
                 ],
@@ -1397,7 +1392,6 @@ class _DashboardPageState extends State<DashboardPage>
                           context.push(AppRoutes.mainNavigation),
                       onTabSelected: _onTabSelected,
                       selectedTabIndex: _selectedTabIndex,
-                      enableIntroShowcase: widget.enableIntroShowcase,
                     ),
                   ),
               ],

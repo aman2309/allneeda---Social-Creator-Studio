@@ -18,28 +18,12 @@ import 'package:mr_amani_customer_app/core/presentation/pages/legal/privacy_poli
 import 'package:mr_amani_customer_app/core/presentation/pages/legal/terms_conditions_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notification_settings_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/notifications/notifications_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/confirm_add_money_response.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/payments/models/confirm_withdraw_response.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/add_money_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/add_money_success_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/withdraw_money_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/withdraw_pin_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/withdraw_review_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/payments/pages/withdraw_success_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/models/linked_account_model.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/add_bank_account_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/bank_accounts_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/coin_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/payment_methods_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/settings_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/wallet_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/wallet/pages/wallet_transactions_page.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/quick_vote_screen.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/interest_selection_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/permissions_request_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/splash_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/payments/product_payment_success_page.dart';
+
 import 'package:mr_amani_customer_app/core/presentation/pages/profile/add_address_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/profile/profile_detail_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/profile/profile_edit_page.dart';
@@ -56,12 +40,10 @@ import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_ch
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_notification_settings_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_profile_edit_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_settings_page.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_choose_wallpaper_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_contact_info_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_create_group_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_group_info_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_group_management_pages.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_messages_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_report_details_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_forward_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_explore_page.dart';
@@ -114,7 +96,6 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_post_preview_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_post_preview_select_page.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/live_summary_page.dart';
-import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_summary_data.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_item.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_text_post_compose_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_text_post_style_select_page.dart';
@@ -136,7 +117,6 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/soc
 import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_professional_profile_setup_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_profile_edit_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_insight_analytics_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_profile_photo_privacy_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/studio/allneeda_studio_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/studio/studio_settings_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/studio/studio_currency_page.dart';
@@ -159,11 +139,8 @@ import 'package:mr_amani_customer_app/features/live/presentation/pages/social_li
 import 'package:mr_amani_customer_app/core/presentation/pages/social/rooms/social_music_room_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/rooms/social_new_room_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_account_settings_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_app_lock_settings_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_change_phone_number_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_deactivate_account_confirm_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_deactivate_account_reason_page.dart'
-    show DeactivateConfirmExtra;
 import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_deactivate_account_otp_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_deactivate_account_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/settings/social_deactivate_account_reason_page.dart';
@@ -217,7 +194,6 @@ import 'package:provider/provider.dart';
 
 import '../../features/live/data/models/social_media_live_model.dart';
 import '../di/injection_container.dart' as di;
-import '../presentation/pages/social/wallet/controller/wallet_controller.dart';
 import '../error/exceptions.dart';
 import '../services/deep_link_service.dart';
 import '../utils/app_snackbar.dart';
@@ -270,9 +246,7 @@ class AppRouter {
       debugPrint('[DEEP_LINK][LIVE_OPEN_ERROR] $error');
       if (error.statusCode == 403) {
         AppSnackbar.showWarning(
-          error.message.isEmpty
-              ? 'This live is private'
-              : error.message,
+          error.message.isEmpty ? 'This live is private' : error.message,
         );
       }
       router.go(AppRoutes.socialLiveStreams);
@@ -1505,16 +1479,13 @@ class AppRouter {
         path: AppRoutes.addBankAccount,
         name: 'addBankAccount',
         builder: (context, state) {
-          final LinkedAccountModel? account =
-          state.extra is LinkedAccountModel
+          final LinkedAccountModel? account = state.extra is LinkedAccountModel
               ? state.extra as LinkedAccountModel
               : null;
 
           return ChangeNotifierProvider(
             create: (_) => di.sl<WalletController>(),
-            child: AddBankAccountPage(
-              account: account,
-            ),
+            child: AddBankAccountPage(account: account),
           );
         },
       ),
@@ -1533,42 +1504,30 @@ class AppRouter {
         path: AppRoutes.addBankCard,
         name: 'addBankCard',
         builder: (context, state) {
-          final LinkedAccountModel? account =
-          state.extra is LinkedAccountModel
+          final LinkedAccountModel? account = state.extra is LinkedAccountModel
               ? state.extra as LinkedAccountModel
               : null;
 
           return ChangeNotifierProvider(
             create: (_) => di.sl<WalletController>(),
-            child: AddBankCardPage(
-              account: account,
-            ),
+            child: AddBankCardPage(account: account),
           );
         },
       ),
       GoRoute(
         path: AppRoutes.paymentConnection,
         builder: (context, state) {
-          final extra =
-          state.extra as Map<String, dynamic>?;
+          final extra = state.extra as Map<String, dynamic>?;
 
-          final method =
-              extra?['method'] as String? ??
-                  'paypal';
+          final method = extra?['method'] as String? ?? 'paypal';
 
-          final email =
-          extra?['email'] as String?;
-
+          final email = extra?['email'] as String?;
 
           return ChangeNotifierProvider(
             create: (_) => di.sl<WalletController>(),
-            child: PaymentConnectionPage(
-              method: method,
-              email: email,
-            ),
+            child: PaymentConnectionPage(method: method, email: email),
           );
         },
-
       ),
 
       GoRoute(
@@ -1604,14 +1563,10 @@ class AppRouter {
         path: AppRoutes.createPinOtp,
         name: 'createPinOtp',
         builder: (context, state) {
-          final email =
-          state.uri.queryParameters['email'];
+          final email = state.uri.queryParameters['email'];
 
-          final phoneNumber =
-          state.uri.queryParameters['phoneNumber'];
-          final controller =
-          state.extra as WalletPinController;
-
+          final phoneNumber = state.uri.queryParameters['phoneNumber'];
+          final controller = state.extra as WalletPinController;
 
           return CreatePinOtpPage(
             email: email,
@@ -1625,8 +1580,7 @@ class AppRouter {
         path: AppRoutes.createPinSetup,
         name: 'createPinSetup',
         builder: (context, state) {
-          final controller =
-          state.extra is WalletPinController
+          final controller = state.extra is WalletPinController
               ? state.extra as WalletPinController
               : null;
 
@@ -1636,10 +1590,7 @@ class AppRouter {
               body: Center(
                 child: Text(
                   'Verification session expired. Please start again.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                  ),
+                  style: TextStyle(color: Colors.white, fontSize: 16),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -1799,9 +1750,7 @@ class AppRouter {
 
           return ChangeNotifierProvider(
             create: (_) => di.sl<WalletController>(),
-            child:  CoinPage(
-              coins: coins,
-            ),
+            child: CoinPage(coins: coins),
           );
         },
       ),
@@ -1813,10 +1762,9 @@ class AppRouter {
         builder: (_, __) {
           return ChangeNotifierProvider(
             create: (_) => di.sl<WalletController>(),
-            child:  VirtualCoinRechargePage(),
+            child: VirtualCoinRechargePage(),
           );
         },
-
       ),
       GoRoute(
         path: AppRoutes.virtualCoinRechargeSuccess,
@@ -1910,32 +1858,25 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.withdrawPin,
         builder: (_, state) {
-          final args =
-          state.extra as WithdrawPinArgs;
+          final args = state.extra as WithdrawPinArgs;
 
           return ChangeNotifierProvider(
             create: (_) => di.sl<WalletController>(),
-            child:  WithdrawPinPage(
-              args: args,
-            ),
+            child: WithdrawPinPage(args: args),
           );
         },
       ),
       GoRoute(
         path: AppRoutes.withdrawReview,
         builder: (_, state) {
-          final response =
-          state.extra as ConfirmWithdrawResponse;
+          final response = state.extra as ConfirmWithdrawResponse;
 
           return ChangeNotifierProvider(
             create: (_) => di.sl<WalletController>(),
-            child: WithdrawReviewPage(
-              response: response,
-            ),
+            child: WithdrawReviewPage(response: response),
           );
         },
       ),
-
 
       // GoRoute(
       //   path: AppRoutes.withdrawSuccess,
@@ -1957,17 +1898,13 @@ class AppRouter {
               body: Center(
                 child: Text(
                   "Withdrawal details unavailable",
-                  style: TextStyle(
-                    color: Colors.white,
-                  ),
+                  style: TextStyle(color: Colors.white),
                 ),
               ),
             );
           }
 
-          return WithdrawSuccessPage(
-            response: extra,
-          );
+          return WithdrawSuccessPage(response: extra);
         },
       ),
       GoRoute(
