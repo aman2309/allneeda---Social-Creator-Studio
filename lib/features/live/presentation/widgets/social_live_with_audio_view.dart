@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/core/constants/app_constants.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
@@ -19,6 +18,7 @@ import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/bring_friends_b
     show FriendItem;
 
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/multi_guest/adaptive_live_audio_grid.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// Live with Audio view - shown when Live with Audio mode is selected.
@@ -150,6 +150,11 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                 widget.liveMongoId!,
             ],
           );
+          // App-side infra for the backend presence TTL — see
+          // LIVE_LIFECYCLE_BACKEND_REQUIREMENTS.md. Started here because
+          // this is the one place that knows this client just joined its
+          // own room as the host.
+          provider.startHostHeartbeat(widget.socialMediaLiveId.toString());
         }
       }
     } catch (e) {
@@ -207,132 +212,50 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
     }
   }
 
-  Widget _buildMultiHostAudioLayout(List<int> remoteUids) {
-    return Column(
-      children: [
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-          color: Colors.black.withValues(alpha: 0.4),
-          child: Row(
-            children: [
-              GestureDetector(
-                onTap: widget.onClose,
-                child: Container(
-                  width: 32.w,
-                  height: 32.w,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.close, color: Colors.black, size: 18.w),
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 8.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2A2A2A),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Text(
-                    widget.titleController.text.trim().isNotEmpty
-                        ? widget.titleController.text.trim()
-                        : 'Audio Live',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: Center(
-            child: Container(
-              width: 140.w,
-              height: 140.w,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 3.w),
-              ),
-              child: ClipOval(
-                child: widget.profileImageUrl != null
-                    ? Image.network(widget.profileImageUrl!, fit: BoxFit.cover)
-                    : Container(color: Colors.grey),
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          child: Row(
-            children: [
-              Expanded(
-                child: _buildAudioGuestTile(
-                  remoteUids.isNotEmpty ? remoteUids[0] : null,
-                  onRemove: remoteUids.isNotEmpty
-                      ? () => widget.onRemoveRemoteUser?.call(remoteUids[0])
-                      : null,
-                ),
-              ),
-              if (remoteUids.length > 1) ...[
-                Container(width: 2.w, color: Colors.black26),
-                Expanded(
-                  child: _buildAudioGuestTile(
-                    remoteUids[1],
-                    onRemove: () =>
-                        widget.onRemoveRemoteUser?.call(remoteUids[1]),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  /// Mirrors `SocialLiveWithVideoView._buildMultiHostVideoLayout` — same
+  /// Selector + synthetic-local-host pattern, just building
+  /// `AdaptiveLiveAudioGrid` instead of the video grid.
+  Widget _buildMultiHostAudioLayout(BuildContext context) {
+    return Selector<SocialMediaLiveProvider, (List<LiveParticipant>, int)>(
+      selector: (_, provider) =>
+          (provider.participants, provider.maxGuestSlots),
+      shouldRebuild: (prev, next) =>
+          !listEquals(prev.$1, next.$1) || prev.$2 != next.$2,
+      builder: (context, data, _) {
+        final participants = data.$1;
+        final maxGuestSlots = data.$2;
+        final profileProvider = Provider.of<ProfileProvider>(
+          context,
+          listen: false,
+        );
 
-  Widget _buildAudioGuestTile(int? remoteUid, {VoidCallback? onRemove}) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Center(
-          child: Container(
-            width: 80.w,
-            height: 80.w,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2.w),
+        final List<LiveParticipant> allParticipants = List.from(participants);
+        if (!allParticipants.any((p) => p.role == LiveParticipantRole.host)) {
+          allParticipants.insert(
+            0,
+            LiveParticipant(
+              appUserId: profileProvider.userProfile?.id ?? '',
+              agoraUid: 0,
+              liveId: _liveStreamingService.currentLiveMongoId ?? '',
+              role: LiveParticipantRole.host,
+              seatIndex: 0,
+              displayName: profileProvider.profileName,
+              avatarUrl: profileProvider.profileImagePath,
+              isLocal: true,
+              isCameraEnabled: false,
+              isVideoAvailable: false,
+              connectionState: LiveParticipantConnectionState.connected,
+              joinedAt: DateTime.now(),
             ),
-            child: ClipOval(child: Container(color: Colors.grey)),
-          ),
-        ),
-        if (onRemove != null)
-          Positioned(
-            top: 6.h,
-            left: 6.w,
-            child: GestureDetector(
-              onTap: onRemove,
-              child: Container(
-                width: 24.w,
-                height: 24.w,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.close, color: Colors.black, size: 14.w),
-              ),
-            ),
-          ),
-      ],
+          );
+        }
+
+        return AdaptiveLiveAudioGrid(
+          participants: allParticipants,
+          maxGuestSlots: maxGuestSlots,
+          showOpenSeats: false,
+        );
+      },
     );
   }
 
@@ -417,10 +340,14 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
       builder: (context, data, _) {
         final sessionStatus = data.$1;
         final participants = data.$2;
-        final isMultiHost =
-            widget.isRecording &&
-            (participants.isNotEmpty ||
-                _liveStreamingService.remoteUids.isNotEmpty);
+        // Stay on the plain single-person mic preview until a guest has
+        // actually joined — see the identical comment in
+        // SocialLiveWithVideoView.build for why checking for any
+        // participant (rather than a non-host one) is wrong here.
+        final hasGuests =
+            participants.any((p) => p.role != LiveParticipantRole.host) ||
+            _liveStreamingService.remoteUids.isNotEmpty;
+        final isMultiHost = widget.isRecording && hasGuests;
 
         return Scaffold(
           backgroundColor: const Color(0xFF111111),
@@ -464,9 +391,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                     if (isMultiHost)
                       Positioned.fill(
                         bottom: 120.h,
-                        child: _buildMultiHostAudioLayout(
-                          _liveStreamingService.remoteUids,
-                        ),
+                        child: _buildMultiHostAudioLayout(context),
                       )
                     else
                       Positioned.fill(
@@ -477,7 +402,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                             height: 130.w,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white.withValues(alpha: .08),
+                              color: Colors.white.withOpacity(.08),
                             ),
                             child: Center(
                               child: Container(
@@ -485,7 +410,7 @@ class _SocialLiveWithAudioViewState extends State<SocialLiveWithAudioView>
                                 height: 104.w,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.white.withValues(alpha: .12),
+                                  color: Colors.white.withOpacity(.12),
                                 ),
                                 child: Center(
                                   child: Container(

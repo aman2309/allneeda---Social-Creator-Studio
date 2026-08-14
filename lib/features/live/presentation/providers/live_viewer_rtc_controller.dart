@@ -32,6 +32,7 @@ class LiveViewerRtcController extends ChangeNotifier {
   int? _localAgoraUid;
   String? _currentChannelName;
   int? _hostAgoraUid;
+  bool _isAudioOnly = false;
 
   final SpeakingHysteresisTracker _speakingTracker =
       SpeakingHysteresisTracker();
@@ -129,6 +130,7 @@ class LiveViewerRtcController extends ChangeNotifier {
     _currentChannelName = channelName;
     _localAgoraUid = uid;
     _hostAgoraUid = hostAgoraUid;
+    _isAudioOnly = isAudioOnly;
 
     _engine = createAgoraRtcEngine();
     notifyListeners(); // Notify that engine is available for rendering placeholders if needed
@@ -408,12 +410,16 @@ class LiveViewerRtcController extends ChangeNotifier {
     _joinState = GuestJoinState.requestingPermissions;
     notifyListeners();
 
-    debugPrint('[LIVE_COHOST][PERMISSION_START]');
-    final status = await [Permission.camera, Permission.microphone].request();
+    debugPrint('[LIVE_COHOST][PERMISSION_START] audioOnly=$_isAudioOnly');
+    final status = await [
+      if (!_isAudioOnly) Permission.camera,
+      Permission.microphone,
+    ].request();
     debugPrint(
       '[LIVE_COHOST][PERMISSION_RESULT] camera=${status[Permission.camera]} mic=${status[Permission.microphone]}',
     );
-    if (status[Permission.camera] != PermissionStatus.granted ||
+    if ((!_isAudioOnly &&
+            status[Permission.camera] != PermissionStatus.granted) ||
         status[Permission.microphone] != PermissionStatus.granted) {
       _joinState = GuestJoinState.failed;
       notifyListeners();
@@ -482,9 +488,9 @@ class LiveViewerRtcController extends ChangeNotifier {
           token: coHostToken,
           channelId: _currentChannelName!,
           uid: coHostUid,
-          options: const ChannelMediaOptions(
+          options: ChannelMediaOptions(
             clientRoleType: ClientRoleType.clientRoleBroadcaster,
-            publishCameraTrack: true,
+            publishCameraTrack: !_isAudioOnly,
             publishMicrophoneTrack: true,
             autoSubscribeAudio: true,
             autoSubscribeVideo: true,
@@ -497,8 +503,8 @@ class LiveViewerRtcController extends ChangeNotifier {
         debugPrint('[LIVE_COHOST][TOKEN_APPLY_START]');
         await _engine!.renewToken(coHostToken);
         await _engine!.updateChannelMediaOptions(
-          const ChannelMediaOptions(
-            publishCameraTrack: true,
+          ChannelMediaOptions(
+            publishCameraTrack: !_isAudioOnly,
             publishMicrophoneTrack: true,
             clientRoleType: ClientRoleType.clientRoleBroadcaster,
             autoSubscribeAudio: true,
@@ -509,27 +515,30 @@ class LiveViewerRtcController extends ChangeNotifier {
         debugPrint('[LIVE_COHOST][TOKEN_APPLIED]');
       }
 
-      // Ensure video is enabled and configured for broadcasting
-      await _engine!.enableVideo();
-      await _engine!.setVideoEncoderConfiguration(
-        const VideoEncoderConfiguration(
-          dimensions: VideoDimensions(width: 640, height: 360),
-          frameRate: 15,
-          bitrate: 800,
-          orientationMode: OrientationMode.orientationModeFixedPortrait,
-        ),
-      );
+      // Video setup only applies when this co-host is actually publishing
+      // a camera track — an audio-only guest never does.
+      if (!_isAudioOnly) {
+        await _engine!.enableVideo();
+        await _engine!.setVideoEncoderConfiguration(
+          const VideoEncoderConfiguration(
+            dimensions: VideoDimensions(width: 640, height: 360),
+            frameRate: 15,
+            bitrate: 800,
+            orientationMode: OrientationMode.orientationModeFixedPortrait,
+          ),
+        );
+        await _engine!.enableLocalVideo(true);
+        await _engine!.muteLocalVideoStream(false);
+        await _engine!.startPreview();
+      }
 
-      await _engine!.enableLocalVideo(true);
       await _engine!.enableLocalAudio(true);
-      await _engine!.muteLocalVideoStream(false);
       await _engine!.muteLocalAudioStream(false);
-      await _engine!.startPreview();
 
       // Final options update to ensure tracks are published
       await _engine!.updateChannelMediaOptions(
-        const ChannelMediaOptions(
-          publishCameraTrack: true,
+        ChannelMediaOptions(
+          publishCameraTrack: !_isAudioOnly,
           publishMicrophoneTrack: true,
           clientRoleType: ClientRoleType.clientRoleBroadcaster,
           autoSubscribeAudio: true,
@@ -539,7 +548,7 @@ class LiveViewerRtcController extends ChangeNotifier {
 
       debugPrint('[LIVE_COHOST][LOCAL_MEDIA_READY]');
 
-      _isCameraEnabled = true;
+      _isCameraEnabled = !_isAudioOnly;
       _isMicrophoneMuted = false;
       _currentRole = LiveParticipantRole.coHost;
       _joinState = GuestJoinState.coHost;
@@ -555,8 +564,8 @@ class LiveViewerRtcController extends ChangeNotifier {
         displayName: userName,
         avatarUrl: userAvatar,
         isLocal: true,
-        isCameraEnabled: true,
-        isVideoAvailable: true,
+        isCameraEnabled: !_isAudioOnly,
+        isVideoAvailable: !_isAudioOnly,
         isMicrophoneMuted: false,
         isAudioAvailable: true,
         connectionState: LiveParticipantConnectionState.connected,

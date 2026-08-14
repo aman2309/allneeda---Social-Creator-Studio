@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_end_reason.dart';
 import 'package:mr_amani_customer_app/features/live/domain/repositories/live_streaming_repository.dart';
 import 'package:mr_amani_customer_app/core/services/restream_oauth_service.dart';
 import 'package:mr_amani_customer_app/core/services/restream_service.dart';
@@ -145,7 +146,9 @@ class SocialLiveStreamingManager {
   }
 
   /// Stop live streaming
-  Future<void> stopLiveStreaming() async {
+  Future<void> stopLiveStreaming({
+    LiveEndReason reason = LiveEndReason.hostManualEnd,
+  }) async {
     try {
       // Stop RTMP push if active
       if (_restreamService.isConnected && _restreamService.isConfigured()) {
@@ -157,7 +160,7 @@ class SocialLiveStreamingManager {
       }
 
       // Stop Agora streaming
-      await _liveStreamingService.stopStreaming();
+      await _liveStreamingService.endLiveSession(reason);
 
       // Clear comments for host
       // await _commentManager.clearComments();

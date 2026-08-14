@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_background_effect.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/multi_guest/adaptive_live_video_grid.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
@@ -171,6 +172,11 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
               widget.liveMongoId!,
           ],
         );
+        // App-side infra for the backend presence TTL — see
+        // LIVE_LIFECYCLE_BACKEND_REQUIREMENTS.md. Started here because
+        // this is the one place that knows this client just joined its
+        // own room as the host.
+        provider.startHostHeartbeat(widget.socialMediaLiveId.toString());
       }
     } catch (e) {
       debugPrint('SocialLiveWithVideoView: Socket init error - $e');
@@ -203,11 +209,34 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
     if (provider.sessionStatus == LiveSessionStatus.paused) {
       await provider.resumeLive();
       await _liveStreamingService.engine?.muteLocalAudioStream(_isMuted);
+      await _liveStreamingService.engine?.enableLocalVideo(true);
       await _liveStreamingService.engine?.muteLocalVideoStream(false);
+      // Agora's segmentation pipeline can need re-priming after a full
+      // capture stop/restart, same as after a camera switch (see
+      // AgoraLiveService.switchCamera()'s identical defensive re-apply) -
+      // without this, a host using virtual background/blur could resume
+      // with a plain camera feed while the UI still shows the effect as
+      // on. Order relative to restartPreview() (called separately by
+      // didChangeAppLifecycleState's resumed branch) doesn't matter here -
+      // enableVirtualBackground is an independent engine call, not
+      // preview-state-dependent.
+      final effect = _liveStreamingService.currentBackgroundEffect;
+      if (effect.type != LiveBackgroundEffectType.none) {
+        unawaited(_liveStreamingService.setBackgroundEffect(effect));
+      }
     } else {
       await provider.pauseLive();
       await _liveStreamingService.engine?.muteLocalAudioStream(true);
       await _liveStreamingService.engine?.muteLocalVideoStream(true);
+      // Actually stop capture/encode instead of only unpublishing -
+      // muteLocalVideoStream alone leaves the camera capturing and the
+      // encoder running the whole time backgrounded (confirmed via the
+      // Agora SDK's own doc comment on muteLocalVideoStream). Safe: the
+      // co-host controller (LiveViewerRtcController.onSessionStatusChanged)
+      // already ships this exact enableLocalVideo(false)/(true) pattern,
+      // and camera-switch is UI-disabled while paused so there's no
+      // interaction risk with switchCamera().
+      await _liveStreamingService.engine?.enableLocalVideo(false);
     }
   }
 
@@ -370,6 +399,7 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
           channelName: _liveStreamingService.currentChannelName ?? '',
           localUid: 0,
           maxGuestSlots: maxGuestSlots,
+          showOpenSeats: false,
         );
       },
     );
@@ -392,12 +422,15 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
         debugPrint(
           '[STATIC_COHOST][BUILD] participantCount=${participants.length}',
         );
-        // In host mode, we always want to use the adaptive grid if there's at least one participant (the host)
-        // to ensure the transition to split-screen is seamless when a guest is added to the list.
-        final isMultiHost =
-            widget.isRecording &&
-            (participants.isNotEmpty ||
-                _liveStreamingService.remoteUids.isNotEmpty);
+        // Stay on the plain single-person camera preview until a guest has
+        // actually joined — the host itself is always present in
+        // `participants` once recording starts, so checking for any
+        // participant (rather than a non-host one) would switch to the
+        // grid immediately on go-live, before anyone else is on stream.
+        final hasGuests =
+            participants.any((p) => p.role != LiveParticipantRole.host) ||
+            _liveStreamingService.remoteUids.isNotEmpty;
+        final isMultiHost = widget.isRecording && hasGuests;
 
         return PopScope(
           canPop: !_showBackgroundEffects,

@@ -167,5 +167,89 @@ void main() {
         );
       },
     );
+
+    test('pause() cancels the timer without resetting the count', () async {
+      dio.onGet = (_) async => _successResponse(5);
+
+      poller.start(
+        liveId: () => 42,
+        liveMongoId: () => null,
+        onCountChanged: (_) {},
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(poller.count, 5);
+
+      poller.pause();
+
+      expect(
+        poller.count,
+        5,
+        reason:
+            'pause() is for backgrounding, not ending the session - unlike '
+            'stop(), it must not lose the last known count',
+      );
+    });
+
+    test('resume() after pause() restarts polling', () async {
+      dio.onGet = (_) async => _successResponse(5);
+      poller.start(
+        liveId: () => 42,
+        liveMongoId: () => null,
+        onCountChanged: (_) {},
+      );
+      await Future<void>.delayed(Duration.zero);
+      poller.pause();
+
+      dio.onGet = (_) async => _successResponse(9);
+      final reported = <int>[];
+      poller.resume(
+        liveId: () => 42,
+        liveMongoId: () => null,
+        onCountChanged: reported.add,
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(reported, [9]);
+    });
+
+    test(
+      'resume() is a no-op if already polling (no stacked timers)',
+      () async {
+        dio.onGet = (_) async => _successResponse(5);
+        final calls = <String>[];
+        poller.start(
+          liveId: () => 42,
+          liveMongoId: () => null,
+          onCountChanged: (_) => calls.add('start-tick'),
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        // Never paused - resume() while a timer is already running must not
+        // create a second Timer.periodic alongside it.
+        poller.resume(
+          liveId: () => 42,
+          liveMongoId: () => null,
+          onCountChanged: (_) => calls.add('resume-tick'),
+        );
+
+        expect(
+          dio.requestedUrls.length,
+          1,
+          reason:
+              'resume() while already polling must not trigger a second '
+              'immediate fetch on top of the one start() already made',
+        );
+      },
+    );
+
+    test('resume() does nothing if no live id is available', () {
+      poller.resume(
+        liveId: () => null,
+        liveMongoId: () => null,
+        onCountChanged: (_) {},
+      );
+
+      expect(dio.requestedUrls, isEmpty);
+    });
   });
 }

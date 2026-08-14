@@ -42,6 +42,14 @@ class SocialMainNavigationPage extends StatefulWidget {
   /// Changes when navigating back from create-post (`?t=` query) to resume feed playback.
   final String? resumePlaybackToken;
 
+  // `socialNavigation` is normally the only entry on the root Navigator stack,
+  // so `NavigatorState.canPop()` is false and go_router's `popRoute()` exits
+  // the app directly without ever consulting `PopScope`/`Navigator.maybePop()`.
+  // The route's `onExit` callback (see AppRouter) is the only hook go_router
+  // checks in that case, so the Live-tab state is exposed here for it to use.
+  static bool isLiveTabActive = false;
+  static VoidCallback? exitLiveTab;
+
   @override
   State<SocialMainNavigationPage> createState() =>
       _SocialMainNavigationPageState();
@@ -70,8 +78,13 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
   bool _isLiveFullScreen = false;
 
   void _onLiveFullScreenChanged(bool isFullScreen) {
+    SocialMainNavigationPage.isLiveTabActive = isFullScreen;
     if (!mounted || _isLiveFullScreen == isFullScreen) return;
     setState(() => _isLiveFullScreen = isFullScreen);
+  }
+
+  void _exitLiveTab() {
+    (_dashboardPageKey.currentState as dynamic)?.switchToForMeTab();
   }
 
   bool get _canResumeDashboardPlayback {
@@ -93,6 +106,9 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
   @override
   void initState() {
     super.initState();
+
+    SocialMainNavigationPage.isLiveTabActive = false;
+    SocialMainNavigationPage.exitLiveTab = _exitLiveTab;
 
     // Create pages with shouldRefresh passed to DashboardPage
     _pages = [
@@ -162,6 +178,10 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
   @override
   void dispose() {
     appRouteObserver.unsubscribe(this);
+    if (identical(SocialMainNavigationPage.exitLiveTab, _exitLiveTab)) {
+      SocialMainNavigationPage.exitLiveTab = null;
+      SocialMainNavigationPage.isLiveTabActive = false;
+    }
     super.dispose();
   }
 
@@ -369,16 +389,25 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       }
     });
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: IndexedStack(index: _displayedPageIndex, children: _pages),
-      bottomNavigationBar: _isLiveFullScreen
-          ? null
-          : SocialBottomNavigationBar(
-              currentIndex: _currentIndex,
-              onItemTap: _handleNavTap,
-              localizations: localizations,
-            ),
+    return PopScope(
+      canPop: !_isLiveFullScreen,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (_isLiveFullScreen) {
+          (_dashboardPageKey.currentState as dynamic)?.switchToForMeTab();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: IndexedStack(index: _displayedPageIndex, children: _pages),
+        bottomNavigationBar: _isLiveFullScreen
+            ? null
+            : SocialBottomNavigationBar(
+                currentIndex: _currentIndex,
+                onItemTap: _handleNavTap,
+                localizations: localizations,
+              ),
+      ),
     );
   }
 

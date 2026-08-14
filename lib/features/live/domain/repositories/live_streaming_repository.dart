@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
+import '../entities/live_end_reason.dart';
 import '../entities/live_recording_source.dart';
 import '../entities/live_background_effect.dart';
 import '../entities/social_media_live.dart';
@@ -38,15 +39,34 @@ abstract class LiveStreamingRepository extends ChangeNotifier {
     String privacy = 'everyone',
   });
   Future<void> stopStreaming();
+
+  /// Single idempotent termination entry point. [stopStreaming] delegates
+  /// here with [LiveEndReason.hostManualEnd]. Safe to call more than once —
+  /// a re-entrancy guard prevents two concurrent callers (e.g. an expiring
+  /// background-grace timer racing a `detached` callback) from issuing two
+  /// concurrent end-Live requests.
+  Future<void> endLiveSession(LiveEndReason reason);
   Future<void> stopLocalRecording();
   Future<String?> stopAndUploadRecording();
-  Future<SocialMediaLive?> terminateLiveSession();
+
+  /// The actual re-entrancy guard for the whole termination surface — see
+  /// the implementation doc comment. Every termination path, including
+  /// [endLiveSession], funnels through this method.
+  Future<SocialMediaLive?> terminateLiveSession({
+    LiveEndReason reason = LiveEndReason.hostManualEnd,
+  });
   Future<void> switchCamera();
   Future<void> toggleMute(bool mute);
   Future<void> setNoiseSuppression(bool enabled);
   Future<void> reset();
   void startAudienceCountPolling();
   void stopAudienceCountPolling();
+
+  /// Pauses non-essential background polling (audience count) while the
+  /// host app is backgrounded, to avoid unconditional periodic Dart work
+  /// running while nothing is on screen. Resumed by [resumeBackgroundWork].
+  void pauseBackgroundWork();
+  void resumeBackgroundWork();
 
   Future<bool> startBackgroundMusic(String url);
   Future<bool> stopBackgroundMusic();
@@ -70,6 +90,7 @@ abstract class LiveStreamingRepository extends ChangeNotifier {
   Future<LiveRecordingSource> finalizeHostLiveEnd({
     String? antMediaStreamId,
     bool pollUntilReady = true,
+    LiveEndReason reason = LiveEndReason.hostManualEnd,
   });
 
   Future<LiveRecordingSource> resolveRecordingForDownload({

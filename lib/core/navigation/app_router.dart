@@ -441,6 +441,19 @@ class AppRouter {
             resumePlaybackToken: resumePlaybackToken,
           );
         },
+        // This route sits alone on the root Navigator stack, so
+        // NavigatorState.canPop() is false and go_router's popRoute() exits
+        // the app directly without ever consulting Navigator.maybePop()
+        // (the thing PopScope hooks into). onExit is the only interception
+        // point go_router offers in that case: returning false here blocks
+        // the exit so we can send the user back to the Home tab instead.
+        onExit: (context) async {
+          if (SocialMainNavigationPage.isLiveTabActive) {
+            SocialMainNavigationPage.exitLiveTab?.call();
+            return false;
+          }
+          return true;
+        },
       ),
       GoRoute(
         path: AppRoutes.socialCreate,

@@ -13,6 +13,7 @@ import '../../../../core/network/api_endpoints.dart';
 import '../../domain/repositories/live_repository.dart';
 import '../../domain/repositories/live_streaming_repository.dart';
 import '../../domain/entities/live_background_effect.dart';
+import '../../domain/entities/live_end_reason.dart';
 import '../../domain/entities/live_recording_source.dart';
 import '../../domain/entities/social_media_live.dart';
 import '../../domain/utils/speaking_hysteresis_tracker.dart';
@@ -40,6 +41,14 @@ class LiveStreamingService extends LiveStreamingRepository {
   String? _pendingDownloadMongoId;
 
   bool _lastDeleteLiveSucceeded = false;
+
+  /// Guards [endLiveSession] against two near-simultaneous triggers (e.g. an
+  /// expiring background-grace timer racing a `detached` callback) issuing
+  /// two concurrent termination sequences. The real "already ended" state
+  /// remains `_currentLiveId == null`, checked inside `_endSocialMediaLive`
+  /// — this flag only protects against *concurrent* re-entrancy.
+  bool _isEndingSession = false;
+  LiveEndReason? _lastEndReason;
 
   final AudienceCountPoller _audienceCountPoller = AudienceCountPoller(
     dio: ApiClient.instance,
@@ -1189,8 +1198,11 @@ class LiveStreamingService extends LiveStreamingRepository {
   Future<LiveRecordingSource> finalizeHostLiveEnd({
     String? antMediaStreamId,
     bool pollUntilReady = true,
+    LiveEndReason reason = LiveEndReason.hostManualEnd,
   }) async {
-    debugPrint('[LIVE_RECORDING][FINALIZE_START] path=$_localRecordingPath');
+    debugPrint(
+      '[LIVE_RECORDING][FINALIZE_START] path=$_localRecordingPath reason=$reason',
+    );
 
     if (_currentLiveId != null) {
       debugPrint('[LIVE_RECORDING][BACKEND_DELETE] id=$_currentLiveId');
@@ -1463,16 +1475,39 @@ class LiveStreamingService extends LiveStreamingRepository {
     return null;
   }
 
-  /// Stop live streaming
+  /// Stop live streaming (host manually ending the Live).
   @override
-  Future<void> stopStreaming() async {
-    final hadActiveSession =
-        _isStreaming || _isChannelJoined || _currentLiveId != null;
-    if (!hadActiveSession) {
-      debugPrint('LiveStreamingService: Not currently streaming');
+  Future<void> stopStreaming() => endLiveSession(LiveEndReason.hostManualEnd);
+
+  /// Single idempotent termination entry point — see [LiveStreamingRepository.endLiveSession].
+  ///
+  /// Note: the actual `_isEndingSession` re-entrancy guard lives in
+  /// [terminateLiveSession], not here, because [_confirmEndLiveAndDownload]-
+  /// style manual-end flows call `terminateLiveSession()` directly (they
+  /// need its `SocialMediaLive?` return value for the summary screen, and
+  /// deliberately sequence backend-end before RTC teardown with separate
+  /// timeouts) — funnelling the guard through the lower, shared method means
+  /// both call shapes are protected against the same race.
+  @override
+  Future<void> endLiveSession(LiveEndReason reason) async {
+    if (_isEndingSession) {
+      debugPrint(
+        '[LIVE_LIFECYCLE][END_REENTRANT_IGNORED] reason=$reason '
+        'alreadyEndingFor=$_lastEndReason',
+      );
       return;
     }
 
+    final hadActiveSession =
+        _isStreaming || _isChannelJoined || _currentLiveId != null;
+    if (!hadActiveSession) {
+      debugPrint(
+        'LiveStreamingService: Not currently streaming (reason=$reason)',
+      );
+      return;
+    }
+
+    debugPrint('[LIVE_LIFECYCLE][END_START] reason=$reason');
     try {
       debugPrint(
         '[LIVE_RECORDING][CLOUD_STOP_REQUEST] liveId=$_currentLiveMongoId',
@@ -1486,13 +1521,13 @@ class LiveStreamingService extends LiveStreamingRepository {
       }
 
       if (_currentLiveId != null) {
-        await terminateLiveSession();
+        await terminateLiveSession(reason: reason);
       }
       await tearDownLiveRtcMedia();
       _updateWakelock(false);
-      debugPrint('LiveStreamingService: Streaming stopped');
+      debugPrint('[LIVE_LIFECYCLE][END_COMPLETE] reason=$reason');
     } catch (e) {
-      debugPrint('LiveStreamingService: Failed to stop streaming - $e');
+      debugPrint('[LIVE_LIFECYCLE][END_FAILED] reason=$reason error=$e');
       rethrow;
     }
   }
@@ -1514,21 +1549,51 @@ class LiveStreamingService extends LiveStreamingRepository {
   }
 
   /// End live session via delete API. Call when host stops (Agora or Ant Media).
-  /// Used by stopStreaming (Agora) and Ant Media stop flow.
+  /// Used by stopStreaming (Agora) and Ant Media stop flow, and called
+  /// directly by the manual "End Live" confirmation flow (which needs the
+  /// returned [SocialMediaLive] for the summary screen and deliberately
+  /// sequences this before RTC teardown).
+  ///
+  /// This is the actual re-entrancy guard for the whole termination
+  /// surface: it's the one method every termination path — [endLiveSession]
+  /// and the manual-end flow alike — funnels through. `_isEndingSession` is
+  /// set synchronously before the first `await`, so two calls arriving in
+  /// the same event-loop turn can't both pass the check. This is *in
+  /// addition to*, not a replacement for, the pre-existing
+  /// `_currentLiveId == null` short-circuit inside [_endSocialMediaLive] —
+  /// that remains the real "already ended" state; this guard only stops a
+  /// second concurrent caller from issuing a second DELETE while the first
+  /// is still in flight and hasn't nulled the ID yet.
   @override
-  Future<SocialMediaLive?> terminateLiveSession() async {
-    _pendingDownloadMongoId = _currentLiveMongoId ?? _pendingDownloadMongoId;
-    final live = await _endSocialMediaLive();
-    _lastDeleteLiveSucceeded = live != null;
-    if (_lastDeleteLiveSucceeded) {
-      _currentLiveId = null;
-      _currentLiveMongoId = null;
-    } else {
+  Future<SocialMediaLive?> terminateLiveSession({
+    LiveEndReason reason = LiveEndReason.hostManualEnd,
+  }) async {
+    if (_isEndingSession) {
       debugPrint(
-        '[LIVE_SESSION][BACKEND_END_FAILED] Retaining live IDs for retry',
+        '[LIVE_LIFECYCLE][END_REENTRANT_IGNORED] reason=$reason '
+        'alreadyEndingFor=$_lastEndReason',
       );
+      return null;
     }
-    return live;
+
+    _isEndingSession = true;
+    _lastEndReason = reason;
+    try {
+      _pendingDownloadMongoId = _currentLiveMongoId ?? _pendingDownloadMongoId;
+      final live = await _endSocialMediaLive();
+      _lastDeleteLiveSucceeded = live != null;
+      if (_lastDeleteLiveSucceeded) {
+        _currentLiveId = null;
+        _currentLiveMongoId = null;
+      } else {
+        debugPrint(
+          '[LIVE_SESSION][BACKEND_END_FAILED] Retaining live IDs for retry',
+        );
+      }
+      return live;
+    } finally {
+      _isEndingSession = false;
+    }
   }
 
   /// End social media live session via API
@@ -1996,6 +2061,27 @@ class LiveStreamingService extends LiveStreamingRepository {
   void stopAudienceCountPolling() {
     _audienceCountPoller.stop();
     notifyListeners();
+  }
+
+  /// Suspends non-essential background polling while the host app is
+  /// backgrounded. Does not touch the Agora engine, socket, or session
+  /// state — purely reduces periodic Dart-side work
+  /// (REST polling previously ran unconditionally regardless of app
+  /// visibility, contributing to elevated background CPU).
+  @override
+  void pauseBackgroundWork() {
+    _audienceCountPoller.pause();
+  }
+
+  /// Resumes background work paused by [pauseBackgroundWork]. Safe to call
+  /// even if nothing was paused (no-op via the poller's own guard).
+  @override
+  void resumeBackgroundWork() {
+    _audienceCountPoller.resume(
+      liveId: () => _currentLiveId,
+      liveMongoId: () => _currentLiveMongoId,
+      onCountChanged: (_) => notifyListeners(),
+    );
   }
 
   Future<void> _startCloudRecordingIfHost(String channelName) async {

@@ -70,6 +70,34 @@ class AudienceCountPoller {
     debugPrint('AudienceCountPoller: Stopped audience count polling');
   }
 
+  /// Suspends polling without resetting [count]/generation, so nothing is
+  /// lost across a background/foreground cycle. Use this (not [stop]) when
+  /// the app is backgrounded but the Live session itself is still active —
+  /// [stop] is for when polling should end along with the session.
+  void pause() {
+    _timer?.cancel();
+    _timer = null;
+    debugPrint('AudienceCountPoller: Paused (backgrounded)');
+  }
+
+  /// Resumes polling at the same cadence after [pause]. No-op if a poll is
+  /// already running (avoids stacking a second periodic timer if called
+  /// more than once, e.g. from repeated background/foreground cycles).
+  void resume({
+    required int? Function() liveId,
+    required String? Function() liveMongoId,
+    required void Function(int count) onCountChanged,
+  }) {
+    if (_timer != null) return;
+    if (liveId() == null && liveMongoId() == null) return;
+    start(
+      liveId: liveId,
+      liveMongoId: liveMongoId,
+      onCountChanged: onCountChanged,
+    );
+    debugPrint('AudienceCountPoller: Resumed');
+  }
+
   /// Fetch audience count from API.
   /// Tries Mongo ID first (backend may use Mongo _id for getById), then numeric ID.
   Future<void> _fetch({

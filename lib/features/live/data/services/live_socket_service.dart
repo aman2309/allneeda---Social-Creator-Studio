@@ -39,6 +39,20 @@ abstract class LiveSocketService {
     required bool isPaused,
   });
 
+  /// Emits `live:host-heartbeat` — app-side infrastructure for a backend
+  /// presence TTL (see LIVE_LIFECYCLE_BACKEND_REQUIREMENTS.md). Inert until
+  /// the backend consumes it; sending this is not itself a fix for a
+  /// disappeared host, just the wire contract that fix depends on.
+  /// [sessionId] is the Live's own unique broadcast identifier (its Mongo
+  /// `_id`) — included explicitly, alongside `liveId`, so the backend can
+  /// reject a stale/delayed heartbeat from an already-ended prior
+  /// broadcast session as not matching the currently active one.
+  Future<void> sendHostHeartbeat({
+    required String liveId,
+    required String hostUserId,
+    required String sessionId,
+  });
+
   Stream<LiveStatsEvent> get stats;
   Stream<LiveViewerEvent> get viewerJoined;
   Stream<String> get viewerLeft;
@@ -799,6 +813,28 @@ class LiveSocketServiceImpl implements LiveSocketService {
 
     debugPrint('[LIVE_SOCKET][TOGGLE_PAUSE_EMIT] data=$payload');
     _socket!.emit('live:state-changed', payload);
+  }
+
+  @override
+  Future<void> sendHostHeartbeat({
+    required String liveId,
+    required String hostUserId,
+    required String sessionId,
+  }) async {
+    if (_socket == null || !_socket!.connected) {
+      debugPrint('[LIVE_SOCKET][HEARTBEAT_SKIP] socket disconnected');
+      return;
+    }
+
+    final payload = {
+      'liveId': liveId,
+      'hostUserId': hostUserId,
+      'sessionId': sessionId,
+      'timestamp': DateTime.now().toUtc().toIso8601String(),
+    };
+
+    debugPrint('[LIVE_SOCKET][HEARTBEAT_EMIT] data=$payload');
+    _socket!.emit('live:host-heartbeat', payload);
   }
 
   @override

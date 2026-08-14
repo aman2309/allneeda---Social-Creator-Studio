@@ -926,7 +926,7 @@ class _BringFriendsV2BottomSheetState extends State<BringFriendsV2BottomSheet>
                     if (!mounted) return;
 
                     if (success) {
-                      // Navigator.pop(context, true);
+                      Navigator.pop(context, true);
                     }
                   },
 

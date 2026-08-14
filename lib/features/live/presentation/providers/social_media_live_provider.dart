@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/features/live/data/models/live_socket_events.dart';
 import 'package:mr_amani_customer_app/features/live/data/services/live_socket_service.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_end_reason.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_participant.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_clock.dart';
@@ -56,6 +57,13 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   Timer? _sessionReconciliationTimer;
   bool _isReconcilingSession = false;
   bool _isDisposed = false;
+
+  /// App-side infrastructure for a backend presence TTL (see
+  /// LIVE_LIFECYCLE_BACKEND_REQUIREMENTS.md) — emits `live:host-heartbeat`
+  /// periodically while this client is the host of an active Live. Inert
+  /// until the backend consumes it.
+  Timer? _hostHeartbeatTimer;
+  static const Duration hostHeartbeatInterval = Duration(seconds: 15);
 
   // New co-host subscriptions
   StreamSubscription? _guestRequestReceivedSub;
@@ -648,7 +656,10 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       _activeLiveAliases.add(ack.socialMediaLiveId.toString());
     }
     if (!ack.success && (ack.code == 'LIVE_ENDED' || ack.status == 'ended')) {
-      await handleLiveEnded(liveId: ack.liveId ?? liveId);
+      await handleLiveEnded(
+        liveId: ack.liveId ?? liveId,
+        reason: LiveEndReason.serverEnded,
+      );
       return;
     }
     if (!ack.success && ack.code == 'LIVE_ACCESS_DENIED') {
@@ -937,6 +948,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
           endedBy: event.endedBy,
           endedAt: event.endedAt,
           recording: event.recording,
+          reason: LiveEndReason.serverEnded,
         ),
       );
     });
@@ -957,7 +969,12 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
       final socketStatus = _statusFromSocket(event.status);
       if (socketStatus.isTerminal) {
-        unawaited(handleLiveEnded(liveId: event.liveId));
+        unawaited(
+          handleLiveEnded(
+            liveId: event.liveId,
+            reason: LiveEndReason.serverEnded,
+          ),
+        );
         return;
       }
 
@@ -1044,7 +1061,12 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
       final snapshotStatus = _statusFromSocket(event.status);
       if (snapshotStatus.isTerminal) {
-        unawaited(handleLiveEnded(liveId: event.liveId));
+        unawaited(
+          handleLiveEnded(
+            liveId: event.liveId,
+            reason: LiveEndReason.serverEnded,
+          ),
+        );
         return;
       }
       _sessionStatus = snapshotStatus;
@@ -1167,6 +1189,13 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     debugPrint(
       '[LIVE_PROVIDER][PARTICIPANT_UPDATE] userId=${event.userId} role=${event.role} seat=${event.seatIndex}',
     );
+    // This event is a backend-broadcast roster confirmation, not a media
+    // toggle — it can arrive as a self-echo right after promoteToCoHost()
+    // has already put the real (Agora-driven) camera/mic/local state on
+    // this uid. Preserving that existing state, rather than always
+    // overwriting from the event's (often stale-default) fields, is the
+    // same guard `_reconcileParticipants` already applies below.
+    final existing = _participants[event.agoraUid];
     _participants[event.agoraUid] = LiveParticipant(
       appUserId: event.userId,
       agoraUid: event.agoraUid,
@@ -1177,11 +1206,13 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       seatIndex: event.seatIndex,
       displayName: '${event.firstName} ${event.lastName}',
       avatarUrl: event.userImage,
-      isMicrophoneMuted: event.microphoneMuted,
-      isCameraEnabled: event.cameraEnabled,
+      isMicrophoneMuted: existing?.isMicrophoneMuted ?? event.microphoneMuted,
+      isCameraEnabled: existing?.isCameraEnabled ?? event.cameraEnabled,
+      isVideoAvailable: existing?.isVideoAvailable ?? true,
       connectionState: LiveParticipantConnectionState.connected,
-      joinedAt: DateTime.now(),
+      joinedAt: existing?.joinedAt ?? DateTime.now(),
       source: LiveParticipantSource.socket,
+      isLocal: existing?.isLocal ?? false,
     );
     notifyListeners();
   }
@@ -1272,8 +1303,19 @@ class SocialMediaLiveProvider extends ChangeNotifier {
         seatIndex: event.seatIndex,
         displayName: '${event.firstName} ${event.lastName}',
         avatarUrl: event.userImage,
-        isMicrophoneMuted: event.microphoneMuted,
-        isCameraEnabled: event.cameraEnabled,
+        // This periodic snapshot is a roster heartbeat (who's present, in
+        // what seat), not the source of truth for live media state — that
+        // comes from Agora's own callbacks (onRemoteVideoStateChanged /
+        // onParticipantMediaChanged) and the dedicated coHostMediaState
+        // event. Only seed these fields from the snapshot for a
+        // participant we've never seen before; otherwise a stale/default
+        // `cameraEnabled` in the snapshot payload would repeatedly stomp a
+        // camera that is actually on (e.g. right after promoteToCoHost()),
+        // flipping every tile back to the "no video" placeholder on every
+        // reconcile tick.
+        isMicrophoneMuted: existing?.isMicrophoneMuted ?? event.microphoneMuted,
+        isCameraEnabled: existing?.isCameraEnabled ?? event.cameraEnabled,
+        isVideoAvailable: existing?.isVideoAvailable ?? true,
         connectionState: LiveParticipantConnectionState.connected,
         joinedAt: existing?.joinedAt ?? DateTime.now(),
         source: LiveParticipantSource.socket,
@@ -1333,6 +1375,8 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     debugPrint('[LIVE_PROVIDER] Leaving live room: $_activeLiveId');
     _sessionReconciliationTimer?.cancel();
     _sessionReconciliationTimer = null;
+    _hostHeartbeatTimer?.cancel();
+    _hostHeartbeatTimer = null;
     await _socketService.leaveLive();
     _activeLiveId = null;
     _activeLiveAliases.clear();
@@ -1363,6 +1407,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     _liveStreamingService.removeListener(_onStreamingServiceUpdate);
     _searchDebounce?.cancel();
     _sessionReconciliationTimer?.cancel();
+    _hostHeartbeatTimer?.cancel();
     _clearParticipantDisconnectTracking();
     leaveLiveRoom();
     _connectionSub?.cancel();
@@ -1432,6 +1477,47 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     }
   }
 
+  /// Starts periodic `live:host-heartbeat` emission for [liveId]. Call only
+  /// when this client is certain it's the host of that Live (e.g. right
+  /// after the host's own `joinLiveRoom` succeeds) — this is app-side
+  /// infrastructure for the backend presence TTL described in
+  /// LIVE_LIFECYCLE_BACKEND_REQUIREMENTS.md, not something that itself
+  /// ends or protects the session. `sessionId` uses the same [liveId] as
+  /// the heartbeat's session identifier — see that doc for why the Live's
+  /// own id already serves this purpose without inventing a new one.
+  void startHostHeartbeat(String liveId) {
+    _hostHeartbeatTimer?.cancel();
+    debugPrint(
+      '[LIVE_SESSION][HEARTBEAT_START] liveId=$liveId interval=$hostHeartbeatInterval',
+    );
+    void tick() {
+      final hostUserId = _currentUserId;
+      if (hostUserId == null) {
+        debugPrint('[LIVE_SESSION][HEARTBEAT_SKIP] no current user id yet');
+        return;
+      }
+      unawaited(
+        _socketService.sendHostHeartbeat(
+          liveId: liveId,
+          hostUserId: hostUserId,
+          sessionId: liveId,
+        ),
+      );
+    }
+
+    tick();
+    _hostHeartbeatTimer = Timer.periodic(hostHeartbeatInterval, (_) => tick());
+  }
+
+  /// Stops heartbeat emission started by [startHostHeartbeat]. Safe to
+  /// call even if nothing was started.
+  void stopHostHeartbeat() {
+    if (_hostHeartbeatTimer == null) return;
+    debugPrint('[LIVE_SESSION][HEARTBEAT_STOP]');
+    _hostHeartbeatTimer?.cancel();
+    _hostHeartbeatTimer = null;
+  }
+
   Future<bool> leaveCohost() async {
     if (_activeLiveId == null) return false;
     try {
@@ -1470,9 +1556,11 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     String? endedBy,
     DateTime? endedAt,
     Map<String, dynamic>? recording,
+    LiveEndReason reason = LiveEndReason.serverEnded,
   }) async {
     debugPrint(
-      '[LIVE_SESSION][HANDLE_ENDED] liveId=$liveId endedBy=$endedBy currentActive=$_activeLiveId status=$_sessionStatus recording=$recording',
+      '[LIVE_SESSION][HANDLE_ENDED] liveId=$liveId endedBy=$endedBy reason=$reason '
+      'currentActive=$_activeLiveId status=$_sessionStatus recording=$recording',
     );
 
     // 1. Update status in list if present
@@ -1610,6 +1698,26 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     );
   }
 
+  /// Suspends the 8s REST reconciliation poll while the app is
+  /// backgrounded, without resetting [_activeLiveId]/session state — this
+  /// was previously one of the unconditional periodic loops contributing
+  /// to elevated background CPU (it kept polling regardless of app
+  /// visibility). Call [resumeReconciliation] to restart it.
+  void pauseReconciliation() {
+    _sessionReconciliationTimer?.cancel();
+    _sessionReconciliationTimer = null;
+  }
+
+  /// Resumes polling paused by [pauseReconciliation]. No-op if a Live is
+  /// no longer active, already terminal, or already polling (avoids
+  /// stacking a second periodic timer across repeated background/
+  /// foreground cycles).
+  void resumeReconciliation() {
+    if (_sessionReconciliationTimer != null) return;
+    if (_activeLiveId == null || _sessionStatus.isTerminal) return;
+    _startSessionReconciliation();
+  }
+
   Future<void> _reconcileActiveSession() async {
     final liveId = _activeLiveId;
     if (liveId == null || _sessionStatus.isTerminal || _isReconcilingSession) {
@@ -1627,7 +1735,10 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       }
       if (!live.status) {
         debugPrint('[LIVE_SESSION][REST_TERMINAL_FALLBACK] liveId=$liveId');
-        await handleLiveEnded(liveId: liveId);
+        await handleLiveEnded(
+          liveId: liveId,
+          reason: LiveEndReason.sessionExpired,
+        );
       }
     } catch (e) {
       final message = e.toString().toLowerCase();
@@ -1638,7 +1749,10 @@ class SocialMediaLiveProvider extends ChangeNotifier {
         debugPrint(
           '[LIVE_SESSION][REST_TERMINAL_ERROR_FALLBACK] liveId=$liveId error=$e',
         );
-        await handleLiveEnded(liveId: liveId);
+        await handleLiveEnded(
+          liveId: liveId,
+          reason: LiveEndReason.sessionExpired,
+        );
       } else {
         debugPrint('[LIVE_SESSION][REST_RECONCILE_FAILED] error=$e');
       }

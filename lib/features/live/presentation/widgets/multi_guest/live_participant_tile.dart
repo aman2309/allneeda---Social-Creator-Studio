@@ -52,6 +52,14 @@ class LiveParticipantTile extends StatelessWidget {
             isSelfPaused ||
             (participant.role == LiveParticipantRole.host && isHostPaused);
 
+        // Agora's volume-indication callback keeps reporting the local
+        // mic's raw capture level even after muteLocalAudioStream(true) —
+        // it doesn't stop audio capture, only publishing — so isSpeaking
+        // can still flip true while muted. Muted participants should never
+        // show the speaking border/glow regardless of what isSpeaking says.
+        final showSpeakingIndicator =
+            participant.isSpeaking && !participant.isMicrophoneMuted;
+
         final borderRadius = cardStyle
             ? BorderRadius.circular(12.r)
             : BorderRadius.zero;
@@ -62,7 +70,7 @@ class LiveParticipantTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xFF1A1A1A),
             borderRadius: borderRadius,
-            border: participant.isSpeaking
+            border: showSpeakingIndicator
                 ? Border.all(color: const Color(0xFFFF467E), width: 2.w)
                 : null,
           ),
@@ -79,7 +87,7 @@ class LiveParticipantTile extends StatelessWidget {
 
                 // Speaking Indicator (subtle glow, drawn under the name/mute
                 // badges so it never obscures them)
-                if (participant.isSpeaking)
+                if (showSpeakingIndicator)
                   Positioned.fill(
                     child: IgnorePointer(
                       child: AnimatedOpacity(

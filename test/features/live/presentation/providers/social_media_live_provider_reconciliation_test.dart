@@ -4,13 +4,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mr_amani_customer_app/features/live/data/models/live_socket_events.dart';
 import 'package:mr_amani_customer_app/features/live/data/services/live_socket_service.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/social_media_live.dart';
 import 'package:mr_amani_customer_app/features/live/domain/repositories/live_repository.dart';
 import 'package:mr_amani_customer_app/features/live/domain/repositories/live_streaming_repository.dart';
 import 'package:mr_amani_customer_app/features/live/domain/usecases/discard_live_recording_use_case.dart';
 import 'package:mr_amani_customer_app/features/live/domain/usecases/publish_live_replay_use_case.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 
-class _MockLiveRepository extends Mock implements SocialMediaLiveRepository {}
+/// `getSocialMediaLive` returns a non-nullable Future of `SocialMediaLive`.
+/// Plain (non-code-generated) Mockito `Mock`s only get automatic dummy
+/// return values for methods a generated override explicitly requests one
+/// for, so left unstubbed this throws "type 'Null' is not a subtype of type
+/// 'Future&lt;SocialMediaLive&gt;'" from inside `joinLiveRoom` on every test
+/// run (caught there, but noisy and masks a genuinely incomplete mock). A
+/// direct override sidesteps Mockito's stubbing machinery entirely, matching
+/// this file's existing preference (see `_FakeLiveSocketService` below) for
+/// real implementations over `when()` stubbing.
+class _MockLiveRepository extends Mock implements SocialMediaLiveRepository {
+  @override
+  Future<SocialMediaLive> getSocialMediaLive(String liveId) async =>
+      _fakeSocialMediaLive(liveId);
+}
 
 class _MockPublishLiveReplayUseCase extends Mock
     implements PublishLiveReplayUseCase {}
@@ -86,6 +100,13 @@ class _FakeLiveSocketService implements LiveSocketService {
   Future<void> toggleLivePause({
     required String liveId,
     required bool isPaused,
+  }) async {}
+
+  @override
+  Future<void> sendHostHeartbeat({
+    required String liveId,
+    required String hostUserId,
+    required String sessionId,
   }) async {}
 
   @override
@@ -177,6 +198,36 @@ LiveCoHostJoinedEvent _snapshotEntry({
   );
 }
 
+/// Minimal `SocialMediaLive` so the mocked repository's `getSocialMediaLive`
+/// call inside `joinLiveRoom` has a real value to resolve to instead of
+/// falling through Mockito's default `null` stub (which otherwise throws
+/// `type 'Null' is not a subtype of type 'Future<SocialMediaLive>'` on every
+/// join — harmless because it's caught, but it was masking an incomplete
+/// mock setup with noisy log output).
+SocialMediaLive _fakeSocialMediaLive(String id) {
+  final now = DateTime(2026);
+  return SocialMediaLive(
+    id: id,
+    liveSubject: 'Test Live',
+    liveDescription: 'Test Live',
+    platforms: const LivePlatforms(
+      showTalk: false,
+      instagram: false,
+      facebook: false,
+      ourApp: true,
+    ),
+    reelId: 0,
+    status: true,
+    createdAt: now,
+    updatedAt: now,
+    socialMediaLiveId: 1,
+    token: 'token',
+    channelName: id,
+    uid: 1,
+    appId: 'app-id',
+  );
+}
+
 void main() {
   group('SocialMediaLiveProvider participant-snapshot reconciliation', () {
     late _FakeLiveSocketService socketService;
@@ -243,31 +294,92 @@ void main() {
       },
     );
 
-    test(
-      'a snapshot with an actual field change (camera toggled) notifies and updates',
-      () async {
-        socketService.emitParticipantsSnapshot([
-          _snapshotEntry(cameraEnabled: true),
-        ]);
-        await Future<void>.delayed(Duration.zero);
-        expect(provider.participants.single.isCameraEnabled, isTrue);
+    test('a snapshot that only changes cameraEnabled does not notify '
+        '(camera state is Agora/RTC-owned, not socket-owned)', () async {
+      socketService.emitParticipantsSnapshot([
+        _snapshotEntry(cameraEnabled: true),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.participants.single.isCameraEnabled, isTrue);
 
-        var notifyCount = 0;
-        provider.addListener(() => notifyCount++);
+      var notifyCount = 0;
+      provider.addListener(() => notifyCount++);
 
-        socketService.emitParticipantsSnapshot([
-          _snapshotEntry(cameraEnabled: false),
-        ]);
-        await Future<void>.delayed(Duration.zero);
+      // Periodic roster snapshots are not the source of truth for live
+      // media state (see `_reconcileParticipants`): once a participant is
+      // known, its camera/mic fields are only ever seeded from Agora
+      // callbacks (`onParticipantMediaChanged`) or the dedicated
+      // coHostMediaState event, never overwritten by a later snapshot.
+      // Otherwise a stale/default `cameraEnabled` in a roster heartbeat
+      // would repeatedly stomp a camera that is actually on.
+      socketService.emitParticipantsSnapshot([
+        _snapshotEntry(cameraEnabled: false),
+      ]);
+      await Future<void>.delayed(Duration.zero);
 
-        expect(
-          notifyCount,
-          1,
-          reason: 'a real field change must still notify exactly once',
-        );
-        expect(provider.participants.single.isCameraEnabled, isFalse);
-      },
-    );
+      expect(
+        notifyCount,
+        0,
+        reason:
+            'a socket-only camera change is stale/non-authoritative and '
+            'must not overwrite RTC-owned media state or cause a rebuild',
+      );
+      expect(provider.participants.single.isCameraEnabled, isTrue);
+    });
+
+    test('a snapshot with a genuine roster field change (seat reassignment) '
+        'notifies exactly once', () async {
+      socketService.emitParticipantsSnapshot([_snapshotEntry(seatIndex: 1)]);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.participants.single.seatIndex, 1);
+
+      var notifyCount = 0;
+      provider.addListener(() => notifyCount++);
+
+      socketService.emitParticipantsSnapshot([_snapshotEntry(seatIndex: 2)]);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        notifyCount,
+        1,
+        reason: 'a real roster field change must still notify exactly once',
+      );
+      expect(provider.participants.single.seatIndex, 2);
+    });
+
+    test('Agora/RTC media-state updates are authoritative and survive a later '
+        'stale snapshot', () async {
+      socketService.emitParticipantsSnapshot([
+        _snapshotEntry(agoraUid: 2001, cameraEnabled: true),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.participants.single.isCameraEnabled, isTrue);
+
+      // Agora reports the camera actually went off — this is the real
+      // source of truth for media state.
+      provider.onParticipantMediaChanged(2001, isCameraEnabled: false);
+      expect(provider.participants.single.isCameraEnabled, isFalse);
+
+      var notifyCount = 0;
+      provider.addListener(() => notifyCount++);
+
+      // A late/stale roster snapshot still claims the camera is on. It
+      // must not revert the RTC-confirmed state, and since nothing else
+      // in the roster actually changed, it should not notify either.
+      socketService.emitParticipantsSnapshot([
+        _snapshotEntry(agoraUid: 2001, cameraEnabled: true),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        provider.participants.single.isCameraEnabled,
+        isFalse,
+        reason:
+            'a stale socket snapshot must never overwrite newer RTC-owned '
+            'camera state',
+      );
+      expect(notifyCount, 0);
+    });
 
     test(
       'a snapshot removing a participant notifies and shrinks the list',

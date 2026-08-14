@@ -42,6 +42,8 @@ import 'package:mr_amani_customer_app/core/utils/ar_session_support.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/features/live/domain/repositories/live_streaming_repository.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/live_end_reason.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/providers/host_live_lifecycle_coordinator.dart';
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/network/api_client.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
@@ -254,6 +256,14 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   SocialMediaLiveProvider? _liveSessionProvider;
   StreamSubscription<String>? _cohostRemovedSub;
 
+  /// Single decision-maker for host-side background-timeout /
+  /// connectivity-timeout termination. See its doc comment: this is a
+  /// best-effort mechanism for while the app process is still alive — the
+  /// authoritative fix for a genuinely disappeared host process is the
+  /// backend presence TTL (LIVE_LIFECYCLE_BACKEND_REQUIREMENTS.md), not
+  /// this coordinator.
+  late final HostLiveLifecycleCoordinator _hostLifecycleCoordinator;
+
   // Visual selection for Live sub-tabs: 0 = video, 1 = audio.
   int _liveVisualSelectedIndex = 0;
 
@@ -309,6 +319,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     _cameraManager = SocialCameraManager();
     _recordingManager = SocialRecordingManager(_cameraManager);
     _liveStreamingManager = SocialLiveStreamingManager(sl<CommentManager>());
+    _hostLifecycleCoordinator = HostLiveLifecycleCoordinator(
+      endLiveSession: _endLiveSessionFromCoordinator,
+    );
     _provider = SocialCreateProvider();
     _modeHandler = SocialModeHandler(
       provider: _provider,
@@ -1044,17 +1057,49 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
 
-    // Ensure live streaming is only stopped if the app is detached (killed).
-    // For inactive/paused (minimized), we now allow the child views to handle
-    // pausing audio/video instead of ending the entire session.
-    if (state == AppLifecycleState.detached) {
-      if (_provider.isRecording) {
-        // This will stop Agora + Restream and reset UI recording state
-        _stopLiveStreaming();
-      } else if (_liveStreamingService.isStreaming) {
-        // Fallback safety: stop streaming via manager if recording flag is out of sync
-        _liveStreamingManager.stopLiveStreaming();
+    // Gate on !_isCohostSession: this page is reused for an invited
+    // co-host's session (see _isCohostSession doc comment above), and a
+    // co-host force-kill/background must never end the whole Live - only
+    // the actual host's own broadcast should ever reach
+    // _hostLifecycleCoordinator / _endLiveSessionFromCoordinator. Without
+    // this check, a co-host backgrounding their app for
+    // hostBackgroundGracePeriod (or the pre-existing `detached` handling
+    // this replaces) would incorrectly DELETE the shared Live.
+    final isHostLive =
+        !_isCohostSession &&
+        (_provider.isRecording || _liveStreamingService.isStreaming);
+    _hostLifecycleCoordinator.onAppLifecycleStateChanged(
+      state,
+      isHostLive: isHostLive,
+    );
+
+    // Suspend/resume non-essential background polling (audience count,
+    // session reconciliation) while backgrounded - targets the
+    // previously-profiled elevated background CPU, not the termination
+    // decision above.
+    if (isHostLive) {
+      if (state == AppLifecycleState.paused ||
+          state == AppLifecycleState.inactive) {
+        _liveStreamingService.pauseBackgroundWork();
+        _liveSessionProvider?.pauseReconciliation();
+      } else if (state == AppLifecycleState.resumed) {
+        _liveStreamingService.resumeBackgroundWork();
+        _liveSessionProvider?.resumeReconciliation();
       }
+    }
+  }
+
+  /// The single callback the host lifecycle coordinator invokes to
+  /// actually terminate the Live - kept here (rather than inline) so it's
+  /// one obvious place mapping "how do we currently know if the host is
+  /// recording" to whichever teardown path applies, exactly mirroring what
+  /// the removed dual-path `detached` handler used to do inline.
+  Future<void> _endLiveSessionFromCoordinator(LiveEndReason reason) async {
+    debugPrint('[LIVE_LIFECYCLE][COORDINATOR_TRIGGERED] reason=$reason');
+    if (_provider.isRecording) {
+      await _stopLiveStreaming(reason: reason);
+    } else if (_liveStreamingService.isStreaming) {
+      await _liveStreamingManager.stopLiveStreaming(reason: reason);
     }
   }
 
@@ -1088,6 +1133,20 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   }
 
   void _onLiveSessionProviderUpdate() {
+    // Forward host connectivity to the lifecycle coordinator on every
+    // provider update (it fires on every socket connection-state change,
+    // among other things) — same !_isCohostSession gate as
+    // didChangeAppLifecycleState, for the same reason.
+    final connectionState = _liveSessionProvider?.connectionState;
+    if (connectionState != null) {
+      _hostLifecycleCoordinator.onHostConnectivityChanged(
+        connectionState,
+        isHostLive:
+            !_isCohostSession &&
+            (_provider.isRecording || _liveStreamingService.isStreaming),
+      );
+    }
+
     final status = _liveSessionProvider?.sessionStatus;
     if (!_isCohostSession ||
         status == null ||
@@ -1141,6 +1200,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     WakelockPlus.disable();
+    _hostLifecycleCoordinator.dispose();
     // Remove all listeners first
     _provider.removeListener(_onProviderUpdate);
     _cameraManager.removeListener(_onCameraUpdate);
@@ -2194,7 +2254,10 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       // Apply terminal state locally as a fallback. The host may not receive
       // its own broadcast, depending on backend socket semantics.
       if (sessionEventId != null) {
-        await provider.handleLiveEnded(liveId: sessionEventId);
+        await provider.handleLiveEnded(
+          liveId: sessionEventId,
+          reason: LiveEndReason.hostManualEnd,
+        );
       }
 
       // Capture stats before resetting mode
@@ -2278,7 +2341,9 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   }
 
   /// Stop live streaming
-  Future<void> _stopLiveStreaming() async {
+  Future<void> _stopLiveStreaming({
+    LiveEndReason reason = LiveEndReason.hostManualEnd,
+  }) async {
     try {
       // Stop RTMP push if active
       if (_restreamService.isConnected && _restreamService.isConfigured()) {
@@ -2296,7 +2361,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
       }
 
       // Stop Agora streaming
-      await _liveStreamingService.stopStreaming();
+      await _liveStreamingService.endLiveSession(reason);
 
       // Stop UI recording state
       _stopRecording();

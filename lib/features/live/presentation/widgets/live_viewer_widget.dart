@@ -27,6 +27,7 @@ import 'package:mr_amani_customer_app/features/live/domain/entities/moderator_co
 import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/live_viewer_rtc_controller.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/multi_guest/adaptive_live_video_grid.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/multi_guest/adaptive_live_audio_grid.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_session_timer.dart';
 import 'package:mr_amani_customer_app/core/utils/url_util.dart';
@@ -172,6 +173,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   StreamSubscription? _onRemovedSub;
   Timer? _moderatorControlsRefreshTimer;
   bool _invitedCohostPromotionStarted = false;
+  bool _resumeCoHostSeatAttempted = false;
   bool _terminalExitRequested = false;
   bool _currentSessionInitialized = false;
   late final Future<void> _socketInitialization;
@@ -312,6 +314,12 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       _terminalExitRequested = true;
       (widget.onLiveEnded ?? widget.onClose)?.call();
     }
+
+    // The participant roster (where an existing co-host seat would show up)
+    // arrives via this same provider notification stream, not the RTC
+    // controller's — re-check here too so resuming a standing seat isn't
+    // stuck waiting on an unrelated RTC event to happen to fire first.
+    unawaited(_tryResumeExistingCoHostSeat());
   }
 
   Future<void> _refreshModeratorControls() async {
@@ -408,7 +416,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     if (mounted) {
       setState(() {
         _isJoined = _isJoined || _rtcController.isJoined;
-        if (_isJoined) {}
       });
 
       // joinChannel() returns before Agora emits onJoinChannelSuccess. For an
@@ -416,6 +423,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       // otherwise the co-host tile is shown but the camera is never published.
       if (_rtcController.isJoined && widget.invitedCohostCredentials != null) {
         unawaited(_tryStartInvitedCohost());
+      } else if (_rtcController.isJoined) {
+        unawaited(_tryResumeExistingCoHostSeat());
       }
     }
   }
@@ -487,9 +496,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       }
 
       if (viewerToken.isEmpty) {
-        if (mounted) {
-          setState(() {});
-        }
         return;
       }
 
@@ -520,9 +526,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         await _tryStartInvitedCohost();
       }
     } catch (e) {
-      if (mounted) {
-        setState(() {});
-      }
+      debugPrint('LiveViewerWidget: Agora viewer initialization error: $e');
     } finally {
       _isInitializingAgora = false;
     }
@@ -551,6 +555,56 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       seatIndex: credentials.seatIndex,
       provider: _liveProvider!,
       credentials: credentials,
+    );
+  }
+
+  /// Re-joining a live you're already a co-host in (e.g. you backed out of
+  /// the live screen without tapping "Leave", then came back) lands a
+  /// brand-new [LiveViewerRtcController] that starts life as a plain
+  /// audience member — it has no memory of the previous session's role.
+  /// Meanwhile the backend/participant registry may still list this user
+  /// as a co-host, so their own camera keeps showing (as a stray remote
+  /// tile), but the mute/camera/flip/leave controls stay hidden because
+  /// those are gated on this fresh controller's `currentRole`, which is
+  /// still `audience`. Detect that standing seat and resume it, the same
+  /// way an accepted invite resumes one via `_tryStartInvitedCohost`.
+  Future<void> _tryResumeExistingCoHostSeat() async {
+    if (_resumeCoHostSeatAttempted ||
+        widget.invitedCohostCredentials != null ||
+        !mounted ||
+        !_rtcController.isJoined ||
+        _rtcController.currentRole == LiveParticipantRole.coHost ||
+        _liveProvider == null) {
+      return;
+    }
+
+    final profile = Provider.of<ProfileProvider?>(context, listen: false);
+    final userMongoId = profile?.userProfile?.id.trim();
+    final userNumericId = profile?.userProfile?.userId.toString();
+    if (userMongoId == null || userMongoId.isEmpty) return;
+
+    LiveParticipant? existingSeat;
+    for (final p in _liveProvider!.participants) {
+      if (p.role == LiveParticipantRole.coHost &&
+          (p.appUserId == userMongoId || p.appUserId == userNumericId)) {
+        existingSeat = p;
+        break;
+      }
+    }
+    if (existingSeat == null) return;
+
+    debugPrint(
+      '[LIVE_COHOST][RESUME_EXISTING_SEAT] userId=$userMongoId '
+      'seatIndex=${existingSeat.seatIndex}',
+    );
+    _resumeCoHostSeatAttempted = true;
+    await _rtcController.promoteToCoHost(
+      liveId: widget.liveMongoId,
+      userId: userMongoId,
+      userName: profile?.profileName ?? 'Me',
+      userAvatar: profile?.profileImagePath,
+      seatIndex: existingSeat.seatIndex,
+      provider: _liveProvider!,
     );
   }
 
@@ -596,6 +650,13 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       // Socket/Agora disconnects.
       unawaited(_rtcController.leaveSession());
     } else if (state == AppLifecycleState.paused) {
+      // Suspend non-essential background polling while backgrounded -
+      // targets the previously-profiled elevated background CPU (these
+      // timers used to run unconditionally regardless of app visibility).
+      _moderatorControlsRefreshTimer?.cancel();
+      _moderatorControlsRefreshTimer = null;
+      _liveProvider?.pauseReconciliation();
+
       if (!_internalIsPaused) {
         if (mounted) {
           setState(() {
@@ -605,6 +666,14 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         }
       }
     } else if (state == AppLifecycleState.resumed) {
+      if (widget.isModerator && _moderatorControlsRefreshTimer == null) {
+        _moderatorControlsRefreshTimer = Timer.periodic(
+          const Duration(seconds: 15),
+          (_) => _refreshModeratorControls(),
+        );
+      }
+      _liveProvider?.resumeReconciliation();
+
       if (_internalIsPaused && _isRouteVisible) {
         if (mounted) {
           setState(() {
@@ -1142,8 +1211,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
                                           border: Border.all(
-                                            color: Colors.white.withValues(
-                                              alpha: canInteract ? 1.0 : 0.5,
+                                            color: Colors.white.withOpacity(
+                                              canInteract ? 1.0 : 0.5,
                                             ),
                                             width: 1.5,
                                           ),
@@ -1283,15 +1352,13 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                           vertical: 6.h,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.15,
-                                          ),
+                                          color: Colors.white.withOpacity(0.15),
                                           borderRadius: BorderRadius.circular(
                                             25.r,
                                           ),
                                           border: Border.all(
-                                            color: Colors.white.withValues(
-                                              alpha: 0.1,
+                                            color: Colors.white.withOpacity(
+                                              0.1,
                                             ),
                                             width: 1,
                                           ),
@@ -1322,15 +1389,13 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                           vertical: 6.h,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.15,
-                                          ),
+                                          color: Colors.white.withOpacity(0.15),
                                           borderRadius: BorderRadius.circular(
                                             25.r,
                                           ),
                                           border: Border.all(
-                                            color: Colors.white.withValues(
-                                              alpha: 0.1,
+                                            color: Colors.white.withOpacity(
+                                              0.1,
                                             ),
                                             width: 1,
                                           ),
@@ -1363,15 +1428,15 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                             vertical: 6.h,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.white.withValues(
-                                              alpha: 0.15,
+                                            color: Colors.white.withOpacity(
+                                              0.15,
                                             ),
                                             borderRadius: BorderRadius.circular(
                                               25.r,
                                             ),
                                             border: Border.all(
-                                              color: Colors.white.withValues(
-                                                alpha: 0.1,
+                                              color: Colors.white.withOpacity(
+                                                0.1,
                                               ),
                                               width: 1,
                                             ),
@@ -1412,8 +1477,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                         child: Container(
                                           padding: const EdgeInsets.all(8),
                                           decoration: BoxDecoration(
-                                            color: Colors.white.withValues(
-                                              alpha: 0.15,
+                                            color: Colors.white.withOpacity(
+                                              0.15,
                                             ),
                                             shape: BoxShape.circle,
                                           ),
@@ -1470,7 +1535,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                           child: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.15),
+                              color: Colors.white.withOpacity(0.15),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
@@ -1556,7 +1621,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
                             colors: [
-                              Colors.black.withValues(alpha: 0.6),
+                              Colors.black.withOpacity(0.6),
                               Colors.transparent,
                             ],
                           ),
@@ -1590,15 +1655,15 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                             horizontal: 14.w,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.black.withValues(
-                                              alpha: 0.4,
+                                            color: Colors.black.withOpacity(
+                                              0.4,
                                             ),
                                             borderRadius: BorderRadius.circular(
                                               23.r,
                                             ),
                                             border: Border.all(
-                                              color: Colors.white.withValues(
-                                                alpha: 0.12,
+                                              color: Colors.white.withOpacity(
+                                                0.12,
                                               ),
                                             ),
                                           ),
@@ -1635,9 +1700,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                                         .bodySmall
                                                         .copyWith(
                                                           color: Colors.white
-                                                              .withValues(
-                                                                alpha: 0.5,
-                                                              ),
+                                                              .withOpacity(0.5),
                                                           fontSize: 14.sp,
                                                         ),
                                                     border: InputBorder.none,
@@ -1665,9 +1728,8 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                                             .sentiment_satisfied_alt,
                                                   color: _showEmojiPicker
                                                       ? const Color(0xFFFF467E)
-                                                      : Colors.white.withValues(
-                                                          alpha: 0.8,
-                                                        ),
+                                                      : Colors.white
+                                                            .withOpacity(0.8),
                                                   size: 20.w,
                                                 ),
                                               ),
@@ -1679,7 +1741,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                                 child: Icon(
                                                   Icons.sticky_note_2_outlined,
                                                   color: Colors.white
-                                                      .withValues(alpha: 0.8),
+                                                      .withOpacity(0.8),
                                                   size: 20.w,
                                                 ),
                                               ),
@@ -1834,99 +1896,49 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         final joined = _isJoined || _rtcController.isJoined;
         final isHostOnline = !provider.sessionStatus.isTerminal;
         if (widget.isAudioOnly) {
-          return Container(
-            color: Colors.black,
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        width: 200.w,
-                        height: 200.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: const Color(0xFFFF467E),
-                            width: 3.w,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(
-                                0xFFFF467E,
-                              ).withValues(alpha: 0.3),
-                              blurRadius: 20,
-                              spreadRadius: 2,
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child:
-                              (widget.liveThumbnailUrl != null &&
-                                  widget.liveThumbnailUrl!.isNotEmpty)
-                              ? AppCachedNetworkImage(
-                                  imageUrl: _fixUrl(widget.liveThumbnailUrl!),
-                                  fit: BoxFit.cover,
-                                  errorWidget: (context, url, error) =>
-                                      _buildAudioOnlyAvatar(),
-                                )
-                              : _buildAudioOnlyAvatar(),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 8.h,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 4.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.red,
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.mic, color: Colors.white, size: 14.w),
-                              SizedBox(width: 4.w),
-                              Text(
-                                'LIVE',
-                                style: AppTypography.labelMedium.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 24.h),
-                  Text(
-                    joined && isHostOnline
-                        ? 'Listening to audio live'
-                        : joined
-                        ? 'Joining audio live...'
-                        : '${widget.hostName} ended this live',
-                    style: AppTypography.h6.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    widget.liveTitle,
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: Colors.white70,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+          // Mirrors the video branch below (participant list + synthetic
+          // host + grid + request-seat wiring), kept as its own separate
+          // copy rather than sharing code with the video branch so audio
+          // changes can never affect video rendering.
+          final List<LiveParticipant> audioParticipants = List.from(
+            provider.participants,
+          );
+          final bool hasAudioHost = audioParticipants.any(
+            (p) =>
+                p.role == LiveParticipantRole.host ||
+                p.agoraUid == widget.remoteUid,
+          );
+          if (!hasAudioHost && isHostOnline) {
+            audioParticipants.insert(
+              0,
+              LiveParticipant(
+                appUserId: widget.hostId ?? '',
+                agoraUid: widget.remoteUid,
+                liveId: widget.liveMongoId,
+                role: LiveParticipantRole.host,
+                seatIndex: 0,
+                displayName: widget.hostName,
+                connectionState: LiveParticipantConnectionState.connected,
+                joinedAt: DateTime.now(),
+                avatarUrl: widget.hostAvatarUrl,
+                source: LiveParticipantSource.hostLocal,
               ),
+            );
+          }
+
+          return Padding(
+            padding: EdgeInsets.only(bottom: 140.h),
+            child: AdaptiveLiveAudioGrid(
+              participants: audioParticipants,
+              maxGuestSlots: provider.maxGuestSlots,
+              onRequestSeatTap: () {
+                if (widget.isModerator) {
+                  _showModeratorGuestControls(context);
+                } else if (_rtcController.currentRole !=
+                    LiveParticipantRole.coHost) {
+                  _showRequestJoinSheet(context);
+                }
+              },
             ),
           );
         }
@@ -1964,27 +1976,30 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         return Stack(
           children: [
             if (_rtcController.engine != null)
-              AdaptiveLiveVideoGrid(
-                participants: participants,
-                engine: _rtcController.engine!,
-                channelName:
-                    _rtcController.currentChannelName ??
-                    _joinedChannelName ??
-                    widget.channelName,
-                localUid: _rtcController.localAgoraUid ?? 0,
-                // The host's guest limit is now synced from the backend
-                // (REST getById + live:session-snapshot + live:guest-limit-updated,
-                // seeded in SocialMediaLiveProvider), so provider.maxGuestSlots
-                // reflects the host's real setting here, not a local guess.
-                maxGuestSlots: provider.maxGuestSlots,
-                onRequestSeatTap: () {
-                  if (widget.isModerator) {
-                    _showModeratorGuestControls(context);
-                  } else if (_rtcController.currentRole !=
-                      LiveParticipantRole.coHost) {
-                    _showRequestJoinSheet(context);
-                  }
-                },
+              Padding(
+                padding: EdgeInsets.only(bottom: 80.h),
+                child: AdaptiveLiveVideoGrid(
+                  participants: participants,
+                  engine: _rtcController.engine!,
+                  channelName:
+                      _rtcController.currentChannelName ??
+                      _joinedChannelName ??
+                      widget.channelName,
+                  localUid: _rtcController.localAgoraUid ?? 0,
+                  // The host's guest limit is now synced from the backend
+                  // (REST getById + live:session-snapshot + live:guest-limit-updated,
+                  // seeded in SocialMediaLiveProvider), so provider.maxGuestSlots
+                  // reflects the host's real setting here, not a local guess.
+                  maxGuestSlots: provider.maxGuestSlots,
+                  onRequestSeatTap: () {
+                    if (widget.isModerator) {
+                      _showModeratorGuestControls(context);
+                    } else if (_rtcController.currentRole !=
+                        LiveParticipantRole.coHost) {
+                      _showRequestJoinSheet(context);
+                    }
+                  },
+                ),
               )
             else
               Container(color: Colors.black),
@@ -1999,7 +2014,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
               ),
             if (!isHostOnline)
               Container(
-                color: Colors.black.withValues(alpha: 0.8),
+                color: Colors.black.withOpacity(0.8),
                 child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -2029,18 +2044,11 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     );
   }
 
-  Widget _buildAudioOnlyAvatar() {
-    return Container(
-      color: const Color(0xFF2A2A2A),
-      child: const Icon(Icons.person, color: Colors.white70, size: 80),
-    );
-  }
-
   Widget _buildAvatarPlaceholder({double? size}) {
     return Center(
       child: Icon(
         Icons.person,
-        color: Colors.white.withValues(alpha: 0.7),
+        color: Colors.white.withOpacity(0.7),
         size: size ?? 20.w,
       ),
     );
@@ -2051,9 +2059,9 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.35),
+        color: Colors.black.withOpacity(0.35),
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2121,7 +2129,7 @@ class _LivePausedOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.black.withValues(alpha: 0.9),
+      color: Colors.black.withOpacity(0.9),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -2129,7 +2137,7 @@ class _LivePausedOverlay extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: Colors.white.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(30.r),
                 border: Border.all(color: Colors.white30, width: 1.5),
               ),
@@ -2197,12 +2205,12 @@ class _ActionColumn extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: enabled
-                ? Colors.white.withValues(alpha: 0.12)
-                : Colors.white.withValues(alpha: 0.05),
+                ? Colors.white.withOpacity(0.12)
+                : Colors.white.withOpacity(0.05),
           ),
           child: Icon(
             icon,
-            color: enabled ? iconColor : iconColor.withValues(alpha: 0.3),
+            color: enabled ? iconColor : iconColor.withOpacity(0.3),
             size: 18.w,
           ),
         ),
@@ -2210,7 +2218,7 @@ class _ActionColumn extends StatelessWidget {
         Text(
           label,
           style: AppTypography.overline.copyWith(
-            color: enabled ? Colors.white : Colors.white.withValues(alpha: 0.3),
+            color: enabled ? Colors.white : Colors.white.withOpacity(0.3),
             fontSize: 11.sp,
           ),
         ),
@@ -2312,7 +2320,7 @@ class _RequestJoinBottomSheet extends StatelessWidget {
                               colors: [Color(0xFF27A7FF), Color(0xFFFF2F7B)],
                             ),
                       color: (isLoading || isRequested)
-                          ? Colors.grey.withValues(alpha: 0.3)
+                          ? Colors.grey.withOpacity(0.3)
                           : null,
                     ),
                     alignment: Alignment.center,

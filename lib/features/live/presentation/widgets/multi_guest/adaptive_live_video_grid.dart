@@ -35,6 +35,11 @@ class AdaptiveLiveVideoGrid extends StatelessWidget {
   /// it never caps or drops participants who have actually joined.
   final int maxGuestSlots;
 
+  /// Whether empty "+ Request" seats are rendered at all. The host's own
+  /// screen has no one to request from itself, so it sets this to false
+  /// and only ever sees real participant tiles.
+  final bool showOpenSeats;
+
   static const double _gap = 3;
 
   const AdaptiveLiveVideoGrid({
@@ -45,6 +50,7 @@ class AdaptiveLiveVideoGrid extends StatelessWidget {
     required this.localUid,
     required this.maxGuestSlots,
     this.onRequestSeatTap,
+    this.showOpenSeats = true,
   });
 
   @override
@@ -83,7 +89,7 @@ class AdaptiveLiveVideoGrid extends StatelessWidget {
       return _buildTile(sortedParticipants[0], cardStyle: false);
     }
 
-    final openSeats = maxGuestSlots <= 0
+    final openSeats = (!showOpenSeats || maxGuestSlots <= 0)
         ? 0
         : (maxTotalSeats - realCount).clamp(0, maxGuestSlots);
 

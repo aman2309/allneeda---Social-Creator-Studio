@@ -226,10 +226,10 @@ class _ActiveLiveBroadcastOverlayState
                         height: 38.h,
                         padding: EdgeInsets.symmetric(horizontal: 10.w),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
+                          color: Colors.white.withOpacity(0.12),
                           borderRadius: BorderRadius.circular(30.r),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.12),
+                            color: Colors.white.withOpacity(0.12),
                           ),
                         ),
                         child: Row(
@@ -260,11 +260,9 @@ class _ActiveLiveBroadcastOverlayState
                     padding: EdgeInsets.symmetric(horizontal: 10.w),
                     decoration: BoxDecoration(
                       // color: Colors.black.withOpacity(0.3),
-                      color: Colors.white.withValues(alpha: 0.12),
+                      color: Colors.white.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(30.r),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.12),
-                      ),
+                      border: Border.all(color: Colors.white.withOpacity(0.12)),
                     ),
                     child: Center(
                       child: LiveSessionTimer(
@@ -288,10 +286,10 @@ class _ActiveLiveBroadcastOverlayState
                       height: 38.h,
                       padding: EdgeInsets.symmetric(horizontal: 10.w),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
+                        color: Colors.white.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(30.r),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.12),
+                          color: Colors.white.withOpacity(0.12),
                         ),
                       ),
                       child: Row(
@@ -328,10 +326,10 @@ class _ActiveLiveBroadcastOverlayState
                       width: 38.w,
                       height: 38.w,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
+                        color: Colors.white.withOpacity(0.12),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.12),
+                          color: Colors.white.withOpacity(0.12),
                         ),
                       ),
                       child: Center(
@@ -371,7 +369,7 @@ class _ActiveLiveBroadcastOverlayState
         if (widget.isLivePaused)
           Positioned.fill(
             child: Container(
-              color: Colors.black.withValues(alpha: 0.6),
+              color: Colors.black.withOpacity(0.6),
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -382,7 +380,7 @@ class _ActiveLiveBroadcastOverlayState
                         vertical: 12.h,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: Colors.white.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(30.r),
                         border: Border.all(color: Colors.white30, width: 1.5),
                       ),
@@ -436,10 +434,7 @@ class _ActiveLiveBroadcastOverlayState
               gradient: LinearGradient(
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.6),
-                  Colors.transparent,
-                ],
+                colors: [Colors.black.withOpacity(0.6), Colors.transparent],
               ),
             ),
             child: Column(
@@ -459,10 +454,10 @@ class _ActiveLiveBroadcastOverlayState
                             ),
                             padding: EdgeInsets.symmetric(horizontal: 14.w),
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.5),
+                              color: Colors.black.withOpacity(0.5),
                               borderRadius: BorderRadius.circular(23.r),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.12),
+                                color: Colors.white.withOpacity(0.12),
                               ),
                             ),
                             child: Row(
@@ -491,9 +486,7 @@ class _ActiveLiveBroadcastOverlayState
                                     decoration: InputDecoration(
                                       hintText: 'Write your comment.',
                                       hintStyle: GoogleFonts.inter(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.5,
-                                        ),
+                                        color: Colors.white.withOpacity(0.5),
                                         fontSize: 14.sp,
                                       ),
                                       border: InputBorder.none,
@@ -516,7 +509,7 @@ class _ActiveLiveBroadcastOverlayState
                                         : Icons.sentiment_satisfied_alt,
                                     color: _showEmojiPicker
                                         ? const Color(0xFFFF467E)
-                                        : Colors.white.withValues(alpha: 0.8),
+                                        : Colors.white.withOpacity(0.8),
                                     size: 20.w,
                                   ),
                                 ),
@@ -527,7 +520,7 @@ class _ActiveLiveBroadcastOverlayState
                                       : null,
                                   child: Icon(
                                     Icons.sticky_note_2_outlined,
-                                    color: Colors.white.withValues(alpha: 0.8),
+                                    color: Colors.white.withOpacity(0.8),
                                     size: 20.w,
                                   ),
                                 ),
@@ -701,8 +694,6 @@ class _ActiveLiveBroadcastOverlayState
 
     provider.getLiveAudience(liveId);
 
-    final searchController = TextEditingController();
-
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -710,160 +701,165 @@ class _ActiveLiveBroadcastOverlayState
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (_) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return SafeArea(
-              top: false,
-              child: SizedBox(
-                height: MediaQuery.of(context).size.height * .82,
-                child: Column(
-                  children: [
-                    SizedBox(height: 12.h),
+      builder: (_) => _ViewerSearchSheet(provider: provider),
+    );
+  }
+}
 
-                    Container(
-                      width: 64.w,
-                      height: 5.h,
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade700,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
+class _ViewerSearchSheet extends StatefulWidget {
+  const _ViewerSearchSheet({required this.provider});
+
+  final SocialMediaLiveProvider provider;
+
+  @override
+  State<_ViewerSearchSheet> createState() => _ViewerSearchSheetState();
+}
+
+class _ViewerSearchSheetState extends State<_ViewerSearchSheet> {
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * .82,
+        child: Column(
+          children: [
+            SizedBox(height: 12.h),
+
+            Container(
+              width: 64.w,
+              height: 5.h,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade700,
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+
+            SizedBox(height: 22.h),
+
+            Text(
+              "Viewers",
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 16.sp,
+              ),
+            ),
+
+            SizedBox(height: 18.h),
+
+            Divider(color: Colors.white.withOpacity(.12), height: 1),
+
+            Padding(
+              padding: EdgeInsets.all(20.w),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (value) {
+                  widget.provider.searchViewer(value);
+                },
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  hintText: "Search viewer",
+                  hintStyle: GoogleFonts.poppins(color: Colors.white54),
+                  prefixIcon: const Icon(Icons.search, color: Colors.white70),
+                  filled: true,
+                  fillColor: const Color(0xff1B1B1B),
+                  contentPadding: EdgeInsets.zero,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18.r),
+                    borderSide: BorderSide(
+                      color: Colors.white.withOpacity(.12),
                     ),
-
-                    SizedBox(height: 22.h),
-
-                    Text(
-                      "Viewers",
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16.sp,
-                      ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18.r),
+                    borderSide: BorderSide(
+                      color: Colors.white.withOpacity(.20),
                     ),
-
-                    SizedBox(height: 18.h),
-
-                    Divider(
-                      color: Colors.white.withValues(alpha: .12),
-                      height: 1,
-                    ),
-
-                    Padding(
-                      padding: EdgeInsets.all(20.w),
-                      child: TextField(
-                        controller: searchController,
-                        onChanged: (value) {
-                          provider.searchViewer(value);
-                        },
-                        style: const TextStyle(color: Colors.white),
-                        decoration: InputDecoration(
-                          hintText: "Search viewer",
-                          hintStyle: GoogleFonts.poppins(color: Colors.white54),
-                          prefixIcon: const Icon(
-                            Icons.search,
-                            color: Colors.white70,
-                          ),
-                          filled: true,
-                          fillColor: const Color(0xff1B1B1B),
-                          contentPadding: EdgeInsets.zero,
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(18.r),
-                            borderSide: BorderSide(
-                              color: Colors.white.withValues(alpha: .12),
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(18.r),
-                            borderSide: BorderSide(
-                              color: Colors.white.withValues(alpha: .20),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    Expanded(
-                      child: Consumer2<SocialMediaLiveProvider, ProfileProvider>(
-                        builder: (context, provider, profileProvider, _) {
-                          final currentUserId = profileProvider.userProfile?.id;
-                          final currentNumericUserId =
-                              profileProvider.userProfile?.userId;
-
-                          // Also check for professional profile ID if one is selected
-                          final selectedProfilePageId =
-                              profileProvider.selectedProfilePageId;
-                          final selectedProfileMongoId =
-                              selectedProfilePageId != null
-                              ? profileProvider.profilePages
-                                    .where(
-                                      (p) =>
-                                          p.profilePageId ==
-                                          selectedProfilePageId,
-                                    )
-                                    .firstOrNull
-                                    ?.mongoId
-                              : null;
-
-                          final viewers = provider.viewers.where((v) {
-                            final isSameMongoId =
-                                (currentUserId != null &&
-                                    (v.userId == currentUserId ||
-                                        v.user.id == currentUserId)) ||
-                                (selectedProfileMongoId != null &&
-                                    (v.userId == selectedProfileMongoId ||
-                                        v.user.id == selectedProfileMongoId));
-
-                            final isSameNumericId =
-                                currentNumericUserId != null &&
-                                v.user.userId == currentNumericUserId;
-
-                            return !(isSameMongoId || isSameNumericId);
-                          }).toList();
-
-                          if (provider.isViewerLoading) {
-                            return const Center(
-                              child: CircularProgressIndicator(),
-                            );
-                          }
-
-                          if (viewers.isEmpty) {
-                            return Center(
-                              child: Text(
-                                "No Viewers Found",
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            );
-                          }
-
-                          return ListView.builder(
-                            padding: EdgeInsets.only(
-                              left: 20.w,
-                              right: 20.w,
-                              bottom: 25.h,
-                            ),
-                            itemCount: viewers.length,
-                            itemBuilder: (context, index) {
-                              final viewer = viewers[index];
-
-                              return _viewerTile(
-                                viewer: viewer,
-                                participants: provider.participants,
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            );
-          },
-        );
-      },
-    ).whenComplete(searchController.dispose);
+            ),
+
+            Expanded(
+              child: Consumer2<SocialMediaLiveProvider, ProfileProvider>(
+                builder: (context, provider, profileProvider, _) {
+                  final currentUserId = profileProvider.userProfile?.id;
+                  final currentNumericUserId =
+                      profileProvider.userProfile?.userId;
+
+                  // Also check for professional profile ID if one is selected
+                  final selectedProfilePageId =
+                      profileProvider.selectedProfilePageId;
+                  final selectedProfileMongoId = selectedProfilePageId != null
+                      ? profileProvider.profilePages
+                            .where(
+                              (p) => p.profilePageId == selectedProfilePageId,
+                            )
+                            .firstOrNull
+                            ?.mongoId
+                      : null;
+
+                  final viewers = provider.viewers.where((v) {
+                    final isSameMongoId =
+                        (currentUserId != null &&
+                            (v.userId == currentUserId ||
+                                v.user.id == currentUserId)) ||
+                        (selectedProfileMongoId != null &&
+                            (v.userId == selectedProfileMongoId ||
+                                v.user.id == selectedProfileMongoId));
+
+                    final isSameNumericId =
+                        currentNumericUserId != null &&
+                        v.user.userId == currentNumericUserId;
+
+                    return !(isSameMongoId || isSameNumericId);
+                  }).toList();
+
+                  if (provider.isViewerLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  if (viewers.isEmpty) {
+                    return Center(
+                      child: Text(
+                        "No Viewers Found",
+                        style: GoogleFonts.poppins(color: Colors.white70),
+                      ),
+                    );
+                  }
+
+                  return ListView.builder(
+                    padding: EdgeInsets.only(
+                      left: 20.w,
+                      right: 20.w,
+                      bottom: 25.h,
+                    ),
+                    itemCount: viewers.length,
+                    itemBuilder: (context, index) {
+                      final viewer = viewers[index];
+
+                      return _viewerTile(
+                        viewer: viewer,
+                        participants: provider.participants,
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _viewerTile({
@@ -969,8 +965,6 @@ class _ActionColumn extends StatelessWidget {
   final String? iconAsset;
   final String label;
   final VoidCallback? onTap;
-  final Listenable? listenable;
-  final Color iconColor;
   final bool enabled;
   final bool showSlash;
 
@@ -981,8 +975,7 @@ class _ActionColumn extends StatelessWidget {
     this.onTap,
     this.enabled = true,
     this.showSlash = false,
-  }) : iconColor = Colors.white,
-       listenable = null;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -992,8 +985,8 @@ class _ActionColumn extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: enabled
-            ? Colors.black.withValues(alpha: 0.7)
-            : Colors.black.withValues(alpha: 0.5),
+            ? Colors.black.withOpacity(0.7)
+            : Colors.black.withOpacity(0.5),
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -1005,13 +998,13 @@ class _ActionColumn extends StatelessWidget {
                 iconAsset!,
                 height: 22.w,
                 width: 22.w,
-                color: iconColor,
+                color: Colors.white,
               ),
             )
           else
             Icon(
               icon,
-              color: enabled ? iconColor : iconColor.withValues(alpha: 0.3),
+              color: enabled ? Colors.white : Colors.white.withOpacity(0.3),
               size: 22.w,
             ),
           if (showSlash)
@@ -1022,15 +1015,6 @@ class _ActionColumn extends StatelessWidget {
         ],
       ),
     );
-    if (listenable != null) {
-      return GestureDetector(
-        onTap: (enabled && onTap != null) ? onTap : null,
-        child: ListenableBuilder(
-          listenable: listenable!,
-          builder: (context, _) => content,
-        ),
-      );
-    }
     return GestureDetector(
       onTap: (enabled && onTap != null) ? onTap : null,
       child: content,
