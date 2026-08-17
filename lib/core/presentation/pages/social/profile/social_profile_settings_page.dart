@@ -71,7 +71,7 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
     final helpFeedbackLabel =
         localizations.translate('socialProfileSettingsHelpFeedback') ??
         'Help and feedback';
-        'Refer A Friend';
+    // 'Refer A Friend';
     final logoutLabel =
         localizations.translate('socialProfileSettingsLogout') ?? 'Logout';
 

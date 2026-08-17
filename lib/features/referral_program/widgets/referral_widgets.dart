@@ -2,12 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
-
 class ReferralHeroSection extends StatelessWidget {
-  const ReferralHeroSection({
-    super.key,
-    required this.rewardAmount,
-  });
+  const ReferralHeroSection({super.key, required this.rewardAmount});
 
   final int rewardAmount;
 
@@ -66,10 +62,7 @@ class ReferralHeroSection extends StatelessWidget {
                       return const LinearGradient(
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
-                        colors: [
-                          Color(0xff318CFF),
-                          Color(0xffB044E5),
-                        ],
+                        colors: [Color(0xff318CFF), Color(0xffB044E5)],
                       ).createShader(bounds);
                     },
                     child: Text(
@@ -88,8 +81,8 @@ class ReferralHeroSection extends StatelessWidget {
 
                   Text(
                     'You get \$$rewardAmount, your friend\n'
-                        'gets \$10 when they join\n'
-                        'Allneeda.',
+                    'gets \$10 when they join\n'
+                    'Allneeda.',
                     style: AppTypography.bodyMedium.copyWith(
                       color: const Color(0xffA8A8A8),
                       fontSize: 15.sp,
@@ -123,6 +116,7 @@ class ReferralHeroSection extends StatelessWidget {
     );
   }
 }
+
 class ReferralEarnedCard extends StatelessWidget {
   const ReferralEarnedCard({
     super.key,
@@ -138,16 +132,11 @@ class ReferralEarnedCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       height: 70.h,
-      padding: EdgeInsets.symmetric(
-        horizontal: 16.w,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       decoration: BoxDecoration(
         color: const Color(0xff111111),
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: const Color(0xff303030),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xff303030), width: 1),
       ),
       child: Row(
         children: [
@@ -247,17 +236,11 @@ class ReferralStatsCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       height: 100.h,
-      padding: EdgeInsets.symmetric(
-        horizontal: 4.w,
-        vertical: 10.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 10.h),
       decoration: BoxDecoration(
         color: const Color(0xff111111),
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: const Color(0xff303030),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xff303030), width: 1),
       ),
       child: Row(
         children: [
@@ -274,10 +257,7 @@ class ReferralStatsCard extends StatelessWidget {
           Expanded(
             child: _ReferralStatItem(
               imagePath: 'assets/icons/social/dollar_circle.png',
-              value: _formatMoney(
-                totalEarned,
-                currency,
-              ),
+              value: _formatMoney(totalEarned, currency),
               label: 'Total earned',
             ),
           ),
@@ -287,10 +267,7 @@ class ReferralStatsCard extends StatelessWidget {
           Expanded(
             child: _ReferralStatItem(
               imagePath: 'assets/icons/social/card.png',
-              value: _formatMoney(
-                availableBalance,
-                currency,
-              ),
+              value: _formatMoney(availableBalance, currency),
               label: 'Available balance',
             ),
           ),
@@ -319,10 +296,7 @@ class _ReferralStatItem extends StatelessWidget {
         SizedBox(
           width: 28.w,
           height: 28.w,
-          child: Image.asset(
-            imagePath,
-            fit: BoxFit.contain,
-          ),
+          child: Image.asset(imagePath, fit: BoxFit.contain),
         ),
 
         SizedBox(height: 6.h),
@@ -362,11 +336,7 @@ class _ReferralStatItem extends StatelessWidget {
 class _VerticalDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 60.h,
-      color: const Color(0xff2E2E2E),
-    );
+    return Container(width: 1, height: 60.h, color: const Color(0xff2E2E2E));
   }
 }
 
@@ -389,9 +359,7 @@ class ReferralLinkField extends StatelessWidget {
           Expanded(
             child: Container(
               height: 52.h,
-              padding: EdgeInsets.symmetric(
-                horizontal: 18.w,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 18.w),
               alignment: Alignment.centerLeft,
               decoration: BoxDecoration(
                 color: const Color(0xff111111),
@@ -399,15 +367,10 @@ class ReferralLinkField extends StatelessWidget {
                   topLeft: Radius.circular(16.r),
                   bottomLeft: Radius.circular(16.r),
                 ),
-                border: Border.all(
-                  color: const Color(0xff303030),
-                  width: 1,
-                ),
+                border: Border.all(color: const Color(0xff303030), width: 1),
               ),
               child: Text(
-                link.isEmpty
-                    ? 'Referral link unavailable'
-                    : link,
+                link.isEmpty ? 'Referral link unavailable' : link,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.bodyMedium.copyWith(
@@ -434,10 +397,7 @@ class ReferralLinkField extends StatelessWidget {
                   topRight: Radius.circular(16.r),
                   bottomRight: Radius.circular(16.r),
                 ),
-                border: Border.all(
-                  color: const Color(0xff303030),
-                  width: 1,
-                ),
+                border: Border.all(color: const Color(0xff303030), width: 1),
               ),
               child: Icon(
                 Icons.content_copy_outlined,
@@ -453,10 +413,7 @@ class ReferralLinkField extends StatelessWidget {
 }
 
 class ReferralInviteButton extends StatelessWidget {
-  const ReferralInviteButton({
-    super.key,
-    required this.onTap,
-  });
+  const ReferralInviteButton({super.key, required this.onTap});
 
   final VoidCallback onTap;
 
@@ -472,11 +429,7 @@ class ReferralInviteButton extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
-            colors: [
-              Color(0xff349BFF),
-              Color(0xffA53EDC),
-              Color(0xffff1d73),
-            ],
+            colors: [Color(0xff349BFF), Color(0xffA53EDC), Color(0xffff1d73)],
           ),
           borderRadius: BorderRadius.circular(16.r),
         ),
@@ -519,9 +472,7 @@ class ReferralInfoCard extends StatelessWidget {
       child: Container(
         width: double.infinity,
         height: 92.h,
-        padding: EdgeInsets.symmetric(
-          horizontal: 20.w,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
         decoration: BoxDecoration(
           color: const Color(0xff111111),
           borderRadius: BorderRadius.circular(22.r),
@@ -549,11 +500,7 @@ class ReferralInfoCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(19.r),
                 ),
                 alignment: Alignment.center,
-                child: Icon(
-                  icon,
-                  color: iconColor,
-                  size: 20.w,
-                ),
+                child: Icon(icon, color: iconColor, size: 20.w),
               ),
 
             SizedBox(width: useEmojiIcon ? 8.w : 16.w),
@@ -614,13 +561,9 @@ class ReferralInfoCard extends StatelessWidget {
     );
   }
 }
-String _formatMoney(
-    double amount,
-    String currency,
-    ) {
-  final symbol = currency.toUpperCase() == 'USD'
-      ? '\$'
-      : currency;
+
+String _formatMoney(double amount, String currency) {
+  final symbol = currency.toUpperCase() == 'USD' ? '\$' : currency;
 
   return '$symbol${amount.toStringAsFixed(2)}';
 }

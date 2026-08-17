@@ -3,11 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../models/referral_earning_history_model.dart';
 import '../repository/referral_repository.dart';
 
-class ReferralEarningHistoryController
-    extends ChangeNotifier {
-  ReferralEarningHistoryController(
-      this._repository,
-      );
+class ReferralEarningHistoryController extends ChangeNotifier {
+  ReferralEarningHistoryController(this._repository);
 
   final ReferralRepository _repository;
 
@@ -51,8 +48,7 @@ class ReferralEarningHistoryController
 
   String get selectedPeriod => _selectedPeriod;
 
-  List<ReferralEarningHistoryModel> get history =>
-      List.unmodifiable(_history);
+  List<ReferralEarningHistoryModel> get history => List.unmodifiable(_history);
 
   bool get isLoading => _isLoading;
 
@@ -74,41 +70,31 @@ class ReferralEarningHistoryController
 
   bool get hasData => _history.isNotEmpty;
 
-  bool get isEmpty =>
-      !_isLoading && _history.isEmpty;
+  bool get isEmpty => !_isLoading && _history.isEmpty;
 
   // =========================================================
   // Initial Load
   // =========================================================
 
-  Future<void> loadHistory({
-    bool forceRefresh = false,
-  }) async {
+  Future<void> loadHistory({bool forceRefresh = false}) async {
     if (_isLoading && !forceRefresh) {
       return;
     }
 
-    if (!forceRefresh &&
-        _history.isNotEmpty) {
+    if (!forceRefresh && _history.isNotEmpty) {
       return;
     }
 
     _currentPage = 1;
 
-    await _fetchHistory(
-      page: 1,
-      isInitialLoad: true,
-      replaceData: true,
-    );
+    await _fetchHistory(page: 1, isInitialLoad: true, replaceData: true);
   }
 
   // =========================================================
   // Change Period
   // =========================================================
 
-  Future<void> changePeriod(
-      String period,
-      ) async {
+  Future<void> changePeriod(String period) async {
     if (period == _selectedPeriod) {
       return;
     }
@@ -132,11 +118,7 @@ class ReferralEarningHistoryController
 
     notifyListeners();
 
-    await _fetchHistory(
-      page: 1,
-      isInitialLoad: true,
-      replaceData: true,
-    );
+    await _fetchHistory(page: 1, isInitialLoad: true, replaceData: true);
   }
 
   // =========================================================
@@ -171,14 +153,11 @@ class ReferralEarningHistoryController
   // =========================================================
 
   Future<void> loadNextPage() async {
-    if (_isLoading ||
-        _isLoadingMore ||
-        !_hasNextPage) {
+    if (_isLoading || _isLoadingMore || !_hasNextPage) {
       return;
     }
 
-    final int nextPage =
-        _currentPage + 1;
+    final int nextPage = _currentPage + 1;
 
     await _fetchHistory(
       page: nextPage,
@@ -199,8 +178,7 @@ class ReferralEarningHistoryController
     bool isLoadMore = false,
     bool isRefresh = false,
   }) async {
-    final String requestKey =
-        '$_selectedPeriod-$page';
+    final String requestKey = '$_selectedPeriod-$page';
 
     // Prevent the same request from being
     // fired multiple times simultaneously.
@@ -225,13 +203,12 @@ class ReferralEarningHistoryController
     notifyListeners();
 
     try {
-      final ReferralEarningHistoryResponse
-      response =
-      await _repository.getEarningHistory(
-        period: _selectedPeriod,
-        page: page,
-        limit: pageLimit,
-      );
+      final ReferralEarningHistoryResponse response = await _repository
+          .getEarningHistory(
+            period: _selectedPeriod,
+            page: page,
+            limit: pageLimit,
+          );
 
       if (!response.success) {
         throw Exception(
@@ -246,56 +223,41 @@ class ReferralEarningHistoryController
       // -------------------------------------------------------
 
       if (replaceData) {
-        _history = List<
-            ReferralEarningHistoryModel>.from(
-          response.data,
-        );
+        _history = List<ReferralEarningHistoryModel>.from(response.data);
       }
-
       // -------------------------------------------------------
       // Append next page
       // -------------------------------------------------------
-
       else {
-        _appendUniqueItems(
-          response.data,
-        );
+        _appendUniqueItems(response.data);
       }
 
       // -------------------------------------------------------
       // Pagination
       // -------------------------------------------------------
 
-      _currentPage =
-          response.pagination.currentPage;
+      _currentPage = response.pagination.currentPage;
 
-      _totalPages =
-          response.pagination.totalPages;
+      _totalPages = response.pagination.totalPages;
 
-      _totalItems =
-          response.pagination.totalItems;
+      _totalItems = response.pagination.totalItems;
 
-      _hasNextPage =
-          response.pagination.hasNextPage;
+      _hasNextPage = response.pagination.hasNextPage;
 
-      _hasPreviousPage =
-          response.pagination.hasPrevPage;
+      _hasPreviousPage = response.pagination.hasPrevPage;
 
       _errorMessage = null;
     } catch (e) {
       // Don't destroy already loaded data
       // when pagination fails.
-      if (isInitialLoad ||
-          replaceData) {
-        _errorMessage =
-            _cleanErrorMessage(e);
+      if (isInitialLoad || replaceData) {
+        _errorMessage = _cleanErrorMessage(e);
       }
     } finally {
       _isLoading = false;
       _isLoadingMore = false;
 
-      if (_activeRequestKey ==
-          requestKey) {
+      if (_activeRequestKey == requestKey) {
         _activeRequestKey = null;
       }
 
@@ -307,23 +269,18 @@ class ReferralEarningHistoryController
   // Append Without Duplicates
   // =========================================================
 
-  void _appendUniqueItems(
-      List<ReferralEarningHistoryModel>
-      newItems,
-      ) {
+  void _appendUniqueItems(List<ReferralEarningHistoryModel> newItems) {
     if (newItems.isEmpty) {
       return;
     }
 
-    final existingIds =
-    _history
+    final existingIds = _history
         .map((item) => item.id)
         .where((id) => id.isNotEmpty)
         .toSet();
 
     for (final item in newItems) {
-      if (item.id.isEmpty ||
-          !existingIds.contains(item.id)) {
+      if (item.id.isEmpty || !existingIds.contains(item.id)) {
         _history.add(item);
 
         if (item.id.isNotEmpty) {
@@ -337,30 +294,19 @@ class ReferralEarningHistoryController
   // Period Validation
   // =========================================================
 
-  bool _isValidPeriod(
-      String period,
-      ) {
-    return period == allTime ||
-        period == last30Days ||
-        period == last3Months;
+  bool _isValidPeriod(String period) {
+    return period == allTime || period == last30Days || period == last3Months;
   }
 
   // =========================================================
   // Error
   // =========================================================
 
-  String _cleanErrorMessage(
-      Object error,
-      ) {
-    final message =
-    error.toString();
+  String _cleanErrorMessage(Object error) {
+    final message = error.toString();
 
-    if (message.startsWith(
-      'Exception: ',
-    )) {
-      return message.substring(
-        'Exception: '.length,
-      );
+    if (message.startsWith('Exception: ')) {
+      return message.substring('Exception: '.length);
     }
 
     return message;

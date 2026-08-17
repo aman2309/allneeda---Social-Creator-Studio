@@ -705,7 +705,7 @@ class _AddImageBottomSheetState extends State<AddImageBottomSheet>
 }
 
 class AddMoreTile extends StatelessWidget {
-  const AddMoreTile({required this.isLimited, required this.onTap});
+  const AddMoreTile({super.key, required this.isLimited, required this.onTap});
 
   final bool isLimited;
   final VoidCallback onTap;

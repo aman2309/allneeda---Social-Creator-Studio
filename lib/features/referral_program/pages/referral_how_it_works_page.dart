@@ -4,9 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
 class ReferralHowItWorksPage extends StatelessWidget {
-  const ReferralHowItWorksPage({
-    super.key,
-  });
+  const ReferralHowItWorksPage({super.key});
 
   static const Color _darkCard = Color(0xff111111);
   static const Color _border = Color(0xff303030);
@@ -127,33 +125,30 @@ class ReferralHowItWorksPage extends StatelessWidget {
             number: '1',
             title: 'Share your link',
             description:
-            'Share your unique referral'
+                'Share your unique referral'
                 'link with friends through any'
                 'platform.',
-            imagePath:
-            'assets/images/social/referral_share.png',
+            imagePath: 'assets/images/social/referral_share.png',
           ),
 
           _ReferralStep(
             number: '2',
             title: 'Friends joins',
             description:
-            'Your friend signs up on'
+                'Your friend signs up on'
                 'Allneeda using your link and'
                 'verifies their account.',
-            imagePath:
-            'assets/images/social/referral_friends.png',
+            imagePath: 'assets/images/social/referral_friends.png',
           ),
 
           _ReferralStep(
             number: '3',
             title: 'You both get rewarded',
             description:
-            'You get \$20 into your wallet'
+                'You get \$20 into your wallet'
                 'and your friend gets \$10 as a'
                 'welcome bonus.',
-            imagePath:
-            'assets/images/social/referral_reward.png',
+            imagePath: 'assets/images/social/referral_reward.png',
           ),
         ],
       ),
@@ -167,23 +162,16 @@ class ReferralHowItWorksPage extends StatelessWidget {
   Widget _buildMilestoneCard() {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: 12.w,
-        vertical: 5.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 5.h),
       decoration: BoxDecoration(
         color: _darkCard,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: _border,
-          width: 1,
-        ),
+        border: Border.all(color: _border, width: 1),
       ),
       child: Column(
         children: [
           _MilestoneRow(
-            imagePath:
-            'assets/images/social/referral_friends.png',
+            imagePath: 'assets/images/social/referral_friends.png',
             title: 'Invite 5 friends',
             subtitle: 'Get extra \$10 bonus',
             amount: '\$10',
@@ -192,8 +180,7 @@ class ReferralHowItWorksPage extends StatelessWidget {
           _buildDivider(),
 
           _MilestoneRow(
-            imagePath:
-            'assets/images/social/referral_friends.png',
+            imagePath: 'assets/images/social/referral_friends.png',
             title: 'Invite 20 friends',
             subtitle: 'Get extra \$50 bonus',
             amount: '\$50',
@@ -202,8 +189,7 @@ class ReferralHowItWorksPage extends StatelessWidget {
           _buildDivider(),
 
           _MilestoneRow(
-            imagePath:
-            'assets/images/social/referral_friends.png',
+            imagePath: 'assets/images/social/referral_friends.png',
             title: 'Invite 50 friends',
             subtitle: 'Get extra \$150 bonus',
             amount: '\$150',
@@ -215,14 +201,8 @@ class ReferralHowItWorksPage extends StatelessWidget {
 
   Widget _buildDivider() {
     return Padding(
-      padding: EdgeInsets.only(
-        left: 2.w,
-        right: 2.w,
-      ),
-      child: Container(
-        height: 1,
-        color: const Color(0xff292929),
-      ),
+      padding: EdgeInsets.only(left: 2.w, right: 2.w),
+      child: Container(height: 1, color: const Color(0xff292929)),
     );
   }
 }
@@ -256,7 +236,6 @@ class _ReferralStep extends StatelessWidget {
           // --------------------------------------------------------
           // VERTICAL GRADIENT LINE
           // --------------------------------------------------------
-
           Positioned(
             left: 8.w,
             top: 48.h,
@@ -267,10 +246,7 @@ class _ReferralStep extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xffFF1D73),
-                    Color(0xff3D001B),
-                  ],
+                  colors: [Color(0xffFF1D73), Color(0xff3D001B)],
                 ),
               ),
             ),
@@ -279,7 +255,6 @@ class _ReferralStep extends StatelessWidget {
           // --------------------------------------------------------
           // NUMBER CIRCLE
           // --------------------------------------------------------
-
           Positioned(
             left: 0,
             top: 0,
@@ -289,10 +264,7 @@ class _ReferralStep extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.white,
-                border: Border.all(
-                  color: _pink,
-                  width: 3.w,
-                ),
+                border: Border.all(color: _pink, width: 3.w),
               ),
               child: Center(
                 child: Text(
@@ -311,7 +283,6 @@ class _ReferralStep extends StatelessWidget {
           // --------------------------------------------------------
           // TEXT
           // --------------------------------------------------------
-
           Positioned(
             left: 71.w,
             top: 0,
@@ -349,17 +320,13 @@ class _ReferralStep extends StatelessWidget {
           // --------------------------------------------------------
           // IMAGE
           // --------------------------------------------------------
-
           Positioned(
             right: -2.w,
             top: -7.h,
             child: SizedBox(
               width: 100.w,
               height: 100.w,
-              child: Image.asset(
-                imagePath,
-                fit: BoxFit.contain,
-              ),
+              child: Image.asset(imagePath, fit: BoxFit.contain),
             ),
           ),
         ],
@@ -394,14 +361,10 @@ class _MilestoneRow extends StatelessWidget {
           // --------------------------------------------------------
           // IMAGE
           // --------------------------------------------------------
-
           SizedBox(
             width: 54.w,
             height: 54.w,
-            child: Image.asset(
-              imagePath,
-              fit: BoxFit.contain,
-            ),
+            child: Image.asset(imagePath, fit: BoxFit.contain),
           ),
 
           SizedBox(width: 8.w),
@@ -409,7 +372,6 @@ class _MilestoneRow extends StatelessWidget {
           // --------------------------------------------------------
           // TEXT
           // --------------------------------------------------------
-
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -447,16 +409,12 @@ class _MilestoneRow extends StatelessWidget {
           // --------------------------------------------------------
           // AMOUNT
           // --------------------------------------------------------
-
           ShaderMask(
             shaderCallback: (bounds) {
               return const LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
-                colors: [
-                  Color(0xff318CFF),
-                  Color(0xffB044E5),
-                ],
+                colors: [Color(0xff318CFF), Color(0xffB044E5)],
               ).createShader(bounds);
             },
             child: Text(

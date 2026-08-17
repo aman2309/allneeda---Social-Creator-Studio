@@ -106,17 +106,13 @@ class ApiEndpoints {
   // =========================================================
   // Referral
   // =========================================================
-  static const String referralRewards =
-      'user/api/v2/referral/rewards';
+  static const String referralRewards = 'user/api/v2/referral/rewards';
 
-  static const String referralMyCode =
-      'user/api/v2/referral/my-code';
+  static const String referralMyCode = 'user/api/v2/referral/my-code';
   static const String referralEarningHistory =
       'user/api/v2/referral/earning-history';
 
-  static const String referralLeaderboard =
-      'user/api/v2/referral/leaderboard';
-
+  static const String referralLeaderboard = 'user/api/v2/referral/leaderboard';
 
   // Referral endpoints
   static const String referralScreen = 'user/api/v2/Referral/screen';

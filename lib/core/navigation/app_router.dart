@@ -1637,9 +1637,7 @@ class AppRouter {
         builder: (context, state) {
           final rewards = state.extra as ReferralRewardsModel?;
 
-          return ReferralRewardsPage(
-            rewards: rewards,
-          );
+          return ReferralRewardsPage(rewards: rewards);
         },
       ),
       GoRoute(

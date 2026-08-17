@@ -13,9 +13,7 @@ class ReferralEarningHistoryResponse {
     required this.timestamp,
   });
 
-  factory ReferralEarningHistoryResponse.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory ReferralEarningHistoryResponse.fromJson(Map<String, dynamic> json) {
     final data = json['data'];
 
     return ReferralEarningHistoryResponse(
@@ -23,24 +21,19 @@ class ReferralEarningHistoryResponse {
       message: json['message']?.toString() ?? '',
       data: data is List
           ? data
-          .whereType<Map<String, dynamic>>()
-          .map(
-        ReferralEarningHistoryModel.fromJson,
-      )
-          .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(ReferralEarningHistoryModel.fromJson)
+                .toList()
           : const [],
       pagination: ReferralEarningPagination.fromJson(
         json['pagination'] is Map
-            ? Map<String, dynamic>.from(
-          json['pagination'] as Map,
-        )
+            ? Map<String, dynamic>.from(json['pagination'] as Map)
             : <String, dynamic>{},
       ),
       timestamp: json['timestamp']?.toString() ?? '',
     );
   }
 }
-
 
 class ReferralEarningHistoryModel {
   final String id;
@@ -65,9 +58,7 @@ class ReferralEarningHistoryModel {
     required this.createdAt,
   });
 
-  factory ReferralEarningHistoryModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory ReferralEarningHistoryModel.fromJson(Map<String, dynamic> json) {
     ReferralFriendModel? friend;
 
     final rawFriend = json['friend'];
@@ -83,15 +74,12 @@ class ReferralEarningHistoryModel {
     final rawCreatedAt = json['created_at'];
 
     if (rawCreatedAt != null) {
-      createdAt = DateTime.tryParse(
-        rawCreatedAt.toString(),
-      );
+      createdAt = DateTime.tryParse(rawCreatedAt.toString());
     }
 
     return ReferralEarningHistoryModel(
       id: json['_id']?.toString() ?? '',
-      walletTransactionId:
-      _toInt(json['walletTransaction_id']),
+      walletTransactionId: _toInt(json['walletTransaction_id']),
       type: json['type']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
       status: json['status']?.toString() ?? '',
@@ -107,8 +95,7 @@ class ReferralEarningHistoryModel {
   bool get isMilestone => type == 'milestone';
 
   String get displayTitle {
-    if (friend != null &&
-        friend!.name.trim().isNotEmpty) {
+    if (friend != null && friend!.name.trim().isNotEmpty) {
       return friend!.name;
     }
 
@@ -116,10 +103,7 @@ class ReferralEarningHistoryModel {
   }
 
   String get formattedAmount {
-    final symbol =
-    currency.toUpperCase() == 'USD'
-        ? '\$'
-        : currency;
+    final symbol = currency.toUpperCase() == 'USD' ? '\$' : currency;
 
     return '+$symbol${amount.toStringAsFixed(0)}';
   }
@@ -133,10 +117,7 @@ class ReferralEarningHistoryModel {
       return value.toInt();
     }
 
-    return int.tryParse(
-      value?.toString() ?? '',
-    ) ??
-        0;
+    return int.tryParse(value?.toString() ?? '') ?? 0;
   }
 
   static double _toDouble(dynamic value) {
@@ -148,13 +129,9 @@ class ReferralEarningHistoryModel {
       return value.toDouble();
     }
 
-    return double.tryParse(
-      value?.toString() ?? '',
-    ) ??
-        0.0;
+    return double.tryParse(value?.toString() ?? '') ?? 0.0;
   }
 }
-
 
 class ReferralFriendModel {
   final int userId;
@@ -167,9 +144,7 @@ class ReferralFriendModel {
     required this.image,
   });
 
-  factory ReferralFriendModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory ReferralFriendModel.fromJson(Map<String, dynamic> json) {
     return ReferralFriendModel(
       userId: _toInt(json['user_id']),
       name: json['name']?.toString() ?? '',
@@ -186,13 +161,9 @@ class ReferralFriendModel {
       return value.toInt();
     }
 
-    return int.tryParse(
-      value?.toString() ?? '',
-    ) ??
-        0;
+    return int.tryParse(value?.toString() ?? '') ?? 0;
   }
 }
-
 
 class ReferralEarningPagination {
   final int currentPage;
@@ -211,26 +182,14 @@ class ReferralEarningPagination {
     required this.hasPrevPage,
   });
 
-  factory ReferralEarningPagination.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory ReferralEarningPagination.fromJson(Map<String, dynamic> json) {
     return ReferralEarningPagination(
-      currentPage: _toInt(
-        json['currentPage'],
-      ),
-      totalPages: _toInt(
-        json['totalPages'],
-      ),
-      totalItems: _toInt(
-        json['totalItems'],
-      ),
-      itemsPerPage: _toInt(
-        json['itemsPerPage'],
-      ),
-      hasNextPage:
-      json['hasNextPage'] == true,
-      hasPrevPage:
-      json['hasPrevPage'] == true,
+      currentPage: _toInt(json['currentPage']),
+      totalPages: _toInt(json['totalPages']),
+      totalItems: _toInt(json['totalItems']),
+      itemsPerPage: _toInt(json['itemsPerPage']),
+      hasNextPage: json['hasNextPage'] == true,
+      hasPrevPage: json['hasPrevPage'] == true,
     );
   }
 
@@ -243,9 +202,6 @@ class ReferralEarningPagination {
       return value.toInt();
     }
 
-    return int.tryParse(
-      value?.toString() ?? '',
-    ) ??
-        0;
+    return int.tryParse(value?.toString() ?? '') ?? 0;
   }
 }

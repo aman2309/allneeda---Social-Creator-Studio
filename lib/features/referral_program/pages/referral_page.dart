@@ -40,10 +40,7 @@ class _ReferralPageState extends State<ReferralPage> {
               color: const Color(0xffFF1D73),
               backgroundColor: const Color(0xff111111),
               onRefresh: controller.refreshReferralData,
-              child: _buildBody(
-                context,
-                controller,
-              ),
+              child: _buildBody(context, controller),
             ),
           ),
         );
@@ -51,10 +48,7 @@ class _ReferralPageState extends State<ReferralPage> {
     );
   }
 
-  Widget _buildBody(
-      BuildContext context,
-      ReferralController controller,
-      ) {
+  Widget _buildBody(BuildContext context, ReferralController controller) {
     if (controller.isLoading &&
         controller.rewards == null &&
         controller.referralCode == null) {
@@ -69,20 +63,12 @@ class _ReferralPageState extends State<ReferralPage> {
     if (controller.errorMessage != null &&
         controller.rewards == null &&
         controller.referralCode == null) {
-      return _buildErrorState(
-        context,
-        controller,
-      );
+      return _buildErrorState(context, controller);
     }
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.only(
-        left: 12.w,
-        right: 12.w,
-        top: 4.h,
-        bottom: 40.h,
-      ),
+      padding: EdgeInsets.only(left: 12.w, right: 12.w, top: 4.h, bottom: 40.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -90,9 +76,7 @@ class _ReferralPageState extends State<ReferralPage> {
 
           SizedBox(height: 16.h),
 
-          ReferralHeroSection(
-            rewardAmount: 20,
-          ),
+          ReferralHeroSection(rewardAmount: 20),
 
           // ReferralEarnedCard(
           //   amount: controller.totalEarned,
@@ -107,10 +91,7 @@ class _ReferralPageState extends State<ReferralPage> {
                 return;
               }
 
-              context.push(
-                AppRoutes.referralRewards,
-                extra: rewards,
-              );
+              context.push(AppRoutes.referralRewards, extra: rewards);
             },
             child: ReferralEarnedCard(
               amount: controller.totalEarned,
@@ -142,18 +123,12 @@ class _ReferralPageState extends State<ReferralPage> {
 
           ReferralLinkField(
             link: controller.shareLink,
-            onCopy: () => _copyReferralLink(
-              controller.shareLink,
-            ),
+            onCopy: () => _copyReferralLink(controller.shareLink),
           ),
 
           SizedBox(height: 20.h),
 
-          ReferralInviteButton(
-            onTap: () => _shareReferral(
-              controller,
-            ),
-          ),
+          ReferralInviteButton(onTap: () => _shareReferral(controller)),
 
           SizedBox(height: 10.h),
 
@@ -161,16 +136,13 @@ class _ReferralPageState extends State<ReferralPage> {
 
           SizedBox(height: 20.h),
 
-
           ReferralInfoCard(
             icon: Icons.emoji_events_rounded,
             iconColor: const Color(0xffffc107),
             title: 'Leaderboard',
             subtitle: 'See the referral leaderboard.',
             onTap: () {
-              context.push(
-                AppRoutes.referralLeaderboard,
-              );
+              context.push(AppRoutes.referralLeaderboard);
             },
             useEmojiIcon: true,
           ),
@@ -235,9 +207,7 @@ class _ReferralPageState extends State<ReferralPage> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        context.push(
-          AppRoutes.referralHowItWorks,
-        );
+        context.push(AppRoutes.referralHowItWorks);
       },
       child: Center(
         child: Text(
@@ -251,15 +221,11 @@ class _ReferralPageState extends State<ReferralPage> {
       ),
     );
   }
-  Widget _buildErrorState(
-      BuildContext context,
-      ReferralController controller,
-      ) {
+
+  Widget _buildErrorState(BuildContext context, ReferralController controller) {
     return Center(
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: 30.w,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 30.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -299,10 +265,7 @@ class _ReferralPageState extends State<ReferralPage> {
             GestureDetector(
               onTap: controller.loadReferralData,
               child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 24.w,
-                  vertical: 11.h,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 11.h),
                 decoration: BoxDecoration(
                   color: const Color(0xffFF1D73),
                   borderRadius: BorderRadius.circular(12.r),
@@ -323,36 +286,24 @@ class _ReferralPageState extends State<ReferralPage> {
     );
   }
 
-  Future<void> _copyReferralLink(
-      String link,
-      ) async {
+  Future<void> _copyReferralLink(String link) async {
     if (link.trim().isEmpty) {
-      _showMessage(
-        'Referral link is not available.',
-      );
+      _showMessage('Referral link is not available.');
       return;
     }
 
-    await Clipboard.setData(
-      ClipboardData(text: link),
-    );
+    await Clipboard.setData(ClipboardData(text: link));
 
     if (!mounted) return;
 
-    _showMessage(
-      'Referral link copied.',
-    );
+    _showMessage('Referral link copied.');
   }
 
-  Future<void> _shareReferral(
-      ReferralController controller,
-      ) async {
+  Future<void> _shareReferral(ReferralController controller) async {
     final link = controller.shareLink;
 
     if (link.trim().isEmpty) {
-      _showMessage(
-        'Referral link is not available.',
-      );
+      _showMessage('Referral link is not available.');
       return;
     }
 
@@ -360,15 +311,10 @@ class _ReferralPageState extends State<ReferralPage> {
         ? controller.shareMessage
         : 'Join Allneeda using my referral link and get rewarded!\n\n$link';
 
-    await Share.share(
-      message,
-      subject: controller.shareTitle,
-    );
+    await Share.share(message, subject: controller.shareTitle);
   }
 
-  void _showMessage(
-      String message,
-      ) {
+  void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -376,10 +322,7 @@ class _ReferralPageState extends State<ReferralPage> {
           content: Text(message),
           backgroundColor: const Color(0xff1C1C1E),
           behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.symmetric(
-            horizontal: 20.w,
-            vertical: 16.h,
-          ),
+          margin: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.r),
           ),

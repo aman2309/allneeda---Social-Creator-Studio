@@ -28,8 +28,20 @@ class Face {
 }
 
 /// Stub FaceDetector - use real package on iOS/Android.
+// class FaceDetector {
+//   FaceDetector({required FaceDetectorOptions options}) {
+//     // Keep the same constructor API as the platform implementation.
+//     options;
+//   }
+//
+//   Future<List<Face>> processImage(InputImage image) async => [];
+//
+//   Future<void> close() async {}
+// }
 class FaceDetector {
-  FaceDetector({required FaceDetectorOptions options});
+  FaceDetector({required this.options});
+
+  final FaceDetectorOptions options;
 
   Future<List<Face>> processImage(InputImage image) async => [];
 

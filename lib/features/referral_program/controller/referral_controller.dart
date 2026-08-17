@@ -37,13 +37,9 @@ class ReferralController extends ChangeNotifier {
     } catch (e, stackTrace) {
       errorMessage = e.toString();
 
-      debugPrint(
-        'Referral API Error: $e',
-      );
+      debugPrint('Referral API Error: $e');
 
-      debugPrint(
-        'Referral API StackTrace: $stackTrace',
-      );
+      debugPrint('Referral API StackTrace: $stackTrace');
     } finally {
       isLoading = false;
       notifyListeners();
@@ -67,18 +63,13 @@ class ReferralController extends ChangeNotifier {
     } catch (e, stackTrace) {
       errorMessage = e.toString();
 
-      debugPrint(
-        'Referral Refresh Error: $e',
-      );
+      debugPrint('Referral Refresh Error: $e');
 
-      debugPrint(
-        'Referral Refresh StackTrace: $stackTrace',
-      );
+      debugPrint('Referral Refresh StackTrace: $stackTrace');
 
       notifyListeners();
     }
   }
-
 
   // =========================================================
   // REFERRAL LEADERBOARD
@@ -90,22 +81,17 @@ class ReferralController extends ChangeNotifier {
 
   String? leaderboardErrorMessage;
 
-  List<ReferralLeaderboardUser>
-  referralLeaderboard = [];
+  List<ReferralLeaderboardUser> referralLeaderboard = [];
 
   ReferralLeaderboardMe? referralLeaderboardMe;
 
-  ReferralLeaderboardPagination?
-  referralLeaderboardPagination;
+  ReferralLeaderboardPagination? referralLeaderboardPagination;
 
-  String selectedLeaderboardPeriod =
-      'this_month';
+  String selectedLeaderboardPeriod = 'this_month';
 
   int leaderboardPage = 1;
 
   bool leaderboardHasNextPage = true;
-
-
 
   // =========================================================
   // LOAD LEADERBOARD
@@ -115,19 +101,14 @@ class ReferralController extends ChangeNotifier {
     String? period,
     bool refresh = false,
   }) async {
-    final String requestedPeriod =
-        period ?? selectedLeaderboardPeriod;
+    final String requestedPeriod = period ?? selectedLeaderboardPeriod;
 
-    final bool periodChanged =
-        requestedPeriod !=
-            selectedLeaderboardPeriod;
+    final bool periodChanged = requestedPeriod != selectedLeaderboardPeriod;
 
-    final bool shouldReset =
-        refresh || periodChanged;
+    final bool shouldReset = refresh || periodChanged;
 
     if (shouldReset) {
-      selectedLeaderboardPeriod =
-          requestedPeriod;
+      selectedLeaderboardPeriod = requestedPeriod;
 
       leaderboardPage = 1;
 
@@ -137,8 +118,7 @@ class ReferralController extends ChangeNotifier {
 
       referralLeaderboardMe = null;
 
-      referralLeaderboardPagination =
-      null;
+      referralLeaderboardPagination = null;
 
       leaderboardErrorMessage = null;
     }
@@ -147,19 +127,16 @@ class ReferralController extends ChangeNotifier {
       return;
     }
 
-    if (isLeaderboardLoading ||
-        isLeaderboardPaginationLoading) {
+    if (isLeaderboardLoading || isLeaderboardPaginationLoading) {
       return;
     }
 
-    final bool isFirstPage =
-        leaderboardPage == 1;
+    final bool isFirstPage = leaderboardPage == 1;
 
     if (isFirstPage) {
       isLeaderboardLoading = true;
     } else {
-      isLeaderboardPaginationLoading =
-      true;
+      isLeaderboardPaginationLoading = true;
     }
 
     leaderboardErrorMessage = null;
@@ -167,54 +144,42 @@ class ReferralController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final result =
-      await _repository.getReferralLeaderboard(
-        period:
-        selectedLeaderboardPeriod,
+      final result = await _repository.getReferralLeaderboard(
+        period: selectedLeaderboardPeriod,
         page: leaderboardPage,
         limit: 10,
       );
 
       if (isFirstPage) {
-        referralLeaderboard =
-        List<ReferralLeaderboardUser>.from(
+        referralLeaderboard = List<ReferralLeaderboardUser>.from(
           result.leaderboard,
         );
       } else {
-        referralLeaderboard.addAll(
-          result.leaderboard,
-        );
+        referralLeaderboard.addAll(result.leaderboard);
       }
 
-      referralLeaderboardMe =
-          result.me;
+      referralLeaderboardMe = result.me;
 
-      referralLeaderboardPagination =
-          result.pagination;
+      referralLeaderboardPagination = result.pagination;
 
-      leaderboardHasNextPage =
-          result.pagination.hasNextPage;
+      leaderboardHasNextPage = result.pagination.hasNextPage;
 
       if (leaderboardHasNextPage) {
         leaderboardPage++;
       }
     } catch (e, stackTrace) {
-      leaderboardErrorMessage =
-          e.toString();
+      leaderboardErrorMessage = e.toString();
 
-      debugPrint(
-        'Referral Leaderboard Error: $e',
-      );
+      debugPrint('Referral Leaderboard Error: $e');
 
       debugPrint(
         'Referral Leaderboard StackTrace: '
-            '$stackTrace',
+        '$stackTrace',
       );
     } finally {
       isLeaderboardLoading = false;
 
-      isLeaderboardPaginationLoading =
-      false;
+      isLeaderboardPaginationLoading = false;
 
       notifyListeners();
     }
@@ -224,31 +189,25 @@ class ReferralController extends ChangeNotifier {
   // CHANGE LEADERBOARD PERIOD
   // =========================================================
 
-  Future<void> changeLeaderboardPeriod(
-      String period,
-      ) async {
-    if (period ==
-        selectedLeaderboardPeriod) {
+  Future<void> changeLeaderboardPeriod(String period) async {
+    if (period == selectedLeaderboardPeriod) {
       return;
     }
 
-    await loadReferralLeaderboard(
-      period: period,
-      refresh: true,
-    );
+    await loadReferralLeaderboard(period: period, refresh: true);
   }
 
   // =========================================================
   // REFRESH LEADERBOARD
   // =========================================================
 
-  Future<void> refreshReferralLeaderboard()
-  async {
+  Future<void> refreshReferralLeaderboard() async {
     await loadReferralLeaderboard(
       period: selectedLeaderboardPeriod,
       refresh: true,
     );
   }
+
   /// =========================================================
   /// Helpers
   /// =========================================================

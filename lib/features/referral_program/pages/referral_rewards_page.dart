@@ -7,10 +7,7 @@ import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import '../models/referral_model.dart';
 
 class ReferralRewardsPage extends StatelessWidget {
-  const ReferralRewardsPage({
-    super.key,
-    required this.rewards,
-  });
+  const ReferralRewardsPage({super.key, required this.rewards});
 
   final ReferralRewardsModel? rewards;
 
@@ -19,9 +16,7 @@ class ReferralRewardsPage extends StatelessWidget {
     if (rewards == null) {
       return Scaffold(
         backgroundColor: Colors.black,
-        body: SafeArea(
-          child: _buildEmptyState(context),
-        ),
+        body: SafeArea(child: _buildEmptyState(context)),
       );
     }
 
@@ -124,16 +119,11 @@ class ReferralRewardsPage extends StatelessWidget {
     return Container(
       width: double.infinity,
       height: 88.h,
-      padding: EdgeInsets.symmetric(
-        horizontal: 14.w,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 14.w),
       decoration: BoxDecoration(
         color: const Color(0xff111111),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: const Color(0xff303030),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xff303030), width: 1),
       ),
       child: Row(
         children: [
@@ -175,10 +165,7 @@ class ReferralRewardsPage extends StatelessWidget {
                 SizedBox(height: 6.h),
 
                 Text(
-                  _formatMoney(
-                    rewards!.walletBalance,
-                    rewards!.currency,
-                  ),
+                  _formatMoney(rewards!.walletBalance, rewards!.currency),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodyMedium.copyWith(
@@ -232,10 +219,7 @@ class ReferralRewardsPage extends StatelessWidget {
             Expanded(
               child: _buildSmallStatCard(
                 icon: Icons.credit_card_outlined,
-                value: _formatMoney(
-                  rewards!.withdrawn,
-                  rewards!.currency,
-                ),
+                value: _formatMoney(rewards!.withdrawn, rewards!.currency),
                 label: 'Withdrawn',
               ),
             ),
@@ -245,10 +229,7 @@ class ReferralRewardsPage extends StatelessWidget {
             Expanded(
               child: _buildSmallStatCard(
                 icon: Icons.attach_money_rounded,
-                value: _formatMoney(
-                  rewards!.totalEarned,
-                  rewards!.currency,
-                ),
+                value: _formatMoney(rewards!.totalEarned, rewards!.currency),
                 label: 'Total earned',
               ),
             ),
@@ -265,24 +246,15 @@ class ReferralRewardsPage extends StatelessWidget {
   }) {
     return Container(
       height: 76.h,
-      padding: EdgeInsets.symmetric(
-        horizontal: 14.w,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 14.w),
       decoration: BoxDecoration(
         color: const Color(0xff111111),
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: const Color(0xff303030),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xff303030), width: 1),
       ),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: Colors.white,
-            size: 25.w,
-          ),
+          Icon(icon, color: Colors.white, size: 25.w),
 
           SizedBox(width: 12.w),
 
@@ -348,34 +320,22 @@ class ReferralRewardsPage extends StatelessWidget {
         Container(
           width: double.infinity,
           height: 82.h,
-          padding: EdgeInsets.symmetric(
-            horizontal: 10.w,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 10.w),
           decoration: BoxDecoration(
             color: const Color(0xff111111),
             borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: const Color(0xff303030),
-              width: 1,
-            ),
+            border: Border.all(color: const Color(0xff303030), width: 1),
           ),
           child: Row(
             children: [
               Expanded(
                 child: _buildMonthItem(
                   title: 'Earned',
-                  value: _formatMoney(
-                    month.earned,
-                    rewards!.currency,
-                  ),
+                  value: _formatMoney(month.earned, rewards!.currency),
                 ),
               ),
 
-              Container(
-                width: 1,
-                height: 42.h,
-                color: const Color(0xff292929),
-              ),
+              Container(width: 1, height: 42.h, color: const Color(0xff292929)),
 
               Expanded(
                 child: _buildMonthItem(
@@ -384,19 +344,12 @@ class ReferralRewardsPage extends StatelessWidget {
                 ),
               ),
 
-              Container(
-                width: 1,
-                height: 42.h,
-                color: const Color(0xff292929),
-              ),
+              Container(width: 1, height: 42.h, color: const Color(0xff292929)),
 
               Expanded(
                 child: _buildMonthItem(
                   title: 'Withdrawn',
-                  value: _formatMoney(
-                    month.withdrawn,
-                    rewards!.currency,
-                  ),
+                  value: _formatMoney(month.withdrawn, rewards!.currency),
                 ),
               ),
             ],
@@ -406,10 +359,7 @@ class ReferralRewardsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildMonthItem({
-    required String title,
-    required String value,
-  }) {
+  Widget _buildMonthItem({required String title, required String value}) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -444,22 +394,16 @@ class ReferralRewardsPage extends StatelessWidget {
   // EARNING HISTORY
   // =========================================================
 
-  Widget _buildEarningHistoryCard(
-      BuildContext context,
-      ) {
+  Widget _buildEarningHistoryCard(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        context.push(
-          AppRoutes.referralEarningHistory,
-        );
+        context.push(AppRoutes.referralEarningHistory);
       },
       child: Container(
         width: double.infinity,
         height: 88.h,
-        padding: EdgeInsets.symmetric(
-          horizontal: 14.w,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 14.w),
         decoration: BoxDecoration(
           color: const Color(0xff111111),
           borderRadius: BorderRadius.circular(18.r),
@@ -516,11 +460,7 @@ class ReferralRewardsPage extends StatelessWidget {
               ),
             ),
 
-            Icon(
-              Icons.chevron_right_rounded,
-              color: Colors.white,
-              size: 26.w,
-            ),
+            Icon(Icons.chevron_right_rounded, color: Colors.white, size: 26.w),
           ],
         ),
       ),
@@ -536,11 +476,7 @@ class ReferralRewardsPage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.error_outline_rounded,
-            color: Colors.white54,
-            size: 42.w,
-          ),
+          Icon(Icons.error_outline_rounded, color: Colors.white54, size: 42.w),
 
           SizedBox(height: 12.h),
 
@@ -560,10 +496,7 @@ class ReferralRewardsPage extends StatelessWidget {
               context.pop();
             },
             child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: 22.w,
-                vertical: 11.h,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 11.h),
               decoration: BoxDecoration(
                 color: const Color(0xffFF1D73),
                 borderRadius: BorderRadius.circular(12.r),
@@ -587,10 +520,7 @@ class ReferralRewardsPage extends StatelessWidget {
   // MONEY FORMAT
   // =========================================================
 
-  String _formatMoney(
-      double amount,
-      String currency,
-      ) {
+  String _formatMoney(double amount, String currency) {
     final symbol = currency.toUpperCase() == 'USD'
         ? '\$'
         : '${currency.toUpperCase()} ';

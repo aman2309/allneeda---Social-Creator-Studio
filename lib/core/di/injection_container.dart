@@ -377,7 +377,6 @@ Future<void> init() async {
   // Business Tag feature - Use cases
   sl.registerLazySingleton(() => GetAllBusinessTags(sl()));
 
-
   // Social Reels feature - Data sources
   sl.registerLazySingleton<SocialReelRemoteDataSource>(
     () => SocialReelRemoteDataSourceImpl(sl<DioClient>()),
@@ -634,31 +633,23 @@ Future<void> init() async {
 
   // ================= Stripe Payment =================
 
-// Data Source
+  // Data Source
   sl.registerLazySingleton<StripePaymentRemoteDataSource>(
-        () => StripePaymentRemoteDataSourceImpl(
-      sl<DioClient>(),
-    ),
+    () => StripePaymentRemoteDataSourceImpl(sl<DioClient>()),
   );
 
-// Repository
+  // Repository
   sl.registerLazySingleton<StripePaymentRepository>(
-        () => StripePaymentRepositoryImpl(
-      sl<StripePaymentRemoteDataSource>(),
-    ),
+    () => StripePaymentRepositoryImpl(sl<StripePaymentRemoteDataSource>()),
   );
 
-// Use Cases
+  // Use Cases
   sl.registerLazySingleton<CreateStripePaymentIntent>(
-        () => CreateStripePaymentIntent(
-      sl<StripePaymentRepository>(),
-    ),
+    () => CreateStripePaymentIntent(sl<StripePaymentRepository>()),
   );
 
   sl.registerLazySingleton<ConfirmStripePaymentIntent>(
-        () => ConfirmStripePaymentIntent(
-      sl<StripePaymentRepository>(),
-    ),
+    () => ConfirmStripePaymentIntent(sl<StripePaymentRepository>()),
   );
   // Payment Methods feature - Data sources
   sl.registerLazySingleton<PaymentMethodRemoteDataSource>(
@@ -853,7 +844,9 @@ Future<void> init() async {
   sl.registerLazySingleton(() => UpdateLiveCompositeLayoutUseCase());
   sl.registerLazySingleton(() => StopLiveCompositeRecordingUseCase(sl()));
 
-  sl.registerFactory<SocialMediaLiveProvider>(() => SocialMediaLiveProvider(sl(), sl(), sl(), sl(), sl()));
+  sl.registerFactory<SocialMediaLiveProvider>(
+    () => SocialMediaLiveProvider(sl(), sl(), sl(), sl(), sl()),
+  );
 
   // Live Comment feature
   sl.registerFactory(() => CommentManager(sl(), sl()));
@@ -880,29 +873,19 @@ Future<void> init() async {
     () => LiveGoalProvider(sl<LiveGiftRepository>()),
   );
 
-  sl.registerLazySingleton(
-        () => WalletRepository(sl()),
-  );
+  sl.registerLazySingleton(() => WalletRepository(sl()));
 
-  sl.registerFactory(
-        () => WalletController(sl()),
-  );
-  sl.registerFactory(
-        () => WalletPinController(sl()),
-  );
+  sl.registerFactory(() => WalletController(sl()));
+  sl.registerFactory(() => WalletPinController(sl()));
   // Referral
-  sl.registerLazySingleton<ReferralRepository>(
-        () => ReferralRepository(sl()),
-  );
+  sl.registerLazySingleton<ReferralRepository>(() => ReferralRepository(sl()));
 
   sl.registerFactory<ReferralController>(
-        () => ReferralController(sl<ReferralRepository>()),
+    () => ReferralController(sl<ReferralRepository>()),
   );
 
   sl.registerFactory<ReferralEarningHistoryController>(
-        () => ReferralEarningHistoryController(
-      sl<ReferralRepository>(),
-    ),
+    () => ReferralEarningHistoryController(sl<ReferralRepository>()),
   );
 
   // Search feature - API & Repository

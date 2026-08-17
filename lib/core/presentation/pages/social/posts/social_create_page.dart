@@ -227,7 +227,7 @@ class _SocialCreatePageState extends State<SocialCreatePage>
   // Paged filter selector (swipe by filter, snap by filter)
   late final PageController _filterPageController;
   int _currentFilterIndex = 0;
-  bool _isScrollingFilters = false;
+  final bool _isScrollingFilters = false;
   bool _isApplyingFilterFromScroll = false;
   Timer? _filterPageDebounce;
 

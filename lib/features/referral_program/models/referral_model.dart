@@ -65,9 +65,7 @@ class ReferralThisMonthModel {
     required this.withdrawn,
   });
 
-  factory ReferralThisMonthModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory ReferralThisMonthModel.fromJson(Map<String, dynamic> json) {
     return ReferralThisMonthModel(
       earned: _toDouble(json['earned']),
       joined: _toInt(json['joined']),
@@ -115,14 +113,10 @@ class ReferralCodeModel {
     required this.stats,
   });
 
-  factory ReferralCodeModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory ReferralCodeModel.fromJson(Map<String, dynamic> json) {
     return ReferralCodeModel(
       user: json['user'] is Map
-          ? ReferralUserModel.fromJson(
-        Map<String, dynamic>.from(json['user']),
-      )
+          ? ReferralUserModel.fromJson(Map<String, dynamic>.from(json['user']))
           : null,
       referralCode: json['referralCode']?.toString() ?? '',
       shareLink: json['shareLink']?.toString() ?? '',
@@ -153,9 +147,7 @@ class ReferralUserModel {
     required this.profilePic,
   });
 
-  factory ReferralUserModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory ReferralUserModel.fromJson(Map<String, dynamic> json) {
     return ReferralUserModel(
       id: json['_id']?.toString() ?? '',
       userId: _toInt(json['user_id']),
@@ -187,9 +179,7 @@ class ReferralStatsModel {
     required this.earnedReferrals,
   });
 
-  factory ReferralStatsModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory ReferralStatsModel.fromJson(Map<String, dynamic> json) {
     return ReferralStatsModel(
       totalReferred: _toInt(json['totalReferred']),
       activeReferrals: _toInt(json['activeReferrals']),
