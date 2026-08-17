@@ -122,7 +122,7 @@ dependencies:
 
   # Video Player
   video_player: ^2.8.2
-  ffmpeg_kit_flutter_new: ^4.1.0
+  ffmpeg_kit_flutter_new: ^4.6.2
   
   # Audio Player
   just_audio: ^0.9.36

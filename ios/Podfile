@@ -2,7 +2,9 @@
 # ML Kit Face Detection requires iOS 15.5+
 platform :ios, '15.5'
 
-# ARCoreNanoPbUpdated (ar_flutter_plugin_2) requires Firebase iOS ~> 11.2; FlutterFire plugins honor this.
+# ARCoreNanoPbUpdated (ar_flutter_plugin_2) requires Firebase iOS ~> 11.2.
+# Do not raise this to 12.x: CocoaPods will conflict with ARCore's Firebase/RemoteConfig ~> 11.2.
+# Keep cloud_firestore on 6.2.x — 6.3+ calls [snapshot execution_time], which 11.2 does not have.
 $FirebaseSDKVersion = '11.2.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
@@ -13,6 +15,8 @@ project 'Runner', {
   'Profile' => :release,
   'Release' => :release,
 }
+
+require 'fileutils'
 
 def flutter_root
   generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
@@ -44,10 +48,275 @@ end
 
 $iOSVersion = '15.5'
 
+# cloud_firestore 6.7 calls [snapshot execution_time], which exists only on
+# Firebase iOS 12+. This app must stay on 11.2 for ARCore Cloud Anchors.
+def patch_firestore_execution_time_for_firebase_11
+  plugin_m = File.join(
+    __dir__,
+    '.symlinks/plugins/cloud_firestore/ios/cloud_firestore/Sources/cloud_firestore/FLTFirebaseFirestorePlugin.m',
+  )
+  unless File.exist?(plugin_m)
+    Pod::UI.warn "Skipping Firestore patch; missing #{plugin_m}"
+    return
+  end
+
+  contents = File.read(plugin_m)
+  old = 'FLTPipelineTimestampToMs([snapshot execution_time])'
+  new = 'FLTPipelineTimestampToMs([snapshot valueForKey:@"execution_time"])'
+  return if contents.include?(new) && !contents.include?(old)
+
+  unless contents.include?(old)
+    Pod::UI.warn "Skipping Firestore patch; selector call not found in #{plugin_m}"
+    return
+  end
+
+  File.write(plugin_m, contents.sub(old, new))
+  Pod::UI.puts "Patched cloud_firestore execution_time for Firebase iOS 11.2"
+end
+
+def deepar_vendor_framework
+  File.join(__dir__, '.symlinks/plugins/deepar_flutter_plus/ios/DeepAR.framework')
+end
+
+def deepar_stub_root
+  File.join(__dir__, 'SimulatorFrameworks')
+end
+
+def deepar_stub_framework
+  File.join(deepar_stub_root, 'DeepAR.framework')
+end
+
+# DeepAR.framework from the plugin is an iphoneos-only dylib. Build a matching
+# iphonesimulator stub so -framework DeepAR can still link on the simulator.
+def build_deepar_simulator_stub
+  src = File.join(deepar_stub_root, 'DeepARStub.m')
+  real_fw = deepar_vendor_framework
+  stub_fw = deepar_stub_framework
+  binary = File.join(stub_fw, 'DeepAR')
+
+  unless File.exist?(src)
+    Pod::UI.warn "DeepAR simulator stub source missing: #{src}"
+    return
+  end
+  unless File.directory?(real_fw)
+    Pod::UI.warn "DeepAR vendor framework missing: #{real_fw}"
+    return
+  end
+
+  FileUtils.mkdir_p(File.join(stub_fw, 'Headers'))
+  FileUtils.mkdir_p(File.join(stub_fw, 'Modules'))
+  FileUtils.rm_rf(Dir[File.join(stub_fw, 'Headers', '*')])
+  FileUtils.cp_r(Dir[File.join(real_fw, 'Headers', '*')], File.join(stub_fw, 'Headers'))
+  FileUtils.cp(File.join(real_fw, 'Modules', 'module.modulemap'), File.join(stub_fw, 'Modules'))
+  FileUtils.cp(File.join(real_fw, 'Info.plist'), stub_fw)
+
+  sdk = `xcrun --sdk iphonesimulator --show-sdk-path`.strip
+  command = [
+    'xcrun', 'clang', '-dynamiclib',
+    '-arch', 'arm64',
+    '-isysroot', sdk,
+    '-mios-simulator-version-min=15.5',
+    '-fobjc-arc',
+    '-framework', 'Foundation',
+    '-framework', 'UIKit',
+    '-framework', 'AVFoundation',
+    '-install_name', '@rpath/DeepAR.framework/DeepAR',
+    '-o', binary,
+    src,
+  ]
+  unless system(*command)
+    raise 'Failed to build DeepAR simulator stub'
+  end
+  Pod::UI.puts 'Built DeepAR.framework stub for iphonesimulator'
+end
+
+def strip_sdk_conditioned_deepar_lines(text)
+  text.lines.reject { |line|
+    line.start_with?('OTHER_LDFLAGS[sdk=iphone') ||
+      line.start_with?('FRAMEWORK_SEARCH_PATHS[sdk=iphone')
+  }.join
+end
+
+# Point simulator builds at the stub framework and keep the vendor dylib on device.
+def configure_deepar_search_paths(installer)
+  vendor_search = '"${PODS_ROOT}/../.symlinks/plugins/deepar_flutter_plus/ios"'
+  stub_search = '"${PODS_ROOT}/../SimulatorFrameworks"'
+  extras = <<~XC
+
+    FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*] = $(inherited) #{vendor_search}
+    FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*] = $(inherited) #{stub_search}
+  XC
+
+  pattern = File.join(
+    installer.sandbox.root,
+    'Target Support Files',
+    '{Pods-Runner,deepar_flutter_plus}',
+    '*.xcconfig',
+  )
+  Dir.glob(pattern).each do |path|
+    text = File.read(path)
+    next unless text.include?('FRAMEWORK_SEARCH_PATHS')
+    text = strip_sdk_conditioned_deepar_lines(text)
+    text.gsub!(/\s*"\$\{PODS_ROOT\}\/\.\.\/\.symlinks\/plugins\/deepar_flutter_plus\/ios"/, '')
+    File.write(path, text.rstrip + extras)
+  end
+end
+
+def embed_deepar_stub_on_simulator(installer)
+  script = File.join(
+    installer.sandbox.root,
+    'Target Support Files/Pods-Runner/Pods-Runner-frameworks.sh',
+  )
+  return unless File.exist?(script)
+
+  contents = File.read(script)
+  marker = 'Embedding DeepAR simulator stub'
+  return if contents.include?(marker)
+
+  contents.gsub!(
+    'install_framework "${PODS_ROOT}/../.symlinks/plugins/deepar_flutter_plus/ios/DeepAR.framework"',
+    <<~BASH.strip,
+      if [[ "${PLATFORM_NAME:-}" == "iphonesimulator" ]]; then
+        echo "Embedding DeepAR simulator stub"
+        install_framework "${PODS_ROOT}/../SimulatorFrameworks/DeepAR.framework"
+      else
+        install_framework "${PODS_ROOT}/../.symlinks/plugins/deepar_flutter_plus/ios/DeepAR.framework"
+      fi
+    BASH
+  )
+  File.write(script, contents)
+end
+
+def wrap_mlkit_source_for_simulator(path, stub)
+  marker = 'ALLNEEDA_MLKIT_SIMULATOR_STUB'
+  unless File.exist?(path)
+    Pod::UI.warn "Skipping ML Kit simulator stub; missing #{path}"
+    return
+  end
+
+  contents = File.read(path)
+  return if contents.include?(marker)
+
+  File.write(path, <<~OBJC)
+    #import <TargetConditionals.h>
+    // #{marker}
+    #if TARGET_OS_SIMULATOR
+    #{stub}
+    #else
+    #{contents.rstrip}
+    #endif
+  OBJC
+  Pod::UI.puts "Stubbed #{File.basename(path)} for iphonesimulator"
+end
+
+# Google ML Kit ships arm64 device slices only. Apple Silicon simulators cannot
+# link them (especially with -ObjC). Keep headers for compile, skip the binaries
+# on simulator, and stub the plugin implementations.
+def patch_mlkit_plugins_for_simulator
+  wrap_mlkit_source_for_simulator(
+    File.join(__dir__, '.symlinks/plugins/google_mlkit_face_detection/ios/Classes/GoogleMlKitFaceDetectionPlugin.m'),
+    <<~'OBJC'
+      #import "GoogleMlKitFaceDetectionPlugin.h"
+
+      @implementation GoogleMlKitFaceDetectionPlugin
+      + (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar {
+        FlutterMethodChannel *channel =
+            [FlutterMethodChannel methodChannelWithName:@"google_mlkit_face_detector"
+                                        binaryMessenger:[registrar messenger]];
+        GoogleMlKitFaceDetectionPlugin *instance = [[GoogleMlKitFaceDetectionPlugin alloc] init];
+        [registrar addMethodCallDelegate:instance channel:channel];
+      }
+
+      - (void)handleMethodCall:(FlutterMethodCall *)call result:(FlutterResult)result {
+        if ([call.method isEqualToString:@"vision#startFaceDetector"]) {
+          result(@[]);
+        } else if ([call.method isEqualToString:@"vision#closeFaceDetector"]) {
+          result(nil);
+        } else {
+          result(FlutterMethodNotImplemented);
+        }
+      }
+      @end
+    OBJC
+  )
+
+  wrap_mlkit_source_for_simulator(
+    File.join(__dir__, '.symlinks/plugins/google_mlkit_commons/ios/Classes/MLKVisionImage+FlutterPlugin.m'),
+    <<~'OBJC'
+      // ML Kit vendor libs are device-only; skip the VisionImage category on simulator.
+    OBJC
+  )
+
+  wrap_mlkit_source_for_simulator(
+    File.join(__dir__, '.symlinks/plugins/google_mlkit_commons/ios/Classes/GenericModelManager.m'),
+    <<~'OBJC'
+      #import "GenericModelManager.h"
+
+      @implementation GenericModelManager
+      - (void)manageModel:(id)model call:(FlutterMethodCall *)call result:(FlutterResult)result {
+        result(@"error");
+      }
+      @end
+    OBJC
+  )
+end
+
+def without_mlkit_ldflags(flags)
+  %w[MLImage MLKitCommon MLKitVision MLKitFaceDetection].each do |name|
+    flags = flags.gsub(/-framework\s+"#{Regexp.escape(name)}"/, '')
+  end
+  flags.gsub(/\s+/, ' ').strip
+end
+
+def strip_mlkit_from_simulator_ldflags(installer)
+  Dir.glob(File.join(installer.sandbox.root, 'Target Support Files/Pods-Runner/Pods-Runner.*.xcconfig')).each do |path|
+    text = File.read(path)
+    next unless text.include?('-framework "MLImage"')
+
+    text = text.lines.reject { |line|
+      line.start_with?('OTHER_LDFLAGS[sdk=iphoneos*]') ||
+        line.start_with?('OTHER_LDFLAGS[sdk=iphonesimulator*]')
+    }.join
+
+    ldflags_line = text.lines.find { |line| line.start_with?('OTHER_LDFLAGS =') }
+    next unless ldflags_line
+
+    flags = ldflags_line.sub(/^OTHER_LDFLAGS\s*=\s*/, '').strip
+    simulator_flags = without_mlkit_ldflags(flags)
+    text.sub!(/^OTHER_LDFLAGS = .*$/, "OTHER_LDFLAGS = #{simulator_flags}")
+
+    extras = <<~XC
+
+      OTHER_LDFLAGS[sdk=iphoneos*] = $(inherited) -framework "MLImage" -framework "MLKitCommon" -framework "MLKitVision" -framework "MLKitFaceDetection"
+      OTHER_LDFLAGS[sdk=iphonesimulator*] = #{simulator_flags}
+    XC
+    File.write(path, text.rstrip + extras)
+  end
+end
+
 post_install do |installer|
+  patch_firestore_execution_time_for_firebase_11
+
   installer.pods_project.build_configurations.each do |config|
     config.build_settings["EXCLUDED_ARCHS[sdk=*]"] = "armv7"
     config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = $iOSVersion
+    excluded = config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]']
+    if excluded.is_a?(String) && excluded.include?('arm64')
+      config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] =
+        excluded.gsub(/\barm64\b/, '').gsub(/\s+/, ' ').strip
+    end
+  end
+
+  installer.aggregate_targets.each do |aggregate_target|
+    aggregate_target.xcconfigs.each do |config_name, config_file|
+      excluded = config_file.attributes['EXCLUDED_ARCHS[sdk=iphonesimulator*]']
+      next unless excluded.is_a?(String) && excluded.include?('arm64')
+
+      config_file.attributes['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] =
+        excluded.gsub(/\barm64\b/, '').gsub(/\s+/, ' ').strip
+      xcconfig_path = aggregate_target.xcconfig_path(config_name)
+      config_file.save_as(xcconfig_path) if xcconfig_path
+    end
   end
 
   installer.pods_project.targets.each do |target|
@@ -56,6 +325,13 @@ post_install do |installer|
     target.build_configurations.each do |config|
       if Gem::Version.new($iOSVersion) > Gem::Version.new(config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'])
         config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = $iOSVersion
+      end
+
+      # Apple Silicon / Xcode 26 simulators are arm64. Do not exclude it.
+      excluded = config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]']
+      if excluded.is_a?(String) && excluded.include?('arm64')
+        config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] =
+          excluded.gsub(/\barm64\b/, '').gsub(/\s+/, ' ').strip
       end
     end
 
@@ -121,5 +397,13 @@ post_install do |installer|
       ]
     end
   end
+
+  # After CocoaPods writes xcconfigs — sdk-qualified keys are dropped by
+  # Xcodeproj save_as, so patch the files on disk last.
+  build_deepar_simulator_stub
+  configure_deepar_search_paths(installer)
+  embed_deepar_stub_on_simulator(installer)
+  patch_mlkit_plugins_for_simulator
+  strip_mlkit_from_simulator_ldflags(installer)
 end
 

@@ -1,2 +1,7 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
 #include "Generated.xcconfig"
+// Generated.xcconfig excludes arm64 for the simulator (Intel-only). iPhone 17
+// simulators on Apple Silicon are arm64-only, so do not exclude it.
+EXCLUDED_ARCHS[sdk=iphonesimulator*]=i386
+// Vendor DeepAR.framework is iphoneos-only. Simulator builds must find the stub first.
+FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*] = $(PODS_ROOT)/../SimulatorFrameworks $(inherited)
