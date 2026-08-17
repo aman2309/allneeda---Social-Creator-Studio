@@ -46,6 +46,13 @@ class SocialLiveViewingPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.black,
+      // LiveViewerWidget owns its own keyboard-avoidance for its comment
+      // bar (it animates that bar's position directly instead of relying
+      // on a Scaffold resize). Leaving this outer Scaffold's default resize
+      // on would shrink/relayout the whole live view on every keystroke —
+      // on-screen keyboards change height slightly as their suggestion
+      // strip updates — producing a visible blink while typing.
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
         top: false, // Live content usually goes behind status bar
         child: LiveViewerWidget(

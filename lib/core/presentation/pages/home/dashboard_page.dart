@@ -1171,6 +1171,15 @@ class _DashboardPageState extends State<DashboardPage>
 
         return Scaffold(
           backgroundColor: Colors.black,
+          // The Live tab is edge-to-edge and owns its own keyboard-avoidance
+          // around its comment field (see LiveViewerWidget). Leaving this
+          // shared Scaffold's default resize on for that tab shrinks the
+          // whole Live viewport on every keystroke (the on-screen keyboard's
+          // suggestion strip changes height slightly per key), repeatedly
+          // relaying out the video/PageView underneath and producing a
+          // visible blink while typing. Every other tab keeps the normal
+          // resize behavior.
+          resizeToAvoidBottomInset: _selectedTabIndex != 6,
           body: SafeArea(
             top: true,
             bottom: false,

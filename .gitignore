@@ -165,3 +165,6 @@ app.*.symbols
 .gclient_previous_sync_commits
 *.zip
 nul
+
+# FVM Version Cache
+.fvm/

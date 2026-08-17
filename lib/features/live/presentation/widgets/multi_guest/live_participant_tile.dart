@@ -8,7 +8,7 @@ import 'package:mr_amani_customer_app/features/live/domain/entities/live_partici
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:provider/provider.dart';
 
-class LiveParticipantTile extends StatelessWidget {
+class LiveParticipantTile extends StatefulWidget {
   final LiveParticipant participant;
   final RtcEngine engine;
   final bool isLocal;
@@ -19,6 +19,12 @@ class LiveParticipantTile extends StatelessWidget {
   /// (used when this participant is the only one live).
   final bool cardStyle;
 
+  /// Show only the co-host's first name instead of their full display
+  /// name. Used by the 2-person stacked layout, where the tile is
+  /// full-width and a shorter label reads cleaner; other grid
+  /// arrangements keep showing the full name.
+  final bool useFirstNameOnly;
+
   const LiveParticipantTile({
     super.key,
     required this.participant,
@@ -26,7 +32,60 @@ class LiveParticipantTile extends StatelessWidget {
     required this.isLocal,
     required this.channelName,
     this.cardStyle = true,
+    this.useFirstNameOnly = false,
   });
+
+  @override
+  State<LiveParticipantTile> createState() => _LiveParticipantTileState();
+}
+
+class _LiveParticipantTileState extends State<LiveParticipantTile> {
+  // The parent grid rebuilds a brand-new LiveParticipantTile on every
+  // SocialMediaLiveProvider notification (viewer-count polling, gift goals,
+  // socket pings, a keyboard-triggered MediaQuery rebuild, etc), and — since
+  // this widget used to be stateless — that reconstructed a brand-new
+  // AgoraVideoView/VideoViewController every single time via _buildVideo().
+  // Each new controller tears down and recreates the native video texture,
+  // which is the visible black-flash/flicker viewers saw on totally
+  // unrelated interactions (see the Agora single-video-view note: never
+  // mint a second AgoraVideoView for the same uid). Caching the built video
+  // widget here and only rebuilding it when the stream identity actually
+  // changes keeps the same controller/texture alive across those rebuilds.
+  Widget? _videoWidget;
+
+  // Agora's VideoViewController.remote(...) asserts uid != 0 the moment
+  // it's constructed — before the widget is even mounted — so a remote
+  // tile whose real agoraUid hasn't arrived yet (e.g. a just-invited
+  // co-host, mid-promotion, before the socket broadcasts their assigned
+  // uid to other viewers) must never reach _buildVideo() at all. The
+  // local tile has no such constraint (its canvas uid is always the
+  // fixed sentinel 0 meaning "local").
+  bool get _canBuildVideo => widget.isLocal || widget.participant.agoraUid > 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_canBuildVideo) {
+      _videoWidget = _buildVideo();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant LiveParticipantTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_canBuildVideo) {
+      _videoWidget = null;
+      return;
+    }
+    final wasEligible = oldWidget.isLocal || oldWidget.participant.agoraUid > 0;
+    if (!wasEligible ||
+        oldWidget.engine != widget.engine ||
+        oldWidget.isLocal != widget.isLocal ||
+        oldWidget.channelName != widget.channelName ||
+        oldWidget.participant.agoraUid != widget.participant.agoraUid) {
+      _videoWidget = _buildVideo();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,10 +100,11 @@ class LiveParticipantTile extends StatelessWidget {
         (p) => p.role == LiveParticipantRole.host && !p.isCameraEnabled,
       ),
       builder: (context, isHostPaused, _) {
+        final participant = widget.participant;
         final canRenderVideo =
             participant.isVideoAvailable &&
             participant.isCameraEnabled &&
-            (isLocal || participant.agoraUid > 0);
+            (widget.isLocal || participant.agoraUid > 0);
         final isSelfPaused =
             participant.role == LiveParticipantRole.host &&
             !participant.isCameraEnabled;
@@ -60,7 +120,7 @@ class LiveParticipantTile extends StatelessWidget {
         final showSpeakingIndicator =
             participant.isSpeaking && !participant.isMicrophoneMuted;
 
-        final borderRadius = cardStyle
+        final borderRadius = widget.cardStyle
             ? BorderRadius.circular(12.r)
             : BorderRadius.zero;
 
@@ -80,8 +140,8 @@ class LiveParticipantTile extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 // Video
-                if (canRenderVideo)
-                  _buildVideo()
+                if (canRenderVideo && _videoWidget != null)
+                  _videoWidget!
                 else
                   _buildPlaceholder(showPausedOverlay),
 
@@ -139,10 +199,10 @@ class LiveParticipantTile extends StatelessWidget {
   }
 
   Widget _buildVideo() {
-    if (isLocal) {
+    if (widget.isLocal) {
       return AgoraVideoView(
         controller: VideoViewController(
-          rtcEngine: engine,
+          rtcEngine: widget.engine,
           canvas: const VideoCanvas(
             uid: 0,
             renderMode: RenderModeType.renderModeHidden,
@@ -157,18 +217,19 @@ class LiveParticipantTile extends StatelessWidget {
     } else {
       return AgoraVideoView(
         controller: VideoViewController.remote(
-          rtcEngine: engine,
+          rtcEngine: widget.engine,
           canvas: VideoCanvas(
-            uid: participant.agoraUid,
+            uid: widget.participant.agoraUid,
             renderMode: RenderModeType.renderModeHidden,
           ),
-          connection: RtcConnection(channelId: channelName),
+          connection: RtcConnection(channelId: widget.channelName),
         ),
       );
     }
   }
 
   Widget _buildPlaceholder(bool isPaused) {
+    final participant = widget.participant;
     return Container(
       color: const Color(0xFF2A2A2A),
       child: Stack(
@@ -210,8 +271,8 @@ class LiveParticipantTile extends StatelessWidget {
   }
 
   Widget _buildInitials() {
-    final initials = participant.displayName.isNotEmpty
-        ? participant.displayName[0].toUpperCase()
+    final initials = widget.participant.displayName.isNotEmpty
+        ? widget.participant.displayName[0].toUpperCase()
         : '?';
     return Text(
       initials,
@@ -229,6 +290,7 @@ class LiveParticipantTile extends StatelessWidget {
   /// polished frosted pill with their name, since that identity isn't
   /// shown anywhere else on screen.
   Widget _buildNameOverlay() {
+    final participant = widget.participant;
     final isHost = participant.role == LiveParticipantRole.host;
 
     if (isHost) {
@@ -238,9 +300,10 @@ class LiveParticipantTile extends StatelessWidget {
       );
     }
 
-    final name = participant.displayName.isNotEmpty
+    final fullName = participant.displayName.isNotEmpty
         ? participant.displayName
         : 'Co-host';
+    final name = widget.useFirstNameOnly ? _firstNameOf(fullName) : fullName;
 
     return Align(
       alignment: Alignment.centerLeft,
@@ -293,6 +356,12 @@ class LiveParticipantTile extends StatelessWidget {
         },
       ),
     );
+  }
+
+  String _firstNameOf(String name) {
+    final trimmed = name.trim();
+    final spaceIndex = trimmed.indexOf(' ');
+    return spaceIndex == -1 ? trimmed : trimmed.substring(0, spaceIndex);
   }
 
   Widget _buildMutedIndicator() {

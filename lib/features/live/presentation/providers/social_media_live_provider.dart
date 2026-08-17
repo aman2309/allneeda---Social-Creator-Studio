@@ -467,6 +467,27 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   List<SocialMediaLive> get liveStreams => _liveStreams;
   bool get hasMore => _hasMore;
 
+  /// Flips `isFollowedByMe` on every cached live stream created by [hostId]
+  /// after a successful follow/unfollow elsewhere (e.g. the live viewer's
+  /// own Follow button). Without this, `isFollowedByMe` only reflects the
+  /// value from the last list fetch, so a card rebuild (feed scroll,
+  /// pull-to-refresh) would show "Follow" again right after the user just
+  /// followed the host.
+  void updateHostFollowedState(String hostId, bool isFollowed) {
+    bool changed = false;
+    for (var i = 0; i < _liveStreams.length; i++) {
+      final createdBy = _liveStreams[i].createdBy;
+      final matches =
+          createdBy != null &&
+          (createdBy.id == hostId || createdBy.userId.toString() == hostId);
+      if (matches && _liveStreams[i].isFollowedByMe != isFollowed) {
+        _liveStreams[i] = _liveStreams[i].copyWith(isFollowedByMe: isFollowed);
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
+  }
+
   /// True when the current/last join attempt was rejected by the live's
   /// privacy setting (REST 403 or socket `LIVE_ACCESS_DENIED`), as opposed
   /// to a generic failure or the live simply having ended.
@@ -1186,6 +1207,18 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   }
 
   void _updateParticipantFromEvent(LiveCoHostJoinedEvent event) {
+    // agoraUid 0 is the reserved "local" sentinel (used as the map key for
+    // whichever participant is this device's own host/co-host). A payload
+    // missing agoraUid parses to 0 (see LiveCoHostJoinedEvent.fromJson), so
+    // without this guard a malformed event would silently overwrite the
+    // local participant's own tile with a remote co-host's data.
+    if (event.agoraUid <= 0) {
+      debugPrint(
+        '[LIVE_PROVIDER][PARTICIPANT_UPDATE_IGNORED] invalid agoraUid=${event.agoraUid} '
+        'userId=${event.userId}',
+      );
+      return;
+    }
     debugPrint(
       '[LIVE_PROVIDER][PARTICIPANT_UPDATE] userId=${event.userId} role=${event.role} seat=${event.seatIndex}',
     );
@@ -1263,7 +1296,14 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
   void _reconcileParticipants(List<LiveCoHostJoinedEvent> snapshot) {
     bool changed = false;
-    final Set<int> snapshotUids = snapshot.map((e) => e.agoraUid).toSet();
+    // See _updateParticipantFromEvent: agoraUid 0 is the reserved "local"
+    // sentinel, so a snapshot entry that parsed to 0 (missing/invalid
+    // agoraUid in the payload) must never be treated as a real remote
+    // participant — it would collide with and overwrite the local tile.
+    final Set<int> snapshotUids = snapshot
+        .where((e) => e.agoraUid > 0)
+        .map((e) => e.agoraUid)
+        .toSet();
 
     // 1. Remove participants that are NOT in the snapshot and NOT local
     final toRemove = _participants.keys
@@ -1285,6 +1325,12 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
     // 2. Add or update participants from snapshot
     for (var event in snapshot) {
+      if (event.agoraUid <= 0) {
+        debugPrint(
+          '[LIVE_PROVIDER][RECONCILE_SKIPPED] invalid agoraUid userId=${event.userId}',
+        );
+        continue;
+      }
       final existing = _participants[event.agoraUid];
       if (_rtcOfflineParticipantUids.contains(event.agoraUid)) {
         // A delayed/stale socket snapshot must not turn an Agora-offline
@@ -1542,6 +1588,12 @@ class SocialMediaLiveProvider extends ChangeNotifier {
         '[LIVE_SESSION][COHOST_REMOVE_REQUEST] liveId=$liveMongoId target=$userId',
       );
       await _repository.removeCohost(liveId: liveMongoId, userId: userId);
+      // Don't wait for the backend's `live:cohost-removed` socket echo to
+      // reach this same device before clearing the tile — some backend
+      // configurations only broadcast that event to the *other* sockets in
+      // the room, leaving the host's own grid/audio on a stale participant
+      // until an unrelated snapshot happened to reconcile it away.
+      _removeParticipantByUserId(userId);
       return true;
     } catch (e) {
       debugPrint('[LIVE_SESSION][COHOST_REMOVE_FAILED] error=$e');

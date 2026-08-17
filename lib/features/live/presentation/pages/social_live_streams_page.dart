@@ -93,19 +93,19 @@ class _SocialLiveStreamsPageState extends State<SocialLiveStreamsPage> {
     // But since we're using Provider, we'll just let the user pull to refresh or wait for next fetch.
   }
 
+  /// Fired by `LiveViewerWidget` only *after* its own Follow button has
+  /// already called the follow API successfully — this is side-effect-only
+  /// (syncing other screens' caches), not a second follow request.
   Future<void> _handleFollowHost(String hostId) async {
     final friendProvider = context.read<FriendRequestProvider>();
     final reelProvider = context.read<SocialReelProvider>();
-    final success = await friendProvider.sendRequest(hostId);
-    if (!mounted) return;
+    final liveProvider = context.read<SocialMediaLiveProvider>();
 
-    final alreadySent = friendProvider.isFriendRequestAlreadySent;
-    if (success || alreadySent) {
-      reelProvider.updateCreatorFollowed(hostId, true);
-      await friendProvider.refreshFriends();
-      if (!mounted) return;
-      setState(() {});
-    }
+    liveProvider.updateHostFollowedState(hostId, true);
+    reelProvider.updateCreatorFollowed(hostId, true);
+    await friendProvider.refreshFriends();
+    if (!mounted) return;
+    setState(() {});
   }
 
   @override

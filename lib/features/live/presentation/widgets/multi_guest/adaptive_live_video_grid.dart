@@ -12,7 +12,8 @@ import 'live_participant_tile.dart';
 /// (host + guests + open "+ Request" seats) selects one of several fixed
 /// arrangements, matching a design reference rather than one smooth
 /// formula:
-/// - 2, 3, 4, 6: host on the left (62.5% width), guests stacked in a
+/// - 2: host on top, co-host on bottom, each getting half the height.
+/// - 3, 4, 6: host on the left (62.5% width), guests stacked in a
 ///   single column on the right.
 /// - 5, 7: host alone across the top, guests filling a 2- or 3-column
 ///   grid below.
@@ -93,8 +94,15 @@ class AdaptiveLiveVideoGrid extends StatelessWidget {
         ? 0
         : (maxTotalSeats - realCount).clamp(0, maxGuestSlots);
 
+    // Exactly one co-host alongside the host gets its own stacked layout
+    // (below), where the co-host tile shows a first-name label instead of
+    // the compact pill used everywhere else — the tile is full-width there
+    // so a name reads more like a caption than a badge.
+    final isDuo = sortedParticipants.length == 2;
+
     final cells = <Widget>[
-      for (final p in sortedParticipants) _buildTile(p),
+      for (var i = 0; i < sortedParticipants.length; i++)
+        _buildTile(sortedParticipants[i], useFirstNameOnly: isDuo && i == 1),
       for (var i = 0; i < openSeats; i++)
         LiveOpenSeatTile(onTap: onRequestSeatTap),
     ];
@@ -102,14 +110,29 @@ class AdaptiveLiveVideoGrid extends StatelessWidget {
     // Per the confirmed design reference, layout doesn't scale as one
     // smooth progression — 5 and 7 total participants each get a
     // "host-on-top + grid below" treatment instead of continuing the
-    // side rail, while 2, 3, 4, and 6 use the rail and 8-9-10 keep their
-    // existing arrangements untouched.
+    // side rail, while 3, 4, and 6 use the rail and 8-9-10 keep their
+    // existing arrangements untouched. Exactly 2 total seats (host + one
+    // co-host, or host + one open seat) stack top/bottom instead.
     final totalSeats = cells.length;
+    if (totalSeats == 2) return _buildDuoStackedLayout(cells);
     if (totalSeats == 5) return _buildHostTopGrid(cells, columns: 2);
     if (totalSeats <= 6) return _buildRailLayout(cells, railColumns: 1);
     if (totalSeats == 7) return _buildHostTopGrid(cells, columns: 3);
     if (totalSeats <= 9) return _buildRailLayout(cells, railColumns: 2);
     return _buildDualHostGrid(cells);
+  }
+
+  /// Host on top, co-host on bottom, each getting half the available
+  /// height. Used only when there are exactly 2 total seats — every other
+  /// count keeps its existing rail/grid treatment untouched.
+  Widget _buildDuoStackedLayout(List<Widget> cells) {
+    return Column(
+      children: [
+        Expanded(child: cells[0]),
+        SizedBox(height: _gap.h),
+        Expanded(child: cells[1]),
+      ],
+    );
   }
 
   /// Host large on the left; the rest stacked in a rail of 1 or 2 columns
@@ -205,13 +228,19 @@ class AdaptiveLiveVideoGrid extends StatelessWidget {
     );
   }
 
-  Widget _buildTile(LiveParticipant p, {bool cardStyle = true}) {
+  Widget _buildTile(
+    LiveParticipant p, {
+    bool cardStyle = true,
+    bool useFirstNameOnly = false,
+  }) {
     return LiveParticipantTile(
+      key: ValueKey('participant_tile_${p.agoraUid}'),
       participant: p,
       engine: engine,
       isLocal: p.agoraUid == localUid,
       channelName: channelName,
       cardStyle: cardStyle,
+      useFirstNameOnly: useFirstNameOnly,
     );
   }
 }

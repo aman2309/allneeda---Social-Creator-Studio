@@ -290,8 +290,23 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
       }
 
       // Sync Agora UIDs with provider participant registry
-      for (final uid in _liveStreamingService.remoteUids) {
+      final currentRemoteUids = _liveStreamingService.remoteUids.toSet();
+      for (final uid in currentRemoteUids) {
         provider.onAgoraUserJoined(uid);
+      }
+
+      // Agora's own onUserOffline already drops a departed co-host from
+      // remoteUids, but nothing forwarded that to the participant registry
+      // on the host's device — it relied solely on the backend's
+      // cohost-removed/left socket echo, which left a stale tile (and
+      // audible audio) whenever that echo was lost or delayed.
+      final staleCoHostUids = provider.participants
+          .where((p) => p.role == LiveParticipantRole.coHost && p.agoraUid != 0)
+          .map((p) => p.agoraUid)
+          .where((uid) => !currentRemoteUids.contains(uid))
+          .toList();
+      for (final uid in staleCoHostUids) {
+        provider.onAgoraUserOffline(uid);
       }
 
       if (!_liveStreamingService.isStreaming) {
@@ -409,12 +424,26 @@ class _SocialLiveWithVideoViewState extends State<SocialLiveWithVideoView>
   Widget build(BuildContext context) {
     return Selector<
       SocialMediaLiveProvider,
-      (LiveSessionStatus, List<LiveParticipant>)
+      (LiveSessionStatus, List<LiveParticipant>, int)
     >(
-      selector: (_, provider) =>
-          (provider.sessionStatus, provider.participants),
+      // The third tuple element mirrors _liveStreamingService.remoteUids
+      // (read directly below, since that's a separate ChangeNotifier this
+      // Selector doesn't otherwise watch) into the value Selector compares
+      // via shouldRebuild. Without it, a provider notification that leaves
+      // sessionStatus/participants unchanged (e.g. onAgoraUserJoined's
+      // "already present, same state" no-op) skips rebuilding `builder`
+      // entirely, so `hasGuests`/`isMultiHost` below would keep reusing a
+      // stale cached widget instead of picking up the current remoteUids —
+      // the host's screen not switching to the multi-host grid.
+      selector: (_, provider) => (
+        provider.sessionStatus,
+        provider.participants,
+        _liveStreamingService.remoteUids.length,
+      ),
       shouldRebuild: (prev, next) =>
-          prev.$1 != next.$1 || !listEquals(prev.$2, next.$2),
+          prev.$1 != next.$1 ||
+          !listEquals(prev.$2, next.$2) ||
+          prev.$3 != next.$3,
       builder: (context, data, _) {
         final sessionStatus = data.$1;
         final participants = data.$2;

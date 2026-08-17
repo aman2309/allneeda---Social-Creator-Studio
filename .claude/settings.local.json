@@ -11,7 +11,20 @@
       "Bash(del \"E:\\\\Project\\\\Mr-Amani-Customer-App-Integration\\\\backend\\\\mediaPushController.js\")",
       "Bash(dir:*)",
       "WebFetch(domain:pub.dev)",
-      "WebFetch(domain:github.com)"
+      "WebFetch(domain:github.com)",
+      "Bash(git diff *)",
+      "Read(//tmp/**)",
+      "Bash(PKG=/Users/shubhamsharma/.pub-cache/hosted/pub.dev/agora_rtc_engine-6.5.3 *)",
+      "Bash(dart analyze *)",
+      "Bash(git status *)",
+      "WebFetch(domain:api-ref.agora.io)",
+      "Read(//Users/shubhamsharma/.pub-cache/**)",
+      "Bash(find / -maxdepth 6 -iname \"agora_rtc_engine-*\" -type d)",
+      "Bash(grep -n \"label: 'Request'\\\\|_showRequestJoinSheet\\\\|Icons.add,$\" /Users/shubhamsharma/Documents/GitHub/allneeda_social_mobile_app/lib/features/live/presentation/widgets/live_viewer_widget.dart)",
+      "Bash(dart format *)",
+      "Bash(git stash *)",
+      "Bash(flutter test *)",
+      "Bash(awk 'NR>=3454 && NR<=3460' /Users/shubhamsharma/Documents/GitHub/allneeda_social_mobile_app/lib/core/presentation/pages/social/posts/social_create_page.dart)"
     ]
   }
 }

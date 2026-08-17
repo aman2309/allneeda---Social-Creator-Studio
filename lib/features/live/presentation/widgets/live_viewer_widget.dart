@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -11,6 +12,7 @@ import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
 import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_gift_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_sticker_bottom_sheet.dart';
@@ -178,10 +180,18 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   bool _currentSessionInitialized = false;
   late final Future<void> _socketInitialization;
 
+  /// Local Follow/Following state for `widget.hostId`, seeded from
+  /// `widget.isFollowed` and then owned here so a tap can flip it
+  /// optimistically without waiting on the parent to rebuild with a fresh
+  /// value from the live list API.
+  late bool _isFollowed;
+  bool _followActionInFlight = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _isFollowed = widget.isFollowed;
     _commentManager = sl<CommentManager>();
     _rtcController = LiveViewerRtcController(sl<LiveSocketService>());
     _rtcController.addListener(_onRtcUpdate);
@@ -708,6 +718,14 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
   @override
   void didUpdateWidget(covariant LiveViewerWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Adopt a fresh follow status from the parent (e.g. a live-list refresh)
+    // as long as we're not mid-toggle ourselves — otherwise a rebuild racing
+    // our own optimistic update would stomp it back to the stale value.
+    if (!_followActionInFlight &&
+        widget.isFollowed != oldWidget.isFollowed &&
+        widget.isFollowed != _isFollowed) {
+      _isFollowed = widget.isFollowed;
+    }
     if (widget.externalIsPaused != oldWidget.externalIsPaused) {
       if (widget.externalIsPaused != null) {
         _applyPauseState(widget.externalIsPaused!);
@@ -779,7 +797,12 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         _showEmojiPicker = false;
       });
     }
+    // FocusScope.unfocus() alone only clears logical focus — the platform
+    // IME connection can stay attached and the software keyboard can pop
+    // back up on its own right after. Explicitly telling the platform to
+    // hide the keyboard marks the input as "done" so it doesn't reopen.
     FocusScope.of(context).unfocus();
+    SystemChannels.textInput.invokeMethod('TextInput.hide');
     try {
       final profileProvider = Provider.of<ProfileProvider?>(
         context,
@@ -888,6 +911,53 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
     }
   }
 
+  Future<void> _handleFollowTap(BuildContext context) async {
+    if (_followActionInFlight) return;
+    final hostId = widget.hostId;
+    if (hostId == null || hostId.isEmpty) return;
+
+    final shouldFollow = !_isFollowed;
+    final previous = _isFollowed;
+    setState(() {
+      _isFollowed = shouldFollow;
+      _followActionInFlight = true;
+    });
+
+    final friendProvider = context.read<FriendRequestProvider>();
+    final success = shouldFollow
+        ? await friendProvider.followUser(hostId)
+        : await friendProvider.unfollowUser(hostId);
+
+    if (!mounted) return;
+    setState(() {
+      _followActionInFlight = false;
+      if (!success) {
+        // Roll back the optimistic flip — the backend relationship never
+        // actually changed.
+        _isFollowed = previous;
+      }
+    });
+
+    if (success) {
+      // Preserve the follow-side effects other screens already wire through
+      // this callback (e.g. syncing the reel feed's own "followed" cache).
+      // There's no equivalent unfollow hook today, so it's only fired here.
+      if (shouldFollow) {
+        widget.onFollowTap?.call();
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            shouldFollow
+                ? 'Failed to follow. Please try again.'
+                : 'Failed to unfollow. Please try again.',
+          ),
+        ),
+      );
+    }
+  }
+
   void _showRequestJoinSheet(BuildContext context) {
     final profileProvider = Provider.of<ProfileProvider?>(
       context,
@@ -898,15 +968,17 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (_) => _RequestJoinBottomSheet(
+      builder: (sheetContext) => _RequestJoinBottomSheet(
         hostAvatar: widget.hostAvatarUrl,
         userAvatar: userAvatar,
         liveId: widget.liveMongoId,
         onTapRequest: () async {
           final provider = context.read<SocialMediaLiveProvider>();
           final selfUserId = profileProvider?.userProfile?.id;
-          if (selfUserId != null) {
-            await provider.requestToJoinLive(widget.liveMongoId);
+          if (selfUserId == null) return;
+          final sent = await provider.requestToJoinLive(widget.liveMongoId);
+          if (sent && sheetContext.mounted) {
+            Navigator.of(sheetContext).pop();
           }
         },
       ),
@@ -1114,6 +1186,16 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
         value: _commentManager,
         child: Scaffold(
           backgroundColor: Colors.black,
+          // This widget is always embedded under an ancestor Scaffold that
+          // already resizes for the keyboard (either the dashboard's Live
+          // tab or this feature's own standalone viewing-page Scaffold), so
+          // that ancestor has already shrunk the space available to this
+          // whole widget by the keyboard's height. Leaving this inner
+          // Scaffold's own resize on top of that double-subtracts the same
+          // inset, opening a gap at the bottom of this page that the next
+          // live's video (the adjacent PageView page) briefly shows through
+          // while the keyboard animates.
+          resizeToAvoidBottomInset: false,
           body: Stack(
             children: [
               Positioned.fill(child: _buildLiveContent()),
@@ -1302,31 +1384,57 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                                         ],
                                       ),
                                     ),
-                                    if (widget.onFollowTap != null &&
-                                        !widget.isFollowed) ...[
+                                    if (widget.hostId != null &&
+                                        widget.hostId!.isNotEmpty) ...[
                                       GestureDetector(
-                                        onTap: widget.onFollowTap,
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: 14.w,
-                                            vertical: 6.h,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              20.r,
+                                        onTap:
+                                            canInteract &&
+                                                !_followActionInFlight
+                                            ? () => _handleFollowTap(context)
+                                            : null,
+                                        child: Opacity(
+                                          opacity: canInteract ? 1.0 : 0.5,
+                                          child: Container(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 14.w,
+                                              vertical: 6.h,
                                             ),
-                                            border: Border.all(
-                                              color: Colors.white,
-                                              width: 1,
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(20.r),
+                                              color: _isFollowed
+                                                  ? Colors.white.withOpacity(
+                                                      0.15,
+                                                    )
+                                                  : null,
+                                              border: _isFollowed
+                                                  ? null
+                                                  : Border.all(
+                                                      color: Colors.white,
+                                                      width: 1,
+                                                    ),
                                             ),
-                                          ),
-                                          child: Text(
-                                            'Follow',
-                                            style: GoogleFonts.inter(
-                                              color: Colors.white,
-                                              fontSize: 12.sp,
-                                              fontWeight: FontWeight.w600,
-                                            ),
+                                            child: _followActionInFlight
+                                                ? SizedBox(
+                                                    width: 12.w,
+                                                    height: 12.w,
+                                                    child:
+                                                        const CircularProgressIndicator(
+                                                          strokeWidth: 2,
+                                                          color: Colors.white,
+                                                        ),
+                                                  )
+                                                : Text(
+                                                    _isFollowed
+                                                        ? 'Following'
+                                                        : 'Follow',
+                                                    style: GoogleFonts.inter(
+                                                      color: Colors.white,
+                                                      fontSize: 12.sp,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
                                           ),
                                         ),
                                       ),
@@ -1552,10 +1660,19 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                   builder: (context, provider, _) {
                     if (provider.sessionStatus.isTerminal)
                       return const SizedBox.shrink();
-                    return Positioned(
+                    // Keeps the same gap above the input bar even though the
+                    // bar now lifts above the keyboard on its own (see the
+                    // comment on the AnimatedPositioned input bar below) —
+                    // otherwise the rising bar would cover this list once a
+                    // keyboard is up.
+                    final baseOffset = widget.showCloseButton ? 54.h : 44.h;
+                    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+                    return AnimatedPositioned(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
                       left: 12.w,
                       right: 12.w,
-                      bottom: widget.showCloseButton ? 54.h : 44.h,
+                      bottom: baseOffset + bottomInset,
                       child: ListenableBuilder(
                         listenable: _commentManager,
                         builder: (context, _) {
@@ -1602,13 +1719,25 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                     final canInteract =
                         sessionStatus.canInteract && isHostCameraEnabled;
 
-                    return Positioned(
+                    // This whole widget's Scaffold never resizes for the
+                    // keyboard (see resizeToAvoidBottomInset above) so the
+                    // video area behind this bar stays perfectly still while
+                    // typing — only this bar itself lifts, by animating its
+                    // own bottom offset to the real keyboard inset. The
+                    // animation also absorbs the small per-keystroke height
+                    // jitter some keyboards' suggestion strips produce,
+                    // instead of that jitter snapping the bar (and anything
+                    // relying on a resize) every keystroke.
+                    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+                    return AnimatedPositioned(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
                       left: 0,
                       right: 0,
-                      bottom: 0,
+                      bottom: bottomInset,
                       child: Container(
                         padding: EdgeInsets.only(
-                          bottom: MediaQuery.of(context).viewInsets.bottom > 0
+                          bottom: bottomInset > 0
                               ? 12.h
                               : (widget.showCloseButton
                                     ? MediaQuery.of(context).padding.bottom +
@@ -1977,7 +2106,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
           children: [
             if (_rtcController.engine != null)
               Padding(
-                padding: EdgeInsets.only(bottom: 80.h),
+                padding: EdgeInsets.only(bottom: 67.h),
                 child: AdaptiveLiveVideoGrid(
                   participants: participants,
                   engine: _rtcController.engine!,
