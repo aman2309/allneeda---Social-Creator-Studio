@@ -71,8 +71,6 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
     final helpFeedbackLabel =
         localizations.translate('socialProfileSettingsHelpFeedback') ??
         'Help and feedback';
-    final referFriendLabel =
-        localizations.translate('socialProfileSettingsReferFriend') ??
         'Refer A Friend';
     final logoutLabel =
         localizations.translate('socialProfileSettingsLogout') ?? 'Logout';
@@ -110,11 +108,11 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
                       onTap: () => context.push(AppRoutes.socialHelpFeedback),
                     ),
                     SizedBox(height: 12.h),
-                    _SettingsMenuItem(
-                      label: referFriendLabel,
-                      onTap: () => context.push(AppRoutes.socialInviteRefer),
-                    ),
-                    SizedBox(height: 12.h),
+                    // _SettingsMenuItem(
+                    //   label: referFriendLabel,
+                    //   onTap: () => context.push(AppRoutes.socialInviteRefer),
+                    // ),
+                    // SizedBox(height: 12.h),
                     _SettingsMenuItem(
                       label: 'Downloads',
                       onTap: () => context.push(AppRoutes.socialDownloads),

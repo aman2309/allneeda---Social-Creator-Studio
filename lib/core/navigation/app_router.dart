@@ -32,8 +32,6 @@ import 'package:mr_amani_customer_app/core/presentation/pages/profile/service_pr
 import 'package:mr_amani_customer_app/core/presentation/pages/promotions/offers_coupons_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/settings/about_app_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/settings/choose_app_theme_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/settings/invite_refer_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/settings/invite_send_to_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/settings/language_selection_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_audio_record_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_detail_page.dart';
@@ -62,7 +60,6 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/other/socia
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_emotion_result_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_emotions_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_follow_buddies_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_invite_refer_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_invite_send_to_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_location_select_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_downloads_page.dart';
@@ -102,6 +99,14 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/socia
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_remake_style_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_remix_page.dart';
 import 'package:mr_amani_customer_app/features/reel_draft/data/models/reel_draft_model.dart';
+import 'package:mr_amani_customer_app/features/referral_program/controller/referral_controller.dart';
+import 'package:mr_amani_customer_app/features/referral_program/controller/referral_earning_history_controller.dart';
+import 'package:mr_amani_customer_app/features/referral_program/models/referral_model.dart';
+import 'package:mr_amani_customer_app/features/referral_program/pages/earning_history_page.dart';
+import 'package:mr_amani_customer_app/features/referral_program/pages/referral_how_it_works_page.dart';
+import 'package:mr_amani_customer_app/features/referral_program/pages/referral_leaderboard_page.dart';
+import 'package:mr_amani_customer_app/features/referral_program/pages/referral_page.dart';
+import 'package:mr_amani_customer_app/features/referral_program/pages/referral_rewards_page.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_posts_scroll_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_single_post_page.dart';
@@ -1617,6 +1622,54 @@ class AppRouter {
         },
       ),
       GoRoute(
+        path: AppRoutes.referralProgram,
+        name: 'referralProgram',
+        builder: (_, __) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<ReferralController>(),
+            child: const ReferralPage(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.referralRewards,
+        name: 'referralRewards',
+        builder: (context, state) {
+          final rewards = state.extra as ReferralRewardsModel?;
+
+          return ReferralRewardsPage(
+            rewards: rewards,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.referralEarningHistory,
+        name: 'referralEarningHistory',
+        builder: (context, state) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<ReferralEarningHistoryController>(),
+            child: const EarningHistoryPage(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.referralLeaderboard,
+        builder: (_, __) {
+          return ChangeNotifierProvider(
+            create: (_) => di.sl<ReferralController>(),
+            child: const ReferralLeaderboardPage(),
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.referralHowItWorks,
+        name: 'referralHowItWorks',
+        builder: (context, state) {
+          return const ReferralHowItWorksPage();
+        },
+      ),
+      GoRoute(
         path: AppRoutes.socialEarningsDetails,
         name: 'socialEarningsDetails',
         builder: (context, state) => const SocialEarningsDetailsPage(),
@@ -1676,24 +1729,6 @@ class AppRouter {
         path: AppRoutes.socialScanQr,
         name: 'socialScanQr',
         builder: (context, state) => const SocialScanQrPage(),
-      ),
-      // GoRoute(
-      //   path: AppRoutes.socialInviteRefer,
-      //   name: 'socialInviteRefer',
-      //   builder: (context, state) => const SocialInviteReferPage(),
-      // ),
-      GoRoute(
-        path: AppRoutes.socialInviteRefer,
-        builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>?;
-
-          return SocialInviteReferPage(
-            shareText: extra?['shareText'] ?? '',
-            realPostId: extra?['realPostId'],
-            thumbnailUrl: extra?['thumbnailUrl'],
-            title: extra?['title'],
-          );
-        },
       ),
       GoRoute(
         path: AppRoutes.socialInviteSendTo,
@@ -1937,16 +1972,6 @@ class AppRouter {
         path: AppRoutes.offersCoupons,
         name: 'offersCoupons',
         builder: (context, state) => const OffersCouponsPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.inviteRefer,
-        name: 'inviteRefer',
-        builder: (context, state) => const InviteReferPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.inviteSendTo,
-        name: 'inviteSendTo',
-        builder: (context, state) => const InviteSendToPage(),
       ),
       GoRoute(
         path: AppRoutes.aboutApp,

@@ -3,6 +3,9 @@ import 'package:get_it/get_it.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/delete_user.dart';
 import 'package:mr_amani_customer_app/features/live/data/repositories/live_gift_repository_impl.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/live_goal_provider.dart';
+import 'package:mr_amani_customer_app/features/referral_program/controller/referral_controller.dart';
+import 'package:mr_amani_customer_app/features/referral_program/controller/referral_earning_history_controller.dart';
+import 'package:mr_amani_customer_app/features/referral_program/repository/referral_repository.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/data/datasources/stripe_payment_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/data/datasources/stripe_payment_remote_data_source_impl.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/data/repositories/stripe_payment_repository_impl.dart';
@@ -143,15 +146,6 @@ import '../../features/business_tag/data/datasources/business_tag_remote_data_so
 import '../../features/business_tag/data/repositories/business_tag_repository_impl.dart';
 import '../../features/business_tag/domain/repositories/business_tag_repository.dart';
 import '../../features/business_tag/domain/usecases/get_all_business_tags.dart';
-import '../../features/referral/data/datasources/referral_remote_data_source.dart';
-import '../../features/referral/data/datasources/referral_remote_data_source_impl.dart';
-import '../../features/referral/data/repositories/referral_repository_impl.dart';
-import '../../features/referral/domain/repositories/referral_repository.dart';
-import '../../features/referral/domain/usecases/apply_referral_code.dart';
-import '../../features/referral/domain/usecases/get_referral_code.dart';
-import '../../features/referral/domain/usecases/get_referral_screen.dart';
-import '../../features/referral/domain/usecases/send_referral_invite.dart';
-import '../../features/referral/presentation/providers/referral_provider.dart';
 import '../../features/social_reels/data/datasources/social_reel_remote_data_source.dart';
 import '../../features/social_reels/data/datasources/social_reel_remote_data_source_impl.dart';
 import '../../features/social_reels/data/repositories/social_reel_repository_impl.dart';
@@ -383,31 +377,6 @@ Future<void> init() async {
   // Business Tag feature - Use cases
   sl.registerLazySingleton(() => GetAllBusinessTags(sl()));
 
-  // Referral feature - Data sources
-  sl.registerLazySingleton<ReferralRemoteDataSource>(
-    () => ReferralRemoteDataSourceImpl(sl<DioClient>()),
-  );
-
-  // Referral feature - Repositories
-  sl.registerLazySingleton<ReferralRepository>(
-    () => ReferralRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
-  );
-
-  // Referral feature - Use cases
-  sl.registerLazySingleton(() => GetReferralScreen(sl()));
-  sl.registerLazySingleton(() => GetReferralCode(sl()));
-  sl.registerLazySingleton(() => ApplyReferralCode(sl()));
-  sl.registerLazySingleton(() => SendReferralInvite(sl()));
-
-  // Referral feature - Providers
-  sl.registerFactory(
-    () => ReferralProvider(
-      sl<GetReferralScreen>(),
-      sl<GetReferralCode>(),
-      sl<ApplyReferralCode>(),
-      sl<SendReferralInvite>(),
-    ),
-  );
 
   // Social Reels feature - Data sources
   sl.registerLazySingleton<SocialReelRemoteDataSource>(
@@ -665,23 +634,31 @@ Future<void> init() async {
 
   // ================= Stripe Payment =================
 
-  // Data Source
+// Data Source
   sl.registerLazySingleton<StripePaymentRemoteDataSource>(
-    () => StripePaymentRemoteDataSourceImpl(sl<DioClient>()),
+        () => StripePaymentRemoteDataSourceImpl(
+      sl<DioClient>(),
+    ),
   );
 
-  // Repository
+// Repository
   sl.registerLazySingleton<StripePaymentRepository>(
-    () => StripePaymentRepositoryImpl(sl<StripePaymentRemoteDataSource>()),
+        () => StripePaymentRepositoryImpl(
+      sl<StripePaymentRemoteDataSource>(),
+    ),
   );
 
-  // Use Cases
+// Use Cases
   sl.registerLazySingleton<CreateStripePaymentIntent>(
-    () => CreateStripePaymentIntent(sl<StripePaymentRepository>()),
+        () => CreateStripePaymentIntent(
+      sl<StripePaymentRepository>(),
+    ),
   );
 
   sl.registerLazySingleton<ConfirmStripePaymentIntent>(
-    () => ConfirmStripePaymentIntent(sl<StripePaymentRepository>()),
+        () => ConfirmStripePaymentIntent(
+      sl<StripePaymentRepository>(),
+    ),
   );
   // Payment Methods feature - Data sources
   sl.registerLazySingleton<PaymentMethodRemoteDataSource>(
@@ -876,9 +853,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => UpdateLiveCompositeLayoutUseCase());
   sl.registerLazySingleton(() => StopLiveCompositeRecordingUseCase(sl()));
 
-  sl.registerFactory<SocialMediaLiveProvider>(
-    () => SocialMediaLiveProvider(sl(), sl(), sl(), sl(), sl()),
-  );
+  sl.registerFactory<SocialMediaLiveProvider>(() => SocialMediaLiveProvider(sl(), sl(), sl(), sl(), sl()));
 
   // Live Comment feature
   sl.registerFactory(() => CommentManager(sl(), sl()));
@@ -905,10 +880,30 @@ Future<void> init() async {
     () => LiveGoalProvider(sl<LiveGiftRepository>()),
   );
 
-  sl.registerLazySingleton(() => WalletRepository(sl()));
+  sl.registerLazySingleton(
+        () => WalletRepository(sl()),
+  );
 
-  sl.registerFactory(() => WalletController(sl()));
-  sl.registerFactory(() => WalletPinController(sl()));
+  sl.registerFactory(
+        () => WalletController(sl()),
+  );
+  sl.registerFactory(
+        () => WalletPinController(sl()),
+  );
+  // Referral
+  sl.registerLazySingleton<ReferralRepository>(
+        () => ReferralRepository(sl()),
+  );
+
+  sl.registerFactory<ReferralController>(
+        () => ReferralController(sl<ReferralRepository>()),
+  );
+
+  sl.registerFactory<ReferralEarningHistoryController>(
+        () => ReferralEarningHistoryController(
+      sl<ReferralRepository>(),
+    ),
+  );
 
   // Search feature - API & Repository
   sl.registerLazySingleton(() => SearchApi(sl<DioClient>()));

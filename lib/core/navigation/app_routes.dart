@@ -160,13 +160,17 @@ class AppRoutes {
   static const String createPinSetup = '/create-pin/setup';
 
   static const String pinConfirm = '/create-pin/confirm';
+  static const String referralProgram = '/social/referral-program';
+  static const String referralRewards = '/referral-rewards';
+  static const String referralEarningHistory = '/referral-earning-history';
+  static const String referralLeaderboard = '/referral-program/leaderboard';
+  static const String referralHowItWorks = '/referral-how-it-works';
   static const String socialEarningsDetails = '/social/earnings-details';
   static const String socialTransactionDetail = '/social/transaction-detail';
   static const String socialAnalyticsInsights = '/social/analytics-insights';
   static const String socialInsightAnalytics = '/social/insight-analytics';
   static const String socialSoundDetail = '/social/sound/detail';
   static const String socialScanQr = '/social/scan-qr';
-  static const String socialInviteRefer = '/social/invite-refer';
   static const String socialInviteSendTo = '/social/invite-refer/send-to';
   static const String socialExplore = '/social/explore';
   static const String exploreDetail = '/explore/detail';

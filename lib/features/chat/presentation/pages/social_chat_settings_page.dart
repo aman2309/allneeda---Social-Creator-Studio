@@ -249,7 +249,7 @@ class _SettingsList extends StatelessWidget {
             iconAsset: 'assets/icons/social/chat_settings_invite.svg',
             label: 'Invite a friend',
             onTap: () {
-              context.push(AppRoutes.socialInviteRefer);
+              // context.push(AppRoutes.socialInviteRefer);
             },
           ),
         ],

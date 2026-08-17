@@ -33,7 +33,6 @@ import 'core/utils/upload_notification_service.dart';
 import 'features/chat/presentation/providers/chat_provider.dart';
 import 'features/offline_media/presentation/providers/offline_media_provider.dart';
 import 'features/friend_requests/presentation/providers/friend_request_provider.dart';
-import 'features/referral/presentation/providers/referral_provider.dart';
 import 'features/id_verification/presentation/providers/id_verification_provider.dart';
 import 'features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'features/social_reels/presentation/providers/story_provider.dart';
@@ -259,7 +258,6 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(
               create: (_) => di.sl<FriendRequestProvider>(),
             ),
-            ChangeNotifierProvider(create: (_) => di.sl<ReferralProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<OtherUsersProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<SocialReelProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<SearchProvider>()),
