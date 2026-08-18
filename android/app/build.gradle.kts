@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.amani.group"
+    namespace = "com.allneeda.app"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -22,7 +22,7 @@ kotlinOptions {
 }
 
     defaultConfig {
-        applicationId = "com.amani.group"
+        applicationId = "com.allneeda.app"
         minSdk = 28
         targetSdk = 34
         versionCode = flutter.versionCode

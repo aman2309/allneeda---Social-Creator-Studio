@@ -1,4 +1,4 @@
-package com.amani.group
+package com.allneeda.app
 
 import android.content.Intent
 import android.net.Uri
