@@ -219,6 +219,9 @@ class ApiEndpoints {
   // FAQ endpoints
   static const String faqs = 'social/api/v2/faq/getAll';
 
+  // Referral FAQ
+  static const String referralFaqScreen = 'user/api/v2/faq/screen';
+
   // Contact Us endpoints
   static const String contactUs = 'user/api/v2/ContactUs/getAll';
 

@@ -258,11 +258,6 @@ class _LiveShareSearchPageState extends State<LiveShareSearchPage> {
   Widget friendTile(Friend friend) {
     final bool isSelected = selectedFriends.any((e) => e.id == friend.id);
     return InkWell(
-      // onTap:(){
-      //   setState(() {
-      //     selected=friend;
-      //   });
-      // },
       onTap: () {
         setState(() {
           if (selectedFriends.any((e) => e.id == friend.id)) {
@@ -354,15 +349,6 @@ class _LiveShareSearchPageState extends State<LiveShareSearchPage> {
   }
 
   Widget buildButton() {
-    // final bool enabled = selectedFriends.isNotEmpty;
-
-    // final provider =
-    // context.watch<SocialMediaLiveProvider>();
-    //
-    // final bool enabled =
-    //     selectedFriends.isNotEmpty &&
-    //         !provider.isInviting;
-
     final bool enabled = selectedFriends.isNotEmpty;
 
     return SafeArea(
@@ -390,12 +376,6 @@ class _LiveShareSearchPageState extends State<LiveShareSearchPage> {
                     ),
             ),
             child: ElevatedButton(
-              // onPressed: enabled ? sendLive : null,
-              // onPressed: provider.isInviting
-              //     ? null
-              //     : enabled
-              //     ? sendLive
-              //     : null,
               onPressed: enabled ? sendLive : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.transparent,
