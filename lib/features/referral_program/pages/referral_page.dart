@@ -4,9 +4,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/features/referral_program/widgets/invite_friends_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/referral_program/widgets/referral_widgets.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../controller/referral_controller.dart';
 
@@ -17,16 +17,30 @@ class ReferralPage extends StatefulWidget {
   State<ReferralPage> createState() => _ReferralPageState();
 }
 
-class _ReferralPageState extends State<ReferralPage> {
+class _ReferralPageState extends State<ReferralPage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shimmerController;
+
   @override
   void initState() {
     super.initState();
+
+    _shimmerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
       context.read<ReferralController>().loadReferralData();
     });
+  }
+
+  @override
+  void dispose() {
+    _shimmerController.dispose();
+    super.dispose();
   }
 
   @override
@@ -52,12 +66,7 @@ class _ReferralPageState extends State<ReferralPage> {
     if (controller.isLoading &&
         controller.rewards == null &&
         controller.referralCode == null) {
-      return const Center(
-        child: CircularProgressIndicator(
-          color: Color(0xffFF1D73),
-          strokeWidth: 2,
-        ),
-      );
+      return _buildReferralShimmer();
     }
 
     if (controller.errorMessage != null &&
@@ -78,10 +87,6 @@ class _ReferralPageState extends State<ReferralPage> {
 
           ReferralHeroSection(rewardAmount: 20),
 
-          // ReferralEarnedCard(
-          //   amount: controller.totalEarned,
-          //   currency: controller.currency,
-          // ),
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {
@@ -146,6 +151,7 @@ class _ReferralPageState extends State<ReferralPage> {
             },
             useEmojiIcon: true,
           ),
+
           SizedBox(height: 18.h),
 
           ReferralInfoCard(
@@ -153,14 +159,304 @@ class _ReferralPageState extends State<ReferralPage> {
             title: 'FAQ',
             subtitle: 'Get answer of all your questions.',
             onTap: () {
-              // TODO:
-              // Navigate to referral FAQ page
+              context.push(AppRoutes.referralFaq, extra: controller);
             },
           ),
         ],
       ),
     );
   }
+
+  // =========================================================
+  // REFERRAL SHIMMER
+  // =========================================================
+
+  Widget _buildReferralShimmer() {
+    return AnimatedBuilder(
+      animation: _shimmerController,
+      builder: (context, child) {
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(
+            left: 12.w,
+            right: 12.w,
+            top: 4.h,
+            bottom: 40.h,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildShimmerHeader(),
+
+              SizedBox(height: 16.h),
+
+              _buildShimmerHero(),
+
+              SizedBox(height: 12.h),
+
+              _buildShimmerEarnedCard(),
+
+              SizedBox(height: 12.h),
+
+              _buildShimmerStatsCard(),
+
+              SizedBox(height: 18.h),
+
+              _buildShimmerText(width: 110.w, height: 17.h),
+
+              SizedBox(height: 10.h),
+
+              _buildShimmerReferralLink(),
+
+              SizedBox(height: 20.h),
+
+              _buildShimmerButton(),
+
+              SizedBox(height: 10.h),
+
+              Center(
+                child: _buildShimmerText(width: 115.w, height: 16.h),
+              ),
+
+              SizedBox(height: 20.h),
+
+              _buildShimmerInfoCard(),
+
+              SizedBox(height: 18.h),
+
+              _buildShimmerInfoCard(),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // =========================================================
+  // SHIMMER HEADER
+  // =========================================================
+
+  Widget _buildShimmerHeader() {
+    return SizedBox(
+      height: 54.h,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _buildShimmerCircle(28.w),
+          ),
+          _buildShimmerText(width: 150.w, height: 20.h),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // SHIMMER HERO
+  // =========================================================
+
+  Widget _buildShimmerHero() {
+    return SizedBox(
+      width: double.infinity,
+      height: 165.h,
+      child: Stack(
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildShimmerText(width: 180.w, height: 18.h),
+
+              SizedBox(height: 7.h),
+
+              _buildShimmerText(width: 155.w, height: 18.h),
+
+              SizedBox(height: 14.h),
+
+              _buildShimmerText(width: 105.w, height: 44.h, radius: 8.r),
+
+              SizedBox(height: 10.h),
+
+              _buildShimmerText(width: 180.w, height: 13.h),
+
+              SizedBox(height: 6.h),
+
+              _buildShimmerText(width: 150.w, height: 13.h),
+
+              SizedBox(height: 6.h),
+
+              _buildShimmerText(width: 95.w, height: 13.h),
+            ],
+          ),
+
+          Positioned(
+            right: 18.w,
+            top: 25.h,
+            child: _buildShimmerBox(width: 112.w, height: 112.w, radius: 18.r),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // EARNED CARD
+  // =========================================================
+
+  Widget _buildShimmerEarnedCard() {
+    return _buildShimmerBox(width: double.infinity, height: 74.h, radius: 16.r);
+  }
+
+  // =========================================================
+  // STATS CARD
+  // =========================================================
+
+  Widget _buildShimmerStatsCard() {
+    return Container(
+      width: double.infinity,
+      height: 105.h,
+      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 14.h),
+      decoration: BoxDecoration(
+        color: const Color(0xff151515),
+        borderRadius: BorderRadius.circular(16.r),
+      ),
+      child: Row(
+        children: [
+          Expanded(child: _buildShimmerStatItem()),
+          _buildShimmerDivider(),
+          Expanded(child: _buildShimmerStatItem()),
+          _buildShimmerDivider(),
+          Expanded(child: _buildShimmerStatItem()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShimmerStatItem() {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _buildShimmerCircle(30.w),
+
+        SizedBox(height: 8.h),
+
+        _buildShimmerBox(width: 58.w, height: 13.h, radius: 5.r),
+
+        SizedBox(height: 6.h),
+
+        _buildShimmerBox(width: 72.w, height: 11.h, radius: 5.r),
+      ],
+    );
+  }
+
+  Widget _buildShimmerDivider() {
+    return Container(width: 1.w, height: 52.h, color: const Color(0xff303030));
+  }
+
+  // =========================================================
+  // REFERRAL LINK
+  // =========================================================
+
+  Widget _buildShimmerReferralLink() {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildShimmerBox(height: 55.h, radius: 13.r),
+        ),
+
+        SizedBox(width: 6.w),
+
+        _buildShimmerBox(width: 74.w, height: 55.h, radius: 13.r),
+      ],
+    );
+  }
+
+  // =========================================================
+  // BUTTON
+  // =========================================================
+
+  Widget _buildShimmerButton() {
+    return _buildShimmerBox(width: double.infinity, height: 54.h, radius: 14.r);
+  }
+
+  // =========================================================
+  // INFO CARD
+  // =========================================================
+
+  Widget _buildShimmerInfoCard() {
+    return _buildShimmerBox(width: double.infinity, height: 90.h, radius: 16.r);
+  }
+
+  // =========================================================
+  // SHIMMER TEXT
+  // =========================================================
+
+  Widget _buildShimmerText({
+    required double width,
+    required double height,
+    double? radius,
+  }) {
+    return _buildShimmerBox(
+      width: width,
+      height: height,
+      radius: radius ?? 6.r,
+    );
+  }
+
+  // =========================================================
+  // SHIMMER CIRCLE
+  // =========================================================
+
+  Widget _buildShimmerCircle(double size) {
+    return _buildShimmerBox(width: size, height: size, radius: size / 2);
+  }
+
+  // =========================================================
+  // ANIMATED SHIMMER BOX
+  // =========================================================
+
+  Widget _buildShimmerBox({
+    double? width,
+    required double height,
+    required double radius,
+  }) {
+    return AnimatedBuilder(
+      animation: _shimmerController,
+      builder: (context, child) {
+        final double value = _shimmerController.value;
+
+        final double slide = -1.5 + (value * 3.0);
+
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (Rect bounds) {
+            return LinearGradient(
+              begin: Alignment(slide, 0),
+              end: Alignment(slide + 1.2, 0),
+              colors: const [
+                Color(0xff101010),
+                Color(0xff2E2E2E),
+                Color(0xff101010),
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ).createShader(bounds);
+          },
+          child: Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              color: const Color(0xff161616),
+              borderRadius: BorderRadius.circular(radius),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // =========================================================
+  // HEADER
+  // =========================================================
 
   Widget _buildHeader(BuildContext context) {
     return SizedBox(
@@ -189,7 +485,6 @@ class _ReferralPageState extends State<ReferralPage> {
               ),
             ),
           ),
-
           Text(
             'Referral program',
             style: AppTypography.bodyMedium.copyWith(
@@ -202,6 +497,10 @@ class _ReferralPageState extends State<ReferralPage> {
       ),
     );
   }
+
+  // =========================================================
+  // HOW IT WORKS
+  // =========================================================
 
   Widget _buildHowItWorks(BuildContext context) {
     return GestureDetector(
@@ -221,6 +520,10 @@ class _ReferralPageState extends State<ReferralPage> {
       ),
     );
   }
+
+  // =========================================================
+  // ERROR STATE
+  // =========================================================
 
   Widget _buildErrorState(BuildContext context, ReferralController controller) {
     return Center(
@@ -286,6 +589,10 @@ class _ReferralPageState extends State<ReferralPage> {
     );
   }
 
+  // =========================================================
+  // COPY REFERRAL LINK
+  // =========================================================
+
   Future<void> _copyReferralLink(String link) async {
     if (link.trim().isEmpty) {
       _showMessage('Referral link is not available.');
@@ -299,6 +606,10 @@ class _ReferralPageState extends State<ReferralPage> {
     _showMessage('Referral link copied.');
   }
 
+  // =========================================================
+  // SHARE REFERRAL
+  // =========================================================
+
   Future<void> _shareReferral(ReferralController controller) async {
     final link = controller.shareLink;
 
@@ -311,8 +622,18 @@ class _ReferralPageState extends State<ReferralPage> {
         ? controller.shareMessage
         : 'Join Allneeda using my referral link and get rewarded!\n\n$link';
 
-    await Share.share(message, subject: controller.shareTitle);
+    await InviteFriendsBottomSheet.show(
+      context,
+      shareText: message,
+      title: controller.shareTitle.isNotEmpty
+          ? controller.shareTitle
+          : 'Join Allneeda',
+    );
   }
+
+  // =========================================================
+  // MESSAGE
+  // =========================================================
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)

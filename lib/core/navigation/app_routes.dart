@@ -164,6 +164,7 @@ class AppRoutes {
   static const String referralRewards = '/referral-rewards';
   static const String referralEarningHistory = '/referral-earning-history';
   static const String referralLeaderboard = '/referral-program/leaderboard';
+  static const String referralFaq = '/referral-faq';
   static const String referralHowItWorks = '/referral-how-it-works';
   static const String socialEarningsDetails = '/social/earnings-details';
   static const String socialTransactionDetail = '/social/transaction-detail';
@@ -204,6 +205,7 @@ class AppRoutes {
   static const String scheduleMeeting = '/schedule-meeting';
   static const String favorites = '/favorites';
   static const String helpSupport = '/help-support';
+  static const String referralContactSupport = '/referral/contact-support';
   static const String foodServices = '/stripe_payment_social-services';
   static const String foodRestaurant = '/stripe_payment_social-restaurant';
   static const String productDetail = '/product-detail';

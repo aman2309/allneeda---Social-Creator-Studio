@@ -103,6 +103,8 @@ import 'package:mr_amani_customer_app/features/referral_program/controller/refer
 import 'package:mr_amani_customer_app/features/referral_program/controller/referral_earning_history_controller.dart';
 import 'package:mr_amani_customer_app/features/referral_program/models/referral_model.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/earning_history_page.dart';
+import 'package:mr_amani_customer_app/features/referral_program/pages/new_contact_support_page.dart';
+import 'package:mr_amani_customer_app/features/referral_program/pages/referral_faq_page.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/referral_how_it_works_page.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/referral_leaderboard_page.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/referral_page.dart';
@@ -1659,6 +1661,15 @@ class AppRouter {
           );
         },
       ),
+      GoRoute(
+        path: AppRoutes.referralFaq,
+        name: 'referralFaq',
+        builder: (_, __) {
+          final controller = di.sl<ReferralController>();
+
+          return ReferralFaqPage(controller: controller);
+        },
+      ),
 
       GoRoute(
         path: AppRoutes.referralHowItWorks,
@@ -1822,6 +1833,13 @@ class AppRouter {
         path: AppRoutes.helpSupport,
         name: 'helpSupport',
         builder: (context, state) => const HelpSupportPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.referralContactSupport,
+        name: 'referralContactSupport',
+        builder: (context, state) {
+          return const NewContactSupportPage();
+        },
       ),
       GoRoute(
         path: AppRoutes.faq,

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:mr_amani_customer_app/features/referral_program/models/referral_faq_model.dart';
 import 'package:mr_amani_customer_app/features/referral_program/models/referral_leaderboard_model.dart';
 
 import '../models/referral_model.dart';
@@ -206,6 +207,49 @@ class ReferralController extends ChangeNotifier {
       period: selectedLeaderboardPeriod,
       refresh: true,
     );
+  }
+
+  // =========================================================
+  // REFERRAL FAQ
+  // =========================================================
+
+  bool isFaqLoading = false;
+
+  String? faqErrorMessage;
+
+  ReferralFaqResponse? referralFaq;
+
+  Future<void> loadReferralFaq({bool refresh = false}) async {
+    if (isFaqLoading) {
+      return;
+    }
+
+    if (!refresh && referralFaq != null) {
+      return;
+    }
+
+    isFaqLoading = true;
+    faqErrorMessage = null;
+
+    notifyListeners();
+
+    try {
+      referralFaq = await _repository.getReferralFaq();
+    } catch (e, stackTrace) {
+      faqErrorMessage = e.toString();
+
+      debugPrint('Referral FAQ Error: $e');
+
+      debugPrint('Referral FAQ StackTrace: $stackTrace');
+    } finally {
+      isFaqLoading = false;
+
+      notifyListeners();
+    }
+  }
+
+  Future<void> refreshReferralFaq() async {
+    await loadReferralFaq(refresh: true);
   }
 
   /// =========================================================

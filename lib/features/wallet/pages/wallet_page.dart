@@ -18,14 +18,28 @@ class WalletPage extends StatefulWidget {
   State<WalletPage> createState() => _WalletPageState();
 }
 
-class _WalletPageState extends State<WalletPage> {
+class _WalletPageState extends State<WalletPage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shimmerController;
+
   @override
   void initState() {
     super.initState();
 
+    _shimmerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<WalletController>().loadWallet();
     });
+  }
+
+  @override
+  void dispose() {
+    _shimmerController.dispose();
+    super.dispose();
   }
 
   @override
@@ -40,7 +54,7 @@ class _WalletPageState extends State<WalletPage> {
               onRefresh: controller.loadWallet,
 
               child: controller.isLoading && controller.wallet == null
-                  ? const Center(child: CircularProgressIndicator())
+                  ? _buildWalletShimmer()
                   : SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
 
@@ -315,5 +329,183 @@ class _WalletPageState extends State<WalletPage> {
     ];
 
     return months[month];
+  }
+
+  Widget _buildWalletShimmer() {
+    return AnimatedBuilder(
+      animation: _shimmerController,
+      builder: (context, child) {
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(
+            left: 12.w,
+            right: 12.w,
+            top: 10.h,
+            bottom: 40.h,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildShimmerHeader(),
+
+              SizedBox(height: 12.h),
+
+              _buildShimmerBox(
+                width: double.infinity,
+                height: 190.h,
+                radius: 24.r,
+              ),
+
+              SizedBox(height: 12.h),
+
+              Center(
+                child: _buildShimmerBox(
+                  width: 210.w,
+                  height: 54.h,
+                  radius: 30.r,
+                ),
+              ),
+
+              SizedBox(height: 12.h),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildShimmerBox(height: 96.h, radius: 18.r),
+                  ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: _buildShimmerBox(height: 96.h, radius: 18.r),
+                  ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: _buildShimmerBox(height: 96.h, radius: 18.r),
+                  ),
+                ],
+              ),
+
+              SizedBox(height: 12.h),
+
+              Row(
+                children: [
+                  _buildShimmerBox(width: 145.w, height: 20.h, radius: 6.r),
+                  const Spacer(),
+                  _buildShimmerBox(width: 48.w, height: 18.h, radius: 6.r),
+                ],
+              ),
+
+              SizedBox(height: 12.h),
+
+              _buildShimmerTransaction(),
+              SizedBox(height: 2.h),
+              _buildShimmerTransaction(),
+              SizedBox(height: 2.h),
+              _buildShimmerTransaction(),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildShimmerHeader() {
+    return SizedBox(
+      height: 54.h,
+      child: Row(
+        children: [
+          _buildShimmerCircle(30.w),
+
+          const Spacer(),
+
+          _buildShimmerBox(width: 75.w, height: 22.h, radius: 6.r),
+
+          const Spacer(),
+
+          _buildShimmerCircle(38.w),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShimmerTransaction() {
+    return Container(
+      width: double.infinity,
+      height: 88.h,
+      padding: EdgeInsets.symmetric(horizontal: 0, vertical: 12.h),
+      child: Row(
+        children: [
+          _buildShimmerCircle(54.w),
+
+          SizedBox(width: 14.w),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildShimmerBox(width: 175.w, height: 15.h, radius: 5.r),
+                SizedBox(height: 10.h),
+                _buildShimmerBox(width: 100.w, height: 11.h, radius: 5.r),
+              ],
+            ),
+          ),
+
+          SizedBox(width: 10.w),
+
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _buildShimmerBox(width: 72.w, height: 15.h, radius: 5.r),
+              SizedBox(height: 10.h),
+              _buildShimmerBox(width: 12.w, height: 12.w, radius: 4.r),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShimmerCircle(double size) {
+    return _buildShimmerBox(width: size, height: size, radius: size / 2);
+  }
+
+  Widget _buildShimmerBox({
+    double? width,
+    required double height,
+    required double radius,
+  }) {
+    return AnimatedBuilder(
+      animation: _shimmerController,
+      builder: (context, child) {
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (Rect bounds) {
+            final double value = _shimmerController.value;
+
+            final double slide = -1.5 + (value * 3.0);
+
+            return LinearGradient(
+              begin: Alignment(slide, 0),
+              end: Alignment(slide + 1.5, 0),
+              colors: const [
+                Color(0xff111111),
+                Color(0xff2D2D2D),
+                Color(0xff111111),
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ).createShader(bounds);
+          },
+          child: Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              color: const Color(0xff151515),
+              borderRadius: BorderRadius.circular(radius),
+            ),
+          ),
+        );
+      },
+    );
   }
 }

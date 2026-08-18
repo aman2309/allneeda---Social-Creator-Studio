@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/features/referral_program/models/referral_earning_history_model.dart';
+import 'package:mr_amani_customer_app/features/referral_program/models/referral_faq_model.dart';
 import 'package:mr_amani_customer_app/features/referral_program/models/referral_leaderboard_model.dart';
 
 import '../models/referral_model.dart';
@@ -40,6 +41,33 @@ class ReferralRepository {
     }
 
     return ReferralCodeModel.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  /// =========================================================
+  /// Referral FAQ
+  /// =========================================================
+
+  Future<ReferralFaqResponse> getReferralFaq() async {
+    final response = await _dio.get(
+      ApiEndpoints.referralFaqScreen,
+      queryParameters: {'category': 'referral'},
+    );
+
+    final dynamic responseData = response.data;
+
+    if (responseData is! Map) {
+      throw Exception('Invalid referral FAQ response');
+    }
+
+    final Map<String, dynamic> json = Map<String, dynamic>.from(responseData);
+
+    if (json['success'] != true) {
+      throw Exception(
+        json['message']?.toString() ?? 'Unable to load referral FAQ',
+      );
+    }
+
+    return ReferralFaqResponse.fromJson(json);
   }
 
   /// =========================================================
