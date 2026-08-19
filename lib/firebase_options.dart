@@ -50,21 +50,22 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAm48w4SCCJJzxFM0YKu-SegJNnFEm1bpg',
-    appId: '1:789171811547:android:7c0fa4bdb53067c611c8fe',
-    messagingSenderId: '789171811547',
-    projectId: 'allneeda-user',
-    storageBucket: 'allneeda-user.firebasestorage.app',
+    apiKey: 'AIzaSyA61GoFxMrlj0fHshC1UokvYioQSoogPDw',
+    appId: '1:603748810350:android:6087aa4862a1cc81b2307f',
+    messagingSenderId: '603748810350',
+    projectId: 'allneeda-3bbbf',
     databaseURL: 'https://allneeda-3bbbf-default-rtdb.firebaseio.com',
+    storageBucket: 'allneeda-3bbbf.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyB3J2eaUftl_Yiuvx1ea8s0F6TOAHbQ-1s',
-    appId: '1:789171811547:ios:cafa18e75657043711c8fe',
-    messagingSenderId: '789171811547',
-    projectId: 'allneeda-user',
-    storageBucket: 'allneeda-user.firebasestorage.app',
-    iosBundleId: 'com.amani.group',
+    apiKey: 'AIzaSyBHDp_TBaFFLpeRm0ERFWzxmYlryCgz-R0',
+    appId: '1:603748810350:ios:cb9f1fa69f664116b2307f',
+    messagingSenderId: '603748810350',
+    projectId: 'allneeda-3bbbf',
     databaseURL: 'https://allneeda-3bbbf-default-rtdb.firebaseio.com',
+    storageBucket: 'allneeda-3bbbf.firebasestorage.app',
+    androidClientId: '603748810350-atso98itcql7e47cdp5dc9ub8qlg3uk3.apps.googleusercontent.com',
+    iosClientId: '603748810350-kauqfbdami0n23rgaeh1v4e6bp5gcfgp.apps.googleusercontent.com',
+    iosBundleId: 'com.allneeda.app',
   );
 }
