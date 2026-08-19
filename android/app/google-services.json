@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "603748810350-ccnvq47fusr4456iqt6ec534djddso0h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.allneeda.app",
+            "certificate_hash": "a19f2d1ad4c1c7e30b7ecc77ec0ab240c606409c"
+          }
+        },
+        {
           "client_id": "603748810350-2dufd6a5btjcp2kagncv0pt0e15dp337.apps.googleusercontent.com",
           "client_type": 3
         }
