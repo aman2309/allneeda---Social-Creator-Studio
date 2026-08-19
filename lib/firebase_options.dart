@@ -64,8 +64,10 @@ class DefaultFirebaseOptions {
     projectId: 'allneeda-3bbbf',
     databaseURL: 'https://allneeda-3bbbf-default-rtdb.firebaseio.com',
     storageBucket: 'allneeda-3bbbf.firebasestorage.app',
-    androidClientId: '603748810350-atso98itcql7e47cdp5dc9ub8qlg3uk3.apps.googleusercontent.com',
-    iosClientId: '603748810350-kauqfbdami0n23rgaeh1v4e6bp5gcfgp.apps.googleusercontent.com',
+    androidClientId:
+        '603748810350-atso98itcql7e47cdp5dc9ub8qlg3uk3.apps.googleusercontent.com',
+    iosClientId:
+        '603748810350-kauqfbdami0n23rgaeh1v4e6bp5gcfgp.apps.googleusercontent.com',
     iosBundleId: 'com.allneeda.app',
   );
 }
