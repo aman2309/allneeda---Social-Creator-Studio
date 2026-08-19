@@ -38,7 +38,6 @@ import 'package:mr_amani_customer_app/features/live/presentation/widgets/recorde
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shimmer/shimmer.dart';
-import '../other/social_qr_code_dialog.dart';
 
 extension ReelDraftMapping on ReelDraftModel {
   ReelModel toPreviewReelModel() {
@@ -1540,7 +1539,7 @@ class _ProfileQuickActions extends StatelessWidget {
         Expanded(
           child: _RoundIconButton(
             imagePath: 'assets/images/social/qr.png',
-            onTap: () => SocialQrCodeDialog.show(context),
+            onTap: () => context.push(AppRoutes.socialQrCode),
           ),
         ),
         SizedBox(width: 8.w),

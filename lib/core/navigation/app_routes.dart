@@ -69,6 +69,8 @@ class AppRoutes {
   static const String socialFollowBuddies = '/social/follow-buddies';
   static const String socialProfileSettings = '/social/profile-settings';
   static const String socialConnectPage = '/social-connect-page';
+  static const String socialQrCode = '/social/qr-code';
+  static const String socialScanQrNew = '/social/scan-qr-new';
 
   static const String socialChangeDob = '/social/change-dob';
   static const String socialChangeDobChooseMethod =

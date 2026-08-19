@@ -218,19 +218,14 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
           title: "Select method",
           action: "Manage",
           onTap: () {
-            // context.push(
-            //   AppRoutes.paymentMethods,
-            // );
+            context.push(AppRoutes.paymentMethodPage);
           },
         ),
 
         SizedBox(height: 12.h),
 
         if (controller.isPaymentMethodLoading)
-          SizedBox(
-            height: 120.h,
-            child: const Center(child: CircularProgressIndicator()),
-          )
+          const _PaymentMethodsShimmer()
         else if (controller.paymentMethods.isEmpty)
           Container(
             height: 90.h,
@@ -298,30 +293,6 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
         child: InkWell(
           borderRadius: BorderRadius.circular(18.r),
 
-          // onTap: controller.canContinue
-          //     ? () async {
-          //   final initiateSuccess =
-          //   await controller.initiateAddMoney();
-          //
-          //   if (!mounted) return;
-          //
-          //   if (!initiateSuccess) return;
-          //
-          //   /// Call Confirm API
-          //   final confirmSuccess =
-          //   await controller.confirmAddMoney();
-          //
-          //   if (!mounted) return;
-          //
-          //   if (!confirmSuccess) return;
-          //
-          //   /// Navigate Success Screen
-          //   context.push(
-          //     AppRoutes.addMoneySuccess,
-          //     extra: controller.confirmResponse,
-          //   );
-          // }
-          //     : null,
           onTap: controller.canContinue
               ? () async {
                   final profileProvider = Provider.of<ProfileProvider>(
@@ -454,6 +425,137 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PaymentMethodsShimmer extends StatefulWidget {
+  const _PaymentMethodsShimmer();
+
+  @override
+  State<_PaymentMethodsShimmer> createState() => _PaymentMethodsShimmerState();
+}
+
+class _PaymentMethodsShimmerState extends State<_PaymentMethodsShimmer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (_, __) {
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) {
+            final value = (_controller.value * 3) - 1;
+
+            return LinearGradient(
+              begin: Alignment(value - 1, 0),
+              end: Alignment(value, 0),
+              colors: const [
+                Color(0xff202020),
+                Color(0xff3A3A3A),
+                Color(0xff202020),
+              ],
+            ).createShader(bounds);
+          },
+          child: Column(
+            children: List.generate(
+              4,
+              (index) => Padding(
+                padding: EdgeInsets.only(bottom: 12.h),
+                child: Container(
+                  height: 100.h,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: const Color(0xff202020),
+                    borderRadius: BorderRadius.circular(18.r),
+                    border: Border.all(color: const Color(0xff2F2F2F)),
+                  ),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 24.w,
+                    vertical: 16.h,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 74.w,
+                        height: 68.w,
+                        decoration: BoxDecoration(
+                          color: const Color(0xff292929),
+                          borderRadius: BorderRadius.circular(18.r),
+                        ),
+                      ),
+
+                      SizedBox(width: 20.w),
+
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 120.w,
+                              height: 16.h,
+                              decoration: BoxDecoration(
+                                color: const Color(0xff292929),
+                                borderRadius: BorderRadius.circular(6.r),
+                              ),
+                            ),
+
+                            SizedBox(height: 10.h),
+
+                            Container(
+                              width: 170.w,
+                              height: 13.h,
+                              decoration: BoxDecoration(
+                                color: const Color(0xff292929),
+                                borderRadius: BorderRadius.circular(6.r),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      SizedBox(width: 12.w),
+
+                      Container(
+                        width: 24.w,
+                        height: 24.w,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xff292929),
+                          border: Border.all(
+                            color: const Color(0xff555555),
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

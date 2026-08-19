@@ -235,8 +235,10 @@ class ApiEndpoints {
   static const String uploadFile = 'auth/api/v2/upload/loadfile';
 
   // User QR Code endpoints
-  static String getUserQrCodeImage(int userId) =>
-      '/api/v2/user/qrcode/$userId/image';
+  // static String getUserQrCodeImage(int userId) =>
+  //     '/api/v2/user/qrcode/$userId/image';
+  static String getUserQrCodeImage(int userId) => 'auth/api/v2/user/qrcode/me';
+  static const String scanUserQrCode = '/api/v2/user/scan';
 
   // Social / Reel endpoints
   static const String getAllBusinessTags = '/social/api/v2/BusinessTag/getAll';

@@ -103,12 +103,7 @@ class _PaymentMethodsPageState extends State<PaymentMethodsPage> {
 
   Widget _buildBody(BuildContext context, WalletController controller) {
     if (controller.isPaymentMethodSummaryLoading) {
-      return const Center(
-        child: CircularProgressIndicator(
-          color: Color(0xffFF1D73),
-          strokeWidth: 2,
-        ),
-      );
+      return const _PaymentMethodsPageShimmer();
     }
 
     // =========================
@@ -459,5 +454,140 @@ class _PaymentMethodsPageState extends State<PaymentMethodsPage> {
       default:
         return "assets/images/bank_card.png";
     }
+  }
+}
+
+class _PaymentMethodsPageShimmer extends StatefulWidget {
+  const _PaymentMethodsPageShimmer();
+
+  @override
+  State<_PaymentMethodsPageShimmer> createState() =>
+      _PaymentMethodsPageShimmerState();
+}
+
+class _PaymentMethodsPageShimmerState extends State<_PaymentMethodsPageShimmer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.symmetric(horizontal: 12.w),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (_, __) {
+          final value = (_controller.value * 3) - 1;
+
+          return ShaderMask(
+            blendMode: BlendMode.srcATop,
+            shaderCallback: (bounds) {
+              return LinearGradient(
+                begin: Alignment(value - 1, 0),
+                end: Alignment(value, 0),
+                colors: const [
+                  Color(0xff202020),
+                  Color(0xff414141),
+                  Color(0xff202020),
+                ],
+              ).createShader(bounds);
+            },
+            child: Column(
+              children: List.generate(
+                5,
+                (index) => Padding(
+                  padding: EdgeInsets.only(bottom: 8.h),
+                  child: Container(
+                    width: double.infinity,
+                    height: 92.h,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 18.w,
+                      vertical: 14.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xff202020),
+                      borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(
+                        color: const Color(0xff2A2A2A),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 60.w,
+                          height: 60.w,
+                          decoration: BoxDecoration(
+                            color: const Color(0xff292929),
+                            borderRadius: BorderRadius.circular(16.r),
+                          ),
+                        ),
+
+                        SizedBox(width: 16.w),
+
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: 125.w,
+                                height: 16.h,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xff2A2A2A),
+                                  borderRadius: BorderRadius.circular(6.r),
+                                ),
+                              ),
+
+                              SizedBox(height: 9.h),
+
+                              Container(
+                                width: 95.w,
+                                height: 15.h,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xff2A2A2A),
+                                  borderRadius: BorderRadius.circular(6.r),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        SizedBox(width: 12.w),
+
+                        Container(
+                          width: 12.w,
+                          height: 20.w,
+                          decoration: BoxDecoration(
+                            color: const Color(0xff2A2A2A),
+                            borderRadius: BorderRadius.circular(5.r),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 }

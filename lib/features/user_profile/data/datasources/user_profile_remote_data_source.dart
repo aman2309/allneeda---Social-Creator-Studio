@@ -10,6 +10,7 @@ abstract class UserProfileRemoteDataSource {
 
   /// Get QR code image (Base64-encoded PNG) for the given authenticated user
   Future<dynamic> getUserQrCodeImage(int userId);
+  Future<Map<String, dynamic>> scanUserQrCode(String code);
 
   /// Get all users other than friends (for suggestions)
   Future<UsersResponseModel> getAllUsersOtherThanFriends({

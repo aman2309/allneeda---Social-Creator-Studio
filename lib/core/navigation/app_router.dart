@@ -109,6 +109,8 @@ import 'package:mr_amani_customer_app/features/referral_program/pages/referral_h
 import 'package:mr_amani_customer_app/features/referral_program/pages/referral_leaderboard_page.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/referral_page.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/referral_rewards_page.dart';
+import 'package:mr_amani_customer_app/features/social_profile/domain/entities/other/social_qr_code_page.dart';
+import 'package:mr_amani_customer_app/features/social_profile/domain/entities/other/social_scan_qr_page.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_posts_scroll_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/social_single_post_page.dart';
@@ -1281,6 +1283,19 @@ class AppRouter {
         name: 'socialConnectPage',
         builder: (context, state) => const SocialConnectPage(),
       ),
+      GoRoute(
+        path: AppRoutes.socialQrCode,
+        name: 'socialQrCode',
+        builder: (context, state) {
+          return const SocialQrCodePage();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.socialScanQrNew,
+        name: 'socialScanQrNew',
+        builder: (context, state) => const SocialScanQrPageNew(),
+      ),
+
       GoRoute(
         path: AppRoutes.socialChangeDob,
         name: 'socialChangeDob',

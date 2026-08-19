@@ -248,7 +248,7 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
                 // Recharge options grid
                 Expanded(
                   child: _isLoading
-                      ? const Center(child: ThemedLoader())
+                      ? const _RechargeOptionsShimmer()
                       : Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           child: GridView.builder(
@@ -363,6 +363,117 @@ class _VirtualCoinRechargePageState extends State<VirtualCoinRechargePage> {
           ),
         );
       },
+    );
+  }
+}
+
+class _RechargeOptionsShimmer extends StatefulWidget {
+  const _RechargeOptionsShimmer();
+
+  @override
+  State<_RechargeOptionsShimmer> createState() =>
+      _RechargeOptionsShimmerState();
+}
+
+class _RechargeOptionsShimmerState extends State<_RechargeOptionsShimmer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (_, __) {
+          final value = (_controller.value * 3) - 1;
+
+          return ShaderMask(
+            blendMode: BlendMode.srcATop,
+            shaderCallback: (bounds) {
+              return LinearGradient(
+                begin: Alignment(value - 1, 0),
+                end: Alignment(value, 0),
+                colors: const [
+                  Color(0xff202020),
+                  Color(0xff414141),
+                  Color(0xff202020),
+                ],
+              ).createShader(bounds);
+            },
+            child: GridView.builder(
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: 6,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                childAspectRatio: 1.4,
+                crossAxisSpacing: 10.w,
+                mainAxisSpacing: 10.h,
+              ),
+              itemBuilder: (_, index) {
+                return Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xff292929),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 16.w,
+                            height: 16.w,
+                            decoration: const BoxDecoration(
+                              color: Color(0xff3A3A3A),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          SizedBox(width: 6.w),
+                          Container(
+                            width: 42.w,
+                            height: 16.h,
+                            decoration: BoxDecoration(
+                              color: const Color(0xff3A3A3A),
+                              borderRadius: BorderRadius.circular(5.r),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 8.h),
+                      Container(
+                        width: 55.w,
+                        height: 13.h,
+                        decoration: BoxDecoration(
+                          color: const Color(0xff3A3A3A),
+                          borderRadius: BorderRadius.circular(5.r),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 }

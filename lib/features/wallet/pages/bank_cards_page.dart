@@ -5,6 +5,7 @@ import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/wallet/controller/wallet_controller.dart';
 import 'package:mr_amani_customer_app/features/wallet/models/linked_account_model.dart';
+import 'package:mr_amani_customer_app/features/wallet/widgets/bank_card_shimmer.dart';
 import 'package:provider/provider.dart';
 
 class BankCardsPage extends StatefulWidget {
@@ -131,20 +132,7 @@ class _BankCardsPageState extends State<BankCardsPage> {
 
     if (controller.isLinkedAccountsLoading &&
         controller.linkedAccounts.isEmpty) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          SizedBox(
-            height: 260.h,
-            child: const Center(
-              child: CircularProgressIndicator(
-                color: Color(0xffFF1D73),
-                strokeWidth: 2,
-              ),
-            ),
-          ),
-        ],
-      );
+      return const BankCardsShimmer();
     }
 
     // =======================================================
@@ -211,19 +199,7 @@ class _BankCardsPageState extends State<BankCardsPage> {
         // BOTTOM LOADING
         // =====================================================
         if (controller.isLinkedAccountsLoading)
-          Padding(
-            padding: EdgeInsets.only(top: 12.h),
-            child: const Center(
-              child: SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  color: Color(0xffFF1D73),
-                  strokeWidth: 2,
-                ),
-              ),
-            ),
-          ),
+          const BankCardsPaginationShimmer(),
       ],
     );
   }

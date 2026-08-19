@@ -1,4 +1,5 @@
 // import 'dart:nativewrappers/_internal/vm/lib/typed_data_patch.dart';
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
@@ -181,154 +182,194 @@ class UserProfileRemoteDataSourceImpl implements UserProfileRemoteDataSource {
   }
 
   @override
-  // Future<String> getUserQrCodeImage(int userId) async {
-  //   try {
-  //     final response =
-  //         await _dioClient.get(ApiEndpoints.getUserQrCodeImage(userId));
-  //
-  //     if (response.statusCode == 200) {
-  //       final data = response.data;
-  //
-  //       // API may return raw Base64 string or a wrapped response
-  //       if (data is String) {
-  //         return data;
-  //       }
-  //
-  //       if (data is Map<String, dynamic>) {
-  //         final value = data['data'] ?? data['qr'] ?? data['image'];
-  //         if (value is String && value.isNotEmpty) {
-  //           return value;
-  //         }
-  //       }
-  //
-  //       throw const ServerException('Invalid QR code image response');
-  //     } else {
-  //       throw ServerException(
-  //         'Failed to get user QR code image',
-  //         statusCode: response.statusCode,
-  //       );
-  //     }
-  //   } on DioException catch (e) {
-  //     if (e.response?.statusCode == 404) {
-  //       throw const NotFoundException('QR code image not found');
-  //     } else if (e.type == DioExceptionType.connectionTimeout ||
-  //         e.type == DioExceptionType.sendTimeout ||
-  //         e.type == DioExceptionType.receiveTimeout ||
-  //         e.type == DioExceptionType.connectionError) {
-  //       throw NetworkException(e.message ?? 'Network error occurred');
-  //     } else {
-  //       throw ServerException(
-  //         e.response?.data?['message'] as String? ??
-  //             e.message ??
-  //             'Server error occurred',
-  //         statusCode: e.response?.statusCode,
-  //       );
-  //     }
-  //   } catch (e) {
-  //     if (e is ServerException ||
-  //         e is NotFoundException ||
-  //         e is NetworkException) {
-  //       rethrow;
-  //     }
-  //     throw ServerException(e.toString());
-  //   }
-  // }
-  // @override
-  // Future<String> getUserQrCodeImage(int userId) async {
-  //   try {
-  //     final response =
-  //     await _dioClient.get(ApiEndpoints.getUserQrCodeImage(userId));
-  //
-  //     debugPrint("🔍 QR API STATUS: ${response.statusCode}");
-  //     debugPrint("🔍 QR API RESPONSE: ${response.data}");
-  //
-  //     if (response.statusCode == 200) {
-  //       final data = response.data;
-  //
-  //       // ✅ Case 1: Direct string (rare)
-  //       if (data is String) {
-  //         debugPrint("✅ QR direct string");
-  //         return data;
-  //       }
-  //
-  //       // ✅ Case 2: Proper API response
-  //       if (data is Map<String, dynamic>) {
-  //         final inner = data['data'];
-  //
-  //         if (inner is Map<String, dynamic>) {
-  //           // 🔥 MAIN FIX (IMPORTANT)
-  //           final qr =
-  //               inner['qrCode'] ?? inner['qrCodeBase64'];
-  //
-  //           debugPrint("✅ QR extracted: $qr");
-  //
-  //           if (qr is String && qr.isNotEmpty) {
-  //             return qr;
-  //           }
-  //         }
-  //       }
-  //
-  //       debugPrint("❌ Invalid QR response structure");
-  //       throw const ServerException('Invalid QR code image response');
-  //     } else {
-  //       throw ServerException(
-  //         'Failed to get user QR code image',
-  //         statusCode: response.statusCode,
-  //       );
-  //     }
-  //   } on DioException catch (e) {
-  //     debugPrint("❌ QR API ERROR: ${e.message}");
-  //
-  //     if (e.response?.statusCode == 404) {
-  //       throw const NotFoundException('QR code image not found');
-  //     } else if (e.type == DioExceptionType.connectionTimeout ||
-  //         e.type == DioExceptionType.sendTimeout ||
-  //         e.type == DioExceptionType.receiveTimeout ||
-  //         e.type == DioExceptionType.connectionError) {
-  //       throw NetworkException(e.message ?? 'Network error occurred');
-  //     } else {
-  //       throw ServerException(
-  //         e.response?.data?['message'] as String? ??
-  //             e.message ??
-  //             'Server error occurred',
-  //         statusCode: e.response?.statusCode,
-  //       );
-  //     }
-  //   } catch (e) {
-  //     debugPrint("❌ QR UNKNOWN ERROR: $e");
-  //
-  //     if (e is ServerException ||
-  //         e is NotFoundException ||
-  //         e is NetworkException) {
-  //       rethrow;
-  //     }
-  //     throw ServerException(e.toString());
-  //   }
-  // }
-  @override
   Future<Uint8List> getUserQrCodeImage(int userId) async {
     try {
       final response = await _dioClient.get(
         ApiEndpoints.getUserQrCodeImage(userId),
-        options: Options(
-          responseType: ResponseType.bytes, // 🔥 MUST
-        ),
       );
 
-      if (response.statusCode == 200) {
-        final bytes = response.data;
-
-        debugPrint("✅ QR BYTES LENGTH: ${bytes.length}");
-
-        return Uint8List.fromList(bytes);
-      } else {
+      if (response.statusCode != 200) {
         throw ServerException(
           'Failed to get user QR code image',
           statusCode: response.statusCode,
         );
       }
+
+      final responseData = response.data;
+
+      if (responseData is! Map) {
+        throw const ServerException('Invalid QR code response');
+      }
+
+      final success = responseData['success'] == true;
+
+      if (!success) {
+        final message = responseData['message']?.toString().trim();
+
+        throw ServerException(
+          message != null && message.isNotEmpty
+              ? message
+              : 'Failed to generate QR code',
+        );
+      }
+
+      final data = responseData['data'];
+
+      if (data is! Map) {
+        throw const ServerException('QR code data is missing');
+      }
+
+      // Prefer qrCodeBase64 because it contains only Base64.
+      // Fallback to qrCode because it contains:
+      // data:image/png;base64,...
+      String? base64String;
+
+      final qrCodeBase64 = data['qrCodeBase64']?.toString().trim();
+
+      if (qrCodeBase64 != null && qrCodeBase64.isNotEmpty) {
+        base64String = qrCodeBase64;
+      } else {
+        final qrCode = data['qrCode']?.toString().trim();
+
+        if (qrCode != null && qrCode.isNotEmpty) {
+          base64String = qrCode;
+        }
+      }
+
+      if (base64String == null || base64String.isEmpty) {
+        throw const ServerException('QR code image data is missing');
+      }
+
+      // Handle both:
+      //
+      // iVBORw0KGgo...
+      //
+      // and:
+      //
+      // data:image/png;base64,iVBORw0KGgo...
+      if (base64String.contains(',')) {
+        base64String = base64String.split(',').last.trim();
+      }
+
+      // Remove accidental whitespace/new lines.
+      base64String = base64String.replaceAll(RegExp(r'\s+'), '');
+
+      try {
+        final bytes = base64Decode(base64String);
+
+        if (bytes.isEmpty) {
+          throw const FormatException('Decoded QR image is empty');
+        }
+
+        final qrBytes = Uint8List.fromList(bytes);
+
+        debugPrint(
+          '✅ QR CODE LOADED SUCCESSFULLY: '
+          '${qrBytes.length} bytes',
+        );
+
+        return qrBytes;
+      } on FormatException catch (e) {
+        debugPrint('❌ QR BASE64 DECODE ERROR: $e');
+
+        throw const ServerException('Invalid QR code image data');
+      }
+    } on DioException catch (e) {
+      debugPrint('❌ QR API ERROR: ${e.message}');
+
+      if (e.response?.statusCode == 404) {
+        throw const NotFoundException('QR code not found');
+      }
+
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+
+      final responseData = e.response?.data;
+
+      String message = 'Failed to get QR code';
+
+      if (responseData is Map) {
+        final apiMessage = responseData['message'];
+
+        if (apiMessage is String && apiMessage.trim().isNotEmpty) {
+          message = apiMessage.trim();
+        }
+      }
+
+      throw ServerException(message, statusCode: e.response?.statusCode);
+    } on ServerException {
+      rethrow;
+    } on NetworkException {
+      rethrow;
     } catch (e) {
-      debugPrint("❌ QR ERROR: $e");
+      debugPrint('❌ QR ERROR: $e');
+
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> scanUserQrCode(String code) async {
+    if (code.trim().isEmpty) {
+      throw const ServerException('QR code is empty');
+    }
+
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.scanUserQrCode,
+        data: {'code': code.trim()},
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+
+        if (data is Map<String, dynamic>) {
+          return data;
+        }
+
+        throw const ServerException('Invalid QR scan response');
+      }
+
+      throw ServerException(
+        'Failed to scan QR code',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw const NotFoundException('Profile not found');
+      }
+
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+
+      final responseData = e.response?.data;
+
+      String message = 'Unable to scan QR code';
+
+      if (responseData is Map) {
+        final apiMessage = responseData['message'];
+
+        if (apiMessage is String && apiMessage.isNotEmpty) {
+          message = apiMessage;
+        }
+      }
+
+      throw ServerException(message, statusCode: e.response?.statusCode);
+    } catch (e) {
+      if (e is ServerException ||
+          e is NotFoundException ||
+          e is NetworkException) {
+        rethrow;
+      }
+
       throw ServerException(e.toString());
     }
   }

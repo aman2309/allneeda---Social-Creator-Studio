@@ -223,7 +223,9 @@ class _WithdrawPageState extends State<WithdrawPage> {
             ),
 
             GestureDetector(
-              onTap: () {},
+              onTap: () {
+                context.push(AppRoutes.paymentMethodPage);
+              },
               child: Text(
                 "Manage",
                 style: AppTypography.bodyMedium.copyWith(
@@ -239,7 +241,7 @@ class _WithdrawPageState extends State<WithdrawPage> {
         SizedBox(height: 18.h),
 
         if (controller.isWithdrawAccountsLoading)
-          const Center(child: CircularProgressIndicator())
+          const _ReceivingAccountsShimmer()
         else if (controller.withdrawAccounts.isEmpty)
           Container(
             width: double.infinity,
@@ -469,6 +471,138 @@ class _WithdrawPageState extends State<WithdrawPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ReceivingAccountsShimmer extends StatefulWidget {
+  const _ReceivingAccountsShimmer();
+
+  @override
+  State<_ReceivingAccountsShimmer> createState() =>
+      _ReceivingAccountsShimmerState();
+}
+
+class _ReceivingAccountsShimmerState extends State<_ReceivingAccountsShimmer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (_, __) {
+        final value = (_controller.value * 3) - 1;
+
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) {
+            return LinearGradient(
+              begin: Alignment(value - 1, 0),
+              end: Alignment(value, 0),
+              colors: const [
+                Color(0xff202020),
+                Color(0xff414141),
+                Color(0xff202020),
+              ],
+            ).createShader(bounds);
+          },
+          child: Column(
+            children: List.generate(
+              3,
+              (index) => Padding(
+                padding: EdgeInsets.only(bottom: 14.h),
+                child: Container(
+                  width: double.infinity,
+                  height: 116.h,
+                  padding: EdgeInsets.all(18.w),
+                  decoration: BoxDecoration(
+                    color: const Color(0xff202020),
+                    borderRadius: BorderRadius.circular(18.r),
+                    border: Border.all(
+                      color: const Color(0xff2F2F2F),
+                      width: 1.3,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 54.w,
+                        height: 54.w,
+                        decoration: BoxDecoration(
+                          color: const Color(0xff2A2A2A),
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                      ),
+
+                      SizedBox(width: 16.w),
+
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 125.w,
+                              height: 16.h,
+                              decoration: BoxDecoration(
+                                color: const Color(0xff2A2A2A),
+                                borderRadius: BorderRadius.circular(6.r),
+                              ),
+                            ),
+
+                            SizedBox(height: 9.h),
+
+                            Container(
+                              width: 155.w,
+                              height: 13.h,
+                              decoration: BoxDecoration(
+                                color: const Color(0xff2A2A2A),
+                                borderRadius: BorderRadius.circular(6.r),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      SizedBox(width: 12.w),
+
+                      Container(
+                        width: 24.w,
+                        height: 24.w,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xff2A2A2A),
+                          border: Border.all(
+                            color: const Color(0xff555555),
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

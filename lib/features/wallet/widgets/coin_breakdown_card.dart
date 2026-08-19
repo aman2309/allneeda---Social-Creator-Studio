@@ -36,16 +36,10 @@ class CoinBreakdownCard extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-
             SizedBox(height: 20.h),
 
             if (isLoading)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(40),
-                  child: CircularProgressIndicator(),
-                ),
-              )
+              const _CoinBreakdownShimmer()
             else if (transactions.isEmpty)
               SizedBox(
                 height: 120.h,
@@ -69,13 +63,122 @@ class CoinBreakdownCard extends StatelessWidget {
                 ),
                 itemBuilder: (_, index) {
                   final item = transactions[index];
-
                   return _CoinTransactionTile(item: item);
                 },
               ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CoinBreakdownShimmer extends StatefulWidget {
+  const _CoinBreakdownShimmer();
+
+  @override
+  State<_CoinBreakdownShimmer> createState() => _CoinBreakdownShimmerState();
+}
+
+class _CoinBreakdownShimmerState extends State<_CoinBreakdownShimmer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (_, __) {
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) {
+            final double value = (_controller.value * 3) - 1;
+
+            return LinearGradient(
+              begin: Alignment(value - 1, 0),
+              end: Alignment(value, 0),
+              colors: const [
+                Color(0xff242424),
+                Color(0xff414141),
+                Color(0xff242424),
+              ],
+            ).createShader(bounds);
+          },
+          child: Column(
+            children: List.generate(4, (index) {
+              return Padding(
+                padding: EdgeInsets.only(bottom: index == 3 ? 0 : 18.h),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 38.w,
+                          height: 38.w,
+                          decoration: const BoxDecoration(
+                            color: Color(0xff2A2A2A),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        SizedBox(width: 16.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: 85.w,
+                                height: 15.h,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xff2A2A2A),
+                                  borderRadius: BorderRadius.circular(5.r),
+                                ),
+                              ),
+                              SizedBox(height: 7.h),
+                              Container(
+                                width: 125.w,
+                                height: 12.h,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xff2A2A2A),
+                                  borderRadius: BorderRadius.circular(5.r),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Container(
+                          width: 42.w,
+                          height: 16.h,
+                          decoration: BoxDecoration(
+                            color: const Color(0xff2A2A2A),
+                            borderRadius: BorderRadius.circular(5.r),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
+        );
+      },
     );
   }
 }
@@ -108,9 +211,7 @@ class _CoinTransactionTile extends StatelessWidget {
             ),
           ),
         ),
-
         SizedBox(width: 16.w),
-
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,9 +224,7 @@ class _CoinTransactionTile extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
-
               SizedBox(height: 4.h),
-
               Text(
                 DateFormat("dd MMMM, yyyy").format(item.createdAt),
                 style: AppTypography.bodyMedium.copyWith(
@@ -136,7 +235,6 @@ class _CoinTransactionTile extends StatelessWidget {
             ],
           ),
         ),
-
         Text(
           item.isCredit ? "+${item.coins}" : "-${item.coins}",
           style: AppTypography.bodyMedium.copyWith(

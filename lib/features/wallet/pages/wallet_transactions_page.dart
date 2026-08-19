@@ -92,10 +92,7 @@ class _WalletTransactionsPageState extends State<WalletTransactionsPage> {
                     SizedBox(height: 24.h),
 
                     if (controller.isTransactionPaginationLoading)
-                      Padding(
-                        padding: EdgeInsets.symmetric(vertical: 20.h),
-                        child: const Center(child: CircularProgressIndicator()),
-                      ),
+                      const _TransactionPaginationShimmer(),
 
                     SizedBox(height: 20.h),
                   ],
@@ -250,10 +247,7 @@ class _WalletTransactionsPageState extends State<WalletTransactionsPage> {
   Widget _buildTransactionList(WalletController controller) {
     if (controller.isTransactionLoading &&
         controller.walletTransactions.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(40),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const _WalletTransactionsShimmer();
     }
 
     if (controller.walletTransactions.isEmpty) {
@@ -349,5 +343,207 @@ class _WalletTransactionsPageState extends State<WalletTransactionsPage> {
 
   String _date(DateTime date) {
     return DateFormat("dd MMMM, yyyy").format(date);
+  }
+}
+
+class _WalletTransactionsShimmer extends StatefulWidget {
+  const _WalletTransactionsShimmer();
+
+  @override
+  State<_WalletTransactionsShimmer> createState() =>
+      _WalletTransactionsShimmerState();
+}
+
+class _WalletTransactionsShimmerState extends State<_WalletTransactionsShimmer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (_, __) {
+        final value = (_controller.value * 3) - 1;
+
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) {
+            return LinearGradient(
+              begin: Alignment(value - 1, 0),
+              end: Alignment(value, 0),
+              colors: const [
+                Color(0xff202020),
+                Color(0xff414141),
+                Color(0xff202020),
+              ],
+            ).createShader(bounds);
+          },
+          child: Column(
+            children: List.generate(
+              7,
+              (index) => Padding(
+                padding: EdgeInsets.only(bottom: 2.h),
+                child: Container(
+                  height: 104.h,
+                  decoration: const BoxDecoration(color: Color(0xff181818)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 66.w,
+                        height: 66.w,
+                        decoration: BoxDecoration(
+                          color: const Color(0xff292929),
+                          borderRadius: BorderRadius.circular(18.r),
+                        ),
+                      ),
+
+                      SizedBox(width: 18.w),
+
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 150.w,
+                              height: 17.h,
+                              decoration: BoxDecoration(
+                                color: const Color(0xff2A2A2A),
+                                borderRadius: BorderRadius.circular(6.r),
+                              ),
+                            ),
+
+                            SizedBox(height: 10.h),
+
+                            Container(
+                              width: 115.w,
+                              height: 13.h,
+                              decoration: BoxDecoration(
+                                color: const Color(0xff2A2A2A),
+                                borderRadius: BorderRadius.circular(6.r),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      SizedBox(width: 12.w),
+
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Container(
+                            width: 75.w,
+                            height: 17.h,
+                            decoration: BoxDecoration(
+                              color: const Color(0xff2A2A2A),
+                              borderRadius: BorderRadius.circular(6.r),
+                            ),
+                          ),
+
+                          SizedBox(height: 12.h),
+
+                          Container(
+                            width: 18.w,
+                            height: 18.w,
+                            decoration: BoxDecoration(
+                              color: const Color(0xff2A2A2A),
+                              borderRadius: BorderRadius.circular(4.r),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TransactionPaginationShimmer extends StatefulWidget {
+  const _TransactionPaginationShimmer();
+
+  @override
+  State<_TransactionPaginationShimmer> createState() =>
+      _TransactionPaginationShimmerState();
+}
+
+class _TransactionPaginationShimmerState
+    extends State<_TransactionPaginationShimmer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 14.h),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (_, __) {
+          final value = (_controller.value * 3) - 1;
+
+          return ShaderMask(
+            blendMode: BlendMode.srcATop,
+            shaderCallback: (bounds) {
+              return LinearGradient(
+                begin: Alignment(value - 1, 0),
+                end: Alignment(value, 0),
+                colors: const [
+                  Color(0xff202020),
+                  Color(0xff414141),
+                  Color(0xff202020),
+                ],
+              ).createShader(bounds);
+            },
+            child: Container(
+              width: 80.w,
+              height: 18.h,
+              decoration: BoxDecoration(
+                color: const Color(0xff292929),
+                borderRadius: BorderRadius.circular(6.r),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 }
