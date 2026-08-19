@@ -9,6 +9,7 @@ import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import 'package:mr_amani_customer_app/features/onboarding/presentation/utils/onboarding_permissions_catalog.dart';
 
 /// Permission request page - shown after interest selection, before auth.
 /// Asks permissions one by one with clear explanations (Google Play/Apple compliant).
@@ -24,72 +25,9 @@ class _PermissionsRequestPageState extends State<PermissionsRequestPage> {
   bool _isRequesting = false;
   bool _hasCheckedInitial = false;
 
-  /// Build list of permissions to request, filtered by platform availability.
-  List<_PermissionConfig> get _permissions {
-    final list = <_PermissionConfig>[
-      _PermissionConfig(
-        id: 'camera',
-        name: 'Camera',
-        description:
-            'We need camera access so you can take photos, record videos, and use AR effects.',
-        icon: Icons.camera_alt_outlined,
-        permission: Permission.camera,
-      ),
-      _PermissionConfig(
-        id: 'microphone',
-        name: 'Microphone',
-        description:
-            'We need microphone access for video recording, voice messages, and live streaming.',
-        icon: Icons.mic_outlined,
-        permission: Permission.microphone,
-      ),
-      _PermissionConfig(
-        id: 'location',
-        name: 'Location',
-        description:
-            'We need your location to show nearby content, tag posts with your location, and improve your experience.',
-        icon: Icons.location_on_outlined,
-        permission: Permission.locationWhenInUse,
-      ),
-      _PermissionConfig(
-        id: 'photos',
-        name: 'Photos & Media',
-        description:
-            'We need access to your photos and videos so you can share them in posts and stories.',
-        icon: Icons.photo_library_outlined,
-        permission: _photosOrStoragePermission,
-      ),
-      _PermissionConfig(
-        id: 'notifications',
-        name: 'Notifications',
-        description:
-            'We\'ll send you notifications about likes, comments, messages, and live streams you follow.',
-        icon: Icons.notifications_outlined,
-        permission: Permission.notification,
-      ),
-    ];
-
-    // Filter out permissions not available on current platform
-    return list.where((p) => _isPermissionAvailable(p)).toList();
-  }
-
-  /// Returns the appropriate photos/storage permission for the platform.
-  /// iOS: Permission.photos. Android 13+: photos. Android 12-: storage.
-  static Permission get _photosOrStoragePermission {
-    if (Platform.isIOS) return Permission.photos;
-    return Permission
-        .photos; // Android 13+; for older Android see _requestPhotosOrStorage
-  }
-
-  bool _isPermissionAvailable(_PermissionConfig config) {
-    // Notification permission flow differs on iOS - may not be requestable in same way
-    if (config.id == 'notifications' && Platform.isIOS) {
-      // iOS: notification permission is typically requested via Firebase/APNs
-      // or when we first need it. Still show it - permission_handler supports it.
-      return true;
-    }
-    return true;
-  }
+  /// Permissions to request, filtered by platform availability.
+  List<OnboardingPermissionConfig> get _permissions =>
+      OnboardingPermissionsCatalog.permissions;
 
   bool get _isIntro => _currentStep == 0;
   bool get _isDone => _currentStep > _permissions.length;
@@ -100,32 +38,20 @@ class _PermissionsRequestPageState extends State<PermissionsRequestPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkAndMaybeSkip());
   }
 
-  /// Check if all permissions are already granted - skip flow if so.
-  Future<bool> _areAllPermissionsGranted() async {
-    for (final p in _permissions) {
-      final status = await p.permission.status;
-      if (!status.isGranted &&
-          !status.isLimited &&
-          !status.isProvisional &&
-          !status.isRestricted) {
-        return false;
-      }
-    }
-    return true;
-  }
-
   Future<void> _checkAndMaybeSkip() async {
     if (_hasCheckedInitial) return;
     _hasCheckedInitial = true;
     if (_permissions.isEmpty) return;
-    final allGranted = await _areAllPermissionsGranted();
+    final allGranted = await OnboardingPermissionsCatalog.areAllGranted(
+      _permissions,
+    );
     if (allGranted && mounted) {
       context.go(AppRoutes.auth);
     }
   }
 
   int get _currentPermissionIndex => _currentStep - 1;
-  _PermissionConfig? get _currentPermission =>
+  OnboardingPermissionConfig? get _currentPermission =>
       _currentPermissionIndex >= 0 &&
           _currentPermissionIndex < _permissions.length
       ? _permissions[_currentPermissionIndex]
@@ -192,7 +118,7 @@ class _PermissionsRequestPageState extends State<PermissionsRequestPage> {
     }
   }
 
-  Future<void> _showDeniedDialog(_PermissionConfig perm) async {
+  Future<void> _showDeniedDialog(OnboardingPermissionConfig perm) async {
     final result = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -395,22 +321,6 @@ class _PermissionsRequestPageState extends State<PermissionsRequestPage> {
       ),
     );
   }
-}
-
-class _PermissionConfig {
-  const _PermissionConfig({
-    required this.id,
-    required this.name,
-    required this.description,
-    required this.icon,
-    required this.permission,
-  });
-
-  final String id;
-  final String name;
-  final String description;
-  final IconData icon;
-  final Permission permission;
 }
 
 class _PermissionDeniedBottomSheet extends StatelessWidget {

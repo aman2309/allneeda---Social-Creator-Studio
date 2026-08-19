@@ -22,11 +22,22 @@ import 'package:mr_amani_customer_app/features/auth/data/datasources/auth_remote
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/create_user.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/resend_otp.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/features/account_center/presentation/providers/account_center_provider.dart';
 import 'package:mr_amani_customer_app/social_login/auth_controller.dart';
 
-/// Register page with form fields for account creation
+/// Register page with form fields for account creation.
+///
+/// Also doubles as the Account Center's "Create a new account" (Personal)
+/// screen when [accountCenterMode] is true: same form, but submits to the
+/// Account Center's `createAccount` API instead of the normal signup API,
+/// requires an email (the Account Center API needs one), and hides the
+/// parts of the screen (social logins, login link) that don't apply when
+/// adding another account to an existing session.
 class RegisterPage extends StatefulWidget {
-  const RegisterPage({super.key});
+  const RegisterPage({super.key, this.accountCenterMode = false});
+
+  final bool accountCenterMode;
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -258,6 +269,11 @@ class _RegisterPageState extends State<RegisterPage> {
         _emailError = "Invalid email";
         hasError = true;
       }
+    } else if (widget.accountCenterMode) {
+      // The Account Center's createAccount API requires an email; the
+      // standard signup flow leaves it optional.
+      _emailError = "Email is required";
+      hasError = true;
     }
 
     // final passwordError = Validators.validatePassword(password);
@@ -304,11 +320,22 @@ class _RegisterPageState extends State<RegisterPage> {
       _isLoading = true;
     });
 
+    final dobFormatted =
+        '${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}';
+
+    if (widget.accountCenterMode) {
+      await _handleAccountCenterCreateAccount(
+        firstName: firstName,
+        lastName: lastName,
+        phoneNumber: phoneNumber,
+        email: email,
+        dobFormatted: dobFormatted,
+      );
+      return;
+    }
+
     try {
       final formattedPhoneNumber = phoneNumber;
-
-      final dobFormatted =
-          '${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}';
 
       final hobby = await OnboardingInterestStorage.getInterests();
 
@@ -359,6 +386,58 @@ class _RegisterPageState extends State<RegisterPage> {
         });
       }
     }
+  }
+
+  /// Account Center variant of signup: creates a new Personal account linked
+  /// into the current session's group via the Account Center's own
+  /// `createAccount` API, then pushes the shared OTP page in "create" mode
+  /// (which needs both the phone and email OTP it returns).
+  Future<void> _handleAccountCenterCreateAccount({
+    required String firstName,
+    required String lastName,
+    required String phoneNumber,
+    required String email,
+    required String dobFormatted,
+  }) async {
+    final provider = di.sl<AccountCenterProvider>();
+    final fullPhoneNo = '$_selectedCountryCode$phoneNumber'.replaceAll('+', '');
+
+    final result = await provider.createPersonalAccount(
+      firstName: firstName,
+      lastName: lastName,
+      phoneNo: fullPhoneNo,
+      email: email,
+      dob: dobFormatted,
+      isAgreeTermsConditions: _agreeToTerms,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      _isLoading = false;
+    });
+
+    if (result == null) {
+      AppSnackbar.showError(
+        provider.errorMessage ?? 'Failed to create account',
+        context: context,
+      );
+      return;
+    }
+
+    final phoneOtpParam = result.phoneOtp != null
+        ? '&otp=${Uri.encodeComponent(result.phoneOtp!)}'
+        : '';
+    final emailOtpParam = result.emailOtp != null
+        ? '&emailOtp=${Uri.encodeComponent(result.emailOtp!)}'
+        : '';
+    final route =
+        '${AppRoutes.otpVerification}?phoneNumber=${Uri.encodeComponent(fullPhoneNo)}'
+        '&email=${Uri.encodeComponent(email)}&accountCenterFlow=create$phoneOtpParam$emailOtpParam';
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.push(route);
+    });
   }
 
   Future<void> _handleSignUpSuccess(
@@ -475,6 +554,28 @@ class _RegisterPageState extends State<RegisterPage> {
               key: _formKey,
               child: Column(
                 children: [
+                  if (widget.accountCenterMode) ...[
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Container(
+                        width: 48.w,
+                        height: 48.w,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: const Color(0xFF2B2B2B)),
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          onPressed: () => context.pop(),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                  ],
                   SizedBox(
                     width: 143.w,
                     height: 151.928.h,

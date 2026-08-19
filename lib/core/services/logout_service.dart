@@ -40,8 +40,13 @@ class LogoutService {
     final prefs = await SharedPreferences.getInstance();
     final keys = prefs.getKeys();
 
+    // Onboarding "seen once" flags must survive logout — they track whether
+    // this device has already been walked through a flow, not per-account
+    // state, so wiping them here would re-show onboarding on every login.
+    const keysToPreserve = {'interest_screen_shown', 'home_tour_shown'};
+
     for (final key in keys) {
-      if (key == 'interest_screen_shown') {
+      if (keysToPreserve.contains(key)) {
         continue;
       }
       await prefs.remove(key);

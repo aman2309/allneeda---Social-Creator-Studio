@@ -231,6 +231,12 @@ import '../../features/user_profile/presentation/providers/user_block_provider.d
 import '../../features/hobby/data/datasources/hobby_remote_data_source.dart';
 import '../../features/hobby/data/datasources/hobby_remote_data_source_impl.dart';
 import '../../features/hobby/presentation/providers/hobby_provider.dart';
+import '../../features/onboarding/data/datasources/interest_remote_data_source.dart';
+import '../../features/onboarding/data/datasources/interest_remote_data_source_impl.dart';
+import '../../features/onboarding/presentation/providers/interest_selection_provider.dart';
+import '../../features/account_center/data/datasources/account_center_remote_data_source.dart';
+import '../../features/account_center/data/datasources/account_center_remote_data_source_impl.dart';
+import '../../features/account_center/presentation/providers/account_center_provider.dart';
 import '../presentation/pages/social/other/providers/people_you_may_know_provider.dart';
 import '../../features/search/data/search_api.dart';
 import '../../features/search/data/search_repository.dart';
@@ -821,6 +827,30 @@ Future<void> init() async {
 
   // Hobby feature - Providers
   sl.registerLazySingleton(() => HobbyProvider(sl<HobbyRemoteDataSource>()));
+
+  // Onboarding feature - Data sources
+  sl.registerLazySingleton<InterestRemoteDataSource>(
+    () => InterestRemoteDataSourceImpl(),
+  );
+
+  // Onboarding feature - Providers
+  sl.registerFactory(
+    () => InterestSelectionProvider(sl<InterestRemoteDataSource>()),
+  );
+
+  // Account Center feature - Data sources
+  sl.registerLazySingleton<AccountCenterRemoteDataSource>(
+    () => AccountCenterRemoteDataSourceImpl(sl<DioClient>()),
+  );
+
+  // Account Center feature - Providers
+  // Singleton (not a factory): state (e.g. the pending new-account result)
+  // must survive across the Account Center -> Create Account -> Verify OTP
+  // -> Choose Interests push chain, which go_router renders as separate
+  // routes with no shared ancestor widget.
+  sl.registerLazySingleton(
+    () => AccountCenterProvider(sl<AccountCenterRemoteDataSource>()),
+  );
 
   // People You May Know - Providers
   sl.registerLazySingleton<PeopleYouMayKnowProvider>(

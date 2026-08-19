@@ -1248,8 +1248,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
             _onProfileSessionChanged();
             loadPageData();
           },
-          onAccountCenterTap: () =>
-              context.push(AppRoutes.socialAccountSettings),
+          onAccountCenterTap: () => context.push(AppRoutes.accountCenter),
         ),
       ),
     );

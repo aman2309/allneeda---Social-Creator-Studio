@@ -33,6 +33,15 @@ class AppRoutes {
       '/social/messages/settings/profile-edit';
   static const String socialAccountSettings =
       '/social/messages/settings/account';
+
+  // Account Center (switching/adding linked personal/creator/partner accounts)
+  static const String accountCenter = '/account-center';
+  static const String accountCenterLinkExisting =
+      '/account-center/link-existing';
+  static const String accountCenterCreatePersonal =
+      '/account-center/create-personal';
+  static const String accountCenterChooseInterests =
+      '/account-center/choose-interests';
   static const String socialSecurityNotifications =
       '/social/messages/settings/account/security-notifications';
   static const String socialDeactivateAccount =

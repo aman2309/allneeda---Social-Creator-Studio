@@ -11,36 +11,19 @@ class OnboardingInterestStorage {
 
   static const String _interestShownKey = 'interest_screen_shown';
 
-  // static Future<void> markInterestShown() async {
-  //   final prefs = await SharedPreferences.getInstance();
-  //   await prefs.setBool(_interestShownKey, true);
-  // }
-  //
-  // static Future<bool> isInterestShown() async {
-  //   final prefs = await SharedPreferences.getInstance();
-  //   return prefs.getBool(_interestShownKey) ?? false;
-  // }
   static Future<void> markInterestShown() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_interestShownKey, true);
-
-    print("✅ Interest Marked as SHOWN");
   }
 
   static Future<bool> isInterestShown() async {
     final prefs = await SharedPreferences.getInstance();
-    final value = prefs.getBool(_interestShownKey) ?? false;
-
-    print("🔍 InterestShown VALUE => $value");
-
-    return value;
+    return prefs.getBool(_interestShownKey) ?? false;
   }
 
   static Future<String> getNextRoute() async {
     final isDone = await isInterestShown();
-    print("🚀 APP START InterestShown Splash=> $isDone");
-
-    return isDone ? AppRoutes.login : AppRoutes.interestSelection;
+    return isDone ? AppRoutes.login : AppRoutes.onboarding;
   }
 
   /// Save selected interest IDs (e.g. sport, music, gaming)
@@ -49,8 +32,8 @@ class OnboardingInterestStorage {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_interestsKey, json.encode(interests));
 
-      // ✅ mark as completed
-      await markInterestShown(); // 🔥 IMPORTANT
+      // mark as completed
+      await markInterestShown();
     } catch (e) {
       // Handle error silently
     }

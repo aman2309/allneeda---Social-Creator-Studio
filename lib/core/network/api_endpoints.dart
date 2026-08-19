@@ -97,6 +97,19 @@ class ApiEndpoints {
       '/auth/api/v2/user/getPeopleYouMayKnow/$userId';
   static const String getAllHobbies = '/user/auth/api/v2/Hobby/getAll';
 
+  // =========================================================
+  // Account Center
+  // =========================================================
+  static const String accountCenter = '/auth/api/v2/user/accountCenter';
+  static const String switchAccount = '/auth/api/v2/auth/switchAccount';
+  static const String linkAccountSendOtp =
+      '/auth/api/v2/auth/linkAccount/sendOtp';
+  static const String linkAccountVerify =
+      '/auth/api/v2/auth/linkAccount/verify';
+  static const String createAccount = '/auth/api/v2/auth/createAccount';
+  static const String verifySignupOtp = '/auth/api/v2/auth/verifySignupOtp';
+  static const String updateUserInterests = '/auth/api/v2/user/interests';
+
   // Search Module
   static const String searchBase = '/social/api/v2/search';
   static const String searchSuggestions = '$searchBase/suggestions';

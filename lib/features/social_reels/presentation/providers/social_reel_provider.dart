@@ -57,11 +57,27 @@ class SocialReelProvider extends ChangeNotifier {
   bool _isLoading = false;
   bool _isLoadingMore = false; // Separate flag for pagination loading
   bool _isLoadingExplore = false;
+  bool _isLoadingMoreExplore = false;
   Failure? _error;
   List<Reel> _reels = [];
   List<Reel> _exploreReels = [];
   PaginationModel? _pagination;
   PaginationModel? _explorePagination;
+
+  /// Bumped on every call to a `_reels`-writing loader (loadReels/
+  /// loadLocalReels/loadGlobalReels/loadReelsByAuth). Lets a call detect,
+  /// after its `await`, whether a newer load (tab switch, refresh) has
+  /// superseded it so a late/stale response is dropped instead of
+  /// corrupting the feed the user is currently looking at.
+  int _feedGeneration = 0;
+
+  /// Bumped only on structural changes to `_reels` (replace, append,
+  /// insert/remove, reorder) — NOT on in-place engagement field updates
+  /// (like/comment/save/vote/follow), which mounted feed cards already
+  /// own locally. Lets consumers memoize expensive per-item mapping work
+  /// instead of recomputing it on every notifyListeners().
+  int _feedContentRevision = 0;
+  int get feedContentRevision => _feedContentRevision;
 
   String _searchKeyword = '';
 
@@ -98,6 +114,7 @@ class SocialReelProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
   bool get isLoadingExplore => _isLoadingExplore;
+  bool get isLoadingMoreExplore => _isLoadingMoreExplore;
   Failure? get error => _error;
   List<Reel> get reels => _reels;
   List<Reel> get exploreReels => _exploreReels;
@@ -240,6 +257,7 @@ class SocialReelProvider extends ChangeNotifier {
             final bPin = (b as ReelModel).pinVideo == true ? 1 : 0;
             return bPin.compareTo(aPin);
           });
+          _feedContentRevision++;
 
           _error = null;
           notifyListeners();
@@ -440,6 +458,7 @@ class SocialReelProvider extends ChangeNotifier {
   /// Remove a reel from the feed and cache (e.g. after marking as not interested).
   void _removeReelFromFeed(int realPostId) {
     _reels.removeWhere((r) => r.realPostId == realPostId);
+    _feedContentRevision++;
   }
 
   Future<void> _cacheReels() async {
@@ -988,6 +1007,7 @@ class SocialReelProvider extends ChangeNotifier {
   /// Remove a reel from the local list (used for optimistic deletes)
   void removeReelLocally(String reelId) {
     _reels.removeWhere((reel) => reel.id == reelId);
+    _feedContentRevision++;
     notifyListeners();
   }
 
@@ -1013,6 +1033,7 @@ class SocialReelProvider extends ChangeNotifier {
     _pendingReelIds.add(pendingId);
     _reels.removeWhere((r) => r.id == pendingId);
     _reels.insert(0, reel);
+    _feedContentRevision++;
     notifyListeners();
 
     // Safety: never leave "Posting..." stuck if background upload hangs or crashes.
@@ -1031,6 +1052,7 @@ class SocialReelProvider extends ChangeNotifier {
   void removeOptimisticReel(String pendingId) {
     _pendingReelIds.remove(pendingId);
     _reels.removeWhere((r) => r.id == pendingId);
+    _feedContentRevision++;
     notifyListeners();
   }
 
@@ -1232,7 +1254,7 @@ class SocialReelProvider extends ChangeNotifier {
   // }
   //
 
-  Future<void> loadReels({
+  Future<bool> loadReels({
     int page = 1,
     int limit = 10,
     String search = '',
@@ -1244,6 +1266,7 @@ class SocialReelProvider extends ChangeNotifier {
     debugPrint("Provider Hash : ${identityHashCode(this)}");
     debugPrint("Current Reels : ${_reels.length}");
 
+    final requestGen = ++_feedGeneration;
     final isFirstPage = page == 1;
 
     if (isFirstPage) {
@@ -1266,6 +1289,14 @@ class SocialReelProvider extends ChangeNotifier {
     );
 
     final result = await _getAllReels(params);
+
+    if (requestGen != _feedGeneration) {
+      // A newer load (tab switch/refresh) superseded this one; drop it.
+      debugPrint("LOAD REELS DISCARDED (stale generation)");
+      return false;
+    }
+
+    var success = false;
 
     await result.fold(
       (failure) async {
@@ -1324,7 +1355,11 @@ class SocialReelProvider extends ChangeNotifier {
 
           await _cacheReels();
         } else {
-          _reels.addAll(merged);
+          final existingIds = _reels.map((r) => r.id).toSet();
+          final newItems = merged
+              .where((r) => !existingIds.contains(r.id))
+              .toList();
+          _reels.addAll(newItems);
 
           debugPrint("Pagination reels = ${_reels.length}");
 
@@ -1332,6 +1367,8 @@ class SocialReelProvider extends ChangeNotifier {
         }
 
         _pagination = response.pagination;
+        _feedContentRevision++;
+        success = true;
 
         debugPrint("FINAL PROVIDER REELS = ${_reels.length}");
       },
@@ -1342,15 +1379,17 @@ class SocialReelProvider extends ChangeNotifier {
     debugPrint("========== LOAD REELS END ==========");
 
     notifyListeners();
+    return success;
   }
 
-  Future<void> loadReelsByAuth({
+  Future<bool> loadReelsByAuth({
     int page = 1,
     int limit = 20,
     bool status = true,
     String sortBy = 'created_at',
     String sortOrder = 'desc',
   }) async {
+    final requestGen = ++_feedGeneration;
     _isLoading = true;
     _error = null;
     notifyListeners();
@@ -1365,6 +1404,9 @@ class SocialReelProvider extends ChangeNotifier {
 
     final result = await _getReelsByAuth(params);
 
+    if (requestGen != _feedGeneration) return false;
+
+    var success = false;
     result.fold(
       (failure) {
         _error = failure;
@@ -1374,13 +1416,17 @@ class SocialReelProvider extends ChangeNotifier {
         _reels = _mergeReelFeedSettings(response.data);
         _pagination = response.pagination;
         _isLoading = false;
+        _feedContentRevision++;
+        success = true;
       },
     );
 
     notifyListeners();
+    return success;
   }
 
-  Future<void> loadLocalReels({int page = 1, int limit = 10}) async {
+  Future<bool> loadLocalReels({int page = 1, int limit = 10}) async {
+    final requestGen = ++_feedGeneration;
     final isFirstPage = page == 1;
 
     if (isFirstPage) {
@@ -1395,6 +1441,10 @@ class SocialReelProvider extends ChangeNotifier {
       page: page,
       limit: limit,
     );
+
+    if (requestGen != _feedGeneration) return false;
+
+    var success = false;
 
     await result.fold(
       (failure) {
@@ -1413,19 +1463,27 @@ class SocialReelProvider extends ChangeNotifier {
           await ReelAllowCommentsLookup.instance.syncPersistedDisabledIds();
           await _cacheReels();
         } else {
-          _reels.addAll(merged);
+          final existingIds = _reels.map((r) => r.id).toSet();
+          final newItems = merged
+              .where((r) => !existingIds.contains(r.id))
+              .toList();
+          _reels.addAll(newItems);
           _isLoadingMore = false;
         }
         _pagination = response.pagination;
+        _feedContentRevision++;
+        success = true;
       },
     );
 
     _lastLoadMode = 'local';
     notifyListeners();
+    return success;
   }
 
-  Future<void> loadGlobalReels({int page = 1, int limit = 10}) async {
+  Future<bool> loadGlobalReels({int page = 1, int limit = 10}) async {
     // If loading page 1, replace the list. Otherwise, append to it.
+    final requestGen = ++_feedGeneration;
     final isFirstPage = page == 1;
 
     // Use _isLoading for first page, _isLoadingMore for subsequent pages
@@ -1442,6 +1500,10 @@ class SocialReelProvider extends ChangeNotifier {
       limit: limit,
     );
 
+    if (requestGen != _feedGeneration) return false;
+
+    var success = false;
+
     await result.fold(
       (failure) {
         _error = failure;
@@ -1459,16 +1521,23 @@ class SocialReelProvider extends ChangeNotifier {
           await ReelAllowCommentsLookup.instance.syncPersistedDisabledIds();
           await _cacheReels();
         } else {
-          // Append new items for pagination
-          _reels.addAll(merged);
+          // Append new items for pagination, skipping duplicates
+          final existingIds = _reels.map((r) => r.id).toSet();
+          final newItems = merged
+              .where((r) => !existingIds.contains(r.id))
+              .toList();
+          _reels.addAll(newItems);
           _isLoadingMore = false;
         }
         _pagination = response.pagination;
+        _feedContentRevision++;
+        success = true;
       },
     );
 
     _lastLoadMode = 'global';
     notifyListeners();
+    return success;
   }
 
   // Future<void> loadExploreReels({int page = 1, int limit = 10}) async {
@@ -1589,7 +1658,7 @@ class SocialReelProvider extends ChangeNotifier {
   }) async {
     final isFirstPage = page == 1;
 
-    if (_isLoadingExplore || _isLoadingMore) return;
+    if (_isLoadingExplore || _isLoadingMoreExplore) return;
 
     /// ✅ update search keyword
     if (search != null) {
@@ -1612,7 +1681,7 @@ class SocialReelProvider extends ChangeNotifier {
     if (isFirstPage) {
       _isLoadingExplore = true;
     } else {
-      _isLoadingMore = true;
+      _isLoadingMoreExplore = true;
     }
 
     _error = null;
@@ -1648,7 +1717,7 @@ class SocialReelProvider extends ChangeNotifier {
     );
 
     _isLoadingExplore = false;
-    _isLoadingMore = false;
+    _isLoadingMoreExplore = false;
 
     notifyListeners();
   }
@@ -1857,6 +1926,7 @@ class SocialReelProvider extends ChangeNotifier {
     _error = null;
     _lastLoadMode = null;
     _pictureInPictureReel = null;
+    _feedContentRevision++;
     notifyListeners();
   }
 
@@ -3070,6 +3140,7 @@ class SocialReelProvider extends ChangeNotifier {
           _error = null;
           // Remove the reel from local list
           _reels.removeWhere((reel) => reel.id == reelId);
+          _feedContentRevision++;
           final message = isVideoPost
               ? 'Video deleted successfully'
               : 'Photo deleted successfully';

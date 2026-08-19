@@ -1,68 +1,48 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
+import 'package:permission_handler/permission_handler.dart';
+import 'package:provider/provider.dart';
 
+import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/features/onboarding/data/onboarding_interest_storage.dart';
+import 'package:mr_amani_customer_app/features/onboarding/presentation/providers/interest_selection_provider.dart';
+import 'package:mr_amani_customer_app/features/onboarding/presentation/utils/interest_icons.dart';
 
-class InterestSelectionPage extends StatefulWidget {
+class InterestSelectionPage extends StatelessWidget {
   const InterestSelectionPage({super.key});
 
   @override
-  State<InterestSelectionPage> createState() => _InterestSelectionPageState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => di.sl<InterestSelectionProvider>(),
+      child: const _InterestSelectionView(),
+    );
+  }
 }
 
-class _InterestSelectionPageState extends State<InterestSelectionPage> {
-  final Set<int> _selectedIds = {};
-  List<dynamic> _interests = [];
-  bool _loading = true;
+class _InterestSelectionView extends StatefulWidget {
+  const _InterestSelectionView();
 
+  @override
+  State<_InterestSelectionView> createState() => _InterestSelectionViewState();
+}
+
+class _InterestSelectionViewState extends State<_InterestSelectionView> {
   @override
   void initState() {
     super.initState();
-    _checkIfAlreadyShown();
-    _getInterests();
+    final provider = context.read<InterestSelectionProvider>();
+    _checkIfAlreadyShown(provider);
+    provider.loadInterests();
   }
 
-  Future<void> _checkIfAlreadyShown() async {
-    final shown = await OnboardingInterestStorage.isInterestShown();
+  Future<void> _checkIfAlreadyShown(InterestSelectionProvider provider) async {
+    final shown = await provider.checkIfAlreadyShown();
     if (shown && mounted) {
       context.go(AppRoutes.login);
     }
-  }
-
-  Future<void> _getInterests() async {
-    try {
-      final response = await http.get(
-        Uri.parse("https://api-dev.allneeda.com/social/api/v2/Interest/getAll"),
-      );
-
-      final data = jsonDecode(response.body);
-
-      if (data['success'] == true) {
-        setState(() {
-          _interests = data['data'];
-          _loading = false;
-        });
-      } else {
-        _loading = false;
-      }
-    } catch (e) {
-      _loading = false;
-    }
-  }
-
-  void _toggle(int id) {
-    setState(() {
-      if (_selectedIds.contains(id)) {
-        _selectedIds.remove(id);
-      } else {
-        _selectedIds.add(id);
-      }
-    });
   }
 
   @override
@@ -108,70 +88,74 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
 
             /// LIST
             Expanded(
-              child: _loading
-                  ? const Center(
+              child: Consumer<InterestSelectionProvider>(
+                builder: (context, provider, _) {
+                  if (provider.loading) {
+                    return const Center(
                       child: CircularProgressIndicator(
                         color: Color(0xFFFF2D78),
                       ),
-                    )
-                  : Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: SingleChildScrollView(
-                        child: Wrap(
-                          spacing: 12.w,
-                          runSpacing: 12.h,
-                          children: _interests.map((item) {
-                            final id = item['interest_id'];
-                            final name = item['name'];
-                            final isSelected = _selectedIds.contains(id);
+                    );
+                  }
 
-                            return GestureDetector(
-                              onTap: () => _toggle(id),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 20.w,
-                                  vertical: 13.h,
-                                ),
-                                decoration: BoxDecoration(
+                  return Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: SingleChildScrollView(
+                      child: Wrap(
+                        spacing: 12.w,
+                        runSpacing: 12.h,
+                        children: provider.interests.map((item) {
+                          final id = item.interestId;
+                          final name = item.name;
+                          final isSelected = provider.selectedIds.contains(id);
+
+                          return GestureDetector(
+                            onTap: () => provider.toggle(id),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 20.w,
+                                vertical: 13.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? const Color(0xFFFF2D78)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(30.r),
+                                border: Border.all(
                                   color: isSelected
                                       ? const Color(0xFFFF2D78)
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(30.r),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? const Color(0xFFFF2D78)
-                                        : Colors.white.withValues(alpha: .12),
-                                    width: 1.2,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      isSelected
-                                          ? Icons.favorite
-                                          : Icons.circle_outlined,
-                                      size: 15.sp,
-                                      color: Colors.white,
-                                    ),
-                                    SizedBox(width: 8.w),
-                                    Text(
-                                      name,
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.white,
-                                        fontSize: 15.sp,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
+                                      : Colors.white.withValues(alpha: .12),
+                                  width: 1.2,
                                 ),
                               ),
-                            );
-                          }).toList(),
-                        ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    InterestIcons.iconFor(name),
+                                    size: 15.sp,
+                                    color: Colors.white,
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  Text(
+                                    name,
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white,
+                                      fontSize: 15.sp,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
                       ),
                     ),
+                  );
+                },
+              ),
             ),
 
             /// ✅ BOTTOM BUTTONS (EXACT LIKE IMAGE)
@@ -183,7 +167,9 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(18.r),
                       onTap: () async {
-                        await OnboardingInterestStorage.markInterestShown();
+                        await context.read<InterestSelectionProvider>().skip();
+                        if (!mounted) return;
+                        await Permission.locationWhenInUse.request();
                         if (mounted) {
                           context.push(AppRoutes.login);
                         }
@@ -216,12 +202,13 @@ class _InterestSelectionPageState extends State<InterestSelectionPage> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(18.r),
                       onTap: () async {
-                        await OnboardingInterestStorage.saveInterests(
-                          _selectedIds.map((e) => e.toString()).toList(),
-                        );
+                        await context
+                            .read<InterestSelectionProvider>()
+                            .confirmSelection();
 
+                        if (!mounted) return;
+                        await Permission.locationWhenInUse.request();
                         if (mounted) {
-                          // context.go(AppRoutes.auth);
                           context.push(AppRoutes.login);
                         }
                       },

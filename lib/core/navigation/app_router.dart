@@ -23,6 +23,8 @@ import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/int
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/permissions_request_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/pages/splash_page.dart';
+import 'package:mr_amani_customer_app/features/account_center/presentation/pages/account_center_page.dart';
+import 'package:mr_amani_customer_app/features/account_center/presentation/pages/account_center_choose_interests_page.dart';
 
 import 'package:mr_amani_customer_app/core/presentation/pages/profile/add_address_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/profile/profile_detail_page.dart';
@@ -1117,6 +1119,29 @@ class AppRouter {
         builder: (context, state) => const SocialAccountSettingsPage(),
       ),
       GoRoute(
+        path: AppRoutes.accountCenter,
+        name: 'accountCenter',
+        builder: (context, state) => const AccountCenterPage(),
+      ),
+      GoRoute(
+        // Reuses the standard LoginPage (phone-only, Account Center API).
+        path: AppRoutes.accountCenterLinkExisting,
+        name: 'accountCenterLinkExisting',
+        builder: (context, state) => const LoginPage(accountCenterMode: true),
+      ),
+      GoRoute(
+        // Reuses the standard RegisterPage (Account Center createAccount API).
+        path: AppRoutes.accountCenterCreatePersonal,
+        name: 'accountCenterCreatePersonal',
+        builder: (context, state) =>
+            const RegisterPage(accountCenterMode: true),
+      ),
+      GoRoute(
+        path: AppRoutes.accountCenterChooseInterests,
+        name: 'accountCenterChooseInterests',
+        builder: (context, state) => const AccountCenterChooseInterestsPage(),
+      ),
+      GoRoute(
         path: AppRoutes.socialSecurityNotifications,
         name: 'socialSecurityNotifications',
         builder: (context, state) => const SocialSecurityNotificationsPage(),
@@ -2114,10 +2139,15 @@ class AppRouter {
           final phoneNumber = state.uri.queryParameters['phoneNumber'];
           final email = state.uri.queryParameters['email'];
           final otp = state.uri.queryParameters['otp'];
+          final emailOtp = state.uri.queryParameters['emailOtp'];
+          final accountCenterFlow =
+              state.uri.queryParameters['accountCenterFlow'];
           return OtpVerificationPage(
             phoneNumber: phoneNumber,
             email: email,
             otp: otp,
+            emailOtp: emailOtp,
+            accountCenterFlow: accountCenterFlow,
           );
         },
       ),

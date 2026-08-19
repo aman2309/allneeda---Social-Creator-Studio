@@ -11,11 +11,15 @@ class SocialBottomNavigationBar extends StatelessWidget {
     required this.currentIndex,
     required this.onItemTap,
     required this.localizations,
+    this.createButtonKey,
   });
 
   final int currentIndex;
   final ValueChanged<int> onItemTap;
   final AppLocalizations localizations;
+
+  /// Coach-mark target for the center "+" create button.
+  final Key? createButtonKey;
 
   static List<SocialNavItemConfig> get _items => [
     SocialNavItemConfig(
@@ -73,6 +77,7 @@ class SocialBottomNavigationBar extends StatelessWidget {
               children: List.generate(
                 _items.length,
                 (index) => SizedBox(
+                  key: _items[index].isPrimary ? createButtonKey : null,
                   width: 60.w,
                   child: Center(child: _buildItem(index)),
                 ),

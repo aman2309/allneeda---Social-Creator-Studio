@@ -87,6 +87,19 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     if (!_isDisposed) notifyListeners();
   }
 
+  /// The announcement/removeCohost endpoints require the Mongo _id
+  /// (24-hex), same rule as addUser/guests-invite/guest-limit —
+  /// `_activeLiveId` itself is often the numeric socialMediaLiveId
+  /// (whichever id the viewer joined with), so resolve the Mongo form out
+  /// of the tracked aliases instead of assuming `_activeLiveId` already is
+  /// one.
+  String _resolveActiveLiveMongoId() {
+    return <String>{_activeLiveId!, ..._activeLiveAliases}.firstWhere(
+      (id) => RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(id),
+      orElse: () => _activeLiveId!,
+    );
+  }
+
   bool _matchesActiveLiveId(
     String candidate, {
     String? alternateId,
@@ -434,16 +447,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     required bool enabled,
   }) async {
     if (_activeLiveId == null) return false;
-    // The announcement endpoint requires the Mongo _id (24-hex), same rule
-    // as addUser/guests-invite/guest-limit — _activeLiveId itself is often
-    // the numeric socialMediaLiveId (whichever id the viewer joined with),
-    // so resolve the Mongo form out of the tracked aliases instead of
-    // assuming _activeLiveId already is one.
-    final liveMongoId = <String>{_activeLiveId!, ..._activeLiveAliases}
-        .firstWhere(
-          (id) => RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(id),
-          orElse: () => _activeLiveId!,
-        );
+    final liveMongoId = _resolveActiveLiveMongoId();
     try {
       final result = await _repository.sendLiveAnnouncement(
         liveId: liveMongoId,
@@ -507,10 +511,6 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   bool _inviteGuestLoading = false;
 
   bool get inviteGuestLoading => _inviteGuestLoading;
-
-  final Set<String> _sendingGuestInviteIds = <String>{};
-  bool isSendingGuestInvite(String userId) =>
-      _sendingGuestInviteIds.contains(userId);
 
   Set<String> _selectedGuestIds = {};
 
@@ -1578,11 +1578,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
   Future<bool> removeCohost(String userId) async {
     if (_activeLiveId == null) return false;
-    final liveMongoId = <String>{_activeLiveId!, ..._activeLiveAliases}
-        .firstWhere(
-          (id) => RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(id),
-          orElse: () => _activeLiveId!,
-        );
+    final liveMongoId = _resolveActiveLiveMongoId();
     try {
       debugPrint(
         '[LIVE_SESSION][COHOST_REMOVE_REQUEST] liveId=$liveMongoId target=$userId',
@@ -1681,11 +1677,6 @@ class SocialMediaLiveProvider extends ChangeNotifier {
   //=====================================================
   // REPLAY / RECORDING METHODS
   //=====================================================
-
-  Future<void> startRecordingFinalization() async {
-    _sessionStatus = LiveSessionStatus.recordingFinalizing;
-    notifyListeners();
-  }
 
   Future<bool> publishReplay({
     String? liveId,
@@ -2019,24 +2010,6 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     return false;
   }
 
-  void clearViewerList() {
-    _viewers.clear();
-
-    _filteredViewers.clear();
-    _liveStats = null;
-    _liveSummary = null;
-
-    _inviteGuests.clear();
-
-    _filteredInviteGuests.clear();
-
-    _selectedGuestIds.clear();
-    _moderatorControls = null;
-    _maxGuestSlots = 0;
-
-    notifyListeners();
-  }
-
   Future<void> getLiveStats(String liveId) async {
     _isStatsLoading = true;
     notifyListeners();
@@ -2179,8 +2152,7 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final dynamic repo = _repository;
-      final SocialMediaLive? live = await repo.deleteSocialMediaLive(liveId);
+      final live = await _repository.deleteSocialMediaLive(liveId);
       _isLoading = false;
       notifyListeners();
       return live;
@@ -2214,13 +2186,6 @@ class SocialMediaLiveProvider extends ChangeNotifier {
 
   bool isGuestSelected(String id) {
     return _selectedGuestIds.contains(id);
-  }
-
-  void clearGuestSelection() {
-    _selectedGuestIds.clear();
-    _moderatorControls = null;
-
-    notifyListeners();
   }
 
   void searchModerator({required String liveId, required String keyword}) {
@@ -2287,28 +2252,6 @@ class SocialMediaLiveProvider extends ChangeNotifier {
     return false;
   }
 
-  Future<bool> sendGuestInvite({
-    required String liveId,
-    required String userId,
-  }) async {
-    if (_sendingGuestInviteIds.contains(userId)) return false;
-    _sendingGuestInviteIds.add(userId);
-    _error = null;
-    notifyListeners();
-
-    try {
-      await _repository.inviteLiveGuest(liveId: liveId, userId: userId);
-      _updateGuestInviteStatus(userId, 'pending');
-      return true;
-    } catch (e) {
-      _error = e is ServerException ? e.message : e.toString();
-      return false;
-    } finally {
-      _sendingGuestInviteIds.remove(userId);
-      notifyListeners();
-    }
-  }
-
   Future<GuestInviteAcceptResult?> acceptLiveGuestInvite({
     required String liveId,
   }) async {
@@ -2330,21 +2273,6 @@ class SocialMediaLiveProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
-  }
-
-  void _updateGuestInviteStatus(String userId, String status) {
-    _inviteGuests = _inviteGuests
-        .map(
-          (guest) =>
-              guest.id == userId ? guest.copyWith(inviteStatus: status) : guest,
-        )
-        .toList();
-    _filteredInviteGuests = _filteredInviteGuests
-        .map(
-          (guest) =>
-              guest.id == userId ? guest.copyWith(inviteStatus: status) : guest,
-        )
-        .toList();
   }
 
   void searchInviteGuest(String keyword) {

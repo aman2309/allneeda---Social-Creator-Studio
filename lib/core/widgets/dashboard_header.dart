@@ -27,6 +27,9 @@ class DashboardHeader extends StatelessWidget {
     this.topSpacing,
     this.separatorWidth,
     this.customHeaderItems,
+    this.barKey,
+    this.trendingTabKey,
+    this.exploreTabKey,
   });
 
   final List<DashboardTab>? tabs;
@@ -39,6 +42,15 @@ class DashboardHeader extends StatelessWidget {
   final double? topSpacing;
   final double? separatorWidth;
   final List<Widget>? customHeaderItems;
+
+  /// Coach-mark target for the whole tab bar.
+  final Key? barKey;
+
+  /// Coach-mark target for the "Trending" tab specifically.
+  final Key? trendingTabKey;
+
+  /// Coach-mark target for the "Explore" tab specifically.
+  final Key? exploreTabKey;
 
   static const _searchIconPath =
       'assets/icons/dashboard/dashboard_search_icon.webp';
@@ -71,6 +83,7 @@ class DashboardHeader extends StatelessWidget {
     ];
 
     Widget content = Column(
+      key: barKey,
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
@@ -166,11 +179,13 @@ class DashboardHeader extends StatelessWidget {
         onTap: () => onTabSelected?.call(4),
       ),
       HeaderTextItem(
+        key: exploreTabKey,
         label: labelOrDefault(1, 'Explore'),
         isSelected: isSelected(1),
         onTap: () => onTabSelected?.call(1),
       ),
       HeaderTextItem(
+        key: trendingTabKey,
         label: labelOrDefault(2, 'Trending'),
         isSelected: isSelected(2),
         onTap: () => onTabSelected?.call(2),

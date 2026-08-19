@@ -26,22 +26,45 @@ import 'package:mr_amani_customer_app/features/auth/domain/usecases/update_locat
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/verify_otp.dart';
 import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/features/account_center/presentation/providers/account_center_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 final GlobalKey<OtpInputWidgetState> _otpKey = GlobalKey<OtpInputWidgetState>();
+final GlobalKey<OtpInputWidgetState> _emailOtpKey =
+    GlobalKey<OtpInputWidgetState>();
 
-/// OTP verification page
+/// OTP verification page.
+///
+/// Also doubles as the Account Center's OTP step when [accountCenterFlow]
+/// is set:
+/// - `'link'`: verifying an existing account's phone number to link it into
+///   the current Account Center group (same single-OTP UI as standard).
+/// - `'create'`: verifying a brand-new Account Center account, which needs
+///   both the phone AND email OTP it was issued, so a second OTP input is
+///   shown.
+///
+/// Left `null` (the default), behavior is unchanged from before.
 class OtpVerificationPage extends StatefulWidget {
   const OtpVerificationPage({
     super.key,
     this.phoneNumber,
     this.email,
     this.otp,
+    this.emailOtp,
+    this.accountCenterFlow,
   });
 
   final String? phoneNumber;
   final String? email;
   final String? otp;
+
+  /// Debug email OTP echoed back by the Account Center `createAccount` API
+  /// (`accountCenterFlow == 'create'` only).
+  final String? emailOtp;
+
+  /// `'link'` or `'create'`, or `null` for the standard auth flow.
+  final String? accountCenterFlow;
 
   @override
   State<OtpVerificationPage> createState() => _OtpVerificationPageState();
@@ -56,6 +79,9 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
   bool _isResending = false;
   final LocalAuthentication _localAuth = LocalAuthentication();
   String? _debugOtp;
+
+  // Account Center "create" mode only: second OTP input for the email code.
+  String _emailOtp = '';
 
   // @override
   // void initState() {
@@ -80,8 +106,16 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
     if (widget.otp != null && widget.otp!.isNotEmpty) {
       _debugOtp = widget.otp;
       _autofillOtp(widget.otp!);
-    } else {
+    } else if (widget.accountCenterFlow == null) {
+      // The persisted "last debug OTP" fallback only applies to the
+      // standard login/signup flow.
       _loadDebugOtp();
+    }
+
+    if (widget.accountCenterFlow == 'create' &&
+        widget.emailOtp != null &&
+        widget.emailOtp!.isNotEmpty) {
+      _autofillEmailOtp(widget.emailOtp!);
     }
   }
 
@@ -94,6 +128,19 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
       setState(() {
         _otp = digits;
         _otpKey.currentState?.setOtp(digits);
+      });
+    });
+  }
+
+  void _autofillEmailOtp(String otp) {
+    final digits = otp.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) return;
+
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
+      setState(() {
+        _emailOtp = digits;
+        _emailOtpKey.currentState?.setOtp(digits);
       });
     });
   }
@@ -141,6 +188,11 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
   Future<void> _resendCode() async {
     if (_isResending) return;
+
+    if (widget.accountCenterFlow == 'link') {
+      await _resendLinkAccountOtp();
+      return;
+    }
 
     setState(() {
       _isResending = true;
@@ -247,6 +299,24 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
     if (otp.length == 4) {
       FocusScope.of(context).unfocus();
     }
+  }
+
+  void _onEmailOtpChanged(String otp) {
+    setState(() {
+      _emailOtp = otp;
+    });
+    if (otp.length == 4) {
+      FocusScope.of(context).unfocus();
+    }
+  }
+
+  /// `create` mode needs both codes; every other mode just needs the phone
+  /// (or email) code shown on screen.
+  bool get _canSubmitOtp {
+    if (widget.accountCenterFlow == 'create') {
+      return _otp.length == 4 && _emailOtp.length == 4;
+    }
+    return _otp.length == 4;
   }
 
   // Future<void> _verifyOtp(String otp) async {
@@ -408,6 +478,11 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
   Future<void> _verifyOtp(String otp) async {
     if (otp.length == 4 && !_isVerifying) {
+      if (widget.accountCenterFlow == 'link') {
+        await _verifyLinkAccountOtp(otp);
+        return;
+      }
+
       setState(() {
         _isVerifying = true;
       });
@@ -679,6 +754,122 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
     }
   }
 
+  /// Account Center "link existing account" resend: re-requests an OTP for
+  /// the same phone number via the Account Center's own API.
+  Future<void> _resendLinkAccountOtp() async {
+    setState(() {
+      _isResending = true;
+    });
+
+    final phoneNo = _extractPhoneNumber(widget.phoneNumber ?? '');
+    final countryCode = _extractCountryCode(widget.phoneNumber ?? '');
+    final fullPhoneNo = '$countryCode$phoneNo'.replaceAll('+', '');
+
+    final provider = sl<AccountCenterProvider>();
+    final otp = await provider.sendLinkAccountOtp(fullPhoneNo);
+
+    if (!mounted) return;
+
+    if (otp != null || provider.errorMessage == null) {
+      _startTimer();
+      setState(() {
+        _otp = '';
+        _otpKey.currentState?.clearOtp();
+        _isResending = false;
+      });
+      if (otp != null && otp.isNotEmpty) {
+        _debugOtp = otp;
+        _autofillOtp(otp);
+      }
+    } else {
+      setState(() {
+        _isResending = false;
+      });
+      AppSnackbar.showError(
+        provider.errorMessage ?? 'Failed to resend OTP',
+        context: context,
+      );
+    }
+  }
+
+  /// Account Center "link existing account" verify: proves ownership of the
+  /// phone number and links it into the current group. Does NOT switch the
+  /// active session — the API only links the account; switching happens
+  /// separately from the Account Center screen.
+  Future<void> _verifyLinkAccountOtp(String otp) async {
+    setState(() {
+      _isVerifying = true;
+    });
+
+    final phoneNo = _extractPhoneNumber(widget.phoneNumber ?? '');
+    final countryCode = _extractCountryCode(widget.phoneNumber ?? '');
+    final fullPhoneNo = '$countryCode$phoneNo'.replaceAll('+', '');
+
+    final provider = sl<AccountCenterProvider>();
+    final success = await provider.verifyLinkAccountOtp(
+      phoneNo: fullPhoneNo,
+      otp: otp,
+    );
+
+    if (!mounted) return;
+    setState(() {
+      _isVerifying = false;
+    });
+
+    if (success) {
+      AppSnackbar.showSuccess(
+        'Account linked successfully. You can now switch to it from Account Center.',
+        context: context,
+      );
+      // `go` rather than `pop`: this page was reached via LoginPage, pushed
+      // from the Account Center — go straight back there instead of landing
+      // on the intermediate LoginPage.
+      context.go(AppRoutes.accountCenter);
+    } else {
+      AppSnackbar.showError(
+        provider.errorMessage ?? 'Failed to verify OTP',
+        context: context,
+      );
+    }
+  }
+
+  /// Account Center "create a new account" verify: needs both the phone and
+  /// email OTP, switches the active session into the newly created
+  /// account on success, then continues to the interests step.
+  Future<void> _verifyAccountCenterCreateOtp() async {
+    if (_otp.length != 4 || _emailOtp.length != 4 || _isVerifying) return;
+
+    setState(() {
+      _isVerifying = true;
+    });
+
+    final provider = sl<AccountCenterProvider>();
+    final phoneNo = provider.pendingUnmaskedPhoneNo ?? widget.phoneNumber ?? '';
+    final email = provider.pendingUnmaskedEmail ?? widget.email ?? '';
+
+    final success = await provider.verifyNewAccountOtp(
+      phoneNo: phoneNo,
+      email: email,
+      phoneOtp: _otp,
+      emailOtp: _emailOtp,
+    );
+
+    if (!mounted) return;
+    setState(() {
+      _isVerifying = false;
+    });
+
+    if (success) {
+      provider.clearPendingNewAccount();
+      context.go(AppRoutes.accountCenterChooseInterests);
+    } else {
+      AppSnackbar.showError(
+        provider.errorMessage ?? 'Failed to verify OTP',
+        context: context,
+      );
+    }
+  }
+
   /// Extract phone number from formatted string (e.g., "+91 1234567890" -> "1234567890")
   String _extractPhoneNumber(String formattedPhone) {
     // Remove all non-digit characters first
@@ -928,6 +1119,24 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                   length: 4,
                 ),
 
+                if (widget.accountCenterFlow == 'create') ...[
+                  SizedBox(height: 24.h),
+                  Text(
+                    'Email code',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white.withValues(alpha: .6),
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+                  OtpInputWidget(
+                    key: _emailOtpKey,
+                    onChanged: _onEmailOtpChanged,
+                    length: 4,
+                  ),
+                ],
+
                 SizedBox(height: 30.h),
                 // SizedBox(
                 //   width: 330.w,
@@ -1001,7 +1210,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                           borderRadius: BorderRadius.circular(16.r),
 
                           /// Disabled State
-                          gradient: _otp.length != 4
+                          gradient: !_canSubmitOtp
                               ? const LinearGradient(
                                   begin: Alignment.centerLeft,
                                   end: Alignment.centerRight,
@@ -1026,11 +1235,15 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                           color: Colors.transparent,
                           child: InkWell(
                             borderRadius: BorderRadius.circular(16.r),
-                            onTap: (_otp.length != 4 || _isVerifying)
+                            onTap: (!_canSubmitOtp || _isVerifying)
                                 ? null
                                 : () async {
                                     FocusScope.of(context).unfocus();
-                                    await _verifyOtp(_otp);
+                                    if (widget.accountCenterFlow == 'create') {
+                                      await _verifyAccountCenterCreateOtp();
+                                    } else {
+                                      await _verifyOtp(_otp);
+                                    }
                                   },
                             child: Center(
                               child: AnimatedSwitcher(
@@ -1101,7 +1314,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                           ],
                         ),
                       ),
-                    ] else ...[
+                    ] else if (widget.accountCenterFlow != 'create') ...[
                       InkWell(
                         onTap: _isResending
                             ? null

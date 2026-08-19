@@ -18,14 +18,23 @@ import 'package:mr_amani_customer_app/core/widgets/inputs/app_text_field.dart';
 import 'package:mr_amani_customer_app/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/auth/domain/usecases/check_user_login.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import 'package:mr_amani_customer_app/features/account_center/presentation/providers/account_center_provider.dart';
 
 import '../../../../social_login/auth_controller.dart';
 
 enum _LoginMethod { phone, email }
 
-/// Login page with phone/email fields and social login options
+/// Login page with phone/email fields and social login options.
+///
+/// Also doubles as the Account Center's "Login to your existing account"
+/// screen when [accountCenterMode] is true: same UI, phone-only, but sends
+/// an OTP via the Account Center's `linkAccount` API instead of the normal
+/// login API, and hides the parts of the screen (social logins, sign-up
+/// link) that don't apply to linking an account.
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.accountCenterMode = false});
+
+  final bool accountCenterMode;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -86,6 +95,11 @@ class _LoginPageState extends State<LoginPage> {
     setState(() {
       _phoneError = null; // clear error
     });
+
+    if (widget.accountCenterMode) {
+      await _handleAccountCenterLinkPhone(phoneNumber);
+      return;
+    }
 
     // setState(() {
     //     _isLoading = true;
@@ -152,6 +166,33 @@ class _LoginPageState extends State<LoginPage> {
       //     _isLoading = false;
       //   });
       // }
+    }
+  }
+
+  /// Account Center variant of phone login: sends an OTP to prove ownership
+  /// of [phoneNumber] via the Account Center's own `linkAccount` API, then
+  /// pushes the shared OTP page in "link" mode instead of the normal login
+  /// verification path.
+  Future<void> _handleAccountCenterLinkPhone(String phoneNumber) async {
+    final fullPhoneNo = '$_selectedCountryCode$phoneNumber'.replaceAll('+', '');
+
+    final provider = sl<AccountCenterProvider>();
+    final otp = await provider.sendLinkAccountOtp(fullPhoneNo);
+
+    if (!mounted) return;
+
+    if (otp != null || provider.errorMessage == null) {
+      final formattedPhoneNumber = '$_selectedCountryCode $phoneNumber';
+      final otpParam = otp != null ? '&otp=${Uri.encodeComponent(otp)}' : '';
+      final route =
+          '${AppRoutes.otpVerification}?phoneNumber=${Uri.encodeComponent(formattedPhoneNumber)}'
+          '&accountCenterFlow=link$otpParam';
+      context.push(route);
+    } else {
+      AppSnackbar.showError(
+        provider.errorMessage ?? 'Failed to send OTP',
+        context: context,
+      );
     }
   }
 
@@ -280,6 +321,16 @@ class _LoginPageState extends State<LoginPage> {
   //   }
   // }
   Future<void> _handleEmailLogin() async {
+    if (widget.accountCenterMode) {
+      // The Account Center's linkAccount API only supports phone-based
+      // verification — the email tab has no equivalent endpoint.
+      AppSnackbar.showError(
+        'Please use your phone number to link an account',
+        context: context,
+      );
+      return;
+    }
+
     debugPrint('===== EMAIL LOGIN START =====');
 
     final email = _emailController.text.trim();
@@ -364,6 +415,28 @@ class _LoginPageState extends State<LoginPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  if (widget.accountCenterMode) ...[
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Container(
+                        width: 48.w,
+                        height: 48.w,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: const Color(0xFF2B2B2B)),
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          onPressed: () => context.pop(),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                  ],
                   // SizedBox(height: 17.h),
                   // Logo
                   SizedBox(
@@ -586,25 +659,6 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   SizedBox(height: 27.h),
-                  // "or" divider
-                  // Row(
-                  //   mainAxisAlignment: MainAxisAlignment.center,
-                  //   children: [
-                  //     Container(width: 134.w, height: 1.h, color: Colors.white),
-                  //     Padding(
-                  //       padding: EdgeInsets.symmetric(horizontal: 10.w),
-                  //       child: Text(
-                  //         'Or login with',
-                  //         style: GoogleFonts.poppins(
-                  //           fontSize: 16.sp,
-                  //           fontWeight: FontWeight.w300,
-                  //           color: const Color(0xFFFFFFFF),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //     Container(width: 134.w, height: 1.h, color: Colors.white),
-                  //   ],
-                  // ),
                   Row(
                     children: [
                       Expanded(
@@ -650,11 +704,6 @@ class _LoginPageState extends State<LoginPage> {
                         ),
 
                         /// FACEBOOK
-                        // _SocialLoginButton(
-                        //   iconPath: 'assets/icons/facebook_icon.svg',
-                        //   onPressed: controller.facebookLogin,
-                        //
-                        // ),
                         _SocialLoginButton(
                           iconPath: 'assets/icons/facebook_icon.svg',
                           onPressed: () {

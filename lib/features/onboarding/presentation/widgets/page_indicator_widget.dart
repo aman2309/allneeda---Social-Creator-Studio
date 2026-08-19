@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 
 /// Page indicator widget showing dots for onboarding pages
 class PageIndicatorWidget extends StatelessWidget {
@@ -16,19 +15,20 @@ class PageIndicatorWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 7.407.h,
+      height: 8.h,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: List.generate(
           totalPages,
-          (index) => Container(
+          (index) => AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
             margin: EdgeInsets.symmetric(horizontal: 4.w),
             width: index == currentPage ? 24.w : 8.w,
-            height: 7.407.h,
+            height: 8.h,
             decoration: BoxDecoration(
               color: index == currentPage
-                  ? AppColors.brandRed
-                  : AppColors.brandRed.withValues(alpha: 0.3),
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(4.r),
             ),
           ),

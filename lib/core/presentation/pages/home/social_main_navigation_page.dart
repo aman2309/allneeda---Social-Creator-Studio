@@ -16,6 +16,7 @@ import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/utils/profile_content_cache.dart';
 import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
+import 'package:mr_amani_customer_app/features/onboarding/presentation/utils/home_tour_keys.dart';
 
 /// Main navigation for social media experience with bottom navigation bar.
 class SocialMainNavigationPage extends StatefulWidget {
@@ -67,6 +68,9 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
   final GlobalKey _roomsPageKey = GlobalKey();
   final GlobalKey _profilePageKey = GlobalKey();
 
+  /// Coach-mark target keys for the first-run home tour.
+  final HomeTourKeys _homeTourKeys = HomeTourKeys();
+
   // Track which pages have been initialized to prevent duplicate API calls
   final Set<int> _initializedPages = {};
 
@@ -100,6 +104,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
       shouldRefresh: widget.shouldRefresh,
       initialTabIndex: widget.dashboardInitialTabIndex,
       onLiveFullScreenChanged: _onLiveFullScreenChanged,
+      homeTourKeys: _homeTourKeys,
     );
   }
 
@@ -117,6 +122,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
         shouldRefresh: widget.shouldRefresh,
         initialTabIndex: widget.dashboardInitialTabIndex,
         onLiveFullScreenChanged: _onLiveFullScreenChanged,
+        homeTourKeys: _homeTourKeys,
       ),
       SocialInboxPage(
         key: _messagesPageKey,
@@ -406,6 +412,7 @@ class _SocialMainNavigationPageState extends State<SocialMainNavigationPage>
                 currentIndex: _currentIndex,
                 onItemTap: _handleNavTap,
                 localizations: localizations,
+                createButtonKey: _homeTourKeys.createButtonKey,
               ),
       ),
     );
