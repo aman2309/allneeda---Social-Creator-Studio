@@ -278,10 +278,10 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
 
   Widget _buildMessagesList(
     AppLocalizations localizations,
-    ChatProvider provider,
+    _ChatListState state,
   ) {
     final filteredMessages = _convertConversationsToMessageData(
-      provider.conversations,
+      state.conversations,
       localizations,
     );
     const showSuggestions = true;
@@ -339,7 +339,7 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
         itemCount:
             filteredMessages.length +
             (1) +
-            (provider.isLoadingMoreConversations ? 1 : 0),
+            (state.isLoadingMore ? 1 : 0),
       ),
     );
   }
@@ -389,46 +389,57 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
 
-    final content = Consumer<ChatProvider>(
-      builder: (context, provider, _) {
+    Widget header;
+    if (!widget.embedded) {
+      header = _HeaderSection(
+        controller: _searchController,
+        title: localizations.translate('socialInboxTitle') ?? 'Inbox',
+        searchPlaceholder:
+            localizations.translate('socialSearchPlaceholder') ?? 'Search',
+        onCameraPressed: _openCamera,
+        onAddPressed: () => _openAddOptions(context),
+        showSettingsIcon: true,
+      );
+    } else {
+      header = Padding(
+        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+        child: Row(
+          children: [
+            Expanded(
+              child: _SearchField(
+                _searchController,
+                localizations.translate('socialSearchPlaceholder') ?? 'Search',
+              ),
+            ),
+            SizedBox(width: 8.w),
+            _CircleActionButton(
+              icon: Icons.group_add_outlined,
+              onPressed: () => _openCreateGroup(context),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final body = Selector<ChatProvider, _ChatListState>(
+      selector: (_, provider) => _ChatListState(
+        error: provider.error,
+        conversations: provider.conversations,
+        hasLoaded: provider.hasLoadedConversations,
+        isLoading: provider.isLoadingConversations,
+        isLoadingMore: provider.isLoadingMoreConversations,
+        isConnecting: provider.isConnecting,
+        isConnected: provider.isConnected,
+      ),
+      shouldRebuild: (prev, next) => prev != next,
+      builder: (context, state, _) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (!widget.embedded)
-              _HeaderSection(
-                controller: _searchController,
-                title: localizations.translate('socialInboxTitle') ?? 'Inbox',
-                searchPlaceholder:
-                    localizations.translate('socialSearchPlaceholder') ??
-                    'Search',
-                onCameraPressed: _openCamera,
-                onAddPressed: () => _openAddOptions(context),
-                showSettingsIcon: true,
-              )
-            else
-              Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _SearchField(
-                        _searchController,
-                        localizations.translate('socialSearchPlaceholder') ??
-                            'Search',
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    _CircleActionButton(
-                      icon: Icons.group_add_outlined,
-                      onPressed: () => _openCreateGroup(context),
-                    ),
-                  ],
-                ),
-              ),
-            if (provider.error != null &&
-                provider.conversations.isEmpty &&
-                provider.hasLoadedConversations &&
-                !provider.isLoadingConversations)
+            if (state.error != null &&
+                state.conversations.isEmpty &&
+                state.hasLoaded &&
+                !state.isLoading)
               Expanded(
                 child: Center(
                   child: Column(
@@ -441,7 +452,7 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
                       ),
                       SizedBox(height: 12.h),
                       Text(
-                        provider.error!.message ?? 'Unable to load messages',
+                        state.error!.message ?? 'Unable to load messages',
                         textAlign: TextAlign.center,
                         style: AppTypography.bodyMedium.copyWith(
                           color: Colors.white70,
@@ -453,13 +464,12 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
                 ),
               )
             else ...[
-              if (provider.isConnecting && !provider.isConnected)
+              if (state.isConnecting && !state.isConnected)
                 const Padding(
                   padding: EdgeInsets.only(top: 8),
                   child: Center(child: ThemedLoader.small()),
                 ),
-              if (provider.isLoadingConversations &&
-                  provider.conversations.isEmpty)
+              if (state.isLoading && state.conversations.isEmpty)
                 const Expanded(
                   child: ShimmerListLoader(
                     itemCount: 8,
@@ -468,11 +478,21 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
                   ),
                 )
               else
-                Expanded(child: _buildMessagesList(localizations, provider)),
+                Expanded(
+                  child: _buildMessagesList(localizations, state),
+                ),
             ],
           ],
         );
       },
+    );
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        header,
+        Expanded(child: body),
+      ],
     );
 
     if (widget.embedded) return content;
@@ -986,6 +1006,50 @@ class _SuggestedAccount {
   final String image;
 
   String get trackingId => mongoId.isNotEmpty ? mongoId : 'user-$userId';
+}
+
+class _ChatListState {
+  const _ChatListState({
+    required this.error,
+    required this.conversations,
+    required this.hasLoaded,
+    required this.isLoading,
+    required this.isLoadingMore,
+    required this.isConnecting,
+    required this.isConnected,
+  });
+
+  final dynamic error;
+  final List<ChatConversation> conversations;
+  final bool hasLoaded;
+  final bool isLoading;
+  final bool isLoadingMore;
+  final bool isConnecting;
+  final bool isConnected;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _ChatListState &&
+          runtimeType == other.runtimeType &&
+          error == other.error &&
+          identical(conversations, other.conversations) &&
+          hasLoaded == other.hasLoaded &&
+          isLoading == other.isLoading &&
+          isLoadingMore == other.isLoadingMore &&
+          isConnecting == other.isConnecting &&
+          isConnected == other.isConnected;
+
+  @override
+  int get hashCode => Object.hash(
+    error,
+    conversations,
+    hasLoaded,
+    isLoading,
+    isLoadingMore,
+    isConnecting,
+    isConnected,
+  );
 }
 
 class _SocialMessageData {

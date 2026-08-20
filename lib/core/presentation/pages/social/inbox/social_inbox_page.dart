@@ -880,26 +880,24 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     final localizations = AppLocalizations.of(context)!;
     final title = localizations.translate('socialInboxTitle') ?? 'Inbox';
 
-    return ChangeNotifierProvider<NotificationProvider>.value(
-      value: _notificationProvider,
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildHeader(title),
-              _buildTabs(),
-              Expanded(
-                child: IndexedStack(
-                  index: _selectedTab,
-                  children: [
-                    SocialMessagesPage(key: _messagesKey, embedded: true),
-                    Column(
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
-                          child: TextField(
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildHeader(title),
+            _buildTabs(),
+            Expanded(
+              child: IndexedStack(
+                index: _selectedTab,
+                children: [
+                  SocialMessagesPage(key: _messagesKey, embedded: true),
+                  Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+                        child: TextField(
                             controller: _notificationSearchController,
                             style: GoogleFonts.sora(
                               color: Colors.white,
@@ -1171,7 +1169,6 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                 ),
               ),
             ],
-          ),
         ),
       ),
     );

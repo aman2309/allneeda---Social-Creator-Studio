@@ -101,8 +101,6 @@ class NotificationProvider extends ChangeNotifier {
     result.fold(
       (failure) {
         _error = failure;
-        _isLoading = false;
-        _isLoadingMore = false;
       },
       (response) {
         if (isFirstPage) {
@@ -122,11 +120,11 @@ class NotificationProvider extends ChangeNotifier {
           ];
         }
         _pagination = response.pagination;
-        _isLoading = false;
-        _isLoadingMore = false;
       },
     );
 
+    _isLoading = false;
+    _isLoadingMore = false;
     notifyListeners();
   }
 
@@ -200,10 +198,31 @@ class NotificationProvider extends ChangeNotifier {
 
   /// Mark all notifications as read
   Future<void> markAllAsRead() async {
-    final unread = unreadNotifications;
+    final unread = _notifications
+        .where((notification) => !notification.isRead)
+        .toList();
+    if (unread.isEmpty) return;
+
+    // Optimistic update: mark all locally first, then notify once
     for (final notification in unread) {
-      await markAsRead(notification.notificationId);
+      final index = _notifications.indexWhere(
+        (n) => n.notificationId == notification.notificationId,
+      );
+      if (index != -1) {
+        _notifications[index] = _notifications[index].copyWith(isRead: true);
+      }
     }
+    notifyListeners();
+
+    // Fire API calls in parallel
+    await Future.wait(
+      unread.map((notification) => _updateNotification(
+        UpdateNotificationParams(
+          notificationId: notification.notificationId,
+          isRead: true,
+        ),
+      )),
+    );
   }
 
   /// Clear error

@@ -757,7 +757,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => UpdateNotification(sl()));
 
   // Notification feature - Providers
-  sl.registerFactory(
+  sl.registerLazySingleton(
     () => NotificationProvider(
       sl<GetNotifications>(),
       sl<DeleteNotification>(),

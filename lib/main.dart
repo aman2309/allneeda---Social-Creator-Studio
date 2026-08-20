@@ -31,6 +31,7 @@ import 'core/presentation/providers/theme_provider.dart';
 import 'core/themes/app_theme.dart';
 import 'core/utils/upload_notification_service.dart';
 import 'features/chat/presentation/providers/chat_provider.dart';
+import 'features/notifications/presentation/providers/notification_provider.dart';
 import 'features/offline_media/presentation/providers/offline_media_provider.dart';
 import 'features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'features/id_verification/presentation/providers/id_verification_provider.dart';
@@ -252,6 +253,9 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => ServicesDrawerProvider()),
             ChangeNotifierProvider(create: (_) => IdVerificationProvider()),
             ChangeNotifierProvider(create: (_) => di.sl<ChatProvider>()),
+            ChangeNotifierProvider(
+              create: (_) => di.sl<NotificationProvider>(),
+            ),
             ChangeNotifierProvider(
               create: (_) => di.sl<RoomCategoryProvider>(),
             ),
