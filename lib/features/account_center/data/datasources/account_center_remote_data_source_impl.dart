@@ -6,7 +6,6 @@ import '../../../../core/network/dio_client.dart';
 import '../models/account_auth_session_model.dart';
 import '../models/account_center_data_model.dart';
 import '../models/create_account_result_model.dart';
-import '../models/link_account_otp_model.dart';
 import 'account_center_remote_data_source.dart';
 
 class AccountCenterRemoteDataSourceImpl
@@ -39,37 +38,6 @@ class AccountCenterRemoteDataSourceImpl
       return AccountAuthSessionModel.fromJson(data);
     } on DioException catch (e) {
       throw _mapDioException(e, fallback: 'Failed to switch account');
-    }
-  }
-
-  @override
-  Future<LinkAccountOtpModel> sendLinkAccountOtp(String phoneNo) async {
-    try {
-      final response = await _dioClient.post(
-        ApiEndpoints.linkAccountSendOtp,
-        data: {'phoneNo': phoneNo},
-      );
-      final body = _requireSuccessBody(response);
-      return LinkAccountOtpModel.fromJson(body);
-    } on DioException catch (e) {
-      throw _mapDioException(e, fallback: 'Failed to send OTP');
-    }
-  }
-
-  @override
-  Future<LinkAccountVerifyResultModel> verifyLinkAccountOtp({
-    required String phoneNo,
-    required String otp,
-  }) async {
-    try {
-      final response = await _dioClient.post(
-        ApiEndpoints.linkAccountVerify,
-        data: {'phoneNo': phoneNo, 'otp': otp},
-      );
-      final body = _requireSuccessBody(response);
-      return LinkAccountVerifyResultModel.fromJson(body);
-    } on DioException catch (e) {
-      throw _mapDioException(e, fallback: 'Failed to verify OTP');
     }
   }
 

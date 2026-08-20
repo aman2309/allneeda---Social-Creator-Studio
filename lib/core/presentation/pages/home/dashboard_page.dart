@@ -143,6 +143,10 @@ class _DashboardPageState extends State<DashboardPage>
   bool _isFeedScrolling = false;
   bool _homeTourTriggered = false; // First-run home tour shown at most once
   bool _showScrollHintIndicator = false; // Visible only while tour is active
+  // Cached at listener-attach time so dispose() can remove the listener
+  // without reading an ancestor via context, which is unsafe once the
+  // widget tree is being torn down.
+  SocialReelProvider? _homeTourReelProvider;
 
   // Notifier to control video playback
   final ValueNotifier<bool> _isVideoPlayingNotifier = ValueNotifier<bool>(true);
@@ -232,7 +236,8 @@ class _DashboardPageState extends State<DashboardPage>
     if (widget.homeTourKeys != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        context.read<SocialReelProvider>().addListener(_maybeShowHomeTour);
+        _homeTourReelProvider = context.read<SocialReelProvider>();
+        _homeTourReelProvider!.addListener(_maybeShowHomeTour);
         _maybeShowHomeTour();
       });
     }
@@ -702,9 +707,7 @@ class _DashboardPageState extends State<DashboardPage>
   @override
   void dispose() {
     _pageController.removeListener(_onReelPageScroll);
-    if (widget.homeTourKeys != null) {
-      context.read<SocialReelProvider>().removeListener(_maybeShowHomeTour);
-    }
+    _homeTourReelProvider?.removeListener(_maybeShowHomeTour);
     appRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     _pageController.dispose();
@@ -719,8 +722,8 @@ class _DashboardPageState extends State<DashboardPage>
   /// anchor to, and only if it hasn't been shown before on this device.
   void _maybeShowHomeTour() {
     if (_homeTourTriggered || !mounted || widget.homeTourKeys == null) return;
-    final reelProvider = context.read<SocialReelProvider>();
-    if (reelProvider.reels.isEmpty) return;
+    final reelProvider = _homeTourReelProvider;
+    if (reelProvider == null || reelProvider.reels.isEmpty) return;
 
     _homeTourTriggered = true;
     reelProvider.removeListener(_maybeShowHomeTour);

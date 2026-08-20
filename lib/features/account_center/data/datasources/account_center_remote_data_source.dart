@@ -1,7 +1,6 @@
 import '../models/account_auth_session_model.dart';
 import '../models/account_center_data_model.dart';
 import '../models/create_account_result_model.dart';
-import '../models/link_account_otp_model.dart';
 
 /// Remote data source for the Account Center feature.
 ///
@@ -9,21 +8,18 @@ import '../models/link_account_otp_model.dart';
 /// on their own auth-service routes (`/auth/switchAccount`,
 /// `/auth/createAccount`, etc.) and must not be mixed with the primary
 /// login/signup data source.
+///
+/// Note: "Login to your existing account" has no dedicated method here — it
+/// reuses the primary auth data source's `userLogin`/`verify_otp` calls
+/// unmodified. The server auto-links (and switches into) the target account
+/// as a side effect when it sees the current session's Bearer token
+/// attached.
 abstract class AccountCenterRemoteDataSource {
   /// `GET /user/accountCenter`
   Future<AccountCenterDataModel> getAccountCenter();
 
   /// `POST /auth/switchAccount`
   Future<AccountAuthSessionModel> switchAccount(int userId);
-
-  /// `POST /auth/linkAccount/sendOtp`
-  Future<LinkAccountOtpModel> sendLinkAccountOtp(String phoneNo);
-
-  /// `POST /auth/linkAccount/verify`
-  Future<LinkAccountVerifyResultModel> verifyLinkAccountOtp({
-    required String phoneNo,
-    required String otp,
-  });
 
   /// `POST /auth/createAccount`
   Future<CreateAccountResultModel> createAccount({

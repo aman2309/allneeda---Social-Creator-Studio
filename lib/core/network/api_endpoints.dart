@@ -100,12 +100,11 @@ class ApiEndpoints {
   // =========================================================
   // Account Center
   // =========================================================
+  // Note: "Login to your existing account" has no dedicated endpoint here —
+  // it reuses userLogin/verify_otp above, which auto-link (and switch into)
+  // the target account when the current session's Bearer token is attached.
   static const String accountCenter = '/auth/api/v2/user/accountCenter';
   static const String switchAccount = '/auth/api/v2/auth/switchAccount';
-  static const String linkAccountSendOtp =
-      '/auth/api/v2/auth/linkAccount/sendOtp';
-  static const String linkAccountVerify =
-      '/auth/api/v2/auth/linkAccount/verify';
   static const String createAccount = '/auth/api/v2/auth/createAccount';
   static const String verifySignupOtp = '/auth/api/v2/auth/verifySignupOtp';
   static const String updateUserInterests = '/auth/api/v2/user/interests';

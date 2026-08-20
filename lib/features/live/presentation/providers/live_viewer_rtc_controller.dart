@@ -242,6 +242,20 @@ class LiveViewerRtcController extends ChangeNotifier {
         onError: (err, msg) {
           debugPrint('[LIVE_RTC][ERROR] err=$err msg=$msg');
         },
+        onLocalVideoStateChanged: (source, state, reason) {
+          debugPrint(
+            '[LIVE_RTC][LOCAL_VIDEO_STATE] state=$state reason=$reason',
+          );
+          if (state == LocalVideoStreamState.localVideoStreamStateFailed) {
+            // Camera capture never actually started (e.g. permission denied/
+            // revoked, device busy) even though startPreview()'s Future
+            // resolved without error. Reflect that in participant state so
+            // the local tile shows "Camera is off" instead of a blank/black
+            // tile that never recovers.
+            _isCameraEnabled = false;
+            notifyListeners();
+          }
+        },
       ),
     );
 
@@ -483,6 +497,13 @@ class LiveViewerRtcController extends ChangeNotifier {
         reportVad: true,
       );
 
+      // publishCameraTrack stays false in these two calls even for a video
+      // co-host: the local camera hasn't been enabled/previewed yet at this
+      // point, and telling Agora to publish a camera track before any local
+      // video source exists is more likely to leave iOS's stricter
+      // AVCaptureSession lifecycle in a broken state than Android's. The
+      // final updateChannelMediaOptions call below (after enableVideo()/
+      // startPreview() actually run) turns real camera publishing on.
       if (uidChanged) {
         await _engine!.joinChannel(
           token: coHostToken,
@@ -490,7 +511,7 @@ class LiveViewerRtcController extends ChangeNotifier {
           uid: coHostUid,
           options: ChannelMediaOptions(
             clientRoleType: ClientRoleType.clientRoleBroadcaster,
-            publishCameraTrack: !_isAudioOnly,
+            publishCameraTrack: false,
             publishMicrophoneTrack: true,
             autoSubscribeAudio: true,
             autoSubscribeVideo: true,
@@ -504,7 +525,7 @@ class LiveViewerRtcController extends ChangeNotifier {
         await _engine!.renewToken(coHostToken);
         await _engine!.updateChannelMediaOptions(
           ChannelMediaOptions(
-            publishCameraTrack: !_isAudioOnly,
+            publishCameraTrack: false,
             publishMicrophoneTrack: true,
             clientRoleType: ClientRoleType.clientRoleBroadcaster,
             autoSubscribeAudio: true,

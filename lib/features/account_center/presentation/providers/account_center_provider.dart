@@ -78,54 +78,11 @@ class AccountCenterProvider extends ChangeNotifier {
     }
   }
 
-  /// Step 1 of "Login to your existing account": sends an OTP to prove
-  /// ownership of [phoneNo]. Returns the OTP for dev/testing echo, if any.
-  Future<String?> sendLinkAccountOtp(String phoneNo) async {
-    _isSubmitting = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      final result = await _dataSource.sendLinkAccountOtp(phoneNo);
-      return result.otp;
-    } on AppException catch (e) {
-      _errorMessage = e.message;
-      return null;
-    } catch (e) {
-      _errorMessage = 'Failed to send OTP';
-      return null;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
-  }
-
-  /// Step 2: verifies the OTP and links the account into the current group.
-  /// The linked account still needs an explicit [switchAccount] to become
-  /// active, per the API's own messaging.
-  Future<bool> verifyLinkAccountOtp({
-    required String phoneNo,
-    required String otp,
-  }) async {
-    _isSubmitting = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      await _dataSource.verifyLinkAccountOtp(phoneNo: phoneNo, otp: otp);
-      await loadAccountCenter();
-      return true;
-    } on AppException catch (e) {
-      _errorMessage = e.message;
-      return false;
-    } catch (e) {
-      _errorMessage = 'Failed to verify OTP';
-      return false;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
-  }
+  // Note: "Login to your existing account" no longer calls a dedicated
+  // link API from here. It reuses the standard LoginPage/OtpVerificationPage
+  // flow unmodified — the server auto-links (and switches into) the target
+  // account as a side effect of `verify_otp` when it sees the current
+  // session's Bearer token attached, which happens automatically.
 
   /// Creates a new Personal account linked into the current group. On
   /// success, holds onto the result so the OTP step can reference it.

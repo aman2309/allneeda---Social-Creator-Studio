@@ -3256,17 +3256,27 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
                 ),
               ),
             // First-run coach-mark anchor: hints that the feed scrolls
-            // vertically for more content. Only visible while the tour is
-            // actively showing - never persists once it's done.
-            if (!isClearDisplay && widget.isFirstPost && widget.showScrollHint)
+            // vertically for more content. Kept mounted (just invisible)
+            // once shown rather than removed from the tree - the coach
+            // mark package re-resolves this GlobalKey on every rebuild
+            // while it's still the active/pending target, and unmounting
+            // it out from under a still-animating step throws and silently
+            // ends the whole tour.
+            if (!isClearDisplay && widget.isFirstPost)
               Positioned(
                 left: 0,
                 right: 0,
                 top: 0.46.sh,
                 child: Center(
-                  child: KeyedSubtree(
-                    key: widget.scrollHintKey,
-                    child: const _ScrollHintIndicator(),
+                  child: Visibility(
+                    visible: widget.showScrollHint,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: KeyedSubtree(
+                      key: widget.scrollHintKey,
+                      child: const _ScrollHintIndicator(),
+                    ),
                   ),
                 ),
               ),

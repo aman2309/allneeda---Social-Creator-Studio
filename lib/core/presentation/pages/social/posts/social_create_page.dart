@@ -74,7 +74,6 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/group/group_screen.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/vs_challenge_bottom_sheet.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../services/permission_helper.dart';
@@ -351,6 +350,13 @@ class _SocialCreatePageState extends State<SocialCreatePage>
     // Live with Audio does not need video preview
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_provider.isLiveWithVideo && !_liveStreamingService.isInitialized) {
+        if (!mounted) return;
+        final hasCameraAndMic = await PermissionHelper.instance
+            .checkCameraAndMicForFeature(
+              context,
+              featureName: 'live streaming',
+            );
+        if (!hasCameraAndMic || !mounted) return;
         debugPrint('Initializing Agora early for live video preview...');
         try {
           await _liveStreamingService.initialize();
@@ -3787,15 +3793,14 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               if (index == 5) {
                 final option = await LiveOptionsBottomSheet.show(context);
                 if (option == LiveOptionType.video) {
-                  // Check microphone permission (no request - use PermissionHelper)
+                  // Check camera + microphone permission (no request - use PermissionHelper)
                   if (!mounted) return;
-                  final hasMic = await PermissionHelper.instance
-                      .checkForFeature(
+                  final hasCameraAndMic = await PermissionHelper.instance
+                      .checkCameraAndMicForFeature(
                         context,
-                        permission: Permission.microphone,
                         featureName: 'live streaming',
                       );
-                  if (!hasMic) return;
+                  if (!hasCameraAndMic) return;
                   // Ask if user wants to use Agora or Ant Media
                   if (mounted) {
                     final choice = await RestreamChoiceBottomSheet.show(
@@ -4634,15 +4639,14 @@ class _SocialCreatePageState extends State<SocialCreatePage>
               if (index == 5) {
                 final option = await LiveOptionsBottomSheet.show(context);
                 if (option == LiveOptionType.video) {
-                  // Check microphone permission (no request - use PermissionHelper)
+                  // Check camera + microphone permission (no request - use PermissionHelper)
                   if (!mounted) return;
-                  final hasMic = await PermissionHelper.instance
-                      .checkForFeature(
+                  final hasCameraAndMic = await PermissionHelper.instance
+                      .checkCameraAndMicForFeature(
                         context,
-                        permission: Permission.microphone,
                         featureName: 'live streaming',
                       );
-                  if (!hasMic) return;
+                  if (!hasCameraAndMic) return;
                   // Ask if user wants to use Agora or Ant Media
                   if (mounted) {
                     final choice = await RestreamChoiceBottomSheet.show(

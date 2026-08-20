@@ -2003,7 +2003,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
           children: [
             if (_rtcController.engine != null)
               Padding(
-                padding: EdgeInsets.only(bottom: 67.h),
+                padding: EdgeInsets.only(bottom: 0.h),
                 child: AdaptiveLiveVideoGrid(
                   participants: participants,
                   engine: _rtcController.engine!,
@@ -2012,10 +2012,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                       _joinedChannelName ??
                       widget.channelName,
                   localUid: _rtcController.localAgoraUid ?? 0,
-                  // The host's guest limit is now synced from the backend
-                  // (REST getById + live:session-snapshot + live:guest-limit-updated,
-                  // seeded in SocialMediaLiveProvider), so provider.maxGuestSlots
-                  // reflects the host's real setting here, not a local guess.
                   maxGuestSlots: provider.maxGuestSlots,
                   onRequestSeatTap: () {
                     if (widget.isModerator) {
