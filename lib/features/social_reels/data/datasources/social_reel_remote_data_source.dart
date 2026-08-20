@@ -57,7 +57,11 @@ abstract class SocialReelRemoteDataSource {
     String filter = "all", // ✅ optional param (safe)
   });
   Future<SingleReelResponseModel> getReelById(int realPostId);
-  Future<int?> recordReelView(int realPostId);
+  Future<int?> recordReelView({
+    required int realPostId,
+    required int viewBy,
+    required bool status,
+  });
 
   /// Fetches a reel by numeric `Real_Post_id` or Mongo `_id`.
   Future<SingleReelResponseModel> getReelByIdentifier(String reelId);

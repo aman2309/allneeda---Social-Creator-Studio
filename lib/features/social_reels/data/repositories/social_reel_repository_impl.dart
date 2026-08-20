@@ -289,15 +289,22 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
   }
 
   @override
-  Future<Either<Failure, int?>> recordReelView(int realPostId) async {
+  Future<Either<Failure, int?>> recordReelView({
+    required int realPostId,
+    required int viewBy,
+    required bool status,
+  }) async {
     if (!await networkInfo.isConnected) {
       return const Left(NetworkFailure(message: 'No internet connection'));
     }
 
     try {
       final updatedViewCount = await remoteDataSource.recordReelView(
-        realPostId,
+        realPostId: realPostId,
+        viewBy: viewBy,
+        status: status,
       );
+
       return Right(updatedViewCount);
     } on NotFoundException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: 404));

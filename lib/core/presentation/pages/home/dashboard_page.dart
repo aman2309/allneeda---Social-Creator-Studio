@@ -166,6 +166,29 @@ class _DashboardPageState extends State<DashboardPage>
 
   bool get _isCurrentRoute => ModalRoute.of(context)?.isCurrent ?? true;
 
+  void _recordVisibleReelView(SocialReelProvider reelProvider, int index) {
+    if (!mounted) return;
+
+    if (index < 0 || index >= reelProvider.reels.length) {
+      return;
+    }
+
+    final reel = reelProvider.reels[index];
+
+    final realPostId = reel.realPostId;
+
+    if (realPostId == null || realPostId <= 0) {
+      return;
+    }
+
+    debugPrint(
+      'Dashboard: recording reel view '
+      'index=$index realPostId=$realPostId',
+    );
+
+    unawaited(reelProvider.recordReelView(realPostId));
+  }
+
   void stopAllMedia() {
     try {
       _isPageVisible = false;
@@ -523,13 +546,28 @@ class _DashboardPageState extends State<DashboardPage>
     int feedLength,
   ) {
     _currentVideoIndexNotifier.value = index;
-    // After create-post, [_isPageVisible] can stay false until an explicit resume.
-    // Tab switches call [resumeVideos]; scrolling must do the same.
+
+    // ============================================================
+    // REEL VIEW TRACKING
+    // ============================================================
+    _recordVisibleReelView(reelProvider, index);
+
+    // ============================================================
+    // EXISTING PLAYBACK LOGIC
+    // ============================================================
     if (!_isFeedScrolling &&
         (_selectedTabIndex == 0 || _selectedTabIndex == 2)) {
       resumeVideos();
     }
+
+    // ============================================================
+    // EXISTING PREFETCH
+    // ============================================================
     _prefetchUpcomingMedia(reelProvider, index);
+
+    // ============================================================
+    // EXISTING PAGINATION
+    // ============================================================
     _loadMoreReelsIfNeeded(reelProvider, index, feedLength).catchError((error) {
       if (mounted) {
         _isLoadingMoreReels = false;

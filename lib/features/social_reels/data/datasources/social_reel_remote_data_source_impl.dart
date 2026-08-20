@@ -363,41 +363,87 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
   }
 
   @override
-  Future<int?> recordReelView(int realPostId) async {
+  Future<int?> recordReelView({
+    required int realPostId,
+    required int viewBy,
+    required bool status,
+  }) async {
     try {
-      final response = await _dioClient.put(
-        ApiEndpoints.recordReelView(realPostId),
+      debugPrint(
+        'SocialReelRemoteDataSource.recordReelView: '
+        'realPostId=$realPostId, viewBy=$viewBy, status=$status',
       );
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = response.data;
-        if (data is Map<String, dynamic>) {
-          final success = data['success'];
-          if (success == false) {
-            throw const ServerException('Failed to record reel view');
-          }
-          return _extractViewCount(data);
-        }
-        return null;
+      final requestData = <String, dynamic>{
+        'Real_Post_id': realPostId,
+        'View_by': viewBy,
+        'Status': status,
+      };
+
+      final response = await _dioClient.post(
+        ApiEndpoints.createReelView,
+        data: requestData,
+      );
+
+      debugPrint(
+        'SocialReelRemoteDataSource.recordReelView: '
+        'status=${response.statusCode}',
+      );
+
+      debugPrint(
+        'SocialReelRemoteDataSource.recordReelView: '
+        'response=${response.data}',
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ServerException(
+          'Failed to record reel view',
+          statusCode: response.statusCode,
+        );
       }
 
-      throw ServerException(
-        'Failed to record reel view',
-        statusCode: response.statusCode,
-      );
+      final data = response.data;
+
+      if (data is! Map<String, dynamic>) {
+        throw const ServerException('Invalid reel view response format');
+      }
+
+      if (data['success'] == false) {
+        throw ServerException(
+          data['message']?.toString() ?? 'Failed to record reel view',
+          statusCode: response.statusCode,
+        );
+      }
+
+      // The create API shown in your screenshot does not return
+      // the total reel view count. So return null safely.
+      // Provider will calculate local count as current + 1.
+      return _extractViewCount(data);
     } on DioException catch (e) {
+      debugPrint(
+        'SocialReelRemoteDataSource.recordReelView DioException: '
+        '${e.message}',
+      );
+
       if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.sendTimeout ||
           e.type == DioExceptionType.receiveTimeout ||
           e.type == DioExceptionType.connectionError) {
         throw NetworkException(e.message ?? 'Network error occurred');
       }
-      throw ServerException(
-        e.response?.data?['message'] as String? ??
-            e.message ??
-            'Server error occurred',
-        statusCode: e.response?.statusCode,
-      );
+
+      final responseData = e.response?.data;
+
+      String message = 'Server error occurred';
+
+      if (responseData is Map<String, dynamic>) {
+        final apiMessage = responseData['message'];
+        if (apiMessage != null) {
+          message = apiMessage.toString();
+        }
+      }
+
+      throw ServerException(message, statusCode: e.response?.statusCode);
     } catch (e) {
       if (e is ServerException || e is NetworkException) {
         rethrow;

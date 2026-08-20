@@ -277,8 +277,8 @@ class ApiEndpoints {
 
   static String getReelById(int realPostId) =>
       '/social/api/v2/Reel/getById/$realPostId';
-  static String recordReelView(int realPostId) =>
-      '/social/api/v2/Reel/view/$realPostId';
+
+  static const String createReelView = '/social/api/v2/reelView/create';
 
   /// Same endpoint as [getReelById]; accepts numeric `Real_Post_id` or Mongo `_id`.
   static String getReelByIdentifier(String reelId) =>

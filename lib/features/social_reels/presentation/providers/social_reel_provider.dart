@@ -100,6 +100,20 @@ class SocialReelProvider extends ChangeNotifier {
 
   final Set<String> _pendingReelIds = {};
 
+  /// Reel view IDs successfully recorded during this provider session.
+  ///
+  /// This prevents the same reel from being counted multiple times when
+  /// the user scrolls back/forth, PageView rebuilds, or multiple callbacks
+  /// fire for the same reel.
+  final Set<int> _recordedReelViewIds = <int>{};
+
+  /// Stores in-flight view requests.
+  ///
+  /// If multiple callbacks try to record the same reel before the first
+  /// request finishes, they all await the SAME Future instead of creating
+  /// multiple API requests.
+  final Map<int, Future<bool>> _recordReelViewRequests = <int, Future<bool>>{};
+
   /// When true, reel title/description on the feed are passed through localization.
   static const String _reelCaptionsTranslationKey =
       'social_reel_captions_translation_enabled';
@@ -1159,101 +1173,6 @@ class SocialReelProvider extends ChangeNotifier {
     removeOptimisticReel(pendingReelId);
   }
 
-  // Future<void> loadReels({
-  //   int page = 1,
-  //   int limit = 10,
-  //   String search = '',
-  //   bool status = true,
-  //   String sortBy = 'created_at',
-  //   String sortOrder = 'desc',
-  // }) async {
-  //   debugPrint("######## LOAD REELS CALLED ########");
-  //
-  //   // If loading page 1, replace the list. Otherwise, append to it.
-  //   final isFirstPage = page == 1;
-  //
-  //   // Use _isLoading for first page, _isLoadingMore for subsequent pages
-  //   if (isFirstPage) {
-  //     _isLoading = true;
-  //   } else {
-  //     _isLoadingMore = true;
-  //   }
-  //   _error = null;
-  //   notifyListeners();
-  //
-  //   await BusinessTagLookup.instance.ensureLoaded();
-  //
-  //   final params = GetAllReelsParams(
-  //     page: page,
-  //     limit: limit,
-  //     search: search,
-  //     status: status,
-  //     sortBy: sortBy,
-  //     sortOrder: sortOrder,
-  //   );
-  //
-  //   final result = await _getAllReels(params);
-  //
-  //   await result.fold(
-  //     (failure) {
-  //       _error = failure;
-  //       if (isFirstPage) {
-  //         _isLoading = false;
-  //       } else {
-  //         _isLoadingMore = false;
-  //       }
-  //     },
-  //
-  //     // (response) async {
-  //     //   await BusinessTagLookup.instance.ensureLoaded();
-  //     //   final merged = _mergeReelFeedSettings(response.data);
-  //     //   if (isFirstPage) {
-  //     //     debugPrint("API Response Count = ${response.data.length}");
-  //     //     _reels = _mergeApiReelsPreservingPending(merged);
-  //     //     _isLoading = false;
-  //     //     await ReelAllowCommentsLookup.instance.syncPersistedDisabledIds();
-  //     //     await _cacheReels();
-  //     //   } else {
-  //     //     // Append new items for pagination
-  //     //     _reels.addAll(merged);
-  //     //     _isLoadingMore = false;
-  //     //   }
-  //     //   _pagination = response.pagination;
-  //     // },
-  //         (response) async {
-  //       await BusinessTagLookup.instance.ensureLoaded();
-  //
-  //       debugPrint("API Response Count = ${response.data.length}");
-  //
-  //       final merged = _mergeReelFeedSettings(response.data);
-  //       debugPrint("After merge = ${merged.length}");
-  //
-  //       final finalList = _mergeApiReelsPreservingPending(merged);
-  //       debugPrint("After pending merge = ${finalList.length}");
-  //
-  //       if (isFirstPage) {
-  //         _reels = finalList;
-  //         debugPrint("Assigned reels = ${_reels.length}");
-  //
-  //         _isLoading = false;
-  //         await ReelAllowCommentsLookup.instance.syncPersistedDisabledIds();
-  //         await _cacheReels();
-  //       } else {
-  //         _reels.addAll(merged);
-  //         debugPrint("Pagination reels = ${_reels.length}");
-  //
-  //         _isLoadingMore = false;
-  //       }
-  //
-  //       _pagination = response.pagination;
-  //     },
-  //   );
-  //
-  //   _lastLoadMode = 'reels';
-  //   notifyListeners();
-  // }
-  //
-
   Future<bool> loadReels({
     int page = 1,
     int limit = 10,
@@ -1540,116 +1459,6 @@ class SocialReelProvider extends ChangeNotifier {
     return success;
   }
 
-  // Future<void> loadExploreReels({int page = 1, int limit = 10}) async {
-  //   // If loading page 1, replace the list. Otherwise, append to it.
-  //   final isFirstPage = page == 1;
-  //
-  //   // Use _isLoadingExplore for first page, _isLoadingMore for subsequent pages
-  //   if (isFirstPage) {
-  //     _isLoadingExplore = true;
-  //   } else {
-  //     _isLoadingMore = true;
-  //   }
-  //   _error = null;
-  //   notifyListeners();
-  //
-  //   final result = await _repository.getAllExploreReels(
-  //     page: page,
-  //     limit: limit,
-  //   );
-  //
-  //   await result.fold(
-  //     (failure) {
-  //       _error = failure;
-  //       if (isFirstPage) {
-  //         _isLoadingExplore = false;
-  //       } else {
-  //         _isLoadingMore = false;
-  //       }
-  //     },
-  //     (response) async {
-  //       final merged = _mergeLocalFollowStatus(response.data);
-  //       if (isFirstPage) {
-  //         _exploreReels = merged;
-  //         _isLoadingExplore = false;
-  //         // We only cache the main reels feed, not explore reels
-  //       } else {
-  //         // Append new items for pagination
-  //         _exploreReels.addAll(merged);
-  //         _isLoadingMore = false;
-  //       }
-  //       _explorePagination = response.pagination;
-  //     },
-  //   );
-  //
-  //   notifyListeners();
-  // }
-
-  // Future<void> loadExploreReels({
-  //   int page = 1,
-  //   int limit = 20,
-  //   bool isRefresh = false,
-  // }) async {
-  //   final isFirstPage = page == 1;
-  //
-  //   if (_isLoadingExplore || _isLoadingMore) return;
-  //
-  //   // ✅ Stop if no more pages
-  //   if (!isFirstPage &&
-  //       _explorePagination != null &&
-  //       (_explorePagination!.currentPage ?? 1) >=
-  //           (_explorePagination!.totalPages ?? 1)) {
-  //     return;
-  //   }
-  //
-  //   if (isRefresh) {
-  //     page = 1;
-  //     _exploreReels.clear();
-  //     _explorePagination = null;
-  //   }
-  //
-  //   if (isFirstPage) {
-  //     _isLoadingExplore = true;
-  //   } else {
-  //     _isLoadingMore = true;
-  //   }
-  //
-  //   _error = null;
-  //   notifyListeners();
-  //
-  //   final result = await _repository.getAllExploreReels(
-  //     page: page,
-  //     limit: limit,
-  //   );
-  //
-  //   result.fold(
-  //         (failure) {
-  //       _error = failure;
-  //     },
-  //         (response) {
-  //       final merged = _mergeLocalFollowStatus(response.data);
-  //
-  //       if (isFirstPage) {
-  //         _exploreReels = merged;
-  //       } else {
-  //         final existingIds = _exploreReels.map((e) => e.id).toSet();
-  //
-  //         final newItems =
-  //         merged.where((e) => !existingIds.contains(e.id)).toList();
-  //
-  //         _exploreReels.addAll(newItems);
-  //       }
-  //
-  //       _explorePagination = response.pagination;
-  //     },
-  //   );
-  //
-  //   _isLoadingExplore = false;
-  //   _isLoadingMore = false;
-  //
-  //   notifyListeners();
-  // }
-
   Future<void> loadExploreReels({
     int page = 1,
     int limit = 20,
@@ -1722,59 +1531,6 @@ class SocialReelProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Future<void> loadSearchHomeData(String search) async {
-  //   if (search.trim().isEmpty) {
-  //     _searchHomeData = null;
-  //     _searchError = null;
-  //     notifyListeners();
-  //     return;
-  //   }
-  //
-  //   _isLoadingSearch = true;
-  //   _searchError = null;
-  //   _searchHomeData = null;
-  //   notifyListeners();
-  //
-  //   final result = await _repository.searchHomeData(search.trim());
-  //
-  //   result.fold(
-  //     (failure) {
-  //       _searchError = failure;
-  //       _searchHomeData = null;
-  //       _isLoadingSearch = false;
-  //     },
-  //     (response) {
-  //       _searchHomeData = response.data;
-  //       _searchError = null;
-  //       _isLoadingSearch = false;
-  //     },
-  //   );
-  //
-  //   notifyListeners();
-  // }
-
-  // Future<void> loadSearchHomeData(String search) async {
-  //   _isLoadingSearch = true;
-  //   _searchError = null;
-  //   notifyListeners();
-  //
-  //   final result = await _repository.searchHomeData(search.trim());
-  //
-  //   result.fold(
-  //         (failure) {
-  //       _searchError = failure;
-  //       _searchHomeData = null;
-  //       _isLoadingSearch = false;
-  //     },
-  //         (response) {
-  //       _searchHomeData = response.data;
-  //       _searchError = null;
-  //       _isLoadingSearch = false;
-  //     },
-  //   );
-  //
-  //   notifyListeners();
-  // }
   Future<void> loadSearchHomeData(
     String search, {
     String filter = "all", // ✅ default safe
@@ -1845,26 +1601,169 @@ class SocialReelProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> recordReelView(int realPostId) async {
-    final result = await _recordReelView(
-      RecordReelViewParams(realPostId: realPostId),
-    );
+  Future<bool> recordReelView(int realPostId) {
+    if (realPostId <= 0) {
+      debugPrint(
+        'SocialReelProvider.recordReelView: Invalid realPostId=$realPostId',
+      );
+      return Future.value(false);
+    }
 
-    return result.fold(
-      (failure) {
+    // Already successfully recorded in this provider/app session.
+    if (_recordedReelViewIds.contains(realPostId)) {
+      debugPrint(
+        'SocialReelProvider.recordReelView: '
+        'Already recorded for realPostId=$realPostId',
+      );
+      return Future.value(true);
+    }
+
+    // A request for this reel is already running.
+    //
+    // Return the same Future so rapid duplicate callbacks do not create
+    // another network request.
+    final existingRequest = _recordReelViewRequests[realPostId];
+
+    if (existingRequest != null) {
+      debugPrint(
+        'SocialReelProvider.recordReelView: '
+        'Joining existing request for realPostId=$realPostId',
+      );
+      return existingRequest;
+    }
+
+    final request = _recordReelViewInternal(realPostId);
+
+    _recordReelViewRequests[realPostId] = request;
+
+    return request.whenComplete(() {
+      final currentRequest = _recordReelViewRequests[realPostId];
+
+      if (identical(currentRequest, request)) {
+        _recordReelViewRequests.remove(realPostId);
+      }
+    });
+  }
+
+  Future<bool> _recordReelViewInternal(int realPostId) async {
+    try {
+      final viewBy = await _getCurrentNumericUserId();
+
+      if (viewBy == null || viewBy <= 0) {
         debugPrint(
-          'SocialReelProvider.recordReelView failed: ${failure.message}',
+          'SocialReelProvider.recordReelView: '
+          'Could not resolve current user ID',
         );
         return false;
-      },
-      (serverViewCount) {
-        final nextViewCount =
-            serverViewCount ?? ((_currentViewCount(realPostId) ?? 0) + 1);
-        _updateReelViewCount(realPostId, nextViewCount);
-        notifyListeners();
-        return true;
-      },
-    );
+      }
+
+      final result = await _recordReelView(
+        RecordReelViewParams(
+          realPostId: realPostId,
+          viewBy: viewBy,
+          status: true,
+        ),
+      );
+
+      return result.fold(
+        (failure) {
+          debugPrint(
+            'SocialReelProvider.recordReelView failed: '
+            '${failure.message}',
+          );
+
+          // IMPORTANT:
+          // Do not add to _recordedReelViewIds on failure.
+          // This allows a later retry.
+          return false;
+        },
+        (serverViewCount) {
+          // API success means backend has accepted this view.
+          // Mark it BEFORE updating UI so another callback cannot
+          // count it again.
+          _recordedReelViewIds.add(realPostId);
+
+          final nextViewCount =
+              serverViewCount ?? ((_currentViewCount(realPostId) ?? 0) + 1);
+
+          _updateReelViewCount(realPostId, nextViewCount);
+
+          notifyListeners();
+
+          debugPrint(
+            'SocialReelProvider.recordReelView: '
+            'SUCCESS realPostId=$realPostId '
+            'viewCount=$nextViewCount',
+          );
+
+          return true;
+        },
+      );
+    } catch (e, stackTrace) {
+      debugPrint('SocialReelProvider.recordReelView exception: $e');
+      debugPrint('SocialReelProvider.recordReelView stackTrace: $stackTrace');
+
+      return false;
+    }
+  }
+
+  Future<int?> _getCurrentNumericUserId() async {
+    // 1. Try JWT first.
+    try {
+      final token = await TokenStorage.getAccessToken();
+
+      if (token != null && token.isNotEmpty) {
+        final parts = token.split('.');
+
+        if (parts.length == 3) {
+          final normalizedPayload = base64Url.normalize(parts[1]);
+
+          final payloadBytes = base64Url.decode(normalizedPayload);
+
+          final payloadString = utf8.decode(payloadBytes);
+
+          final payloadJson = json.decode(payloadString);
+
+          if (payloadJson is Map<String, dynamic>) {
+            final rawUserId =
+                payloadJson['user_id'] ??
+                payloadJson['userId'] ??
+                payloadJson['id'];
+
+            final userId = rawUserId is int
+                ? rawUserId
+                : int.tryParse(rawUserId?.toString() ?? '');
+
+            if (userId != null && userId > 0) {
+              return userId;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint(
+        'SocialReelProvider._getCurrentNumericUserId '
+        'JWT error: $e',
+      );
+    }
+
+    // 2. Fallback to stored user ID.
+    try {
+      final userIdString = await TokenStorage.getUserId();
+
+      final userId = int.tryParse(userIdString ?? '');
+
+      if (userId != null && userId > 0) {
+        return userId;
+      }
+    } catch (e) {
+      debugPrint(
+        'SocialReelProvider._getCurrentNumericUserId '
+        'storage error: $e',
+      );
+    }
+
+    return null;
   }
 
   int? _currentViewCount(int realPostId) {
@@ -1926,6 +1825,9 @@ class SocialReelProvider extends ChangeNotifier {
     _error = null;
     _lastLoadMode = null;
     _pictureInPictureReel = null;
+
+    _recordedReelViewIds.clear();
+    _recordReelViewRequests.clear();
     _feedContentRevision++;
     notifyListeners();
   }
@@ -2267,94 +2169,6 @@ class SocialReelProvider extends ChangeNotifier {
     );
     list[index] = updatedReel;
   }
-
-  // Future<bool> saveOrUnsaveUserPost({required int realPostId}) async {
-  //   try {
-  //     debugPrint(
-  //       'SocialReelProvider.saveOrUnsaveUserPost: Starting with realPostId: $realPostId',
-  //     );
-  //
-  //     final result = await _repository.saveOrUnsaveUserPost(realPostId);
-  //
-  //     return result.fold(
-  //       (failure) {
-  //         debugPrint(
-  //           'SocialReelProvider.saveOrUnsaveUserPost: Repository returned failure: ${failure.message}',
-  //         );
-  //         _error = failure;
-  //         final errorMessage = failure.message ?? 'An error occurred';
-  //         AppSnackbar.showError(errorMessage);
-  //         notifyListeners();
-  //         return false;
-  //       },
-  //       (_) {
-  //         debugPrint(
-  //           'SocialReelProvider.saveOrUnsaveUserPost: Repository returned success',
-  //         );
-  //         _error = null;
-  //         AppSnackbar.showSuccess(_.message ?? 'Success');
-  //         // AppSnackbar.showSuccess('Post saved successfully');
-  //         notifyListeners();
-  //         return true;
-  //       },
-  //     );
-  //   } catch (e, stackTrace) {
-  //     debugPrint(
-  //       'SocialReelProvider.saveOrUnsaveUserPost: Exception caught: $e',
-  //     );
-  //     debugPrint(
-  //       'SocialReelProvider.saveOrUnsaveUserPost: StackTrace: $stackTrace',
-  //     );
-  //     final errorMessage = e.toString();
-  //     _error = UnknownFailure(message: errorMessage);
-  //     AppSnackbar.showError(errorMessage);
-  //     notifyListeners();
-  //     return false;
-  //   }
-  // }
-
-  // Future<bool> saveOrUnsaveUserPost({required int realPostId}) async {
-  //   try {
-  //     final result = await _repository.saveOrUnsaveUserPost(realPostId);
-  //
-  //     return result.fold(
-  //           (failure) {
-  //         _error = failure;
-  //         AppSnackbar.showError(failure.message ?? 'Error');
-  //         notifyListeners();
-  //         return false;
-  //       },
-  //             (message) {
-  //           _error = null;
-  //
-  //           String successMessage = 'Success';
-  //
-  //           try {
-  //             final data = (message as dynamic).data;
-  //
-  //             // अगर savedUser empty है → Unsave
-  //             if (data?.savedUser == null || data.savedUser.isEmpty) {
-  //               successMessage = 'Post unsaved successfully';
-  //             } else {
-  //               successMessage = 'Post saved successfully';
-  //             }
-  //           } catch (_) {
-  //             successMessage = 'Success';
-  //           }
-  //
-  //           AppSnackbar.showSuccess(successMessage);
-  //
-  //           notifyListeners();
-  //           return true;
-  //         }
-  //         );
-  //   } catch (e) {
-  //     _error = UnknownFailure(message: e.toString());
-  //     AppSnackbar.showError(e.toString());
-  //     notifyListeners();
-  //     return false;
-  //   }
-  // }
 
   Future<bool> saveOrUnsaveUserPost({required int realPostId}) async {
     try {
