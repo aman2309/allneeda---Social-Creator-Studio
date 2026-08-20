@@ -16,7 +16,10 @@ class AppAssets {
   // ──────────────────────────────────────────────────────────────────────
   // Inbox / Messages
   // ──────────────────────────────────────────────────────────────────────
-  static const String inboxAddContact = 'assets/icons/social/ri_user_add_line.svg';
+  static const String inboxAddContact =
+      'assets/icons/social/ri_user_add_line.svg';
+  static const String inboxAddUser = 'assets/images/mdi_users-add-outline.png';
+  static const String inboxSearch = 'assets/images/search.png';
   static const String inboxCreateGroup = 'assets/icons/social/tabler_users.svg';
   static const String inboxQrCode = 'assets/icons/social/qr_code.svg';
   static const String inboxClose = 'assets/icons/social/cross.svg';
@@ -26,11 +29,13 @@ class AppAssets {
   // ──────────────────────────────────────────────────────────────────────
   static const String notifBell = 'assets/icons/social/notification_bell.svg';
   static const String notifAccount = 'assets/icons/notifications_account.svg';
-  static const String notifBackArrow = 'assets/icons/notifications_back_arrow.svg';
+  static const String notifBackArrow =
+      'assets/icons/notifications_back_arrow.svg';
   static const String notifDelivery = 'assets/icons/notifications_delivery.svg';
   static const String notifOffer = 'assets/icons/notifications_offer.svg';
   static const String notifOrder = 'assets/icons/notifications_order.svg';
-  static const String notifPaymentError = 'assets/icons/notifications_payment_error.svg';
+  static const String notifPaymentError =
+      'assets/icons/notifications_payment_error.svg';
   static const String notifSettings = 'assets/icons/notifications_settings.svg';
 
   // ──────────────────────────────────────────────────────────────────────
@@ -44,62 +49,95 @@ class AppAssets {
   // ──────────────────────────────────────────────────────────────────────
   // Chat Settings
   // ──────────────────────────────────────────────────────────────────────
-  static const String chatSettingsAccount = 'assets/icons/social/chat_settings_account.svg';
-  static const String chatSettingsPrivacy = 'assets/icons/social/chat_settings_privacy.svg';
-  static const String chatSettingsChats = 'assets/icons/social/chat_settings_chats.svg';
-  static const String chatSettingsNotifications = 'assets/icons/social/chat_settings_notifications.svg';
-  static const String chatSettingsHelp = 'assets/icons/social/chat_settings_help.svg';
-  static const String chatSettingsInvite = 'assets/icons/social/chat_settings_invite.svg';
+  static const String chatSettingsAccount =
+      'assets/icons/social/chat_settings_account.svg';
+  static const String chatSettingsPrivacy =
+      'assets/icons/social/chat_settings_privacy.svg';
+  static const String chatSettingsChats =
+      'assets/icons/social/chat_settings_chats.svg';
+  static const String chatSettingsNotifications =
+      'assets/icons/social/chat_settings_notifications.svg';
+  static const String chatSettingsHelp =
+      'assets/icons/social/chat_settings_help.svg';
+  static const String chatSettingsInvite =
+      'assets/icons/social/chat_settings_invite.svg';
 
   // ──────────────────────────────────────────────────────────────────────
   // Chat Backup & Wallpaper
   // ──────────────────────────────────────────────────────────────────────
-  static const String chatBackupArrow = 'assets/icons/social/chat_backup_arrow.svg';
-  static const String chatBackupCheck = 'assets/icons/social/chat_backup_check.svg';
-  static const String chatBackupClose = 'assets/icons/social/chat_backup_close.svg';
-  static const String chatWallpaperBrightnessHigh = 'assets/icons/social/chat_wallpaper_brightness_high.svg';
-  static const String chatWallpaperBrightnessLow = 'assets/icons/social/chat_wallpaper_brightness_low.svg';
+  static const String chatBackupArrow =
+      'assets/icons/social/chat_backup_arrow.svg';
+  static const String chatBackupCheck =
+      'assets/icons/social/chat_backup_check.svg';
+  static const String chatBackupClose =
+      'assets/icons/social/chat_backup_close.svg';
+  static const String chatWallpaperBrightnessHigh =
+      'assets/icons/social/chat_wallpaper_brightness_high.svg';
+  static const String chatWallpaperBrightnessLow =
+      'assets/icons/social/chat_wallpaper_brightness_low.svg';
 
   // ──────────────────────────────────────────────────────────────────────
   // Contact Info & Group Management
   // ──────────────────────────────────────────────────────────────────────
-  static const String contactBackArrow = 'assets/icons/social/contact_back_arrow.svg';
+  static const String contactBackArrow =
+      'assets/icons/social/contact_back_arrow.svg';
   static const String contactSearch = 'assets/icons/social/contact_search.svg';
-  static const String contactMailUnread = 'assets/icons/social/contact_mail_unread.svg';
-  static const String contactArchive = 'assets/icons/social/contact_archive.svg';
+  static const String contactMailUnread =
+      'assets/icons/social/contact_mail_unread.svg';
+  static const String contactArchive =
+      'assets/icons/social/contact_archive.svg';
   static const String contactLock = 'assets/icons/social/contact_lock.svg';
   static const String contactClock = 'assets/icons/social/contact_clock.svg';
-  static const String contactBellNotification = 'assets/icons/social/contact_bell_notification.svg';
-  static const String contactCreateGroup = 'assets/icons/social/contact_create_group.svg';
+  static const String contactBellNotification =
+      'assets/icons/social/contact_bell_notification.svg';
+  static const String contactCreateGroup =
+      'assets/icons/social/contact_create_group.svg';
   static const String contactArrow = 'assets/icons/social/contact_arrow.svg';
-  static const String contactCheckTick = 'assets/icons/social/contact_check_tick.svg';
+  static const String contactCheckTick =
+      'assets/icons/social/contact_check_tick.svg';
   static const String contactCross = 'assets/icons/social/contact_cross.svg';
-  static const String contactWarning = 'assets/icons/social/contact_warning.svg';
-  static const String contactCallClose = 'assets/icons/social/social_call_close.svg';
-  static const String groupPermissionsEdit = 'assets/icons/social/group_permissions_edit.svg';
-  static const String groupPermissionsMessage = 'assets/icons/social/group_permissions_message.svg';
-  static const String groupPermissionsUserAdd = 'assets/icons/social/group_permissions_user_add.svg';
-  static const String groupPermissionsLink = 'assets/icons/social/group_permissions_link.svg';
-  static const String groupPermissionsUserCog = 'assets/icons/social/group_permissions_user_cog.svg';
+  static const String contactWarning =
+      'assets/icons/social/contact_warning.svg';
+  static const String contactCallClose =
+      'assets/icons/social/social_call_close.svg';
+  static const String groupPermissionsEdit =
+      'assets/icons/social/group_permissions_edit.svg';
+  static const String groupPermissionsMessage =
+      'assets/icons/social/group_permissions_message.svg';
+  static const String groupPermissionsUserAdd =
+      'assets/icons/social/group_permissions_user_add.svg';
+  static const String groupPermissionsLink =
+      'assets/icons/social/group_permissions_link.svg';
+  static const String groupPermissionsUserCog =
+      'assets/icons/social/group_permissions_user_cog.svg';
 
   // ──────────────────────────────────────────────────────────────────────
   // Chat Account Settings
   // ──────────────────────────────────────────────────────────────────────
-  static const String chatAccountEmail = 'assets/icons/social/chat_account_email.svg';
-  static const String chatAccountPhone = 'assets/icons/social/chat_account_phone.svg';
-  static const String chatAccountSecurity = 'assets/icons/social/chat_account_security.svg';
-  static const String chatSecurityShield = 'assets/icons/social/email_shield.webp';
-  static const String chatDeactivateShield = 'assets/icons/social/deactivate_shield.webp';
-  static const String chatDeactivateWarning = 'assets/icons/social/deactivate_warning_ellipse.svg';
-  static const String chatSecurityShieldAlt = 'assets/icons/social/security_notifications_shield.webp';
+  static const String chatAccountEmail =
+      'assets/icons/social/chat_account_email.svg';
+  static const String chatAccountPhone =
+      'assets/icons/social/chat_account_phone.svg';
+  static const String chatAccountSecurity =
+      'assets/icons/social/chat_account_security.svg';
+  static const String chatSecurityShield =
+      'assets/icons/social/email_shield.webp';
+  static const String chatDeactivateShield =
+      'assets/icons/social/deactivate_shield.webp';
+  static const String chatDeactivateWarning =
+      'assets/icons/social/deactivate_warning_ellipse.svg';
+  static const String chatSecurityShieldAlt =
+      'assets/icons/social/security_notifications_shield.webp';
 
   // ──────────────────────────────────────────────────────────────────────
   // Audio / Voice Recording
   // ──────────────────────────────────────────────────────────────────────
   static const String audioMic = 'assets/icons/social/social_create_mic.svg';
   static const String audioSend = 'assets/icons/social/social_create_send.svg';
-  static const String audioRecordingButton = 'assets/icons/social/live_audio_recording_button.svg';
-  static const String audioPlayButton = 'assets/icons/social/live_audio_play_button.svg';
+  static const String audioRecordingButton =
+      'assets/icons/social/live_audio_recording_button.svg';
+  static const String audioPlayButton =
+      'assets/icons/social/live_audio_play_button.svg';
 
   // ──────────────────────────────────────────────────────────────────────
   // Feed Actions
@@ -114,43 +152,66 @@ class AppAssets {
   // ──────────────────────────────────────────────────────────────────────
   // Home Feed
   // ──────────────────────────────────────────────────────────────────────
-  static const String homeFeedComment = 'assets/icons/social/home_feed/ic_comment.webp';
-  static const String homeFeedDislike = 'assets/icons/social/home_feed/ic_dislike.webp';
+  static const String homeFeedComment =
+      'assets/icons/social/home_feed/ic_comment.webp';
+  static const String homeFeedDislike =
+      'assets/icons/social/home_feed/ic_dislike.webp';
   static const String homeFeedFav = 'assets/icons/social/home_feed/ic_fav.webp';
-  static const String homeFeedFavFill = 'assets/icons/social/home_feed/ic_fav_fill.webp';
-  static const String homeFeedHeart = 'assets/icons/social/home_feed/ic_heart.webp';
-  static const String homeFeedHeartFill = 'assets/icons/social/home_feed/ic_heart_fill.webp';
-  static const String homeFeedRemake = 'assets/icons/social/home_feed/ic_remake.webp';
-  static const String homeFeedRepost = 'assets/icons/social/home_feed/ic_repost.webp';
-  static const String homeFeedShare = 'assets/icons/social/home_feed/ic_share.webp';
-  static const String homeFeedMoreOptions = 'assets/icons/social/home_feed/ic_threedot.webp';
+  static const String homeFeedFavFill =
+      'assets/icons/social/home_feed/ic_fav_fill.webp';
+  static const String homeFeedHeart =
+      'assets/icons/social/home_feed/ic_heart.webp';
+  static const String homeFeedHeartFill =
+      'assets/icons/social/home_feed/ic_heart_fill.webp';
+  static const String homeFeedRemake =
+      'assets/icons/social/home_feed/ic_remake.webp';
+  static const String homeFeedRepost =
+      'assets/icons/social/home_feed/ic_repost.webp';
+  static const String homeFeedShare =
+      'assets/icons/social/home_feed/ic_share.webp';
+  static const String homeFeedMoreOptions =
+      'assets/icons/social/home_feed/ic_threedot.webp';
 
   // ──────────────────────────────────────────────────────────────────────
   // Social Create / Camera
   // ──────────────────────────────────────────────────────────────────────
-  static const String createCameraSwitch = 'assets/icons/social/social_create_camera_switch.svg';
-  static const String createFlash = 'assets/icons/social/social_create_flash.svg';
+  static const String createCameraSwitch =
+      'assets/icons/social/social_create_camera_switch.svg';
+  static const String createFlash =
+      'assets/icons/social/social_create_flash.svg';
   static const String createText = 'assets/icons/social/social_create_text.svg';
-  static const String createMusic = 'assets/icons/social/social_create_music.svg';
-  static const String createMusicNote = 'assets/icons/social/social_create_music_note.svg';
-  static const String createClose = 'assets/icons/social/social_create_close.svg';
-  static const String createRecordButton = 'assets/icons/social/social_create_record_button.svg';
-  static const String createStopButton = 'assets/icons/social/social_create_stop_button.svg';
-  static const String createCameraBold = 'assets/icons/social/solar_camera_bold.webp';
+  static const String createMusic =
+      'assets/icons/social/social_create_music.svg';
+  static const String createMusicNote =
+      'assets/icons/social/social_create_music_note.svg';
+  static const String createClose =
+      'assets/icons/social/social_create_close.svg';
+  static const String createRecordButton =
+      'assets/icons/social/social_create_record_button.svg';
+  static const String createStopButton =
+      'assets/icons/social/social_create_stop_button.svg';
+  static const String createCameraBold =
+      'assets/icons/social/solar_camera_bold.webp';
 
   // ──────────────────────────────────────────────────────────────────────
   // Social Create Wallpapers
   // ──────────────────────────────────────────────────────────────────────
-  static const String wallpaperRoad = 'assets/images/social/chat_wallpaper_road.webp';
-  static const String wallpaperMountains = 'assets/images/social/chat_wallpaper_mountains.webp';
-  static const String wallpaperFlowers = 'assets/images/social/chat_wallpaper_flowers.webp';
-  static const String wallpaperSpace = 'assets/images/social/chat_wallpaper_space.webp';
-  static const String wallpaperWaves = 'assets/images/social/chat_wallpaper_waves.webp';
+  static const String wallpaperRoad =
+      'assets/images/social/chat_wallpaper_road.webp';
+  static const String wallpaperMountains =
+      'assets/images/social/chat_wallpaper_mountains.webp';
+  static const String wallpaperFlowers =
+      'assets/images/social/chat_wallpaper_flowers.webp';
+  static const String wallpaperSpace =
+      'assets/images/social/chat_wallpaper_space.webp';
+  static const String wallpaperWaves =
+      'assets/images/social/chat_wallpaper_waves.webp';
 
   // ──────────────────────────────────────────────────────────────────────
   // Social Effects & Overlays
   // ──────────────────────────────────────────────────────────────────────
-  static const String effectVoteFilter = 'assets/images/social/effect_vote_filter.webp';
+  static const String effectVoteFilter =
+      'assets/images/social/effect_vote_filter.webp';
   static const String effectPuppy = 'assets/images/social/effect_puppy.webp';
   static const String figmaFlip = 'assets/images/social/figma_flip.svg';
   static const String figmaEnhance = 'assets/images/social/figma_enhance.svg';

@@ -53,6 +53,7 @@ class AppColors {
   // Border Colors
   static const Color border = Color(0xFFE0E0E0);
   static const Color borderDark = Color(0xFF424242);
+  static const Color borderDark1 = Color(0xFF101010);
 
   // Divider Colors
   static const Color divider = Color(0xFFBDBDBD);
