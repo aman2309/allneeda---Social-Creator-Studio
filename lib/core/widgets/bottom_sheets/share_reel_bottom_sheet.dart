@@ -633,7 +633,7 @@ import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/download/media_doenload_service.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/create_post_service.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/data/models/friend_model.dart';

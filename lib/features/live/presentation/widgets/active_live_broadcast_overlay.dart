@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_session_timer.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/social_live_comment_list.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';

@@ -361,7 +361,11 @@ abstract class SocialReelRepository {
     String filter = "all", // ✅ default same behavior
   });
   Future<Either<Failure, SingleReelResponseModel>> getReelById(int realPostId);
-  Future<Either<Failure, int?>> recordReelView(int realPostId);
+  Future<Either<Failure, int?>> recordReelView({
+    required int realPostId,
+    required int viewBy,
+    required bool status,
+  });
   Future<Either<Failure, Unit>> updateReel(UpdateReelParams params);
   Future<Either<Failure, Unit>> deleteReel(String id);
   Future<Either<Failure, Unit>> markNotInterestedPost(int realPostId);

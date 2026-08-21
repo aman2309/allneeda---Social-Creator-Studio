@@ -1,11 +1,15 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../../core/error/exceptions.dart';
 import '../../../../core/utils/token_storage.dart';
-import '../../data/datasources/account_center_remote_data_source.dart';
-import '../../data/models/account_auth_session_model.dart';
-import '../../data/models/account_center_data_model.dart';
-import '../../data/models/create_account_result_model.dart';
+import '../../domain/entities/account_auth_session.dart';
+import '../../domain/entities/account_center_data.dart';
+import '../../domain/entities/create_account_result.dart';
+import '../../domain/usecases/create_account.dart';
+import '../../domain/usecases/get_account_center.dart';
+import '../../domain/usecases/skip_interests.dart';
+import '../../domain/usecases/switch_account.dart';
+import '../../domain/usecases/update_interests.dart';
+import '../../domain/usecases/verify_signup_otp.dart';
 
 /// State for the Account Center feature: viewing linked accounts, switching
 /// between them, linking an existing account, and creating a new one.
@@ -14,11 +18,23 @@ import '../../data/models/create_account_result_model.dart';
 /// screens talk to a distinct set of endpoints (`/auth/switchAccount`,
 /// `/auth/createAccount`, ...) that must not be entangled with login/signup.
 class AccountCenterProvider extends ChangeNotifier {
-  AccountCenterProvider(this._dataSource);
+  AccountCenterProvider(
+    this._getAccountCenter,
+    this._switchAccount,
+    this._createAccount,
+    this._verifySignupOtp,
+    this._updateInterests,
+    this._skipInterests,
+  );
 
-  final AccountCenterRemoteDataSource _dataSource;
+  final GetAccountCenter _getAccountCenter;
+  final SwitchAccount _switchAccount;
+  final CreateAccount _createAccount;
+  final VerifySignupOtp _verifySignupOtp;
+  final UpdateInterests _updateInterests;
+  final SkipInterests _skipInterests;
 
-  AccountCenterDataModel _data = AccountCenterDataModel.empty;
+  AccountCenterData _data = AccountCenterData.empty;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -26,15 +42,15 @@ class AccountCenterProvider extends ChangeNotifier {
 
   /// Result of the most recent `createAccount` call, held so the OTP step
   /// knows which phone/email to verify.
-  CreateAccountResultModel? _pendingNewAccount;
+  CreateAccountResult? _pendingNewAccount;
   String? _pendingUnmaskedPhoneNo;
   String? _pendingUnmaskedEmail;
 
-  AccountCenterDataModel get data => _data;
+  AccountCenterData get data => _data;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   bool get isSubmitting => _isSubmitting;
-  CreateAccountResultModel? get pendingNewAccount => _pendingNewAccount;
+  CreateAccountResult? get pendingNewAccount => _pendingNewAccount;
   String? get pendingUnmaskedPhoneNo => _pendingUnmaskedPhoneNo;
   String? get pendingUnmaskedEmail => _pendingUnmaskedEmail;
 
@@ -43,16 +59,14 @@ class AccountCenterProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    try {
-      _data = await _dataSource.getAccountCenter();
-    } on AppException catch (e) {
-      _errorMessage = e.message;
-    } catch (e) {
-      _errorMessage = 'Failed to load Account Center';
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    final result = await _getAccountCenter();
+    result.fold(
+      (failure) => _errorMessage = failure.message,
+      (data) => _data = data,
+    );
+
+    _isLoading = false;
+    notifyListeners();
   }
 
   /// Switches the active session to [userId] (must be in the same account
@@ -62,74 +76,32 @@ class AccountCenterProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    try {
-      final session = await _dataSource.switchAccount(userId);
-      await _persistSession(session);
-      return true;
-    } on AppException catch (e) {
-      _errorMessage = e.message;
-      return false;
-    } catch (e) {
-      _errorMessage = 'Failed to switch account';
-      return false;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
-  }
+    final result = await _switchAccount(userId);
+    final success = await result.fold<Future<bool>>(
+      (failure) async {
+        _errorMessage = failure.message;
+        return false;
+      },
+      (session) async {
+        await _persistSession(session);
+        return true;
+      },
+    );
 
-  /// Step 1 of "Login to your existing account": sends an OTP to prove
-  /// ownership of [phoneNo]. Returns the OTP for dev/testing echo, if any.
-  Future<String?> sendLinkAccountOtp(String phoneNo) async {
-    _isSubmitting = true;
-    _errorMessage = null;
+    _isSubmitting = false;
     notifyListeners();
-
-    try {
-      final result = await _dataSource.sendLinkAccountOtp(phoneNo);
-      return result.otp;
-    } on AppException catch (e) {
-      _errorMessage = e.message;
-      return null;
-    } catch (e) {
-      _errorMessage = 'Failed to send OTP';
-      return null;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
+    return success;
   }
 
-  /// Step 2: verifies the OTP and links the account into the current group.
-  /// The linked account still needs an explicit [switchAccount] to become
-  /// active, per the API's own messaging.
-  Future<bool> verifyLinkAccountOtp({
-    required String phoneNo,
-    required String otp,
-  }) async {
-    _isSubmitting = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      await _dataSource.verifyLinkAccountOtp(phoneNo: phoneNo, otp: otp);
-      await loadAccountCenter();
-      return true;
-    } on AppException catch (e) {
-      _errorMessage = e.message;
-      return false;
-    } catch (e) {
-      _errorMessage = 'Failed to verify OTP';
-      return false;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
-  }
+  // Note: "Login to your existing account" no longer calls a dedicated
+  // link API from here. It reuses the standard LoginPage/OtpVerificationPage
+  // flow unmodified — the server auto-links (and switches into) the target
+  // account as a side effect of `verify_otp` when it sees the current
+  // session's Bearer token attached, which happens automatically.
 
   /// Creates a new Personal account linked into the current group. On
   /// success, holds onto the result so the OTP step can reference it.
-  Future<CreateAccountResultModel?> createPersonalAccount({
+  Future<CreateAccountResult?> createPersonalAccount({
     required String firstName,
     required String lastName,
     required String phoneNo,
@@ -142,8 +114,8 @@ class AccountCenterProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    try {
-      final result = await _dataSource.createAccount(
+    final result = await _createAccount(
+      CreateAccountParams(
         accountType: 'Personal',
         firstName: firstName,
         lastName: lastName,
@@ -152,23 +124,22 @@ class AccountCenterProvider extends ChangeNotifier {
         dob: dob,
         referralCode: referralCode,
         isAgreeTermsConditions: isAgreeTermsConditions,
-      );
-      _pendingNewAccount = result;
-      // The API echoes back a masked phone/email; keep the unmasked values
-      // the user actually submitted for the verify step.
+      ),
+    );
+
+    CreateAccountResult? createdAccount;
+    result.fold((failure) => _errorMessage = failure.message, (account) {
+      createdAccount = account;
+      _pendingNewAccount = account;
+      // The API echoes back a masked phone/email; keep the unmasked
+      // values the user actually submitted for the verify step.
       _pendingUnmaskedPhoneNo = phoneNo;
       _pendingUnmaskedEmail = email;
-      return result;
-    } on AppException catch (e) {
-      _errorMessage = e.message;
-      return null;
-    } catch (e) {
-      _errorMessage = 'Failed to create account';
-      return null;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
+    });
+
+    _isSubmitting = false;
+    notifyListeners();
+    return createdAccount;
   }
 
   /// Verifies the phone + email OTP for the account just created and
@@ -183,58 +154,57 @@ class AccountCenterProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    try {
-      final session = await _dataSource.verifySignupOtp(
+    final result = await _verifySignupOtp(
+      VerifySignupOtpParams(
         phoneNo: phoneNo,
         email: email,
         phoneOtp: phoneOtp,
         emailOtp: emailOtp,
-      );
-      await _persistSession(session);
-      return true;
-    } on AppException catch (e) {
-      _errorMessage = e.message;
-      return false;
-    } catch (e) {
-      _errorMessage = 'Failed to verify OTP';
-      return false;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
+      ),
+    );
+
+    final success = await result.fold<Future<bool>>(
+      (failure) async {
+        _errorMessage = failure.message;
+        return false;
+      },
+      (session) async {
+        await _persistSession(session);
+        return true;
+      },
+    );
+
+    _isSubmitting = false;
+    notifyListeners();
+    return success;
   }
 
   Future<bool> saveInterests(List<String> interests) async {
     _isSubmitting = true;
     _errorMessage = null;
     notifyListeners();
-    try {
-      await _dataSource.updateInterests(interests);
-      return true;
-    } on AppException catch (e) {
-      _errorMessage = e.message;
+
+    final result = await _updateInterests(interests);
+    final success = result.fold((failure) {
+      _errorMessage = failure.message;
       return false;
-    } catch (e) {
-      _errorMessage = 'Failed to save interests';
-      return false;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
+    }, (_) => true);
+
+    _isSubmitting = false;
+    notifyListeners();
+    return success;
   }
 
   Future<bool> skipInterests() async {
     _isSubmitting = true;
     notifyListeners();
-    try {
-      await _dataSource.skipInterests();
-      return true;
-    } catch (e) {
-      return false;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
+
+    final result = await _skipInterests();
+    final success = result.fold((_) => false, (_) => true);
+
+    _isSubmitting = false;
+    notifyListeners();
+    return success;
   }
 
   void clearPendingNewAccount() {
@@ -243,7 +213,7 @@ class AccountCenterProvider extends ChangeNotifier {
     _pendingUnmaskedEmail = null;
   }
 
-  Future<void> _persistSession(AccountAuthSessionModel session) async {
+  Future<void> _persistSession(AccountAuthSession session) async {
     await TokenStorage.saveAccessToken(session.accessToken);
     await TokenStorage.saveRefreshToken(session.refreshToken);
     await TokenStorage.saveUserId(session.userId.toString());

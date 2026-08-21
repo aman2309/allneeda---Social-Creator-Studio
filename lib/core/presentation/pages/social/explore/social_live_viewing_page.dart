@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../features/live/data/models/social_media_live_model.dart';

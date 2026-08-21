@@ -11,7 +11,7 @@ import 'package:mr_amani_customer_app/core/network/api_client.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/comment_manager.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_gift_bottom_sheet.dart';
@@ -2003,7 +2003,7 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
           children: [
             if (_rtcController.engine != null)
               Padding(
-                padding: EdgeInsets.only(bottom: 67.h),
+                padding: EdgeInsets.only(bottom: 0.h),
                 child: AdaptiveLiveVideoGrid(
                   participants: participants,
                   engine: _rtcController.engine!,
@@ -2012,10 +2012,6 @@ class _LiveViewerWidgetState extends State<LiveViewerWidget>
                       _joinedChannelName ??
                       widget.channelName,
                   localUid: _rtcController.localAgoraUid ?? 0,
-                  // The host's guest limit is now synced from the backend
-                  // (REST getById + live:session-snapshot + live:guest-limit-updated,
-                  // seeded in SocialMediaLiveProvider), so provider.maxGuestSlots
-                  // reflects the host's real setting here, not a local guess.
                   maxGuestSlots: provider.maxGuestSlots,
                   onRequestSeatTap: () {
                     if (widget.isModerator) {

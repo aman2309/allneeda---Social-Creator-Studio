@@ -11,10 +11,9 @@ import '../../../../core/utils/app_session.dart';
 import '../../../../core/utils/app_snackbar.dart';
 import '../../../../core/widgets/loaders/themed_loader.dart';
 import '../../../../core/widgets/user_initials_avatar.dart';
-import '../../data/models/account_center_account_model.dart';
+import '../../domain/entities/account_center_account.dart';
 import '../providers/account_center_provider.dart';
 import '../widgets/add_another_account_bottom_sheet.dart';
-import '../widgets/switch_profiles_bottom_sheet.dart';
 
 /// Meta-style "Account center" hub: view and switch between the personal,
 /// creator, and partner accounts linked to this device, manage business
@@ -54,7 +53,7 @@ class _AccountCenterViewState extends State<_AccountCenterView> {
     });
   }
 
-  Future<void> _switchTo(AccountCenterAccountModel account) async {
+  Future<void> _switchTo(AccountCenterAccount account) async {
     if (account.isCurrent || _isSwitching) return;
     setState(() => _isSwitching = true);
 
@@ -73,21 +72,6 @@ class _AccountCenterViewState extends State<_AccountCenterView> {
         context: context,
       );
     }
-  }
-
-  void _openSwitchProfiles() {
-    final provider = context.read<AccountCenterProvider>();
-    showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
-      builder: (_) => ChangeNotifierProvider.value(
-        value: provider,
-        child: SwitchProfilesBottomSheet(onSwitch: _switchTo),
-      ),
-    );
   }
 
   void _openAddAnotherAccount() {
@@ -125,13 +109,6 @@ class _AccountCenterViewState extends State<_AccountCenterView> {
           ),
         ),
         centerTitle: true,
-        actions: [
-          IconButton(
-            tooltip: 'Switch profiles',
-            icon: const Icon(Icons.sync_alt, color: Colors.white),
-            onPressed: _openSwitchProfiles,
-          ),
-        ],
       ),
       body: SafeArea(
         child: Consumer<AccountCenterProvider>(
@@ -212,8 +189,8 @@ class _AccountSection extends StatelessWidget {
   });
 
   final String title;
-  final List<AccountCenterAccountModel> accounts;
-  final ValueChanged<AccountCenterAccountModel> onTap;
+  final List<AccountCenterAccount> accounts;
+  final ValueChanged<AccountCenterAccount> onTap;
   final bool disabled;
 
   @override
@@ -256,7 +233,7 @@ class _AccountSection extends StatelessWidget {
 class _AccountRow extends StatelessWidget {
   const _AccountRow({required this.account, this.onTap});
 
-  final AccountCenterAccountModel account;
+  final AccountCenterAccount account;
   final VoidCallback? onTap;
 
   @override

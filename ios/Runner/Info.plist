@@ -48,7 +48,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Camera access is required for AR filters</string>
+	<string>Camera access is required for AR filters, photo/video posts, and live streaming</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Allneeda needs access to your contacts so you can invite friends from your address book.</string>
 	<key>NSFaceIDUsageDescription</key>

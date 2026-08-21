@@ -284,6 +284,22 @@ class LiveStreamingService extends LiveStreamingRepository {
             debugPrint('LiveStreamingService: Token required');
             _renewHostToken();
           },
+          onLocalVideoStateChanged: (source, state, reason) {
+            debugPrint(
+              'LiveStreamingService: Local video state=$state reason=$reason',
+            );
+            if (state == LocalVideoStreamState.localVideoStreamStateFailed) {
+              // startPreview()'s Dart Future resolves without throwing even
+              // when the native camera capture never actually starts (e.g.
+              // permission denied/revoked, camera busy elsewhere) — this is
+              // reported asynchronously via this callback instead. Clear the
+              // "already set up" flag so a later ensureVideoPreview()/
+              // _setupVideoForStreaming() call retries instead of treating
+              // video as already configured forever.
+              _videoSetupDone = false;
+              notifyListeners();
+            }
+          },
         ),
       );
 

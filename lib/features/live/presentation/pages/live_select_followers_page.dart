@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/dio_client.dart';
-import '../../../../core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 
 class _FollowerListItem {
   const _FollowerListItem({

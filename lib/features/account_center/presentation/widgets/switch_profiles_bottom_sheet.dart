@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/widgets/loaders/themed_loader.dart';
 import '../../../../core/widgets/user_initials_avatar.dart';
-import '../../data/models/account_center_account_model.dart';
+import '../../domain/entities/account_center_account.dart';
 import '../providers/account_center_provider.dart';
 
 /// The Account Center's own "Switch profiles" sheet — quick-switch between
@@ -17,7 +17,7 @@ import '../providers/account_center_provider.dart';
 class SwitchProfilesBottomSheet extends StatelessWidget {
   const SwitchProfilesBottomSheet({super.key, required this.onSwitch});
 
-  final ValueChanged<AccountCenterAccountModel> onSwitch;
+  final ValueChanged<AccountCenterAccount> onSwitch;
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +152,7 @@ class SwitchProfilesBottomSheet extends StatelessWidget {
 class _SwitchProfileRow extends StatelessWidget {
   const _SwitchProfileRow({required this.account, required this.onTap});
 
-  final AccountCenterAccountModel account;
+  final AccountCenterAccount account;
   final VoidCallback onTap;
 
   @override

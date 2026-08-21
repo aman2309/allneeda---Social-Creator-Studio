@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import '../../features/social_reels/presentation/providers/social_reel_provider.dart';
 import '../../features/social_reels/presentation/providers/story_provider.dart';
 

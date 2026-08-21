@@ -6,7 +6,7 @@ import '../../features/friend_requests/presentation/providers/friend_request_pro
 import '../../features/user_profile/domain/entities/user_profile.dart';
 import '../constants/app_constants.dart';
 import '../navigation/app_routes.dart';
-import '../presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import '../utils/app_snackbar.dart';
 import 'qr_scan_payload_parser.dart';
 

@@ -40,7 +40,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/emo
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/heart_animation_widget.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/models/social_create_models.dart'
     show emotionTagToEmoji;
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/services/global_video_controller.dart';
@@ -141,6 +141,10 @@ class _DashboardPageState extends State<DashboardPage>
   bool _isFeedScrolling = false;
   bool _homeTourTriggered = false; // First-run home tour shown at most once
   bool _showScrollHintIndicator = false; // Visible only while tour is active
+  // Cached at listener-attach time so dispose() can remove the listener
+  // without reading an ancestor via context, which is unsafe once the
+  // widget tree is being torn down.
+  SocialReelProvider? _homeTourReelProvider;
 
   // Notifier to control video playback
   final ValueNotifier<bool> _isVideoPlayingNotifier = ValueNotifier<bool>(true);
@@ -163,6 +167,29 @@ class _DashboardPageState extends State<DashboardPage>
   List<DashboardTab> _tabs = [];
 
   bool get _isCurrentRoute => ModalRoute.of(context)?.isCurrent ?? true;
+
+  void _recordVisibleReelView(SocialReelProvider reelProvider, int index) {
+    if (!mounted) return;
+
+    if (index < 0 || index >= reelProvider.reels.length) {
+      return;
+    }
+
+    final reel = reelProvider.reels[index];
+
+    final realPostId = reel.realPostId;
+
+    if (realPostId == null || realPostId <= 0) {
+      return;
+    }
+
+    debugPrint(
+      'Dashboard: recording reel view '
+      'index=$index realPostId=$realPostId',
+    );
+
+    unawaited(reelProvider.recordReelView(realPostId));
+  }
 
   void stopAllMedia() {
     try {
@@ -207,7 +234,8 @@ class _DashboardPageState extends State<DashboardPage>
     if (widget.homeTourKeys != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        context.read<SocialReelProvider>().addListener(_maybeShowHomeTour);
+        _homeTourReelProvider = context.read<SocialReelProvider>();
+        _homeTourReelProvider!.addListener(_maybeShowHomeTour);
         _maybeShowHomeTour();
       });
     }
@@ -521,13 +549,28 @@ class _DashboardPageState extends State<DashboardPage>
     int feedLength,
   ) {
     _currentVideoIndexNotifier.value = index;
-    // After create-post, [_isPageVisible] can stay false until an explicit resume.
-    // Tab switches call [resumeVideos]; scrolling must do the same.
+
+    // ============================================================
+    // REEL VIEW TRACKING
+    // ============================================================
+    _recordVisibleReelView(reelProvider, index);
+
+    // ============================================================
+    // EXISTING PLAYBACK LOGIC
+    // ============================================================
     if (!_isFeedScrolling &&
         (_selectedTabIndex == 0 || _selectedTabIndex == 2)) {
       resumeVideos();
     }
+
+    // ============================================================
+    // EXISTING PREFETCH
+    // ============================================================
     _prefetchUpcomingMedia(reelProvider, index);
+
+    // ============================================================
+    // EXISTING PAGINATION
+    // ============================================================
     _loadMoreReelsIfNeeded(reelProvider, index, feedLength).catchError((error) {
       if (mounted) {
         _isLoadingMoreReels = false;
@@ -662,9 +705,7 @@ class _DashboardPageState extends State<DashboardPage>
   @override
   void dispose() {
     _pageController.removeListener(_onReelPageScroll);
-    if (widget.homeTourKeys != null) {
-      context.read<SocialReelProvider>().removeListener(_maybeShowHomeTour);
-    }
+    _homeTourReelProvider?.removeListener(_maybeShowHomeTour);
     appRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     _pageController.dispose();
@@ -679,8 +720,8 @@ class _DashboardPageState extends State<DashboardPage>
   /// anchor to, and only if it hasn't been shown before on this device.
   void _maybeShowHomeTour() {
     if (_homeTourTriggered || !mounted || widget.homeTourKeys == null) return;
-    final reelProvider = context.read<SocialReelProvider>();
-    if (reelProvider.reels.isEmpty) return;
+    final reelProvider = _homeTourReelProvider;
+    if (reelProvider == null || reelProvider.reels.isEmpty) return;
 
     _homeTourTriggered = true;
     reelProvider.removeListener(_maybeShowHomeTour);

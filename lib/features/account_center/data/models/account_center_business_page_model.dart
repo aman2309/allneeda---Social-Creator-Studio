@@ -1,16 +1,14 @@
+import '../../domain/entities/account_center_business_page.dart';
+
 /// Business page entry inside the Account Center. Business page creation
 /// isn't wired up yet server-side (the API returns an empty list today), so
 /// this only carries the fields needed to render a row if any ever appear.
-class AccountCenterBusinessPageModel {
+class AccountCenterBusinessPageModel extends AccountCenterBusinessPage {
   const AccountCenterBusinessPageModel({
-    required this.pageId,
-    required this.name,
-    required this.image,
+    required super.pageId,
+    required super.name,
+    required super.image,
   });
-
-  final int pageId;
-  final String name;
-  final String? image;
 
   factory AccountCenterBusinessPageModel.fromJson(Map<String, dynamic> json) {
     return AccountCenterBusinessPageModel(

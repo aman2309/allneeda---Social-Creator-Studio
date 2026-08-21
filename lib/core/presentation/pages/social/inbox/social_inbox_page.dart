@@ -10,7 +10,6 @@ import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/network/dio_client.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/widgets/inbox_notification_card.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
@@ -29,6 +28,8 @@ import 'package:mr_amani_customer_app/features/user_profile/data/datasources/use
 import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
+
+import '../../../../../features/user_profile/presentation/providers/profile_provider.dart';
 
 /// Inbox screen matching Figma design (Social-Media-With-Changes).
 /// Displays notifications from API with Accept/Reject for live invitations.

@@ -100,12 +100,11 @@ class ApiEndpoints {
   // =========================================================
   // Account Center
   // =========================================================
+  // Note: "Login to your existing account" has no dedicated endpoint here —
+  // it reuses userLogin/verify_otp above, which auto-link (and switch into)
+  // the target account when the current session's Bearer token is attached.
   static const String accountCenter = '/auth/api/v2/user/accountCenter';
   static const String switchAccount = '/auth/api/v2/auth/switchAccount';
-  static const String linkAccountSendOtp =
-      '/auth/api/v2/auth/linkAccount/sendOtp';
-  static const String linkAccountVerify =
-      '/auth/api/v2/auth/linkAccount/verify';
   static const String createAccount = '/auth/api/v2/auth/createAccount';
   static const String verifySignupOtp = '/auth/api/v2/auth/verifySignupOtp';
   static const String updateUserInterests = '/auth/api/v2/user/interests';
@@ -277,8 +276,8 @@ class ApiEndpoints {
 
   static String getReelById(int realPostId) =>
       '/social/api/v2/Reel/getById/$realPostId';
-  static String recordReelView(int realPostId) =>
-      '/social/api/v2/Reel/view/$realPostId';
+
+  static const String createReelView = '/social/api/v2/reelView/create';
 
   /// Same endpoint as [getReelById]; accepts numeric `Real_Post_id` or Mongo `_id`.
   static String getReelByIdentifier(String reelId) =>

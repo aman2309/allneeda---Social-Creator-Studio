@@ -36,13 +36,14 @@ final GlobalKey<OtpInputWidgetState> _emailOtpKey =
 
 /// OTP verification page.
 ///
-/// Also doubles as the Account Center's OTP step when [accountCenterFlow]
-/// is set:
-/// - `'link'`: verifying an existing account's phone number to link it into
-///   the current Account Center group (same single-OTP UI as standard).
-/// - `'create'`: verifying a brand-new Account Center account, which needs
-///   both the phone AND email OTP it was issued, so a second OTP input is
-///   shown.
+/// Also doubles as the Account Center's OTP step for `accountCenterFlow ==
+/// 'create'` (verifying a brand-new Account Center account, which needs
+/// both the phone AND email OTP it was issued, so a second OTP input is
+/// shown). "Login to your existing account" reuses this same page in its
+/// completely standard, unmodified form: the server auto-links (and
+/// switches into) the target account as a side effect of `verify_otp` when
+/// it sees the current session's Bearer token attached — no client-side
+/// branching needed for that case.
 ///
 /// Left `null` (the default), behavior is unchanged from before.
 class OtpVerificationPage extends StatefulWidget {
@@ -63,7 +64,9 @@ class OtpVerificationPage extends StatefulWidget {
   /// (`accountCenterFlow == 'create'` only).
   final String? emailOtp;
 
-  /// `'link'` or `'create'`, or `null` for the standard auth flow.
+  /// `'create'`, or `null` for the standard auth flow (including the
+  /// Account Center's "login to existing account", which needs no special
+  /// handling here).
   final String? accountCenterFlow;
 
   @override
@@ -188,11 +191,6 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
   Future<void> _resendCode() async {
     if (_isResending) return;
-
-    if (widget.accountCenterFlow == 'link') {
-      await _resendLinkAccountOtp();
-      return;
-    }
 
     setState(() {
       _isResending = true;
@@ -478,11 +476,6 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
   Future<void> _verifyOtp(String otp) async {
     if (otp.length == 4 && !_isVerifying) {
-      if (widget.accountCenterFlow == 'link') {
-        await _verifyLinkAccountOtp(otp);
-        return;
-      }
-
       setState(() {
         _isVerifying = true;
       });
@@ -751,85 +744,6 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
           });
         }
       }
-    }
-  }
-
-  /// Account Center "link existing account" resend: re-requests an OTP for
-  /// the same phone number via the Account Center's own API.
-  Future<void> _resendLinkAccountOtp() async {
-    setState(() {
-      _isResending = true;
-    });
-
-    final phoneNo = _extractPhoneNumber(widget.phoneNumber ?? '');
-    final countryCode = _extractCountryCode(widget.phoneNumber ?? '');
-    final fullPhoneNo = '$countryCode$phoneNo'.replaceAll('+', '');
-
-    final provider = sl<AccountCenterProvider>();
-    final otp = await provider.sendLinkAccountOtp(fullPhoneNo);
-
-    if (!mounted) return;
-
-    if (otp != null || provider.errorMessage == null) {
-      _startTimer();
-      setState(() {
-        _otp = '';
-        _otpKey.currentState?.clearOtp();
-        _isResending = false;
-      });
-      if (otp != null && otp.isNotEmpty) {
-        _debugOtp = otp;
-        _autofillOtp(otp);
-      }
-    } else {
-      setState(() {
-        _isResending = false;
-      });
-      AppSnackbar.showError(
-        provider.errorMessage ?? 'Failed to resend OTP',
-        context: context,
-      );
-    }
-  }
-
-  /// Account Center "link existing account" verify: proves ownership of the
-  /// phone number and links it into the current group. Does NOT switch the
-  /// active session — the API only links the account; switching happens
-  /// separately from the Account Center screen.
-  Future<void> _verifyLinkAccountOtp(String otp) async {
-    setState(() {
-      _isVerifying = true;
-    });
-
-    final phoneNo = _extractPhoneNumber(widget.phoneNumber ?? '');
-    final countryCode = _extractCountryCode(widget.phoneNumber ?? '');
-    final fullPhoneNo = '$countryCode$phoneNo'.replaceAll('+', '');
-
-    final provider = sl<AccountCenterProvider>();
-    final success = await provider.verifyLinkAccountOtp(
-      phoneNo: fullPhoneNo,
-      otp: otp,
-    );
-
-    if (!mounted) return;
-    setState(() {
-      _isVerifying = false;
-    });
-
-    if (success) {
-      AppSnackbar.showSuccess(
-        'Account linked successfully. You can now switch to it from Account Center.',
-        context: context,
-      );
-      // `go` rather than `pop`: this page was reached via LoginPage, pushed
-      // from the Account Center — go straight back there instead of landing
-      // on the intermediate LoginPage.
-      context.go(AppRoutes.accountCenter);
-    } else {
-      AppSnackbar.showError(
-        provider.errorMessage ?? 'Failed to verify OTP',
-        context: context,
-      );
     }
   }
 
