@@ -3282,6 +3282,10 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                 maxLines: null, // ✅ multiline enable
                 keyboardType: TextInputType.multiline,
                 inputFormatters: [LengthLimitingTextInputFormatter(50)],
+                // Dismiss the keyboard when tapping anywhere outside the
+                // field (SDK default only unfocuses on web, not Android/iOS).
+                onTapOutside: (_) =>
+                    FocusManager.instance.primaryFocus?.unfocus(),
                 onChanged: (value) {
                   if (value.length > 50) {
                     setState(() => _titleError = "Max 50 characters allowed");
@@ -3369,6 +3373,10 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                   maxLines: null,
                   keyboardType: TextInputType.multiline,
                   style: TextStyle(color: Colors.white),
+                  // Dismiss the keyboard when tapping anywhere outside the
+                  // field (SDK default only unfocuses on web, not Android/iOS).
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
                   onChanged: (value) {
                     _handleHashtagDetection(value);
                     final shouldClearTitleError =
@@ -6197,6 +6205,11 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                               color: Colors.white,
                               fontSize: 14.sp,
                             ),
+                            // Dismiss the keyboard when tapping anywhere
+                            // outside the field (SDK default only unfocuses
+                            // on web, not Android/iOS).
+                            onTapOutside: (_) =>
+                                FocusManager.instance.primaryFocus?.unfocus(),
                             decoration: InputDecoration(
                               hintText: 'enter your question',
                               hintStyle: AppTypography.bodyMedium.copyWith(
@@ -6246,6 +6259,12 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                                         color: Colors.white,
                                         fontSize: 14.sp,
                                       ),
+                                      // Dismiss the keyboard when tapping
+                                      // anywhere outside the field (SDK
+                                      // default only unfocuses on web).
+                                      onTapOutside: (_) => FocusManager
+                                          .instance.primaryFocus
+                                          ?.unfocus(),
                                       decoration: InputDecoration(
                                         hintText: 'Add',
                                         hintStyle: AppTypography.bodyMedium

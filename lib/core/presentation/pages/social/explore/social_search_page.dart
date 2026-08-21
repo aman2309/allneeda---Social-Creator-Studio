@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../../../../features/search/models/search_result_item.dart';
 import '../../../../../features/search/providers/search_provider.dart';
@@ -71,19 +72,18 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
                 },
               ),
             ),
-            Consumer<SearchProvider>(
-              builder: (context, provider, _) {
-                if (provider.searchController.text.trim().isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                return Padding(
-                  padding: EdgeInsets.symmetric(vertical: 4.h),
-                  child: SearchTabs(
+            // Filter chips (All / Users / Sounds / Videos) are always visible,
+            // on the initial screen and during an active search.
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 10.h),
+              child: Consumer<SearchProvider>(
+                builder: (context, provider, _) {
+                  return SearchTabs(
                     activeType: provider.activeType,
                     onTypeChanged: provider.setActiveType,
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
             Expanded(
               child: Consumer<SearchProvider>(
@@ -136,6 +136,46 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
         results.hashtags.items.isEmpty;
   }
 
+  /// Shared 3-column video-card grid metrics (Figma: small gaps, ~0.68 ratio).
+  SliverGridDelegate _videoGridDelegate() {
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 3,
+      crossAxisSpacing: 8.w,
+      mainAxisSpacing: 8.h,
+      childAspectRatio: 0.68,
+    );
+  }
+
+  /// Skeleton placeholders shaped like the video cards, shown while the
+  /// "You may like" suggestions load on first open.
+  Widget _buildVideoGridSkeleton({required int itemCount}) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      itemCount: itemCount,
+      gridDelegate: _videoGridDelegate(),
+      itemBuilder: (context, index) {
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(16.r),
+          child: Shimmer.fromColors(
+            baseColor: const Color(0xFF1A1A1A),
+            highlightColor: const Color(0xFF2A2A2A),
+            child: Container(
+              color: const Color(0xFF1A1A1A),
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.play_arrow_rounded,
+                size: 32.w,
+                color: Colors.white.withValues(alpha: 0.08),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildEmptyState(SearchProvider provider) {
     return ListView(
       physics: const BouncingScrollPhysics(),
@@ -161,19 +201,15 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
         ),
         SizedBox(height: 16.h),
         if (provider.isLoadingSuggestions && provider.suggestions.isEmpty)
-          const Center(child: CircularProgressIndicator(color: Colors.white24))
+          // Skeleton matching the 3-column video cards while loading.
+          _buildVideoGridSkeleton(itemCount: 9)
         else
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             itemCount: provider.suggestions.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              crossAxisSpacing: 8.w,
-              mainAxisSpacing: 8.h,
-              childAspectRatio: 0.68,
-            ),
+            gridDelegate: _videoGridDelegate(),
             itemBuilder: (context, index) {
               final video = provider.suggestions[index];
               return ResultTileVideo(
@@ -239,12 +275,7 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
             physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             itemCount: results.videos.items.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              crossAxisSpacing: 8.w,
-              mainAxisSpacing: 8.h,
-              childAspectRatio: 0.68,
-            ),
+            gridDelegate: _videoGridDelegate(),
             itemBuilder: (context, index) {
               final video = results.videos.items[index];
               return ResultTileVideo(
@@ -288,12 +319,7 @@ class _SocialSearchPageState extends State<SocialSearchPage> {
         controller: _scrollController,
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
         itemCount: items.length + (provider.isLoadingMore ? 1 : 0),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          crossAxisSpacing: 8.w,
-          mainAxisSpacing: 8.h,
-          childAspectRatio: 0.68,
-        ),
+        gridDelegate: _videoGridDelegate(),
         itemBuilder: (context, index) {
           if (index < items.length) {
             final video = items[index] as VideoResult;

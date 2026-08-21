@@ -6,12 +6,19 @@ class AppAssets {
   AppAssets._();
 
   // ──────────────────────────────────────────────────────────────────────
-  // Bottom Navigation
+  // Social Bottom Navigation Icons (socialNavIcons)
+  // ON = active tab, OFF = inactive tab.
+  // Colors are baked into these assets — never tint them in code.
   // ──────────────────────────────────────────────────────────────────────
-  static const String navHome = 'assets/icons/social/home.svg';
-  static const String navMessages = 'assets/icons/social/message.svg';
-  static const String navRooms = 'assets/icons/social/room.svg';
-  static const String navProfile = 'assets/icons/social/profile.svg';
+  static const String socialNavHomeOn = 'assets/icons/home_on.svg';
+  static const String socialNavHomeOff = 'assets/icons/home_off.svg';
+  static const String socialNavInboxOn = 'assets/icons/inbox_on.svg';
+  static const String socialNavInboxOff = 'assets/icons/inbox_off.svg';
+  static const String socialNavServicesOn = 'assets/icons/service_on.svg';
+  static const String socialNavServicesOff = 'assets/icons/service_off.svg';
+
+  /// Fallback person icon for the Profile tab when the user has no photo.
+  static const String socialNavProfile = 'assets/icons/social/profile.svg';
 
   // ──────────────────────────────────────────────────────────────────────
   // Inbox / Messages

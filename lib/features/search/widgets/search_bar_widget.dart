@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
+
+import '../../../core/constants/app_assets.dart';
 
 class SearchBarWidget extends StatelessWidget {
   final TextEditingController controller;
@@ -25,11 +28,13 @@ class SearchBarWidget extends StatelessWidget {
         GestureDetector(
           onTap: onBack,
           child: Container(
-            width: 44.w,
-            height: 44.w,
+            width: 52.w,
+            height: 52.w,
             decoration: BoxDecoration(
-              color: const Color(0xFF1A1A1A),
-              shape: BoxShape.circle,
+              color: Colors.black,
+              // shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(16.r),
+
               border: Border.all(color: Colors.white10),
             ),
             child: Icon(Icons.arrow_back, size: 22.w, color: Colors.white),
@@ -40,7 +45,7 @@ class SearchBarWidget extends StatelessWidget {
           child: Container(
             height: 52.h,
             decoration: BoxDecoration(
-              color: const Color(0xFF1A1A1A),
+              color: AppColors.borderDark1,
               borderRadius: BorderRadius.circular(16.r),
               border: Border.all(color: Colors.white10),
             ),
@@ -53,8 +58,8 @@ class SearchBarWidget extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: 'Search',
                 hintStyle: GoogleFonts.sora(
-                  color: Colors.white38,
-                  fontSize: 14.sp,
+                  color: Colors.white54,
+                  fontSize: 16.sp,
                 ),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -75,7 +80,17 @@ class SearchBarWidget extends StatelessWidget {
                           color: Colors.white54,
                         ),
                       )
-                    : Icon(Icons.search, size: 22.w, color: Colors.white54),
+                    // Padding shrinks the area inside the decorator's
+                    // mandatory 48x48 suffix slot so the asset renders small.
+                    : Padding(
+                        padding: EdgeInsets.all(15.w),
+                        child: Image.asset(
+                          AppAssets.inboxSearch,
+                          width: 18.w,
+                          height: 18.w,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
               ),
             ),
           ),
