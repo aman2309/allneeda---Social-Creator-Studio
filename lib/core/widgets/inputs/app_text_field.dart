@@ -81,7 +81,7 @@ class AppTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveFillColor = fillColor ?? Colors.white;
 
-    final borderClr = borderColor ?? const Color(0xFFD9D9D9);
+    final borderClr = borderColor ?? const Color(0xFFffffff);
     // final focusedClr = focusedBorderColor ?? AppColors.brandRed;
     final effectiveBorderRadius = borderRadius ?? BorderRadius.circular(10.r);
 

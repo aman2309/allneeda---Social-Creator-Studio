@@ -17,6 +17,7 @@ import 'package:mr_amani_customer_app/core/widgets/download_progress_overlay.dar
 import 'package:mr_amani_customer_app/features/social_reel_analytics/presentation/view/reel_analytics_screen.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/create_stripe_payment_intent.dart';
 import 'package:mr_amani_customer_app/features/offline_media/data/services/offline_media_storage_service.dart';
+import 'package:mr_amani_customer_app/features/offline_media/presentation/providers/offline_media_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:open_file/open_file.dart';
@@ -624,6 +625,35 @@ class _SocialMoreOptionsBottomSheetState
         } catch (e) {
           debugPrint('Could not refresh media scanner: $e');
         }
+      }
+
+      // Register with offline storage so it also shows up on the app's
+      // Downloads screen, reusing the file that was just downloaded above.
+      try {
+        var viewCount =
+            (reel.totalLike ?? 0) +
+            (reel.totalShare ?? 0) +
+            (reel.totalComment ?? 0);
+        if (viewCount == 0) {
+          viewCount = reel.totalLike ?? 0;
+        }
+        final saved = await OfflineMediaStorageService.instance.saveForOffline(
+          realPostId: realPostId,
+          isVideo: isVideo,
+          mediaUrl: mediaUrl,
+          thumbnailUrl: reel.coverImage.isNotEmpty
+              ? reel.coverImage
+              : (reel.image.isNotEmpty ? reel.image.first : ''),
+          title: reel.caption ?? reel.title,
+          creatorName: reel.senderName ?? '',
+          viewCount: viewCount,
+          localFilePath: finalFilePath,
+        );
+        if (saved != null && context.mounted) {
+          Provider.of<OfflineMediaProvider>(context, listen: false).refresh();
+        }
+      } catch (e) {
+        debugPrint('Error registering downloaded media offline: $e');
       }
 
       // Dismiss overlay and show success snackbar with Open action

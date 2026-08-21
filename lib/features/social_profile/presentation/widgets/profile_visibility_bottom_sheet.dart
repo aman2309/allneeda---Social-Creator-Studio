@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/widgets/inputs/radio_indicator.dart';
 
 /// Visibility option for profile field privacy
 enum ProfileFieldVisibility { everyone, friends, onlyYou }
@@ -241,46 +242,10 @@ class _VisibilityOption extends StatelessWidget {
                 ],
               ),
             ),
-            _RadioIndicator(selected: isSelected),
+            RadioIndicator(selected: isSelected),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _RadioIndicator extends StatelessWidget {
-  const _RadioIndicator({required this.selected});
-
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 18.w,
-      height: 18.w,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: selected ? null : Colors.transparent,
-        border: Border.all(
-          color: selected
-              ? AppColors.dashboardPink
-              : Colors.white.withValues(alpha: 0.5),
-          width: 2.w,
-        ),
-      ),
-      child: selected
-          ? Center(
-              child: Container(
-                width: 8.w,
-                height: 8.w,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.dashboardPink,
-                ),
-              ),
-            )
-          : null,
     );
   }
 }

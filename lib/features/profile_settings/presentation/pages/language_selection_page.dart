@@ -1,237 +1,280 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:provider/provider.dart';
 
-/// Language selection page matching the latest Figma design.
-class LanguageSelectionPage extends StatefulWidget {
+import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/widgets/containers/grouped_list_box.dart';
+import 'package:mr_amani_customer_app/core/widgets/system/transparent_status_bar.dart';
+import 'package:mr_amani_customer_app/features/profile_settings/presentation/providers/locale_provider.dart';
+import '../widgets/display_languages.dart';
+import '../widgets/language_picker_page.dart';
+
+/// "Language" settings hub: app display language + translate-posts
+/// preferences (all persisted via [LocaleProvider]; only `en`/`ar` actually
+/// switch the app's UI locale today — see [LocaleProvider.appLocale]).
+class LanguageSelectionPage extends StatelessWidget {
   const LanguageSelectionPage({super.key});
 
-  @override
-  State<LanguageSelectionPage> createState() => _LanguageSelectionPageState();
-}
-
-class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
-  static const List<_LanguageOption> _languageOptions = [
-    _LanguageOption(nativeLabel: 'English', englishLabel: 'Default'),
-    _LanguageOption(nativeLabel: 'हिंदी', englishLabel: 'Hindi'),
-    _LanguageOption(nativeLabel: 'বাংলা', englishLabel: 'Bengali'),
-    _LanguageOption(nativeLabel: 'ગુજરાતી', englishLabel: 'Gujarati'),
-    _LanguageOption(nativeLabel: 'ಕನ್ನಡ', englishLabel: 'Kannada'),
-    _LanguageOption(nativeLabel: 'മലയാളം', englishLabel: 'Malayalam'),
-    _LanguageOption(nativeLabel: 'मराठी', englishLabel: 'Marathi'),
-    _LanguageOption(nativeLabel: 'தமிழ்', englishLabel: 'Tamil'),
-    _LanguageOption(nativeLabel: 'తెలుగు', englishLabel: 'Telugu'),
-  ];
-
-  int _selectedIndex = 0;
+  String _nameFor(String code) => kDisplayLanguages
+      .firstWhere(
+        (l) => l.code == code,
+        orElse: () => const DisplayLanguage('en-US', 'English (US)'),
+      )
+      .name;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
+    final locale = context.watch<LocaleProvider>();
+
+    return TransparentStatusBar(
+      child: Scaffold(
+        backgroundColor: const Color(0xFF111111),
+        body: SafeArea(
+          bottom: false,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 12.h),
-              Row(
-                children: [
-                  SizedBox(
-                    width: 40.w,
-                    height: 40.w,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12.r),
-                        onTap: () => context.pop(),
-                        child: Icon(
-                          Icons.arrow_back_ios_new,
-                          size: 20.w,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        'Language',
-                        style: AppTypography.h4.copyWith(
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.lightBlack,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 40.w),
-                ],
-              ),
-              SizedBox(height: 24.h),
+              _Header(title: 'Language'),
               Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10.r),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 8.r,
-                        offset: Offset(0, 0),
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(21.w, 24.h, 21.w, 24.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GroupedListBox(
+                        children: [
+                          _NavRow(
+                            title: 'App language',
+                            value: _nameFor(locale.appLanguageCode),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => LanguagePickerPage(
+                                  title: 'App language',
+                                  selectedCodes: {locale.appLanguageCode},
+                                  onDone: (codes) =>
+                                      locale.setAppLanguageCode(codes.first),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 4.r,
-                        offset: Offset(0, 0),
+                      SizedBox(height: 12.h),
+                      GroupedListBox(
+                        children: [
+                          _ToggleRow(
+                            title: 'Always translate posts',
+                            subtitle:
+                                'Descriptions and captions will be translated, '
+                                'except for languages you have excluded.',
+                            value: locale.alwaysTranslatePosts,
+                            onChanged: locale.setAlwaysTranslatePosts,
+                          ),
+                          _NavRow(
+                            title: 'Translate into',
+                            subtitle:
+                                'For features that support translation, we '
+                                'will translate text into this language when '
+                                'translations are turned on.',
+                            value: _nameFor(locale.translateIntoCode),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => LanguagePickerPage(
+                                  title: 'Translate into',
+                                  selectedCodes: {locale.translateIntoCode},
+                                  onDone: (codes) =>
+                                      locale.setTranslateIntoCode(codes.first),
+                                ),
+                              ),
+                            ),
+                          ),
+                          _NavRow(
+                            title: 'Do not translate',
+                            subtitle:
+                                'Select languages you don\'t want to translate '
+                                'automatically.',
+                            value: locale.doNotTranslateCodes
+                                .map(_nameFor)
+                                .join(', '),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => LanguagePickerPage(
+                                  title: 'Do not translate',
+                                  multiSelect: true,
+                                  selectedCodes: locale.doNotTranslateCodes,
+                                  onDone: locale.setDoNotTranslateCodes,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                  child: ListView.separated(
-                    padding: EdgeInsets.zero,
-                    itemCount: _languageOptions.length,
-                    separatorBuilder: (_, __) => Container(
-                      height: 1.h,
-                      color: const Color(0xFF949494).withValues(alpha: 0.5),
-                    ),
-                    itemBuilder: (context, index) {
-                      final option = _languageOptions[index];
-                      final isSelected = index == _selectedIndex;
-                      return InkWell(
-                        onTap: () => setState(() => _selectedIndex = index),
-                        child: Container(
-                          height: 80.h,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 20.w,
-                            vertical: 16.h,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: _resolveRowRadius(index),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      option.nativeLabel,
-                                      style: AppTypography.bodyLarge.copyWith(
-                                        fontSize: 15.sp,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                    SizedBox(height: 6.h),
-                                    Text(
-                                      option.englishLabel,
-                                      style: AppTypography.bodySmall.copyWith(
-                                        fontSize: 11.sp,
-                                        color: const Color(0xFF949494),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              _LanguageRadio(isSelected: isSelected),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
                 ),
               ),
-              SizedBox(height: 24.h),
-              SizedBox(
-                width: double.infinity,
-                height: 56.h,
-                child: ElevatedButton(
-                  onPressed: () {
-                    // TODO: Hook into localization service.
-                    context.pop(_languageOptions[_selectedIndex]);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.brandRed,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15.r),
-                    ),
-                    elevation: 4,
-                    shadowColor: Colors.black.withValues(alpha: 0.25),
-                  ),
-                  child: Text(
-                    'Save',
-                    style: AppTypography.button.copyWith(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: 24.h),
             ],
           ),
         ),
       ),
     );
   }
-
-  BorderRadius? _resolveRowRadius(int index) {
-    if (index == 0) {
-      return BorderRadius.vertical(top: Radius.circular(10.r));
-    }
-    if (index == _languageOptions.length - 1) {
-      return BorderRadius.vertical(bottom: Radius.circular(10.r));
-    }
-    return null;
-  }
 }
 
-class _LanguageOption {
-  const _LanguageOption({
-    required this.nativeLabel,
-    required this.englishLabel,
-  });
+class _Header extends StatelessWidget {
+  const _Header({required this.title});
 
-  final String nativeLabel;
-  final String englishLabel;
-}
-
-class _LanguageRadio extends StatelessWidget {
-  const _LanguageRadio({required this.isSelected});
-
-  final bool isSelected;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 18.w,
-      height: 18.w,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: isSelected ? AppColors.brandRed : const Color(0xFF949494),
-          width: 1.5.w,
-        ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 0),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: () => context.pop(),
+            child: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: Colors.white,
+              size: 22.w,
+            ),
+          ),
+          SizedBox(width: 16.w),
+          Text(
+            title,
+            style: AppTypography.h5.copyWith(
+              fontSize: 18.sp,
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
       ),
-      child: isSelected
-          ? Center(
-              child: Container(
-                width: 9.w,
-                height: 9.w,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.brandRed,
+    );
+  }
+}
+
+class _NavRow extends StatelessWidget {
+  const _NavRow({
+    required this.title,
+    required this.value,
+    required this.onTap,
+    this.subtitle,
+  });
+
+  final String title;
+  final String value;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontSize: 15.sp,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Flexible(
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontSize: 13.sp,
+                      color: Colors.white.withValues(alpha: 0.6),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 4.w),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20.w,
+                  color: Colors.white.withValues(alpha: 0.6),
+                ),
+              ],
+            ),
+            if (subtitle != null) ...[
+              SizedBox(height: 6.h),
+              Text(
+                subtitle!,
+                style: AppTypography.bodySmall.copyWith(
+                  fontSize: 12.sp,
+                  color: Colors.white.withValues(alpha: 0.5),
                 ),
               ),
-            )
-          : null,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ToggleRow extends StatelessWidget {
+  const _ToggleRow({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTypography.bodyMedium.copyWith(
+                    fontSize: 15.sp,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Switch(
+                value: value,
+                onChanged: onChanged,
+                activeColor: Colors.white,
+                activeTrackColor: const Color(0xFF34C759),
+              ),
+            ],
+          ),
+          SizedBox(height: 6.h),
+          Text(
+            subtitle,
+            style: AppTypography.bodySmall.copyWith(
+              fontSize: 12.sp,
+              color: Colors.white.withValues(alpha: 0.5),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
