@@ -97,8 +97,8 @@ class SearchTabs extends StatelessWidget {
       if (asset.endsWith(".svg")) {
         return SvgPicture.asset(
           asset,
-          width: 16.w,
-          height: 16.w,
+          width: 18.w,
+          height: 18.w,
           colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
         );
       } else {
