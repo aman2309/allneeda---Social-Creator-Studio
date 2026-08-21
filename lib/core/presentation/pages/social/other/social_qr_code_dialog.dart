@@ -9,7 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../themes/app_colors.dart';
 import '../../../../themes/app_typography.dart';
-import '../../../providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import '../../../../utils/qr_scan_navigation.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 

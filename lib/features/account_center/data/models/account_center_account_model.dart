@@ -1,31 +1,20 @@
+import '../../domain/entities/account_center_account.dart';
+
 /// A single account entry inside the Account Center (personal, creator, or
 /// partner account). Shape matches `GET /user/accountCenter` list items.
-class AccountCenterAccountModel {
+class AccountCenterAccountModel extends AccountCenterAccount {
   const AccountCenterAccountModel({
-    required this.userId,
-    required this.firstName,
-    required this.lastName,
-    required this.displayName,
-    required this.userImage,
-    required this.phoneNo,
-    required this.email,
-    required this.isActive,
-    required this.isCurrent,
-    this.partnerType,
+    required super.userId,
+    required super.firstName,
+    required super.lastName,
+    required super.displayName,
+    required super.userImage,
+    required super.phoneNo,
+    required super.email,
+    required super.isActive,
+    required super.isCurrent,
+    super.partnerType,
   });
-
-  final int userId;
-  final String firstName;
-  final String lastName;
-  final String displayName;
-  final String? userImage;
-  final String phoneNo;
-  final String email;
-  final bool isActive;
-  final bool isCurrent;
-
-  /// Only present for partner accounts (e.g. "Community Partner").
-  final String? partnerType;
 
   factory AccountCenterAccountModel.fromJson(Map<String, dynamic> json) {
     return AccountCenterAccountModel(

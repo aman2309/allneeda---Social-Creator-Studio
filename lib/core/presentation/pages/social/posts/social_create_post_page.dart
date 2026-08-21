@@ -64,7 +64,7 @@ import 'package:mr_amani_customer_app/features/social_reels/data/models/create_r
     as reel;
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/optimistic_reel_data.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../services/global_audio_controller.dart'

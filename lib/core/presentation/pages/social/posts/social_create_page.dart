@@ -35,7 +35,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/soc
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/services/social_filter_service.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_editor.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_text_overlay_item.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:mr_amani_customer_app/core/constants/deepar_effects.dart';
 import 'package:mr_amani_customer_app/core/services/deepar_service.dart';
 import 'package:mr_amani_customer_app/core/utils/ar_session_support.dart';

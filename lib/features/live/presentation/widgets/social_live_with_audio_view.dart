@@ -10,7 +10,7 @@ import 'package:mr_amani_customer_app/features/live/presentation/providers/socia
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_status.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/active_live_broadcast_overlay.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/live_reaction_effects_overlay.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/features/live/domain/repositories/live_streaming_repository.dart';

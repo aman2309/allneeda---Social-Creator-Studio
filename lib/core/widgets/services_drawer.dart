@@ -8,7 +8,7 @@ import '../localization/app_localizations.dart';
 import '../navigation/app_routes.dart';
 import '../services/logout_service.dart';
 import '../presentation/providers/services_drawer_provider.dart';
-import '../presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import '../../features/social_reels/presentation/providers/social_reel_provider.dart';
 import '../../features/social_reels/presentation/providers/story_provider.dart';
 import '../themes/app_colors.dart';

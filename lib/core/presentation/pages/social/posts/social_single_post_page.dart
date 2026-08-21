@@ -19,7 +19,7 @@ import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_comments_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_more_options_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/heart_animation_widget.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:mr_amani_customer_app/core/services/audius_service.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart'
     show Song;

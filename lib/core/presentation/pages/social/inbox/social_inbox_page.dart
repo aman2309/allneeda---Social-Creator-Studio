@@ -10,7 +10,7 @@ import 'package:mr_amani_customer_app/core/network/dio_client.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/widgets/inbox_notification_card.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_messages_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:mr_amani_customer_app/features/live/data/datasources/live_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';

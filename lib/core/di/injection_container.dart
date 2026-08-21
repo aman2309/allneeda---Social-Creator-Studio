@@ -92,32 +92,33 @@ import '../../features/payment_methods/data/repositories/payment_method_reposito
 import '../../features/payment_methods/domain/repositories/payment_method_repository.dart';
 import '../../features/payment_methods/domain/usecases/get_payment_methods_by_auth.dart';
 import '../../features/payment_methods/presentation/providers/payment_methods_provider.dart';
-import '../../features/privacy_policy/data/datasources/about_app_remote_data_source.dart';
-import '../../features/privacy_policy/data/datasources/about_app_remote_data_source_impl.dart';
-import '../../features/privacy_policy/data/datasources/contact_us_remote_data_source.dart';
-import '../../features/privacy_policy/data/datasources/contact_us_remote_data_source_impl.dart';
-import '../../features/privacy_policy/data/datasources/faq_remote_data_source.dart';
-import '../../features/privacy_policy/data/datasources/faq_remote_data_source_impl.dart';
 import '../../features/privacy_policy/data/datasources/privacy_policy_remote_data_source.dart';
 import '../../features/privacy_policy/data/datasources/privacy_policy_remote_data_source_impl.dart';
-import '../../features/privacy_policy/data/datasources/report_issue_remote_data_source.dart';
-import '../../features/privacy_policy/data/datasources/report_issue_remote_data_source_impl.dart';
-import '../../features/privacy_policy/data/repositories/about_app_repository_impl.dart';
-import '../../features/privacy_policy/data/repositories/contact_us_repository_impl.dart';
-import '../../features/privacy_policy/data/repositories/faq_repository_impl.dart';
 import '../../features/privacy_policy/data/repositories/privacy_policy_repository_impl.dart';
-import '../../features/privacy_policy/data/repositories/report_issue_repository_impl.dart';
-import '../../features/privacy_policy/domain/repositories/about_app_repository.dart';
-import '../../features/privacy_policy/domain/repositories/contact_us_repository.dart';
-import '../../features/privacy_policy/domain/repositories/faq_repository.dart';
 import '../../features/privacy_policy/domain/repositories/privacy_policy_repository.dart';
-import '../../features/privacy_policy/domain/repositories/report_issue_repository.dart';
-import '../../features/privacy_policy/domain/usecases/get_about_apps.dart';
-import '../../features/privacy_policy/domain/usecases/get_contact_us.dart';
-import '../../features/privacy_policy/domain/usecases/get_faqs.dart';
 import '../../features/privacy_policy/domain/usecases/get_privacy_policies.dart';
-import '../../features/privacy_policy/domain/usecases/report_issue.dart';
-import '../../features/privacy_policy/presentation/providers/help_provider.dart';
+import '../../features/privacy_policy/presentation/providers/privacy_policy_provider.dart';
+import '../../features/support/data/datasources/about_app_remote_data_source.dart';
+import '../../features/support/data/datasources/about_app_remote_data_source_impl.dart';
+import '../../features/support/data/datasources/contact_us_remote_data_source.dart';
+import '../../features/support/data/datasources/contact_us_remote_data_source_impl.dart';
+import '../../features/support/data/datasources/faq_remote_data_source.dart';
+import '../../features/support/data/datasources/faq_remote_data_source_impl.dart';
+import '../../features/support/data/datasources/report_issue_remote_data_source.dart';
+import '../../features/support/data/datasources/report_issue_remote_data_source_impl.dart';
+import '../../features/support/data/repositories/about_app_repository_impl.dart';
+import '../../features/support/data/repositories/contact_us_repository_impl.dart';
+import '../../features/support/data/repositories/faq_repository_impl.dart';
+import '../../features/support/data/repositories/report_issue_repository_impl.dart';
+import '../../features/support/domain/repositories/about_app_repository.dart';
+import '../../features/support/domain/repositories/contact_us_repository.dart';
+import '../../features/support/domain/repositories/faq_repository.dart';
+import '../../features/support/domain/repositories/report_issue_repository.dart';
+import '../../features/support/domain/usecases/get_about_apps.dart';
+import '../../features/support/domain/usecases/get_contact_us.dart';
+import '../../features/support/domain/usecases/get_faqs.dart';
+import '../../features/support/domain/usecases/report_issue.dart';
+import '../../features/support/presentation/providers/support_provider.dart';
 import '../../features/profile_settings/data/datasources/profile_setting_remote_data_source.dart';
 import '../../features/profile_settings/data/datasources/profile_setting_remote_data_source_impl.dart';
 import '../../features/profile_settings/data/repositories/profile_setting_repository_impl.dart';
@@ -132,6 +133,7 @@ import '../../features/social_profile/data/repositories/social_profile_repositor
 import '../../features/social_profile/domain/repositories/social_profile_repository.dart';
 import '../../features/social_profile/domain/usecases/create_social_profile.dart';
 import '../../features/social_profile/domain/usecases/get_all_social_profile_pages.dart';
+import '../../features/social_profile/presentation/providers/change_dob_id_flow_provider.dart';
 import '../../features/social_reel_comments/data/datasources/social_reel_comment_remote_data_source.dart';
 import '../../features/social_reel_comments/data/datasources/social_reel_comment_remote_data_source_impl.dart';
 import '../../features/social_reel_comments/data/repositories/social_reel_comment_repository_impl.dart';
@@ -227,6 +229,7 @@ import '../../features/user_profile/domain/usecases/get_user_profile_by_id.dart'
 import '../../features/user_profile/domain/usecases/get_user_qr_code_image.dart';
 import '../../features/user_profile/domain/usecases/update_user_profile.dart';
 import '../../features/user_profile/presentation/providers/change_password_provider.dart';
+import '../../features/user_profile/presentation/providers/profile_provider.dart';
 import '../../features/user_profile/presentation/providers/user_block_provider.dart';
 import '../../features/hobby/data/datasources/hobby_remote_data_source.dart';
 import '../../features/hobby/data/datasources/hobby_remote_data_source_impl.dart';
@@ -236,6 +239,14 @@ import '../../features/onboarding/data/datasources/interest_remote_data_source_i
 import '../../features/onboarding/presentation/providers/interest_selection_provider.dart';
 import '../../features/account_center/data/datasources/account_center_remote_data_source.dart';
 import '../../features/account_center/data/datasources/account_center_remote_data_source_impl.dart';
+import '../../features/account_center/data/repositories/account_center_repository_impl.dart';
+import '../../features/account_center/domain/repositories/account_center_repository.dart';
+import '../../features/account_center/domain/usecases/create_account.dart';
+import '../../features/account_center/domain/usecases/get_account_center.dart';
+import '../../features/account_center/domain/usecases/skip_interests.dart';
+import '../../features/account_center/domain/usecases/switch_account.dart';
+import '../../features/account_center/domain/usecases/update_interests.dart';
+import '../../features/account_center/domain/usecases/verify_signup_otp.dart';
 import '../../features/account_center/presentation/providers/account_center_provider.dart';
 import '../presentation/pages/social/other/providers/people_you_may_know_provider.dart';
 import '../../features/search/data/search_api.dart';
@@ -318,56 +329,56 @@ Future<void> init() async {
   // Privacy Policy feature - Use cases
   sl.registerLazySingleton(() => GetPrivacyPolicies(sl()));
 
-  // FAQ feature - Data sources
+  // Support feature - FAQ data sources
   sl.registerLazySingleton<FaqRemoteDataSource>(
     () => FaqRemoteDataSourceImpl(sl<DioClient>()),
   );
 
-  // FAQ feature - Repositories
+  // Support feature - FAQ repositories
   sl.registerLazySingleton<FaqRepository>(
     () => FaqRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
   );
 
-  // FAQ feature - Use cases
+  // Support feature - FAQ use cases
   sl.registerLazySingleton(() => GetFaqs(sl()));
 
-  // Contact Us feature - Data sources
+  // Support feature - Contact Us data sources
   sl.registerLazySingleton<ContactUsRemoteDataSource>(
     () => ContactUsRemoteDataSourceImpl(sl<DioClient>()),
   );
 
-  // Contact Us feature - Repositories
+  // Support feature - Contact Us repositories
   sl.registerLazySingleton<ContactUsRepository>(
     () => ContactUsRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
   );
 
-  // Contact Us feature - Use cases
+  // Support feature - Contact Us use cases
   sl.registerLazySingleton(() => GetContactUs(sl()));
 
-  // About App feature - Data sources
+  // Support feature - About App data sources
   sl.registerLazySingleton<AboutAppRemoteDataSource>(
     () => AboutAppRemoteDataSourceImpl(sl<DioClient>()),
   );
 
-  // About App feature - Repositories
+  // Support feature - About App repositories
   sl.registerLazySingleton<AboutAppRepository>(
     () => AboutAppRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
   );
 
-  // About App feature - Use cases
+  // Support feature - About App use cases
   sl.registerLazySingleton(() => GetAboutApps(sl()));
 
-  // Report Issue feature - Data sources
+  // Support feature - Report Issue data sources
   sl.registerLazySingleton<ReportIssueRemoteDataSource>(
     () => ReportIssueRemoteDataSourceImpl(sl<DioClient>()),
   );
 
-  // Report Issue feature - Repositories
+  // Support feature - Report Issue repositories
   sl.registerLazySingleton<ReportIssueRepository>(
     () => ReportIssueRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
   );
 
-  // Report Issue feature - Use cases
+  // Support feature - Report Issue use cases
   sl.registerLazySingleton(() => ReportIssue(sl()));
 
   // Business Tag feature - Data sources
@@ -543,6 +554,17 @@ Future<void> init() async {
   sl.registerLazySingleton(() => GetUserQrCodeImage(sl()));
   sl.registerLazySingleton(() => GetAllUsersOtherThanFriends(sl()));
 
+  // User Profile feature - Providers
+  sl.registerLazySingleton(
+    () => ProfileProvider(
+      sl<GetUserProfileByAuth>(),
+      sl<UpdateUserProfile>(),
+      sl<GetUserQrCodeImage>(),
+      sl<DeleteUser>(),
+      sl<GetAllSocialProfilePages>(),
+    ),
+  );
+
   // Influencer feature - Data sources
   sl.registerLazySingleton<InfluencerRemoteDataSource>(
     () => InfluencerRemoteDataSourceImpl(sl<DioClient>()),
@@ -586,6 +608,9 @@ Future<void> init() async {
   // Social Profile feature - Use cases
   sl.registerLazySingleton(() => CreateSocialProfile(sl()));
   sl.registerLazySingleton(() => GetAllSocialProfilePages(sl()));
+
+  // Social Profile feature - Providers
+  sl.registerLazySingleton(() => ChangeDobIdFlowProvider());
 
   // Chat feature - Socket Service (already registered above as singleton)
 
@@ -843,13 +868,34 @@ Future<void> init() async {
     () => AccountCenterRemoteDataSourceImpl(sl<DioClient>()),
   );
 
+  // Account Center feature - Repositories
+  sl.registerLazySingleton<AccountCenterRepository>(
+    () =>
+        AccountCenterRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
+  );
+
+  // Account Center feature - Use cases
+  sl.registerLazySingleton(() => GetAccountCenter(sl()));
+  sl.registerLazySingleton(() => SwitchAccount(sl()));
+  sl.registerLazySingleton(() => CreateAccount(sl()));
+  sl.registerLazySingleton(() => VerifySignupOtp(sl()));
+  sl.registerLazySingleton(() => UpdateInterests(sl()));
+  sl.registerLazySingleton(() => SkipInterests(sl()));
+
   // Account Center feature - Providers
   // Singleton (not a factory): state (e.g. the pending new-account result)
   // must survive across the Account Center -> Create Account -> Verify OTP
   // -> Choose Interests push chain, which go_router renders as separate
   // routes with no shared ancestor widget.
   sl.registerLazySingleton(
-    () => AccountCenterProvider(sl<AccountCenterRemoteDataSource>()),
+    () => AccountCenterProvider(
+      sl<GetAccountCenter>(),
+      sl<SwitchAccount>(),
+      sl<CreateAccount>(),
+      sl<VerifySignupOtp>(),
+      sl<UpdateInterests>(),
+      sl<SkipInterests>(),
+    ),
   );
 
   // People You May Know - Providers
@@ -948,10 +994,12 @@ Future<void> init() async {
   // Example:
   // sl.registerLazySingleton(() => GetFeatureData(sl()));
 
-  // Help feature - Providers (handles privacy policy, FAQs, about app, contact us, report issue, terms & conditions, etc.)
+  // Privacy Policy feature - Providers
+  sl.registerFactory(() => PrivacyPolicyProvider(sl<GetPrivacyPolicies>()));
+
+  // Support feature - Providers (FAQs, about app, contact us, report issue)
   sl.registerFactory(
-    () => HelpProvider(
-      sl<GetPrivacyPolicies>(),
+    () => SupportProvider(
       sl<GetFaqs>(),
       sl<GetContactUs>(),
       sl<GetAboutApps>(),

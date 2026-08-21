@@ -15,7 +15,7 @@ import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/social_live_comment_list.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 
 class RecordedLivePlayer extends StatefulWidget {
   final SocialMediaLive liveStream;

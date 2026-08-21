@@ -1,19 +1,15 @@
+import '../../domain/entities/account_center_data.dart';
 import 'account_center_account_model.dart';
 import 'account_center_business_page_model.dart';
 
 /// Full payload for `GET /user/accountCenter`.
-class AccountCenterDataModel {
+class AccountCenterDataModel extends AccountCenterData {
   const AccountCenterDataModel({
-    required this.personalAccounts,
-    required this.creatorAccounts,
-    required this.partnerAccounts,
-    required this.businessPages,
+    required super.personalAccounts,
+    required super.creatorAccounts,
+    required super.partnerAccounts,
+    required super.businessPages,
   });
-
-  final List<AccountCenterAccountModel> personalAccounts;
-  final List<AccountCenterAccountModel> creatorAccounts;
-  final List<AccountCenterAccountModel> partnerAccounts;
-  final List<AccountCenterBusinessPageModel> businessPages;
 
   factory AccountCenterDataModel.fromJson(Map<String, dynamic> json) {
     List<AccountCenterAccountModel> parseAccounts(String key) {
@@ -44,11 +40,4 @@ class AccountCenterDataModel {
           const [],
     );
   }
-
-  static const empty = AccountCenterDataModel(
-    personalAccounts: [],
-    creatorAccounts: [],
-    partnerAccounts: [],
-    businessPages: [],
-  );
 }

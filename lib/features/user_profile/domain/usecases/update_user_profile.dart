@@ -42,6 +42,7 @@ class UpdateUserProfileParams {
     this.addressPolicies,
     this.hobbyPolicies,
     this.bioPolicies,
+    this.personTypePolicies,
   });
 
   final int userId;
@@ -76,6 +77,7 @@ class UpdateUserProfileParams {
   final String? addressPolicies;
   final String? hobbyPolicies;
   final String? bioPolicies;
+  final String? personTypePolicies;
 }
 
 /// Use case for updating user profile

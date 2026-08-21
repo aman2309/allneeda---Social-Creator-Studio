@@ -147,6 +147,8 @@ class UserProfileRemoteDataSourceImpl implements UserProfileRemoteDataSource {
           if (params.hobbyPolicies != null)
             'hobbyPolicies': params.hobbyPolicies,
           if (params.bioPolicies != null) 'bioPolicies': params.bioPolicies,
+          if (params.personTypePolicies != null)
+            'personTypePolicies': params.personTypePolicies,
         },
       );
 

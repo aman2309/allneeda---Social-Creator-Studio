@@ -7,7 +7,7 @@ import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/home/dashboard_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/social_inbox_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/profile/social_profile_page.dart';
+import 'package:mr_amani_customer_app/features/social_profile/presentation/pages/social_profile_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/rooms/social_rooms_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_bottom_navigation_bar.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';

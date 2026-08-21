@@ -42,7 +42,7 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/emo
 import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/heart_animation_widget.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/models/social_create_models.dart'
     show emotionTagToEmoji;
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/services/global_video_controller.dart';

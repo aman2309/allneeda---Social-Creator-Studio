@@ -11,7 +11,7 @@ import 'package:provider/provider.dart';
 
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
-import 'package:mr_amani_customer_app/core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:mr_amani_customer_app/features/stripe_payment_social/domain/usecases/create_stripe_payment_intent.dart';
 
 class AddMoneyPage extends StatefulWidget {

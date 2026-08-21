@@ -24,8 +24,8 @@ import 'core/services/firebase_push_notification_service.dart';
 import 'core/network/dio_client.dart';
 import 'core/utils/token_storage.dart';
 import 'core/presentation/pages/social/other/providers/other_users_provider.dart';
-import 'core/presentation/providers/profile/change_dob_id_flow_provider.dart';
-import 'core/presentation/providers/profile/profile_provider.dart';
+import 'package:mr_amani_customer_app/features/social_profile/presentation/providers/change_dob_id_flow_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'core/presentation/providers/services_drawer_provider.dart';
 import 'core/presentation/providers/theme_provider.dart';
 import 'core/themes/app_theme.dart';
@@ -247,8 +247,10 @@ class MyApp extends StatelessWidget {
         return MultiProvider(
           providers: [
             ChangeNotifierProvider(create: (_) => ThemeProvider()),
-            ChangeNotifierProvider(create: (_) => ProfileProvider()),
-            ChangeNotifierProvider(create: (_) => ChangeDobIdFlowProvider()),
+            ChangeNotifierProvider(create: (_) => di.sl<ProfileProvider>()),
+            ChangeNotifierProvider(
+              create: (_) => di.sl<ChangeDobIdFlowProvider>(),
+            ),
             ChangeNotifierProvider(create: (_) => ServicesDrawerProvider()),
             ChangeNotifierProvider(create: (_) => IdVerificationProvider()),
             ChangeNotifierProvider(create: (_) => di.sl<ChatProvider>()),
