@@ -39,7 +39,11 @@ import 'features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'features/social_reels/presentation/providers/story_provider.dart';
 import 'features/social_rooms/presentation/providers/room_category_provider.dart';
 import 'features/search/providers/search_provider.dart';
+import 'core/template_api/template_controller.dart';
+import 'social_login/auth_controller.dart';
 import 'social_login/social_auth_service.dart';
+import 'features/challenges/presentation/controller/challenge_controller.dart';
+import 'features/challenges/presentation/controller/challenge_preview_controller.dart';
 import 'firebase_options.dart';
 
 const MethodChannel _deepLinkIntentChannel = MethodChannel(
@@ -274,6 +278,12 @@ class MyApp extends StatelessWidget {
             ),
 
             ChangeNotifierProvider(create: (_) => OfflineMediaProvider()),
+            ChangeNotifierProvider(create: (_) => AuthController()),
+            ChangeNotifierProvider(create: (_) => ChallengeController()),
+            ChangeNotifierProvider(
+              create: (_) => ChallengePreviewController(),
+            ),
+            ChangeNotifierProvider(create: (_) => TemplateController()),
           ],
           child: Consumer<ThemeProvider>(
             builder: (context, themeProvider, _) {

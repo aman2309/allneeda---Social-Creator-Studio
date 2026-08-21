@@ -2,10 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
-import 'package:get/get_state_manager/src/simple/get_state.dart';
+import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/utils/app_dropdown.dart';
@@ -77,17 +74,9 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
   final List<String> _hashtags = [];
   final List<String> _links = [];
 
-  final ChallengeController controller = Get.put(ChallengeController());
+  late final ChallengeController controller;
 
-  final previewController = Get.put(
-    ChallengePreviewController(),
-    permanent: true,
-  );
-
-  final ValidationController validation = Get.put(
-    ValidationController(),
-    tag: "local_challenge_validation",
-  );
+  final ValidationController validation = ValidationController();
 
   Future<void> _openBusinessSheet() async {
     final result = await TagBusinessBottomSheet.show(
@@ -115,6 +104,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
   @override
   void initState() {
     super.initState();
+    controller = context.read<ChallengeController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _clearLocationIfPermissionDenied();
@@ -414,9 +404,9 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
             ),
           ),
         ),
-        GetBuilder<ValidationController>(
-          tag: "local_challenge_validation",
-          builder: (_) {
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return ValidationText(error: validation.errors.title);
           },
         ),
@@ -497,9 +487,9 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
             ),
           ),
         ),
-        GetBuilder<ValidationController>(
-          tag: "local_challenge_validation",
-          builder: (_) {
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return ValidationText(error: validation.errors.description);
           },
         ),
@@ -512,9 +502,9 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
             validation.clearReward();
           },
         ),
-        GetBuilder<ValidationController>(
-          tag: "local_challenge_validation",
-          builder: (_) {
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return ValidationText(error: validation.errors.reward);
           },
         ),
@@ -590,9 +580,9 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
             ),
           ),
         ),
-        GetBuilder<ValidationController>(
-          tag: "local_challenge_validation",
-          builder: (_) {
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return ValidationText(error: validation.errors.rules);
           },
         ),
@@ -685,13 +675,13 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
         ),
 
         SizedBox(height: 10.h),
-        Obx(() {
+        ListenableBuilder(listenable: controller, builder: (_, __) {
           Map<String, String>? selectedItem;
 
-          if (controller.selectedDuration.value.isNotEmpty) {
+          if (controller.selectedDuration.isNotEmpty) {
             try {
               selectedItem = controller.durationItems.firstWhere(
-                (e) => e["title"] == controller.selectedDuration.value,
+                (e) => e["title"] == controller.selectedDuration,
               );
             } catch (_) {
               selectedItem = null;
@@ -716,9 +706,9 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
             },
           );
         }),
-        GetBuilder<ValidationController>(
-          tag: "local_challenge_validation",
-          builder: (_) {
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return ValidationText(error: validation.errors.duration);
           },
         ),
@@ -753,11 +743,11 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
           onTap: () async {
             final result = await PrivacyBottomSheet.show(
               context,
-              initial: controller.postPrivacy.value,
+              initial: controller.postPrivacy,
             );
 
             if (result != null) {
-              controller.postPrivacy.value = result;
+              controller.postPrivacy = result;
 
               setState(() {
                 switch (result) {
@@ -811,11 +801,11 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
           onTap: () async {
             final result = await MoreOptionsBottomSheet.show(
               context,
-              initial: controller.moreOptions.value,
+              initial: controller.moreOptions,
             );
 
             if (result != null) {
-              controller.moreOptions.value = result;
+              controller.moreOptions = result;
             }
           },
           child: Container(
@@ -1032,7 +1022,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     bool isValid = true;
 
     validation.errors.image = AppValidator.requiredImage(
-      controller.coverImage.value,
+      controller.coverImage,
       "Please upload an image",
     );
 
@@ -1040,7 +1030,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
       isValid = false;
     }
 
-    validation.update();
+    validation.refreshErrors();
 
     return isValid;
   }
@@ -1051,7 +1041,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     bool isValid = true;
 
     validation.errors.image = AppValidator.requiredImage(
-      controller.coverImage.value,
+      controller.coverImage,
       "Please upload image",
     );
 
@@ -1076,7 +1066,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     );
 
     validation.errors.duration = AppValidator.required(
-      controller.selectedDuration.value,
+      controller.selectedDuration,
       "Please select challenge duration",
     );
 
@@ -1089,7 +1079,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
       isValid = false;
     }
 
-    validation.update();
+    validation.refreshErrors();
 
     return isValid;
   }
@@ -1102,21 +1092,21 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
     final request = CreateChallengeRequest(
       challengeType: "Local",
-      coverImage: controller.coverImage.value,
+      coverImage: controller.coverImage,
       title: controller.localTitleController.value.text.trim(),
       description: controller.localDescriptionController.text.trim(),
       hashtag: controller.localHashtagController.text.trim(),
       rewardTitle: controller.rewardTitleController.text.trim(),
       rewardUsage: controller.rewardUsageController.text.trim(),
       rules: controller.localRulesController.text.trim(),
-      duration: controller.selectedDurationApi.value,
+      duration: controller.selectedDurationApi,
       location: _location,
-      allowComments: controller.moreOptions.value.allowComments,
-      allowReuse: controller.moreOptions.value.allowReuse,
-      aiGeneratedContent: controller.moreOptions.value.aiGeneratedContent,
-      saveToDevice: controller.moreOptions.value.saveToDevice,
-      saveWithWatermark: controller.moreOptions.value.saveWithWatermark,
-      privacy: controller.postPrivacy.value.apiValue,
+      allowComments: controller.moreOptions.allowComments,
+      allowReuse: controller.moreOptions.allowReuse,
+      aiGeneratedContent: controller.moreOptions.aiGeneratedContent,
+      saveToDevice: controller.moreOptions.saveToDevice,
+      saveWithWatermark: controller.moreOptions.saveWithWatermark,
+      privacy: controller.postPrivacy.apiValue,
       challengeCategory: "trending",
 
       taggedBusiness: _selectedBusinessName == null
@@ -1145,7 +1135,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
     final request = CreateChallengeRequest(
       challengeType: "Local",
-      coverImage: controller.coverImage.value,
+      coverImage: controller.coverImage,
       title: controller.localTitleController.value.text.trim(),
       description: controller.localDescriptionController.text.trim(),
       hashtag: controller.localHashtagController.text.trim(),
@@ -1154,14 +1144,14 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
       rewardUsage: controller.rewardUsageController.text.trim(),
 
       rules: controller.localRulesController.text.trim(),
-      duration: controller.selectedDurationApi.value,
+      duration: controller.selectedDurationApi,
       location: _location,
-      allowComments: controller.moreOptions.value.allowComments,
-      allowReuse: controller.moreOptions.value.allowReuse,
-      aiGeneratedContent: controller.moreOptions.value.aiGeneratedContent,
-      saveToDevice: controller.moreOptions.value.saveToDevice,
-      saveWithWatermark: controller.moreOptions.value.saveWithWatermark,
-      privacy: controller.postPrivacy.value.apiValue,
+      allowComments: controller.moreOptions.allowComments,
+      allowReuse: controller.moreOptions.allowReuse,
+      aiGeneratedContent: controller.moreOptions.aiGeneratedContent,
+      saveToDevice: controller.moreOptions.saveToDevice,
+      saveWithWatermark: controller.moreOptions.saveWithWatermark,
+      privacy: controller.postPrivacy.apiValue,
       challengeCategory: "trending",
 
       taggedBusiness: _selectedBusinessName == null
@@ -1198,7 +1188,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     if (details == null) return;
 
     /// ---------------- IMAGE ----------------
-    controller.coverImage.value = details.coverImage ?? "";
+    controller.coverImage = details.coverImage ?? "";
 
     /// ---------------- LOCATION ----------------
     _location = details.location;
@@ -1220,7 +1210,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
     controller.rewardUsageController.text = details.rewardUsage ?? "";
 
-    controller.hasReward.value =
+    controller.hasReward =
         (details.rewardTitle?.trim().isNotEmpty == true) ||
         (details.rewardUsage?.trim().isNotEmpty == true);
 
@@ -1244,23 +1234,23 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
     /// ---------------- PRIVACY ----------------
     switch ((details.privacy ?? "").toLowerCase()) {
       case "friends":
-        controller.postPrivacy.value = PostPrivacy.friends;
+        controller.postPrivacy = PostPrivacy.friends;
         _visibility = "Friends";
         break;
 
       case "only_me":
       case "onlyme":
-        controller.postPrivacy.value = PostPrivacy.onlyMe;
+        controller.postPrivacy = PostPrivacy.onlyMe;
         _visibility = "Only you";
         break;
 
       default:
-        controller.postPrivacy.value = PostPrivacy.everyone;
+        controller.postPrivacy = PostPrivacy.everyone;
         _visibility = "Everyone";
     }
 
     /// ---------------- MORE OPTIONS ----------------
-    controller.moreOptions.value = PostMoreOptions(
+    controller.moreOptions = PostMoreOptions(
       allowComments: details.allowComments,
       allowReuse: details.allowReuse,
       aiGeneratedContent: details.aiGeneratedContent,
@@ -1275,7 +1265,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF111111),
-      body: Obx(() {
+      body: ListenableBuilder(listenable: controller, builder: (context, _) {
         return Column(
           children: [
             SizedBox(height: MediaQuery.of(context).padding.top + 2.h),
@@ -1286,7 +1276,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                 final model = ChallengePreviewModel(
                   type: widget.challengeType,
                   title: controller.localTitleController.text.trim(),
-                  image: controller.coverImage.value,
+                  image: controller.coverImage,
 
                   caption: controller.localDescriptionController.text.trim(),
 
@@ -1294,10 +1284,10 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
 
                   location: _location ?? "",
 
-                  duration: controller.selectedDurationApi.value.isEmpty
+                  duration: controller.selectedDurationApi.isEmpty
                       ? 0
                       : int.tryParse(
-                              controller.selectedDurationApi.value
+                              controller.selectedDurationApi
                                   .split("_")
                                   .first,
                             ) ??
@@ -1312,7 +1302,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                   link: _links.join(", "),
                 );
 
-                previewController.setPreview(model);
+                context.read<ChallengePreviewController>().setPreview(model);
 
                 Navigator.push(
                   context,
@@ -1341,20 +1331,20 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                   children: [
                     SizedBox(height: 12.h),
                     UploadImageCard(
-                      imageFile: controller.selectedImage.value,
-                      imageUrl: controller.coverImage.value,
-                      isUploading: controller.isUploadingImage.value,
+                      imageFile: controller.selectedImage,
+                      imageUrl: controller.coverImage,
+                      isUploading: controller.isUploadingImage,
                       onTap: _selectImage,
                       onRemove: () {
-                        controller.selectedImage.value = null;
-                        controller.coverImage.value = "";
+                        controller.selectedImage = null;
+                        controller.coverImage = "";
                         validation.clearImage();
                         setState(() {});
                       },
                     ),
-                    GetBuilder<ValidationController>(
-                      tag: "local_challenge_validation",
-                      builder: (_) {
+                    ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
                         return ValidationText(error: validation.errors.image);
                       },
                     ),
@@ -1369,9 +1359,10 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                         Expanded(
                           child: SizedBox(
                             height: 56.h,
-                            child: Obx(
-                              () => OutlinedButton(
-                                onPressed: controller.isDraftLoading.value
+                            child: ListenableBuilder(
+                              listenable: controller,
+                              builder: (_, __) => OutlinedButton(
+                                onPressed: controller.isDraftLoading
                                     ? null
                                     : () => _saveVsDraft(),
                                 style: OutlinedButton.styleFrom(
@@ -1383,7 +1374,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                                     borderRadius: BorderRadius.circular(18.r),
                                   ),
                                 ),
-                                child: controller.isDraftLoading.value
+                                child: controller.isDraftLoading
                                     ? SizedBox(
                                         width: 22.w,
                                         height: 22.w,
@@ -1426,9 +1417,10 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                                   ],
                                 ),
                               ),
-                              child: Obx(
-                                () => ElevatedButton(
-                                  onPressed: controller.isPostLoading.value
+                              child: ListenableBuilder(
+                                listenable: controller,
+                                builder: (_, __) => ElevatedButton(
+                                  onPressed: controller.isPostLoading
                                       ? null
                                       : () => _postLocalChallenge(),
                                   style: ElevatedButton.styleFrom(
@@ -1440,7 +1432,7 @@ class _CreateLocalChallengeState extends State<CreateLocalChallenge> {
                                       borderRadius: BorderRadius.circular(18.r),
                                     ),
                                   ),
-                                  child: controller.isPostLoading.value
+                                  child: controller.isPostLoading
                                       ? SizedBox(
                                           width: 22.w,
                                           height: 22.w,

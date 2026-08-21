@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/quick_vote/widgets/image_source_bottomsheet.dart';
@@ -27,7 +27,7 @@ class CreateGroupBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<ChallengeController>();
+    final controller = context.read<ChallengeController>();
 
     return Container(
       decoration: BoxDecoration(
@@ -54,7 +54,9 @@ class CreateGroupBottomSheet extends StatelessWidget {
             bottom: MediaQuery.of(context).viewInsets.bottom + 24.h,
           ),
 
-          child: Obx(() {
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,13 +98,13 @@ class CreateGroupBottomSheet extends StatelessWidget {
                   SizedBox(height: 26.h),
 
                   UploadImageCard(
-                    imageFile: controller.selectedGroupImage.value,
-                    imageUrl: controller.coverImage.value,
-                    isUploading: controller.isUploadingGroupImage.value,
+                    imageFile: controller.selectedGroupImage,
+                    imageUrl: controller.coverImage,
+                    isUploading: controller.isUploadingGroupImage,
                     onTap: () => _selectImage(context, controller),
                     onRemove: () {
-                      controller.selectedGroupImage.value = null;
-                      controller.groupCoverImage.value = "";
+                      controller.selectedGroupImage = null;
+                      controller.groupCoverImage = "";
                     },
                   ),
 
@@ -186,12 +188,12 @@ class CreateGroupBottomSheet extends StatelessWidget {
                           ),
                         ),
 
-                        onPressed: controller.isCreatingGroup.value
+                        onPressed: controller.isCreatingGroup
                             ? null
                             : () async {
                                 FocusScope.of(context).unfocus();
 
-                                if (controller.groupCoverImage.value.isEmpty) {
+                                if (controller.groupCoverImage.isEmpty) {
                                   return;
                                 }
 
@@ -210,7 +212,7 @@ class CreateGroupBottomSheet extends StatelessWidget {
                                 }
                               },
 
-                        child: controller.isCreatingGroup.value
+                        child: controller.isCreatingGroup
                             ? const SizedBox(
                                 width: 24,
                                 height: 24,

@@ -1,81 +1,84 @@
-import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/core/validation/validation_model.dart';
 
-class ValidationController extends GetxController {
+class ValidationController extends ChangeNotifier {
   final ValidationModel errors = ValidationModel();
+
+  /// Rebuilds widgets listening to this controller after direct error mutation.
+  void refreshErrors() => notifyListeners();
 
   void clearAll() {
     errors.clear();
-    update();
+    notifyListeners();
   }
 
   void clearImage() {
     errors.image = null;
-    update();
+    notifyListeners();
   }
 
   void clearImage1() {
     errors.image1 = null;
-    update();
+    notifyListeners();
   }
 
   void clearImage2() {
     errors.image2 = null;
-    update();
+    notifyListeners();
   }
 
   void clearTitle() {
     errors.title = null;
-    update();
+    notifyListeners();
   }
 
   void clearTitle1() {
     errors.title1 = null;
-    update();
+    notifyListeners();
   }
 
   void clearTitle2() {
     errors.title2 = null;
-    update();
+    notifyListeners();
   }
 
   void clearQuestion() {
     errors.question = null;
-    update();
+    notifyListeners();
   }
 
   void clearDescription() {
     errors.description = null;
-    update();
+    notifyListeners();
   }
 
   void clearCaption() {
     errors.caption = null;
-    update();
+    notifyListeners();
   }
 
   void clearOption() {
     errors.option = null;
-    update();
+    notifyListeners();
   }
 
   void clearReward() {
     errors.reward = null;
-    update();
+    notifyListeners();
   }
 
   void clearRules() {
     errors.rules = null;
-    update();
+    notifyListeners();
   }
 
   void clearDuration() {
     errors.duration = null;
-    update();
+    notifyListeners();
   }
 
   void clearGroupName() {
     errors.groupName = null;
-    update();
+    notifyListeners();
   }
 }

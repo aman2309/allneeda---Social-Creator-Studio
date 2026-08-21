@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
+import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/business_challenge_preview_widget.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/local_challenge_preview_widget.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/widgets/opinion_challenge_preview_widget.dart';
@@ -45,24 +45,23 @@ class _ChallengePreviewScreenState extends State<ChallengePreviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<ChallengePreviewController>();
+    final controller = context.watch<ChallengePreviewController>();
 
-    return Obx(() {
-      final model = controller.data;
+    final model = controller.data;
 
-      if (model == null) {
-        return const Scaffold(
-          backgroundColor: Colors.black,
-          body: Center(
-            child: Text(
-              "No Preview Available",
-              style: TextStyle(color: Colors.white),
-            ),
+    if (model == null) {
+      return const Scaffold(
+        backgroundColor: Colors.black,
+        body: Center(
+          child: Text(
+            "No Preview Available",
+            style: TextStyle(color: Colors.white),
           ),
-        );
-      }
+        ),
+      );
+    }
 
-      return Scaffold(
+    return Scaffold(
         backgroundColor: Colors.black,
         body: Stack(
           children: [
@@ -173,6 +172,5 @@ class _ChallengePreviewScreenState extends State<ChallengePreviewScreen> {
           ],
         ),
       );
-    });
   }
 }

@@ -3,12 +3,9 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
-import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/utils/app_dropdown.dart';
@@ -80,16 +77,9 @@ class _CreateOpinionState extends State<CreateOpinion> {
   final List<String> _hashtags = [];
   final List<String> _links = [];
 
-  final ChallengeController controller = Get.put(ChallengeController());
+  late final ChallengeController controller;
 
-  final ValidationController validation = Get.put(
-    ValidationController(),
-    tag: "opinion_challenge_validation",
-  );
-  final previewController = Get.put(
-    ChallengePreviewController(),
-    permanent: true,
-  );
+  final ValidationController validation = ValidationController();
 
   static const String _appCallbackScheme = 'allneeda';
 
@@ -1006,6 +996,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
   @override
   void initState() {
     super.initState();
+    controller = context.read<ChallengeController>();
     loadConnectedPlatforms();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -1029,7 +1020,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
     if (details == null) return;
 
     /// IMAGE
-    controller.coverImage.value = details.coverImage ?? "";
+    controller.coverImage = details.coverImage ?? "";
 
     /// CAPTION
     controller.opinionCaptionController.text = details.caption ?? "";
@@ -1070,20 +1061,20 @@ class _CreateOpinionState extends State<CreateOpinion> {
     /// PRIVACY
     switch ((details.privacy ?? "").toLowerCase()) {
       case "friends":
-        controller.postPrivacy.value = PostPrivacy.friends;
+        controller.postPrivacy = PostPrivacy.friends;
         break;
 
       case "only_me":
       case "onlyme":
-        controller.postPrivacy.value = PostPrivacy.onlyMe;
+        controller.postPrivacy = PostPrivacy.onlyMe;
         break;
 
       default:
-        controller.postPrivacy.value = PostPrivacy.everyone;
+        controller.postPrivacy = PostPrivacy.everyone;
     }
 
     /// MORE OPTIONS
-    controller.moreOptions.value = PostMoreOptions(
+    controller.moreOptions = PostMoreOptions(
       allowComments: details.allowComments,
       allowReuse: details.allowReuse,
       aiGeneratedContent: details.aiGeneratedContent,
@@ -1302,9 +1293,9 @@ class _CreateOpinionState extends State<CreateOpinion> {
             }).toList(),
           ),
 
-        GetBuilder<ValidationController>(
-          tag: "opinion_challenge_validation",
-          builder: (_) {
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return CaptionSection(
               captionController: controller.opinionCaptionController,
               hashtagController: controller.opinionHashtagController,
@@ -1337,9 +1328,9 @@ class _CreateOpinionState extends State<CreateOpinion> {
         ),
 
         SizedBox(height: 12.h),
-        GetBuilder<ValidationController>(
-          tag: "opinion_challenge_validation",
-          builder: (_) {
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return OptionsSection(
               controllers: optionControllers,
               optionError: validation.errors.option,
@@ -1363,9 +1354,9 @@ class _CreateOpinionState extends State<CreateOpinion> {
             );
           },
         ),
-        GetBuilder<ValidationController>(
-          tag: "opinion_challenge_validation",
-          builder: (_) {
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return ValidationText(error: validation.errors.option);
           },
         ),
@@ -1389,13 +1380,13 @@ class _CreateOpinionState extends State<CreateOpinion> {
           ),
         ),
         SizedBox(height: 10.h),
-        Obx(() {
+        ListenableBuilder(listenable: controller, builder: (_, __) {
           Map<String, String>? selectedItem;
 
-          if (controller.selectedDuration.value.isNotEmpty) {
+          if (controller.selectedDuration.isNotEmpty) {
             try {
               selectedItem = controller.durationItems.firstWhere(
-                (e) => e["title"] == controller.selectedDuration.value,
+                (e) => e["title"] == controller.selectedDuration,
               );
             } catch (_) {
               selectedItem = null;
@@ -1420,9 +1411,9 @@ class _CreateOpinionState extends State<CreateOpinion> {
             },
           );
         }),
-        GetBuilder<ValidationController>(
-          tag: "opinion_challenge_validation",
-          builder: (_) {
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return ValidationText(error: validation.errors.duration);
           },
         ),
@@ -1621,7 +1612,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
     bool isValid = true;
 
     validation.errors.image = AppValidator.requiredImage(
-      controller.coverImage.value,
+      controller.coverImage,
       "Please upload image",
     );
 
@@ -1629,7 +1620,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
       isValid = false;
     }
 
-    validation.update();
+    validation.refreshErrors();
 
     return isValid;
   }
@@ -1640,7 +1631,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
     bool isValid = true;
 
     validation.errors.image = AppValidator.requiredImage(
-      controller.coverImage.value,
+      controller.coverImage,
       "Please upload image",
     );
 
@@ -1656,7 +1647,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
     validation.errors.option = AppValidator.minimumOptions(optionCount);
 
     validation.errors.duration = AppValidator.required(
-      controller.selectedDuration.value,
+      controller.selectedDuration,
       "Please select challenge duration",
     );
 
@@ -1667,7 +1658,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
       isValid = false;
     }
 
-    validation.update();
+    validation.refreshErrors();
 
     return isValid;
   }
@@ -1686,12 +1677,12 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
     final request = CreateChallengeRequest(
       challengeType: "Opinion",
-      coverImage: controller.coverImage.value,
+      coverImage: controller.coverImage,
       caption: controller.opinionCaptionController.text.trim(),
       hashtag: controller.opinionHashtagController.text.trim(),
       options: options.map((e) => OptionRequest(text: e)).toList(),
 
-      duration: controller.selectedDurationApi.value,
+      duration: controller.selectedDurationApi,
       location: _location,
       challengeCategory: "trending",
 
@@ -1723,12 +1714,12 @@ class _CreateOpinionState extends State<CreateOpinion> {
 
     final request = CreateChallengeRequest(
       challengeType: "Opinion",
-      coverImage: controller.coverImage.value,
+      coverImage: controller.coverImage,
       caption: controller.opinionCaptionController.text.trim(),
       hashtag: controller.opinionHashtagController.text.trim(),
       options: options.map((e) => OptionRequest(text: e)).toList(),
 
-      duration: controller.selectedDurationApi.value,
+      duration: controller.selectedDurationApi,
       location: _location,
       challengeCategory: "trending",
 
@@ -1762,7 +1753,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF111111),
-      body: Obx(() {
+      body: ListenableBuilder(listenable: controller, builder: (context, _) {
         return Column(
           children: [
             SizedBox(height: MediaQuery.of(context).padding.top + 2.h),
@@ -1773,16 +1764,16 @@ class _CreateOpinionState extends State<CreateOpinion> {
                 final model = ChallengePreviewModel(
                   type: widget.challengeType,
                   title: controller.opinionCaptionController.text.trim(),
-                  image: controller.coverImage.value,
+                  image: controller.coverImage,
 
                   caption: controller.opinionCaptionController.text.trim(),
 
                   hashtag: controller.opinionHashtagController.text.trim(),
                   location: _location ?? "",
-                  duration: controller.selectedDurationApi.value.isEmpty
+                  duration: controller.selectedDurationApi.isEmpty
                       ? 0
                       : int.tryParse(
-                              controller.selectedDurationApi.value
+                              controller.selectedDurationApi
                                   .split("_")
                                   .first,
                             ) ??
@@ -1800,7 +1791,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
                   link: _links.join(", "),
                 );
 
-                previewController.setPreview(model);
+                context.read<ChallengePreviewController>().setPreview(model);
 
                 Navigator.push(
                   context,
@@ -1829,20 +1820,20 @@ class _CreateOpinionState extends State<CreateOpinion> {
                   children: [
                     SizedBox(height: 12.h),
                     UploadImageCard(
-                      imageFile: controller.selectedImage.value,
-                      imageUrl: controller.coverImage.value,
-                      isUploading: controller.isUploadingImage.value,
+                      imageFile: controller.selectedImage,
+                      imageUrl: controller.coverImage,
+                      isUploading: controller.isUploadingImage,
                       onTap: _selectImage,
                       onRemove: () {
-                        controller.selectedImage.value = null;
-                        controller.coverImage.value = "";
+                        controller.selectedImage = null;
+                        controller.coverImage = "";
                         validation.clearImage();
                         setState(() {});
                       },
                     ),
-                    GetBuilder<ValidationController>(
-                      tag: "opinion_challenge_validation",
-                      builder: (_) {
+                    ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
                         return ValidationText(error: validation.errors.image);
                       },
                     ),
@@ -1858,9 +1849,10 @@ class _CreateOpinionState extends State<CreateOpinion> {
                         Expanded(
                           child: SizedBox(
                             height: 56.h,
-                            child: Obx(
-                              () => OutlinedButton(
-                                onPressed: controller.isDraftLoading.value
+                            child: ListenableBuilder(
+                              listenable: controller,
+                              builder: (_, __) => OutlinedButton(
+                                onPressed: controller.isDraftLoading
                                     ? null
                                     : () => _saveVsDraft(),
                                 style: OutlinedButton.styleFrom(
@@ -1872,7 +1864,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
                                     borderRadius: BorderRadius.circular(18.r),
                                   ),
                                 ),
-                                child: controller.isDraftLoading.value
+                                child: controller.isDraftLoading
                                     ? SizedBox(
                                         width: 22.w,
                                         height: 22.w,
@@ -1915,9 +1907,10 @@ class _CreateOpinionState extends State<CreateOpinion> {
                                   ],
                                 ),
                               ),
-                              child: Obx(
-                                () => ElevatedButton(
-                                  onPressed: controller.isPostLoading.value
+                              child: ListenableBuilder(
+                                listenable: controller,
+                                builder: (_, __) => ElevatedButton(
+                                  onPressed: controller.isPostLoading
                                       ? null
                                       : () => _postRatingChallenge(),
                                   style: ElevatedButton.styleFrom(
@@ -1929,7 +1922,7 @@ class _CreateOpinionState extends State<CreateOpinion> {
                                       borderRadius: BorderRadius.circular(18.r),
                                     ),
                                   ),
-                                  child: controller.isPostLoading.value
+                                  child: controller.isPostLoading
                                       ? SizedBox(
                                           width: 22.w,
                                           height: 22.w,

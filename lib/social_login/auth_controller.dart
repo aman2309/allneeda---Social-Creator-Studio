@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/services/deep_link_service.dart';
 import 'package:mr_amani_customer_app/core/utils/app_session.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/core/services/firebase_push_notification_service.dart';
 import 'package:mr_amani_customer_app/social_login/social_auth_api_service.dart';
@@ -14,11 +14,18 @@ import 'package:permission_handler/permission_handler.dart';
 import '../core/navigation/app_router.dart';
 import '../core/navigation/app_routes.dart';
 
-class AuthController extends GetxController {
+class AuthController extends ChangeNotifier {
   final auth = SocialAuthService();
   final api = AuthApiService();
 
-  var isLoading = false.obs;
+  bool _isLoading = false;
+
+  bool get isLoading => _isLoading;
+
+  set isLoading(bool value) {
+    _isLoading = value;
+    notifyListeners();
+  }
 
   /// COMMON LOGIN FUNCTION
 
@@ -32,26 +39,18 @@ class AuthController extends GetxController {
 
     print("📦 USER DATA => $user");
 
-    // if ((user["email"] ?? "").isEmpty) {
-    //   print("❌ Email missing");
-    //   if (!Get.isSnackbarOpen) {
-    //     Get.snackbar("Error", "Email not available");
-    //   }
-    //   return;
-    // }
-
     final isTwitter = user["loginType"] == "twitter";
 
     if (!isTwitter && (user["email"] ?? "").isEmpty) {
       print("❌ Email missing");
 
-      if (!Get.isSnackbarOpen && context.mounted) {
-        Get.snackbar("Error", "Email not available");
+      if (context.mounted) {
+        AppSnackbar.showError("Email not available", context: context);
       }
       return;
     }
     try {
-      isLoading.value = true;
+      isLoading = true;
       print("⏳ API CALL START");
       final phone = "9${DateTime.now().millisecondsSinceEpoch}".substring(
         0,
@@ -114,9 +113,7 @@ class AuthController extends GetxController {
 
       if (res.data["success"] != true) {
         print("❌ API FAILED => ${res.data}");
-        if (!Get.isSnackbarOpen) {
-          Get.snackbar("Error", res.data["message"] ?? "Login failed");
-        }
+        AppSnackbar.showError(res.data["message"] ?? "Login failed");
         return;
       }
 
@@ -184,18 +181,6 @@ class AuthController extends GetxController {
       /// ================= NAVIGATION =================
       print("🚀 Navigating to home");
 
-      // Get.offAllNamed("/socialNavigation");
-
-      // final pendingPostId = await DeepLinkService.consumePendingPostId();
-      //
-      // if (pendingPostId != null) {
-      //   print('🚀 Navigating to shared reel: $pendingPostId');
-      //   Get.context?.go('${AppRoutes.socialNavigation}?tab=0&pendingPostId=$pendingPostId');
-      // } else {
-      //   print('🚀 Navigating to social navigation...');
-      //   Get.context?.go(AppRoutes.socialNavigation);
-      // }
-
       AppSession.onLoginSuccess(context);
 
       final pendingLiveId = await DeepLinkService.consumePendingLiveId();
@@ -223,11 +208,9 @@ class AuthController extends GetxController {
         print("❌ SERVER => ${e.response?.data}");
       }
 
-      if (!Get.isSnackbarOpen) {
-        Get.snackbar("Error", "Login failed");
-      }
+      AppSnackbar.showError("Login failed");
     } finally {
-      isLoading.value = false;
+      isLoading = false;
       print("🟢 LOADING END");
     }
   }
@@ -253,23 +236,19 @@ class AuthController extends GetxController {
       print("🎉 GOOGLE LOGIN FLOW COMPLETE");
     } on GoogleSignInConfigException catch (e) {
       print("❌ GOOGLE CONFIG ERROR => $e");
-      if (!Get.isSnackbarOpen && context.mounted) {
-        Get.snackbar(
-          'Google Sign-In',
-          e.message,
-          duration: const Duration(seconds: 6),
-        );
+      if (context.mounted) {
+        AppSnackbar.showError(e.message, context: context);
       }
     } on GoogleSignInException catch (e) {
       print("❌ GOOGLE LOGIN ERROR => $e");
-      if (!Get.isSnackbarOpen && context.mounted) {
-        Get.snackbar('Error', e.description ?? 'Google sign-in failed');
+      if (context.mounted) {
+        AppSnackbar.showError(e.description ?? 'Google sign-in failed', context: context);
       }
     } catch (e, stack) {
       print("❌ GOOGLE LOGIN ERROR => $e");
       print("❌ STACK => $stack");
-      if (!Get.isSnackbarOpen && context.mounted) {
-        Get.snackbar('Error', 'Google login failed');
+      if (context.mounted) {
+        AppSnackbar.showError('Google login failed', context: context);
       }
     }
   }
@@ -292,8 +271,8 @@ class AuthController extends GetxController {
       if ((user["email"] ?? "").isEmpty) {
         print("❌ Facebook email missing");
 
-        if (!Get.isSnackbarOpen && context.mounted) {
-          Get.snackbar("Error", "Facebook email not available");
+        if (context.mounted) {
+          AppSnackbar.showError("Facebook email not available", context: context);
         }
         return;
       }
@@ -306,8 +285,8 @@ class AuthController extends GetxController {
       print("❌ FACEBOOK LOGIN ERROR => $e");
       print("❌ STACK => $stack");
 
-      if (!Get.isSnackbarOpen && context.mounted) {
-        Get.snackbar("Error", "Facebook login failed");
+      if (context.mounted) {
+        AppSnackbar.showError("Facebook login failed", context: context);
       }
     }
   }

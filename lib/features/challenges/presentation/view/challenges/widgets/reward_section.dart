@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'reward_bottom_sheet.dart';
 import 'reward_card.dart';
@@ -17,8 +16,10 @@ class RewardSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      return Column(
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -50,7 +51,7 @@ class RewardSection extends StatelessWidget {
 
           SizedBox(height: 16.h),
 
-          if (!controller.hasReward.value)
+          if (!controller.hasReward)
             InkWell(
               borderRadius: BorderRadius.circular(18.r),
               onTap: () {
@@ -90,7 +91,7 @@ class RewardSection extends StatelessWidget {
               ),
             ),
 
-          if (controller.hasReward.value)
+          if (controller.hasReward)
             RewardCard(
               title: controller.rewardTitleController.text,
               usage: controller.rewardUsageController.text,
@@ -116,6 +117,7 @@ class RewardSection extends StatelessWidget {
             ),
         ],
       );
-    });
+      },
+    );
   }
 }

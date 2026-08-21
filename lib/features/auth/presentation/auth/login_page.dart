@@ -1,10 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
@@ -398,8 +397,6 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  final controller = Get.put(AuthController());
-
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
@@ -699,7 +696,7 @@ class _LoginPageState extends State<LoginPage> {
                           iconPath: 'assets/icons/google_icon.svg',
                           // onPressed: controller.googleLogin,
                           onPressed: () {
-                            controller.googleLogin(context);
+                            context.read<AuthController>().googleLogin(context);
                           },
                         ),
 
@@ -707,7 +704,7 @@ class _LoginPageState extends State<LoginPage> {
                         _SocialLoginButton(
                           iconPath: 'assets/icons/facebook_icon.svg',
                           onPressed: () {
-                            controller.facebookLogin(context);
+                            context.read<AuthController>().facebookLogin(context);
                           },
                         ),
 
@@ -724,7 +721,7 @@ class _LoginPageState extends State<LoginPage> {
                           iconPath: 'assets/icons/twitter_icon.svg',
                           // onPressed: controller.twitterLogin,
                           onPressed: () {
-                            controller.twitterLogin(context);
+                            context.read<AuthController>().twitterLogin(context);
                           },
                         ),
                       ],

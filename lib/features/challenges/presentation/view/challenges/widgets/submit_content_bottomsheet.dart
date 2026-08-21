@@ -3,8 +3,6 @@ import 'dart:io';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -50,10 +48,8 @@ class _SubmitContentBottomSheetState extends State<SubmitContentBottomSheet> {
     });
 
     try {
-      final ChallengeController controller =
-          Get.isRegistered<ChallengeController>()
-          ? Get.find<ChallengeController>()
-          : Get.put(ChallengeController());
+      final ChallengeController controller = context
+          .read<ChallengeController>();
 
       final bool success = await controller.submitChallenge(
         challengeId: widget.challengeId,
@@ -438,10 +434,8 @@ class _SubmitContentBottomSheetState extends State<SubmitContentBottomSheet> {
     });
 
     try {
-      final ChallengeController controller =
-          Get.isRegistered<ChallengeController>()
-          ? Get.find<ChallengeController>()
-          : Get.put(ChallengeController());
+      final ChallengeController controller = context
+          .read<ChallengeController>();
 
       uploadedUrl = await controller.uploadImage(selectedFile!);
     } catch (e) {
@@ -469,10 +463,8 @@ class _SubmitContentBottomSheetState extends State<SubmitContentBottomSheet> {
     });
 
     try {
-      final ChallengeController controller =
-          Get.isRegistered<ChallengeController>()
-          ? Get.find<ChallengeController>()
-          : Get.put(ChallengeController());
+      final ChallengeController controller = context
+          .read<ChallengeController>();
 
       uploadedUrl = await controller.uploadImage(selectedFile!);
     } catch (e) {

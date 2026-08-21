@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
-import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 
 import '../widgets/create_group_bottom_sheet.dart';
 
 class GroupScreen extends StatelessWidget {
   GroupScreen({super.key});
-
-  final ChallengeController controller = Get.put(ChallengeController());
 
   @override
   Widget build(BuildContext context) {

@@ -2,9 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
@@ -23,8 +22,6 @@ class AuthWelcomePage extends StatefulWidget {
 }
 
 class _AuthWelcomePageState extends State<AuthWelcomePage> {
-  final controller = Get.put(AuthController());
-
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
@@ -213,7 +210,7 @@ class _AuthWelcomePageState extends State<AuthWelcomePage> {
                             //   // TODO: Handle Google login
                             // },
                             onPressed: () {
-                              controller.googleLogin(context);
+                              context.read<AuthController>().googleLogin(context);
                             },
                           ),
                           SocialLoginButton(
@@ -222,7 +219,7 @@ class _AuthWelcomePageState extends State<AuthWelcomePage> {
                             //   // TODO: Handle Facebook login
                             // },
                             onPressed: () {
-                              controller.facebookLogin(context);
+                              context.read<AuthController>().facebookLogin(context);
                             },
                           ),
                           // SocialLoginButton(
@@ -244,7 +241,7 @@ class _AuthWelcomePageState extends State<AuthWelcomePage> {
                             //   // TODO: Handle Twitter/X login
                             // },
                             onPressed: () {
-                              controller.twitterLogin(context);
+                              context.read<AuthController>().twitterLogin(context);
                             },
                           ),
                         ],

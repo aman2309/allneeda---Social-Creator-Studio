@@ -2,10 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
-import 'package:get/get_state_manager/src/simple/get_state.dart';
+import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/utils/app_dropdown.dart';
@@ -77,17 +74,9 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
   final List<String> _hashtags = [];
   final List<String> _links = [];
 
-  final ChallengeController controller = Get.put(ChallengeController());
+  late final ChallengeController controller;
 
-  final previewController = Get.put(
-    ChallengePreviewController(),
-    permanent: true,
-  );
-
-  final ValidationController validation = Get.put(
-    ValidationController(),
-    tag: "business_challenge_validation",
-  );
+  final ValidationController validation = ValidationController();
 
   Future<void> _openBusinessSheet() async {
     final result = await TagBusinessBottomSheet.show(
@@ -115,6 +104,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
   @override
   void initState() {
     super.initState();
+    controller = context.read<ChallengeController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _clearLocationIfPermissionDenied();
@@ -415,9 +405,9 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
             ),
           ),
         ),
-        GetBuilder<ValidationController>(
-          tag: "business_challenge_validation",
-          builder: (_) {
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return ValidationText(error: validation.errors.title);
           },
         ),
@@ -506,13 +496,13 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
         ),
 
         SizedBox(height: 10.h),
-        Obx(() {
+        ListenableBuilder(listenable: controller, builder: (_, __) {
           Map<String, String>? selectedItem;
 
-          if (controller.selectedDuration.value.isNotEmpty) {
+          if (controller.selectedDuration.isNotEmpty) {
             try {
               selectedItem = controller.durationItems.firstWhere(
-                (e) => e["title"] == controller.selectedDuration.value,
+                (e) => e["title"] == controller.selectedDuration,
               );
             } catch (_) {
               selectedItem = null;
@@ -540,9 +530,9 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
             },
           );
         }),
-        GetBuilder<ValidationController>(
-          tag: "business_challenge_validation",
-          builder: (_) {
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return ValidationText(error: validation.errors.duration);
           },
         ),
@@ -578,11 +568,11 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
           onTap: () async {
             final result = await PrivacyBottomSheet.show(
               context,
-              initial: controller.postPrivacy.value,
+              initial: controller.postPrivacy,
             );
 
             if (result != null) {
-              controller.postPrivacy.value = result;
+              controller.postPrivacy = result;
 
               setState(() {
                 switch (result) {
@@ -636,11 +626,11 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
           onTap: () async {
             final result = await MoreOptionsBottomSheet.show(
               context,
-              initial: controller.moreOptions.value,
+              initial: controller.moreOptions,
             );
 
             if (result != null) {
-              controller.moreOptions.value = result;
+              controller.moreOptions = result;
             }
           },
           child: Container(
@@ -856,7 +846,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
     bool isValid = true;
 
     validation.errors.image = AppValidator.requiredImage(
-      controller.coverImage.value,
+      controller.coverImage,
       "Please upload image",
     );
 
@@ -864,7 +854,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
       isValid = false;
     }
 
-    validation.update();
+    validation.refreshErrors();
 
     return isValid;
   }
@@ -875,7 +865,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
     bool isValid = true;
 
     validation.errors.image = AppValidator.requiredImage(
-      controller.coverImage.value,
+      controller.coverImage,
       "Please upload image",
     );
 
@@ -885,7 +875,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
     );
 
     validation.errors.duration = AppValidator.required(
-      controller.selectedDuration.value,
+      controller.selectedDuration,
       "Please select challenge duration",
     );
 
@@ -895,7 +885,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
       isValid = false;
     }
 
-    validation.update();
+    validation.refreshErrors();
 
     return isValid;
   }
@@ -908,17 +898,17 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
 
     final request = CreateChallengeRequest(
       challengeType: "Business",
-      coverImage: controller.coverImage.value,
+      coverImage: controller.coverImage,
       title: controller.businessTitleController.value.text.trim(),
       hashtag: controller.businessHashtagController.text.trim(),
-      duration: controller.selectedDurationApi.value,
+      duration: controller.selectedDurationApi,
       location: _location,
-      allowComments: controller.moreOptions.value.allowComments,
-      allowReuse: controller.moreOptions.value.allowReuse,
-      aiGeneratedContent: controller.moreOptions.value.aiGeneratedContent,
-      saveToDevice: controller.moreOptions.value.saveToDevice,
-      saveWithWatermark: controller.moreOptions.value.saveWithWatermark,
-      privacy: controller.postPrivacy.value.apiValue,
+      allowComments: controller.moreOptions.allowComments,
+      allowReuse: controller.moreOptions.allowReuse,
+      aiGeneratedContent: controller.moreOptions.aiGeneratedContent,
+      saveToDevice: controller.moreOptions.saveToDevice,
+      saveWithWatermark: controller.moreOptions.saveWithWatermark,
+      privacy: controller.postPrivacy.apiValue,
       challengeCategory: "trending",
 
       taggedBusiness: _selectedBusinessName == null
@@ -946,17 +936,17 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
 
     final request = CreateChallengeRequest(
       challengeType: "Business",
-      coverImage: controller.coverImage.value,
+      coverImage: controller.coverImage,
       title: controller.businessTitleController.value.text.trim(),
       hashtag: controller.businessHashtagController.text.trim(),
-      duration: controller.selectedDurationApi.value,
+      duration: controller.selectedDurationApi,
       location: _location,
-      allowComments: controller.moreOptions.value.allowComments,
-      allowReuse: controller.moreOptions.value.allowReuse,
-      aiGeneratedContent: controller.moreOptions.value.aiGeneratedContent,
-      saveToDevice: controller.moreOptions.value.saveToDevice,
-      saveWithWatermark: controller.moreOptions.value.saveWithWatermark,
-      privacy: controller.postPrivacy.value.apiValue,
+      allowComments: controller.moreOptions.allowComments,
+      allowReuse: controller.moreOptions.allowReuse,
+      aiGeneratedContent: controller.moreOptions.aiGeneratedContent,
+      saveToDevice: controller.moreOptions.saveToDevice,
+      saveWithWatermark: controller.moreOptions.saveWithWatermark,
+      privacy: controller.postPrivacy.apiValue,
       challengeCategory: "trending",
 
       taggedBusiness: _selectedBusinessName == null
@@ -994,7 +984,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
     if (details == null) return;
 
     /// ---------------- IMAGE ----------------
-    controller.coverImage.value = details.coverImage ?? "";
+    controller.coverImage = details.coverImage ?? "";
 
     /// ---------------- LOCATION ----------------
     _location = details.location;
@@ -1026,23 +1016,23 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
     /// ---------------- PRIVACY ----------------
     switch ((details.privacy ?? "").toLowerCase()) {
       case "friends":
-        controller.postPrivacy.value = PostPrivacy.friends;
+        controller.postPrivacy = PostPrivacy.friends;
         _visibility = "Friends";
         break;
 
       case "only_me":
       case "onlyme":
-        controller.postPrivacy.value = PostPrivacy.onlyMe;
+        controller.postPrivacy = PostPrivacy.onlyMe;
         _visibility = "Only you";
         break;
 
       default:
-        controller.postPrivacy.value = PostPrivacy.everyone;
+        controller.postPrivacy = PostPrivacy.everyone;
         _visibility = "Everyone";
     }
 
     /// ---------------- MORE OPTIONS ----------------
-    controller.moreOptions.value = PostMoreOptions(
+    controller.moreOptions = PostMoreOptions(
       allowComments: details.allowComments,
       allowReuse: details.allowReuse,
       aiGeneratedContent: details.aiGeneratedContent,
@@ -1057,7 +1047,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF111111),
-      body: Obx(() {
+      body: ListenableBuilder(listenable: controller, builder: (context, _) {
         return Column(
           children: [
             SizedBox(height: MediaQuery.of(context).padding.top + 2.h),
@@ -1068,16 +1058,16 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
                 final model = ChallengePreviewModel(
                   type: widget.challengeType,
                   title: controller.businessTitleController.text.trim(),
-                  image: controller.coverImage.value,
+                  image: controller.coverImage,
 
                   hashtag: controller.businessHashtagController.text.trim(),
 
                   location: _location ?? "",
 
-                  duration: controller.selectedDurationApi.value.isEmpty
+                  duration: controller.selectedDurationApi.isEmpty
                       ? 0
                       : int.tryParse(
-                              controller.selectedDurationApi.value
+                              controller.selectedDurationApi
                                   .split("_")
                                   .first,
                             ) ??
@@ -1092,7 +1082,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
                   link: _links.join(", "),
                 );
 
-                previewController.setPreview(model);
+                context.read<ChallengePreviewController>().setPreview(model);
 
                 Navigator.push(
                   context,
@@ -1121,20 +1111,20 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
                   children: [
                     SizedBox(height: 12.h),
                     UploadImageCard(
-                      imageFile: controller.selectedImage.value,
-                      imageUrl: controller.coverImage.value,
-                      isUploading: controller.isUploadingImage.value,
+                      imageFile: controller.selectedImage,
+                      imageUrl: controller.coverImage,
+                      isUploading: controller.isUploadingImage,
                       onTap: _selectImage,
                       onRemove: () {
-                        controller.selectedImage.value = null;
-                        controller.coverImage.value = "";
+                        controller.selectedImage = null;
+                        controller.coverImage = "";
                         validation.clearImage();
                         setState(() {});
                       },
                     ),
-                    GetBuilder<ValidationController>(
-                      tag: "business_challenge_validation",
-                      builder: (_) {
+                    ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
                         return ValidationText(error: validation.errors.image);
                       },
                     ),
@@ -1149,9 +1139,10 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
                         Expanded(
                           child: SizedBox(
                             height: 56.h,
-                            child: Obx(
-                              () => OutlinedButton(
-                                onPressed: controller.isDraftLoading.value
+                            child: ListenableBuilder(
+                              listenable: controller,
+                              builder: (_, __) => OutlinedButton(
+                                onPressed: controller.isDraftLoading
                                     ? null
                                     : () => _saveDraft(),
                                 style: OutlinedButton.styleFrom(
@@ -1163,7 +1154,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
                                     borderRadius: BorderRadius.circular(18.r),
                                   ),
                                 ),
-                                child: controller.isDraftLoading.value
+                                child: controller.isDraftLoading
                                     ? SizedBox(
                                         width: 22.w,
                                         height: 22.w,
@@ -1206,9 +1197,10 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
                                   ],
                                 ),
                               ),
-                              child: Obx(
-                                () => ElevatedButton(
-                                  onPressed: controller.isPostLoading.value
+                              child: ListenableBuilder(
+                                listenable: controller,
+                                builder: (_, __) => ElevatedButton(
+                                  onPressed: controller.isPostLoading
                                       ? null
                                       : () => _postBusinessChallenge(),
                                   style: ElevatedButton.styleFrom(
@@ -1220,7 +1212,7 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
                                       borderRadius: BorderRadius.circular(18.r),
                                     ),
                                   ),
-                                  child: controller.isPostLoading.value
+                                  child: controller.isPostLoading
                                       ? SizedBox(
                                           width: 22.w,
                                           height: 22.w,
