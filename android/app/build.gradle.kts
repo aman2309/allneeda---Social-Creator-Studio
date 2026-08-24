@@ -17,10 +17,6 @@ android {
     targetCompatibility = JavaVersion.VERSION_17
 }
 
-kotlinOptions {
-    jvmTarget = JavaVersion.VERSION_17.toString()
-}
-
     defaultConfig {
         applicationId = "com.allneeda.app"
         minSdk = 28
@@ -55,6 +51,12 @@ kotlinOptions {
                 "proguard-rules.pro"
             )
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
