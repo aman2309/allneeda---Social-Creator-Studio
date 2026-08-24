@@ -6263,7 +6263,8 @@ class _SocialCreatePostPageState extends State<SocialCreatePostPage> {
                                       // anywhere outside the field (SDK
                                       // default only unfocuses on web).
                                       onTapOutside: (_) => FocusManager
-                                          .instance.primaryFocus
+                                          .instance
+                                          .primaryFocus
                                           ?.unfocus(),
                                       decoration: InputDecoration(
                                         hintText: 'Add',

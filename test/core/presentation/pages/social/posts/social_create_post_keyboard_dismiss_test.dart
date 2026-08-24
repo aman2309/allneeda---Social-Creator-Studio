@@ -46,42 +46,43 @@ void main() {
     expect(focusNode.hasFocus, isFalse);
   });
 
-  testWidgets('tapping another TextField moves focus instead of dropping it',
-    (tester) async {
-      final first = FocusNode();
-      final second = FocusNode();
-      addTearDown(() {
-        first.dispose();
-        second.dispose();
-      });
+  testWidgets('tapping another TextField moves focus instead of dropping it', (
+    tester,
+  ) async {
+    final first = FocusNode();
+    final second = FocusNode();
+    addTearDown(() {
+      first.dispose();
+      second.dispose();
+    });
 
-      onTapOutside(PointerDownEvent _) =>
-          FocusManager.instance.primaryFocus?.unfocus();
+    onTapOutside(PointerDownEvent _) =>
+        FocusManager.instance.primaryFocus?.unfocus();
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Column(
-              children: [
-                TextField(focusNode: first, onTapOutside: onTapOutside),
-                TextField(focusNode: second, onTapOutside: onTapOutside),
-              ],
-            ),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              TextField(focusNode: first, onTapOutside: onTapOutside),
+              TextField(focusNode: second, onTapOutside: onTapOutside),
+            ],
           ),
         ),
-      );
+      ),
+    );
 
-      first.requestFocus();
-      await tester.pump();
-      expect(first.hasFocus, isTrue);
+    first.requestFocus();
+    await tester.pump();
+    expect(first.hasFocus, isTrue);
 
-      // Tap into the second field: first field's outside-tap fires, then the
-      // second field gains focus — input flow must not break.
-      await tester.tap(find.byType(TextField).last);
-      await tester.pumpAndSettle();
+    // Tap into the second field: first field's outside-tap fires, then the
+    // second field gains focus — input flow must not break.
+    await tester.tap(find.byType(TextField).last);
+    await tester.pumpAndSettle();
 
-      expect(first.hasFocus, isFalse);
-      expect(second.hasFocus, isTrue);
-      expect(FocusManager.instance.primaryFocus, second);
-    });
+    expect(first.hasFocus, isFalse);
+    expect(second.hasFocus, isTrue);
+    expect(FocusManager.instance.primaryFocus, second);
+  });
 }

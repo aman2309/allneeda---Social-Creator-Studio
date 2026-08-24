@@ -386,10 +386,7 @@ class ChallengeController extends ChangeNotifier {
 
       final token = await TokenStorage.getAccessToken();
 
-      final url = await service.uploadImage(
-        file: selectedImage!,
-        token: token,
-      );
+      final url = await service.uploadImage(file: selectedImage!, token: token);
 
       if (url != null) {
         coverImage = url;

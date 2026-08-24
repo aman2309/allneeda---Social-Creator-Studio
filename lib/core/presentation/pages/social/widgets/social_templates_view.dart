@@ -118,22 +118,22 @@ class _SocialTemplatesViewState extends State<SocialTemplatesView> {
               child: ListenableBuilder(
                 listenable: controller,
                 builder: (context, _) {
-                print("🎯 BUILD CALLED: ${controller.templates.length}");
+                  print("🎯 BUILD CALLED: ${controller.templates.length}");
 
-                if (controller.isLoading) {
-                  return Center(child: CircularProgressIndicator());
-                }
+                  if (controller.isLoading) {
+                    return Center(child: CircularProgressIndicator());
+                  }
 
-                if (controller.templates.isEmpty) {
-                  return Center(
-                    child: Text(
-                      "No Data Found",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  );
-                }
+                  if (controller.templates.isEmpty) {
+                    return Center(
+                      child: Text(
+                        "No Data Found",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }
 
-                return _TemplateGrid(templates: controller.templates);
+                  return _TemplateGrid(templates: controller.templates);
                 },
               ),
             ),
@@ -704,23 +704,22 @@ class _TemplatePreviewBottomSheetState
                               //   ),
                               // ),
                               ListenableBuilder(
-                                listenable: context
-                                    .watch<TemplateController>(),
+                                listenable: context.watch<TemplateController>(),
                                 builder: (_, __) {
-                                return GestureDetector(
-                                  onTap: () {
-                                    controller.toggleSave(widget.template);
-                                  },
-                                  child: Icon(
-                                    widget.template.userIds.contains(
-                                          controller.currentUserId,
-                                        )
-                                        ? Icons.bookmark
-                                        : Icons.bookmark_border,
-                                    color: Colors.white,
-                                    size: 24.w,
-                                  ),
-                                );
+                                  return GestureDetector(
+                                    onTap: () {
+                                      controller.toggleSave(widget.template);
+                                    },
+                                    child: Icon(
+                                      widget.template.userIds.contains(
+                                            controller.currentUserId,
+                                          )
+                                          ? Icons.bookmark
+                                          : Icons.bookmark_border,
+                                      color: Colors.white,
+                                      size: 24.w,
+                                    ),
+                                  );
                                 },
                               ),
                             ],
@@ -851,8 +850,8 @@ class _TemplatePreviewBottomSheetState
                                 //   );
                                 // },
                                 onPressed: () async {
-                                  final controller =
-                                      context.read<TemplateController>();
+                                  final controller = context
+                                      .read<TemplateController>();
 
                                   /// 🔥 API CALL
                                   await controller.useTemplate(

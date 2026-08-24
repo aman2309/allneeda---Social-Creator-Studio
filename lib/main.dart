@@ -282,9 +282,7 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => OfflineMediaProvider()),
             ChangeNotifierProvider(create: (_) => AuthController()),
             ChangeNotifierProvider(create: (_) => ChallengeController()),
-            ChangeNotifierProvider(
-              create: (_) => ChallengePreviewController(),
-            ),
+            ChangeNotifierProvider(create: (_) => ChallengePreviewController()),
             ChangeNotifierProvider(create: (_) => TemplateController()),
           ],
           child: Consumer<ThemeProvider>(

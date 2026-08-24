@@ -496,40 +496,43 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
         ),
 
         SizedBox(height: 10.h),
-        ListenableBuilder(listenable: controller, builder: (_, __) {
-          Map<String, String>? selectedItem;
+        ListenableBuilder(
+          listenable: controller,
+          builder: (_, __) {
+            Map<String, String>? selectedItem;
 
-          if (controller.selectedDuration.isNotEmpty) {
-            try {
-              selectedItem = controller.durationItems.firstWhere(
-                (e) => e["title"] == controller.selectedDuration,
-              );
-            } catch (_) {
-              selectedItem = null;
+            if (controller.selectedDuration.isNotEmpty) {
+              try {
+                selectedItem = controller.durationItems.firstWhere(
+                  (e) => e["title"] == controller.selectedDuration,
+                );
+              } catch (_) {
+                selectedItem = null;
+              }
             }
-          }
 
-          return AppDropdown<Map<String, String>>(
-            items: controller.durationItems,
+            return AppDropdown<Map<String, String>>(
+              items: controller.durationItems,
 
-            value: selectedItem,
+              value: selectedItem,
 
-            hint: "Select challenge duration",
+              hint: "Select challenge duration",
 
-            maxHeight: 260.h,
+              maxHeight: 260.h,
 
-            itemBuilder: (item) {
-              return Text(
-                item["title"] ?? "",
-                style: TextStyle(color: Colors.white, fontSize: 16.sp),
-              );
-            },
-            onChanged: (item) {
-              controller.selectDuration(item);
-              validation.clearDuration();
-            },
-          );
-        }),
+              itemBuilder: (item) {
+                return Text(
+                  item["title"] ?? "",
+                  style: TextStyle(color: Colors.white, fontSize: 16.sp),
+                );
+              },
+              onChanged: (item) {
+                controller.selectDuration(item);
+                validation.clearDuration();
+              },
+            );
+          },
+        ),
         ListenableBuilder(
           listenable: validation,
           builder: (_, __) {
@@ -1047,172 +1050,114 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF111111),
-      body: ListenableBuilder(listenable: controller, builder: (context, _) {
-        return Column(
-          children: [
-            SizedBox(height: MediaQuery.of(context).padding.top + 2.h),
-            QuickVoteHeader(
-              title: widget.title ?? '',
+      body: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          return Column(
+            children: [
+              SizedBox(height: MediaQuery.of(context).padding.top + 2.h),
+              QuickVoteHeader(
+                title: widget.title ?? '',
 
-              onPreview: () {
-                final model = ChallengePreviewModel(
-                  type: widget.challengeType,
-                  title: controller.businessTitleController.text.trim(),
-                  image: controller.coverImage,
+                onPreview: () {
+                  final model = ChallengePreviewModel(
+                    type: widget.challengeType,
+                    title: controller.businessTitleController.text.trim(),
+                    image: controller.coverImage,
 
-                  hashtag: controller.businessHashtagController.text.trim(),
+                    hashtag: controller.businessHashtagController.text.trim(),
 
-                  location: _location ?? "",
+                    location: _location ?? "",
 
-                  duration: controller.selectedDurationApi.isEmpty
-                      ? 0
-                      : int.tryParse(
-                              controller.selectedDurationApi
-                                  .split("_")
-                                  .first,
-                            ) ??
-                            0,
+                    duration: controller.selectedDurationApi.isEmpty
+                        ? 0
+                        : int.tryParse(
+                                controller.selectedDurationApi.split("_").first,
+                              ) ??
+                              0,
 
-                  question: "",
+                    question: "",
 
-                  options: const [],
+                    options: const [],
 
-                  mention: _taggedFriends.map((e) => e.fullName).join(", "),
+                    mention: _taggedFriends.map((e) => e.fullName).join(", "),
 
-                  link: _links.join(", "),
-                );
+                    link: _links.join(", "),
+                  );
 
-                context.read<ChallengePreviewController>().setPreview(model);
+                  context.read<ChallengePreviewController>().setPreview(model);
 
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const ChallengePreviewScreen(),
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const ChallengePreviewScreen(),
+                    ),
+                  );
+                },
+
+                onMusicTap: () {
+                  // Music
+                },
+                onClose: () => Navigator.pop(context),
+              ),
+
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.only(
+                    top: 16.w,
+                    left: 16.w,
+                    right: 16.w,
+                    bottom: 16.h,
                   ),
-                );
-              },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: 12.h),
+                      UploadImageCard(
+                        imageFile: controller.selectedImage,
+                        imageUrl: controller.coverImage,
+                        isUploading: controller.isUploadingImage,
+                        onTap: _selectImage,
+                        onRemove: () {
+                          controller.selectedImage = null;
+                          controller.coverImage = "";
+                          validation.clearImage();
+                          setState(() {});
+                        },
+                      ),
+                      ListenableBuilder(
+                        listenable: validation,
+                        builder: (_, __) {
+                          return ValidationText(error: validation.errors.image);
+                        },
+                      ),
+                      SizedBox(height: 15.h),
 
-              onMusicTap: () {
-                // Music
-              },
-              onClose: () => Navigator.pop(context),
-            ),
+                      // Form fields matching Figma: Add Location, Title, Caption, Hashtag, Mention, Link, Privacy, More options, Share to
+                      _buildCreatePostFormFields(),
+                      SizedBox(height: 20.h),
 
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(
-                  top: 16.w,
-                  left: 16.w,
-                  right: 16.w,
-                  bottom: 16.h,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 12.h),
-                    UploadImageCard(
-                      imageFile: controller.selectedImage,
-                      imageUrl: controller.coverImage,
-                      isUploading: controller.isUploadingImage,
-                      onTap: _selectImage,
-                      onRemove: () {
-                        controller.selectedImage = null;
-                        controller.coverImage = "";
-                        validation.clearImage();
-                        setState(() {});
-                      },
-                    ),
-                    ListenableBuilder(
-          listenable: validation,
-          builder: (_, __) {
-                        return ValidationText(error: validation.errors.image);
-                      },
-                    ),
-                    SizedBox(height: 15.h),
-
-                    // Form fields matching Figma: Add Location, Title, Caption, Hashtag, Mention, Link, Privacy, More options, Share to
-                    _buildCreatePostFormFields(),
-                    SizedBox(height: 20.h),
-
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SizedBox(
-                            height: 56.h,
-                            child: ListenableBuilder(
-                              listenable: controller,
-                              builder: (_, __) => OutlinedButton(
-                                onPressed: controller.isDraftLoading
-                                    ? null
-                                    : () => _saveDraft(),
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                    color: Color(0xFF343434),
-                                  ),
-                                  backgroundColor: const Color(0xFF151515),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18.r),
-                                  ),
-                                ),
-                                child: controller.isDraftLoading
-                                    ? SizedBox(
-                                        width: 22.w,
-                                        height: 22.w,
-                                        child: const CircularProgressIndicator(
-                                          strokeWidth: 2.2,
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                Colors.white,
-                                              ),
-                                        ),
-                                      )
-                                    : Text(
-                                        "Save draft",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 17.sp,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        SizedBox(width: 14.w),
-
-                        Expanded(
-                          child: SizedBox(
-                            height: 56.h,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(18.r),
-                                gradient: const LinearGradient(
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
-                                  colors: [
-                                    Color(0xFF3AA7FF),
-                                    Color(0xFFB13EFF),
-                                    Color(0xFFFF2E7A),
-                                  ],
-                                ),
-                              ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SizedBox(
+                              height: 56.h,
                               child: ListenableBuilder(
                                 listenable: controller,
-                                builder: (_, __) => ElevatedButton(
-                                  onPressed: controller.isPostLoading
+                                builder: (_, __) => OutlinedButton(
+                                  onPressed: controller.isDraftLoading
                                       ? null
-                                      : () => _postBusinessChallenge(),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    shadowColor: Colors.transparent,
-                                    disabledBackgroundColor: Colors.transparent,
-                                    disabledForegroundColor: Colors.white,
+                                      : () => _saveDraft(),
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(
+                                      color: Color(0xFF343434),
+                                    ),
+                                    backgroundColor: const Color(0xFF151515),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(18.r),
                                     ),
                                   ),
-                                  child: controller.isPostLoading
+                                  child: controller.isDraftLoading
                                       ? SizedBox(
                                           width: 22.w,
                                           height: 22.w,
@@ -1226,28 +1171,91 @@ class _CreateBusinessChallengeState extends State<CreateBusinessChallenge> {
                                               ),
                                         )
                                       : Text(
-                                          "Post",
+                                          "Save draft",
                                           style: TextStyle(
                                             color: Colors.white,
                                             fontSize: 17.sp,
-                                            fontWeight: FontWeight.w700,
+                                            fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 20.h),
-                  ],
+
+                          SizedBox(width: 14.w),
+
+                          Expanded(
+                            child: SizedBox(
+                              height: 56.h,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(18.r),
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                    colors: [
+                                      Color(0xFF3AA7FF),
+                                      Color(0xFFB13EFF),
+                                      Color(0xFFFF2E7A),
+                                    ],
+                                  ),
+                                ),
+                                child: ListenableBuilder(
+                                  listenable: controller,
+                                  builder: (_, __) => ElevatedButton(
+                                    onPressed: controller.isPostLoading
+                                        ? null
+                                        : () => _postBusinessChallenge(),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.transparent,
+                                      shadowColor: Colors.transparent,
+                                      disabledBackgroundColor:
+                                          Colors.transparent,
+                                      disabledForegroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          18.r,
+                                        ),
+                                      ),
+                                    ),
+                                    child: controller.isPostLoading
+                                        ? SizedBox(
+                                            width: 22.w,
+                                            height: 22.w,
+                                            child:
+                                                const CircularProgressIndicator(
+                                                  strokeWidth: 2.2,
+                                                  valueColor:
+                                                      AlwaysStoppedAnimation<
+                                                        Color
+                                                      >(Colors.white),
+                                                ),
+                                          )
+                                        : Text(
+                                            "Post",
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 17.sp,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 20.h),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
-        );
-      }),
+            ],
+          );
+        },
+      ),
     );
   }
 }

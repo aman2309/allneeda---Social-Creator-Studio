@@ -121,8 +121,8 @@ class _QuickVoteBottomSheetState extends State<QuickVoteBottomSheet> {
 
                           if (!mounted) return;
 
-                          final controller =
-                              context.read<ChallengeController>();
+                          final controller = context
+                              .read<ChallengeController>();
 
                           if (success) {
                             setState(() {

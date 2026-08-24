@@ -663,7 +663,9 @@ class _LoginPageState extends State<LoginPage> {
                         _SocialLoginButton(
                           iconPath: 'assets/icons/facebook_icon.svg',
                           onPressed: () {
-                            context.read<AuthController>().facebookLogin(context);
+                            context.read<AuthController>().facebookLogin(
+                              context,
+                            );
                           },
                         ),
 
@@ -680,7 +682,9 @@ class _LoginPageState extends State<LoginPage> {
                           iconPath: 'assets/icons/twitter_icon.svg',
                           // onPressed: controller.twitterLogin,
                           onPressed: () {
-                            context.read<AuthController>().twitterLogin(context);
+                            context.read<AuthController>().twitterLogin(
+                              context,
+                            );
                           },
                         ),
                       ],

@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../widgets/create_group_bottom_sheet.dart';
 
 class GroupScreen extends StatelessWidget {
-  GroupScreen({super.key});
+  const GroupScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

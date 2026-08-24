@@ -62,115 +62,112 @@ class _ChallengePreviewScreenState extends State<ChallengePreviewScreen> {
     }
 
     return Scaffold(
-        backgroundColor: Colors.black,
-        body: Stack(
-          children: [
-            /// IMAGE / VS IMAGE
-            if (model.type == ChallengeType.vsChallenge)
-              Positioned.fill(child: VsChallengePreviewWidget(model: model))
-            else
-              Positioned.fill(
-                child: model.image.isEmpty
-                    ? Container(color: Colors.grey.shade900)
-                    : model.image.startsWith("http")
-                    ? Image.network(model.image, fit: BoxFit.cover)
-                    : Image.file(File(model.image), fit: BoxFit.cover),
-              ),
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          /// IMAGE / VS IMAGE
+          if (model.type == ChallengeType.vsChallenge)
+            Positioned.fill(child: VsChallengePreviewWidget(model: model))
+          else
+            Positioned.fill(
+              child: model.image.isEmpty
+                  ? Container(color: Colors.grey.shade900)
+                  : model.image.startsWith("http")
+                  ? Image.network(model.image, fit: BoxFit.cover)
+                  : Image.file(File(model.image), fit: BoxFit.cover),
+            ),
 
-            /// TOP GRADIENT
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                height: 170.h,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.black87, Colors.transparent],
-                  ),
+          /// TOP GRADIENT
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Container(
+              height: 170.h,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.black87, Colors.transparent],
                 ),
               ),
             ),
+          ),
 
-            /// BOTTOM GRADIENT
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                height: 320.h,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [Colors.black, Colors.transparent],
-                  ),
+          /// BOTTOM GRADIENT
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: Container(
+              height: 320.h,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [Colors.black, Colors.transparent],
                 ),
               ),
             ),
+          ),
 
-            PreviewActionBar(),
+          PreviewActionBar(),
 
-            if (model.type == ChallengeType.quickVote)
-              PreviewVoteWidget(
-                options: model.options,
-                question: model.question,
-              ),
+          if (model.type == ChallengeType.quickVote)
+            PreviewVoteWidget(options: model.options, question: model.question),
 
-            if (model.type == ChallengeType.rating)
-              RatingChallengePreviewWidget(model: model),
+          if (model.type == ChallengeType.rating)
+            RatingChallengePreviewWidget(model: model),
 
-            if (model.type == ChallengeType.opinion)
-              OpinionChallengePreviewWidget(model: model),
+          if (model.type == ChallengeType.opinion)
+            OpinionChallengePreviewWidget(model: model),
 
-            if (model.type == ChallengeType.local)
-              LocalChallengePreviewWidget(model: model),
+          if (model.type == ChallengeType.local)
+            LocalChallengePreviewWidget(model: model),
 
-            if (model.type == ChallengeType.business)
-              BusinessChallengePreviewWidget(model: model),
+          if (model.type == ChallengeType.business)
+            BusinessChallengePreviewWidget(model: model),
 
-            PreviewBottomUser(
-              profileImage: profileImage,
-              username: "$firstName $lastName".trim(),
-              musicName: "Song name goes here...",
-              caption: model.caption,
-              hasTag: model.hashtag,
-            ),
+          PreviewBottomUser(
+            profileImage: profileImage,
+            username: "$firstName $lastName".trim(),
+            musicName: "Song name goes here...",
+            caption: model.caption,
+            hasTag: model.hashtag,
+          ),
 
-            SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 18.w),
-                child: Column(
-                  children: [
-                    SizedBox(height: 10.h),
-                    Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Colors.black45,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: const Icon(
-                              Icons.arrow_back_outlined,
-                              color: Colors.white,
-                              size: 18,
-                            ),
+          SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 18.w),
+              child: Column(
+                children: [
+                  SizedBox(height: 10.h),
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.black45,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(
+                            Icons.arrow_back_outlined,
+                            color: Colors.white,
+                            size: 18,
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
   }
 }

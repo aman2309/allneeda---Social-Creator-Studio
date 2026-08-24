@@ -157,8 +157,8 @@ class _VsChallengeBottomSheetState extends State<VsChallengeBottomSheet> {
 
               if (!mounted) return;
 
-              final ChallengeController controller =
-                  context.read<ChallengeController>();
+              final ChallengeController controller = context
+                  .read<ChallengeController>();
 
               if (success) {
                 setState(() {

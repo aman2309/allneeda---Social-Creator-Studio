@@ -210,7 +210,9 @@ class _AuthWelcomePageState extends State<AuthWelcomePage> {
                             //   // TODO: Handle Google login
                             // },
                             onPressed: () {
-                              context.read<AuthController>().googleLogin(context);
+                              context.read<AuthController>().googleLogin(
+                                context,
+                              );
                             },
                           ),
                           SocialLoginButton(
@@ -219,7 +221,9 @@ class _AuthWelcomePageState extends State<AuthWelcomePage> {
                             //   // TODO: Handle Facebook login
                             // },
                             onPressed: () {
-                              context.read<AuthController>().facebookLogin(context);
+                              context.read<AuthController>().facebookLogin(
+                                context,
+                              );
                             },
                           ),
                           // SocialLoginButton(
@@ -241,7 +245,9 @@ class _AuthWelcomePageState extends State<AuthWelcomePage> {
                             //   // TODO: Handle Twitter/X login
                             // },
                             onPressed: () {
-                              context.read<AuthController>().twitterLogin(context);
+                              context.read<AuthController>().twitterLogin(
+                                context,
+                              );
                             },
                           ),
                         ],

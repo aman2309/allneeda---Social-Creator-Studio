@@ -1305,41 +1305,44 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
           ),
         ),
         SizedBox(height: 8.h),
-        ListenableBuilder(listenable: controller, builder: (_, __) {
-          Map<String, String>? selectedItem;
+        ListenableBuilder(
+          listenable: controller,
+          builder: (_, __) {
+            Map<String, String>? selectedItem;
 
-          if (controller.selectedDuration.isNotEmpty) {
-            try {
-              selectedItem = controller.durationItems.firstWhere(
-                (e) => e["title"] == controller.selectedDuration,
-              );
-            } catch (_) {
-              selectedItem = null;
+            if (controller.selectedDuration.isNotEmpty) {
+              try {
+                selectedItem = controller.durationItems.firstWhere(
+                  (e) => e["title"] == controller.selectedDuration,
+                );
+              } catch (_) {
+                selectedItem = null;
+              }
             }
-          }
 
-          return AppDropdown<Map<String, String>>(
-            items: controller.durationItems,
+            return AppDropdown<Map<String, String>>(
+              items: controller.durationItems,
 
-            value: selectedItem,
+              value: selectedItem,
 
-            hint: "Select challenge duration",
+              hint: "Select challenge duration",
 
-            maxHeight: 260.h,
+              maxHeight: 260.h,
 
-            itemBuilder: (item) {
-              return Text(
-                item["title"] ?? "",
-                style: TextStyle(color: Colors.white, fontSize: 16.sp),
-              );
-            },
+              itemBuilder: (item) {
+                return Text(
+                  item["title"] ?? "",
+                  style: TextStyle(color: Colors.white, fontSize: 16.sp),
+                );
+              },
 
-            onChanged: (item) {
-              controller.selectDuration(item);
-              validation.clearDuration();
-            },
-          );
-        }),
+              onChanged: (item) {
+                controller.selectDuration(item);
+                validation.clearDuration();
+              },
+            );
+          },
+        ),
         ListenableBuilder(
           listenable: validation,
           builder: (_, __) {
@@ -2110,9 +2113,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                 duration: controller.selectedDurationApi.isEmpty
                     ? 0
                     : int.tryParse(
-                            controller.selectedDurationApi
-                                .split("_")
-                                .first,
+                            controller.selectedDurationApi.split("_").first,
                           ) ??
                           0,
 
@@ -2149,8 +2150,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                 children: [
                   SizedBox(height: 12.h),
                   ListenableBuilder(
-          listenable: validation,
-          builder: (_, __) {
+                    listenable: validation,
+                    builder: (_, __) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2263,16 +2264,16 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                     ),
                   ),
                   ListenableBuilder(
-          listenable: validation,
-          builder: (_, __) {
+                    listenable: validation,
+                    builder: (_, __) {
                       return ValidationText(error: validation.errors.title1);
                     },
                   ),
                   SizedBox(height: 15.h),
 
                   ListenableBuilder(
-          listenable: validation,
-          builder: (_, __) {
+                    listenable: validation,
+                    builder: (_, __) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2384,8 +2385,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                     ),
                   ),
                   ListenableBuilder(
-          listenable: validation,
-          builder: (_, __) {
+                    listenable: validation,
+                    builder: (_, __) {
                       return ValidationText(error: validation.errors.title2);
                     },
                   ),

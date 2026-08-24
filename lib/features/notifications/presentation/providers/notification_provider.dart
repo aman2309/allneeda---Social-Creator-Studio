@@ -216,12 +216,14 @@ class NotificationProvider extends ChangeNotifier {
 
     // Fire API calls in parallel
     await Future.wait(
-      unread.map((notification) => _updateNotification(
-        UpdateNotificationParams(
-          notificationId: notification.notificationId,
-          isRead: true,
+      unread.map(
+        (notification) => _updateNotification(
+          UpdateNotificationParams(
+            notificationId: notification.notificationId,
+            isRead: true,
+          ),
         ),
-      )),
+      ),
     );
   }
 

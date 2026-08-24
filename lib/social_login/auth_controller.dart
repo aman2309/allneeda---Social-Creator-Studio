@@ -242,7 +242,10 @@ class AuthController extends ChangeNotifier {
     } on GoogleSignInException catch (e) {
       print("❌ GOOGLE LOGIN ERROR => $e");
       if (context.mounted) {
-        AppSnackbar.showError(e.description ?? 'Google sign-in failed', context: context);
+        AppSnackbar.showError(
+          e.description ?? 'Google sign-in failed',
+          context: context,
+        );
       }
     } catch (e, stack) {
       print("❌ GOOGLE LOGIN ERROR => $e");
@@ -272,7 +275,10 @@ class AuthController extends ChangeNotifier {
         print("❌ Facebook email missing");
 
         if (context.mounted) {
-          AppSnackbar.showError("Facebook email not available", context: context);
+          AppSnackbar.showError(
+            "Facebook email not available",
+            context: context,
+          );
         }
         return;
       }

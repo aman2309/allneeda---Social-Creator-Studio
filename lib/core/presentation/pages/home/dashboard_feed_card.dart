@@ -205,8 +205,8 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         item1: reel.vsItem1!,
         item2: reel.vsItem2!,
         onSubmit: (index) async {
-          final ChallengeController controller =
-              context.read<ChallengeController>();
+          final ChallengeController controller = context
+              .read<ChallengeController>();
 
           return await controller.voteVsChallenge(
             challengeId: widget.data.realPostId ?? 0,

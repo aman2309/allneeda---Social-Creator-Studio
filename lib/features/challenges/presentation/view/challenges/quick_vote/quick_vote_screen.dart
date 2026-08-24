@@ -244,269 +244,274 @@ class _QuickVoteScreenState extends State<QuickVoteScreen> {
         child: ListenableBuilder(
           listenable: controller,
           builder: (context, _) {
-          return SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 18.w),
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 18.w),
 
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 18.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 18.h),
 
-                // QuickVoteHeader(),
-                QuickVoteHeader(
-                  title: "Quick Vote",
+                  // QuickVoteHeader(),
+                  QuickVoteHeader(
+                    title: "Quick Vote",
 
-                  onPreview: () {
-                    final model = ChallengePreviewModel(
-                      type: ChallengeType.quickVote,
-                      title: "Quick Vote",
+                    onPreview: () {
+                      final model = ChallengePreviewModel(
+                        type: ChallengeType.quickVote,
+                        title: "Quick Vote",
 
-                      image: controller.coverImage,
+                        image: controller.coverImage,
 
-                      question: questionController.text,
+                        question: questionController.text,
 
-                      caption: captionController.text,
+                        caption: captionController.text,
 
-                      hashtag: hashtagController.text,
+                        hashtag: hashtagController.text,
 
-                      options: optionControllers
-                          .where((e) => e.text.trim().isNotEmpty)
-                          .map((e) => e.text.trim())
-                          .toList(),
-                    );
-
-                    context.read<ChallengePreviewController>().setPreview(model);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ChallengePreviewScreen(),
-                      ),
-                    );
-                  },
-
-                  onMusicTap: () {
-                    // Music
-                  },
-                  onClose: () => Navigator.pop(context),
-                ),
-                SizedBox(height: 24.h),
-
-                UploadImageCard(
-                  imageFile: controller.selectedImage,
-                  imageUrl: controller.coverImage,
-                  isUploading: controller.isUploadingImage,
-                  onTap: _selectImage,
-                  onRemove: () {
-                    controller.selectedImage = null;
-                    controller.coverImage = "";
-                    validation.clearImage();
-                    setState(() {});
-                  },
-                ),
-                ListenableBuilder(
-                  listenable: validation,
-                  builder: (_, __) {
-                    return ValidationText(error: validation.errors.image);
-                  },
-                ),
-
-                SizedBox(height: 22.h),
-
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: "Ask a question",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-
-                      TextSpan(
-                        text: " *",
-                        style: TextStyle(color: Colors.red, fontSize: 16.sp),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 10.h),
-                TextField(
-                  controller: questionController,
-                  maxLength: 100,
-                  maxLines: null,
-                  buildCounter:
-                      (
-                        BuildContext context, {
-                        required int currentLength,
-                        required bool isFocused,
-                        required int? maxLength,
-                      }) {
-                        return Text(
-                          "$currentLength/$maxLength",
-                          style: TextStyle(color: Colors.grey, fontSize: 12.sp),
-                        );
-                      },
-                  onChanged: (_) {
-                    validation.clearQuestion();
-                  },
-
-                  style: const TextStyle(color: Colors.white),
-
-                  decoration: InputDecoration(
-                    // errorText: validation.errors.question,
-                    hintText: "Enter your question here",
-                    hintStyle: const TextStyle(color: Color(0xff7A7A7A)),
-                    filled: true,
-                    fillColor: const Color(0xff181818),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 16.h,
-                    ),
-
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14.r),
-
-                      borderSide: const BorderSide(color: Color(0xff2C2C2C)),
-                    ),
-
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14.r),
-
-                      borderSide: const BorderSide(color: Colors.white24),
-                    ),
-                  ),
-                ),
-                ListenableBuilder(
-                  listenable: validation,
-                  builder: (_, __) {
-                    return ValidationText(error: validation.errors.question);
-                  },
-                ),
-
-                SizedBox(height: 22.h),
-
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: "Options",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-
-                      TextSpan(
-                        text: " *",
-                        style: TextStyle(color: Colors.red, fontSize: 16.sp),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 12.h),
-                ListenableBuilder(
-                  listenable: validation,
-                  builder: (_, __) {
-                    return OptionsSection(
-                      controllers: optionControllers,
-                      optionError: validation.errors.option,
-                      onOptionChanged: validation.clearOption,
-                      onAdd: () {
-                        setState(() {
-                          optionControllers.add(TextEditingController());
-                        });
-
-                        validation.clearOption();
-                      },
-
-                      onRemove: (index) {
-                        setState(() {
-                          optionControllers[index].dispose();
-                          optionControllers.removeAt(index);
-                        });
-
-                        validation.clearOption();
-                      },
-                    );
-                  },
-                ),
-                ListenableBuilder(
-                  listenable: validation,
-                  builder: (_, __) {
-                    return ValidationText(error: validation.errors.option);
-                  },
-                ),
-                SizedBox(height: 26.h),
-
-                ListenableBuilder(
-                  listenable: validation,
-                  builder: (_, __) {
-                    return CaptionSection(
-                      captionController: captionController,
-                      hashtagController: hashtagController,
-                      captionError: validation.errors.caption,
-                      onCaptionChanged: validation.clearCaption,
-                      onHashtagChanged: () {},
-                    );
-                  },
-                ),
-
-                SizedBox(height: 34.h),
-
-                ListenableBuilder(
-                  listenable: controller,
-                  builder: (_, __) => QuickVoteBottomButtons(
-                    isDraftLoading: controller.isDraftLoading,
-                    isPostLoading: controller.isPostLoading,
-                    onDraft: () async {
-                      FocusScope.of(context).unfocus();
-
-                      if (!_validateDraft()) {
-                        return;
-                      }
-
-                      final options = optionControllers
-                          .where((e) => e.text.trim().isNotEmpty)
-                          .map((e) => OptionRequest(text: e.text.trim()))
-                          .toList();
-
-                      final request = CreateChallengeRequest(
-                        challengeType: "QuickVote",
-                        question: questionController.text.trim(),
-                        coverImage: controller.coverImage,
-                        options: options,
-                        allowMultipleAnswers: false,
-                        caption: captionController.text.trim(),
-                        hashtag: hashtagController.text.trim(),
-                        privacy: "everyone",
-                        allowComments: true,
-                        allowReuse: true,
-                        aiGeneratedContent: false,
-                        challengeCategory: "trending",
-
-                        isDraft: true,
+                        options: optionControllers
+                            .where((e) => e.text.trim().isNotEmpty)
+                            .map((e) => e.text.trim())
+                            .toList(),
                       );
 
-                      final success = await controller.createChallenge(
-                        request,
-                        isDraft: true,
+                      context.read<ChallengePreviewController>().setPreview(
+                        model,
                       );
-
-                      if (success) {
-                        Navigator.pop(context);
-                      }
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ChallengePreviewScreen(),
+                        ),
+                      );
                     },
-                    onPost: _submitQuickVote,
-                  ),
-                ),
 
-                SizedBox(height: 30.h),
-              ],
-            ),
-          );
+                    onMusicTap: () {
+                      // Music
+                    },
+                    onClose: () => Navigator.pop(context),
+                  ),
+                  SizedBox(height: 24.h),
+
+                  UploadImageCard(
+                    imageFile: controller.selectedImage,
+                    imageUrl: controller.coverImage,
+                    isUploading: controller.isUploadingImage,
+                    onTap: _selectImage,
+                    onRemove: () {
+                      controller.selectedImage = null;
+                      controller.coverImage = "";
+                      validation.clearImage();
+                      setState(() {});
+                    },
+                  ),
+                  ListenableBuilder(
+                    listenable: validation,
+                    builder: (_, __) {
+                      return ValidationText(error: validation.errors.image);
+                    },
+                  ),
+
+                  SizedBox(height: 22.h),
+
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "Ask a question",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+
+                        TextSpan(
+                          text: " *",
+                          style: TextStyle(color: Colors.red, fontSize: 16.sp),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 10.h),
+                  TextField(
+                    controller: questionController,
+                    maxLength: 100,
+                    maxLines: null,
+                    buildCounter:
+                        (
+                          BuildContext context, {
+                          required int currentLength,
+                          required bool isFocused,
+                          required int? maxLength,
+                        }) {
+                          return Text(
+                            "$currentLength/$maxLength",
+                            style: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 12.sp,
+                            ),
+                          );
+                        },
+                    onChanged: (_) {
+                      validation.clearQuestion();
+                    },
+
+                    style: const TextStyle(color: Colors.white),
+
+                    decoration: InputDecoration(
+                      // errorText: validation.errors.question,
+                      hintText: "Enter your question here",
+                      hintStyle: const TextStyle(color: Color(0xff7A7A7A)),
+                      filled: true,
+                      fillColor: const Color(0xff181818),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 16.h,
+                      ),
+
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14.r),
+
+                        borderSide: const BorderSide(color: Color(0xff2C2C2C)),
+                      ),
+
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14.r),
+
+                        borderSide: const BorderSide(color: Colors.white24),
+                      ),
+                    ),
+                  ),
+                  ListenableBuilder(
+                    listenable: validation,
+                    builder: (_, __) {
+                      return ValidationText(error: validation.errors.question);
+                    },
+                  ),
+
+                  SizedBox(height: 22.h),
+
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "Options",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+
+                        TextSpan(
+                          text: " *",
+                          style: TextStyle(color: Colors.red, fontSize: 16.sp),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+                  ListenableBuilder(
+                    listenable: validation,
+                    builder: (_, __) {
+                      return OptionsSection(
+                        controllers: optionControllers,
+                        optionError: validation.errors.option,
+                        onOptionChanged: validation.clearOption,
+                        onAdd: () {
+                          setState(() {
+                            optionControllers.add(TextEditingController());
+                          });
+
+                          validation.clearOption();
+                        },
+
+                        onRemove: (index) {
+                          setState(() {
+                            optionControllers[index].dispose();
+                            optionControllers.removeAt(index);
+                          });
+
+                          validation.clearOption();
+                        },
+                      );
+                    },
+                  ),
+                  ListenableBuilder(
+                    listenable: validation,
+                    builder: (_, __) {
+                      return ValidationText(error: validation.errors.option);
+                    },
+                  ),
+                  SizedBox(height: 26.h),
+
+                  ListenableBuilder(
+                    listenable: validation,
+                    builder: (_, __) {
+                      return CaptionSection(
+                        captionController: captionController,
+                        hashtagController: hashtagController,
+                        captionError: validation.errors.caption,
+                        onCaptionChanged: validation.clearCaption,
+                        onHashtagChanged: () {},
+                      );
+                    },
+                  ),
+
+                  SizedBox(height: 34.h),
+
+                  ListenableBuilder(
+                    listenable: controller,
+                    builder: (_, __) => QuickVoteBottomButtons(
+                      isDraftLoading: controller.isDraftLoading,
+                      isPostLoading: controller.isPostLoading,
+                      onDraft: () async {
+                        FocusScope.of(context).unfocus();
+
+                        if (!_validateDraft()) {
+                          return;
+                        }
+
+                        final options = optionControllers
+                            .where((e) => e.text.trim().isNotEmpty)
+                            .map((e) => OptionRequest(text: e.text.trim()))
+                            .toList();
+
+                        final request = CreateChallengeRequest(
+                          challengeType: "QuickVote",
+                          question: questionController.text.trim(),
+                          coverImage: controller.coverImage,
+                          options: options,
+                          allowMultipleAnswers: false,
+                          caption: captionController.text.trim(),
+                          hashtag: hashtagController.text.trim(),
+                          privacy: "everyone",
+                          allowComments: true,
+                          allowReuse: true,
+                          aiGeneratedContent: false,
+                          challengeCategory: "trending",
+
+                          isDraft: true,
+                        );
+
+                        final success = await controller.createChallenge(
+                          request,
+                          isDraft: true,
+                        );
+
+                        if (success) {
+                          Navigator.pop(context);
+                        }
+                      },
+                      onPost: _submitQuickVote,
+                    ),
+                  ),
+
+                  SizedBox(height: 30.h),
+                ],
+              ),
+            );
           },
         ),
       ),
