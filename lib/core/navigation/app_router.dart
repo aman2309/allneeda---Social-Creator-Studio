@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/features/allneeda_studio/presentation/pages/allneeda_studio_page.dart';
 import 'package:mr_amani_customer_app/features/auth/presentation/auth/auth_welcome_page.dart';
 import 'package:mr_amani_customer_app/features/auth/presentation/auth/change_password_page.dart';
 import 'package:mr_amani_customer_app/features/auth/presentation/auth/change_password_new_password_page.dart';
@@ -132,9 +133,6 @@ import 'package:mr_amani_customer_app/features/social_profile/presentation/pages
 import 'package:mr_amani_customer_app/features/social_profile/presentation/pages/social_professional_profile_setup_page.dart';
 import 'package:mr_amani_customer_app/features/social_profile/presentation/pages/social_profile_edit_page.dart';
 import 'package:mr_amani_customer_app/features/social_profile/presentation/pages/social_insight_analytics_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/studio/allneeda_studio_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/studio/studio_settings_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/studio/studio_currency_page.dart';
 import 'package:mr_amani_customer_app/features/support/presentation/pages/social_contact_us_page.dart';
 import 'package:mr_amani_customer_app/features/support/presentation/pages/social_help_feedback_page.dart';
 import 'package:mr_amani_customer_app/features/social_profile/presentation/pages/social_change_dob_camera_page.dart';
@@ -415,17 +413,6 @@ class AppRouter {
         name: 'allneedaMarketingHub',
         builder: (context, state) => const AllneedaMarketingHubPage(),
       ),
-      GoRoute(
-        path: AppRoutes.studioSettings,
-        name: 'studioSettings',
-        builder: (context, state) => const StudioSettingsPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.studioCurrency,
-        name: 'studioCurrency',
-        builder: (context, state) => const StudioCurrencyPage(),
-      ),
-
       GoRoute(
         path: AppRoutes.socialNavigation,
         name: 'socialNavigation',
