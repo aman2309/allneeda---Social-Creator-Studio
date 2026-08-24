@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../../../core/error/failures.dart';
 import '../../../../core/utils/token_storage.dart';
@@ -90,6 +91,8 @@ class ChatProvider extends ChangeNotifier {
   final Set<int> _sendingConversationIds = {};
   final Set<int> _joinedConversationIds = {};
   bool _listenersReady = false;
+  bool _pendingNotify = false;
+  bool _disposed = false;
 
   StreamSubscription<ChatMessage>? _messageSub;
   StreamSubscription<Map<String, dynamic>>? _conversationUpdatedSub;
@@ -232,26 +235,32 @@ class ChatProvider extends ChangeNotifier {
     _listenersReady = true;
 
     _connectionSub = _repository.connectionStatus().listen((connected) {
-      print('[CHAT_PROVIDER] Socket connection status: $connected');
+      if (kDebugMode) {
+        debugPrint('[CHAT_PROVIDER] Socket connection status: $connected');
+      }
       _isConnected = connected;
       _isConnecting = false;
       if (connected) {
-        print(
-          '[CHAT_PROVIDER] Re-joining ${_joinedConversationIds.length} active rooms',
-        );
+        if (kDebugMode) {
+          debugPrint(
+            '[CHAT_PROVIDER] Re-joining ${_joinedConversationIds.length} active rooms',
+          );
+        }
         for (final id in _joinedConversationIds) {
           unawaited(_manageChatConversation.join(id));
         }
       }
-      notifyListeners();
+      _scheduleNotify();
     });
 
     _messageSub = _repository.receiveMessage().listen((message) {
-      print(
-        '[CHAT_PROVIDER] Received message: ${message.chatId} for conv: ${message.conversationId}',
-      );
+      if (kDebugMode) {
+        debugPrint(
+          '[CHAT_PROVIDER] Received message: ${message.chatId} for conv: ${message.conversationId}',
+        );
+      }
       _appendMessage(message);
-      notifyListeners();
+      _scheduleNotify();
     });
 
     _conversationUpdatedSub = _repository.conversationUpdated().listen((data) {
@@ -271,8 +280,6 @@ class ChatProvider extends ChangeNotifier {
         lastMessage = parsed.conversationId == 0
             ? parsed.copyWith(conversationId: conversationId)
             : parsed;
-        // Inbox update triggers metadata refresh but we don't append to message list here
-        // to avoid duplication with the dedicated 'message:new' stream.
       }
       if (index < 0) {
         unawaited(loadConversations());
@@ -285,7 +292,7 @@ class ChatProvider extends ChangeNotifier {
         unreadCount: _asInt(data['unreadCount']) ?? existing.unreadCount,
       );
       _sortConversations();
-      notifyListeners();
+      _scheduleNotify();
     });
 
     _typingSub = _repository.userTyping().listen((data) {
@@ -293,7 +300,7 @@ class ChatProvider extends ChangeNotifier {
       if (conversationId == null) return;
       _typingByConversationId[conversationId] =
           data['isTyping'] as bool? ?? false;
-      notifyListeners();
+      _scheduleNotify();
     });
 
     _messageDeletedSub = _repository.messageDeleted().listen((data) {
@@ -304,7 +311,7 @@ class ChatProvider extends ChangeNotifier {
       final index = messages?.indexWhere((item) => item.chatId == messageId);
       if (messages != null && index != null && index >= 0) {
         messages[index] = messages[index].copyWith(isDeleted: true);
-        notifyListeners();
+        _scheduleNotify();
       }
     });
 
@@ -344,7 +351,7 @@ class ChatProvider extends ChangeNotifier {
               );
             }
           }
-          notifyListeners();
+          _scheduleNotify();
         }
       }
     });
@@ -359,7 +366,7 @@ class ChatProvider extends ChangeNotifier {
       } else {
         _messageReactions[messageId] = emoji;
       }
-      notifyListeners();
+      _scheduleNotify();
     });
 
     _readAckSub = _repository.readAcknowledged().listen((data) {
@@ -389,7 +396,7 @@ class ChatProvider extends ChangeNotifier {
               );
             }
           }
-          notifyListeners();
+          _scheduleNotify();
         }
       } else if (messageId != null) {
         final targetConvId = _findConversationIdForMessage(messageId);
@@ -411,7 +418,7 @@ class ChatProvider extends ChangeNotifier {
       _messagesByConversationId.remove(id);
       _historyPageByConversationId.remove(id);
       _hasOlderHistoryByConversationId.remove(id);
-      notifyListeners();
+      _scheduleNotify();
     });
 
     _roleChangedSub = _repository.memberRoleChanged().listen((data) {
@@ -449,7 +456,7 @@ class ChatProvider extends ChangeNotifier {
         isAdmin: userId == _currentUserId ? isAdmin : existing.isAdmin,
         isOwner: userId == _currentUserId ? isOwner : existing.isOwner,
       );
-      notifyListeners();
+      _scheduleNotify();
     });
 
     _metadataUpdatedSub = _repository.groupMetadataUpdated().listen((data) {
@@ -470,12 +477,12 @@ class ChatProvider extends ChangeNotifier {
         groupDescription:
             data['groupDescription']?.toString() ?? data['description'],
       );
-      notifyListeners();
+      _scheduleNotify();
     });
 
     _errorsSub = _repository.errors().listen((message) {
       _error = NetworkFailure(message: message);
-      notifyListeners();
+      _scheduleNotify();
     });
   }
 
@@ -1163,8 +1170,10 @@ class ChatProvider extends ChangeNotifier {
       notifyListeners();
     }
     final result = await _manageChatConversation.markRead(conversationId);
-    result.fold((failure) => _error = failure, (_) {});
-    notifyListeners();
+    result.fold((failure) {
+      _error = failure;
+      notifyListeners();
+    }, (_) {});
   }
 
   Future<bool> setConversationMuted(int conversationId, bool muted) async {
@@ -1483,7 +1492,7 @@ class ChatProvider extends ChangeNotifier {
           ? {...m.readUserIds, ...readUserIds}.toList()
           : m.readUserIds,
     );
-    notifyListeners();
+    _scheduleNotify();
   }
 
   int? _findConversationIdForMessage(int messageId) {
@@ -1501,8 +1510,19 @@ class ChatProvider extends ChangeNotifier {
     return int.tryParse(value?.toString() ?? '');
   }
 
+  void _scheduleNotify() {
+    if (_pendingNotify) return;
+    _pendingNotify = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _pendingNotify = false;
+      if (_disposed) return;
+      notifyListeners();
+    });
+  }
+
   @override
   void dispose() {
+    _disposed = true;
     _messageSub?.cancel();
     _conversationUpdatedSub?.cancel();
     _typingSub?.cancel();

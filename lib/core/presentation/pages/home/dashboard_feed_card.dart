@@ -168,9 +168,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
           question: widget.data.question ?? "",
           options: _quickVoteOptions,
           onSubmit: (index) async {
-            final controller = Get.isRegistered<ChallengeController>()
-                ? Get.find<ChallengeController>()
-                : Get.put(ChallengeController());
+            final controller = context.read<ChallengeController>();
 
             final success = await controller.voteChallenge(
               challengeId: widget.data.realPostId ?? 0,
@@ -207,10 +205,8 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
         item1: reel.vsItem1!,
         item2: reel.vsItem2!,
         onSubmit: (index) async {
-          final ChallengeController controller =
-              Get.isRegistered<ChallengeController>()
-              ? Get.find<ChallengeController>()
-              : Get.put(ChallengeController());
+          final ChallengeController controller = context
+              .read<ChallengeController>();
 
           return await controller.voteVsChallenge(
             challengeId: widget.data.realPostId ?? 0,
@@ -233,9 +229,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
   }
 
   Future<void> _submitRating(int rating) async {
-    final controller = Get.isRegistered<ChallengeController>()
-        ? Get.find<ChallengeController>()
-        : Get.put(ChallengeController());
+    final controller = context.read<ChallengeController>();
 
     await controller.voteRatingChallenge(
       challengeId: widget.data.realPostId ?? 0,
@@ -280,9 +274,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       builder: (_) {
         return TextReplyBottomSheet(
           onSubmit: (text) async {
-            final controller = Get.isRegistered<ChallengeController>()
-                ? Get.find<ChallengeController>()
-                : Get.put(ChallengeController());
+            final controller = context.read<ChallengeController>();
 
             final success = await controller.replyChallenge(
               challengeId: widget.data.realPostId ?? 0,
@@ -314,9 +306,7 @@ class DashboardFeedCardState extends State<DashboardFeedCard>
       builder: (_) {
         return MediaReplyBottomSheet(
           onSubmit: (file, type) async {
-            final controller = Get.isRegistered<ChallengeController>()
-                ? Get.find<ChallengeController>()
-                : Get.put(ChallengeController());
+            final controller = context.read<ChallengeController>();
 
             final mediaUrl = await controller.uploadImage(file);
 

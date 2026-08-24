@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart' hide State;
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -10,16 +9,17 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/error/failures.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/models/social_create_models.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_image_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/models/social_create_models.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/effects_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/entities/uploaded_file.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/usecases/upload_file.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/repositories/social_reel_repository.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/create_story.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import 'package:video_player/video_player.dart';
 
 /// Page for creating a post with AR effect
 class SocialArEffectPostPage extends StatefulWidget {

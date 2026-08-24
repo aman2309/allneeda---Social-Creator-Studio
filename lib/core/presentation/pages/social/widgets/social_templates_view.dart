@@ -1,10 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
@@ -39,12 +37,13 @@ class SocialTemplatesView extends StatefulWidget {
 }
 
 class _SocialTemplatesViewState extends State<SocialTemplatesView> {
-  final controller = Get.put(TemplateController());
+  late final TemplateController controller;
 
   int selectedIndex = 0;
   @override
   void initState() {
     super.initState();
+    controller = context.read<TemplateController>();
     controller.fetchTemplates("");
   }
 
@@ -116,24 +115,27 @@ class _SocialTemplatesViewState extends State<SocialTemplatesView> {
             SizedBox(height: 10.h),
 
             Expanded(
-              child: Obx(() {
-                print("🎯 BUILD CALLED: ${controller.templates.length}");
+              child: ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) {
+                  print("🎯 BUILD CALLED: ${controller.templates.length}");
 
-                if (controller.isLoading.value) {
-                  return Center(child: CircularProgressIndicator());
-                }
+                  if (controller.isLoading) {
+                    return Center(child: CircularProgressIndicator());
+                  }
 
-                if (controller.templates.isEmpty) {
-                  return Center(
-                    child: Text(
-                      "No Data Found",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  );
-                }
+                  if (controller.templates.isEmpty) {
+                    return Center(
+                      child: Text(
+                        "No Data Found",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }
 
-                return _TemplateGrid(templates: controller.templates);
-              }),
+                  return _TemplateGrid(templates: controller.templates);
+                },
+              ),
             ),
 
             Padding(
@@ -475,7 +477,7 @@ class _TemplatePreviewBottomSheetState
     super.dispose();
   }
 
-  final controller = Get.find<TemplateController>();
+  TemplateController get controller => context.read<TemplateController>();
 
   @override
   Widget build(BuildContext context) {
@@ -701,22 +703,25 @@ class _TemplatePreviewBottomSheetState
                               //     size: 24.w,
                               //   ),
                               // ),
-                              Obx(() {
-                                return GestureDetector(
-                                  onTap: () {
-                                    controller.toggleSave(widget.template);
-                                  },
-                                  child: Icon(
-                                    widget.template.userIds.contains(
-                                          controller.currentUserId,
-                                        )
-                                        ? Icons.bookmark
-                                        : Icons.bookmark_border,
-                                    color: Colors.white,
-                                    size: 24.w,
-                                  ),
-                                );
-                              }),
+                              ListenableBuilder(
+                                listenable: context.watch<TemplateController>(),
+                                builder: (_, __) {
+                                  return GestureDetector(
+                                    onTap: () {
+                                      controller.toggleSave(widget.template);
+                                    },
+                                    child: Icon(
+                                      widget.template.userIds.contains(
+                                            controller.currentUserId,
+                                          )
+                                          ? Icons.bookmark
+                                          : Icons.bookmark_border,
+                                      color: Colors.white,
+                                      size: 24.w,
+                                    ),
+                                  );
+                                },
+                              ),
                             ],
                           ),
                           SizedBox(height: 6.h),
@@ -845,8 +850,8 @@ class _TemplatePreviewBottomSheetState
                                 //   );
                                 // },
                                 onPressed: () async {
-                                  final controller =
-                                      Get.find<TemplateController>();
+                                  final controller = context
+                                      .read<TemplateController>();
 
                                   /// 🔥 API CALL
                                   await controller.useTemplate(

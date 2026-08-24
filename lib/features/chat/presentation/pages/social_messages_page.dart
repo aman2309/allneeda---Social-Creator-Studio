@@ -7,12 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
-
-import 'package:mr_amani_customer_app/features/chat/domain/entities/chat_conversation.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/providers/chat_provider.dart';
-import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
-import 'package:mr_amani_customer_app/features/user_profile/domain/usecases/get_user_profile_by_id.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
@@ -23,6 +17,13 @@ import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/shimmer_list_loader.dart';
 import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import 'package:mr_amani_customer_app/features/chat/domain/entities/chat_conversation.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/providers/chat_provider.dart';
+import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/domain/usecases/get_user_profile_by_id.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../core/constants/app_assets.dart';
 import '../widgets/chat_profile_image.dart';
 import 'social_chat_detail_page.dart' show SocialChatDetailArgs;
 import 'social_contact_info_page.dart' show CreateGroupBottomSheet;
@@ -278,10 +279,10 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
 
   Widget _buildMessagesList(
     AppLocalizations localizations,
-    ChatProvider provider,
+    _ChatListState state,
   ) {
     final filteredMessages = _convertConversationsToMessageData(
-      provider.conversations,
+      state.conversations,
       localizations,
     );
     const showSuggestions = true;
@@ -337,9 +338,7 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
         },
         separatorBuilder: (_, __) => SizedBox(height: 18.h),
         itemCount:
-            filteredMessages.length +
-            (1) +
-            (provider.isLoadingMoreConversations ? 1 : 0),
+            filteredMessages.length + (1) + (state.isLoadingMore ? 1 : 0),
       ),
     );
   }
@@ -389,46 +388,57 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
 
-    final content = Consumer<ChatProvider>(
-      builder: (context, provider, _) {
+    Widget header;
+    if (!widget.embedded) {
+      header = _HeaderSection(
+        controller: _searchController,
+        title: localizations.translate('socialInboxTitle') ?? 'Inbox',
+        searchPlaceholder:
+            localizations.translate('socialSearchPlaceholder') ?? 'Search',
+        onCameraPressed: _openCamera,
+        onAddPressed: () => _openAddOptions(context),
+        showSettingsIcon: true,
+      );
+    } else {
+      header = Padding(
+        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0.h),
+        child: Row(
+          children: [
+            Expanded(
+              child: _SearchField(
+                _searchController,
+                localizations.translate('socialSearchPlaceholder') ?? 'Search',
+              ),
+            ),
+            SizedBox(width: 8.w),
+            _CircleActionButton(
+              assetPath: AppAssets.inboxAddUser,
+              onPressed: () => _openCreateGroup(context),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final body = Selector<ChatProvider, _ChatListState>(
+      selector: (_, provider) => _ChatListState(
+        error: provider.error,
+        conversations: provider.conversations,
+        hasLoaded: provider.hasLoadedConversations,
+        isLoading: provider.isLoadingConversations,
+        isLoadingMore: provider.isLoadingMoreConversations,
+        isConnecting: provider.isConnecting,
+        isConnected: provider.isConnected,
+      ),
+      shouldRebuild: (prev, next) => prev != next,
+      builder: (context, state, _) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (!widget.embedded)
-              _HeaderSection(
-                controller: _searchController,
-                title: localizations.translate('socialInboxTitle') ?? 'Inbox',
-                searchPlaceholder:
-                    localizations.translate('socialSearchPlaceholder') ??
-                    'Search',
-                onCameraPressed: _openCamera,
-                onAddPressed: () => _openAddOptions(context),
-                showSettingsIcon: true,
-              )
-            else
-              Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _SearchField(
-                        _searchController,
-                        localizations.translate('socialSearchPlaceholder') ??
-                            'Search',
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    _CircleActionButton(
-                      icon: Icons.group_add_outlined,
-                      onPressed: () => _openCreateGroup(context),
-                    ),
-                  ],
-                ),
-              ),
-            if (provider.error != null &&
-                provider.conversations.isEmpty &&
-                provider.hasLoadedConversations &&
-                !provider.isLoadingConversations)
+            if (state.error != null &&
+                state.conversations.isEmpty &&
+                state.hasLoaded &&
+                !state.isLoading)
               Expanded(
                 child: Center(
                   child: Column(
@@ -441,7 +451,7 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
                       ),
                       SizedBox(height: 12.h),
                       Text(
-                        provider.error!.message ?? 'Unable to load messages',
+                        state.error!.message ?? 'Unable to load messages',
                         textAlign: TextAlign.center,
                         style: AppTypography.bodyMedium.copyWith(
                           color: Colors.white70,
@@ -453,13 +463,12 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
                 ),
               )
             else ...[
-              if (provider.isConnecting && !provider.isConnected)
+              if (state.isConnecting && !state.isConnected)
                 const Padding(
                   padding: EdgeInsets.only(top: 8),
                   child: Center(child: ThemedLoader.small()),
                 ),
-              if (provider.isLoadingConversations &&
-                  provider.conversations.isEmpty)
+              if (state.isLoading && state.conversations.isEmpty)
                 const Expanded(
                   child: ShimmerListLoader(
                     itemCount: 8,
@@ -468,11 +477,19 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
                   ),
                 )
               else
-                Expanded(child: _buildMessagesList(localizations, provider)),
+                Expanded(child: _buildMessagesList(localizations, state)),
             ],
           ],
         );
       },
+    );
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        header,
+        Expanded(child: body),
+      ],
     );
 
     if (widget.embedded) return content;
@@ -555,8 +572,8 @@ class _SearchField extends StatelessWidget {
     return Container(
       height: 48.h,
       decoration: BoxDecoration(
-        color: const Color(0xFF171717),
-        borderRadius: BorderRadius.circular(10.r),
+        color: AppColors.borderDark1,
+        borderRadius: BorderRadius.circular(16.r),
       ),
       padding: EdgeInsets.symmetric(horizontal: 12.w),
       child: Center(
@@ -566,8 +583,20 @@ class _SearchField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: placeholder,
             hintStyle: GoogleFonts.sora(fontSize: 14.sp, color: Colors.white38),
-            prefixIcon: Icon(Icons.search, color: Colors.white, size: 20.w),
-            prefixIconConstraints: BoxConstraints(minWidth: 32.w),
+            prefixIcon: Padding(
+              padding: EdgeInsets.all(12.w),
+              child: Image.asset(
+                AppAssets.inboxSearch,
+                width: 20.w,
+                height: 20.w,
+                fit: BoxFit.contain,
+              ),
+            ),
+            prefixIconConstraints: BoxConstraints(
+              minWidth: 44.w,
+              minHeight: 44.w,
+            ),
+            contentPadding: EdgeInsets.symmetric(vertical: 12.h),
             border: InputBorder.none,
             errorBorder: InputBorder.none,
             focusedBorder: InputBorder.none,
@@ -582,9 +611,14 @@ class _SearchField extends StatelessWidget {
 }
 
 class _CircleActionButton extends StatelessWidget {
-  const _CircleActionButton({required this.icon, required this.onPressed});
+  const _CircleActionButton({
+    this.icon,
+    this.assetPath,
+    required this.onPressed,
+  }) : assert(icon != null || assetPath != null);
 
-  final IconData icon;
+  final IconData? icon;
+  final String? assetPath;
   final VoidCallback onPressed;
 
   @override
@@ -595,10 +629,19 @@ class _CircleActionButton extends StatelessWidget {
         width: 48.w,
         height: 48.w,
         decoration: BoxDecoration(
-          color: const Color(0xFF171717),
-          borderRadius: BorderRadius.circular(10.r),
+          color: Colors.black,
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: AppColors.borderDark1, width: 1.5),
         ),
-        child: Icon(icon, size: 22.w, color: Colors.white),
+        alignment: Alignment.center,
+        child: assetPath != null
+            ? Image.asset(
+                assetPath!,
+                width: 22.w,
+                height: 22.w,
+                fit: BoxFit.contain,
+              )
+            : Icon(icon, size: 22.w, color: Colors.white),
       ),
     );
   }
@@ -619,9 +662,11 @@ class _MessageTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12.r),
+      borderRadius: BorderRadius.circular(18.r),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
+        width: double.infinity,
+        constraints: BoxConstraints(minHeight: 92.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         decoration: BoxDecoration(
           color: const Color(0xFF111111),
           borderRadius: BorderRadius.circular(12.r),
@@ -629,52 +674,63 @@ class _MessageTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            // Avatar
             _Avatar(data: data),
-            SizedBox(width: 14.w),
+
+            SizedBox(width: 16.w),
+
+            // Name + Time + Message + Unread
             Expanded(
-              child: Row(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
                           data.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.sora(
-                            fontSize: 15.sp,
+                            fontSize: 17.sp,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
                           ),
                         ),
-                        SizedBox(height: 5.h),
-                        Text(
+                      ),
+                      SizedBox(width: 8.w),
+                      Text(
+                        timeLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.sora(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.white.withValues(alpha: 0.65),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 6.h),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
                           data.subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.sora(
-                            fontSize: 12.sp,
-                            color: Colors.white54,
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.white.withValues(alpha: 0.65),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        timeLabel,
-                        style: GoogleFonts.sora(
-                          fontSize: 11.sp,
-                          color: Colors.white54,
-                        ),
                       ),
-                      SizedBox(height: 7.h),
-                      if (data.unreadCount > 0)
+                      if (data.unreadCount > 0) ...[
+                        SizedBox(width: 8.w),
                         _UnreadBubble(count: data.unreadCount),
+                      ],
                     ],
                   ),
                 ],
@@ -694,14 +750,53 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChatProfileImage(
-      source: data.avatarAsset,
-      displayName: data.name,
-      width: 56.w,
-      height: 56.w,
-      borderRadius: BorderRadius.circular(100.r),
-      backgroundColor: data.avatarBackgroundColor,
-      textColor: data.avatarTextColor ?? Colors.white,
+    final bool isOnline = data.isOnline;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // Black circular background/ring
+        Container(
+          width: 66.w,
+          height: 66.w,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.black,
+          ),
+          padding: EdgeInsets.all(2.w),
+          child: ClipOval(
+            child: Container(
+              color: Colors.black,
+              child: ChatProfileImage(
+                source: data.avatarAsset,
+                displayName: data.name,
+                width: 62.w,
+                height: 62.w,
+                borderRadius: BorderRadius.circular(100.r),
+                backgroundColor: Colors.black,
+                textColor: Colors.white,
+              ),
+            ),
+          ),
+        ),
+
+        // Online / Offline indicator
+        Positioned(
+          right: -1.w,
+          bottom: -1.w,
+          child: Container(
+            width: 17.w,
+            height: 17.w,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isOnline
+                  ? const Color(0xFF43B049)
+                  : const Color(0xFF8E8E93),
+              border: Border.all(color: const Color(0xFF111111), width: 2.5.w),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -713,21 +808,21 @@ class _UnreadBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = count > 9 ? '9+' : '$count';
     return Container(
-      width: 20.w,
-      height: 20.w,
+      constraints: BoxConstraints(minWidth: 30.w, minHeight: 30.w),
+      padding: EdgeInsets.symmetric(horizontal: 8.w),
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         color: AppColors.socialPrimaryAction,
       ),
       alignment: Alignment.center,
       child: Text(
-        label,
+        '$count',
+        textAlign: TextAlign.center,
         style: GoogleFonts.sora(
-          fontSize: 10.sp,
+          fontSize: 15.sp,
+          fontWeight: FontWeight.w500,
           color: Colors.white,
-          fontWeight: FontWeight.bold,
         ),
       ),
     );
@@ -986,6 +1081,50 @@ class _SuggestedAccount {
   final String image;
 
   String get trackingId => mongoId.isNotEmpty ? mongoId : 'user-$userId';
+}
+
+class _ChatListState {
+  const _ChatListState({
+    required this.error,
+    required this.conversations,
+    required this.hasLoaded,
+    required this.isLoading,
+    required this.isLoadingMore,
+    required this.isConnecting,
+    required this.isConnected,
+  });
+
+  final dynamic error;
+  final List<ChatConversation> conversations;
+  final bool hasLoaded;
+  final bool isLoading;
+  final bool isLoadingMore;
+  final bool isConnecting;
+  final bool isConnected;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _ChatListState &&
+          runtimeType == other.runtimeType &&
+          error == other.error &&
+          identical(conversations, other.conversations) &&
+          hasLoaded == other.hasLoaded &&
+          isLoading == other.isLoading &&
+          isLoadingMore == other.isLoadingMore &&
+          isConnecting == other.isConnecting &&
+          isConnected == other.isConnected;
+
+  @override
+  int get hashCode => Object.hash(
+    error,
+    conversations,
+    hasLoaded,
+    isLoading,
+    isLoadingMore,
+    isConnecting,
+    isConnected,
+  );
 }
 
 class _SocialMessageData {

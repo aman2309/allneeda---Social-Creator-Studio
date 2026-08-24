@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -5,28 +8,25 @@ import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/error/failures.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_detail_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_bottom_navigation_bar.dart';
 import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
+import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/core/widgets/user_initials_avatar.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_chat_detail_page.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/reel_model.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/repositories/social_reel_repository.dart';
-import 'package:mr_amani_customer_app/features/social_rooms/data/models/room_model.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
+import 'package:mr_amani_customer_app/features/social_rooms/data/models/room_model.dart';
 import 'package:mr_amani_customer_app/features/user_profile/domain/entities/user_profile.dart';
 import 'package:mr_amani_customer_app/features/user_profile/domain/usecases/get_user_profile_by_id.dart';
-import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/loader/custom_loader.dart';
 import 'package:provider/provider.dart';
-
-import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/social_bottom_navigation_bar.dart';
-
-import 'dart:async';
-import 'dart:typed_data';
+import 'package:shimmer/shimmer.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 
 class UserProfilePage extends StatefulWidget {
@@ -135,7 +135,7 @@ class _UserProfilePageState extends State<UserProfilePage>
   }
 
   Future<void> _loadMorePosts() async {
-    if (_isLoadingMore || !_hasMorePosts) return;
+    if (_isLoadingMore || _isLoadingPosts || !_hasMorePosts) return;
 
     _isLoadingMore = true;
     _currentPage++;
@@ -173,7 +173,6 @@ class _UserProfilePageState extends State<UserProfilePage>
       _isLoadingProfile = true;
       _profileError = null;
     });
-    print("User Id >>>>>>>>>>>>>>>>${widget.userId}");
 
     final result = await _getUserProfileById(widget.userId);
 
@@ -198,6 +197,7 @@ class _UserProfilePageState extends State<UserProfilePage>
   Future<void> _loadPosts() async {
     final userIdInt = int.tryParse(widget.userId);
     if (userIdInt == null) {
+      if (!mounted) return;
       setState(() {
         _isLoadingPosts = false;
         _posts = [];
@@ -547,6 +547,11 @@ class _UserProfilePageState extends State<UserProfilePage>
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
 
+    // Show a skeleton until the profile API responds; never render
+    // partial/fallback user data while loading. A background refresh
+    // (e.g. after returning from a post) keeps the loaded UI on screen.
+    final bool showProfileSkeleton = _isLoadingProfile && _profile == null;
+
     final name = _profile != null
         ? '${_profile!.firstName} ${_profile!.lastName}'.trim()
         : widget.userName;
@@ -631,15 +636,6 @@ class _UserProfilePageState extends State<UserProfilePage>
       lastName = parts.length > 1 ? parts.sublist(1).join(' ') : null;
     }
 
-    // if (_isLoadingProfile && _profile == null) {
-    //   return Scaffold(
-    //     backgroundColor: const Color(0xff111111),
-    //     body: const Center(
-    //       child: ThemedLoader(),
-    //     ),
-    //   );
-    // }
-
     if (_profileError != null && _profile == null && widget.userId.isNotEmpty) {
       return Scaffold(
         backgroundColor: const Color(0xff111111),
@@ -697,151 +693,161 @@ class _UserProfilePageState extends State<UserProfilePage>
       backgroundColor: const Color(0xff111111),
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                // controller: _scrollController,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 10.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _ProfileHeader(username: name),
-                      SizedBox(height: 24.h),
-                      _ProfileOverviewSection(
-                        profileImagePath: profileImagePath,
-                        firstName: firstName,
-                        lastName: lastName,
-                        name: name,
-                        bio: bio ?? '',
-                        persona: persona ?? '',
-                        followLabel: followLabel,
-                        unfollowLabel: unfollowLabel,
-                        messageLabel: messageLabel,
-                        isInfluencer:
-                            (_profile?.influencer != null) ||
-                            widget.isInfluencer,
-                        totalEarn:
-                            _profile?.influencer?['totalEarn']?.toString() ??
-                            widget.totalEarn,
-                        isFollowed: _isFollowed,
-                        isOwnProfile: widget.isOwnProfile,
-                        isLoading: _isFollowLoading,
-                        onFollowTap: () => _handleFollow(context),
-                        onUnfollowTap: () => _handleUnfollow(context),
-                        onMessageTap: () => _openChat(name, profileImagePath),
-                        stats: stats,
-                      ),
-                      SizedBox(height: 24.h),
-                      _ProfileTabBar(controller: _tabController),
-                      SizedBox(height: 16.h),
-                      SizedBox(
-                        height: 600.h,
-                        child: TabBarView(
-                          controller: _tabController,
+        child: showProfileSkeleton
+            ? const _ProfileSkeleton()
+            : Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      // controller: _scrollController,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 10.h),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            /// ALL POSTS
-                            _ProfileGalleryGrid(
-                              posts: _posts,
-                              isLoading: _isLoadingPosts,
-                              error: _postsError,
-                              onRetry: _loadPosts,
-                              onPostTap: (post, index) => _navigateToSinglePost(
-                                context,
-                                post,
-                                index,
-                                _posts,
+                            _ProfileHeader(username: name),
+                            SizedBox(height: 24.h),
+                            _ProfileOverviewSection(
+                              profileImagePath: profileImagePath,
+                              firstName: firstName,
+                              lastName: lastName,
+                              name: name,
+                              bio: bio ?? '',
+                              persona: persona ?? '',
+                              followLabel: followLabel,
+                              unfollowLabel: unfollowLabel,
+                              messageLabel: messageLabel,
+                              isInfluencer:
+                                  (_profile?.influencer != null) ||
+                                  widget.isInfluencer,
+                              totalEarn:
+                                  _profile?.influencer?['totalEarn']
+                                      ?.toString() ??
+                                  widget.totalEarn,
+                              isFollowed: _isFollowed,
+                              isOwnProfile: widget.isOwnProfile,
+                              isLoading: _isFollowLoading,
+                              onFollowTap: () => _handleFollow(context),
+                              onUnfollowTap: () => _handleUnfollow(context),
+                              onMessageTap: () =>
+                                  _openChat(name, profileImagePath),
+                              stats: stats,
+                            ),
+                            SizedBox(height: 24.h),
+                            _ProfileTabBar(controller: _tabController),
+                            SizedBox(height: 16.h),
+                            SizedBox(
+                              height: 600.h,
+                              child: TabBarView(
+                                controller: _tabController,
+                                children: [
+                                  /// ALL POSTS
+                                  _ProfileGalleryGrid(
+                                    posts: _posts,
+                                    isLoading: _isLoadingPosts,
+                                    error: _postsError,
+                                    onRetry: _loadPosts,
+                                    onPostTap: (post, index) =>
+                                        _navigateToSinglePost(
+                                          context,
+                                          post,
+                                          index,
+                                          _posts,
+                                        ),
+                                    controller: _scrollController,
+                                  ),
+
+                                  /// 🎥 VIDEO POSTS
+                                  _ProfileGalleryGrid(
+                                    posts: _posts
+                                        .where((p) => isVideoPost(p))
+                                        .toList(),
+                                    isLoading: _isLoadingPosts,
+                                    error: _postsError,
+                                    onRetry: _loadPosts,
+                                    onPostTap: (post, index) =>
+                                        _navigateToSinglePost(
+                                          context,
+                                          post,
+                                          index,
+                                          _posts
+                                              .where((p) => isVideoPost(p))
+                                              .toList(),
+                                        ),
+                                    controller: _scrollController,
+                                  ),
+
+                                  /// 🖼 IMAGES
+                                  _ProfileGalleryGrid(
+                                    posts: _posts
+                                        .where(
+                                          (p) =>
+                                              p.image.isNotEmpty &&
+                                              p.videoUrl.isEmpty &&
+                                              !isAudioPost(p),
+                                        )
+                                        .toList(),
+                                    isLoading: _isLoadingPosts,
+                                    error: _postsError,
+                                    onRetry: _loadPosts,
+                                    onPostTap: (post, index) =>
+                                        _navigateToSinglePost(
+                                          context,
+                                          post,
+                                          index,
+                                          _posts
+                                              .where(
+                                                (p) =>
+                                                    p.image.isNotEmpty &&
+                                                    p.videoUrl.isEmpty &&
+                                                    !isAudioPost(p),
+                                              )
+                                              .toList(),
+                                        ),
+                                    controller: _scrollController,
+                                  ),
+
+                                  /// 🎵 AUDIO
+                                  _ProfileGalleryGrid(
+                                    posts: _posts.where(isAudioPost).toList(),
+                                    isLoading: _isLoadingPosts,
+                                    error: _postsError,
+                                    onRetry: _loadPosts,
+                                    onPostTap: (post, index) =>
+                                        _navigateToSinglePost(
+                                          context,
+                                          post,
+                                          index,
+                                          _posts.where(isAudioPost).toList(),
+                                        ),
+                                    controller: _scrollController,
+                                  ),
+
+                                  /// 🟢 ROOMS
+                                  _RoomGrid(
+                                    rooms: _rooms,
+                                    isLoading: _isLoadingRooms,
+                                    error: _roomsError,
+                                  ),
+
+                                  /// 💾 SAVED (Placeholder for now as this is another user's profile)
+                                  _ProfileGalleryGrid(
+                                    posts: const [],
+                                    isLoading: false,
+                                    error: null,
+                                    controller: _scrollController,
+                                  ),
+                                ],
                               ),
-                              controller: _scrollController,
                             ),
-
-                            /// 🎥 VIDEO POSTS
-                            _ProfileGalleryGrid(
-                              posts: _posts
-                                  .where((p) => isVideoPost(p))
-                                  .toList(),
-                              isLoading: _isLoadingPosts,
-                              error: _postsError,
-                              onRetry: _loadPosts,
-                              onPostTap: (post, index) => _navigateToSinglePost(
-                                context,
-                                post,
-                                index,
-                                _posts.where((p) => isVideoPost(p)).toList(),
-                              ),
-                              controller: _scrollController,
-                            ),
-
-                            /// 🖼 IMAGES
-                            _ProfileGalleryGrid(
-                              posts: _posts
-                                  .where(
-                                    (p) =>
-                                        p.image.isNotEmpty &&
-                                        p.videoUrl.isEmpty &&
-                                        !isAudioPost(p),
-                                  )
-                                  .toList(),
-                              isLoading: _isLoadingPosts,
-                              error: _postsError,
-                              onRetry: _loadPosts,
-                              onPostTap: (post, index) => _navigateToSinglePost(
-                                context,
-                                post,
-                                index,
-                                _posts
-                                    .where(
-                                      (p) =>
-                                          p.image.isNotEmpty &&
-                                          p.videoUrl.isEmpty &&
-                                          !isAudioPost(p),
-                                    )
-                                    .toList(),
-                              ),
-                              controller: _scrollController,
-                            ),
-
-                            /// 🎵 AUDIO
-                            _ProfileGalleryGrid(
-                              posts: _posts.where(isAudioPost).toList(),
-                              isLoading: _isLoadingPosts,
-                              error: _postsError,
-                              onRetry: _loadPosts,
-                              onPostTap: (post, index) => _navigateToSinglePost(
-                                context,
-                                post,
-                                index,
-                                _posts.where(isAudioPost).toList(),
-                              ),
-                              controller: _scrollController,
-                            ),
-
-                            /// 🟢 ROOMS
-                            _RoomGrid(
-                              rooms: _rooms,
-                              isLoading: _isLoadingRooms,
-                              error: _roomsError,
-                            ),
-
-                            /// 💾 SAVED (Placeholder for now as this is another user's profile)
-                            _ProfileGalleryGrid(
-                              posts: const [],
-                              isLoading: false,
-                              error: null,
-                              controller: _scrollController,
-                            ),
+                            SizedBox(height: 20.h),
                           ],
                         ),
                       ),
-                      SizedBox(height: 20.h),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ),
-          ],
-        ),
       ),
       bottomNavigationBar: widget.isOwnProfile
           ? SocialBottomNavigationBar(
@@ -1029,6 +1035,157 @@ class _ProfileOverviewSection extends StatelessWidget {
   }
 }
 
+/// Shimmer placeholder shown while the profile API response is loading.
+///
+/// Mirrors the real layout ([_ProfileHeader] + [_ProfileOverviewSection] +
+/// tab bar + gallery grid) so the page does not jump when data arrives.
+class _ProfileSkeleton extends StatelessWidget {
+  const _ProfileSkeleton();
+
+  static const Color _baseColor = Color(0xFF232323);
+  static const Color _highlightColor = Color(0xFF373737);
+  static const Color _shapeColor = Color(0xFF2C2C2C);
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 10.h),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _shimmer(
+              child: Row(
+                children: [
+                  _box(width: 48.w, height: 48.w, radius: 12),
+                  const Spacer(),
+                  _box(width: 120.w, height: 18.h, radius: 6),
+                ],
+              ),
+            ),
+            SizedBox(height: 24.h),
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(24.w),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1A1A1A),
+                borderRadius: BorderRadius.circular(32.r),
+              ),
+              child: Column(
+                children: [
+                  _shimmer(
+                    child: Column(
+                      children: [
+                        _circle(96.w),
+                        SizedBox(height: 16.h),
+                        _box(width: 150.w, height: 16.h, radius: 6),
+                        SizedBox(height: 8.h),
+                        _box(width: 100.w, height: 12.h, radius: 6),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+                  _shimmer(
+                    child: Row(
+                      children: [
+                        for (int i = 0; i < 4; i++) ...[
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _box(width: 40.w, height: 22.h, radius: 6),
+                                SizedBox(height: 6.h),
+                                _box(width: 52.w, height: 11.h, radius: 6),
+                              ],
+                            ),
+                          ),
+                          if (i < 3)
+                            Container(
+                              width: 1.w,
+                              height: 28.h,
+                              color: Colors.white.withValues(alpha: 0.1),
+                            ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+                  _shimmer(
+                    child: Row(
+                      children: [
+                        Expanded(child: _box(height: 36.h, radius: 100)),
+                        SizedBox(width: 10.w),
+                        Expanded(child: _box(height: 36.h, radius: 100)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 24.h),
+            _shimmer(
+              child: Row(
+                children: [
+                  for (final tabWidth in [52.0, 62.0, 58.0, 48.0]) ...[
+                    _box(width: tabWidth.w, height: 18.h, radius: 6),
+                    SizedBox(width: 18.w),
+                  ],
+                ],
+              ),
+            ),
+            SizedBox(height: 16.h),
+            _shimmer(
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 8.h,
+                  crossAxisSpacing: 8.w,
+                  childAspectRatio: 0.68,
+                ),
+                itemCount: 9,
+                itemBuilder: (_, __) => _box(radius: 16),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _shimmer({required Widget child}) {
+    return Shimmer.fromColors(
+      baseColor: _baseColor,
+      highlightColor: _highlightColor,
+      child: child,
+    );
+  }
+
+  Widget _box({double? width, double? height, double radius = 8}) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: _shapeColor,
+        borderRadius: BorderRadius.circular(radius.r),
+      ),
+    );
+  }
+
+  Widget _circle(double size) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: const BoxDecoration(
+        color: _shapeColor,
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+}
+
 class _ProfileMiniButton extends StatelessWidget {
   const _ProfileMiniButton({
     required this.label,
@@ -1123,27 +1280,41 @@ class _StatTile extends StatelessWidget {
     return InkWell(
       onTap: stat.onTap,
       borderRadius: BorderRadius.circular(8.r),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            stat.value,
-            style: AppTypography.h2.copyWith(
-              fontSize: 20.sp, // Slightly larger value
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 2.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Scale down instead of wrapping/overflowing on narrow screens.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                stat.value,
+                maxLines: 1,
+                softWrap: false,
+                style: AppTypography.h2.copyWith(
+                  fontSize: 20.sp, // Slightly larger value
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
-          ),
-          SizedBox(height: 4.h),
-          Text(
-            stat.label,
-            style: AppTypography.bodySmall.copyWith(
-              fontSize: 12.sp,
-              color: const Color(0xFF9E9E9E),
-              fontWeight: FontWeight.w400,
+            SizedBox(height: 4.h),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                stat.label,
+                maxLines: 1,
+                softWrap: false,
+                style: AppTypography.bodySmall.copyWith(
+                  fontSize: 11.sp,
+                  color: const Color(0xFF9E9E9E),
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

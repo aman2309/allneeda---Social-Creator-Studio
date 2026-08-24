@@ -91,6 +91,16 @@ class SearchProvider extends ChangeNotifier {
   Future<void> _performSearch(String query, {required String type}) async {
     if (query.isEmpty) return;
 
+    // Skip if this exact query for this type is already loaded successfully
+    // (prevents duplicate API calls from repeated submits / tab switches).
+    final lastQuery = type == 'all' ? _allResultsQuery : _typeLastQuery[type];
+    final hasCachedResults = type == 'all'
+        ? _allResults != null
+        : (_typeItems[type]?.isNotEmpty ?? false);
+    if (lastQuery == query && hasCachedResults && _typeError[type] == null) {
+      return;
+    }
+
     _typeIsLoading[type] = true;
     _typeError[type] = null;
 

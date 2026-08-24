@@ -1,16 +1,20 @@
-import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/challenge_preview/challenge_preview_model.dart';
 
-class ChallengePreviewController extends GetxController {
-  final Rxn<ChallengePreviewModel> preview = Rxn<ChallengePreviewModel>();
+class ChallengePreviewController extends ChangeNotifier {
+  ChallengePreviewModel? _preview;
+
+  ChallengePreviewModel? get preview => _preview;
+
+  ChallengePreviewModel? get data => _preview;
 
   void setPreview(ChallengePreviewModel model) {
-    preview.value = model;
+    _preview = model;
+    notifyListeners();
   }
 
-  ChallengePreviewModel? get data => preview.value;
-
   void clearPreview() {
-    preview.value = null;
+    _preview = null;
+    notifyListeners();
   }
 }

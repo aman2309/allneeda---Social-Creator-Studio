@@ -1,6 +1,6 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:audio_session/audio_session.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -8,8 +8,6 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
@@ -19,6 +17,39 @@ import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/navigation/route_observer.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/home/explore_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/other/providers/people_you_may_know_provider.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_comments_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_follow_buddies_page.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_more_options_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/models/social_create_models.dart'
+    show emotionTagToEmoji;
+import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/widgets/social_vote_overlay.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/story/story_view_page.dart'
+    show UserStoryGroup;
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/emoji_picker_widget.dart';
+import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/heart_animation_widget.dart';
+import 'package:mr_amani_customer_app/core/services/audius_service.dart';
+import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
+import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
+import 'package:mr_amani_customer_app/core/services/global_video_controller.dart';
+import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
+import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
+import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
+import 'package:mr_amani_customer_app/core/utils/business_tag_display_helper.dart';
+import 'package:mr_amani_customer_app/core/utils/location_address_formatter.dart';
+import 'package:mr_amani_customer_app/core/utils/url_util.dart';
+import 'package:mr_amani_customer_app/core/utils/video_duration_helper.dart';
+import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart'
+    show Song;
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/share_reel_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/dashboard_header.dart';
+import 'package:mr_amani_customer_app/core/widgets/feed_adaptive_image.dart';
+import 'package:mr_amani_customer_app/core/widgets/feed_video_surface.dart';
+import 'package:mr_amani_customer_app/core/widgets/user_initials_avatar.dart';
+import 'package:mr_amani_customer_app/features/business_tag/data/business_tag_lookup.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/business/reels/business_challenge_overlay.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/local/reels/local_challenge_overlay.dart';
@@ -31,39 +62,8 @@ import 'package:mr_amani_customer_app/features/challenges/presentation/view/chal
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/rating/reels/text_reply_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/vs_challenge/reels/vs_challenge_bottomsheet.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/vs_challenge/reels/vs_challenge_overlay.dart';
-import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_streams_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_comments_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/other/providers/people_you_may_know_provider.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_follow_buddies_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_more_options_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/story/story_view_page.dart'
-    show UserStoryGroup;
-import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/emoji_picker_widget.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/widgets/heart_animation_widget.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/models/social_create_models.dart'
-    show emotionTagToEmoji;
-import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
-import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
-import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
-import 'package:mr_amani_customer_app/core/services/global_video_controller.dart';
-import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
-import 'package:mr_amani_customer_app/core/services/audius_service.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/add_song_bottom_sheet.dart'
-    show Song;
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/widgets/feed_adaptive_image.dart';
-import 'package:mr_amani_customer_app/core/widgets/feed_video_surface.dart';
-import 'package:mr_amani_customer_app/core/widgets/dashboard_header.dart';
-import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
-import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
-import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
-import 'package:mr_amani_customer_app/core/utils/location_address_formatter.dart';
-import 'package:mr_amani_customer_app/core/utils/business_tag_display_helper.dart';
-import 'package:mr_amani_customer_app/features/business_tag/data/business_tag_lookup.dart';
-import 'package:mr_amani_customer_app/core/utils/url_util.dart';
-import 'package:mr_amani_customer_app/core/utils/video_duration_helper.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/pages/social_live_streams_page.dart';
 import 'package:mr_amani_customer_app/features/onboarding/data/home_tour_storage.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/utils/home_tour_keys.dart';
 import 'package:mr_amani_customer_app/features/onboarding/presentation/widgets/home_tour_coach_mark.dart';
@@ -71,26 +71,23 @@ import 'package:mr_amani_customer_app/features/social_reels/data/models/story_mo
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel_challenge_model.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
-import 'package:mr_amani_customer_app/features/social_reels/presentation/utils/reel_allow_comments_lookup.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/story_provider.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/widgets/social_vote_overlay.dart';
-import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/share_reel_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/social_reels/presentation/utils/reel_allow_comments_lookup.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
-import 'package:mr_amani_customer_app/core/widgets/user_initials_avatar.dart';
-import 'dart:async';
 
-part 'dashboard_stories_widgets.dart';
-part 'dashboard_feed_card.dart';
-part 'dashboard_pip_player.dart';
-part 'dashboard_feed_overlays.dart';
-part 'dashboard_creator_chip.dart';
 part 'dashboard_action_rail.dart';
 part 'dashboard_bottom_bar.dart';
+part 'dashboard_creator_chip.dart';
+part 'dashboard_feed_card.dart';
 part 'dashboard_feed_item_data.dart';
+part 'dashboard_feed_overlays.dart';
 part 'dashboard_feed_shimmer.dart';
+part 'dashboard_pip_player.dart';
+part 'dashboard_stories_widgets.dart';
 
 String _fixMediaUrl(String? url) => UrlUtil.fixDigitalOceanUrl(url);
 

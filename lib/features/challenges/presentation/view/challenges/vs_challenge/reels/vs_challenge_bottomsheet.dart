@@ -1,8 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel_challenge_model.dart';
@@ -158,14 +157,12 @@ class _VsChallengeBottomSheetState extends State<VsChallengeBottomSheet> {
 
               if (!mounted) return;
 
-              final ChallengeController controller =
-                  Get.isRegistered<ChallengeController>()
-                  ? Get.find<ChallengeController>()
-                  : Get.put(ChallengeController());
+              final ChallengeController controller = context
+                  .read<ChallengeController>();
 
               if (success) {
                 setState(() {
-                  message = controller.voteMessage.value;
+                  message = controller.voteMessage;
                 });
 
                 await Future.delayed(const Duration(milliseconds: 700));
@@ -177,7 +174,7 @@ class _VsChallengeBottomSheetState extends State<VsChallengeBottomSheet> {
                 setState(() {
                   selectedIndex = null;
                   isSubmitting = false;
-                  message = controller.voteMessage.value;
+                  message = controller.voteMessage;
                 });
               }
             },

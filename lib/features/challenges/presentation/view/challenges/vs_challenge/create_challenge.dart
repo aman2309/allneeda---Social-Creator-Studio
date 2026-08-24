@@ -3,12 +3,9 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
-import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/services/global_audio_controller.dart';
 import 'package:mr_amani_customer_app/core/utils/app_dropdown.dart';
@@ -89,16 +86,9 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
   List<String> _hashtags = [];
   final List<String> _links = [];
 
-  final ChallengeController controller = Get.put(ChallengeController());
+  late final ChallengeController controller;
 
-  final previewController = Get.put(
-    ChallengePreviewController(),
-    permanent: true,
-  );
-  final ValidationController validation = Get.put(
-    ValidationController(),
-    tag: "vs_challenge_validation",
-  );
+  final ValidationController validation = ValidationController();
 
   static const String _appCallbackScheme = 'allneeda';
 
@@ -1057,6 +1047,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
   @override
   void initState() {
     super.initState();
+    controller = context.read<ChallengeController>();
     loadConnectedPlatforms();
 
     if (widget.isEdit && widget.draft != null) {
@@ -1279,9 +1270,9 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
             }).toList(),
           ),
 
-        GetBuilder<ValidationController>(
-          tag: "vs_challenge_validation",
-          builder: (_) {
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return CaptionSection(
               captionController: controller.vsCaptionController,
               hashtagController: controller.vsHashtagController,
@@ -1314,44 +1305,47 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
           ),
         ),
         SizedBox(height: 8.h),
-        Obx(() {
-          Map<String, String>? selectedItem;
+        ListenableBuilder(
+          listenable: controller,
+          builder: (_, __) {
+            Map<String, String>? selectedItem;
 
-          if (controller.selectedDuration.value.isNotEmpty) {
-            try {
-              selectedItem = controller.durationItems.firstWhere(
-                (e) => e["title"] == controller.selectedDuration.value,
-              );
-            } catch (_) {
-              selectedItem = null;
+            if (controller.selectedDuration.isNotEmpty) {
+              try {
+                selectedItem = controller.durationItems.firstWhere(
+                  (e) => e["title"] == controller.selectedDuration,
+                );
+              } catch (_) {
+                selectedItem = null;
+              }
             }
-          }
 
-          return AppDropdown<Map<String, String>>(
-            items: controller.durationItems,
+            return AppDropdown<Map<String, String>>(
+              items: controller.durationItems,
 
-            value: selectedItem,
+              value: selectedItem,
 
-            hint: "Select challenge duration",
+              hint: "Select challenge duration",
 
-            maxHeight: 260.h,
+              maxHeight: 260.h,
 
-            itemBuilder: (item) {
-              return Text(
-                item["title"] ?? "",
-                style: TextStyle(color: Colors.white, fontSize: 16.sp),
-              );
-            },
+              itemBuilder: (item) {
+                return Text(
+                  item["title"] ?? "",
+                  style: TextStyle(color: Colors.white, fontSize: 16.sp),
+                );
+              },
 
-            onChanged: (item) {
-              controller.selectDuration(item);
-              validation.clearDuration();
-            },
-          );
-        }),
-        GetBuilder<ValidationController>(
-          tag: "vs_challenge_validation",
-          builder: (_) {
+              onChanged: (item) {
+                controller.selectDuration(item);
+                validation.clearDuration();
+              },
+            );
+          },
+        ),
+        ListenableBuilder(
+          listenable: validation,
+          builder: (_, __) {
             return ValidationText(error: validation.errors.duration);
           },
         ),
@@ -1386,11 +1380,11 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
           onTap: () async {
             final result = await PrivacyBottomSheet.show(
               context,
-              initial: controller.postPrivacy.value,
+              initial: controller.postPrivacy,
             );
 
             if (result != null) {
-              controller.postPrivacy.value = result;
+              controller.postPrivacy = result;
 
               setState(() {
                 switch (result) {
@@ -1444,11 +1438,11 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
           onTap: () async {
             final result = await MoreOptionsBottomSheet.show(
               context,
-              initial: controller.moreOptions.value,
+              initial: controller.moreOptions,
             );
 
             if (result != null) {
-              controller.moreOptions.value = result;
+              controller.moreOptions = result;
             }
           },
           child: Container(
@@ -1826,12 +1820,12 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     bool isValid = true;
 
     validation.errors.image1 = AppValidator.requiredImage(
-      controller.vsImage1Url.value,
+      controller.vsImage1Url,
       "Please upload first image",
     );
 
     validation.errors.image2 = AppValidator.requiredImage(
-      controller.vsImage2Url.value,
+      controller.vsImage2Url,
       "Please upload second image",
     );
 
@@ -1839,7 +1833,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       isValid = false;
     }
 
-    validation.update();
+    validation.refreshErrors();
 
     return isValid;
   }
@@ -1850,12 +1844,12 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     bool isValid = true;
 
     validation.errors.image1 = AppValidator.requiredImage(
-      controller.vsImage1Url.value,
+      controller.vsImage1Url,
       "Please upload first image",
     );
 
     validation.errors.image2 = AppValidator.requiredImage(
-      controller.vsImage2Url.value,
+      controller.vsImage2Url,
       "Please upload second image",
     );
 
@@ -1874,7 +1868,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       "Please enter caption",
     );
     validation.errors.duration = AppValidator.required(
-      controller.selectedDuration.value,
+      controller.selectedDuration,
       "Please select challenge duration",
     );
 
@@ -1887,7 +1881,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       isValid = false;
     }
 
-    validation.update();
+    validation.refreshErrors();
 
     return isValid;
   }
@@ -1902,30 +1896,30 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       challengeType: "VSChallenge",
 
       vsItem1: VsItemRequest(
-        image: controller.vsImage1Url.value,
+        image: controller.vsImage1Url,
         title: controller.vsTitle1Controller.text.trim(),
       ),
 
       vsItem2: VsItemRequest(
-        image: controller.vsImage2Url.value,
+        image: controller.vsImage2Url,
         title: controller.vsTitle2Controller.text.trim(),
       ),
       caption: controller.vsCaptionController.text.trim(),
       hashtag: controller.vsHashtagController.text.trim(),
-      duration: controller.selectedDurationApi.value,
+      duration: controller.selectedDurationApi,
       location: _location,
 
-      allowComments: controller.moreOptions.value.allowComments,
+      allowComments: controller.moreOptions.allowComments,
 
-      allowReuse: controller.moreOptions.value.allowReuse,
+      allowReuse: controller.moreOptions.allowReuse,
 
-      aiGeneratedContent: controller.moreOptions.value.aiGeneratedContent,
+      aiGeneratedContent: controller.moreOptions.aiGeneratedContent,
 
-      saveToDevice: controller.moreOptions.value.saveToDevice,
+      saveToDevice: controller.moreOptions.saveToDevice,
 
-      saveWithWatermark: controller.moreOptions.value.saveWithWatermark,
+      saveWithWatermark: controller.moreOptions.saveWithWatermark,
 
-      privacy: controller.postPrivacy.value.apiValue,
+      privacy: controller.postPrivacy.apiValue,
       crossPost: false,
       challengeCategory: "trending",
 
@@ -1956,30 +1950,30 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
       challengeType: "VSChallenge",
 
       vsItem1: VsItemRequest(
-        image: controller.vsImage1Url.value,
+        image: controller.vsImage1Url,
         title: controller.vsTitle1Controller.text.trim(),
       ),
 
       vsItem2: VsItemRequest(
-        image: controller.vsImage2Url.value,
+        image: controller.vsImage2Url,
         title: controller.vsTitle2Controller.text.trim(),
       ),
       caption: controller.vsCaptionController.text.trim(),
       hashtag: controller.vsHashtagController.text.trim(),
-      duration: controller.selectedDurationApi.value,
+      duration: controller.selectedDurationApi,
       location: _location,
 
-      allowComments: controller.moreOptions.value.allowComments,
+      allowComments: controller.moreOptions.allowComments,
 
-      allowReuse: controller.moreOptions.value.allowReuse,
+      allowReuse: controller.moreOptions.allowReuse,
 
-      aiGeneratedContent: controller.moreOptions.value.aiGeneratedContent,
+      aiGeneratedContent: controller.moreOptions.aiGeneratedContent,
 
-      saveToDevice: controller.moreOptions.value.saveToDevice,
+      saveToDevice: controller.moreOptions.saveToDevice,
 
-      saveWithWatermark: controller.moreOptions.value.saveWithWatermark,
+      saveWithWatermark: controller.moreOptions.saveWithWatermark,
 
-      privacy: controller.postPrivacy.value.apiValue,
+      privacy: controller.postPrivacy.apiValue,
       crossPost: false,
       challengeCategory: "trending",
 
@@ -2015,8 +2009,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     draftVsImage1 = details.vsItem1?.image;
     draftVsImage2 = details.vsItem2?.image;
 
-    controller.vsImage1Url.value = details.vsItem1?.image ?? "";
-    controller.vsImage2Url.value = details.vsItem2?.image ?? "";
+    controller.vsImage1Url = details.vsItem1?.image ?? "";
+    controller.vsImage2Url = details.vsItem2?.image ?? "";
 
     /// Titles
     controller.vsTitle1Controller.text = details.vsItem1?.title ?? "";
@@ -2043,25 +2037,25 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
     /// Privacy
     switch (details.privacy) {
       case "everyone":
-        controller.postPrivacy.value = PostPrivacy.everyone;
+        controller.postPrivacy = PostPrivacy.everyone;
         _visibility = "Everyone";
         break;
 
       case "friends":
-        controller.postPrivacy.value = PostPrivacy.friends;
+        controller.postPrivacy = PostPrivacy.friends;
         _visibility = "Friends";
         break;
 
       case "only_you":
-        controller.postPrivacy.value = PostPrivacy.onlyMe;
+        controller.postPrivacy = PostPrivacy.onlyMe;
         _visibility = "Only you";
         break;
 
       default:
-        controller.postPrivacy.value = PostPrivacy.everyone;
+        controller.postPrivacy = PostPrivacy.everyone;
         _visibility = "Everyone";
     }
-    controller.moreOptions.value = PostMoreOptions(
+    controller.moreOptions = PostMoreOptions(
       allowComments: details.allowComments,
       allowReuse: details.allowReuse,
       aiGeneratedContent: details.aiGeneratedContent,
@@ -2103,8 +2097,8 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                 type: widget.challengeType,
 
                 /// VS Images
-                image1: controller.vsImage1Url.value,
-                image2: controller.vsImage2Url.value,
+                image1: controller.vsImage1Url,
+                image2: controller.vsImage2Url,
 
                 /// VS Titles
                 title1: controller.vsTitle1Controller.text.trim(),
@@ -2116,12 +2110,10 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
                 location: _location ?? "",
 
-                duration: controller.selectedDurationApi.value.isEmpty
+                duration: controller.selectedDurationApi.isEmpty
                     ? 0
                     : int.tryParse(
-                            controller.selectedDurationApi.value
-                                .split("_")
-                                .first,
+                            controller.selectedDurationApi.split("_").first,
                           ) ??
                           0,
 
@@ -2129,7 +2121,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
 
                 link: _links.join(", "),
               );
-              previewController.setPreview(model);
+              context.read<ChallengePreviewController>().setPreview(model);
 
               Navigator.push(
                 context,
@@ -2157,17 +2149,17 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(height: 12.h),
-                  GetBuilder<ValidationController>(
-                    tag: "vs_challenge_validation",
-                    builder: (_) {
+                  ListenableBuilder(
+                    listenable: validation,
+                    builder: (_, __) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           VsUploadCard(
-                            image: controller.vsImage1.value,
+                            image: controller.vsImage1,
                             imageUrl: draftVsImage1,
 
-                            isUploading: controller.isUploadingVsImage1.value,
+                            isUploading: controller.isUploadingVsImage1,
                             title: "Upload image 1",
                             onTap: () async {
                               final source = await showImageSourceBottomSheet(
@@ -2271,24 +2263,24 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                       ),
                     ),
                   ),
-                  GetBuilder<ValidationController>(
-                    tag: "vs_challenge_validation",
-                    builder: (_) {
+                  ListenableBuilder(
+                    listenable: validation,
+                    builder: (_, __) {
                       return ValidationText(error: validation.errors.title1);
                     },
                   ),
                   SizedBox(height: 15.h),
 
-                  GetBuilder<ValidationController>(
-                    tag: "vs_challenge_validation",
-                    builder: (_) {
+                  ListenableBuilder(
+                    listenable: validation,
+                    builder: (_, __) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           VsUploadCard(
-                            image: controller.vsImage2.value,
+                            image: controller.vsImage2,
                             imageUrl: draftVsImage2,
-                            isUploading: controller.isUploadingVsImage2.value,
+                            isUploading: controller.isUploadingVsImage2,
                             title: "Upload image 2",
                             onTap: () async {
                               final source = await showImageSourceBottomSheet(
@@ -2392,9 +2384,9 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                       ),
                     ),
                   ),
-                  GetBuilder<ValidationController>(
-                    tag: "vs_challenge_validation",
-                    builder: (_) {
+                  ListenableBuilder(
+                    listenable: validation,
+                    builder: (_, __) {
                       return ValidationText(error: validation.errors.title2);
                     },
                   ),
@@ -2409,9 +2401,10 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                       Expanded(
                         child: SizedBox(
                           height: 56.h,
-                          child: Obx(
-                            () => OutlinedButton(
-                              onPressed: controller.isDraftLoading.value
+                          child: ListenableBuilder(
+                            listenable: controller,
+                            builder: (_, __) => OutlinedButton(
+                              onPressed: controller.isDraftLoading
                                   ? null
                                   : () => _saveVsDraft(),
                               style: OutlinedButton.styleFrom(
@@ -2423,7 +2416,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                                   borderRadius: BorderRadius.circular(18.r),
                                 ),
                               ),
-                              child: controller.isDraftLoading.value
+                              child: controller.isDraftLoading
                                   ? SizedBox(
                                       width: 22.w,
                                       height: 22.w,
@@ -2466,9 +2459,10 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                                 ],
                               ),
                             ),
-                            child: Obx(
-                              () => ElevatedButton(
-                                onPressed: controller.isPostLoading.value
+                            child: ListenableBuilder(
+                              listenable: controller,
+                              builder: (_, __) => ElevatedButton(
+                                onPressed: controller.isPostLoading
                                     ? null
                                     : () => _submitVsChallenge(),
                                 style: ElevatedButton.styleFrom(
@@ -2480,7 +2474,7 @@ class _socialCreateVsChallengeState extends State<socialCreateVsChallenge> {
                                     borderRadius: BorderRadius.circular(18.r),
                                   ),
                                 ),
-                                child: controller.isPostLoading.value
+                                child: controller.isPostLoading
                                     ? SizedBox(
                                         width: 22.w,
                                         height: 22.w,

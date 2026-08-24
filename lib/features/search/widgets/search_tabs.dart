@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/themes/app_colors.dart';
 
 class SearchTabs extends StatelessWidget {
@@ -14,6 +15,9 @@ class SearchTabs extends StatelessWidget {
     required this.onTypeChanged,
   });
 
+  /// Filter chips shown below the search bar (Figma order).
+  /// 'live' and 'hashtags' remain valid internal result types (reached via
+  /// section "See all") but are not shown as chips.
   static const List<Map<String, dynamic>> categories = [
     {
       "key": "all",
@@ -27,23 +31,13 @@ class SearchTabs extends StatelessWidget {
     },
     {
       "key": "sounds",
-      "label": "Songs",
+      "label": "Sounds",
       "asset": "assets/images/social/ic_sound.png",
     },
     {
       "key": "videos",
       "label": "Videos",
       "asset": "assets/images/social/ic_video.png",
-    },
-    {
-      "key": "live",
-      "label": "Live",
-      "asset": "assets/icons/social/live_video_icon.svg",
-    },
-    {
-      "key": "hashtags",
-      "label": "Hashtags",
-      "asset": "assets/icons/social/hashtag_icon.svg",
     },
   ];
 
@@ -80,9 +74,9 @@ class SearchTabs extends StatelessWidget {
                       item["label"],
                       style: GoogleFonts.sora(
                         color: isSelected ? Colors.white : Colors.white70,
-                        fontSize: 13.sp,
+                        fontSize: 16.sp,
                         fontWeight: isSelected
-                            ? FontWeight.w600
+                            ? FontWeight.w300
                             : FontWeight.w400,
                       ),
                     ),

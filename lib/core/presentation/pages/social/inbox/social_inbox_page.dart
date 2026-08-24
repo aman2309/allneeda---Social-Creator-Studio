@@ -3,32 +3,33 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
 import 'package:mr_amani_customer_app/core/network/dio_client.dart';
-import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/inbox/widgets/inbox_notification_card.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_messages_page.dart';
-import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
-import 'package:mr_amani_customer_app/features/live/data/datasources/live_remote_data_source.dart';
-import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
 import 'package:mr_amani_customer_app/core/widgets/error/error_widget.dart';
-import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
+import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_messages_page.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/providers/chat_provider.dart';
+import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
+import 'package:mr_amani_customer_app/features/live/data/datasources/live_remote_data_source.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/entities/notification.dart'
     as notification_entity;
 import 'package:mr_amani_customer_app/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/datasources/social_reel_remote_data_source.dart';
 import 'package:mr_amani_customer_app/features/social_reels/data/models/reel_response_model.dart';
-import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
 import 'package:mr_amani_customer_app/features/user_profile/data/datasources/user_profile_remote_data_source.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import '../../../../../features/user_profile/presentation/providers/profile_provider.dart';
 
 /// Inbox screen matching Figma design (Social-Media-With-Changes).
 /// Displays notifications from API with Accept/Reject for live invitations.
@@ -65,11 +66,10 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     super.initState();
     _selectedTab = widget.initialTab == 1 ? 1 : 0;
     _notificationProvider = di.sl<NotificationProvider>();
-    _notificationProvider.addListener(_onNotificationProviderChanged);
     _scrollController.addListener(_onScroll);
     _notificationSearchController.addListener(_onNotificationSearchChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || _selectedTab != 1) return;
       _notificationsLoaded = true;
       _notificationProvider.loadNotifications();
     });
@@ -94,7 +94,6 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   @override
   void dispose() {
-    _notificationProvider.removeListener(_onNotificationProviderChanged);
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _notificationSearchController.removeListener(_onNotificationSearchChanged);
@@ -103,10 +102,6 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
   }
 
   void _onNotificationSearchChanged() => setState(() {});
-
-  void _onNotificationProviderChanged() {
-    if (mounted) setState(() {});
-  }
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
@@ -880,298 +875,319 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
     final localizations = AppLocalizations.of(context)!;
     final title = localizations.translate('socialInboxTitle') ?? 'Inbox';
 
-    return ChangeNotifierProvider<NotificationProvider>.value(
-      value: _notificationProvider,
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildHeader(title),
-              _buildTabs(),
-              Expanded(
-                child: IndexedStack(
-                  index: _selectedTab,
-                  children: [
-                    SocialMessagesPage(key: _messagesKey, embedded: true),
-                    Column(
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildHeader(title),
+            _buildTabs(),
+            // Divider
+            SizedBox(height: 5.h),
+            Container(
+              height: 1.h,
+              width: double.infinity,
+              color: AppColors.borderDark1,
+            ),
+            Expanded(
+              child: IndexedStack(
+                index: _selectedTab,
+                children: [
+                  SocialMessagesPage(key: _messagesKey, embedded: true),
+                  Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 10.h),
+                        child: SizedBox(
+                          height: 56.h,
                           child: TextField(
                             controller: _notificationSearchController,
                             style: GoogleFonts.sora(
                               color: Colors.white,
-                              fontSize: 12.sp,
+                              fontSize: 14.sp,
                             ),
                             decoration: InputDecoration(
                               hintText: 'Search notifications',
                               hintStyle: GoogleFonts.sora(
                                 color: Colors.white38,
-                                fontSize: 12.sp,
+                                fontSize: 14.sp,
                               ),
                               prefixIcon: const Icon(
                                 Icons.search_rounded,
                                 color: Colors.white,
                               ),
                               filled: true,
-                              fillColor: const Color(0xFF171717),
+                              fillColor: const Color(0xFF111111),
                               contentPadding: EdgeInsets.symmetric(
-                                horizontal: 14.w,
-                                vertical: 12.h,
+                                horizontal: 16.w,
+                                vertical: 14.h,
+                              ),
+                              prefixIconConstraints: BoxConstraints(
+                                minWidth: 48.w,
                               ),
                               border: OutlineInputBorder(
-                                borderSide: BorderSide.none,
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                            ),
-                          ),
-                        ),
-                        // System Notifications entry
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          child: GestureDetector(
-                            onTap: () =>
-                                context.push(AppRoutes.socialNotifications),
-                            child: Container(
-                              padding: EdgeInsets.all(16.w),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF111111),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF1E1E1E),
+                                ),
                                 borderRadius: BorderRadius.circular(16.r),
                               ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 44.r,
-                                    height: 44.r,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFF222222),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      Icons.notifications_none,
-                                      color: Colors.white,
-                                      size: 24.w,
-                                    ),
-                                  ),
-                                  SizedBox(width: 14.w),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              'System notifications',
-                                              style: GoogleFonts.sora(
-                                                color: Colors.white,
-                                                fontSize: 14.sp,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                            Icon(
-                                              Icons.chevron_right,
-                                              color: Colors.white54,
-                                              size: 20.w,
-                                            ),
-                                          ],
-                                        ),
-                                        Text(
-                                          'Last notification preview here...',
-                                          style: GoogleFonts.sora(
-                                            color: Colors.white54,
-                                            fontSize: 12.sp,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF1E1E1E),
+                                ),
+                                borderRadius: BorderRadius.circular(16.r),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF303030),
+                                ),
+                                borderRadius: BorderRadius.circular(16.r),
                               ),
                             ),
                           ),
                         ),
-                        SizedBox(height: 12.h),
-                        Expanded(
-                          child: Consumer<NotificationProvider>(
-                            builder: (context, provider, _) {
-                              if (provider.isLoading &&
-                                  provider.notifications.isEmpty) {
-                                return const InboxShimmer();
-                              }
-                              if (provider.error != null &&
-                                  provider.notifications.isEmpty) {
-                                return Padding(
-                                  padding: EdgeInsets.all(16.w),
-                                  child: AppErrorWidget(
-                                    failure: provider.error!,
-                                    onRetry: () => provider.loadNotifications(),
+                      ),
+                      // System Notifications entry
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: GestureDetector(
+                          onTap: () =>
+                              context.push(AppRoutes.socialNotifications),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16.w,
+                              vertical: 15.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF111111),
+                              borderRadius: BorderRadius.circular(18.r),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 50.r,
+                                  height: 50.r,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFF222222),
+                                    shape: BoxShape.circle,
                                   ),
-                                );
-                              }
-                              if (provider.notifications.isEmpty) {
-                                return Center(
-                                  child: Text(
-                                    localizations.translate(
-                                          'dashboardNoPosts',
-                                        ) ??
-                                        'No notifications',
-                                    style: GoogleFonts.sora(
-                                      color: AppColors.textSecondaryDark,
-                                    ),
+                                  child: Icon(
+                                    Icons.notifications_none,
+                                    color: Colors.white,
+                                    size: 24.w,
                                   ),
-                                );
-                              }
-
-                              return RefreshIndicator(
-                                onRefresh: () =>
-                                    provider.refreshNotifications(),
-                                color: Colors.white,
-                                backgroundColor: AppColors.inboxCardBackground,
-                                child: Builder(
-                                  builder: (context) {
-                                    final query = _notificationSearchController
-                                        .text
-                                        .trim()
-                                        .toLowerCase();
-                                    final filteredNotifications = provider
-                                        .notifications
-                                        .where((notification) {
-                                          return query.isEmpty ||
-                                              notification.notification
-                                                  .toLowerCase()
-                                                  .contains(query);
-                                        })
-                                        .toList();
-
-                                    final showLoadMoreFooter =
-                                        provider.hasNextPage ||
-                                        provider.isLoadingMore;
-
-                                    return ListView.builder(
-                                      controller: _scrollController,
-                                      padding: EdgeInsets.fromLTRB(
-                                        16.w,
-                                        8.h,
-                                        16.w,
-                                        24.h,
-                                      ),
-                                      itemCount:
-                                          filteredNotifications.length +
-                                          (showLoadMoreFooter ? 1 : 0),
-                                      itemBuilder: (context, index) {
-                                        if (index >=
-                                            filteredNotifications.length) {
-                                          return Padding(
-                                            padding: EdgeInsets.symmetric(
-                                              vertical: 16.h,
-                                            ),
-                                            child: Center(
-                                              child: provider.isLoadingMore
-                                                  ? SizedBox(
-                                                      width: 24.w,
-                                                      height: 24.w,
-                                                      child:
-                                                          const CircularProgressIndicator(
-                                                            strokeWidth: 2,
-                                                            color:
-                                                                Colors.white54,
-                                                          ),
-                                                    )
-                                                  : const SizedBox.shrink(),
-                                            ),
-                                          );
-                                        }
-
-                                        final notification =
-                                            filteredNotifications[index];
-                                        final actions =
-                                            _buildActionsForNotification(
-                                              context,
-                                              notification,
-                                            );
-
-                                        final tapAction =
-                                            _tapActionForNotification(
-                                              notification,
-                                            );
-                                        final isBusy =
-                                            _processingNotificationId != null;
-                                        final isProcessing =
-                                            _processingNotificationId ==
-                                            notification.notificationId;
-                                        final canOpenProfile =
-                                            _profileUserIdStringFromNotification(
-                                              notification,
-                                            ) !=
-                                            null;
-                                        final canOpenLiveAvatar =
-                                            notification.isLiveNotification &&
-                                            (notification
-                                                    .socialMediaLiveId
-                                                    ?.isNotEmpty ??
-                                                false);
-
-                                        return Padding(
-                                          padding: EdgeInsets.only(
-                                            bottom: 12.h,
-                                          ),
-                                          child: InboxNotificationCard(
-                                            avatarInitials: _getAvatarInitials(
-                                              notification.notification,
-                                            ),
-                                            message: notification.notification,
-                                            timeAgo: _formatTimeAgo(
-                                              notification.createdAt,
-                                            ),
-                                            actions: actions,
-                                            isLoading: isProcessing,
-                                            onAvatarTap:
-                                                !isBusy &&
-                                                    (canOpenProfile ||
-                                                        canOpenLiveAvatar)
-                                                ? () => _handleAvatarTap(
-                                                    context,
-                                                    notification,
-                                                  )
-                                                : null,
-                                            onKebabTap: isBusy
-                                                ? null
-                                                : () => _showCardOptions(
-                                                    context,
-                                                    notification,
-                                                  ),
-                                            onCardTap:
-                                                tapAction ==
-                                                        _InboxNotificationTapAction
-                                                            .none ||
-                                                    isBusy
-                                                ? null
-                                                : () => _handleNotificationTap(
-                                                    context,
-                                                    notification,
-                                                  ),
-                                          ),
-                                        );
-                                      },
-                                    );
-                                  },
                                 ),
-                              );
-                            },
+                                SizedBox(width: 14.w),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'System notifications',
+                                            style: GoogleFonts.sora(
+                                              color: Colors.white,
+                                              fontSize: 14.sp,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.chevron_right,
+                                            color: Colors.white54,
+                                            size: 20.w,
+                                          ),
+                                        ],
+                                      ),
+                                      Text(
+                                        'Last notification preview here...',
+                                        style: GoogleFonts.sora(
+                                          color: Colors.white54,
+                                          fontSize: 12.sp,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                      SizedBox(height: 12.h),
+                      Expanded(
+                        child: Consumer<NotificationProvider>(
+                          builder: (context, provider, _) {
+                            if (provider.isLoading &&
+                                provider.notifications.isEmpty) {
+                              return const InboxShimmer();
+                            }
+                            if (provider.error != null &&
+                                provider.notifications.isEmpty) {
+                              return Padding(
+                                padding: EdgeInsets.all(16.w),
+                                child: AppErrorWidget(
+                                  failure: provider.error!,
+                                  onRetry: () => provider.loadNotifications(),
+                                ),
+                              );
+                            }
+                            if (provider.notifications.isEmpty) {
+                              return Center(
+                                child: Text(
+                                  localizations.translate('dashboardNoPosts') ??
+                                      'No notifications',
+                                  style: GoogleFonts.sora(
+                                    color: AppColors.textSecondaryDark,
+                                  ),
+                                ),
+                              );
+                            }
+
+                            return RefreshIndicator(
+                              onRefresh: () => provider.refreshNotifications(),
+                              color: Colors.white,
+                              backgroundColor: AppColors.inboxCardBackground,
+                              child: Builder(
+                                builder: (context) {
+                                  final query = _notificationSearchController
+                                      .text
+                                      .trim()
+                                      .toLowerCase();
+                                  final filteredNotifications = provider
+                                      .notifications
+                                      .where((notification) {
+                                        return query.isEmpty ||
+                                            notification.notification
+                                                .toLowerCase()
+                                                .contains(query);
+                                      })
+                                      .toList();
+
+                                  final showLoadMoreFooter =
+                                      provider.hasNextPage ||
+                                      provider.isLoadingMore;
+
+                                  return ListView.builder(
+                                    controller: _scrollController,
+                                    padding: EdgeInsets.fromLTRB(
+                                      16.w,
+                                      8.h,
+                                      16.w,
+                                      28.h,
+                                    ),
+                                    itemCount:
+                                        filteredNotifications.length +
+                                        (showLoadMoreFooter ? 1 : 0),
+                                    itemBuilder: (context, index) {
+                                      if (index >=
+                                          filteredNotifications.length) {
+                                        return Padding(
+                                          padding: EdgeInsets.symmetric(
+                                            vertical: 16.h,
+                                          ),
+                                          child: Center(
+                                            child: provider.isLoadingMore
+                                                ? SizedBox(
+                                                    width: 24.w,
+                                                    height: 24.w,
+                                                    child:
+                                                        const CircularProgressIndicator(
+                                                          strokeWidth: 2,
+                                                          color: Colors.white54,
+                                                        ),
+                                                  )
+                                                : const SizedBox.shrink(),
+                                          ),
+                                        );
+                                      }
+
+                                      final notification =
+                                          filteredNotifications[index];
+                                      final actions =
+                                          _buildActionsForNotification(
+                                            context,
+                                            notification,
+                                          );
+
+                                      final tapAction =
+                                          _tapActionForNotification(
+                                            notification,
+                                          );
+                                      final isBusy =
+                                          _processingNotificationId != null;
+                                      final isProcessing =
+                                          _processingNotificationId ==
+                                          notification.notificationId;
+                                      final canOpenProfile =
+                                          _profileUserIdStringFromNotification(
+                                            notification,
+                                          ) !=
+                                          null;
+                                      final canOpenLiveAvatar =
+                                          notification.isLiveNotification &&
+                                          (notification
+                                                  .socialMediaLiveId
+                                                  ?.isNotEmpty ??
+                                              false);
+
+                                      return Padding(
+                                        padding: EdgeInsets.only(bottom: 12.h),
+                                        child: InboxNotificationCard(
+                                          avatarInitials: _getAvatarInitials(
+                                            notification.notification,
+                                          ),
+                                          message: notification.notification,
+                                          timeAgo: _formatTimeAgo(
+                                            notification.createdAt,
+                                          ),
+                                          actions: actions,
+                                          isLoading: isProcessing,
+                                          onAvatarTap:
+                                              !isBusy &&
+                                                  (canOpenProfile ||
+                                                      canOpenLiveAvatar)
+                                              ? () => _handleAvatarTap(
+                                                  context,
+                                                  notification,
+                                                )
+                                              : null,
+                                          onKebabTap: isBusy
+                                              ? null
+                                              : () => _showCardOptions(
+                                                  context,
+                                                  notification,
+                                                ),
+                                          onCardTap:
+                                              tapAction ==
+                                                      _InboxNotificationTapAction
+                                                          .none ||
+                                                  isBusy
+                                              ? null
+                                              : () => _handleNotificationTap(
+                                                  context,
+                                                  notification,
+                                                ),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -1179,7 +1195,7 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
 
   Widget _buildHeader(String title) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 12.h),
+      padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 16.h),
       child: Center(
         child: Semantics(
           button: true,
@@ -1188,10 +1204,11 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
             behavior: HitTestBehavior.opaque,
             onTap: _showActivityVisibilitySheet,
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+              height: 36.h,
+              padding: EdgeInsets.symmetric(horizontal: 14.w),
               decoration: BoxDecoration(
-                color: const Color(0xFF171717),
-                borderRadius: BorderRadius.circular(20.r),
+                color: const Color(0xFF242424),
+                borderRadius: BorderRadius.circular(13.r),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1200,23 +1217,23 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                     title,
                     style: GoogleFonts.sora(
                       color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15.sp,
                     ),
                   ),
-                  SizedBox(width: 6.w),
+                  SizedBox(width: 7.w),
                   Container(
-                    width: 6.r,
-                    height: 6.r,
+                    width: 7.r,
+                    height: 7.r,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF34C759),
+                      color: Color(0xFF35C759),
                       shape: BoxShape.circle,
                     ),
                   ),
-                  SizedBox(width: 6.w),
+                  SizedBox(width: 4.w),
                   Icon(
-                    Icons.arrow_drop_down_rounded,
-                    size: 20.r,
+                    Icons.arrow_drop_down_outlined,
+                    size: 18.r,
                     color: Colors.white,
                   ),
                 ],
@@ -1256,37 +1273,33 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
         .watch<ChatProvider>()
         .conversations
         .fold<int>(0, (sum, item) => sum + item.unreadCount);
-    final unreadNotifications = _notificationProvider.latestUnreadCount;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 6.h),
-      child: Container(
-        height: 42.h,
-        decoration: BoxDecoration(
-          color: const Color(0xFF121212),
-          borderRadius: BorderRadius.circular(18.r),
-          border: Border.all(color: Colors.white12),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: _InboxTabButton(
-                label: 'Messages',
-                count: unreadMessages,
-                selected: _selectedTab == 0,
-                onTap: () => _selectTab(0),
-              ),
+      padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 14.h),
+      child: Row(
+        children: [
+          Expanded(
+            child: _InboxTabButton(
+              label: 'Messages',
+              count: unreadMessages,
+              selected: _selectedTab == 0,
+              onTap: () => _selectTab(0),
+              leftRadius: 30.r,
+              rightRadius: 12.r,
             ),
-            Expanded(
-              child: _InboxTabButton(
-                label: 'Notifications',
-                count: unreadNotifications,
-                selected: _selectedTab == 1,
-                onTap: () => _selectTab(1),
-              ),
+          ),
+          SizedBox(width: 5.w),
+          Expanded(
+            child: _InboxTabButton(
+              label: 'Notifications',
+              count: 0,
+              selected: _selectedTab == 1,
+              onTap: () => _selectTab(1),
+              leftRadius: 12.r,
+              rightRadius: 30.r,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1441,6 +1454,8 @@ class _InboxTabButton extends StatelessWidget {
     required this.count,
     required this.selected,
     required this.onTap,
+    required this.leftRadius,
+    required this.rightRadius,
   });
 
   final String label;
@@ -1448,60 +1463,68 @@ class _InboxTabButton extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  final double leftRadius;
+  final double rightRadius;
+
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: '$label tab',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(17.r),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          margin: EdgeInsets.all(2.r),
-          decoration: BoxDecoration(
-            gradient: selected
-                ? const LinearGradient(
-                    colors: [Color(0xFF32A9FF), Color(0xFFFF126F)],
-                  )
-                : null,
-            borderRadius: BorderRadius.circular(16.r),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 56.h,
+        decoration: BoxDecoration(
+          gradient: selected
+              ? const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.topRight,
+                  colors: [
+                    Color(0xFF299FF1),
+                    Color(0xFFB33BC2),
+                    Color(0xFFF9246B),
+                  ],
+                )
+              : null,
+          color: selected ? null : const Color(0xFF111111),
+
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(leftRadius),
+            bottomLeft: Radius.circular(leftRadius),
+            topRight: Radius.circular(rightRadius),
+            bottomRight: Radius.circular(rightRadius),
           ),
-          alignment: Alignment.center,
+
+          border: selected
+              ? null
+              : Border.all(color: const Color(0xFF353535), width: 1.5),
+        ),
+        child: Center(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.sora(
-                    color: Colors.white,
-                    fontSize: 14.sp,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  ),
+              Text(
+                label,
+                style: GoogleFonts.sora(
+                  fontSize: 16.sp,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  color: Colors.white,
                 ),
               ),
+
               if (count > 0) ...[
-                SizedBox(width: 8.w),
+                SizedBox(width: 10.w),
                 Container(
-                  constraints: BoxConstraints(minWidth: 20.r, minHeight: 20.r),
-                  padding: EdgeInsets.symmetric(horizontal: 6.w),
+                  width: 30.w,
+                  height: 30.w,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(20.r),
+                    color: Colors.white.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    count > 99 ? '99+' : '$count',
+                    '$count',
                     style: GoogleFonts.sora(
+                      fontSize: 14.sp,
                       color: Colors.white,
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

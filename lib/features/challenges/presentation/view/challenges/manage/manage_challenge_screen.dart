@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/features/challenges/models/my_challenge_model.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/detail/challenge_detail_screen.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/widgets/challenge_icon_helper.dart';
+import 'package:provider/provider.dart';
 
 class ManageChallengeScreen extends StatefulWidget {
   const ManageChallengeScreen({super.key});
@@ -15,7 +15,7 @@ class ManageChallengeScreen extends StatefulWidget {
 }
 
 class _ManageChallengeScreenState extends State<ManageChallengeScreen> {
-  final ChallengeController controller = Get.put(ChallengeController());
+  ChallengeController get controller => context.read<ChallengeController>();
 
   @override
   void initState() {
@@ -37,46 +37,49 @@ class _ManageChallengeScreenState extends State<ManageChallengeScreen> {
             _Header(),
 
             Expanded(
-              child: Obx(() {
-                if (controller.isManageLoading.value) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+              child: ListenableBuilder(
+                listenable: context.watch<ChallengeController>(),
+                builder: (context, _) {
+                  if (controller.isManageLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-                if (controller.myChallenges.isEmpty) {
-                  return Center(
-                    child: Text(
-                      "No Challenges Found",
-                      style: GoogleFonts.poppins(
-                        color: Colors.white70,
-                        fontSize: 15.sp,
+                  if (controller.myChallenges.isEmpty) {
+                    return Center(
+                      child: Text(
+                        "No Challenges Found",
+                        style: GoogleFonts.poppins(
+                          color: Colors.white70,
+                          fontSize: 15.sp,
+                        ),
                       ),
+                    );
+                  }
+
+                  return RefreshIndicator(
+                    onRefresh: () => controller.fetchMyChallenges(),
+
+                    child: ListView.separated(
+                      padding: EdgeInsets.only(
+                        left: 16.w,
+                        right: 16.w,
+                        top: 16.h,
+                        bottom: 20.h,
+                      ),
+
+                      itemCount: controller.myChallenges.length,
+
+                      separatorBuilder: (_, __) => SizedBox(height: 14.h),
+
+                      itemBuilder: (_, index) {
+                        final item = controller.myChallenges[index];
+
+                        return _ChallengeCard(item: item);
+                      },
                     ),
                   );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: () => controller.fetchMyChallenges(),
-
-                  child: ListView.separated(
-                    padding: EdgeInsets.only(
-                      left: 16.w,
-                      right: 16.w,
-                      top: 16.h,
-                      bottom: 20.h,
-                    ),
-
-                    itemCount: controller.myChallenges.length,
-
-                    separatorBuilder: (_, __) => SizedBox(height: 14.h),
-
-                    itemBuilder: (_, index) {
-                      final item = controller.myChallenges[index];
-
-                      return _ChallengeCard(item: item);
-                    },
-                  ),
-                );
-              }),
+                },
+              ),
             ),
           ],
         ),

@@ -32,6 +32,7 @@ import 'package:mr_amani_customer_app/features/profile_settings/presentation/pro
 import 'core/themes/app_theme.dart';
 import 'core/utils/upload_notification_service.dart';
 import 'features/chat/presentation/providers/chat_provider.dart';
+import 'features/notifications/presentation/providers/notification_provider.dart';
 import 'features/offline_media/presentation/providers/offline_media_provider.dart';
 import 'features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'features/id_verification/presentation/providers/id_verification_provider.dart';
@@ -39,7 +40,11 @@ import 'features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'features/social_reels/presentation/providers/story_provider.dart';
 import 'features/social_rooms/presentation/providers/room_category_provider.dart';
 import 'features/search/providers/search_provider.dart';
+import 'core/template_api/template_controller.dart';
+import 'social_login/auth_controller.dart';
 import 'social_login/social_auth_service.dart';
+import 'features/challenges/presentation/controller/challenge_controller.dart';
+import 'features/challenges/presentation/controller/challenge_preview_controller.dart';
 import 'firebase_options.dart';
 
 const MethodChannel _deepLinkIntentChannel = MethodChannel(
@@ -257,6 +262,9 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => IdVerificationProvider()),
             ChangeNotifierProvider(create: (_) => di.sl<ChatProvider>()),
             ChangeNotifierProvider(
+              create: (_) => di.sl<NotificationProvider>(),
+            ),
+            ChangeNotifierProvider(
               create: (_) => di.sl<RoomCategoryProvider>(),
             ),
             ChangeNotifierProvider(
@@ -274,6 +282,10 @@ class MyApp extends StatelessWidget {
             ),
 
             ChangeNotifierProvider(create: (_) => OfflineMediaProvider()),
+            ChangeNotifierProvider(create: (_) => AuthController()),
+            ChangeNotifierProvider(create: (_) => ChallengeController()),
+            ChangeNotifierProvider(create: (_) => ChallengePreviewController()),
+            ChangeNotifierProvider(create: (_) => TemplateController()),
           ],
           child: Consumer2<ThemeProvider, LocaleProvider>(
             builder: (context, themeProvider, localeProvider, _) {

@@ -2,10 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
@@ -52,8 +51,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
-  final controller = Get.put(AuthController());
 
   String? _emailError;
 
@@ -1017,7 +1014,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           iconPath: 'assets/icons/google_icon.svg',
                           // onPressed: controller.googleLogin,
                           onPressed: () {
-                            controller.googleLogin(context);
+                            context.read<AuthController>().googleLogin(context);
                           },
                         ),
 
@@ -1025,7 +1022,9 @@ class _RegisterPageState extends State<RegisterPage> {
                         _SocialLoginButton(
                           iconPath: 'assets/icons/facebook_icon.svg',
                           onPressed: () {
-                            controller.facebookLogin(context);
+                            context.read<AuthController>().facebookLogin(
+                              context,
+                            );
                           },
                         ),
 
@@ -1042,7 +1041,9 @@ class _RegisterPageState extends State<RegisterPage> {
                           iconPath: 'assets/icons/twitter_icon.svg',
                           // onPressed: controller.twitterLogin,
                           onPressed: () {
-                            controller.twitterLogin(context);
+                            context.read<AuthController>().twitterLogin(
+                              context,
+                            );
                           },
                         ),
                       ],

@@ -1,20 +1,22 @@
+import 'package:flutter/foundation.dart';
 import 'package:mr_amani_customer_app/core/template_api/template_model.dart';
 import 'package:mr_amani_customer_app/core/template_api/template_service.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 
-import 'package:get/get.dart';
-
-class TemplateController extends GetxController {
+class TemplateController extends ChangeNotifier {
   final TemplateService service = TemplateService();
 
-  RxList<TemplateModel> templates = <TemplateModel>[].obs;
-  RxBool isLoading = false.obs;
+  List<TemplateModel> _templates = <TemplateModel>[];
+
+  List<TemplateModel> get templates => _templates;
+
+  bool _isLoading = false;
+
+  bool get isLoading => _isLoading;
 
   int currentUserId = 0; // 🔥 NEW
 
-  @override
-  void onInit() {
-    super.onInit();
+  TemplateController() {
     _initUser(); // 🔥 NEW
     fetchTemplates("Saved");
   }
@@ -36,21 +38,24 @@ class TemplateController extends GetxController {
     try {
       print("📡 FETCH TEMPLATE: $category");
 
-      isLoading.value = true;
+      _isLoading = true;
+      notifyListeners();
 
       final data = await service.getTemplates(category);
 
       print("✅ TOTAL DATA: ${data.length}");
 
-      templates.assignAll(data);
+      _templates = data;
+      notifyListeners();
 
-      if (templates.isEmpty) {
+      if (_templates.isEmpty) {
         print("⚠️ NO DATA FOUND");
       }
     } catch (e) {
       print("❌ FETCH ERROR: $e");
     } finally {
-      isLoading.value = false;
+      _isLoading = false;
+      notifyListeners();
     }
   }
 
@@ -66,12 +71,12 @@ class TemplateController extends GetxController {
       print("✅ API RESPONSE: $success");
 
       if (success) {
-        int index = templates.indexWhere(
+        int index = _templates.indexWhere(
           (e) => e.templateId == model.templateId,
         );
 
         if (index != -1) {
-          final updatedModel = templates[index];
+          final updatedModel = _templates[index];
 
           /// 🔥 USER BASED LOGIC (MAIN FIX)
           if (updatedModel.userIds.contains(currentUserId)) {
@@ -83,7 +88,8 @@ class TemplateController extends GetxController {
           }
 
           /// 🔥 FORCE UPDATE (same as your logic)
-          templates[index] = updatedModel;
+          _templates[index] = updatedModel;
+          notifyListeners();
         }
       }
     } catch (e) {
@@ -111,7 +117,8 @@ class TemplateController extends GetxController {
     try {
       print("📡 FETCH SAVED TEMPLATES");
 
-      isLoading.value = true;
+      _isLoading = true;
+      notifyListeners();
 
       final token = await TokenStorage.getAccessToken();
 
@@ -119,15 +126,17 @@ class TemplateController extends GetxController {
 
       print("✅ SAVED COUNT: ${data.length}");
 
-      templates.assignAll(data);
+      _templates = data;
+      notifyListeners();
 
-      if (templates.isEmpty) {
+      if (_templates.isEmpty) {
         print("⚠️ NO SAVED DATA FOUND");
       }
     } catch (e) {
       print("❌ ERROR SAVED: $e");
     } finally {
-      isLoading.value = false;
+      _isLoading = false;
+      notifyListeners();
     }
   }
 }
