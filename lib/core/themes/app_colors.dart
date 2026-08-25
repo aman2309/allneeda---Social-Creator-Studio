@@ -80,6 +80,22 @@ class AppColors {
     0xDB2A2623,
   ); // rgba(42,38,35,0.86)
 
+  // Settings pages background (near-black at 10% opacity)
+  static final Color settingsPageBackground = const Color(
+    0xFF111111,
+  ).withValues(alpha: 0.1);
+
+  // Opaque equivalent of settingsPageBackground, for use as a Scaffold's
+  // backgroundColor. Scaffold paints backgroundColor literally, so the
+  // translucent settingsPageBackground let the previous route show through
+  // during the page-transition animation (visible as a grey flash from the
+  // app's default scaffoldBackgroundColor). Blending it onto black up front
+  // gives the same near-black look but fully opaque.
+  static final Color settingsPageBackgroundOpaque = Color.alphaBlend(
+    settingsPageBackground,
+    Colors.black,
+  );
+
   // Inbox / Social notifications (Figma Social-Media-With-Changes)
   static const Color inboxCardBackground = Color(0xFF262626);
   static const Color inboxPrimaryAction = Color(

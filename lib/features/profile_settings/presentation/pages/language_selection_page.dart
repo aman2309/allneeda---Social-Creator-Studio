@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/widgets/containers/grouped_list_box.dart';
 import 'package:mr_amani_customer_app/core/widgets/system/transparent_status_bar.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/providers/locale_provider.dart';
+import '../widgets/common/settings_header.dart';
 import '../widgets/display_languages.dart';
 import '../widgets/language_picker_page.dart';
 
@@ -29,12 +30,12 @@ class LanguageSelectionPage extends StatelessWidget {
 
     return TransparentStatusBar(
       child: Scaffold(
-        backgroundColor: const Color(0xFF111111),
+        backgroundColor: AppColors.settingsPageBackgroundOpaque,
         body: SafeArea(
           bottom: false,
           child: Column(
             children: [
-              _Header(title: 'Language'),
+              const SettingsHeader(title: 'Language', compact: true),
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(21.w, 24.h, 21.w, 24.h),
@@ -116,40 +117,6 @@ class LanguageSelectionPage extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 0),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => context.pop(),
-            child: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: Colors.white,
-              size: 22.w,
-            ),
-          ),
-          SizedBox(width: 16.w),
-          Text(
-            title,
-            style: AppTypography.h5.copyWith(
-              fontSize: 18.sp,
-              color: Colors.white,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
       ),
     );
   }

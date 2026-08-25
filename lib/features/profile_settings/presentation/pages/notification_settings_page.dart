@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/domain/entities/notification_setting.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/providers/profile_settings_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import '../widgets/common/light_primary_button.dart';
+import '../widgets/common/settings_header.dart';
 
 class NotificationSettingsPage extends StatefulWidget {
   const NotificationSettingsPage({super.key});
@@ -109,39 +109,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(height: 16.h),
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 40.w,
-                          height: 40.w,
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(12.r),
-                              onTap: () => context.pop(),
-                              child: Icon(
-                                Icons.arrow_back_ios_new,
-                                size: 20.w,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: Center(
-                            child: Text(
-                              'Notification Settings',
-                              style: AppTypography.h4.copyWith(
-                                fontSize: 20.sp,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.lightBlack,
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 40.w),
-                      ],
-                    ),
+                    const LightFormHeader(title: 'Notification Settings'),
                     SizedBox(height: 24.h),
                     Expanded(
                       child: SingleChildScrollView(
@@ -201,8 +169,9 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                     // Save Settings Button
                     Padding(
                       padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
-                      child: _SaveSettingsButton(
-                        isLoading: provider.isLoading,
+                      child: LightPrimaryButton(
+                        label: 'Save Settings',
+                        loading: provider.isLoading,
                         onPressed: () => _saveSettings(provider),
                       ),
                     ),
@@ -295,47 +264,6 @@ class _NotificationSettingTile extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SaveSettingsButton extends StatelessWidget {
-  const _SaveSettingsButton({required this.isLoading, required this.onPressed});
-
-  final bool isLoading;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 54.h,
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.brandRed,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.brandRed.withValues(alpha: 0.6),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
-          ),
-          elevation: 0,
-        ),
-        child: isLoading
-            ? SizedBox(
-                width: 20.w,
-                height: 20.w,
-                child: ThemedLoader(useLightColor: true, strokeWidth: 2),
-              )
-            : Text(
-                'Save Settings',
-                style: AppTypography.bodyMedium.copyWith(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
       ),
     );
   }

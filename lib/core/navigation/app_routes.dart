@@ -46,6 +46,10 @@ class AppRoutes {
       '/social/messages/settings/account/security-notifications';
   static const String socialDeactivateAccount =
       '/social/messages/settings/account/deactivate';
+  static const String socialDeactivateAccountVerifyIdentity =
+      '/social/messages/settings/account/deactivate/verify-identity';
+  static const String socialDeactivateAccountVerifyCode =
+      '/social/messages/settings/account/deactivate/verify-code';
   static const String socialDeleteAccount =
       '/social/messages/settings/account/delete';
   static const String socialDeleteAccountWarning =
@@ -56,10 +60,6 @@ class AppRoutes {
       '/social/messages/settings/account/delete/verify-code';
   static const String socialDeleteAccountConfirm =
       '/social/messages/settings/account/delete/confirm';
-  static const String socialDeactivateAccountVerifyIdentity =
-      '/social/messages/settings/account/deactivate/verify-identity';
-  static const String socialDeactivateAccountVerifyCode =
-      '/social/messages/settings/account/deactivate/verify-code';
   static const String socialDeactivateAccountConfirm =
       '/social/messages/settings/account/deactivate/confirm';
   static const String socialChangePhoneNumber =

@@ -4,26 +4,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mr_amani_customer_app/core/di/injection_container.dart';
+import 'package:mr_amani_customer_app/core/error/exceptions.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/system/transparent_status_bar.dart';
+import 'package:mr_amani_customer_app/features/auth/data/datasources/auth_remote_data_source.dart';
+import '../widgets/common/settings_action_button.dart';
+import '../widgets/common/settings_header.dart';
 
-String _maskEmail(String email) {
-  final at = email.indexOf('@');
-  if (at <= 2) return email;
-  final visible = email.substring(at - 2);
-  return '*' * (at - 2) + visible;
-}
-
-/// Fourth step of the delete-account flow: enter the verification code.
-///
-/// Placeholder gate only — see the note on
-/// [SocialDeleteAccountVerifyEmailPage] for why no code is actually sent.
+/// Fourth step of the delete-account flow: enter the email verification code.
 class SocialDeleteAccountVerifyCodePage extends StatefulWidget {
-  const SocialDeleteAccountVerifyCodePage({super.key, required this.email});
+  const SocialDeleteAccountVerifyCodePage({
+    super.key,
+    required this.reasonKey,
+    required this.maskedEmail,
+  });
 
-  final String email;
+  /// Reason key selected on the first step, resent with a resend request.
+  final String reasonKey;
+
+  /// Server-masked email the code was sent to (e.g. `em***@gmail.com`).
+  final String maskedEmail;
 
   @override
   State<SocialDeleteAccountVerifyCodePage> createState() =>
@@ -35,10 +39,18 @@ class _SocialDeleteAccountVerifyCodePageState
   final _codeController = TextEditingController();
   Timer? _timer;
   int _secondsLeft = 30;
+  bool _isVerifying = false;
+  bool _isResending = false;
 
   @override
   void initState() {
     super.initState();
+    _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _secondsLeft = 30;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_secondsLeft == 0) return;
       setState(() => _secondsLeft--);
@@ -52,28 +64,57 @@ class _SocialDeleteAccountVerifyCodePageState
     super.dispose();
   }
 
+  Future<void> _verifyOtp() async {
+    setState(() => _isVerifying = true);
+    try {
+      await sl<AuthRemoteDataSource>().verifyDeleteAccountOtp(
+        otp: _codeController.text.trim(),
+      );
+      if (!mounted) return;
+      context.push(AppRoutes.socialDeleteAccountConfirm);
+      setState(() => _isVerifying = false);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isVerifying = false);
+      final message = e is AppException ? e.message : 'Invalid or expired code';
+      AppSnackbar.showError(message, context: context);
+    }
+  }
+
+  Future<void> _resendOtp() async {
+    setState(() => _isResending = true);
+    try {
+      await sl<AuthRemoteDataSource>().sendDeleteAccountOtp(
+        reason: widget.reasonKey,
+      );
+      if (!mounted) return;
+      setState(() => _isResending = false);
+      _startTimer();
+      AppSnackbar.showSuccess('Verification code resent', context: context);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isResending = false);
+      final message = e is AppException
+          ? e.message
+          : 'Failed to resend verification code';
+      AppSnackbar.showError(message, context: context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isValid = _codeController.text.trim().length == 6;
 
     return TransparentStatusBar(
       child: Scaffold(
-        backgroundColor: const Color(0xFF111111),
+        backgroundColor: AppColors.settingsPageBackgroundOpaque,
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 18.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: 10.h),
-                GestureDetector(
-                  onTap: () => context.pop(),
-                  child: Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    color: Colors.white,
-                    size: 20.w,
-                  ),
-                ),
+                SettingsHeader(padding: EdgeInsets.only(top: 10.h)),
                 SizedBox(height: 24.h),
                 Text(
                   'Enter verification code',
@@ -86,7 +127,7 @@ class _SocialDeleteAccountVerifyCodePageState
                 SizedBox(height: 8.h),
                 Text(
                   'We sent you an email with 6 digit verification code to '
-                  '${_maskEmail(widget.email)}. Enter the code here to '
+                  '${widget.maskedEmail}. Enter the code here to '
                   'continue.',
                   style: AppTypography.bodyMedium.copyWith(
                     fontSize: 13.sp,
@@ -125,41 +166,33 @@ class _SocialDeleteAccountVerifyCodePageState
                   ),
                 ),
                 SizedBox(height: 24.h),
-                GestureDetector(
-                  onTap: isValid
-                      ? () => context.push(AppRoutes.socialDeleteAccountConfirm)
-                      : null,
-                  child: Container(
-                    width: double.infinity,
-                    height: 50.h,
-                    decoration: BoxDecoration(
-                      color: isValid
-                          ? AppColors.socialPrimaryAction
-                          : Colors.white.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      'Continue',
-                      style: AppTypography.bodyMedium.copyWith(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                        color: isValid
-                            ? Colors.white
-                            : Colors.white.withValues(alpha: 0.4),
-                      ),
-                    ),
-                  ),
+                SettingsActionButton(
+                  label: 'Continue',
+                  enabled: isValid,
+                  loading: _isVerifying,
+                  onTap: _verifyOtp,
                 ),
                 SizedBox(height: 12.h),
                 Center(
-                  child: Text(
-                    'Expires in: 0:${_secondsLeft.toString().padLeft(2, '0')}s',
-                    style: AppTypography.bodySmall.copyWith(
-                      fontSize: 12.sp,
-                      color: Colors.white.withValues(alpha: 0.5),
-                    ),
-                  ),
+                  child: _secondsLeft > 0
+                      ? Text(
+                          'Expires in: 0:${_secondsLeft.toString().padLeft(2, '0')}s',
+                          style: AppTypography.bodySmall.copyWith(
+                            fontSize: 12.sp,
+                            color: Colors.white.withValues(alpha: 0.5),
+                          ),
+                        )
+                      : GestureDetector(
+                          onTap: _isResending ? null : _resendOtp,
+                          child: Text(
+                            _isResending ? 'Resending...' : 'Resend code',
+                            style: AppTypography.bodySmall.copyWith(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.socialPrimaryAction,
+                            ),
+                          ),
+                        ),
                 ),
               ],
             ),

@@ -4,7 +4,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/widgets/containers/grouped_list_box.dart';
+import 'package:mr_amani_customer_app/core/widgets/system/transparent_status_bar.dart';
+import '../widgets/common/settings_header.dart';
 
 /// Account settings page for social messaging
 class SocialAccountSettingsPage extends StatelessWidget {
@@ -12,100 +16,45 @@ class SocialAccountSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF111111),
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            _HeaderSection(),
-            SizedBox(height: 12.h),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Column(children: [_SettingsList()]),
+    return TransparentStatusBar(
+      child: Scaffold(
+        backgroundColor: AppColors.settingsPageBackgroundOpaque,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const SettingsHeader(title: 'Account', circleBackground: true),
+              SizedBox(height: 12.h),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: GroupedListBox(
+                    children: [
+                      _SettingsItem(
+                        iconAsset:
+                            'assets/icons/social/chat_account_security.svg',
+                        label: 'Security notifications',
+                        onTap: () =>
+                            context.push(AppRoutes.socialSecurityNotifications),
+                      ),
+                      _SettingsItem(
+                        iconAsset: 'assets/icons/social/chat_account_email.svg',
+                        label: 'Email address',
+                        onTap: () => context.push(AppRoutes.socialEmailAddress),
+                      ),
+                      _SettingsItem(
+                        iconAsset: 'assets/icons/social/chat_account_phone.svg',
+                        label: 'Change phone number',
+                        onTap: () =>
+                            context.push(AppRoutes.socialChangePhoneNumber),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-    );
-  }
-}
-
-class _HeaderSection extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(18.w, 24.h, 18.w, 0),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => context.pop(),
-            child: Container(
-              width: 40.w,
-              height: 40.w,
-              decoration: BoxDecoration(
-                color: const Color(0xFF2A2A2A),
-                borderRadius: BorderRadius.circular(1000.r),
-              ),
-              child: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: Colors.white,
-                size: 20.w,
-              ),
-            ),
-          ),
-          SizedBox(width: 20.w),
-          Text(
-            'Account',
-            textAlign: TextAlign.center,
-            style: AppTypography.h3.copyWith(
-              fontSize: 18.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SettingsList extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF353536),
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      child: Column(
-        children: [
-          _SettingsItem(
-            iconAsset: 'assets/icons/social/chat_account_security.svg',
-            label: 'Security notifications',
-            onTap: () {
-              context.push(AppRoutes.socialSecurityNotifications);
-            },
-          ),
-          _Divider(),
-          _SettingsItem(
-            iconAsset: 'assets/icons/social/chat_account_email.svg',
-            label: 'Email address',
-            onTap: () {
-              context.push(AppRoutes.socialEmailAddress);
-            },
-          ),
-          _Divider(),
-          _SettingsItem(
-            iconAsset: 'assets/icons/social/chat_account_phone.svg',
-            label: 'Change phone number',
-            onTap: () {
-              context.push(AppRoutes.socialChangePhoneNumber);
-            },
-          ),
-        ],
       ),
     );
   }
@@ -160,16 +109,6 @@ class _SettingsItem extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _Divider extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 1.h,
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1)),
     );
   }
 }

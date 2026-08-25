@@ -23,6 +23,7 @@ import 'package:mr_amani_customer_app/features/account_center/presentation/widge
 import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/story_provider.dart';
+import '../widgets/common/settings_header.dart';
 import '../widgets/deactivate_or_delete_dialog.dart';
 
 class SocialProfileSettingsPage extends StatefulWidget {
@@ -108,12 +109,26 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
   Widget build(BuildContext context) {
     return TransparentStatusBar(
       child: Scaffold(
-        backgroundColor: const Color(0xFF111111).withValues(alpha: 0.1),
+        backgroundColor: AppColors.settingsPageBackgroundOpaque,
         body: SafeArea(
           bottom: false,
           child: Column(
             children: [
-              _Header(title: 'Settings'),
+              SettingsHeader(
+                title: 'Settings',
+                compact: true,
+                onBack: () {
+                  try {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(AppRoutes.dashboard);
+                    }
+                  } catch (_) {
+                    context.go(AppRoutes.dashboard);
+                  }
+                },
+              ),
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(21.w, 24.h, 21.w, 24.h),
@@ -218,51 +233,6 @@ class _SocialProfileSettingsPageState extends State<SocialProfileSettingsPage> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          GestureDetector(
-            onTap: () {
-              try {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go(AppRoutes.dashboard);
-                }
-              } catch (_) {
-                context.go(AppRoutes.dashboard);
-              }
-            },
-            child: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: Colors.white,
-              size: 22.w,
-            ),
-          ),
-          Text(
-            title,
-            style: AppTypography.h5.copyWith(
-              fontSize: 18.sp,
-              color: Colors.white,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          SizedBox(width: 22.w),
-        ],
       ),
     );
   }

@@ -3,8 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'common/settings_action_button.dart';
 
 /// Gate dialog shown before deleting an account — offers deactivating
 /// (reversible, 30 days) as the friendlier alternative before letting the
@@ -51,51 +51,23 @@ class _DeactivateOrDeleteDialog extends StatelessWidget {
               ),
             ),
             SizedBox(height: 24.h),
-            GestureDetector(
+            SettingsActionButton(
+              label: 'Deactivate',
+              height: 48.h,
               onTap: () {
                 Navigator.of(context).pop();
                 context.push(AppRoutes.socialDeactivateAccount);
               },
-              child: Container(
-                width: double.infinity,
-                height: 48.h,
-                decoration: BoxDecoration(
-                  color: AppColors.socialPrimaryAction,
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  'Deactivate',
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
             ),
             SizedBox(height: 10.h),
-            GestureDetector(
+            SettingsActionButton(
+              label: 'Continue to delete',
+              height: 48.h,
+              color: const Color(0xFF2A2A2A),
               onTap: () {
                 Navigator.of(context).pop();
                 context.push(AppRoutes.socialDeleteAccount);
               },
-              child: Container(
-                width: double.infinity,
-                height: 48.h,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2A2A2A),
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  'Continue to delete',
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontSize: 15.sp,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
             ),
             SizedBox(height: 20.h),
             GestureDetector(

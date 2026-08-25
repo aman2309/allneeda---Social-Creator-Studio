@@ -2,11 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/widgets/inputs/radio_indicator.dart';
+import 'package:mr_amani_customer_app/core/widgets/loaders/shimmer_list_loader.dart';
 import 'package:mr_amani_customer_app/core/widgets/system/transparent_status_bar.dart';
+import 'package:mr_amani_customer_app/features/auth/data/datasources/auth_remote_data_source.dart';
+import '../utils/profile_settings_helpers.dart';
+import '../widgets/common/settings_action_button.dart';
+import '../widgets/common/settings_header.dart';
+
+class _Reason {
+  const _Reason({required this.key, required this.label});
+
+  final String key;
+  final String label;
+}
 
 /// First step of the delete-account flow: pick a reason before continuing
 /// on to the warning / verify / final-confirm steps.
@@ -18,27 +31,68 @@ class DeleteAccountPage extends StatefulWidget {
 }
 
 class _DeleteAccountPageState extends State<DeleteAccountPage> {
-  static const _reasons = [
-    'I am leaving temporarily',
-    'I am on Allneeda too much',
-    'Safety & privacy concerns',
-    'Too many irrelevant ads',
-    'Trouble getting started',
-    'I have multiple accounts',
-    'Another reason',
+  static const _defaultReasons = [
+    _Reason(key: 'leaving_temporarily', label: 'I am leaving temporarily'),
+    _Reason(key: 'too_much_time', label: 'I am on Allneeda too much'),
+    _Reason(key: 'safety_privacy', label: 'Safety & privacy concerns'),
+    _Reason(key: 'irrelevant_ads', label: 'Too many irrelevant ads'),
+    _Reason(key: 'trouble_getting_started', label: 'Trouble getting started'),
+    _Reason(key: 'multiple_accounts', label: 'I have multiple accounts'),
+    _Reason(key: 'other', label: 'Another reason'),
   ];
 
-  String? _selectedReason;
+  List<_Reason> _reasons = [];
+  bool _isLoadingReasons = true;
+  String? _selectedReasonKey;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReasons();
+  }
+
+  /// Reads `data.reasons` from the delete-account-info response.
+  List<_Reason>? _parseReasons(Map<String, dynamic> json) {
+    final data = json['data'];
+    if (data is! Map) return null;
+    final reasons = data['reasons'];
+    if (reasons is! List || reasons.isEmpty) return null;
+
+    final parsed = reasons
+        .whereType<Map>()
+        .map(
+          (r) => _Reason(
+            key: (r['key'] ?? '').toString().trim(),
+            label: (r['label'] ?? '').toString().trim(),
+          ),
+        )
+        .where((r) => r.key.isNotEmpty && r.label.isNotEmpty)
+        .toList();
+    return parsed.isNotEmpty ? parsed : null;
+  }
+
+  Future<void> _loadReasons() async {
+    final reasons = await loadListWithFallback(
+      fetch: () => sl<AuthRemoteDataSource>().getDeleteAccountInfo(),
+      parse: _parseReasons,
+      defaults: _defaultReasons,
+    );
+    if (!mounted) return;
+    setState(() {
+      _reasons = reasons;
+      _isLoadingReasons = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return TransparentStatusBar(
       child: Scaffold(
-        backgroundColor: const Color(0xFF111111),
+        backgroundColor: AppColors.settingsPageBackgroundOpaque,
         body: SafeArea(
           child: Column(
             children: [
-              _Header(title: 'Delete account'),
+              const SettingsHeader(title: 'Delete account'),
               SizedBox(height: 24.h),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 18.w),
@@ -69,50 +123,56 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               ),
               SizedBox(height: 20.h),
               Expanded(
-                child: ListView.separated(
-                  padding: EdgeInsets.symmetric(horizontal: 18.w),
-                  itemCount: _reasons.length,
-                  separatorBuilder: (_, __) => SizedBox(height: 10.h),
-                  itemBuilder: (context, index) {
-                    final reason = _reasons[index];
-                    final isSelected = reason == _selectedReason;
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(12.r),
-                      onTap: () => setState(() => _selectedReason = reason),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 16.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2A2A2A),
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                reason,
-                                style: AppTypography.bodyMedium.copyWith(
-                                  fontSize: 14.sp,
-                                  color: Colors.white,
-                                ),
+                child: _isLoadingReasons
+                    ? const _ReasonsShimmer()
+                    : ListView.separated(
+                        padding: EdgeInsets.symmetric(horizontal: 18.w),
+                        itemCount: _reasons.length,
+                        separatorBuilder: (_, __) => SizedBox(height: 10.h),
+                        itemBuilder: (context, index) {
+                          final reason = _reasons[index];
+                          final isSelected = reason.key == _selectedReasonKey;
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(12.r),
+                            onTap: () =>
+                                setState(() => _selectedReasonKey = reason.key),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16.w,
+                                vertical: 16.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF2A2A2A),
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      reason.label,
+                                      style: AppTypography.bodyMedium.copyWith(
+                                        fontSize: 14.sp,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                  RadioIndicator(selected: isSelected),
+                                ],
                               ),
                             ),
-                            RadioIndicator(selected: isSelected),
-                          ],
-                        ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 20.h),
-                child: _ContinueButton(
-                  enabled: _selectedReason != null,
-                  onTap: () =>
-                      context.push(AppRoutes.socialDeleteAccountWarning),
+                child: SettingsActionButton(
+                  label: 'Continue',
+                  enabled: _selectedReasonKey != null,
+                  onTap: () => context.push(
+                    AppRoutes.socialDeleteAccountWarning,
+                    extra: _selectedReasonKey,
+                  ),
                 ),
               ),
             ],
@@ -123,66 +183,23 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 0),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => context.pop(),
-            child: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: Colors.white,
-              size: 20.w,
-            ),
-          ),
-          SizedBox(width: 16.w),
-          Text(
-            title,
-            style: AppTypography.h3.copyWith(
-              fontSize: 18.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ContinueButton extends StatelessWidget {
-  const _ContinueButton({required this.enabled, required this.onTap});
-
-  final bool enabled;
-  final VoidCallback onTap;
+/// Placeholder shown in place of the reason list while
+/// `getDeleteAccountInfo()` is loading.
+class _ReasonsShimmer extends StatelessWidget {
+  const _ReasonsShimmer();
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: enabled ? onTap : null,
-      child: Container(
-        width: double.infinity,
-        height: 50.h,
-        decoration: BoxDecoration(
-          color: enabled
-              ? AppColors.socialPrimaryAction
-              : Colors.white.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12.r),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          'Continue',
-          style: AppTypography.bodyMedium.copyWith(
-            fontSize: 16.sp,
-            fontWeight: FontWeight.w600,
-            color: enabled ? Colors.white : Colors.white.withValues(alpha: 0.4),
+    return ShimmerListLoader(
+      itemCount: 7,
+      padding: EdgeInsets.symmetric(horizontal: 18.w),
+      itemBuilder: (context, index) => Padding(
+        padding: EdgeInsets.only(bottom: 10.h),
+        child: Container(
+          height: 54.h,
+          decoration: BoxDecoration(
+            color: ShimmerListLoader.childColor,
+            borderRadius: BorderRadius.circular(12.r),
           ),
         ),
       ),

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/posts/providers/social_create_provider.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/privacy_options_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/live_goal_provider.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/live_gift_selection_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/pages/live_select_followers_page.dart';
@@ -741,117 +742,40 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
         widget.provider ??
         Provider.of<SocialCreateProvider>(context, listen: false);
 
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            final isPrivate =
-                provider.livePrivacy == LivePrivacyOption.private_;
-
-            return Container(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.75,
-              ),
-              decoration: BoxDecoration(
-                color: const Color(0xFF111111),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(height: 12.h),
-                  Container(
-                    width: 60.w,
-                    height: 5.h,
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(20.r),
-                    ),
-                  ),
-                  SizedBox(height: 20.h),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w),
-                    child: Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: Icon(
-                            Icons.arrow_back_outlined,
-                            color: Colors.white,
-                            size: 22.sp,
-                          ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Text(
-                          "Privacy options",
-                          style: GoogleFonts.poppins(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16.sp,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 18.h),
-                  Divider(color: Colors.white10, height: 1),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 24.h),
-                      child: Column(
-                        children: [
-                          _privacyOptionRow(
-                            icon: Icons.public,
-                            option: LivePrivacyOption.everyone,
-                            current: provider.livePrivacy,
-                            onSelected: (value) async {
-                              provider.setLivePrivacy(value);
-                              setModalState(() {});
-                              await _updateLiveSettings();
-                            },
-                          ),
-                          SizedBox(height: 14.h),
-                          _privacyOptionRow(
-                            icon: Icons.people_outline,
-                            option: LivePrivacyOption.followers,
-                            current: provider.livePrivacy,
-                            onSelected: (value) async {
-                              provider.setLivePrivacy(value);
-                              setModalState(() {});
-                              await _updateLiveSettings();
-                            },
-                          ),
-                          SizedBox(height: 14.h),
-                          _privacyOptionRow(
-                            icon: Icons.lock_outline_rounded,
-                            option: LivePrivacyOption.private_,
-                            current: provider.livePrivacy,
-                            onSelected: (value) async {
-                              provider.setLivePrivacy(value);
-                              setModalState(() {});
-                              await _updateLiveSettings();
-                            },
-                          ),
-                          if (isPrivate) ...[
-                            SizedBox(height: 16.h),
-                            _selectFollowersCard(
-                              context,
-                              provider,
-                              setModalState,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
+    PrivacyOptionsBottomSheet.show<LivePrivacyOption>(
+      context,
+      title: 'Privacy options',
+      current: provider.livePrivacy,
+      closeOnSelect: false,
+      options: const [
+        PrivacyOptionItem(
+          icon: Icons.public,
+          label: 'Everyone',
+          value: LivePrivacyOption.everyone,
+        ),
+        PrivacyOptionItem(
+          icon: Icons.people_outline,
+          label: 'Followers',
+          value: LivePrivacyOption.followers,
+        ),
+        PrivacyOptionItem(
+          icon: Icons.lock_outline_rounded,
+          label: 'Private',
+          value: LivePrivacyOption.private_,
+        ),
+      ],
+      onSelected: (value) async {
+        provider.setLivePrivacy(value);
+        await _updateLiveSettings();
+      },
+      trailingBuilder: (context, selected, refresh) {
+        if (selected != LivePrivacyOption.private_) {
+          return const SizedBox.shrink();
+        }
+        return _selectFollowersCard(context, provider, (apply) {
+          apply();
+          refresh();
+        });
       },
     );
   }
@@ -922,107 +846,6 @@ class _LiveSettingsContentState extends State<_LiveSettingsContent> {
             ),
             Icon(Icons.arrow_forward, color: Colors.white, size: 22.sp),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _privacyOptionRow({
-    required IconData icon,
-    required LivePrivacyOption option,
-    required LivePrivacyOption current,
-    required ValueChanged<LivePrivacyOption> onSelected,
-  }) {
-    final isSelected = option == current;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => onSelected(option),
-      child: Container(
-        // Only the selected row nests another container to fake a gradient
-        // border, so its padding here is the border's thickness — kept
-        // small on purpose. The unselected look (dark fill + thin solid
-        // border) doesn't need that trick, so it keeps its full padding as
-        // the row's actual content inset.
-        padding: isSelected
-            ? const EdgeInsets.all(2.5)
-            : EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1A1A1D),
-          borderRadius: BorderRadius.circular(30.r),
-          border: Border.all(
-            color: isSelected ? Colors.transparent : Colors.white12,
-            width: 1.5,
-          ),
-          gradient: isSelected
-              ? const LinearGradient(
-                  colors: [
-                    Color(0xFF56B9FF),
-                    Color(0xFF8A5BFF),
-                    Color(0xFFE63F8D),
-                  ],
-                )
-              : null,
-        ),
-        child: Container(
-          padding: isSelected
-              ? EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h)
-              : EdgeInsets.zero,
-          decoration: isSelected
-              ? BoxDecoration(
-                  color: const Color(0xFF1A1A1D),
-                  borderRadius: BorderRadius.circular(26.r),
-                )
-              : null,
-          child: Row(
-            children: [
-              Icon(icon, color: Colors.white, size: 22.sp),
-              SizedBox(width: 14.w),
-              Expanded(
-                child: Text(
-                  option.label,
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: 24.w,
-                height: 24.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFF6D6D6D),
-                    width: 1.5,
-                  ),
-                  gradient: isSelected
-                      ? const LinearGradient(
-                          colors: [
-                            Color(0xFF56B9FF),
-                            Color(0xFF8A5BFF),
-                            Color(0xFFE63F8D),
-                          ],
-                        )
-                      : null,
-                ),
-                child: isSelected
-                    ? Center(
-                        child: Container(
-                          width: 8.w,
-                          height: 8.w,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
-            ],
-          ),
         ),
       ),
     );

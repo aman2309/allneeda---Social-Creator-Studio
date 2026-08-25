@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/widgets/system/transparent_status_bar.dart';
-import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
+import '../utils/profile_settings_helpers.dart';
+import '../widgets/common/bullet_list.dart';
+import '../widgets/common/settings_action_button.dart';
+import '../widgets/common/settings_header.dart';
 
 const _kBullets = [
   "You won't be able to login and use any Allneeda services with that "
@@ -25,45 +27,23 @@ const _kBullets = [
 /// Second step of the delete-account flow: explains what deleting does and
 /// asks the user to confirm before moving on to identity re-verification.
 class SocialDeleteAccountWarningPage extends StatelessWidget {
-  const SocialDeleteAccountWarningPage({super.key});
+  const SocialDeleteAccountWarningPage({super.key, required this.reasonKey});
+
+  /// Reason key selected on the previous step, carried forward so it can be
+  /// sent with the delete-account OTP request.
+  final String reasonKey;
 
   @override
   Widget build(BuildContext context) {
-    final userProfile = context.watch<ProfileProvider>().userProfile;
-    final fullName = userProfile == null
-        ? ''
-        : '${userProfile.firstName} ${userProfile.lastName}'.trim();
+    final fullName = watchFullName(context);
 
     return TransparentStatusBar(
       child: Scaffold(
-        backgroundColor: const Color(0xFF111111),
+        backgroundColor: AppColors.settingsPageBackgroundOpaque,
         body: SafeArea(
           child: Column(
             children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 0),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => context.pop(),
-                      child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white,
-                        size: 20.w,
-                      ),
-                    ),
-                    SizedBox(width: 16.w),
-                    Text(
-                      'Delete account',
-                      style: AppTypography.h3.copyWith(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              const SettingsHeader(title: 'Delete account'),
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(18.w, 24.h, 18.w, 20.h),
@@ -122,31 +102,12 @@ class SocialDeleteAccountWarningPage extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 10.h),
-                      for (final bullet in _kBullets)
-                        Padding(
-                          padding: EdgeInsets.only(bottom: 8.h),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '• ',
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.7),
-                                ),
-                              ),
-                              Expanded(
-                                child: Text(
-                                  bullet,
-                                  style: AppTypography.bodyMedium.copyWith(
-                                    fontSize: 13.sp,
-                                    color: Colors.white.withValues(alpha: 0.7),
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      BulletList(
+                        items: [
+                          for (final bullet in _kBullets)
+                            BulletItem(body: bullet),
+                        ],
+                      ),
                       SizedBox(height: 12.h),
                       Text(
                         'Do you want to continue ?',
@@ -162,25 +123,11 @@ class SocialDeleteAccountWarningPage extends StatelessWidget {
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 20.h),
-                child: GestureDetector(
-                  onTap: () =>
-                      context.push(AppRoutes.socialDeleteAccountVerifyEmail),
-                  child: Container(
-                    width: double.infinity,
-                    height: 50.h,
-                    decoration: BoxDecoration(
-                      color: AppColors.socialPrimaryAction,
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      'Continue',
-                      style: AppTypography.bodyMedium.copyWith(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
+                child: SettingsActionButton(
+                  label: 'Continue',
+                  onTap: () => context.push(
+                    AppRoutes.socialDeleteAccountVerifyEmail,
+                    extra: reasonKey,
                   ),
                 ),
               ),

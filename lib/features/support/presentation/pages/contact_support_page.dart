@@ -83,7 +83,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
         builder: (context, provider, _) {
           return TransparentStatusBar(
             child: Scaffold(
-              backgroundColor: const Color(0xFF111111).withValues(alpha: 0.1),
+              backgroundColor: AppColors.settingsPageBackgroundOpaque,
               body: SafeArea(
                 bottom: false,
                 child: Column(
@@ -195,12 +195,19 @@ class _Header extends StatelessWidget {
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: GestureDetector(
-                    onTap: () => context.pop(),
-                    child: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white,
-                      size: 20.w,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => context.pop(),
+                      child: Padding(
+                        padding: EdgeInsets.all(6.w),
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: Colors.white,
+                          size: 20.w,
+                        ),
+                      ),
                     ),
                   ),
                 ),

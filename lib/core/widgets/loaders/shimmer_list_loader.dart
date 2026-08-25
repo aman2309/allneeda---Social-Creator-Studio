@@ -18,6 +18,11 @@ class ShimmerListLoader extends StatelessWidget {
     this.itemBuilder,
   });
 
+  /// Fill color for the placeholder shapes drawn inside the shimmer
+  /// animation. Exposed so callers building a custom [itemBuilder] don't
+  /// need to redeclare this literal themselves.
+  static const childColor = _shimmerChildColor;
+
   final int itemCount;
   final double? itemHeight;
   final EdgeInsetsGeometry? padding;

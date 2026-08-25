@@ -110,7 +110,6 @@ import 'package:mr_amani_customer_app/features/referral_program/controller/refer
 import 'package:mr_amani_customer_app/features/referral_program/controller/referral_earning_history_controller.dart';
 import 'package:mr_amani_customer_app/features/referral_program/models/referral_model.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/earning_history_page.dart';
-import 'package:mr_amani_customer_app/features/referral_program/pages/new_contact_support_page.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/referral_faq_page.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/referral_how_it_works_page.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/referral_leaderboard_page.dart';
@@ -155,8 +154,8 @@ import 'package:mr_amani_customer_app/features/profile_settings/presentation/pag
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_change_phone_number_page.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_deactivate_account_confirm_page.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_deactivate_account_page.dart';
-import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_deactivate_account_verify_code_page.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_deactivate_account_verify_identity_page.dart';
+import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_deactivate_account_verify_code_page.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_email_address_page.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_security_notifications_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/story/story_view_page.dart'
@@ -1143,33 +1142,6 @@ class AppRouter {
         builder: (context, state) => const SocialDeactivateAccountPage(),
       ),
       GoRoute(
-        path: AppRoutes.socialDeleteAccount,
-        name: 'socialDeleteAccount',
-        builder: (context, state) => const DeleteAccountPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialDeleteAccountWarning,
-        name: 'socialDeleteAccountWarning',
-        builder: (context, state) => const SocialDeleteAccountWarningPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialDeleteAccountVerifyEmail,
-        name: 'socialDeleteAccountVerifyEmail',
-        builder: (context, state) => const SocialDeleteAccountVerifyEmailPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.socialDeleteAccountVerifyCode,
-        name: 'socialDeleteAccountVerifyCode',
-        builder: (context, state) => SocialDeleteAccountVerifyCodePage(
-          email: state.extra as String? ?? '',
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.socialDeleteAccountConfirm,
-        name: 'socialDeleteAccountConfirm',
-        builder: (context, state) => const SocialDeleteAccountConfirmPage(),
-      ),
-      GoRoute(
         path: AppRoutes.socialDeactivateAccountVerifyIdentity,
         name: 'socialDeactivateAccountVerifyIdentity',
         builder: (context, state) =>
@@ -1180,14 +1152,48 @@ class AppRouter {
         name: 'socialDeactivateAccountVerifyCode',
         builder: (context, state) {
           final extra = state.extra;
-          final data = extra is Map<String, dynamic>
-              ? extra
-              : <String, dynamic>{};
+          final map = extra is Map ? extra : const {};
           return SocialDeactivateAccountVerifyCodePage(
-            identityType: data['type'] as String? ?? 'phone',
-            target: data['target'] as String? ?? '',
+            identityType: map['type'] as String? ?? 'phone',
+            target: map['target'] as String? ?? '',
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.socialDeleteAccount,
+        name: 'socialDeleteAccount',
+        builder: (context, state) => const DeleteAccountPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.socialDeleteAccountWarning,
+        name: 'socialDeleteAccountWarning',
+        builder: (context, state) => SocialDeleteAccountWarningPage(
+          reasonKey: state.extra as String? ?? '',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.socialDeleteAccountVerifyEmail,
+        name: 'socialDeleteAccountVerifyEmail',
+        builder: (context, state) => SocialDeleteAccountVerifyEmailPage(
+          reasonKey: state.extra as String? ?? '',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.socialDeleteAccountVerifyCode,
+        name: 'socialDeleteAccountVerifyCode',
+        builder: (context, state) {
+          final extra = state.extra;
+          final map = extra is Map ? extra : const {};
+          return SocialDeleteAccountVerifyCodePage(
+            reasonKey: map['reasonKey'] as String? ?? '',
+            maskedEmail: map['maskedEmail'] as String? ?? '',
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.socialDeleteAccountConfirm,
+        name: 'socialDeleteAccountConfirm',
+        builder: (context, state) => const SocialDeleteAccountConfirmPage(),
       ),
       GoRoute(
         path: AppRoutes.socialDeactivateAccountConfirm,
@@ -1874,9 +1880,7 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.referralContactSupport,
         name: 'referralContactSupport',
-        builder: (context, state) {
-          return const NewContactSupportPage();
-        },
+        builder: (context, state) => const ContactSupportPage(),
       ),
       GoRoute(
         path: AppRoutes.faq,

@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/widgets/inputs/radio_indicator.dart';
+import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/privacy_options_bottom_sheet.dart';
 
 /// Visibility option for profile field privacy
 enum ProfileFieldVisibility { everyone, friends, onlyYou }
@@ -34,218 +31,32 @@ ProfileFieldVisibility policyToProfileVisibility(String? policy) {
   }
 }
 
-/// Bottom sheet for setting who can view a specific profile field.
-/// Matches Figma: https://www.figma.com/design/lvmX90hsofTniIFNR8sBfg/Social-Media-With-Changes?node-id=1408-54319
-class ProfileVisibilityBottomSheet extends StatelessWidget {
-  const ProfileVisibilityBottomSheet({
-    super.key,
-    required this.fieldLabel,
-    this.initialVisibility = ProfileFieldVisibility.everyone,
-    this.onVisibilityChanged,
-  });
-
-  final String fieldLabel;
-  final ProfileFieldVisibility initialVisibility;
-  final ValueChanged<ProfileFieldVisibility>? onVisibilityChanged;
-
-  static Future<ProfileFieldVisibility?> show(
-    BuildContext context, {
-    required String fieldLabel,
-    ProfileFieldVisibility initialVisibility = ProfileFieldVisibility.everyone,
-  }) {
-    return showModalBottomSheet<ProfileFieldVisibility>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) => ProfileVisibilityBottomSheet(
-        fieldLabel: fieldLabel,
-        initialVisibility: initialVisibility,
-        onVisibilityChanged: (v) => Navigator.of(ctx).pop(v),
+/// Shows the shared [PrivacyOptionsBottomSheet] (the same design already
+/// used by LIVE's privacy picker) for picking who can see a profile field.
+Future<ProfileFieldVisibility?> showProfileVisibilityBottomSheet(
+  BuildContext context, {
+  required ProfileFieldVisibility initialVisibility,
+}) {
+  return PrivacyOptionsBottomSheet.show<ProfileFieldVisibility>(
+    context,
+    title: 'Privacy options',
+    current: initialVisibility,
+    options: const [
+      PrivacyOptionItem(
+        icon: Icons.public_outlined,
+        label: 'Everyone',
+        value: ProfileFieldVisibility.everyone,
       ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF111111),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      PrivacyOptionItem(
+        icon: Icons.group_outlined,
+        label: 'Friends',
+        value: ProfileFieldVisibility.friends,
       ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(height: 6.5.h),
-            Container(
-              width: 40.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: const Color(0xFF9B9B9B),
-                borderRadius: BorderRadius.circular(4.r),
-              ),
-            ),
-            SizedBox(height: 24.h),
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                Text(
-                  'Privacy settings',
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontSize: 16.sp,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: 0.2,
-                    height: 1.4,
-                  ),
-                ),
-                Positioned(
-                  right: 16.w,
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
-                    child: Icon(Icons.close, size: 20.w, color: Colors.white),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 12.h),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 13.w),
-              child: Container(
-                padding: EdgeInsets.all(16.w),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF353536),
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Select who can see your post',
-                      style: AppTypography.bodyMedium.copyWith(
-                        fontSize: 16.sp,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 0.2,
-                        height: 1.4,
-                      ),
-                    ),
-                    SizedBox(height: 14.h),
-                    _VisibilityOption(
-                      icon: Icons.public,
-                      label: 'Everyone',
-                      subtitle: null,
-                      isSelected:
-                          initialVisibility == ProfileFieldVisibility.everyone,
-                      onTap: () => _select(ProfileFieldVisibility.everyone),
-                    ),
-                    SizedBox(height: 14.h),
-                    _VisibilityOption(
-                      icon: Icons.group,
-                      label: 'Friends',
-                      subtitle: 'Followers you follow back',
-                      isSelected:
-                          initialVisibility == ProfileFieldVisibility.friends,
-                      onTap: () => _select(ProfileFieldVisibility.friends),
-                    ),
-                    SizedBox(height: 14.h),
-                    _VisibilityOption(
-                      icon: Icons.lock,
-                      label: 'Only you',
-                      subtitle: null,
-                      isSelected:
-                          initialVisibility == ProfileFieldVisibility.onlyYou,
-                      onTap: () => _select(ProfileFieldVisibility.onlyYou),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: 24.h),
-          ],
-        ),
+      PrivacyOptionItem(
+        icon: Icons.lock_outline,
+        label: 'Only you',
+        value: ProfileFieldVisibility.onlyYou,
       ),
-    );
-  }
-
-  void _select(ProfileFieldVisibility visibility) {
-    onVisibilityChanged?.call(visibility);
-  }
-}
-
-class _VisibilityOption extends StatelessWidget {
-  const _VisibilityOption({
-    required this.icon,
-    required this.label,
-    this.subtitle,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final String? subtitle;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12.r),
-          gradient: isSelected
-              ? LinearGradient(
-                  colors: [
-                    AppColors.dashboardPink.withValues(alpha: 0.18),
-                    AppColors.dashboardOrange.withValues(alpha: 0.18),
-                  ],
-                )
-              : null,
-          border: isSelected
-              ? Border.all(color: AppColors.dashboardPink, width: 1.w)
-              : null,
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 20.w, color: Colors.white),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontSize: 16.sp,
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0.2,
-                      height: 1.4,
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    SizedBox(height: 2.h),
-                    Text(
-                      subtitle!,
-                      style: AppTypography.bodySmall.copyWith(
-                        fontSize: 10.sp,
-                        color: Colors.white.withValues(alpha: 0.7),
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            RadioIndicator(selected: isSelected),
-          ],
-        ),
-      ),
-    );
-  }
+    ],
+  );
 }

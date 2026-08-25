@@ -48,18 +48,38 @@ abstract class AuthRemoteDataSource {
   /// Load server copy for deactivate-account screen (bullets, messaging).
   Future<Map<String, dynamic>> getDeactivateInfo();
 
-  /// Send OTP for account deactivation
-  Future<OtpResponse> sendOtpForDeactivate(String phoneNo, String countryCode);
-
-  /// Verify OTP for account deactivation
-  Future<void> verifyOTPForDeactivate(String otp);
-
-  /// Complete deactivation with reason and feedback
-  Future<void> deactivateVerify({
+  /// Complete deactivation with reason and feedback. Returns the raw
+  /// response body (`success`, `message`, `data.accountStatus`,
+  /// `data.reactivateAt`, ...).
+  Future<Map<String, dynamic>> deactivateVerify({
     required String howCanWeImprove,
     required String timeFrame,
     required String reason,
   });
+
+  /// Send an OTP to re-confirm identity before deactivating via phone.
+  Future<Map<String, dynamic>> sendOtpForDeactivate(
+    String phoneNo,
+    String countryCode,
+  );
+
+  /// Verify the OTP sent by [sendOtpForDeactivate].
+  Future<Map<String, dynamic>> verifyOTPForDeactivate(String otp);
+
+  /// Load server copy for the delete-account flow (reasons, upsell modal,
+  /// confirm/final screen copy).
+  Future<Map<String, dynamic>> getDeleteAccountInfo();
+
+  /// Send a deletion verification code to the account's registered email.
+  Future<Map<String, dynamic>> sendDeleteAccountOtp({required String reason});
+
+  /// Verify the deletion code sent to the account's registered email.
+  Future<Map<String, dynamic>> verifyDeleteAccountOtp({required String otp});
+
+  /// Confirm deletion — deactivates immediately with a 30-day grace period
+  /// before permanent deletion. Returns the raw response body (`message`,
+  /// `data.accountStatus`, `data.permanentDeleteAt`, ...).
+  Future<Map<String, dynamic>> confirmDeleteAccount();
 
   /// Send OTP for forgot password flow
   Future<OtpResponse> forgotPasswordMobileVerify({required String email});

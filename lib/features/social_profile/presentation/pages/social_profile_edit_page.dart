@@ -11,7 +11,6 @@ import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/features/social_profile/presentation/widgets/profile_visibility_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/constants/toast_messages.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
@@ -29,15 +28,15 @@ import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 IconData _visibilityIcon(ProfileFieldVisibility visibility) {
   switch (visibility) {
     case ProfileFieldVisibility.everyone:
-      return Icons.public;
+      return Icons.public_outlined;
     case ProfileFieldVisibility.friends:
-      return Icons.group;
+      return Icons.group_outlined;
     case ProfileFieldVisibility.onlyYou:
-      return Icons.lock;
+      return Icons.lock_outline;
   }
 }
 
-/// The bordered-circle privacy-icon button shown next to each field.
+/// The rounded-square privacy-icon button shown next to each field.
 class _VisibilityIconButton extends StatelessWidget {
   const _VisibilityIconButton({required this.visibility, required this.onTap});
 
@@ -49,17 +48,17 @@ class _VisibilityIconButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 36.w,
-        height: 36.w,
+        width: 52.w,
+        height: 52.h,
         decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+          color: const Color(0xFF101010),
+          borderRadius: BorderRadius.circular(16.r),
         ),
         alignment: Alignment.center,
         child: Icon(
           _visibilityIcon(visibility),
-          size: 17.w,
-          color: Colors.white.withValues(alpha: 0.8),
+          size: 22.w,
+          color: Colors.white,
         ),
       ),
     );
@@ -227,9 +226,8 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
     ValueChanged<ProfileFieldVisibility> onChanged,
     ProfileFieldVisibility initial,
   ) async {
-    final result = await ProfileVisibilityBottomSheet.show(
+    final result = await showProfileVisibilityBottomSheet(
       context,
-      fieldLabel: fieldLabel,
       initialVisibility: initial,
     );
     if (result != null) onChanged(result);
@@ -257,7 +255,7 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
 
     return TransparentStatusBar(
       child: Scaffold(
-        backgroundColor: const Color(0xFF111111),
+        backgroundColor: const Color(0xFF000000),
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -275,10 +273,6 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                           child: Container(
                             width: 350.w,
                             padding: EdgeInsets.symmetric(horizontal: 10.w),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(14.r),
-                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -313,6 +307,7 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                   label: 'Date of birth',
                                   controller: _dobController,
                                   readOnly: true,
+                                  hintText: 'Select your date of birth',
                                   onFieldTap: () =>
                                       context.push(AppRoutes.socialChangeDob),
                                   policyVisibility: _dobPolicy,
@@ -330,6 +325,7 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                       child: AppPhoneField(
                                         label: 'Phone number',
                                         controller: _phoneController,
+                                        height: 52.h,
                                         initialCountryCode:
                                             _selectedCountryCode,
                                         onCountryCodeChanged: (code) {
@@ -339,7 +335,7 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                         },
                                       ),
                                     ),
-                                    SizedBox(width: 8.w),
+                                    SizedBox(width: 12.w),
                                     Padding(
                                       padding: EdgeInsets.only(top: 22.h),
                                       child: _VisibilityIconButton(
@@ -360,6 +356,7 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                   label: 'Email',
                                   controller: _emailController,
                                   keyboardType: TextInputType.emailAddress,
+                                  hintText: 'Enter your email address',
                                   policyVisibility: _emailPolicy,
                                   onPolicyTap: () => _showPolicySheet(
                                     'Email',
@@ -372,6 +369,7 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                   label: 'Bio',
                                   controller: _bioController,
                                   maxLength: 80,
+                                  hintText: 'Tell us a little about yourself',
                                   policyVisibility: _bioPolicy,
                                   onPolicyTap: () => _showPolicySheet(
                                     'Bio',
@@ -383,6 +381,7 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
                                 _FormFieldWithPolicy(
                                   label: 'Address',
                                   controller: _addressController,
+                                  hintText: 'Enter your address',
                                   policyVisibility: _addressPolicy,
                                   onPolicyTap: () => _showPolicySheet(
                                     'Address',
@@ -864,6 +863,7 @@ class _FormFieldWithPolicy extends StatelessWidget {
     this.readOnly = false,
     this.keyboardType,
     this.onFieldTap,
+    this.hintText,
     required this.policyVisibility,
     required this.onPolicyTap,
   });
@@ -872,6 +872,7 @@ class _FormFieldWithPolicy extends StatelessWidget {
   final TextEditingController controller;
   final bool readOnly;
   final TextInputType? keyboardType;
+  final String? hintText;
 
   /// When set, taps anywhere on the field open this instead of editing
   /// inline (used for Date of birth, which has its own change flow).
@@ -900,10 +901,10 @@ class _FormFieldWithPolicy extends StatelessWidget {
               child: GestureDetector(
                 onTap: onFieldTap,
                 child: Container(
-                  height: 42.h,
+                  height: 52.h,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.11),
-                    borderRadius: BorderRadius.circular(14.r),
+                    color: const Color(0xFF101010),
+                    borderRadius: BorderRadius.circular(16.r),
                   ),
                   child: TextField(
                     enabled: !readOnly,
@@ -918,8 +919,14 @@ class _FormFieldWithPolicy extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                     decoration: InputDecoration(
+                      hintText: hintText,
+                      hintStyle: AppTypography.bodyMedium.copyWith(
+                        fontSize: 12.sp,
+                        color: Colors.white.withValues(alpha: 0.4),
+                        fontWeight: FontWeight.w500,
+                      ),
                       contentPadding: EdgeInsets.symmetric(
-                        horizontal: 17.w,
+                        horizontal: 20.w,
                         vertical: 12.h,
                       ),
                       border: InputBorder.none,
@@ -931,7 +938,7 @@ class _FormFieldWithPolicy extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(width: 8.w),
+            SizedBox(width: 12.w),
             _VisibilityIconButton(
               visibility: policyVisibility,
               onTap: onPolicyTap,
@@ -966,10 +973,10 @@ class _PlainFormField extends StatelessWidget {
         ),
         SizedBox(height: 5.h),
         Container(
-          height: 42.h,
+          height: 52.h,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.11),
-            borderRadius: BorderRadius.circular(14.r),
+            color: const Color(0xFF101010),
+            borderRadius: BorderRadius.circular(16.r),
           ),
           child: TextField(
             controller: controller,
@@ -982,7 +989,7 @@ class _PlainFormField extends StatelessWidget {
             ),
             decoration: InputDecoration(
               contentPadding: EdgeInsets.symmetric(
-                horizontal: 17.w,
+                horizontal: 20.w,
                 vertical: 12.h,
               ),
               border: InputBorder.none,
@@ -1002,6 +1009,7 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
     required this.label,
     required this.controller,
     this.maxLength = 80,
+    this.hintText,
     required this.policyVisibility,
     required this.onPolicyTap,
   });
@@ -1009,6 +1017,7 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
   final String label;
   final TextEditingController controller;
   final int maxLength;
+  final String? hintText;
   final ProfileFieldVisibility policyVisibility;
   final VoidCallback onPolicyTap;
 
@@ -1032,8 +1041,8 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.11),
-                  borderRadius: BorderRadius.circular(14.r),
+                  color: const Color(0xFF101010),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: TextField(
                   controller: controller,
@@ -1046,8 +1055,14 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                   decoration: InputDecoration(
+                    hintText: hintText,
+                    hintStyle: AppTypography.bodyMedium.copyWith(
+                      fontSize: 12.sp,
+                      color: Colors.white.withValues(alpha: 0.4),
+                      fontWeight: FontWeight.w500,
+                    ),
                     contentPadding: EdgeInsets.symmetric(
-                      horizontal: 17.w,
+                      horizontal: 20.w,
                       vertical: 12.h,
                     ),
                     border: InputBorder.none,
@@ -1062,7 +1077,7 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(width: 8.w),
+            SizedBox(width: 12.w),
             _VisibilityIconButton(
               visibility: policyVisibility,
               onTap: onPolicyTap,
@@ -1106,7 +1121,7 @@ class _PersonTypeDropdownFieldState extends State<_PersonTypeDropdownField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Person Type',
+          'Person type',
           style: AppTypography.bodySmall.copyWith(
             fontSize: 13.sp,
             color: Colors.white,
@@ -1120,8 +1135,8 @@ class _PersonTypeDropdownFieldState extends State<_PersonTypeDropdownField> {
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.11),
-                  borderRadius: BorderRadius.circular(14.r),
+                  color: const Color(0xFF101010),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: Column(
                   children: [
@@ -1129,7 +1144,7 @@ class _PersonTypeDropdownFieldState extends State<_PersonTypeDropdownField> {
                       onTap: () => setState(() => _isOpen = !_isOpen),
                       child: Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 17.w,
+                          horizontal: 20.w,
                           vertical: 12.h,
                         ),
                         child: Row(
@@ -1171,7 +1186,7 @@ class _PersonTypeDropdownFieldState extends State<_PersonTypeDropdownField> {
                           child: Container(
                             width: double.infinity,
                             padding: EdgeInsets.symmetric(
-                              horizontal: 17.w,
+                              horizontal: 20.w,
                               vertical: 12.h,
                             ),
                             child: Text(
@@ -1189,7 +1204,7 @@ class _PersonTypeDropdownFieldState extends State<_PersonTypeDropdownField> {
                 ),
               ),
             ),
-            SizedBox(width: 8.w),
+            SizedBox(width: 12.w),
             _VisibilityIconButton(
               visibility: widget.policyVisibility,
               onTap: widget.onPolicyTap,
@@ -1242,7 +1257,7 @@ class _HobbySectionWithPolicy extends StatelessWidget {
                 onRemoveHobby: onRemoveHobby,
               ),
             ),
-            SizedBox(width: 8.w),
+            SizedBox(width: 12.w),
             _VisibilityIconButton(
               visibility: policyVisibility,
               onTap: onPolicyTap,
@@ -1273,8 +1288,8 @@ class _HobbySection extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(12.h),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.11),
-        borderRadius: BorderRadius.circular(14.r),
+        color: const Color(0xFF101010),
+        borderRadius: BorderRadius.circular(16.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1427,9 +1442,18 @@ class _SaveButton extends StatelessWidget {
         width: double.infinity,
         height: 52.h,
         decoration: BoxDecoration(
-          color: onTap != null
-              ? AppColors.socialPrimaryAction
-              : Colors.white.withValues(alpha: 0.3),
+          gradient: onTap != null
+              ? const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF299FF1),
+                    Color(0xFFB33BC2),
+                    Color(0xFFF9246B),
+                  ],
+                )
+              : null,
+          color: onTap != null ? null : Colors.white.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(12.r),
         ),
         alignment: Alignment.center,

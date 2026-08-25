@@ -1,15 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
 import 'package:mr_amani_customer_app/core/di/injection_container.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/widgets/loaders/shimmer_list_loader.dart';
 import 'package:mr_amani_customer_app/core/widgets/system/transparent_status_bar.dart';
 import 'package:mr_amani_customer_app/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
+import '../utils/profile_settings_helpers.dart';
+import '../widgets/common/bullet_list.dart';
+import '../widgets/common/settings_action_button.dart';
+import '../widgets/common/settings_header.dart';
+
+class _DeactivateWarning {
+  const _DeactivateWarning({required this.title, required this.description});
+
+  final String title;
+  final String description;
+}
 
 /// First step of the deactivate-account flow: explains what deactivating
 /// does and asks the user to confirm before moving on to identity
@@ -24,17 +34,35 @@ class SocialDeactivateAccountPage extends StatefulWidget {
 
 class _SocialDeactivateAccountPageState
     extends State<SocialDeactivateAccountPage> {
-  static const _defaultBullets = [
-    'No one will see your account and content.',
-    "Information that isn't stored in your account, such as direct "
-        'messages, may still be visible to others.',
-    'Allneeda will continue to keep your data so that you can recover it '
-        'when you reactivate your account.',
-    'You can reactivate your account and recover all content anytime by '
-        'using the same login details.',
+  static const _defaultWarnings = [
+    _DeactivateWarning(
+      title: 'No One Will See Your Account',
+      description:
+          'Your profile and content will be hidden from everyone until '
+          'you reactivate.',
+    ),
+    _DeactivateWarning(
+      title: 'Some Content May Still Be Visible',
+      description:
+          "Information that isn't stored in your account, such as "
+          "messages you've sent, may still be visible to others.",
+    ),
+    _DeactivateWarning(
+      title: 'We Keep Your Data Safe',
+      description:
+          'Allneeda will keep your data so everything is exactly as you '
+          'left it when you come back.',
+    ),
+    _DeactivateWarning(
+      title: 'Reactivate Anytime',
+      description:
+          'Simply log back in with the same phone number or email to '
+          'reactivate your account and restore your content.',
+    ),
   ];
 
-  List<String> _bullets = List<String>.from(_defaultBullets);
+  List<_DeactivateWarning> _warnings = [];
+  bool _isLoadingWarnings = true;
 
   @override
   void initState() {
@@ -42,88 +70,54 @@ class _SocialDeactivateAccountPageState
     _loadDeactivateInfo();
   }
 
-  /// Picks a non-empty string list from common API shapes (`data` wrapper optional).
-  List<String>? _parseBullets(Map<String, dynamic> json) {
-    Map<String, dynamic> map = json;
-    final nested = json['data'];
-    if (nested is Map<String, dynamic>) {
-      map = nested;
-    }
-    const keys = [
-      'bullets',
-      'items',
-      'points',
-      'messages',
-      'infoItems',
-      'keyPoints',
-      'highlights',
-    ];
-    for (final key in keys) {
-      final v = map[key];
-      if (v is List && v.isNotEmpty) {
-        final strings = v
-            .map((e) => e.toString())
-            .map((s) => s.trim())
-            .where((s) => s.isNotEmpty)
-            .toList();
-        if (strings.isNotEmpty) {
-          return strings;
-        }
-      }
-    }
-    return null;
+  /// Reads `data.steps[0].warnings` from the deactivate-info response.
+  List<_DeactivateWarning>? _parseWarnings(Map<String, dynamic> json) {
+    final data = json['data'];
+    if (data is! Map) return null;
+    final steps = data['steps'];
+    if (steps is! List || steps.isEmpty) return null;
+    final firstStep = steps.first;
+    if (firstStep is! Map) return null;
+    final warnings = firstStep['warnings'];
+    if (warnings is! List || warnings.isEmpty) return null;
+
+    final parsed = warnings
+        .whereType<Map>()
+        .map(
+          (w) => _DeactivateWarning(
+            title: (w['title'] ?? '').toString().trim(),
+            description: (w['description'] ?? '').toString().trim(),
+          ),
+        )
+        .where((w) => w.title.isNotEmpty || w.description.isNotEmpty)
+        .toList();
+    return parsed.isNotEmpty ? parsed : null;
   }
 
   Future<void> _loadDeactivateInfo() async {
-    try {
-      final raw = await sl<AuthRemoteDataSource>().getDeactivateInfo();
-      if (!mounted) return;
-      final bullets = _parseBullets(raw);
-      if (bullets != null && bullets.isNotEmpty) {
-        setState(() => _bullets = bullets);
-      }
-    } catch (_) {
-      // Keep default copy on failure
-    }
+    final warnings = await loadListWithFallback(
+      fetch: () => sl<AuthRemoteDataSource>().getDeactivateInfo(),
+      parse: _parseWarnings,
+      defaults: _defaultWarnings,
+    );
+    if (!mounted) return;
+    setState(() {
+      _warnings = warnings;
+      _isLoadingWarnings = false;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final userProfile = context.watch<ProfileProvider>().userProfile;
-    final fullName = userProfile == null
-        ? ''
-        : '${userProfile.firstName} ${userProfile.lastName}'.trim();
+    final fullName = watchFullName(context);
 
     return TransparentStatusBar(
       child: Scaffold(
-        backgroundColor: const Color(0xFF111111),
+        backgroundColor: AppColors.settingsPageBackgroundOpaque,
         body: SafeArea(
           child: Column(
             children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 0),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => context.pop(),
-                      child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white,
-                        size: 20.w,
-                      ),
-                    ),
-                    SizedBox(width: 16.w),
-                    Text(
-                      'Deactivate account',
-                      style: AppTypography.h3.copyWith(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              const SettingsHeader(title: 'Deactivate account'),
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(18.w, 24.h, 18.w, 20.h),
@@ -157,30 +151,20 @@ class _SocialDeactivateAccountPageState
                         ),
                       ),
                       SizedBox(height: 10.h),
-                      for (final bullet in _bullets)
-                        Padding(
-                          padding: EdgeInsets.only(bottom: 8.h),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '• ',
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.7),
-                                ),
+                      if (_isLoadingWarnings)
+                        const _WarningsShimmer()
+                      else
+                        BulletList(
+                          spacing: 14.h,
+                          items: [
+                            for (final warning in _warnings)
+                              BulletItem(
+                                title: warning.title.isEmpty
+                                    ? null
+                                    : warning.title,
+                                body: warning.description,
                               ),
-                              Expanded(
-                                child: Text(
-                                  bullet,
-                                  style: AppTypography.bodyMedium.copyWith(
-                                    fontSize: 13.sp,
-                                    color: Colors.white.withValues(alpha: 0.7),
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          ],
                         ),
                     ],
                   ),
@@ -188,31 +172,79 @@ class _SocialDeactivateAccountPageState
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 20.h),
-                child: GestureDetector(
-                  onTap: () => context.push(
-                    AppRoutes.socialDeactivateAccountVerifyIdentity,
-                  ),
-                  child: Container(
-                    width: double.infinity,
-                    height: 50.h,
-                    decoration: BoxDecoration(
-                      color: AppColors.brandRed,
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      'Proceed',
-                      style: AppTypography.bodyMedium.copyWith(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+                child: SettingsActionButton(
+                  label: 'Proceed',
+                  color: AppColors.brandRed,
+                  onTap: () =>
+                      context.push(AppRoutes.socialDeactivateAccountConfirm),
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Placeholder shown in place of the warning bullets while
+/// `getDeactivateInfo()` is loading.
+class _WarningsShimmer extends StatelessWidget {
+  const _WarningsShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    return ShimmerListLoader(
+      itemCount: 4,
+      padding: EdgeInsets.zero,
+      itemBuilder: (context, index) => Padding(
+        padding: EdgeInsets.only(bottom: 14.h),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 6.w,
+              height: 6.w,
+              margin: EdgeInsets.only(top: 6.h, right: 8.w),
+              decoration: BoxDecoration(
+                color: ShimmerListLoader.childColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 160.w,
+                    height: 13.h,
+                    decoration: BoxDecoration(
+                      color: ShimmerListLoader.childColor,
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
+                  ),
+                  SizedBox(height: 6.h),
+                  Container(
+                    width: double.infinity,
+                    height: 11.h,
+                    decoration: BoxDecoration(
+                      color: ShimmerListLoader.childColor,
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Container(
+                    width: 220.w,
+                    height: 11.h,
+                    decoration: BoxDecoration(
+                      color: ShimmerListLoader.childColor,
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

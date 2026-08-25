@@ -13,6 +13,8 @@ import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 
+import '../../../../themes/app_colors.dart';
+
 /// Downloads screen - displays media saved for offline viewing.
 /// Per Figma: list of items with thumbnail, title, creator, view count, duration overlay.
 class SocialDownloadsPage extends StatefulWidget {
@@ -40,34 +42,14 @@ class _SocialDownloadsPageState extends State<SocialDownloadsPage> {
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   WidgetsBinding.instance.addPostFrameCallback((_) {
-  //     if (mounted) {
-  //       context.read<OfflineMediaProvider>().refresh();
-  //     }
-  //   });
-  // }
-
-  Future<bool> isOnline() async {
-    var result = await Connectivity().checkConnectivity();
-    return result != ConnectivityResult.none;
-  }
-
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    // refresh() only re-reads the local downloads store (no network call),
+    // so it should run regardless of connectivity.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        final online = await isOnline();
-
-        if (online) {
-          context.read<OfflineMediaProvider>().refresh();
-        } else {
-          // ✅ Offline hai → API call skip
-          debugPrint("Offline mode: Skipping API refresh");
-        }
+        context.read<OfflineMediaProvider>().refresh();
       }
     });
   }
@@ -75,7 +57,7 @@ class _SocialDownloadsPageState extends State<SocialDownloadsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: AppColors.settingsPageBackgroundOpaque,
       body: SafeArea(
         child: Column(
           children: [

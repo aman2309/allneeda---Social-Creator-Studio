@@ -2,10 +2,13 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/constants/toast_messages.dart';
 import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/widgets/download_progress_overlay.dart';
+import 'package:mr_amani_customer_app/features/offline_media/data/services/offline_media_storage_service.dart';
+import 'package:mr_amani_customer_app/features/offline_media/presentation/providers/offline_media_provider.dart';
 
 /// Saves a completed live recording (remote URL or local file) to the device gallery.
 class LiveRecordingDownloadService {
@@ -15,6 +18,10 @@ class LiveRecordingDownloadService {
     required BuildContext context,
     String? remoteUrl,
     String? localPath,
+    String? liveId,
+    String? title,
+    int? viewCount,
+    int? durationSeconds,
   }) async {
     final source = _resolveSource(remoteUrl: remoteUrl, localPath: localPath);
     if (source == null) {
@@ -75,6 +82,35 @@ class LiveRecordingDownloadService {
 
       if (Platform.isAndroid) {
         await _notifyMediaScanner(filePath);
+      }
+
+      // Register with offline storage so it also shows up on the app's
+      // Downloads screen, reusing the file that was just downloaded above.
+      try {
+        // Live recordings don't have a numeric post id, so derive a stable
+        // negative synthetic id from the liveId to avoid colliding with
+        // real (always positive) post ids in the shared downloads store.
+        final syntheticId = liveId != null && liveId.isNotEmpty
+            ? -(liveId.hashCode.abs()) - 1
+            : -DateTime.now().millisecondsSinceEpoch;
+        final saved = await OfflineMediaStorageService.instance.saveForOffline(
+          realPostId: syntheticId,
+          isVideo: true,
+          mediaUrl: source,
+          thumbnailUrl: '',
+          title: title?.isNotEmpty == true ? title! : 'Live recording',
+          creatorName: 'You',
+          viewCount: viewCount ?? 0,
+          durationSeconds: durationSeconds,
+          localFilePath: filePath,
+        );
+        if (saved != null && context.mounted) {
+          Provider.of<OfflineMediaProvider>(context, listen: false).refresh();
+        }
+      } catch (e) {
+        debugPrint(
+          'LiveRecordingDownloadService: Error registering offline media: $e',
+        );
       }
 
       DownloadProgressOverlay.dismiss();
