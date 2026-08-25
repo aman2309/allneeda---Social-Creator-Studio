@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-
-import '../../../../core/widgets/loaders/themed_loader.dart';
+import 'package:mr_amani_customer_app/core/widgets/buttons/custom_gradient_button.dart';
 
 class SocialReportBottomSheet extends StatefulWidget {
   const SocialReportBottomSheet({
@@ -324,41 +323,12 @@ class _SocialReportBottomSheetState extends State<SocialReportBottomSheet> {
       builder: (context, isSubmitting, _) {
         final loading = isSubmitting || _isSubmitting;
 
-        return SizedBox(
-          width: double.infinity,
-          height: 52.h,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: AppColors.buttonGradient,
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: loading ? null : _handleSubmit,
-                borderRadius: BorderRadius.circular(12.r),
-                child: Center(
-                  child: loading
-                      ? SizedBox(
-                          width: 22.w,
-                          height: 22.w,
-                          child: const ThemedLoader(
-                            useLightColor: true,
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : Text(
-                          'Submit',
-                          style: AppTypography.button.copyWith(
-                            color: Colors.white,
-                            fontSize: 17.sp,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                ),
-              ),
-            ),
-          ),
+        return CustomGradientButton(
+          label: 'Submit',
+          isLoading: loading,
+          onPressed: loading ? null : _handleSubmit,
+          height: 52,
+          borderRadius: 12,
         );
       },
     );

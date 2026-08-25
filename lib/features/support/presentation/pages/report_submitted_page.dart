@@ -1,17 +1,21 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:mr_amani_customer_app/core/constants/app_assets.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/core/widgets/buttons/custom_gradient_button.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:mr_amani_customer_app/features/support/presentation/pages/my_reports_page.dart';
 import 'package:mr_amani_customer_app/features/support/presentation/widgets/report_submitted_widgets.dart';
 import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
 import 'package:provider/provider.dart';
+
+import '../../../../core/widgets/report_submitted_widgets.dart';
 
 /// Screen shown right after a report is submitted successfully.
 ///
@@ -172,8 +176,8 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
                         'Thanks for reporting.',
                         textAlign: TextAlign.center,
                         style: AppTypography.h2.copyWith(
-                          fontSize: 24.sp,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 28.sp,
+                          fontWeight: FontWeight.w600,
                           color: Colors.white,
                         ),
                       ),
@@ -185,8 +189,8 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
                         'is a violation of our community guidelines.',
                         textAlign: TextAlign.center,
                         style: AppTypography.bodyMedium.copyWith(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w400,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w300,
                           color: AppColors.textMuted,
                           height: 1.5,
                         ),
@@ -195,22 +199,18 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
                       SizedBox(height: 32.h),
 
                       ReportActionCard(
-                        leading: Icon(
-                          Icons.flag_outlined,
-                          size: 22.w,
-                          color: Colors.white,
-                        ),
+                        leading: SvgPicture.asset(AppAssets.reportFlag),
                         content: Text(
                           'View your reports',
                           style: AppTypography.bodyMedium.copyWith(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
                             color: Colors.white,
                           ),
                         ),
                         trailing: Icon(
-                          Icons.chevron_right_rounded,
-                          size: 24.w,
+                          Icons.arrow_forward_ios_rounded,
+                          size: 20.w,
                           color: Colors.white,
                         ),
                         onTap: () {
@@ -233,11 +233,7 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
                       SizedBox(height: 14.h),
 
                       ReportActionCard(
-                        leading: Icon(
-                          Icons.visibility_off_outlined,
-                          size: 22.w,
-                          color: Colors.white,
-                        ),
+                        leading: SvgPicture.asset(AppAssets.reportHide),
                         content: _buildDynamicLabel('Hide posts from'),
                         trailing: _buildSwitch(
                           value: _hidePosts,
@@ -268,7 +264,10 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
 
               Padding(
                 padding: EdgeInsets.only(top: 16.h, bottom: 16.h),
-                child: ReportDoneButton(onTap: _closeFlow),
+                child: CustomGradientButton(
+                  label: 'Done',
+                  onPressed: _closeFlow,
+                ),
               ),
             ],
           ),
@@ -282,8 +281,8 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
       TextSpan(
         text: '$prefix ',
         style: AppTypography.bodyMedium.copyWith(
-          fontSize: 15.sp,
-          fontWeight: FontWeight.w400,
+          fontSize: 16.sp,
+          fontWeight: FontWeight.w600,
           color: Colors.white,
         ),
         children: [
@@ -311,16 +310,13 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
       return SizedBox(
         width: 22.w,
         height: 22.w,
-        child: const CircularProgressIndicator(strokeWidth: 2),
+        child: const CircularProgressIndicator(
+          strokeWidth: 2,
+          color: Colors.white,
+        ),
       );
     }
-    return CupertinoSwitch(
-      value: value,
-      onChanged: onChanged,
-      activeTrackColor: _successGreen,
-      inactiveTrackColor: AppColors.reportSwitchInactive,
-      thumbColor: Colors.white,
-    );
+
+    return ReportCustomSwitch(value: value, onChanged: onChanged);
   }
 }
-

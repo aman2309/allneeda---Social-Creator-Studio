@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 
 class ReportCloseButton extends StatelessWidget {
   const ReportCloseButton({super.key, required this.onTap});
@@ -12,11 +11,11 @@ class ReportCloseButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 56.w,
-        height: 56.w,
+        width: 52.w,
+        height: 52.w,
         decoration: BoxDecoration(
           color: AppColors.skeletonBase,
-          borderRadius: BorderRadius.circular(18.r),
+          borderRadius: BorderRadius.circular(16.r),
         ),
         child: Icon(Icons.close, size: 26.w, color: Colors.white),
       ),
@@ -31,10 +30,10 @@ class SuccessCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 124.w,
-      height: 124.w,
+      width: 75.w,
+      height: 75.w,
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      child: Icon(Icons.check_rounded, size: 68.w, color: Colors.white),
+      child: Icon(Icons.check_rounded, size: 55.w, color: Colors.white),
     );
   }
 }
@@ -72,43 +71,6 @@ class ReportActionCard extends StatelessWidget {
             SizedBox(width: 12.w),
             trailing,
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class ReportDoneButton extends StatelessWidget {
-  const ReportDoneButton({super.key, required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 54.h,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: AppColors.buttonGradient,
-          borderRadius: BorderRadius.circular(32.r),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(32.r),
-            child: Center(
-              child: Text(
-                'Done',
-                style: AppTypography.button.copyWith(
-                  fontSize: 17.sp,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  letterSpacing: 0.2,
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );

@@ -166,14 +166,14 @@ class _MyReportsPageState extends State<MyReportsPage> {
                 Text(
                   'Reviewing your report',
                   style: AppTypography.bodyMedium.copyWith(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
                     color: Colors.white,
                   ),
                 ),
                 SizedBox(height: 10.h),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 5.h),
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
                   decoration: BoxDecoration(
                     color: _statusGold.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(100.r),
@@ -181,8 +181,8 @@ class _MyReportsPageState extends State<MyReportsPage> {
                   child: Text(
                     status,
                     style: AppTypography.bodyMedium.copyWith(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w300,
                       color: _statusGold,
                     ),
                   ),
@@ -270,8 +270,9 @@ class _MyReportsPageState extends State<MyReportsPage> {
         }
       }
 
-      final reason =
-          (map['reason'] ?? map['reportType'] ?? '').toString().trim();
+      final reason = (map['reason'] ?? map['reportType'] ?? '')
+          .toString()
+          .trim();
 
       var status = (map['status'] ?? map['reportStatus'] ?? '')
           .toString()
@@ -280,16 +281,22 @@ class _MyReportsPageState extends State<MyReportsPage> {
         status = 'Under review';
       }
 
-      var username = (map['senderName'] ??
-              map['username'] ??
-              map['reportedUserName'] ??
-              '')
-          .toString()
-          .trim();
+      var username =
+          (map['senderName'] ??
+                  map['username'] ??
+                  map['reportedUserName'] ??
+                  '')
+              .toString()
+              .trim();
       if (username.isEmpty) username = widget.username;
 
       entries.add(
-        ReportTimelineEntry(date: date, reason: reason, status: status, username: username),
+        ReportTimelineEntry(
+          date: date,
+          reason: reason,
+          status: status,
+          username: username,
+        ),
       );
     }
 
@@ -330,8 +337,7 @@ class _MyReportsPageState extends State<MyReportsPage> {
             if (hasError && widget.reportId != null) ...[
               SizedBox(height: 16.h),
               TextButton(
-                onPressed: () =>
-                    provider.loadReelReportById(widget.reportId!),
+                onPressed: () => provider.loadReelReportById(widget.reportId!),
                 child: Text(
                   'Retry',
                   style: AppTypography.bodyMedium.copyWith(
@@ -348,4 +354,3 @@ class _MyReportsPageState extends State<MyReportsPage> {
     );
   }
 }
-

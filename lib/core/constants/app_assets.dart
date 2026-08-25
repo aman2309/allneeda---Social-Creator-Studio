@@ -232,4 +232,6 @@ class AppAssets {
   static const String soundIcon = 'assets/icons/social/sound_icon.svg';
   //report
   static const String reportWarning = 'assets/icons/report.svg';
+  static const String reportFlag = 'assets/icons/flag.svg';
+  static const String reportHide = 'assets/icons/hide.svg';
 }

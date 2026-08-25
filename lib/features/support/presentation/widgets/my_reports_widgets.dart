@@ -66,7 +66,11 @@ class ReportTimelineEntry {
 }
 
 class TimelineEntryTile extends StatelessWidget {
-  const TimelineEntryTile({super.key, required this.entry, required this.isLast});
+  const TimelineEntryTile({
+    super.key,
+    required this.entry,
+    required this.isLast,
+  });
   final ReportTimelineEntry entry;
   final bool isLast;
 
@@ -84,7 +88,10 @@ class TimelineEntryTile extends StatelessWidget {
                   width: 10.w,
                   height: 10.w,
                   margin: EdgeInsets.only(top: 6.h),
-                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
                 ),
                 if (!isLast)
                   Expanded(
@@ -107,8 +114,8 @@ class TimelineEntryTile extends StatelessWidget {
                   Text(
                     entry.formattedDate,
                     style: AppTypography.bodyMedium.copyWith(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w400,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w300,
                       color: AppColors.textMuted,
                     ),
                   ),
@@ -116,8 +123,8 @@ class TimelineEntryTile extends StatelessWidget {
                   Text(
                     'Report submitted',
                     style: AppTypography.bodyMedium.copyWith(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
                   ),
@@ -125,12 +132,12 @@ class TimelineEntryTile extends StatelessWidget {
                   Text(
                     'You reported \u201C${entry.username}\u201D\u2019s video '
                     'for violating our community guidelines.'
-                    '${entry.reason.isEmpty ? '' : '\nReason: ${entry.reason}.'}'
-                    '\n\nStatus: ${entry.status}',
+                    '${entry.reason.isEmpty ? '' : '\nReason: ${entry.reason}.'}',
+                    // '\n\nStatus: ${entry.status}',
                     style: AppTypography.bodyMedium.copyWith(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white.withValues(alpha: 0.8),
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w300,
+                      color: Colors.white.withValues(alpha: 1),
                       height: 1.45,
                     ),
                   ),

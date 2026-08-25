@@ -4,7 +4,6 @@ import 'package:flutter_svg/svg.dart';
 import 'package:mr_amani_customer_app/core/constants/app_assets.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 
 class ReportBackButton extends StatelessWidget {
   const ReportBackButton({super.key, required this.onTap});
@@ -188,55 +187,3 @@ class ReportDropdown extends StatelessWidget {
   }
 }
 
-class ReportSubmitButton extends StatelessWidget {
-  const ReportSubmitButton({
-    super.key,
-    required this.label,
-    required this.isLoading,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool isLoading;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 40.h,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: AppColors.buttonGradient,
-          borderRadius: BorderRadius.circular(10.r),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: isLoading ? null : onPressed,
-            borderRadius: BorderRadius.circular(10.r),
-            child: Center(
-              child: isLoading
-                  ? SizedBox(
-                      width: 19.w,
-                      height: 19.w,
-                      child: const ThemedLoader(
-                        useLightColor: true,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : Text(
-                      label,
-                      style: AppTypography.button.copyWith(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

@@ -9,6 +9,7 @@ import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/core/widgets/buttons/custom_gradient_button.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/usecases/upload_file.dart';
 import 'package:mr_amani_customer_app/features/support/presentation/pages/social_report_page.dart';
 import 'package:mr_amani_customer_app/features/support/presentation/providers/support_provider.dart';
@@ -202,10 +203,13 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 20.h),
-          child: ReportSubmitButton(
+          child: CustomGradientButton(
             label: l10n.reportIssueSubmitButton,
             isLoading: isSubmitting,
             onPressed: isSubmitting ? null : onSubmit,
+            height: 40,
+            borderRadius: 10,
+            fontSize: 13,
           ),
         ),
       ],
