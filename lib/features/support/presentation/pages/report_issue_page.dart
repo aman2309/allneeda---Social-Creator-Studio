@@ -1,20 +1,9 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
-import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
-import 'package:mr_amani_customer_app/core/widgets/buttons/custom_gradient_button.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/usecases/upload_file.dart';
-import 'package:mr_amani_customer_app/features/support/presentation/pages/social_report_page.dart';
-import 'package:mr_amani_customer_app/features/support/presentation/providers/support_provider.dart';
-import 'package:mr_amani_customer_app/features/support/presentation/widgets/report_issue_widgets.dart';
-import 'package:provider/provider.dart';
+import '../export.dart';
 
 /// Full-page report form used for help/support and social reel reporting.
 class ReportIssuePage extends StatefulWidget {
@@ -135,24 +124,20 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       l10n.reportIssueTitle,
-                      style: AppTypography.h2.copyWith(
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        height: 1.2,
-                      ),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      height: 1.2,
                     ),
                     SizedBox(height: 6.h),
-                    Text(
+                    AppText(
                       'Lorem Ipsum is simply dummy text',
-                      style: AppTypography.bodyMedium.copyWith(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.textMuted,
-                        height: 1.35,
-                      ),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.textMuted,
+                      height: 1.35,
                     ),
                   ],
                 ),
@@ -352,16 +337,16 @@ class _DescriptionField extends StatelessWidget {
         maxLines: null,
         minLines: 5,
         keyboardType: TextInputType.multiline,
-        style: AppTypography.bodyMedium.copyWith(
-          fontSize: 14.sp,
+        style: GoogleFonts.sora(
+          fontSize: 14,
           fontWeight: FontWeight.w500,
           color: Colors.white,
           height: 1.4,
         ),
         decoration: InputDecoration(
           hintText: label,
-          hintStyle: AppTypography.bodyMedium.copyWith(
-            fontSize: 14.sp,
+          hintStyle: GoogleFonts.sora(
+            fontSize: 14,
             fontWeight: FontWeight.w500,
             color: AppColors.textMuted,
             height: 1.4,
@@ -431,26 +416,22 @@ class _ScreenshotUpload extends StatelessWidget {
                 children: [
                   Icon(Icons.image_outlined, size: 32.w, color: Colors.white),
                   SizedBox(height: 10.h),
-                  Text(
+                  AppText(
                     _attachTitle,
                     textAlign: TextAlign.center,
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontSize: 13.sp,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textMuted,
+                    height: 1.3,
+                  ),
+                  if (optionalText != null)
+                    AppText(
+                      optionalText,
+                      textAlign: TextAlign.center,
+                      fontSize: 13,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textMuted,
                       height: 1.3,
-                    ),
-                  ),
-                  if (optionalText != null)
-                    Text(
-                      optionalText,
-                      textAlign: TextAlign.center,
-                      style: AppTypography.bodyMedium.copyWith(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textMuted,
-                        height: 1.3,
-                      ),
                     ),
                 ],
               )
@@ -503,14 +484,12 @@ class _SubmissionDialog extends StatelessWidget {
               child: Image.asset('assets/images/dialogs/merchant_check.png'),
             ),
             SizedBox(height: 16.h),
-            Text(
+            AppText(
               message,
               textAlign: TextAlign.center,
-              style: AppTypography.bodyMedium.copyWith(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textTertiary,
-              ),
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textTertiary,
             ),
           ],
         ),
@@ -537,13 +516,11 @@ class _UploadFromBottomSheet extends StatelessWidget {
             left: 0,
             right: 0,
             child: Center(
-              child: Text(
+              child: AppText(
                 'Upload From',
-                style: AppTypography.bodyMedium.copyWith(
-                  fontSize: 16.sp,
-                  color: AppColors.textTertiary,
-                  fontWeight: FontWeight.w600,
-                ),
+                fontSize: 16,
+                color: AppColors.textTertiary,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

@@ -1,10 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
-import 'package:mr_amani_customer_app/features/support/presentation/widgets/my_reports_widgets.dart';
-import 'package:provider/provider.dart';
+import '../export.dart';
 
 /// "My reports" screen — shows the current report status card and a
 /// data-driven timeline of all reports submitted by the authenticated user.
@@ -85,15 +80,13 @@ class _MyReportsPageState extends State<MyReportsPage> {
                         ),
                       ),
                     ),
-                    Text(
+                    AppText(
                       'My reports',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.h2.copyWith(
-                        fontSize: 20.sp,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
                     ),
                   ],
                 ),
@@ -163,13 +156,11 @@ class _MyReportsPageState extends State<MyReportsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   'Reviewing your report',
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
                 ),
                 SizedBox(height: 10.h),
                 Container(
@@ -178,13 +169,11 @@ class _MyReportsPageState extends State<MyReportsPage> {
                     color: _statusGold.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(100.r),
                   ),
-                  child: Text(
+                  child: AppText(
                     status,
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w300,
-                      color: _statusGold,
-                    ),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: _statusGold,
                   ),
                 ),
               ],
@@ -323,28 +312,24 @@ class _MyReportsPageState extends State<MyReportsPage> {
               color: Colors.white.withValues(alpha: 0.3),
             ),
             SizedBox(height: 14.h),
-            Text(
+            AppText(
               hasError
                   ? (failure.message ?? 'Could not load your reports')
                   : 'No reports yet',
               textAlign: TextAlign.center,
-              style: AppTypography.bodyMedium.copyWith(
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w600,
-                color: Colors.white.withValues(alpha: 0.7),
-              ),
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: Colors.white.withValues(alpha: 0.7),
             ),
             if (hasError && widget.reportId != null) ...[
               SizedBox(height: 16.h),
               TextButton(
                 onPressed: () => provider.loadReelReportById(widget.reportId!),
-                child: Text(
+                child: AppText(
                   'Retry',
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
                 ),
               ),
             ],

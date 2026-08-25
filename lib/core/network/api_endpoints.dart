@@ -81,10 +81,11 @@ class ApiEndpoints {
       '${AppConstants.chatApiBaseUrl}/users/search';
   static const String getAllUsersOtherThanFriends =
       '/auth/api/v2/user/getAllUsersOtherThanFriends';
-  static String blockUser(String userId) =>
-      '/auth/api/v2/user/blockUser/$userId';
+  static String blockUser(String userId) => '/social/api/v2/block/$userId';
   static String unblockUser(String userId) =>
-      '/auth/api/v2/user/unblockUser/$userId';
+      '/social/api/v2/unblock/$userId';
+  static String hideUser(String userId) => '/social/api/v2/hide/$userId';
+  static String unhideUser(String userId) => '/social/api/v2/unhide/$userId';
   static const String getBlockedUsers = '/auth/api/v2/user/getBlockedUsers';
   static const String changePassword = '/auth/api/v2/user/changePassword';
   static const String forgotPasswordMobileVerify =

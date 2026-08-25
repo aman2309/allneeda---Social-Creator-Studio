@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 
 import '../../data/datasources/user_block_remote_data_source.dart';
 
-/// Provider for user block/unblock operations
 class UserBlockProvider extends ChangeNotifier {
   UserBlockProvider(this._dataSource);
 
@@ -14,13 +13,11 @@ class UserBlockProvider extends ChangeNotifier {
   List<String> get blockedUserIds => List.unmodifiable(_blockedUserIds);
   String? get error => _error;
 
-  /// Check if a user is blocked
   Future<bool> isUserBlocked(String userId) async {
     await loadBlockedUsers();
     return _blockedUserIds.contains(userId);
   }
 
-  /// Load blocked users from API
   Future<void> loadBlockedUsers() async {
     _error = null;
     try {
@@ -33,7 +30,6 @@ class UserBlockProvider extends ChangeNotifier {
     }
   }
 
-  /// Block a user
   Future<bool> blockUser(String userId) async {
     _error = null;
     try {
@@ -48,13 +44,36 @@ class UserBlockProvider extends ChangeNotifier {
     }
   }
 
-  /// Unblock a user
   Future<bool> unblockUser(String userId) async {
     _error = null;
     try {
       await _dataSource.unblockUser(userId);
       _blockedUserIds.remove(userId);
       notifyListeners();
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> hideUser(String userId) async {
+    _error = null;
+    try {
+      await _dataSource.hideUser(userId);
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> unhideUser(String userId) async {
+    _error = null;
+    try {
+      await _dataSource.unhideUser(userId);
       return true;
     } catch (e) {
       _error = e.toString();

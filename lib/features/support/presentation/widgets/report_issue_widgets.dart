@@ -1,9 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:mr_amani_customer_app/core/constants/app_assets.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import '../export.dart';
 
 class ReportBackButton extends StatelessWidget {
   const ReportBackButton({super.key, required this.onTap});
@@ -58,15 +54,13 @@ class ReportInfoCard extends StatelessWidget {
           SizedBox(width: 12.w),
 
           Expanded(
-            child: Text(
+            child: AppText(
               'Your report is anonymous. We review all reports against our '
               'guidelines and notify you of the outcome.',
-              style: AppTypography.bodyMedium.copyWith(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w300,
-                color: Colors.white,
-                height: 1.18,
-              ),
+              fontSize: 16,
+              fontWeight: FontWeight.w300,
+              color: Colors.white,
+              height: 1.18,
             ),
           ),
         ],
@@ -97,16 +91,14 @@ class ReportReasonTile extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w300,
-                      color: Colors.white,
-                      height: 1.1,
-                    ),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w300,
+                    color: Colors.white,
+                    height: 1.1,
                   ),
                 ),
 
@@ -161,18 +153,16 @@ class ReportDropdown extends StatelessWidget {
             color: Colors.white,
           ),
           dropdownColor: _fieldColor,
-          style: AppTypography.bodyMedium.copyWith(
-            fontSize: 14.sp,
+          style: GoogleFonts.sora(
+            fontSize: 14,
             fontWeight: FontWeight.w500,
             color: Colors.white,
           ),
-          hint: Text(
+          hint: AppText(
             hint,
-            style: AppTypography.bodyMedium.copyWith(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textMuted,
-            ),
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textMuted,
           ),
           items: items
               .map(

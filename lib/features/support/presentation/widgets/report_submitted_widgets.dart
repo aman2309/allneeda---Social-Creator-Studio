@@ -1,6 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
+import '../export.dart';
 
 class ReportCloseButton extends StatelessWidget {
   const ReportCloseButton({super.key, required this.onTap});

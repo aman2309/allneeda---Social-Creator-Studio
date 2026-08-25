@@ -1,12 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
-import 'package:mr_amani_customer_app/features/support/presentation/pages/report_submitted_page.dart';
-import 'package:mr_amani_customer_app/features/support/presentation/pages/social_report_bottom_sheet.dart';
-import 'package:mr_amani_customer_app/features/support/presentation/widgets/report_issue_widgets.dart';
-import 'package:provider/provider.dart';
+import '../export.dart';
 
 class SocialReportPage extends StatefulWidget {
   const SocialReportPage({super.key, required this.realPostId});
@@ -97,15 +91,13 @@ class _SocialReportPageState extends State<SocialReportPage> {
               SizedBox(height: 10.h),
 
               Center(
-                child: Text(
+                child: AppText(
                   'Why are you\nreporting this ?',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 28.sp,
-                    fontWeight: FontWeight.w600,
-                    height: 1.08,
-                  ),
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w600,
+                  height: 1.08,
                 ),
               ),
 

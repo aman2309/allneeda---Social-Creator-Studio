@@ -1,8 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:shimmer/shimmer.dart';
+import '../export.dart';
 
 class MyReportsSkeleton extends StatelessWidget {
   const MyReportsSkeleton({super.key});
@@ -111,36 +108,14 @@ class TimelineEntryTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    entry.formattedDate,
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w300,
-                      color: AppColors.textMuted,
-                    ),
-                  ),
+                  AppText(entry.formattedDate, fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.textMuted),
                   SizedBox(height: 4.h),
-                  Text(
-                    'Report submitted',
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
+                  AppText('Report submitted', fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
                   SizedBox(height: 4.h),
-                  Text(
-                    'You reported \u201C${entry.username}\u201D\u2019s video '
+                  AppText('You reported \u201C${entry.username}\u201D\u2019s video '
                     'for violating our community guidelines.'
                     '${entry.reason.isEmpty ? '' : '\nReason: ${entry.reason}.'}',
-                    // '\n\nStatus: ${entry.status}',
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w300,
-                      color: Colors.white.withValues(alpha: 1),
-                      height: 1.45,
-                    ),
-                  ),
+                    fontSize: 13, fontWeight: FontWeight.w400, color: Colors.white.withValues(alpha: 0.8), height: 1.45),
                 ],
               ),
             ),

@@ -1,21 +1,8 @@
-import 'dart:async';
-
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:mr_amani_customer_app/core/constants/app_assets.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
-import 'package:mr_amani_customer_app/core/widgets/buttons/custom_gradient_button.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
-import 'package:mr_amani_customer_app/features/support/presentation/pages/my_reports_page.dart';
-import 'package:mr_amani_customer_app/features/support/presentation/widgets/report_submitted_widgets.dart';
 import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
-import 'package:provider/provider.dart';
-
-import '../../../../core/widgets/report_submitted_widgets.dart';
+import '../export.dart';
 
 /// Screen shown right after a report is submitted successfully.
 ///
@@ -60,30 +47,11 @@ class ReportSubmittedPage extends StatefulWidget {
 class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
   static const Color _successGreen = AppColors.promotionGreen;
 
-  bool _hidePosts = true;
-  bool _blockUser = true;
+  bool _hidePosts = false;
+  bool _blockUser = false;
   bool _hideBusy = false;
   bool _blockBusy = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _syncBlockState();
-  }
-
-  Future<void> _syncBlockState() async {
-    final mongoId = widget.creatorMongoId;
-    if (mongoId == null || mongoId.isEmpty) return;
-
-    try {
-      final blocked = await di.sl<UserBlockProvider>().isUserBlocked(mongoId);
-      if (mounted && blocked != _blockUser) {
-        setState(() => _blockUser = blocked);
-      }
-    } catch (_) {}
-  }
-
-  /// Closes the whole confirmation flow (this screen + the report screen).
   void _closeFlow() {
     Navigator.of(context)
       ..pop()
@@ -91,28 +59,33 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
   }
 
   Future<void> _onHidePostsChanged(bool value) async {
-    setState(() => _hidePosts = value);
+    final mongoId = widget.creatorMongoId;
+    if (mongoId == null || mongoId.isEmpty) return;
 
-    final postId = widget.realPostId;
-    if (postId == null) return;
+    setState(() {
+      _hidePosts = value;
+      _hideBusy = true;
+    });
 
-    SocialReelProvider? provider;
     try {
-      provider = context.read<SocialReelProvider>();
-    } catch (_) {
-      return;
-    }
+      final provider = di.sl<UserBlockProvider>();
+      final success = value
+          ? await provider.hideUser(mongoId)
+          : await provider.unhideUser(mongoId);
 
-    if (value) {
-      setState(() => _hideBusy = true);
-      try {
-        provider.toggleNotInterestedLocal(postId);
-        await provider.markNotInterestedPost(realPostId: postId);
-      } finally {
-        if (mounted) setState(() => _hideBusy = false);
+      if (!success && mounted) {
+        setState(() => _hidePosts = !value);
+        AppSnackbar.showError(
+          value ? 'Failed to hide posts' : 'Failed to unhide posts',
+        );
       }
-    } else {
-      provider.toggleNotInterestedLocal(postId);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _hidePosts = !value);
+        AppSnackbar.showError('Something went wrong');
+      }
+    } finally {
+      if (mounted) setState(() => _hideBusy = false);
     }
   }
 
@@ -172,41 +145,35 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
 
                       SizedBox(height: 24.h),
 
-                      Text(
+                      AppText(
                         'Thanks for reporting.',
                         textAlign: TextAlign.center,
-                        style: AppTypography.h2.copyWith(
-                          fontSize: 28.sp,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
+                        fontSize: 28,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
                       ),
 
                       SizedBox(height: 10.h),
 
-                      Text(
+                      AppText(
                         'We will review your report and take action if there '
                         'is a violation of our community guidelines.',
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodyMedium.copyWith(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w300,
-                          color: AppColors.textMuted,
-                          height: 1.5,
-                        ),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w300,
+                        color: AppColors.textMuted,
+                        height: 1.5,
                       ),
 
                       SizedBox(height: 32.h),
 
                       ReportActionCard(
                         leading: SvgPicture.asset(AppAssets.reportFlag),
-                        content: Text(
+                        content: AppText(
                           'View your reports',
-                          style: AppTypography.bodyMedium.copyWith(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
                         ),
                         trailing: Icon(
                           Icons.arrow_forward_ios_rounded,
@@ -280,16 +247,16 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
     return Text.rich(
       TextSpan(
         text: '$prefix ',
-        style: AppTypography.bodyMedium.copyWith(
-          fontSize: 16.sp,
+        style: GoogleFonts.sora(
+          fontSize: 16,
           fontWeight: FontWeight.w600,
           color: Colors.white,
         ),
         children: [
           TextSpan(
             text: '\u201C${widget.username}\u201D',
-            style: AppTypography.bodyMedium.copyWith(
-              fontSize: 15.sp,
+            style: GoogleFonts.sora(
+              fontSize: 15,
               fontWeight: FontWeight.w700,
               color: Colors.white,
             ),

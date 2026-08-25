@@ -1,8 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/widgets/buttons/custom_gradient_button.dart';
+import '../export.dart';
 
 class SocialReportBottomSheet extends StatefulWidget {
   const SocialReportBottomSheet({
@@ -114,14 +110,12 @@ class _SocialReportBottomSheetState extends State<SocialReportBottomSheet> {
   Widget _buildHeader() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 24.w),
-      child: Text(
+      child: const AppText(
         'Report',
-        style: AppTypography.h2.copyWith(
-          color: Colors.white,
-          fontSize: 16.sp,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-        ),
+        color: Colors.white,
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        height: 1.2,
       ),
     );
   }
@@ -148,14 +142,12 @@ class _SocialReportBottomSheetState extends State<SocialReportBottomSheet> {
           // ----------------------------------------------------------
           // REASON LABEL
           // ----------------------------------------------------------
-          Text(
+          AppText(
             'Reason',
-            style: AppTypography.bodyMedium.copyWith(
-              color: _secondaryTextColor,
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w300,
-              height: 1.2,
-            ),
+            color: _secondaryTextColor,
+            fontSize: 14,
+            fontWeight: FontWeight.w300,
+            height: 1.2,
           ),
 
           SizedBox(height: 6.h),
@@ -163,14 +155,12 @@ class _SocialReportBottomSheetState extends State<SocialReportBottomSheet> {
           // ----------------------------------------------------------
           // SELECTED REASON
           // ----------------------------------------------------------
-          Text(
+          AppText(
             widget.reason,
-            style: AppTypography.h2.copyWith(
-              color: Colors.white,
-              fontSize: 20.sp,
-              fontWeight: FontWeight.w600,
-              height: 1.2,
-            ),
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            height: 1.2,
           ),
 
           SizedBox(height: 24.h),
@@ -211,18 +201,18 @@ class _SocialReportBottomSheetState extends State<SocialReportBottomSheet> {
         children: [
           TextSpan(
             text: 'Say something about your report ',
-            style: AppTypography.bodyMedium.copyWith(
+            style: GoogleFonts.sora(
               color: Colors.white,
-              fontSize: 14.sp,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
               height: 1.2,
             ),
           ),
           TextSpan(
             text: '(Optional)',
-            style: AppTypography.bodyMedium.copyWith(
+            style: GoogleFonts.sora(
               color: _secondaryTextColor,
-              fontSize: 14.sp,
+              fontSize: 14,
               fontWeight: FontWeight.w400,
               height: 1.2,
             ),
@@ -244,9 +234,9 @@ class _SocialReportBottomSheetState extends State<SocialReportBottomSheet> {
       maxLines: 7,
       keyboardType: TextInputType.multiline,
       textInputAction: TextInputAction.newline,
-      style: AppTypography.bodyMedium.copyWith(
+      style: GoogleFonts.sora(
         color: Colors.white,
-        fontSize: 15.sp,
+        fontSize: 15,
         fontWeight: FontWeight.w400,
         height: 1.25,
       ),
@@ -258,9 +248,9 @@ class _SocialReportBottomSheetState extends State<SocialReportBottomSheet> {
         contentPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
 
         hintText: 'Tell us more about your report...',
-        hintStyle: AppTypography.bodyMedium.copyWith(
+        hintStyle: GoogleFonts.sora(
           color: Colors.white10,
-          fontSize: 15.sp,
+          fontSize: 15,
           fontWeight: FontWeight.w400,
           height: 1.25,
         ),
@@ -295,9 +285,10 @@ class _SocialReportBottomSheetState extends State<SocialReportBottomSheet> {
               Icon(Icons.error_outline_rounded, color: _errorText, size: 20.w),
               SizedBox(width: 8.w),
               Expanded(
-                child: Text(
+                child: AppText(
                   error,
-                  style: TextStyle(color: _errorText, fontSize: 13.sp),
+                  color: _errorText,
+                  fontSize: 13,
                 ),
               ),
               GestureDetector(
