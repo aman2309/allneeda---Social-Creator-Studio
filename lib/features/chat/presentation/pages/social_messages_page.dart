@@ -1,32 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
-import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
-import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
-import 'package:mr_amani_customer_app/core/network/api_endpoints.dart';
-import 'package:mr_amani_customer_app/core/network/dio_client.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
-import 'package:mr_amani_customer_app/core/widgets/app_cached_network_image.dart';
-import 'package:mr_amani_customer_app/core/widgets/loaders/shimmer_list_loader.dart';
-import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
-import 'package:mr_amani_customer_app/features/chat/domain/entities/chat_conversation.dart';
-import 'package:mr_amani_customer_app/features/chat/presentation/providers/chat_provider.dart';
+import 'package:mr_amani_customer_app/export.dart';
 import 'package:mr_amani_customer_app/features/friend_requests/presentation/providers/friend_request_provider.dart';
 import 'package:mr_amani_customer_app/features/user_profile/domain/usecases/get_user_profile_by_id.dart';
-import 'package:provider/provider.dart';
-
-import '../../../../core/constants/app_assets.dart';
-import '../widgets/chat_profile_image.dart';
-import 'social_chat_detail_page.dart' show SocialChatDetailArgs;
-import 'social_contact_info_page.dart' show CreateGroupBottomSheet;
 
 // Enable real chat socket APIs for mobile chat.
 const bool _kEnableChatSocketApis = true;

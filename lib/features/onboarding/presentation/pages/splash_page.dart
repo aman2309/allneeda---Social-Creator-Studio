@@ -1,13 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_router.dart';
-import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/services/deep_link_service.dart';
 import 'package:mr_amani_customer_app/core/services/firebase_push_notification_service.dart';
-import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
 import 'package:mr_amani_customer_app/features/onboarding/data/onboarding_interest_storage.dart';
+
+import '../../../../export.dart';
 
 /// Splash screen page
 class SplashPage extends StatefulWidget {
@@ -73,7 +70,7 @@ class _SplashPageState extends State<SplashPage>
       await DeepLinkService.clearAll();
     }
 
-    Future.delayed(const Duration(seconds: 3), () async {
+    Future.delayed(const Duration(seconds: 20), () async {
       if (!mounted) return;
 
       if (isAuthenticated) {
@@ -107,39 +104,52 @@ class _SplashPageState extends State<SplashPage>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFF5F5F5), Color(0xFFFFFFFF)],
-          ),
-        ),
-        child: Center(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.black,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
           child: FadeTransition(
             opacity: _fadeAnimation,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(100.r),
-                  child: Image.asset(
-                    'assets/images/logo_ellipse.webp',
-                    height: 120.715.h,
-                    fit: BoxFit.contain,
-                  ),
+            child: Transform.translate(
+              offset: Offset(0, -70.h),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(
+                      'assets/images/logo_ellipse.webp',
+                      width: 152.w,
+                      height: 142.w,
+                      fit: BoxFit.contain,
+                    ),
+
+                    AppText(
+                      'Allneeda',
+                      color: Colors.white,
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w600,
+                      height: 1.0,
+                    ),
+
+                    SizedBox(height: 12.h),
+
+                    AppText(
+                      'Moments that connect.',
+                      color: const Color(0xFF9E9E9E),
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w300,
+                      height: 1.0,
+                    ),
+                  ],
                 ),
-                SizedBox(height: 16.h),
-                Text(
-                  'Allneeda',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: const Color(0xFFCF2027),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13.777.sp,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

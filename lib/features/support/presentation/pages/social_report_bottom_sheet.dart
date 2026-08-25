@@ -1,4 +1,4 @@
-import '../export.dart';
+import '../../../../export.dart';
 
 class SocialReportBottomSheet extends StatefulWidget {
   const SocialReportBottomSheet({
@@ -284,13 +284,7 @@ class _SocialReportBottomSheetState extends State<SocialReportBottomSheet> {
             children: [
               Icon(Icons.error_outline_rounded, color: _errorText, size: 20.w),
               SizedBox(width: 8.w),
-              Expanded(
-                child: AppText(
-                  error,
-                  color: _errorText,
-                  fontSize: 13,
-                ),
-              ),
+              Expanded(child: AppText(error, color: _errorText, fontSize: 13)),
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {

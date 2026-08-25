@@ -1,6 +1,7 @@
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
-import '../export.dart';
+
+import '../../../../export.dart';
 
 class SocialReportPage extends StatefulWidget {
   const SocialReportPage({super.key, required this.realPostId});

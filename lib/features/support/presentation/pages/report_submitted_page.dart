@@ -2,7 +2,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
-import '../export.dart';
+
+import '../../../../export.dart';
 
 /// Screen shown right after a report is submitted successfully.
 ///

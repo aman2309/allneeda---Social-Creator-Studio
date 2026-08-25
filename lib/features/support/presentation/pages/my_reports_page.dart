@@ -1,5 +1,6 @@
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
-import '../export.dart';
+
+import '../../../../export.dart';
 
 /// "My reports" screen — shows the current report status card and a
 /// data-driven timeline of all reports submitted by the authenticated user.

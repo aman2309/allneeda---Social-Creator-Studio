@@ -1,5 +1,6 @@
 import 'package:shimmer/shimmer.dart';
-import '../export.dart';
+
+import '../../../../export.dart';
 
 class MyReportsSkeleton extends StatelessWidget {
   const MyReportsSkeleton({super.key});
@@ -108,14 +109,29 @@ class TimelineEntryTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppText(entry.formattedDate, fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.textMuted),
+                  AppText(
+                    entry.formattedDate,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.textMuted,
+                  ),
                   SizedBox(height: 4.h),
-                  AppText('Report submitted', fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+                  AppText(
+                    'Report submitted',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
                   SizedBox(height: 4.h),
-                  AppText('You reported \u201C${entry.username}\u201D\u2019s video '
+                  AppText(
+                    'You reported \u201C${entry.username}\u201D\u2019s video '
                     'for violating our community guidelines.'
                     '${entry.reason.isEmpty ? '' : '\nReason: ${entry.reason}.'}',
-                    fontSize: 13, fontWeight: FontWeight.w400, color: Colors.white.withValues(alpha: 0.8), height: 1.45),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white.withValues(alpha: 0.8),
+                    height: 1.45,
+                  ),
                 ],
               ),
             ),
