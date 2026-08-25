@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mr_amani_customer_app/features/allneeda_studio/presentation/widgets/nav_items.dart';
 
 class StudioBottomNav extends StatelessWidget {
   final int selectedIndex;
@@ -21,14 +22,14 @@ class StudioBottomNav extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _NavItem(
+          NavItem(
             icon: Icons.home_rounded,
             label: 'Home',
             selected: selectedIndex == 0,
             onTap: () => onChanged(0),
           ),
 
-          _NavItem(
+          NavItem(
             icon: Icons.add_box_outlined,
             label: 'Create',
             selected: selectedIndex == 1,
@@ -59,65 +60,20 @@ class StudioBottomNav extends StatelessWidget {
             ),
           ),
 
-          _NavItem(
+          NavItem(
             icon: Icons.monetization_on_outlined,
             label: 'Earn',
             selected: selectedIndex == 3,
             onTap: () => onChanged(3),
           ),
 
-          _NavItem(
+          NavItem(
             icon: Icons.bar_chart_rounded,
             label: 'Analytics',
             selected: selectedIndex == 4,
             onTap: () => onChanged(4),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _NavItem({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 23.sp,
-              color: selected ? Colors.white : const Color(0xFF858585),
-            ),
-
-            SizedBox(height: 5.h),
-
-            Text(
-              label,
-              style: TextStyle(
-                color: selected ? Colors.white : const Color(0xFF858585),
-                fontSize: 13.sp,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -5,7 +5,6 @@ import 'package:mr_amani_customer_app/features/allneeda_studio/presentation/page
 import 'package:mr_amani_customer_app/features/allneeda_studio/presentation/pages/event_partner_program_page.dart';
 import 'package:mr_amani_customer_app/features/allneeda_studio/presentation/pages/influencer_program_page.dart';
 import 'package:provider/provider.dart';
-
 import '../controllers/allneeda_studio_controller.dart';
 import '../widgets/partner_programs_header_content.dart';
 import '../widgets/partner_program_card.dart';
@@ -27,9 +26,6 @@ class AllneedaPartnerProgramsPage extends StatelessWidget {
 
           SizedBox(height: 12.h),
 
-          // ----------------------------------------------------------
-          // 1. Ambassador Program
-          // ----------------------------------------------------------
           PartnerProgramCard(
             number: '1.',
             title: 'Ambassador programs',
@@ -48,9 +44,6 @@ class AllneedaPartnerProgramsPage extends StatelessWidget {
 
           SizedBox(height: 10.h),
 
-          // ----------------------------------------------------------
-          // 2. Influencer Program
-          // ----------------------------------------------------------
           PartnerProgramCard(
             number: '2.',
             title: 'Influencer program',
@@ -69,9 +62,6 @@ class AllneedaPartnerProgramsPage extends StatelessWidget {
 
           SizedBox(height: 10.h),
 
-          // ----------------------------------------------------------
-          // 3. Creator Program
-          // ----------------------------------------------------------
           PartnerProgramCard(
             number: '3.',
             title: 'Creator program',
@@ -90,9 +80,6 @@ class AllneedaPartnerProgramsPage extends StatelessWidget {
 
           SizedBox(height: 10.h),
 
-          // ----------------------------------------------------------
-          // 4. Event Partner Program
-          // ----------------------------------------------------------
           PartnerProgramCard(
             number: '4.',
             title: 'Event partner program',
@@ -111,9 +98,6 @@ class AllneedaPartnerProgramsPage extends StatelessWidget {
 
           SizedBox(height: 10.h),
 
-          // ----------------------------------------------------------
-          // 5. Work With Us
-          // ----------------------------------------------------------
           PartnerProgramCard(
             number: '5.',
             title: 'Work with us',

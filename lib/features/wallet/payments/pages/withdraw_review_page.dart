@@ -311,61 +311,6 @@ class _WithdrawReviewPageState extends State<WithdrawReviewPage> {
     );
   }
 
-  // Widget _buildSlideButton(
-  //     WalletController controller,
-  //     ) {
-  //   return SafeArea(
-  //     top: false,
-  //     child: Container(
-  //       padding: EdgeInsets.fromLTRB(
-  //         20.w,
-  //         10.h,
-  //         20.w,
-  //         20.h,
-  //       ),
-  //       decoration: const BoxDecoration(
-  //         color: Colors.black,
-  //       ),
-  //       child: SizedBox(
-  //         height: 52.h,
-  //         child: SlideAction(
-  //           borderRadius: 18.r,
-  //           elevation: 0,
-  //           outerColor: const Color(0xffFF1D73),
-  //           innerColor: Colors.white,
-  //           sliderButtonIcon: const Icon(
-  //             Icons.double_arrow,
-  //             color: Color(0xffFF1D73),
-  //           ),
-  //           text: "Slide to Send",
-  //           textStyle: AppTypography.bodyMedium.copyWith(
-  //             color: Colors.white,
-  //             fontSize: 18.sp,
-  //             fontWeight: FontWeight.w700,
-  //           ),
-  //           submittedIcon: const Icon(
-  //             Icons.check,
-  //             color: Color(0xffFF1D73),
-  //           ),
-  //           onSubmit: () async {
-  //
-  //             /// Refresh wallet
-  //             await controller.loadWallet();
-  //
-  //             if (!mounted) return;
-  //
-  //             context.go(
-  //               AppRoutes.withdrawSuccess,
-  //               extra: widget.response,
-  //             );
-  //
-  //             return;
-  //           },
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
   Widget _buildSlideButton(WalletController controller) {
     return SafeArea(
       top: false,
