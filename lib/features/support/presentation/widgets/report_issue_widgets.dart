@@ -1,5 +1,3 @@
-import 'package:flutter_svg/svg.dart';
-
 import '../../../../export.dart';
 
 class ReportBackButton extends StatelessWidget {

@@ -51,8 +51,8 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
 
   bool _hidePosts = false;
   bool _blockUser = false;
-  bool _hideBusy = false;
-  bool _blockBusy = false;
+  final bool _hideBusy = false;
+  final bool _blockBusy = false;
 
   void _closeFlow() {
     Navigator.of(context)

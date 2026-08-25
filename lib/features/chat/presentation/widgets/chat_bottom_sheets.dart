@@ -3,13 +3,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/widgets/app_text.dart';
-import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/features/chat/presentation/pages/social_contact_info_page.dart';
 
 class AddOptionsBottomSheet extends StatelessWidget {
-  const AddOptionsBottomSheet();
+  const AddOptionsBottomSheet({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +89,7 @@ class AddOptionsBottomSheet extends StatelessWidget {
 
 class AddOptionButton extends StatelessWidget {
   const AddOptionButton({
+    super.key,
     required this.iconPath,
     required this.label,
     required this.onTap,
@@ -128,7 +129,7 @@ class AddOptionButton extends StatelessWidget {
 }
 
 class AddNewContactBottomSheet extends StatefulWidget {
-  const AddNewContactBottomSheet();
+  const AddNewContactBottomSheet({super.key});
 
   @override
   State<AddNewContactBottomSheet> createState() =>
@@ -258,8 +259,7 @@ class _AddNewContactBottomSheetState extends State<AddNewContactBottomSheet> {
                         children: [
                           Expanded(
                             child: Padding(
-                              padding:
-                                  EdgeInsets.fromLTRB(19.w, 16.h, 19.w, 0),
+                              padding: EdgeInsets.fromLTRB(19.w, 16.h, 19.w, 0),
                               child: Row(
                                 children: [
                                   AppText(
@@ -303,8 +303,7 @@ class _AddNewContactBottomSheetState extends State<AddNewContactBottomSheet> {
                           ),
                           Expanded(
                             child: Padding(
-                              padding:
-                                  EdgeInsets.fromLTRB(19.w, 0, 19.w, 0),
+                              padding: EdgeInsets.fromLTRB(19.w, 0, 19.w, 0),
                               child: Row(
                                 children: [
                                   AppText(
@@ -404,8 +403,7 @@ class _AddNewContactBottomSheetState extends State<AddNewContactBottomSheet> {
                                   margin: EdgeInsets.all(1.w),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
-                                    borderRadius:
-                                        BorderRadius.circular(100.r),
+                                    borderRadius: BorderRadius.circular(100.r),
                                   ),
                                 ),
                               ),
