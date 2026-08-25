@@ -240,8 +240,8 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
         avatarInitials: conv.otherUserName.isNotEmpty
             ? conv.otherUserName[0].toUpperCase()
             : '?',
-        avatarBackgroundColor: const Color(0xFF111111),
-        avatarTextColor: Colors.white,
+        avatarBackgroundColor: AppColors.cardDark,
+        avatarTextColor: AppColors.textColor,
         unreadCount: conv.unreadCount,
         badgeLabel: conv.isPinned ? 'Pinned' : null,
         badgeColor: conv.isPinned ? AppColors.dashboardPink : null,
@@ -354,7 +354,7 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error opening camera: $error'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.errorRed,
             duration: const Duration(seconds: 3),
           ),
         );
@@ -424,17 +424,15 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
                     children: [
                       Icon(
                         Icons.chat_bubble_outline_rounded,
-                        color: Colors.white38,
+                        color: AppColors.textHint,
                         size: 42.r,
                       ),
                       SizedBox(height: 12.h),
-                      Text(
+                      AppText(
                         state.error!.message ?? 'Unable to load messages',
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: Colors.white70,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        color: AppColors.textSubtle,
+                        fontWeight: FontWeight.w600,
                       ),
                     ],
                   ),
@@ -473,7 +471,7 @@ class _SocialMessagesPageState extends State<SocialMessagesPage> {
     if (widget.embedded) return content;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.backgroundBlack,
       body: SafeArea(bottom: false, child: content),
     );
   }
@@ -503,13 +501,11 @@ class _HeaderSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             title,
-            style: GoogleFonts.sora(
-              fontSize: 24.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
+            fontSize: 24,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textColor,
           ),
           SizedBox(height: 18.h),
           Row(
@@ -557,10 +553,10 @@ class _SearchField extends StatelessWidget {
       child: Center(
         child: TextField(
           controller: controller,
-          style: GoogleFonts.sora(fontSize: 14.sp, color: Colors.white),
+          style: GoogleFonts.sora(fontSize: 14.sp, color: AppColors.textColor),
           decoration: InputDecoration(
             hintText: placeholder,
-            hintStyle: GoogleFonts.sora(fontSize: 14.sp, color: Colors.white38),
+            hintStyle: GoogleFonts.sora(fontSize: 14.sp, color: AppColors.textHint),
             prefixIcon: Padding(
               padding: EdgeInsets.all(12.w),
               child: Image.asset(
@@ -607,7 +603,7 @@ class _CircleActionButton extends StatelessWidget {
         width: 48.w,
         height: 48.w,
         decoration: BoxDecoration(
-          color: Colors.black,
+          color: AppColors.backgroundBlack,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(color: AppColors.borderDark1, width: 1.5),
         ),
@@ -619,7 +615,7 @@ class _CircleActionButton extends StatelessWidget {
                 height: 22.w,
                 fit: BoxFit.contain,
               )
-            : Icon(icon, size: 22.w, color: Colors.white),
+            : Icon(icon, size: 22.w, color: AppColors.textColor),
       ),
     );
   }
@@ -646,7 +642,7 @@ class _MessageTile extends StatelessWidget {
         constraints: BoxConstraints(minHeight: 92.h),
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         decoration: BoxDecoration(
-          color: const Color(0xFF111111),
+          color: AppColors.cardDark,
           borderRadius: BorderRadius.circular(12.r),
         ),
         child: Row(
@@ -666,27 +662,23 @@ class _MessageTile extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           data.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.sora(
-                            fontSize: 17.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textColor,
                         ),
                       ),
                       SizedBox(width: 8.w),
-                      Text(
+                      AppText(
                         timeLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.sora(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.white.withValues(alpha: 0.65),
-                        ),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.textOnDark,
                       ),
                     ],
                   ),
@@ -694,15 +686,13 @@ class _MessageTile extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           data.subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.sora(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w400,
-                            color: Colors.white.withValues(alpha: 0.65),
-                          ),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.textOnDark,
                         ),
                       ),
                       if (data.unreadCount > 0) ...[
@@ -739,20 +729,20 @@ class _Avatar extends StatelessWidget {
           height: 66.w,
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.black,
+            color: AppColors.cardDark,
           ),
           padding: EdgeInsets.all(2.w),
           child: ClipOval(
             child: Container(
-              color: Colors.black,
+              color: AppColors.backgroundBlack,
               child: ChatProfileImage(
                 source: data.avatarAsset,
                 displayName: data.name,
                 width: 62.w,
                 height: 62.w,
                 borderRadius: BorderRadius.circular(100.r),
-                backgroundColor: Colors.black,
-                textColor: Colors.white,
+      backgroundColor: AppColors.backgroundBlack,
+                textColor: AppColors.textColor,
               ),
             ),
           ),
@@ -768,9 +758,9 @@ class _Avatar extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isOnline
-                  ? const Color(0xFF43B049)
-                  : const Color(0xFF8E8E93),
-              border: Border.all(color: const Color(0xFF111111), width: 2.5.w),
+                  ? AppColors.onlineGreen
+                  : AppColors.offlineGray,
+              border: Border.all(color: AppColors.cardDark, width: 2.5.w),
             ),
           ),
         ),
@@ -794,14 +784,12 @@ class _UnreadBubble extends StatelessWidget {
         color: AppColors.socialPrimaryAction,
       ),
       alignment: Alignment.center,
-      child: Text(
+      child: AppText(
         '$count',
         textAlign: TextAlign.center,
-        style: GoogleFonts.sora(
-          fontSize: 15.sp,
-          fontWeight: FontWeight.w500,
-          color: Colors.white,
-        ),
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+        color: AppColors.textColor,
       ),
     );
   }
@@ -857,17 +845,15 @@ class _SuggestedAccountsSection extends StatelessWidget {
               width: double.infinity,
               padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
               decoration: BoxDecoration(
-                color: const Color(0xFF111111),
+                color: AppColors.cardDark,
                 borderRadius: BorderRadius.circular(16.r),
               ),
               child: Column(
                 children: [
-                  Text(
+                  AppText(
                     error ?? 'No suggestions right now',
                     textAlign: TextAlign.center,
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: Colors.white54,
-                    ),
+                    color: AppColors.textSubtle,
                   ),
                   if (error != null) ...[
                     SizedBox(height: 8.h),
@@ -903,7 +889,7 @@ class _SuggestedAccountsSection extends StatelessWidget {
                   width: 160.w,
                   padding: EdgeInsets.fromLTRB(14.w, 18.h, 14.w, 14.h),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF111111),
+                    color: AppColors.cardDark,
                     borderRadius: BorderRadius.circular(18.r),
                   ),
                   child: Column(
@@ -916,15 +902,13 @@ class _SuggestedAccountsSection extends StatelessWidget {
                             dimension: 88.w,
                             child: account.image.isEmpty
                                 ? ColoredBox(
-                                    color: const Color(0xFF171717),
+                                    color: AppColors.surfaceDark1,
                                     child: Center(
-                                      child: Text(
+                                      child: AppText(
                                         account.name[0].toUpperCase(),
-                                        style: GoogleFonts.sora(
-                                          color: Colors.white,
-                                          fontSize: 24.sp,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                        color: AppColors.textColor,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                   )
@@ -941,15 +925,13 @@ class _SuggestedAccountsSection extends StatelessWidget {
                         onTap: () => onProfileTap(account),
                         child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: 4.w),
-                          child: Text(
+                          child: AppText(
                             account.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.sora(
-                              color: Colors.white,
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            color: AppColors.textColor,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -974,21 +956,19 @@ class _SuggestedAccountsSection extends StatelessWidget {
                                   dimension: 14.r,
                                   child: const CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.white,
+                                    color: AppColors.textColor,
                                   ),
                                 )
                               : Icon(
                                   Icons.add,
-                                  color: Colors.white,
+                                  color: AppColors.textColor,
                                   size: 18.w,
                                 ),
-                          label: Text(
+                          label: AppText(
                             'Follow',
-                            style: GoogleFonts.sora(
-                              color: Colors.white,
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            color: AppColors.textColor,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -1004,13 +984,11 @@ class _SuggestedAccountsSection extends StatelessWidget {
   }
 
   Widget _title() {
-    return Text(
+    return AppText(
       'Suggested accounts',
-      style: GoogleFonts.sora(
-        color: Colors.white,
-        fontSize: 18.sp,
-        fontWeight: FontWeight.w600,
-      ),
+      color: AppColors.textColor,
+      fontSize: 18,
+      fontWeight: FontWeight.w600,
     );
   }
 }
@@ -1114,7 +1092,7 @@ class _SocialMessageData {
     required this.timeLabel,
     this.avatarAsset,
     this.avatarInitials,
-    this.avatarBackgroundColor = const Color(0xFF111111),
+    this.avatarBackgroundColor = AppColors.cardDark,
     this.avatarTextColor,
     this.unreadCount = 0,
     this.badgeLabel,
@@ -1155,7 +1133,7 @@ class _AddOptionsBottomSheet extends StatelessWidget {
     return Container(
       padding: EdgeInsets.only(left: 20.w, right: 20.w),
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: AppColors.cardDark,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(30.r),
           topRight: Radius.circular(30.r),
@@ -1207,7 +1185,7 @@ class _AddOptionsBottomSheet extends StatelessWidget {
                 width: 30.w,
                 height: 30.w,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF38383A),
+                  color: AppColors.toggleBg,
                   borderRadius: BorderRadius.circular(100.r),
                 ),
                 child: Center(
@@ -1245,7 +1223,7 @@ class _AddOptionButton extends StatelessWidget {
         width: 350.w,
         height: 60.h,
         decoration: BoxDecoration(
-          color: const Color(0xFF111111),
+          color: AppColors.cardDark,
           borderRadius: BorderRadius.circular(10.r),
         ),
         padding: EdgeInsets.symmetric(horizontal: 18.5.w),
@@ -1253,13 +1231,11 @@ class _AddOptionButton extends StatelessWidget {
           children: [
             SvgPicture.asset(iconPath, width: 25.w, height: 25.w),
             SizedBox(width: 10.w),
-            Text(
+            AppText(
               label,
-              style: GoogleFonts.sora(
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w400,
-                color: Colors.white,
-              ),
+              fontSize: 15,
+              fontWeight: FontWeight.w400,
+              color: AppColors.textColor,
             ),
           ],
         ),
@@ -1296,7 +1272,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: AppColors.cardDark,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(30.r),
           topRight: Radius.circular(30.r),
@@ -1317,7 +1293,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                       height: 92.h,
                       width: 367.w,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF353536),
+                        color: AppColors.fieldDark,
                         borderRadius: BorderRadius.circular(16.r),
                       ),
                       child: Column(
@@ -1331,7 +1307,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                                 style: GoogleFonts.sora(
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.white.withValues(alpha: 0.5),
+                                  color: AppColors.textFaint,
                                   letterSpacing: 0.2,
                                 ),
                                 decoration: InputDecoration(
@@ -1339,7 +1315,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                                   hintStyle: GoogleFonts.sora(
                                     fontSize: 16.sp,
                                     fontWeight: FontWeight.w500,
-                                    color: Colors.white.withValues(alpha: 0.5),
+                                    color: AppColors.textFaint,
                                     letterSpacing: 0.2,
                                   ),
                                   border: InputBorder.none,
@@ -1356,7 +1332,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                           Container(
                             height: 1.h,
                             width: 329.w,
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: AppColors.dividerLight,
                           ),
                           // Last name field
                           Expanded(
@@ -1367,7 +1343,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                                 style: GoogleFonts.sora(
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.white.withValues(alpha: 0.5),
+                                  color: AppColors.textFaint,
                                   letterSpacing: 0.2,
                                 ),
                                 decoration: InputDecoration(
@@ -1375,7 +1351,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                                   hintStyle: GoogleFonts.sora(
                                     fontSize: 16.sp,
                                     fontWeight: FontWeight.w500,
-                                    color: Colors.white.withValues(alpha: 0.5),
+                                    color: AppColors.textFaint,
                                     letterSpacing: 0.2,
                                   ),
                                   border: InputBorder.none,
@@ -1397,7 +1373,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                       height: 92.h,
                       width: 367.w,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF353536),
+                        color: AppColors.fieldDark,
                         borderRadius: BorderRadius.circular(16.r),
                       ),
                       child: Column(
@@ -1408,14 +1384,12 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                               padding: EdgeInsets.fromLTRB(19.w, 16.h, 19.w, 0),
                               child: Row(
                                 children: [
-                                  Text(
+                                  AppText(
                                     'Phone',
-                                    style: GoogleFonts.sora(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.white,
-                                      letterSpacing: 0.2,
-                                    ),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textColor,
+                                    letterSpacing: 0.2,
                                   ),
                                   const Spacer(),
                                   GestureDetector(
@@ -1425,20 +1399,18 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text(
+                                        AppText(
                                           _selectedCountry,
-                                          style: GoogleFonts.sora(
-                                            fontSize: 16.sp,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.white,
-                                            letterSpacing: 0.2,
-                                          ),
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.textColor,
+                                          letterSpacing: 0.2,
                                         ),
                                         SizedBox(width: 4.w),
                                         Icon(
                                           Icons.arrow_forward_ios,
                                           size: 18.w,
-                                          color: Colors.white,
+                                          color: AppColors.textColor,
                                         ),
                                       ],
                                     ),
@@ -1452,7 +1424,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                             height: 1.h,
                             width: 210.w,
                             margin: EdgeInsets.only(left: 167.w),
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: AppColors.dividerLight,
                           ),
                           // Mobile label and phone input row
                           Expanded(
@@ -1460,24 +1432,20 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                               padding: EdgeInsets.fromLTRB(19.w, 0, 19.w, 0),
                               child: Row(
                                 children: [
-                                  Text(
+                                  AppText(
                                     'Mobile',
-                                    style: GoogleFonts.sora(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.white,
-                                      letterSpacing: 0.2,
-                                    ),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textColor,
+                                    letterSpacing: 0.2,
                                   ),
                                   SizedBox(width: 59.5.w),
-                                  Text(
+                                  AppText(
                                     _countryCode,
-                                    style: GoogleFonts.sora(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.white,
-                                      letterSpacing: 0.2,
-                                    ),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textColor,
+                                    letterSpacing: 0.2,
                                   ),
                                   SizedBox(width: 8.w),
                                   Expanded(
@@ -1487,7 +1455,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                                       style: GoogleFonts.sora(
                                         fontSize: 16.sp,
                                         fontWeight: FontWeight.w500,
-                                        color: Colors.white,
+                                        color: AppColors.textColor,
                                         letterSpacing: 0.2,
                                       ),
                                       decoration: InputDecoration(
@@ -1495,9 +1463,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                                         hintStyle: GoogleFonts.sora(
                                           fontSize: 14.sp,
                                           fontWeight: FontWeight.w500,
-                                          color: Colors.white.withValues(
-                                            alpha: 0.5,
-                                          ),
+                                          color: AppColors.textFaint,
                                           letterSpacing: 0.2,
                                         ),
                                         border: InputBorder.none,
@@ -1522,20 +1488,18 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                       height: 51.h,
                       width: 367.w,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF353536),
+                        color: AppColors.fieldDark,
                         borderRadius: BorderRadius.circular(16.r),
                       ),
                       padding: EdgeInsets.symmetric(horizontal: 19.w),
                       child: Row(
                         children: [
-                          Text(
+                          AppText(
                             'Sync contact to phone',
-                            style: GoogleFonts.sora(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white,
-                              letterSpacing: 0.2,
-                            ),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textColor,
+                            letterSpacing: 0.2,
                           ),
                           const Spacer(),
                           GestureDetector(
@@ -1550,7 +1514,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                               decoration: BoxDecoration(
                                 color: _syncToPhone
                                     ? AppColors.dashboardPink
-                                    : const Color(0xFF4F4F4F),
+                                    : AppColors.toggleInactive,
                                 borderRadius: BorderRadius.circular(60.r),
                               ),
                               child: AnimatedAlign(
@@ -1563,7 +1527,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                                   height: 28.w,
                                   margin: EdgeInsets.all(1.w),
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
+                                    color: AppColors.textColor,
                                     borderRadius: BorderRadius.circular(100.r),
                                   ),
                                 ),
@@ -1596,14 +1560,12 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                                 AppColors.dashboardOrange,
                               ],
                             ).createShader(bounds),
-                            child: Text(
+                            child: AppText(
                               'Add via QR code',
-                              style: GoogleFonts.sora(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
-                                letterSpacing: 0.2,
-                              ),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textColor,
+                              letterSpacing: 0.2,
                             ),
                           ),
                         ],
@@ -1619,13 +1581,11 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
               left: 0,
               right: 0,
               child: Center(
-                child: Text(
+                child: AppText(
                   'Add new contact',
-                  style: GoogleFonts.sora(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  ),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textColor,
                 ),
               ),
             ),
@@ -1639,7 +1599,7 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                   width: 30.w,
                   height: 30.w,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF38383A),
+                    color: AppColors.toggleBg,
                     borderRadius: BorderRadius.circular(100.r),
                   ),
                   child: Center(
@@ -1679,13 +1639,11 @@ class _AddNewContactBottomSheetState extends State<_AddNewContactBottomSheet> {
                           borderRadius: BorderRadius.circular(10.r),
                         ),
                         child: Center(
-                          child: Text(
+                          child: AppText(
                             'Add',
-                            style: GoogleFonts.sora(
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white,
-                            ),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textColor,
                           ),
                         ),
                       ),

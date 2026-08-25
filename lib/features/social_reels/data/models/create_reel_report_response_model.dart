@@ -22,6 +22,7 @@ class CreateReelReportDataModel {
     this.updatedAt,
     this.reportedUserName,
     this.reportedUserImage,
+    this.reportedUserMongoId,
   });
 
   /// Mongo `_id` of the report document (getById responses).
@@ -52,6 +53,9 @@ class CreateReelReportDataModel {
   /// Reported user's display name / image (from nested `reportedUser` object).
   final String? reportedUserName;
   final String? reportedUserImage;
+
+  /// Mongo `_id` of the reported user.
+  final String? reportedUserMongoId;
 
   factory CreateReelReportDataModel.fromJson(Map<String, dynamic> json) {
     int? parseInt(dynamic value) {
@@ -93,6 +97,7 @@ class CreateReelReportDataModel {
       updatedAt: parseDate(json['updated_at']),
       reportedUserName: parseString(reportedUser?['fullName']),
       reportedUserImage: parseString(reportedUser?['user_image']),
+      reportedUserMongoId: parseString(reportedUser?['_id'] ?? reportedUser?['id']),
     );
   }
 }

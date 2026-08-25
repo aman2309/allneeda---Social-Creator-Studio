@@ -1,6 +1,9 @@
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
+import 'package:mr_amani_customer_app/features/support/data/services/report_notification_service.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 
+import '../../../../core/di/injection_container.dart';
 import '../../../../export.dart';
 
 class SocialReportPage extends StatefulWidget {
@@ -233,6 +236,9 @@ class _SocialReportPageState extends State<SocialReportPage> {
 
       final reel = _findReportedReel(provider);
 
+      final creatorMongoId =
+          response.data?.reportedUserMongoId ?? reel?.creatorMongoId;
+
       final apiName = response.data?.reportedUserName;
 
       final username = (apiName?.isNotEmpty ?? false)
@@ -260,7 +266,7 @@ class _SocialReportPageState extends State<SocialReportPage> {
               realPostId: postId,
               username: username,
               thumbnailUrl: thumbnail,
-              creatorMongoId: reel?.creatorMongoId,
+              creatorMongoId: creatorMongoId,
               statusLabel: response.data?.statusLabel,
               reportId: response.data?.reelReportsId,
               reportedAt: response.data?.createdAt,
@@ -268,6 +274,21 @@ class _SocialReportPageState extends State<SocialReportPage> {
           },
         ),
       );
+
+      // -----------------------------------------------------------------------
+      // DISPATCH NOTIFICATION
+      // -----------------------------------------------------------------------
+      final reportId = response.data?.reelReportsId;
+      final currentUserId = context.read<ProfileProvider>().userProfile?.userId;
+
+      if (reportId != null && currentUserId != null) {
+        sl<ReportNotificationService>().dispatchReportNotification(
+          recipientUserId: currentUserId,
+          reportedUserName: username,
+          reelReportsId: reportId,
+          reviewStatus: response.data?.statusLabel,
+        );
+      }
     } finally {
       _submitLoadingNotifier.value = false;
     }

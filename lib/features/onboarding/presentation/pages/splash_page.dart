@@ -70,7 +70,7 @@ class _SplashPageState extends State<SplashPage>
       await DeepLinkService.clearAll();
     }
 
-    Future.delayed(const Duration(seconds: 20), () async {
+    Future.delayed(const Duration(seconds: 3), () async {
       if (!mounted) return;
 
       if (isAuthenticated) {

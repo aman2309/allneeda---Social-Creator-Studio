@@ -193,6 +193,9 @@ class AppConstants {
   static const int defaultPageSize = 20;
   static const int maxPageSize = 100;
 
+  /// Internal service key for chat notification dispatch.
+  static const String chatInternalServiceKey = 'allneeda-dev-internal-key';
+
   /// Base URL for sharing reels (deep link). Used to build share links like https://api-dev.allneeda.com/api/post/123
   static const String shareReelBaseUrl =
       'https://api-dev.allneeda.com/api/post';

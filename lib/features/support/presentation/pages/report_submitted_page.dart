@@ -1,7 +1,8 @@
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
+import 'package:flutter/cupertino.dart';
+// import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
-import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
+
+// import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
 
 import '../../../../export.dart';
 
@@ -61,18 +62,29 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
 
   Future<void> _onHidePostsChanged(bool value) async {
     final mongoId = widget.creatorMongoId;
-    if (mongoId == null || mongoId.isEmpty) return;
+    print(
+      '[ReportSubmittedPage] _onHidePostsChanged: value=$value, mongoId=$mongoId',
+    );
+
+    // TODO: Re-enable API call once creatorMongoId logic is fixed
+    /*
+    if (mongoId == null || mongoId.isEmpty) {
+      AppSnackbar.showError('User ID missing. Cannot perform action.');
+      return;
+    }
+    */
 
     setState(() {
       _hidePosts = value;
-      _hideBusy = true;
+      // _hideBusy = true; // No need for busy indicator if no API call
     });
 
+    /*
     try {
       final provider = di.sl<UserBlockProvider>();
       final success = value
-          ? await provider.hideUser(mongoId)
-          : await provider.unhideUser(mongoId);
+          ? await provider.hideUser(mongoId!)
+          : await provider.unhideUser(mongoId!);
 
       if (!success && mounted) {
         setState(() => _hidePosts = !value);
@@ -88,22 +100,34 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
     } finally {
       if (mounted) setState(() => _hideBusy = false);
     }
+    */
   }
 
   Future<void> _onBlockChanged(bool value) async {
     final mongoId = widget.creatorMongoId;
-    if (mongoId == null || mongoId.isEmpty) return;
+    print(
+      '[ReportSubmittedPage] _onBlockChanged: value=$value, mongoId=$mongoId',
+    );
+
+    // TODO: Re-enable API call once creatorMongoId logic is fixed
+    /*
+    if (mongoId == null || mongoId.isEmpty) {
+      AppSnackbar.showError('User ID missing. Cannot perform action.');
+      return;
+    }
+    */
 
     setState(() {
       _blockUser = value;
-      _blockBusy = true;
+      // _blockBusy = true; // No need for busy indicator if no API call
     });
 
+    /*
     try {
       final provider = di.sl<UserBlockProvider>();
       final success = value
-          ? await provider.blockUser(mongoId)
-          : await provider.unblockUser(mongoId);
+          ? await provider.blockUser(mongoId!)
+          : await provider.unblockUser(mongoId!);
 
       if (!success && mounted) {
         setState(() => _blockUser = !value);
@@ -119,6 +143,7 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
     } finally {
       if (mounted) setState(() => _blockBusy = false);
     }
+    */
   }
 
   @override
@@ -203,10 +228,15 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
                       ReportActionCard(
                         leading: SvgPicture.asset(AppAssets.reportHide),
                         content: _buildDynamicLabel('Hide posts from'),
-                        trailing: _buildSwitch(
-                          value: _hidePosts,
-                          busy: _hideBusy,
-                          onChanged: _onHidePostsChanged,
+                        onTap: _hideBusy
+                            ? null
+                            : () => _onHidePostsChanged(!_hidePosts),
+                        trailing: AbsorbPointer(
+                          child: _buildSwitch(
+                            value: _hidePosts,
+                            busy: _hideBusy,
+                            onChanged: _onHidePostsChanged,
+                          ),
                         ),
                       ),
 
@@ -219,10 +249,15 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
                           color: Colors.white,
                         ),
                         content: _buildDynamicLabel('Block'),
-                        trailing: _buildSwitch(
-                          value: _blockUser,
-                          busy: _blockBusy,
-                          onChanged: _onBlockChanged,
+                        onTap: _blockBusy
+                            ? null
+                            : () => _onBlockChanged(!_blockUser),
+                        trailing: AbsorbPointer(
+                          child: _buildSwitch(
+                            value: _blockUser,
+                            busy: _blockBusy,
+                            onChanged: _onBlockChanged,
+                          ),
                         ),
                       ),
                     ],
@@ -285,6 +320,11 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
       );
     }
 
-    return ReportCustomSwitch(value: value, onChanged: onChanged);
+    return CupertinoSwitch(
+      value: value,
+      onChanged: onChanged,
+      activeColor: const Color(0xFF35C759),
+      trackColor: const Color(0xFF3A3A3A),
+    );
   }
 }

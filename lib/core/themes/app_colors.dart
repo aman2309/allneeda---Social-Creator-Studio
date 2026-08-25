@@ -28,7 +28,6 @@ class AppColors {
   // Text Colors
   static const Color textPrimary = Color(0xFF212121);
   static const Color textPrimaryDark = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xFF757575);
   static const Color textSecondaryDark = Color(0xFFB3B3B3);
 
   // Error & Success Colors
@@ -118,4 +117,28 @@ class AppColors {
   static const Color skeletonHighlight = Color(0xFF262626);
   static const Color textMuted = Color(0xFF9B9B9B);
   static const Color textTertiary = Color(0xFF333333);
+
+  // Text Colors (reusable)
+  static const Color textColor = Color(0xFFFFFFFF);
+  static const Color textHint = Color(0x61FFFFFF); // white38
+  static const Color textFaint = Color(0x80FFFFFF); // white50
+  static const Color textSubtle = Color(0x8AFFFFFF); // white54
+  static const Color textSecondary = Color(0xB3FFFFFF); // white70
+  static const Color textOnDark = Color(0xA6FFFFFF); // white65
+
+  // Background Colors (reusable)
+  static const Color backgroundBlack = Color(0xFF000000);
+  static const Color cardDark = Color(0xFF111111);
+  static const Color surfaceDark1 = Color(0xFF171717);
+  static const Color fieldDark = Color(0xFF353536);
+  static const Color toggleInactive = Color(0xFF4F4F4F);
+  static const Color toggleBg = Color(0xFF38383A);
+
+  // Status Colors
+  static const Color onlineGreen = Color(0xFF43B049);
+  static const Color offlineGray = Color(0xFF8E8E93);
+  static const Color errorRed = Color(0xFFFF0000);
+
+  // Divider Colors
+  static const Color dividerLight = Color(0x1AFFFFFF); // white10
 }
