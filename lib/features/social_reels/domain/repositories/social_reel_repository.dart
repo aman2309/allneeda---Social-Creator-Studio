@@ -4,6 +4,7 @@ import '../../../../core/error/failures.dart';
 import '../../data/models/ar_categories_response_model.dart';
 import '../../data/models/ar_objects_response_model.dart';
 import '../../data/models/create_reel_request_model.dart';
+import '../../data/models/create_reel_report_response_model.dart';
 import '../../data/models/reel_response_model.dart';
 import '../../data/models/search_home_data_response_model.dart';
 import '../../data/models/single_reel_response_model.dart';
@@ -384,10 +385,13 @@ abstract class SocialReelRepository {
     required bool status,
     int? shareTo,
   });
-  Future<Either<Failure, Unit>> createReelReport({
+  Future<Either<Failure, CreateReelReportResponseModel>> createReelReport({
     required int realPostId,
-    required int reportBy,
-    required String description,
+    required String typeOfIssue,
+    String description = '',
+  });
+  Future<Either<Failure, CreateReelReportResponseModel>> getReelReportById({
+    required int reelReportsId,
   });
   Future<Either<Failure, Unit>> reportReel({
     required int realPostId,
@@ -395,10 +399,6 @@ abstract class SocialReelRepository {
     required String reportType,
     required String issueDescription,
     String screenshot = '',
-  });
-  Future<Either<Failure, List<Map<String, dynamic>>>> getReelReportsByAuth({
-    int page = 1,
-    int limit = 10,
   });
   Future<Either<Failure, Unit>> createReelWhyPost({
     required int realPostId,

@@ -6,12 +6,13 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
-import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/usecases/upload_file.dart';
+import 'package:mr_amani_customer_app/features/support/presentation/pages/social_report_page.dart';
 import 'package:mr_amani_customer_app/features/support/presentation/providers/support_provider.dart';
-import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
+import 'package:mr_amani_customer_app/features/support/presentation/widgets/report_issue_widgets.dart';
 import 'package:provider/provider.dart';
 
 /// Full-page report form used for help/support and social reel reporting.
@@ -52,7 +53,6 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
   String? _selectedReason;
   String? _selectedReportType;
   File? _selectedImage;
-  bool _isSubmitting = false;
   bool _hasShownSuccessDialog = false;
 
   bool get _isReelReport => widget.realPostId != null;
@@ -74,10 +74,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
     final l10n = AppLocalizations.of(context)!;
 
     if (_isReelReport) {
-      return Scaffold(
-        backgroundColor: Colors.black,
-        body: SafeArea(child: _buildReelReportBody(context, l10n)),
-      );
+      return SocialReportPage(realPostId: widget.realPostId!);
     }
 
     return ChangeNotifierProvider(
@@ -117,15 +114,6 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
     );
   }
 
-  Widget _buildReelReportBody(BuildContext context, AppLocalizations l10n) {
-    return _buildForm(
-      context,
-      l10n,
-      isSubmitting: _isSubmitting,
-      onSubmit: () => _submitReelReport(context, l10n),
-    );
-  }
-
   Widget _buildForm(
     BuildContext context,
     AppLocalizations l10n, {
@@ -140,7 +128,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _BackButton(onTap: () => context.pop()),
+              ReportBackButton(onTap: () => context.pop()),
               SizedBox(width: 10.w),
               Expanded(
                 child: Column(
@@ -161,7 +149,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
                       style: AppTypography.bodyMedium.copyWith(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFF9B9B9B),
+                        color: AppColors.textMuted,
                         height: 1.35,
                       ),
                     ),
@@ -174,7 +162,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
         SizedBox(height: 18.h),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 18.w),
-          child: Container(height: 1.h, color: const Color(0xFF2A2A2A)),
+          child: Container(height: 1.h, color: AppColors.reportDivider),
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -182,14 +170,14 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _ReportDropdown(
+                ReportDropdown(
                   hint: 'Select a reason',
                   value: _selectedReason,
                   items: _reportReasons,
                   onChanged: (value) => setState(() => _selectedReason = value),
                 ),
                 SizedBox(height: 14.h),
-                _ReportDropdown(
+                ReportDropdown(
                   hint: 'Report type',
                   value: _selectedReportType,
                   items: _reportTypes,
@@ -214,7 +202,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 20.h),
-          child: _GradientSubmitButton(
+          child: ReportSubmitButton(
             label: l10n.reportIssueSubmitButton,
             isLoading: isSubmitting,
             onPressed: isSubmitting ? null : onSubmit,
@@ -222,42 +210,6 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
         ),
       ],
     );
-  }
-
-  Future<void> _submitReelReport(
-    BuildContext context,
-    AppLocalizations l10n,
-  ) async {
-    if (!_validateForm(l10n)) return;
-
-    final provider = context.read<SocialReelProvider>();
-
-    setState(() => _isSubmitting = true);
-
-    try {
-      final screenshotUrl = await _uploadScreenshotIfNeeded();
-      if (screenshotUrl == null && _selectedImage != null) {
-        return;
-      }
-
-      final success = await provider.reportReel(
-        realPostId: widget.realPostId!,
-        reason: _selectedReason!,
-        reportType: _selectedReportType!,
-        issueDescription: _descriptionController.text.trim(),
-        screenshot: screenshotUrl ?? '',
-      );
-
-      if (!mounted) return;
-
-      if (success) {
-        context.pop();
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-      }
-    }
   }
 
   Future<void> _submitHelpReport(
@@ -372,85 +324,13 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
   }
 }
 
-class _BackButton extends StatelessWidget {
-  const _BackButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Icon(Icons.arrow_back, size: 24.w, color: Colors.white),
-    );
-  }
-}
-
-class _ReportDropdown extends StatelessWidget {
-  const _ReportDropdown({
-    required this.hint,
-    required this.value,
-    required this.items,
-    required this.onChanged,
-  });
-
-  final String hint;
-  final String? value;
-  final List<String> items;
-  final ValueChanged<String?> onChanged;
-
-  static const Color _fieldColor = Color(0xFF353536);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 56.h,
-      decoration: BoxDecoration(
-        color: _fieldColor,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: value,
-          isExpanded: true,
-          icon: Icon(
-            Icons.keyboard_arrow_down_rounded,
-            size: 24.w,
-            color: Colors.white,
-          ),
-          dropdownColor: _fieldColor,
-          borderRadius: BorderRadius.circular(14.r),
-          style: AppTypography.bodyMedium.copyWith(
-            fontSize: 15.sp,
-            fontWeight: FontWeight.w500,
-            color: Colors.white,
-          ),
-          hint: Text(
-            hint,
-            style: AppTypography.bodyMedium.copyWith(
-              fontSize: 15.sp,
-              fontWeight: FontWeight.w500,
-              color: Colors.white,
-            ),
-          ),
-          items: items.map((item) {
-            return DropdownMenuItem<String>(value: item, child: Text(item));
-          }).toList(),
-          onChanged: onChanged,
-        ),
-      ),
-    );
-  }
-}
-
 class _DescriptionField extends StatelessWidget {
   const _DescriptionField({required this.controller, required this.label});
 
   final TextEditingController controller;
   final String label;
 
-  static const Color _fieldColor = Color(0xFF353536);
+  static const Color _fieldColor = AppColors.reportFieldBg;
 
   @override
   Widget build(BuildContext context) {
@@ -479,7 +359,7 @@ class _DescriptionField extends StatelessWidget {
           hintStyle: AppTypography.bodyMedium.copyWith(
             fontSize: 14.sp,
             fontWeight: FontWeight.w500,
-            color: const Color(0xFF9B9B9B),
+            color: AppColors.textMuted,
             height: 1.4,
           ),
           border: InputBorder.none,
@@ -509,7 +389,7 @@ class _ScreenshotUpload extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onRemove;
 
-  static const Color _fieldColor = Color(0xFF353536);
+  static const Color _fieldColor = AppColors.reportFieldBg;
 
   String get _attachTitle {
     final optionalPattern = RegExp(r'\s*[\(\（].*[\)\）]\s*$');
@@ -553,7 +433,7 @@ class _ScreenshotUpload extends StatelessWidget {
                     style: AppTypography.bodyMedium.copyWith(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF9B9B9B),
+                      color: AppColors.textMuted,
                       height: 1.3,
                     ),
                   ),
@@ -564,7 +444,7 @@ class _ScreenshotUpload extends StatelessWidget {
                       style: AppTypography.bodyMedium.copyWith(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFF9B9B9B),
+                        color: AppColors.textMuted,
                         height: 1.3,
                       ),
                     ),
@@ -599,63 +479,6 @@ class _ScreenshotUpload extends StatelessWidget {
   }
 }
 
-class _GradientSubmitButton extends StatelessWidget {
-  const _GradientSubmitButton({
-    required this.label,
-    required this.isLoading,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool isLoading;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 54.h,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [Color(0xFFFF467E), Color(0xFFFF9557)],
-          ),
-          borderRadius: BorderRadius.circular(32.r),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onPressed,
-            borderRadius: BorderRadius.circular(32.r),
-            child: Center(
-              child: isLoading
-                  ? SizedBox(
-                      width: 22.w,
-                      height: 22.w,
-                      child: const ThemedLoader(
-                        useLightColor: true,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : Text(
-                      label,
-                      style: AppTypography.button.copyWith(
-                        fontSize: 17.sp,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        letterSpacing: 0.2,
-                      ),
-                    ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _SubmissionDialog extends StatelessWidget {
   const _SubmissionDialog({required this.message});
 
@@ -682,7 +505,7 @@ class _SubmissionDialog extends StatelessWidget {
               style: AppTypography.bodyMedium.copyWith(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF333333),
+                color: AppColors.textTertiary,
               ),
             ),
           ],
@@ -714,7 +537,7 @@ class _UploadFromBottomSheet extends StatelessWidget {
                 'Upload From',
                 style: AppTypography.bodyMedium.copyWith(
                   fontSize: 16.sp,
-                  color: const Color(0xFF333333),
+                  color: AppColors.textTertiary,
                   fontWeight: FontWeight.w600,
                 ),
               ),

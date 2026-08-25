@@ -89,4 +89,33 @@ class AppColors {
     0xFF6A1A9A,
   ); // Darker purple - Following state
   static const Color inboxAvatarBackground = Color(0xFFE0E0E0);
+
+  // Report / Confirmation CTA Gradient
+  static const LinearGradient buttonGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFF2D7FE8), // Blue
+      Color(0xFF8A4FD3), // Purple
+      Color(0xFFE81278), // Pink
+    ],
+  );
+
+  // Report Section Colors
+  static const Color reportCardBg = Color(0xFF111111);
+  static const Color reportInfoCardBg = Color(0xFF071D4A);
+  static const Color reportFieldBg = Color(0xFF353536);
+  static const Color reportDivider = Color(0xFF2A2A2A);
+  static const Color reportStatusGold = Color(0xFFFFC94D);
+  static const Color reportErrorBg = Color(0xFF2A1215);
+  static const Color reportErrorBorder = Color(0xFFB3261E);
+  static const Color reportErrorText = Color(0xFFF2B8B5);
+  static const Color reportTimelineLine = Color(0xFF2E2E2E);
+  static const Color reportSwitchInactive = Color(0xFF3A3A3C);
+
+  // Shared UI Colors
+  static const Color skeletonBase = Color(0xFF1A1A1A);
+  static const Color skeletonHighlight = Color(0xFF262626);
+  static const Color textMuted = Color(0xFF9B9B9B);
+  static const Color textTertiary = Color(0xFF333333);
 }

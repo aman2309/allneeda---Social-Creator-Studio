@@ -8,6 +8,8 @@ import '../datasources/social_reel_remote_data_source.dart';
 import '../models/ar_categories_response_model.dart';
 import '../models/ar_objects_response_model.dart';
 import '../models/create_reel_promote_request_model.dart';
+import '../models/create_reel_report_request_model.dart';
+import '../models/create_reel_report_response_model.dart';
 import '../models/report_reel_request_model.dart';
 import '../models/create_reel_request_model.dart';
 import '../models/create_re_share_reel_request_model.dart';
@@ -678,17 +680,63 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
   }
 
   @override
-  Future<Either<Failure, Unit>> createReelReport({
+  Future<Either<Failure, CreateReelReportResponseModel>> createReelReport({
     required int realPostId,
-    required int reportBy,
-    required String description,
+    required String typeOfIssue,
+    String description = '',
   }) async {
-    return reportReel(
-      realPostId: realPostId,
-      reason: 'Other',
-      reportType: 'General',
-      issueDescription: description,
-    );
+    if (!await networkInfo.isConnected) {
+      return const Left(NetworkFailure(message: 'No internet connection'));
+    }
+
+    try {
+      final response = await remoteDataSource.createReelReport(
+        CreateReelReportRequestModel(
+          realPostId: realPostId,
+          typeOfIssue: typeOfIssue,
+          description: description,
+        ),
+      );
+
+      if (!response.success) {
+        return Left(ServerFailure(message: response.message));
+      }
+
+      return Right(response);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(message: e.message));
+    } catch (e) {
+      return Left(UnknownFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, CreateReelReportResponseModel>> getReelReportById({
+    required int reelReportsId,
+  }) async {
+    if (!await networkInfo.isConnected) {
+      return const Left(NetworkFailure(message: 'No internet connection'));
+    }
+
+    try {
+      final response = await remoteDataSource.getReelReportById(reelReportsId);
+
+      if (!response.success) {
+        return Left(ServerFailure(message: response.message));
+      }
+
+      return Right(response);
+    } on NotFoundException catch (e) {
+      return Left(ServerFailure(message: e.message, statusCode: 404));
+    } on ServerException catch (e) {
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(message: e.message));
+    } catch (e) {
+      return Left(UnknownFailure(message: e.toString()));
+    }
   }
 
   @override
@@ -714,30 +762,6 @@ class SocialReelRepositoryImpl implements SocialReelRepository {
         ),
       );
       return const Right(unit);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
-    } on NetworkException catch (e) {
-      return Left(NetworkFailure(message: e.message));
-    } catch (e) {
-      return Left(UnknownFailure(message: e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, List<Map<String, dynamic>>>> getReelReportsByAuth({
-    int page = 1,
-    int limit = 10,
-  }) async {
-    if (!await networkInfo.isConnected) {
-      return const Left(NetworkFailure(message: 'No internet connection'));
-    }
-
-    try {
-      final response = await remoteDataSource.getReelReportsByAuth(
-        page: page,
-        limit: limit,
-      );
-      return Right(response.data);
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {

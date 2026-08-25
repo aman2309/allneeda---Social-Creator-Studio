@@ -212,13 +212,19 @@ class SocialCameraManager extends ChangeNotifier {
 
   /// Dispose camera controller
   Future<void> disposeCamera() async {
-    // If initialization is in progress, wait for it to finish before disposing
+    // If initialization is in progress, wait up to 3 seconds for it to finish
     // to avoid CameraX "Observer.onChanged was null" assertion error.
-    while (_isInitializing) {
-      debugPrint(
-        'SocialCameraManager: Waiting for initialization to finish before disposal...',
-      );
+    var waitMs = 0;
+    const maxWaitMs = 3000;
+    while (_isInitializing && waitMs < maxWaitMs) {
       await Future.delayed(const Duration(milliseconds: 100));
+      waitMs += 100;
+    }
+    if (_isInitializing) {
+      debugPrint(
+        'SocialCameraManager: Init still running after ${maxWaitMs}ms, forcing disposal.',
+      );
+      _isInitializing = false;
     }
 
     final controller = _cameraController;

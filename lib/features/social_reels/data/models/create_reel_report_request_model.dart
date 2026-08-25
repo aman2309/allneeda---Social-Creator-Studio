@@ -1,26 +1,20 @@
-/// Request model for creating a reel report
+/// Request body for POST /social/api/v2/reelReports/create
 class CreateReelReportRequestModel {
   const CreateReelReportRequestModel({
     required this.realPostId,
-    required this.reportBy,
-    required this.description,
-    this.image = '',
-    this.typeOfIssue = '',
+    required this.typeOfIssue,
+    this.description = '',
   });
 
   final int realPostId;
-  final int reportBy;
-  final String description;
-  final String image;
   final String typeOfIssue;
+  final String description;
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'Real_Post_id': realPostId,
-      'ReportBy': reportBy,
-      'Description': description,
-      'image': image,
       'typeOfIssue': typeOfIssue,
+      'Description': description,
     };
   }
 }

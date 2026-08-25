@@ -8,11 +8,11 @@ import '../models/ar_categories_response_model.dart';
 import '../models/ar_objects_response_model.dart';
 import '../models/create_reel_promote_request_model.dart';
 import '../models/create_reel_report_request_model.dart';
+import '../models/create_reel_report_response_model.dart';
 import '../models/create_reel_request_model.dart';
 import '../models/create_re_share_reel_request_model.dart';
 import '../models/create_reel_why_post_request_model.dart';
 import '../models/create_story_request_model.dart';
-import '../models/reel_reports_response_model.dart';
 import '../models/reel_response_model.dart';
 import '../models/report_reel_request_model.dart';
 import '../models/search_home_data_response_model.dart';
@@ -1383,33 +1383,31 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
   }
 
   @override
-  Future<ReelReportsResponseModel> getReelReportsByAuth({
-    int page = 1,
-    int limit = 10,
-  }) async {
+  Future<CreateReelReportResponseModel> getReelReportById(
+    int reelReportsId,
+  ) async {
     try {
       final response = await _dioClient.get(
-        ApiEndpoints.getReelReportsByAuth,
-        queryParameters: <String, dynamic>{'page': page, 'limit': limit},
+        ApiEndpoints.getReelReportById(reelReportsId),
       );
 
       if (response.statusCode == 200) {
         final data = response.data;
         if (data is Map<String, dynamic> && data['success'] == true) {
-          return ReelReportsResponseModel.fromJson(data);
+          return CreateReelReportResponseModel.fromJson(data);
         }
         throw const ServerException(
-          'Invalid getReelReportsByAuth response format',
+          'Invalid getReelReportById response format',
         );
       } else {
         throw ServerException(
-          'Failed to fetch reel reports',
+          'Failed to fetch report status',
           statusCode: response.statusCode,
         );
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
-        throw const NotFoundException('Reel reports not found');
+        throw const NotFoundException('Reel report not found');
       } else if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.sendTimeout ||
           e.type == DioExceptionType.receiveTimeout ||
@@ -1481,18 +1479,48 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
   }
 
   @override
-  Future<void> createReelReport(CreateReelReportRequestModel request) async {
-    await reportReel(
-      request.realPostId,
-      ReportReelRequestModel(
-        reason: 'Other',
-        reportType: request.typeOfIssue.isNotEmpty
-            ? request.typeOfIssue
-            : 'General',
-        issueDescription: request.description,
-        screenshot: request.image,
-      ),
-    );
+  Future<CreateReelReportResponseModel> createReelReport(
+    CreateReelReportRequestModel request,
+  ) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.createReelReport,
+        data: request.toJson(),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          return CreateReelReportResponseModel.fromJson(data);
+        }
+        throw const ServerException(
+          'Invalid createReelReport response format',
+        );
+      }
+
+      throw ServerException(
+        'Failed to create reel report',
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
   }
 
   @override

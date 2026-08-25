@@ -9,6 +9,7 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/utils/app_snackbar.dart';
 import '../../../../core/utils/profile_grid_refresh_notifier.dart';
 import '../../../../core/utils/token_storage.dart';
+import '../../data/models/create_reel_report_response_model.dart';
 import '../../data/models/create_reel_request_model.dart';
 import '../../data/models/reel_response_model.dart';
 import '../../domain/entities/reel.dart';
@@ -2446,17 +2447,168 @@ class SocialReelProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> createReelReport({
+  /// POST /social/api/v2/reelReports/create
+  ///
+  /// Returns the parsed response on `success == true`, or null on failure
+  /// (an error snackbar is shown by the existing handler). A guard prevents
+  /// duplicate submissions while a request is already running.
+  bool _isCreatingReelReport = false;
+  bool get isCreatingReelReport => _isCreatingReelReport;
+
+  Future<CreateReelReportResponseModel?> createReelReport({
     required int realPostId,
-    required String description,
+    required String typeOfIssue,
+    String description = '',
   }) async {
-    return reportReel(
-      realPostId: realPostId,
-      reason: 'Other',
-      reportType: 'General',
-      issueDescription: description,
-    );
+    if (_isCreatingReelReport) return null;
+
+    _isCreatingReelReport = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final result = await _repository.createReelReport(
+        realPostId: realPostId,
+        typeOfIssue: typeOfIssue,
+        description: description,
+      );
+
+      return result.fold(
+        (failure) {
+          _error = failure;
+          AppSnackbar.showError(failure.message ?? 'Failed to submit report');
+          notifyListeners();
+          return null;
+        },
+        (response) {
+          _error = null;
+          final data = response.data;
+          if (data != null) {
+            _myReelReports = [
+              <String, dynamic>{
+                'isLocal': true,
+                'createdAt': data.createdAt?.toIso8601String(),
+                'reason': data.typeOfIssue ?? typeOfIssue,
+                'status': data.statusLabel ?? 'Under review',
+                'Reel_Reports_id': data.reelReportsId,
+                if (data.reportedUserName?.isNotEmpty ?? false)
+                  'senderName': data.reportedUserName,
+              },
+              ..._myReelReports,
+            ];
+          }
+          notifyListeners();
+          return response;
+        },
+      );
+    } catch (e) {
+      final errorMessage = e.toString();
+      _error = UnknownFailure(message: errorMessage);
+      AppSnackbar.showError(errorMessage);
+      notifyListeners();
+      return null;
+    } finally {
+      _isCreatingReelReport = false;
+      notifyListeners();
+    }
   }
+
+  /// GET /social/api/v2/reelReports/getById/{Reel_Reports_id}
+  ///
+  /// Fetches the latest status of a single report (the one just created) and
+  /// merges it into [_myReelReports] so My Reports shows server data. Skips
+  /// duplicate fetches of an already-loaded id to avoid extra notifies.
+  bool _isLoadingReelReportById = false;
+  CreateReelReportDataModel? _reelReportById;
+  Failure? _reelReportByIdError;
+  int? _lastLoadedReelReportId;
+
+  bool get isLoadingReelReportById => _isLoadingReelReportById;
+  CreateReelReportDataModel? get reelReportById => _reelReportById;
+  Failure? get reelReportByIdError => _reelReportByIdError;
+
+  Future<void> loadReelReportById(int reelReportsId) async {
+    if (_isLoadingReelReportById) return;
+    if (_lastLoadedReelReportId == reelReportsId && _reelReportById != null) {
+      return;
+    }
+
+    _isLoadingReelReportById = true;
+    _reelReportByIdError = null;
+    notifyListeners();
+
+    try {
+      final result = await _repository.getReelReportById(
+        reelReportsId: reelReportsId,
+      );
+
+      result.fold(
+        (failure) {
+          _reelReportByIdError = failure;
+        },
+        (response) {
+          final data = response.data;
+          if (data == null) {
+            _reelReportByIdError = UnknownFailure(
+              message: response.message.isEmpty
+                  ? 'Could not load report status'
+                  : response.message,
+            );
+            return;
+          }
+          _reelReportById = data;
+          _lastLoadedReelReportId = reelReportsId;
+          _mergeServerReport(data);
+        },
+      );
+    } catch (e) {
+      _reelReportByIdError = UnknownFailure(message: e.toString());
+    }
+
+    _isLoadingReelReportById = false;
+    notifyListeners();
+  }
+
+  /// Replaces the locally-created placeholder entry with server truth, or
+  /// prepends the fetched report when no placeholder exists.
+  void _mergeServerReport(CreateReelReportDataModel data) {
+    final entry = <String, dynamic>{
+      'createdAt': data.createdAt?.toIso8601String(),
+      'reason': data.typeOfIssue ?? '',
+      'status': data.statusLabel ?? 'Under review',
+      if (data.description?.isNotEmpty ?? false)
+        'description': data.description,
+      if (data.reportedUserName?.isNotEmpty ?? false)
+        'senderName': data.reportedUserName,
+      'Reel_Reports_id': data.reelReportsId,
+    };
+
+    final byId = _myReelReports.indexWhere(
+      (report) =>
+          report['Reel_Reports_id'] != null &&
+          report['Reel_Reports_id'] == data.reelReportsId,
+    );
+
+    if (byId != -1) {
+      _myReelReports[byId] = entry;
+      return;
+    }
+
+    final localIdx = _myReelReports.indexWhere(
+      (report) => report['isLocal'] == true,
+    );
+    if (localIdx != -1) {
+      _myReelReports[localIdx] = entry;
+    } else {
+      _myReelReports = [entry, ..._myReelReports];
+    }
+  }
+
+  /// Local report timeline (fed by the create-report response and the
+  /// GET getById/{Reel_Reports_id} status fetch — no list endpoint).
+  List<Map<String, dynamic>> _myReelReports = [];
+
+  List<Map<String, dynamic>> get myReelReports => _myReelReports;
 
   Future<bool> createReelWhyPost({
     required int realPostId,

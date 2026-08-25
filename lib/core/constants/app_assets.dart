@@ -230,4 +230,6 @@ class AppAssets {
   static const String template2 = 'assets/images/social/template_2.webp';
   static const String template3 = 'assets/images/social/template_3.webp';
   static const String soundIcon = 'assets/icons/social/sound_icon.svg';
+  //report
+  static const String reportWarning = 'assets/icons/report.svg';
 }

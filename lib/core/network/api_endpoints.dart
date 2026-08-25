@@ -271,8 +271,6 @@ class ApiEndpoints {
       '/social/api/v2/Reel/getSavedReelsByAuth';
   static String reportReel(int realPostId) =>
       'social/api/v2/Reel/report/$realPostId';
-  static const String getReelReportsByAuth =
-      'social/api/v2/Reel_Reports/getByAuth';
 
   static String getReelById(int realPostId) =>
       '/social/api/v2/Reel/getById/$realPostId';
@@ -294,6 +292,8 @@ class ApiEndpoints {
       '/social/api/v2/reelLike/delete/$realPostId';
   static const String createReelShare = '/social/api/v2/reelShare/create';
   static const String createReelReport = '/social/api/v2/reelReports/create';
+  static String getReelReportById(int reelReportsId) =>
+      '/social/api/v2/reelReports/getById/$reelReportsId';
   static const String createReelWhyPost = '/social/api/v2/reelWhyPost/create';
   static String createPostToPromote(int reelId) =>
       '/social/api/v2/Reel/createPostToPromote/$reelId';

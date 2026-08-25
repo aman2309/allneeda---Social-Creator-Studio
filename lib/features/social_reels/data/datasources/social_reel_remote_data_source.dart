@@ -2,7 +2,7 @@ import '../models/ar_categories_response_model.dart';
 import '../models/ar_objects_response_model.dart';
 import '../models/create_reel_promote_request_model.dart';
 import '../models/create_reel_report_request_model.dart';
-import '../models/reel_reports_response_model.dart';
+import '../models/create_reel_report_response_model.dart';
 import '../models/report_reel_request_model.dart';
 import '../models/create_reel_request_model.dart';
 import '../models/create_re_share_reel_request_model.dart';
@@ -47,10 +47,6 @@ abstract class SocialReelRemoteDataSource {
     int limit = 10,
   });
   Future<ReelResponseModel> getSavedReelsByAuth({int page = 1, int limit = 10});
-  Future<ReelReportsResponseModel> getReelReportsByAuth({
-    int page = 1,
-    int limit = 10,
-  });
   // Future<SearchHomeDataResponseModel> searchHomeData(String search);
   Future<SearchHomeDataResponseModel> searchHomeData(
     String search, {
@@ -82,7 +78,10 @@ abstract class SocialReelRemoteDataSource {
     required bool status,
     int? shareTo,
   });
-  Future<void> createReelReport(CreateReelReportRequestModel request);
+  Future<CreateReelReportResponseModel> createReelReport(
+    CreateReelReportRequestModel request,
+  );
+  Future<CreateReelReportResponseModel> getReelReportById(int reelReportsId);
   Future<void> reportReel(int realPostId, ReportReelRequestModel request);
   Future<void> createReelWhyPost(CreateReelWhyPostRequestModel request);
   Future<void> createPostToPromote(
