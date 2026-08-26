@@ -195,7 +195,16 @@ class ChatConversationModel extends ChatConversation {
         .toList();
     if (participants.isEmpty) return null;
     return participants.firstWhere(
-      (p) => _asInt(p['userId']) != currentUserId,
+      (p) {
+        final profile = p['profile'] is Map
+            ? Map<String, dynamic>.from(p['profile'] as Map)
+            : null;
+        final pid =
+            _asInt(p['userId']) ??
+            _asInt(p['user_id']) ??
+            _asInt(profile?['user_id']);
+        return pid != currentUserId;
+      },
       orElse: () => participants.first,
     );
   }
