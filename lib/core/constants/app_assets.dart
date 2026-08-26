@@ -234,4 +234,8 @@ class AppAssets {
   static const String reportWarning = 'assets/icons/report.svg';
   static const String reportFlag = 'assets/icons/flag.svg';
   static const String reportHide = 'assets/icons/hide.svg';
+
+  //Inbox
+  static const String systemNotification =
+      'assets/icons/system_notification.svg';
 }

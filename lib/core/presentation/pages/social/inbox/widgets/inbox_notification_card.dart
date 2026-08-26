@@ -71,7 +71,7 @@ class InboxNotificationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardBody = Padding(
-      padding: EdgeInsets.all(16.r),
+      padding: EdgeInsets.symmetric(vertical: 0.h, horizontal: 4.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -164,22 +164,15 @@ class InboxNotificationCard extends StatelessWidget {
       ),
     );
 
-    final decorated = Container(
-      decoration: BoxDecoration(
-        color: AppColors.inboxCardBackground,
-        borderRadius: BorderRadius.circular(12.r),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: onCardTap != null
-          ? Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: isLoading ? null : onCardTap,
-                child: cardBody,
-              ),
-            )
-          : cardBody,
-    );
+    final decorated = onCardTap != null
+        ? Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: isLoading ? null : onCardTap,
+              child: cardBody,
+            ),
+          )
+        : cardBody;
 
     if (!isLoading) return decorated;
 

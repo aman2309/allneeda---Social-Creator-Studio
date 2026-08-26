@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
@@ -30,6 +31,7 @@ import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../../../features/user_profile/presentation/providers/profile_provider.dart';
+import '../../../../constants/app_assets.dart';
 
 /// Inbox screen matching Figma design (Social-Media-With-Changes).
 /// Displays notifications from API with Accept/Reject for live invitations.
@@ -897,8 +899,9 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                   SocialMessagesPage(key: _messagesKey, embedded: true),
                   Column(
                     children: [
+                      // Search
                       Padding(
-                        padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 10.h),
+                        padding: EdgeInsets.fromLTRB(16.w, 22.h, 16.w, 14.h),
                         child: SizedBox(
                           height: 56.h,
                           child: TextField(
@@ -910,115 +913,117 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                             decoration: InputDecoration(
                               hintText: 'Search notifications',
                               hintStyle: GoogleFonts.sora(
-                                color: Colors.white38,
+                                color: const Color(0xFF969696),
                                 fontSize: 14.sp,
                               ),
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.search_rounded,
                                 color: Colors.white,
+                                size: 29.w,
                               ),
                               filled: true,
                               fillColor: const Color(0xFF111111),
                               contentPadding: EdgeInsets.symmetric(
                                 horizontal: 16.w,
-                                vertical: 14.h,
                               ),
                               prefixIconConstraints: BoxConstraints(
-                                minWidth: 48.w,
+                                minWidth: 58.w,
+                                minHeight: 56.h,
                               ),
                               border: OutlineInputBorder(
-                                borderSide: const BorderSide(
-                                  color: Color(0xFF1E1E1E),
-                                ),
-                                borderRadius: BorderRadius.circular(16.r),
+                                borderRadius: BorderRadius.circular(18.r),
+                                borderSide: BorderSide.none,
                               ),
                               enabledBorder: OutlineInputBorder(
-                                borderSide: const BorderSide(
-                                  color: Color(0xFF1E1E1E),
-                                ),
-                                borderRadius: BorderRadius.circular(16.r),
+                                borderRadius: BorderRadius.circular(18.r),
+                                borderSide: BorderSide.none,
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderSide: const BorderSide(
-                                  color: Color(0xFF303030),
-                                ),
-                                borderRadius: BorderRadius.circular(16.r),
+                                borderRadius: BorderRadius.circular(18.r),
+                                borderSide: BorderSide.none,
                               ),
                             ),
                           ),
                         ),
                       ),
-                      // System Notifications entry
+
+                      // System notifications
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         child: GestureDetector(
                           onTap: () =>
                               context.push(AppRoutes.socialNotifications),
                           child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 16.w,
-                              vertical: 15.h,
-                            ),
+                            height: 92.h,
+                            padding: EdgeInsets.symmetric(horizontal: 20.w),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF111111),
-                              borderRadius: BorderRadius.circular(18.r),
+                              color: AppColors.backgroundDark,
+                              borderRadius: BorderRadius.circular(20.r),
                             ),
                             child: Row(
                               children: [
                                 Container(
-                                  width: 50.r,
-                                  height: 50.r,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF222222),
+                                  width: 58.r,
+                                  height: 58.r,
+                                  decoration: BoxDecoration(
                                     shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: const Color(0xFF303030),
+                                    ),
                                   ),
-                                  child: Icon(
-                                    Icons.notifications_none,
-                                    color: Colors.white,
-                                    size: 24.w,
+                                  child: Center(
+                                    child: SizedBox(
+                                      width: 24.r,
+                                      height: 24.r,
+                                      child: SvgPicture.asset(
+                                        AppAssets.systemNotification,
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                                SizedBox(width: 14.w),
+                                SizedBox(width: 15.w),
                                 Expanded(
                                   child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            'System notifications',
-                                            style: GoogleFonts.sora(
-                                              color: Colors.white,
-                                              fontSize: 14.sp,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                          Icon(
-                                            Icons.chevron_right,
-                                            color: Colors.white54,
-                                            size: 20.w,
-                                          ),
-                                        ],
+                                      Text(
+                                        'System notifications',
+                                        style: GoogleFonts.sora(
+                                          color: Colors.white,
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                       Text(
                                         'Last notification preview here...',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.sora(
-                                          color: Colors.white54,
-                                          fontSize: 12.sp,
+                                          color: const Color(0xFF9B9B9B),
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w300,
                                         ),
                                       ),
                                     ],
                                   ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  color: Colors.white,
+                                  size: 20.r,
                                 ),
                               ],
                             ),
                           ),
                         ),
                       ),
-                      SizedBox(height: 12.h),
+
+                      SizedBox(height: 10.h),
+
+                      // Notifications list
                       Expanded(
                         child: Consumer<NotificationProvider>(
                           builder: (context, provider, _) {
@@ -1026,16 +1031,18 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                                 provider.notifications.isEmpty) {
                               return const InboxShimmer();
                             }
+
                             if (provider.error != null &&
                                 provider.notifications.isEmpty) {
                               return Padding(
                                 padding: EdgeInsets.all(16.w),
                                 child: AppErrorWidget(
                                   failure: provider.error!,
-                                  onRetry: () => provider.loadNotifications(),
+                                  onRetry: provider.loadNotifications,
                                 ),
                               );
                             }
+
                             if (provider.notifications.isEmpty) {
                               return Center(
                                 child: Text(
@@ -1048,133 +1055,126 @@ class _SocialInboxPageState extends State<SocialInboxPage> {
                               );
                             }
 
+                            final query = _notificationSearchController.text
+                                .trim()
+                                .toLowerCase();
+
+                            final notifications = provider.notifications.where((
+                              notification,
+                            ) {
+                              return query.isEmpty ||
+                                  notification.notification
+                                      .toLowerCase()
+                                      .contains(query);
+                            }).toList();
+
+                            final showLoadMore =
+                                provider.hasNextPage || provider.isLoadingMore;
+
                             return RefreshIndicator(
-                              onRefresh: () => provider.refreshNotifications(),
+                              onRefresh: provider.refreshNotifications,
                               color: Colors.white,
                               backgroundColor: AppColors.inboxCardBackground,
-                              child: Builder(
-                                builder: (context) {
-                                  final query = _notificationSearchController
-                                      .text
-                                      .trim()
-                                      .toLowerCase();
-                                  final filteredNotifications = provider
-                                      .notifications
-                                      .where((notification) {
-                                        return query.isEmpty ||
-                                            notification.notification
-                                                .toLowerCase()
-                                                .contains(query);
-                                      })
-                                      .toList();
+                              child: ListView.builder(
+                                controller: _scrollController,
+                                padding: EdgeInsets.fromLTRB(
+                                  16.w,
+                                  8.h,
+                                  16.w,
+                                  28.h,
+                                ),
+                                itemCount:
+                                    notifications.length +
+                                    (showLoadMore ? 1 : 0),
+                                itemBuilder: (context, index) {
+                                  if (index >= notifications.length) {
+                                    return Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 16.h,
+                                      ),
+                                      child: provider.isLoadingMore
+                                          ? SizedBox(
+                                              width: 24.r,
+                                              height: 24.r,
+                                              child:
+                                                  const CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    color: Colors.white54,
+                                                  ),
+                                            )
+                                          : const SizedBox.shrink(),
+                                    );
+                                  }
 
-                                  final showLoadMoreFooter =
-                                      provider.hasNextPage ||
-                                      provider.isLoadingMore;
+                                  final notification = notifications[index];
 
-                                  return ListView.builder(
-                                    controller: _scrollController,
-                                    padding: EdgeInsets.fromLTRB(
-                                      16.w,
-                                      8.h,
-                                      16.w,
-                                      28.h,
+                                  final actions = _buildActionsForNotification(
+                                    context,
+                                    notification,
+                                  );
+
+                                  final tapAction = _tapActionForNotification(
+                                    notification,
+                                  );
+
+                                  final isBusy =
+                                      _processingNotificationId != null;
+
+                                  final isProcessing =
+                                      _processingNotificationId ==
+                                      notification.notificationId;
+
+                                  final canOpenProfile =
+                                      _profileUserIdStringFromNotification(
+                                        notification,
+                                      ) !=
+                                      null;
+
+                                  final canOpenLiveAvatar =
+                                      notification.isLiveNotification &&
+                                      (notification
+                                              .socialMediaLiveId
+                                              ?.isNotEmpty ??
+                                          false);
+
+                                  return Padding(
+                                    padding: EdgeInsets.only(bottom: 18.h),
+                                    child: InboxNotificationCard(
+                                      avatarInitials: _getAvatarInitials(
+                                        notification.notification,
+                                      ),
+                                      message: notification.notification,
+                                      timeAgo: _formatTimeAgo(
+                                        notification.createdAt,
+                                      ),
+                                      actions: actions,
+                                      isLoading: isProcessing,
+                                      onAvatarTap:
+                                          !isBusy &&
+                                              (canOpenProfile ||
+                                                  canOpenLiveAvatar)
+                                          ? () => _handleAvatarTap(
+                                              context,
+                                              notification,
+                                            )
+                                          : null,
+                                      onKebabTap: isBusy
+                                          ? null
+                                          : () => _showCardOptions(
+                                              context,
+                                              notification,
+                                            ),
+                                      onCardTap:
+                                          tapAction ==
+                                                  _InboxNotificationTapAction
+                                                      .none ||
+                                              isBusy
+                                          ? null
+                                          : () => _handleNotificationTap(
+                                              context,
+                                              notification,
+                                            ),
                                     ),
-                                    itemCount:
-                                        filteredNotifications.length +
-                                        (showLoadMoreFooter ? 1 : 0),
-                                    itemBuilder: (context, index) {
-                                      if (index >=
-                                          filteredNotifications.length) {
-                                        return Padding(
-                                          padding: EdgeInsets.symmetric(
-                                            vertical: 16.h,
-                                          ),
-                                          child: Center(
-                                            child: provider.isLoadingMore
-                                                ? SizedBox(
-                                                    width: 24.w,
-                                                    height: 24.w,
-                                                    child:
-                                                        const CircularProgressIndicator(
-                                                          strokeWidth: 2,
-                                                          color: Colors.white54,
-                                                        ),
-                                                  )
-                                                : const SizedBox.shrink(),
-                                          ),
-                                        );
-                                      }
-
-                                      final notification =
-                                          filteredNotifications[index];
-                                      final actions =
-                                          _buildActionsForNotification(
-                                            context,
-                                            notification,
-                                          );
-
-                                      final tapAction =
-                                          _tapActionForNotification(
-                                            notification,
-                                          );
-                                      final isBusy =
-                                          _processingNotificationId != null;
-                                      final isProcessing =
-                                          _processingNotificationId ==
-                                          notification.notificationId;
-                                      final canOpenProfile =
-                                          _profileUserIdStringFromNotification(
-                                            notification,
-                                          ) !=
-                                          null;
-                                      final canOpenLiveAvatar =
-                                          notification.isLiveNotification &&
-                                          (notification
-                                                  .socialMediaLiveId
-                                                  ?.isNotEmpty ??
-                                              false);
-
-                                      return Padding(
-                                        padding: EdgeInsets.only(bottom: 12.h),
-                                        child: InboxNotificationCard(
-                                          avatarInitials: _getAvatarInitials(
-                                            notification.notification,
-                                          ),
-                                          message: notification.notification,
-                                          timeAgo: _formatTimeAgo(
-                                            notification.createdAt,
-                                          ),
-                                          actions: actions,
-                                          isLoading: isProcessing,
-                                          onAvatarTap:
-                                              !isBusy &&
-                                                  (canOpenProfile ||
-                                                      canOpenLiveAvatar)
-                                              ? () => _handleAvatarTap(
-                                                  context,
-                                                  notification,
-                                                )
-                                              : null,
-                                          onKebabTap: isBusy
-                                              ? null
-                                              : () => _showCardOptions(
-                                                  context,
-                                                  notification,
-                                                ),
-                                          onCardTap:
-                                              tapAction ==
-                                                      _InboxNotificationTapAction
-                                                          .none ||
-                                                  isBusy
-                                              ? null
-                                              : () => _handleNotificationTap(
-                                                  context,
-                                                  notification,
-                                                ),
-                                        ),
-                                      );
-                                    },
                                   );
                                 },
                               ),
