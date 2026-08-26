@@ -1,0 +1,2884 @@
+import 'dart:async';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mr_amani_customer_app/core/di/injection_container.dart';
+import 'package:mr_amani_customer_app/core/error/failures.dart';
+import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
+import 'package:mr_amani_customer_app/core/template_api/template_model.dart';
+import 'package:mr_amani_customer_app/core/template_api/template_service.dart';
+import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
+import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/core/utils/app_session.dart';
+import 'package:mr_amani_customer_app/core/utils/audio_post_utils.dart';
+import 'package:mr_amani_customer_app/core/utils/profile_content_cache.dart';
+import 'package:mr_amani_customer_app/core/utils/profile_grid_refresh_notifier.dart';
+import 'package:mr_amani_customer_app/core/utils/token_storage.dart';
+import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
+import 'package:mr_amani_customer_app/core/widgets/user_initials_avatar.dart';
+import 'package:mr_amani_customer_app/core/services/global_feed_playback.dart';
+import 'package:mr_amani_customer_app/core/widgets/video_thumbnail_widget.dart';
+import 'package:mr_amani_customer_app/features/account_center/domain/entities/account_center_account.dart';
+import 'package:mr_amani_customer_app/features/account_center/presentation/providers/account_center_provider.dart';
+import 'package:mr_amani_customer_app/features/account_center/presentation/widgets/switch_profiles_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
+import 'package:mr_amani_customer_app/features/reel_draft/data/models/reel_draft_model.dart';
+import 'package:mr_amani_customer_app/features/reel_draft/domain/repositories/reel_draft_repository.dart';
+import 'package:mr_amani_customer_app/features/reel_draft/domain/usecases/delete_reel_draft.dart';
+import 'package:mr_amani_customer_app/features/reel_draft/domain/usecases/get_reel_drafts_by_auth.dart';
+import 'package:mr_amani_customer_app/features/social_reels/data/models/reel_model.dart';
+import 'package:mr_amani_customer_app/features/social_reels/domain/repositories/social_reel_repository.dart';
+import 'package:mr_amani_customer_app/features/social_reels/domain/usecases/get_reels_by_auth.dart';
+import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
+import 'package:mr_amani_customer_app/features/social_rooms/data/models/room_model.dart';
+import 'package:mr_amani_customer_app/features/user_profile/domain/entities/user_profile.dart';
+import 'package:mr_amani_customer_app/features/live/domain/entities/social_media_live.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
+import 'package:mr_amani_customer_app/features/live/presentation/widgets/recorded_live_player.dart';
+import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shimmer/shimmer.dart';
+
+extension ReelDraftMapping on ReelDraftModel {
+  ReelModel toPreviewReelModel() {
+    return ReelModel(
+      id: id ?? '',
+      challengeType: challengeType,
+      title: title,
+      description: description,
+      image: image,
+      emoji: emoji,
+      videoUrl: videoUrl,
+      coverImage: coverImage,
+      status: status,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+  }
+}
+
+bool _isVideoUrl(String url) {
+  final lowerUrl = url.toLowerCase();
+  return lowerUrl.endsWith('.mp4') ||
+      lowerUrl.endsWith('.mov') ||
+      lowerUrl.endsWith('.avi') ||
+      lowerUrl.endsWith('.mkv') ||
+      lowerUrl.endsWith('.webm') ||
+      lowerUrl.endsWith('.flv') ||
+      lowerUrl.endsWith('.wmv');
+}
+
+class SocialProfilePage extends StatefulWidget {
+  const SocialProfilePage({
+    super.key,
+    this.showBottomNav = true,
+    this.shouldRefresh = false,
+  });
+  final bool showBottomNav;
+  final bool shouldRefresh;
+  @override
+  State<SocialProfilePage> createState() => _SocialProfilePageState();
+}
+
+class _SocialProfilePageState extends State<SocialProfilePage>
+    with TickerProviderStateMixin {
+  List<ReelModel> _posts = [];
+  bool _isLoadingPosts = false;
+  String? _postsError;
+  List<ReelModel> _videoPosts = [];
+  List<ReelModel> _imagePosts = [];
+  List<ReelModel> _audioPosts = [];
+  List<ReelModel> _privatePosts = [];
+  List<RoomModel> _rooms = [];
+  // bool _isLoadingRooms = false;
+  // String? _roomsError;
+  List<SocialMediaLive> _savedLives = [];
+  List<SocialMediaLive> _highlightedLives = [];
+  bool _isLoadingLives = false;
+  String? _livesError;
+  List<ReelModel> _savedReels = [];
+  bool _isLoadingSavedReels = false;
+  String? _savedReelsError;
+  List<ReelDraftModel> _drafts = [];
+  bool _isLoadingDrafts = false;
+  String? _draftsError;
+  bool _isDeletingPost = false;
+  final GetReelsByAuth _getReelsByAuth = sl<GetReelsByAuth>();
+  final GetReelDraftsByAuth _getReelDraftsByAuth = sl<GetReelDraftsByAuth>();
+  final DeleteReelDraft _deleteReelDraft = sl<DeleteReelDraft>();
+  final SocialReelRepository _reelRepository = sl<SocialReelRepository>();
+  bool _hasInitialized = false;
+  int _lastProfileSessionGeneration = 0;
+  bool _hasRetriedProfile = false;
+  late final TabController _tabController;
+  final ScrollController _scrollController = ScrollController();
+  int _currentPage = 1;
+  final int _limit = 20;
+  bool _hasMore = true;
+  List<TemplateModel> _savedTemplates = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 8, vsync: this);
+    _scrollController.addListener(() {
+      final position = _scrollController.position;
+      if (position.pixels >= position.maxScrollExtent * 0.6) {
+        loadMorePosts();
+      }
+    });
+    ProfileGridRefreshNotifier.instance.addListener(
+      _onProfileGridRefreshRequested,
+    );
+  }
+
+  @override
+  void didUpdateWidget(SocialProfilePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.shouldRefresh && !oldWidget.shouldRefresh) {
+      refreshIncremental();
+    }
+  }
+
+  @override
+  void dispose() {
+    ProfileGridRefreshNotifier.instance.removeListener(
+      _onProfileGridRefreshRequested,
+    );
+    _tabController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onProfileGridRefreshRequested() {
+    if (!mounted || !_hasInitialized) return;
+    _currentPage = 1;
+    _hasMore = true;
+    refreshIncremental();
+  }
+
+  void _onProfileSessionChanged() {
+    _hasInitialized = false;
+    _currentPage = 1;
+    _hasMore = true;
+    setState(() {
+      _posts = [];
+      _rooms = [];
+      _savedReels = [];
+      _drafts = [];
+      _savedTemplates = [];
+      _postsError = null;
+      // _roomsError = null;
+      _savedReelsError = null;
+      _draftsError = null;
+      _recomputeDerivedPostLists();
+    });
+  }
+
+  void _syncProfileSessionIfNeeded(ProfileProvider profileProvider) {
+    final generation = profileProvider.profileSessionGeneration;
+    if (generation == _lastProfileSessionGeneration) return;
+    _lastProfileSessionGeneration = generation;
+    _onProfileSessionChanged();
+  }
+
+  void _restoreFromCacheIfAvailable() {
+    if (!ProfileContentCache.isValid) return;
+    setState(() {
+      if (ProfileContentCache.posts != null)
+        _posts = List<ReelModel>.from(ProfileContentCache.posts!);
+      if (ProfileContentCache.rooms != null)
+        _rooms = List<RoomModel>.from(ProfileContentCache.rooms!);
+      if (ProfileContentCache.savedReels != null)
+        _savedReels = List<ReelModel>.from(ProfileContentCache.savedReels!);
+      if (ProfileContentCache.drafts != null)
+        _drafts = List<ReelDraftModel>.from(ProfileContentCache.drafts!);
+      if (ProfileContentCache.savedTemplates != null)
+        _savedTemplates = List<TemplateModel>.from(
+          ProfileContentCache.savedTemplates!,
+        );
+      if (ProfileContentCache.savedLives != null)
+        _savedLives = List<SocialMediaLive>.from(
+          ProfileContentCache.savedLives!,
+        );
+      if (ProfileContentCache.highlightedLives != null)
+        _highlightedLives = List<SocialMediaLive>.from(
+          ProfileContentCache.highlightedLives!,
+        );
+      _recomputeDerivedPostLists();
+    });
+  }
+
+  void _persistToCache() {
+    ProfileContentCache.save(
+      posts: _posts,
+      rooms: _rooms,
+      savedReels: _savedReels,
+      drafts: _drafts,
+      savedTemplates: _savedTemplates,
+      savedLives: _savedLives,
+      highlightedLives: _highlightedLives,
+    );
+  }
+
+  void _recomputeDerivedPostLists() {
+    _videoPosts = _posts
+        .where((p) => p.videoUrl.isNotEmpty && !_isAudioPost(p))
+        .toList();
+    _imagePosts = _posts
+        .where(
+          (p) => p.image.isNotEmpty && p.videoUrl.isEmpty && !_isAudioPost(p),
+        )
+        .toList();
+    _audioPosts = _posts.where(_isAudioPost).toList();
+    _privatePosts = _posts.where((p) => p.isVisibility == false).toList();
+  }
+
+  bool _isAudioPost(ReelModel post) => AudioPostUtils.isReelAudioPost(
+    songImage: post.songImage,
+    postType: post.postType,
+    songs: post.songs,
+    videoUrls: post.videoUrl,
+    imageUrls: post.image,
+  );
+
+  void loadPageData() {
+    if (!mounted) return;
+    final profileProvider = Provider.of<ProfileProvider>(
+      context,
+      listen: false,
+    );
+    _syncProfileSessionIfNeeded(profileProvider);
+    if (_hasInitialized) return;
+    _hasInitialized = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (profileProvider.userProfile != null) _restoreFromCacheIfAvailable();
+      profileProvider.loadProfile(forceRefresh: true);
+      final hasCachedGrid = ProfileContentCache.isValid && _posts.isNotEmpty;
+      _loadPosts(showLoading: !hasCachedGrid);
+      _loadSavedReels(showLoading: _savedReels.isEmpty);
+      _loadSavedTemplates(showLoading: _savedTemplates.isEmpty);
+      _loadDrafts(showLoading: _drafts.isEmpty);
+      _loadLives(showLoading: _savedLives.isEmpty);
+    });
+  }
+
+  void refreshData() {
+    if (!mounted) return;
+    final profileProvider = Provider.of<ProfileProvider>(
+      context,
+      listen: false,
+    );
+    _syncProfileSessionIfNeeded(profileProvider);
+    if (!_hasInitialized) {
+      loadPageData();
+      return;
+    }
+    _currentPage = 1;
+    _hasMore = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      profileProvider.loadProfile(forceRefresh: true);
+      _loadPosts(showLoading: false);
+      _loadSavedReels(showLoading: false);
+      _loadSavedTemplates(showLoading: false);
+      _loadDrafts(showLoading: false);
+      _loadLives(showLoading: false);
+    });
+  }
+
+  void refreshIncremental() {
+    if (!mounted) return;
+    _currentPage = 1;
+    _hasMore = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        final profileProvider = Provider.of<ProfileProvider>(
+          context,
+          listen: false,
+        );
+        profileProvider.loadProfile(forceRefresh: true);
+        _refreshPostsIncremental();
+        _refreshSavedReelsIncremental();
+        _refreshDraftsIncremental();
+        _loadLives(showLoading: false);
+      } catch (e) {
+        debugPrint('SocialProfilePage.refreshIncremental: Error - $e');
+      }
+    });
+  }
+
+  Future<void> _refreshProfile() async {
+    if (!mounted) return;
+    final profileProvider = Provider.of<ProfileProvider>(
+      context,
+      listen: false,
+    );
+    await profileProvider.loadProfile(forceRefresh: true);
+    await Future.wait([
+      _loadPosts(),
+      _loadSavedReels(),
+      _loadSavedTemplates(),
+      _loadDrafts(),
+      _loadLives(),
+    ]);
+  }
+
+  Future<void> _loadPosts({bool showLoading = true}) async {
+    if (showLoading)
+      setState(() {
+        _isLoadingPosts = true;
+        _postsError = null;
+        _currentPage = 1;
+        _hasMore = true;
+      });
+    else {
+      _postsError = null;
+      _currentPage = 1;
+      _hasMore = true;
+    }
+    try {
+      final params = GetReelsByAuthParams(
+        page: _currentPage,
+        limit: _limit,
+        status: true,
+        sortBy: 'created_at',
+        sortOrder: 'desc',
+      );
+      final result = await _getReelsByAuth(params);
+      if (!mounted) return;
+      result.fold(
+        (failure) {
+          setState(() {
+            _isLoadingPosts = false;
+            _postsError = _mapFailureToMessage(failure);
+          });
+        },
+        (response) {
+          final data = response.data;
+          setState(() {
+            _isLoadingPosts = false;
+            _posts = List.from(data);
+            _hasMore = data.length == _limit;
+            _sortPostsByPin();
+            _recomputeDerivedPostLists();
+            _persistToCache();
+          });
+        },
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingPosts = false;
+        _postsError = 'Something went wrong';
+      });
+    }
+  }
+
+  Future<void> _refreshPostsIncremental() async {
+    if (_isLoadingPosts) return;
+    try {
+      final params = GetReelsByAuthParams(
+        page: _currentPage,
+        limit: _limit,
+        status: true,
+        sortBy: 'created_at',
+        sortOrder: 'desc',
+      );
+      final result = await _getReelsByAuth(params);
+      if (!mounted) return;
+      result.fold(
+        (failure) {
+          debugPrint(
+            'SocialProfilePage._refreshPostsIncremental: ${failure.message}',
+          );
+        },
+        (response) {
+          final newData = response.data;
+          setState(() {
+            if (_currentPage == 1)
+              _posts = newData;
+            else
+              _posts.addAll(newData);
+            _hasMore = newData.length == _limit;
+            _sortPostsByPin();
+            _recomputeDerivedPostLists();
+            _persistToCache();
+          });
+        },
+      );
+    } catch (e) {
+      debugPrint('SocialProfilePage._refreshPostsIncremental: Exception - $e');
+    }
+  }
+
+  void _sortPostsByPin() {
+    _posts = List.from(_posts)
+      ..sort((a, b) {
+        final aPin = (a.pinVideo ?? false) ? 1 : 0;
+        final bPin = (b.pinVideo ?? false) ? 1 : 0;
+        return bPin.compareTo(aPin);
+      });
+  }
+
+  Future<void> loadMorePosts() async {
+    if (!_hasMore || _isLoadingPosts) return;
+    setState(() => _isLoadingPosts = true);
+    _currentPage++;
+    await _refreshPostsIncremental();
+    if (mounted) setState(() => _isLoadingPosts = false);
+  }
+
+  Future<void> _loadLives({bool showLoading = true}) async {
+    if (showLoading)
+      setState(() {
+        _isLoadingLives = true;
+        _livesError = null;
+      });
+    else
+      _livesError = null;
+    try {
+      final liveProvider = context.read<SocialMediaLiveProvider>();
+      final profileProvider = context.read<ProfileProvider>();
+      final userId = profileProvider.userProfile?.id ?? '';
+      await Future.wait([
+        liveProvider.getSavedLives(),
+        if (userId.isNotEmpty) liveProvider.getHighlightedLives(userId: userId),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _savedLives = liveProvider.savedLives;
+        _highlightedLives = liveProvider.highlightedLives;
+        _isLoadingLives = false;
+        _persistToCache();
+      });
+    } catch (e) {
+      if (mounted)
+        setState(() {
+          _isLoadingLives = false;
+          _livesError = 'Failed to load lives';
+        });
+    }
+  }
+
+  void _openLiveReplay(SocialMediaLive live) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          backgroundColor: Colors.black,
+          body: Stack(
+            children: [
+              RecordedLivePlayer(liveStream: live, isActive: true),
+              Positioned(
+                top: MediaQuery.of(context).padding.top + 10.h,
+                left: 10.w,
+                child: IconButton(
+                  icon: const Icon(Icons.close, color: Colors.white),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _loadSavedReels({bool showLoading = true}) async {
+    if (showLoading)
+      setState(() {
+        _isLoadingSavedReels = true;
+        _savedReelsError = null;
+      });
+    else
+      _savedReelsError = null;
+    _loadSavedTemplates(showLoading: showLoading && _savedTemplates.isEmpty);
+    final result = await _reelRepository.getSavedReelsByAuth();
+    if (!mounted) return;
+    result.fold(
+      (failure) {
+        setState(() {
+          _isLoadingSavedReels = false;
+          _savedReelsError = _mapFailureToMessage(failure);
+        });
+      },
+      (response) {
+        setState(() {
+          _isLoadingSavedReels = false;
+          _savedReels = response.data;
+          _persistToCache();
+        });
+      },
+    );
+  }
+
+  Future<void> _refreshSavedReelsIncremental() async {
+    if (_isLoadingSavedReels) return;
+    try {
+      final result = await _reelRepository.getSavedReelsByAuth();
+      if (!mounted) return;
+      result.fold(
+        (failure) {
+          debugPrint(
+            'SocialProfilePage._refreshSavedReelsIncremental: ${failure.message}',
+          );
+        },
+        (response) {
+          setState(() {
+            _savedReels = response.data;
+            _persistToCache();
+          });
+        },
+      );
+    } catch (e) {
+      debugPrint(
+        'SocialProfilePage._refreshSavedReelsIncremental: Exception - $e',
+      );
+    }
+  }
+
+  Future<void> _loadSavedTemplates({bool showLoading = true}) async {
+    if (showLoading)
+      setState(() {});
+    else
+      try {
+        final token = await TokenStorage.getAccessToken();
+        final data = await TemplateService().getSavedTemplates(token);
+        if (!mounted) return;
+        setState(() {
+          _savedTemplates = data;
+          _persistToCache();
+        });
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {});
+      }
+  }
+
+  Future<void> _loadDrafts({bool showLoading = true}) async {
+    if (showLoading)
+      setState(() {
+        _isLoadingDrafts = true;
+        _draftsError = null;
+      });
+    else
+      _draftsError = null;
+    const params = GetReelDraftsByAuthParams(
+      page: 1,
+      limit: 10,
+      status: true,
+      sortBy: 'created_at',
+      sortOrder: 'desc',
+    );
+    final result = await _getReelDraftsByAuth(params);
+    if (!mounted) return;
+    result.fold(
+      (failure) {
+        setState(() {
+          _isLoadingDrafts = false;
+          _draftsError = _mapFailureToMessage(failure);
+        });
+      },
+      (response) {
+        setState(() {
+          _isLoadingDrafts = false;
+          _drafts = response.data;
+          _persistToCache();
+        });
+      },
+    );
+  }
+
+  Future<void> _refreshDraftsIncremental() async {
+    if (_isLoadingDrafts) return;
+    try {
+      const params = GetReelDraftsByAuthParams(page: 1, limit: 50);
+      final result = await _getReelDraftsByAuth(params);
+      if (!mounted) return;
+      result.fold(
+        (failure) {
+          debugPrint(
+            'SocialProfilePage._refreshDraftsIncremental: ${failure.message}',
+          );
+        },
+        (response) {
+          setState(() {
+            _drafts = response.data;
+            _persistToCache();
+          });
+        },
+      );
+    } catch (e) {
+      debugPrint('SocialProfilePage._refreshDraftsIncremental: Exception - $e');
+    }
+  }
+
+  void _showDraftOptionsBottomSheet(
+    BuildContext context,
+    ReelDraftModel draft,
+  ) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => _DraftOptionsBottomSheet(
+        draft: draft,
+        onOpen: () {
+          Navigator.pop(context);
+          _handleOpenDraft(context, draft);
+        },
+        onRemove: () {
+          Navigator.pop(context);
+          _deleteDraft(context, draft);
+        },
+      ),
+    );
+  }
+
+  void _handleOpenDraft(BuildContext context, ReelDraftModel draft) {
+    if (draft.challengeType != null && draft.challengeType!.isNotEmpty) {
+      switch (draft.challengeType) {
+        case "QuickVote":
+          context.push(
+            AppRoutes.socialCreateQuickVoteChallenge,
+            extra: {
+              "title": "Quick Vote",
+              "challengeType": ChallengeType.quickVote,
+              "draft": draft,
+              "reelDraftPostId": draft.reelDraftPostId,
+              "isEdit": true,
+            },
+          );
+          return;
+        case "VSChallenge":
+          context.push(
+            AppRoutes.socialCreateVsChallenge,
+            extra: {
+              "title": "Vs Challenge",
+              "challengeType": ChallengeType.vsChallenge,
+              "draft": draft,
+              "reelDraftPostId": draft.reelDraftPostId,
+              "isEdit": true,
+            },
+          );
+          return;
+        case "Rating":
+          context.push(
+            AppRoutes.createRatingChallenge,
+            extra: {
+              "title": "Rating",
+              "challengeType": ChallengeType.rating,
+              "draft": draft,
+              "reelDraftPostId": draft.reelDraftPostId,
+              "isEdit": true,
+            },
+          );
+          return;
+        case "Opinion":
+          context.push(
+            AppRoutes.createOpinion,
+            extra: {
+              "title": "Opinion",
+              "challengeType": ChallengeType.opinion,
+              "draft": draft,
+              "reelDraftPostId": draft.reelDraftPostId,
+              "isEdit": true,
+            },
+          );
+          return;
+        case "Local":
+          context.push(
+            AppRoutes.createLocal,
+            extra: {
+              "title": "Local",
+              "challengeType": ChallengeType.local,
+              "draft": draft,
+              "reelDraftPostId": draft.reelDraftPostId,
+              "isEdit": true,
+            },
+          );
+          return;
+        case "Business":
+          context.push(
+            AppRoutes.createBusiness,
+            extra: {
+              "title": "Business",
+              "challengeType": ChallengeType.business,
+              "draft": draft,
+              "reelDraftPostId": draft.reelDraftPostId,
+              "isEdit": true,
+            },
+          );
+          return;
+      }
+    }
+    context.push(
+      AppRoutes.socialCreatePost,
+      extra: {
+        "postToEdit": draft.toPreviewReelModel(),
+        "reelDraftPostId": draft.reelDraftPostId,
+      },
+    );
+  }
+
+  Future<void> _deleteDraft(BuildContext context, ReelDraftModel draft) async {
+    final reelDraftPostId = draft.reelDraftPostId;
+    if (reelDraftPostId == null) return;
+    setState(() => _isDeletingPost = true);
+    final result = await _deleteReelDraft(reelDraftPostId);
+    if (!mounted) return;
+    setState(() => _isDeletingPost = false);
+    result.fold(
+      (failure) {
+        final message =
+            _mapFailureToMessage(failure) ?? 'Failed to delete draft';
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          AppSnackbar.showError(message, context: context);
+        });
+      },
+      (_) {
+        _refreshDraftsIncremental();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          AppSnackbar.showSuccess(
+            'Draft deleted successfully',
+            context: context,
+          );
+        });
+      },
+    );
+  }
+
+  Future<void> _navigateToSinglePost(
+    BuildContext context,
+    ReelModel post,
+    int index,
+    List<ReelModel> posts,
+  ) async {
+    if (post.realPostId == null) return;
+    await GlobalFeedPlayback.suspendHomeFeed();
+    if (!context.mounted) return;
+    final result = await context.push<Object?>(
+      AppRoutes.socialPostsScroll,
+      extra: {'posts': posts, 'initialIndex': index},
+    );
+    if (!mounted) return;
+    _applyPostEngagementUpdates(result);
+    unawaited(
+      Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      ).loadProfile(forceRefresh: true),
+    );
+  }
+
+  void _applyPostEngagementUpdates(Object? result) {
+    if (result is! Map) return;
+    ReelModel applyUpdate(ReelModel post, Map<dynamic, dynamic> rawUpdate) {
+      return post.copyWith(
+        totalLike: _intFromEngagementUpdate(rawUpdate, 'likes'),
+        totalComment: _intFromEngagementUpdate(rawUpdate, 'comments'),
+        totalSaves: _intFromEngagementUpdate(rawUpdate, 'saves'),
+        likedByMe: rawUpdate['isLiked'] is bool
+            ? rawUpdate['isLiked'] as bool
+            : post.likedByMe,
+        realPostLikeId: rawUpdate['realPostLikeId'] as int?,
+      );
+    }
+
+    var hasChanges = false;
+    List<ReelModel> applyToList(List<ReelModel> source) {
+      return source.map((post) {
+        final realPostId = post.realPostId;
+        if (realPostId == null) return post;
+        final rawUpdate = result[realPostId];
+        if (rawUpdate is! Map) return post;
+        hasChanges = true;
+        return applyUpdate(post, rawUpdate);
+      }).toList();
+    }
+
+    final updatedPosts = applyToList(_posts);
+    final updatedSavedReels = applyToList(_savedReels);
+    if (!hasChanges || !mounted) return;
+    setState(() {
+      _posts = updatedPosts;
+      _savedReels = updatedSavedReels;
+      _recomputeDerivedPostLists();
+      _persistToCache();
+    });
+  }
+
+  int _intFromEngagementUpdate(Map<dynamic, dynamic> update, String key) {
+    final value = update[key];
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
+
+  String? _mapFailureToMessage(Failure failure) {
+    if (failure is ServerFailure) return failure.message;
+    if (failure is NetworkFailure) return failure.message;
+    return 'An unexpected error occurred';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    return Consumer<ProfileProvider>(
+      builder: (context, profileProvider, _) {
+        final userProfile = profileProvider.userProfile;
+        if (userProfile == null)
+          return _buildProfileUnavailable(
+            context: context,
+            localizations: localizations,
+            profileProvider: profileProvider,
+          );
+        final first = userProfile.firstName.trim();
+        final last = userProfile.lastName.trim();
+        final displayName = '$first $last'.trim();
+        final bio = userProfile.bio;
+        final persona = userProfile.personType;
+        final editLabel =
+            localizations.translate('socialProfileEdit') ?? 'Edit';
+        final shareLabel =
+            localizations.translate('socialProfileShare') ?? 'Share & Earn';
+        final profileImagePath = profileProvider.profileImagePath;
+        final hasProfileImage =
+            profileImagePath.isNotEmpty && profileImagePath.startsWith('http');
+        var firstName = userProfile.firstName;
+        var lastName = userProfile.lastName;
+        if (firstName.isEmpty && lastName.isEmpty && displayName.isNotEmpty) {
+          final parts = displayName.trim().split(RegExp(r'\s+'));
+          firstName = parts.isNotEmpty ? parts.first : '';
+          lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+        }
+        if (!_hasRetriedProfile &&
+            userProfile.postCount == null &&
+            userProfile.likeCount == null) {
+          _hasRetriedProfile = true;
+          Future.delayed(const Duration(milliseconds: 500), () {
+            if (mounted) profileProvider.loadProfile(forceRefresh: true);
+          });
+        }
+        return _buildContent(
+          context: context,
+          localizations: localizations,
+          profileProvider: profileProvider,
+          userProfile: userProfile,
+          name: displayName,
+          firstName: firstName,
+          lastName: lastName,
+          bio: bio,
+          persona: persona,
+          editLabel: editLabel,
+          shareLabel: shareLabel,
+          hasProfileImage: hasProfileImage,
+          profileImagePath: profileImagePath,
+        );
+      },
+    );
+  }
+
+  Widget _buildProfileUnavailable({
+    required BuildContext context,
+    required AppLocalizations localizations,
+    required ProfileProvider profileProvider,
+  }) {
+    final errorMessage = profileProvider.errorMessage;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Center(
+        child: profileProvider.isLoading
+            ? const ThemedLoader()
+            : Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      errorMessage?.isNotEmpty == true
+                          ? errorMessage!
+                          : 'Unable to load profile',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: AppColors.textPrimaryDark,
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                    ElevatedButton(
+                      onPressed: () =>
+                          profileProvider.loadProfile(forceRefresh: true),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.dashboardPink,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: Text(
+                        localizations.translate(
+                              'socialProfessionalProfileInviteRetry',
+                            ) ??
+                            'Try again',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+
+  Widget _buildContent({
+    required BuildContext context,
+    required AppLocalizations localizations,
+    required ProfileProvider profileProvider,
+    required UserProfile? userProfile,
+    required String name,
+    String? firstName,
+    String? lastName,
+    required String? bio,
+    required String? persona,
+    required String editLabel,
+    required String shareLabel,
+    required bool hasProfileImage,
+    required String profileImagePath,
+  }) {
+    final postCount = userProfile?.postCount ?? _posts.length;
+    final followersCount = userProfile?.followersCount ?? 0;
+    final followingCount = userProfile?.followingCount ?? 0;
+    final likeCount = userProfile?.likeCount ?? 0;
+    final stats = [
+      _ProfileStatData(value: '$postCount', label: 'Posts'),
+      _ProfileStatData(value: '$likeCount', label: 'Liked'),
+      _ProfileStatData(
+        value: '$followersCount',
+        label: 'Followers',
+        onTap: userProfile == null
+            ? null
+            : () => context.push(
+                AppRoutes.socialConnections,
+                extra: {
+                  'userMongoId': userProfile.id,
+                  'followersCount': followersCount,
+                  'followingCount': followingCount,
+                  'initialTab': 1,
+                },
+              ),
+      ),
+      _ProfileStatData(
+        value: '$followingCount',
+        label: 'Following',
+        onTap: userProfile == null
+            ? null
+            : () => context.push(
+                AppRoutes.socialConnections,
+                extra: {
+                  'userMongoId': userProfile.id,
+                  'followersCount': followersCount,
+                  'followingCount': followingCount,
+                  'initialTab': 0,
+                },
+              ),
+      ),
+    ];
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          SafeArea(
+            child: NestedScrollView(
+              controller: _scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _ProfileQuickActions(
+                          isInfluencer: userProfile?.influencer != null,
+                          profileName: name,
+                          name: name,
+                          bio: bio,
+                          onRefreshTap: () => _refreshProfile(),
+                        ),
+                        SizedBox(height: 18.h),
+                        Divider(
+                          height: 1.h,
+                          thickness: 1,
+                          color: Colors.white.withValues(alpha: 0.16),
+                        ),
+                        SizedBox(height: 18.h),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 4.w),
+                          child: _ProfileOverviewSection(
+                            profileImagePath: hasProfileImage
+                                ? profileImagePath
+                                : null,
+                            firstName: firstName,
+                            lastName: lastName,
+                            name: name,
+                            bio: bio,
+                            persona: persona,
+                            editLabel: editLabel,
+                            shareLabel: shareLabel,
+                            onEditTap: () async {
+                              await context.push(AppRoutes.socialProfileEdit);
+                              Future.delayed(
+                                const Duration(seconds: 2),
+                                () => profileProvider.loadProfile(
+                                  forceRefresh: true,
+                                ),
+                              );
+                            },
+                            onShareTap: () {
+                              Share.share(
+                                'Check out $name${bio != null ? '\n$bio' : ''}',
+                              );
+                            },
+                            isInfluencer: userProfile?.influencer != null,
+                            profileProvider: profileProvider,
+                            onSwitchProfilesTap: () =>
+                                _showProfileSwitcher(profileProvider),
+                          ),
+                        ),
+                        SizedBox(height: 24.h),
+                        _ProfileStatsRow(stats: stats),
+                        SizedBox(height: 24.h),
+                        _CreatorProgressCard(
+                          followersCount: followersCount,
+                          onTap: () async {
+                            await context.push(AppRoutes.socialBecomeCreator);
+                            profileProvider.loadProfile(forceRefresh: true);
+                          },
+                        ),
+                        SizedBox(height: 24.h),
+                        const _ProfileActionsRow(),
+                        SizedBox(height: 15.h),
+                      ],
+                    ),
+                  ),
+                ),
+                SliverOverlapAbsorber(
+                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                    context,
+                  ),
+                  sliver: SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _ProfileStickyHeaderDelegate(
+                      tabController: _tabController,
+                    ),
+                  ),
+                ),
+              ],
+              body: TabBarView(
+                controller: _tabController,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_all'),
+                    slivers: ProfileGalleryGrid(
+                      posts: _posts,
+                      isLoading: _isLoadingPosts && _posts.isEmpty,
+                      error: _postsError,
+                      onRetry: _loadPosts,
+                      onPostTap: (post, index) =>
+                          _navigateToSinglePost(context, post, index, _posts),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_videos'),
+                    slivers: ProfileGalleryGrid(
+                      posts: _videoPosts,
+                      isLoading: _isLoadingPosts && _posts.isEmpty,
+                      error: _postsError,
+                      onRetry: _loadPosts,
+                      onPostTap: (post, index) => _navigateToSinglePost(
+                        context,
+                        post,
+                        index,
+                        _videoPosts,
+                      ),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_images'),
+                    slivers: ProfileGalleryGrid(
+                      posts: _imagePosts,
+                      isLoading: _isLoadingPosts && _posts.isEmpty,
+                      error: _postsError,
+                      onRetry: _loadPosts,
+                      onPostTap: (post, index) => _navigateToSinglePost(
+                        context,
+                        post,
+                        index,
+                        _imagePosts,
+                      ),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_audio'),
+                    slivers: ProfileGalleryGrid(
+                      posts: _audioPosts,
+                      isLoading: _isLoadingPosts && _posts.isEmpty,
+                      error: _postsError,
+                      onRetry: _loadPosts,
+                      onPostTap: (post, index) => _navigateToSinglePost(
+                        context,
+                        post,
+                        index,
+                        _audioPosts,
+                      ),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_live'),
+                    slivers: LiveGrid(
+                      savedLives: _savedLives,
+                      highlightedLives: _highlightedLives,
+                      isLoading: _isLoadingLives && _savedLives.isEmpty,
+                      error: _livesError,
+                      onRetry: () => _loadLives(showLoading: true),
+                      onLiveTap: (live) => _openLiveReplay(live),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_saved'),
+                    slivers: ProfileGalleryGrid(
+                      posts: _savedReels,
+                      isLoading: _isLoadingSavedReels && _savedReels.isEmpty,
+                      error: _savedReelsError,
+                      onRetry: _loadSavedReels,
+                      onPostTap: (post, index) => _navigateToSinglePost(
+                        context,
+                        post,
+                        index,
+                        _savedReels,
+                      ),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_drafts'),
+                    slivers: DraftGalleryGrid(
+                      drafts: _drafts,
+                      isLoading: _isLoadingDrafts && _drafts.isEmpty,
+                      error: _draftsError,
+                      onRetry: _loadDrafts,
+                      onDraftTap: (draft) =>
+                          _showDraftOptionsBottomSheet(context, draft),
+                    ).buildSlivers(context),
+                  ),
+                  _buildNestedTabScrollView(
+                    key: const PageStorageKey<String>('profile_tab_reposts'),
+                    slivers: ProfileGalleryGrid(
+                      posts: _privatePosts,
+                      isLoading: _isLoadingPosts && _posts.isEmpty,
+                      error: _postsError,
+                      onRetry: _loadPosts,
+                      onPostTap: (post, index) => _navigateToSinglePost(
+                        context,
+                        post,
+                        index,
+                        _privatePosts,
+                      ),
+                    ).buildSlivers(context),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_isDeletingPost)
+            Container(
+              color: Colors.black54,
+              child: const Center(child: ThemedLoader()),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNestedTabScrollView({
+    required Key key,
+    required List<Widget> slivers,
+  }) {
+    return Builder(
+      builder: (context) {
+        final tabSlivers = <Widget>[
+          SliverOverlapInjector(
+            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+          ),
+          ...slivers,
+        ];
+        if (widget.showBottomNav)
+          tabSlivers.add(SliverToBoxAdapter(child: SizedBox(height: 88.h)));
+        return RefreshIndicator(
+          onRefresh: _refreshProfile,
+          color: AppColors.dashboardPink,
+          backgroundColor: Colors.black,
+          child: CustomScrollView(
+            key: key,
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            slivers: tabSlivers,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _showProfileSwitcher(ProfileProvider profileProvider) async {
+    final accountCenterProvider = sl<AccountCenterProvider>();
+    if (accountCenterProvider.data.personalAccounts.isEmpty &&
+        !accountCenterProvider.isLoading)
+      unawaited(accountCenterProvider.loadAccountCenter());
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.65),
+      builder: (_) => ChangeNotifierProvider.value(
+        value: accountCenterProvider,
+        child: SwitchProfilesBottomSheet(
+          onSwitch: (account) => _switchAccount(accountCenterProvider, account),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _switchAccount(
+    AccountCenterProvider provider,
+    AccountCenterAccount account,
+  ) async {
+    final success = await provider.switchAccount(account.userId);
+    if (!mounted) return;
+    if (success) {
+      AppSession.onLoginSuccess(context);
+      context.go(AppRoutes.socialNavigation);
+    } else {
+      AppSnackbar.showError(
+        provider.errorMessage ?? 'Failed to switch account',
+        context: context,
+      );
+    }
+  }
+}
+
+class _CreatorProgressCard extends StatelessWidget {
+  const _CreatorProgressCard({required this.followersCount, this.onTap});
+  final int followersCount;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final double progress = (followersCount / 500).clamp(0.0, 1.0);
+    final int percentage = (progress * 100).toInt();
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 11.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFF092351),
+              borderRadius: BorderRadius.circular(28.r),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.info_outline, color: Colors.white, size: 18.w),
+                SizedBox(width: 10.w),
+                Flexible(
+                  child: Text(
+                    'Gain 500 followers to become a creator.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 16.h),
+          Stack(
+            children: [
+              Container(
+                height: 8.h,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF202020),
+                  borderRadius: BorderRadius.circular(100.r),
+                ),
+              ),
+              LayoutBuilder(
+                builder: (context, constraints) => Container(
+                  height: 8.h,
+                  width: constraints.maxWidth * progress,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF6366F1), Color(0xFFEC4899)],
+                    ),
+                    borderRadius: BorderRadius.circular(100.r),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              RichText(
+                text: TextSpan(
+                  style: TextStyle(color: Colors.white, fontSize: 14.sp),
+                  children: [
+                    TextSpan(
+                      text: '$followersCount/500',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const TextSpan(text: ' followers'),
+                  ],
+                ),
+              ),
+              Text(
+                '$percentage% complete',
+                style: TextStyle(color: Colors.white, fontSize: 14.sp),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileActionsRow extends StatelessWidget {
+  const _ProfileActionsRow();
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        // ─────────────────────────────────────────────
+        // Allneeda Studio - Full Width Card
+        // ─────────────────────────────────────────────
+        _ProfileActionCard(
+          title: 'Allneeda Studio',
+          subtitle: 'Create content & earn rewards.',
+          image: 'assets/images/allneeda_studio.png',
+          gradient: const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [Color(0xFF8E123D), Color(0xFF5F0D2B)],
+          ),
+          borderColor: const Color(0xFFFFB5CE),
+          arrowColor: const Color(0xFFD83C78),
+          onTap: () {
+            context.push(AppRoutes.allneedaStudio);
+          },
+        ),
+
+        SizedBox(height: 10.h),
+
+        // ─────────────────────────────────────────────
+        // Allneeda Pro + Allneeda Promote
+        // ─────────────────────────────────────────────
+        Row(
+          children: [
+            Expanded(
+              child: _ProfileActionCard(
+                title: 'Allneeda Pro',
+                subtitle: 'Business tools & analytics',
+                image: 'assets/images/allneeda_pro.png',
+                gradient: const LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [Color(0xFF0B58B8), Color(0xFF006BEA)],
+                ),
+                borderColor: const Color(0xFFB9DBFF),
+                arrowColor: const Color(0xFF318CEB),
+                onTap: () {
+                  context.push(AppRoutes.allneedaMarketingHub);
+                },
+              ),
+            ),
+
+            SizedBox(width: 6.w),
+
+            Expanded(
+              child: _ProfileActionCard(
+                title: 'Allneeda Promote',
+                subtitle: 'Boost your reach\n& grow faster.',
+                image: 'assets/images/allneeda_promote.png',
+                gradient: const LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [Color(0xFF5A0871), Color(0xFF7D0696)],
+                ),
+                borderColor: const Color(0xFFE6B5F2),
+                arrowColor: const Color(0xFFB326CF),
+                onTap: () {
+                  // context.push(AppRoutes.allneedaPromote);
+                },
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// Profile Action Card
+// ═══════════════════════════════════════════════════════
+
+class _ProfileActionCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String image;
+  final LinearGradient gradient;
+  final Color borderColor;
+  final Color arrowColor;
+  final VoidCallback onTap;
+
+  const _ProfileActionCard({
+    required this.title,
+    required this.subtitle,
+    required this.image,
+    required this.gradient,
+    required this.borderColor,
+    required this.arrowColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        height: 64.h,
+        decoration: BoxDecoration(
+          gradient: gradient,
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: borderColor, width: 1),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x18000000),
+              blurRadius: 4,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            // ─────────────────────────────────────────
+            // Asset Image
+            // ─────────────────────────────────────────
+            SizedBox(
+              width: 50.w,
+              height: 40.h,
+              child: Image.asset(image, fit: BoxFit.contain),
+            ),
+
+            // ─────────────────────────────────────────
+            // Title + Subtitle
+            // ─────────────────────────────────────────
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(top: 1.h, right: 4.w),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w700,
+                        // height: 1.15,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.78),
+                        fontSize: 9.sp,
+                        fontWeight: FontWeight.w400,
+                        height: 1.25,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // ─────────────────────────────────────────
+            // Arrow Button
+            // ─────────────────────────────────────────
+            Padding(
+              padding: EdgeInsets.only(right: 10.w),
+              child: Container(
+                width: 29.w,
+                height: 29.w,
+                decoration: BoxDecoration(
+                  color: arrowColor,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  color: Colors.white,
+                  size: 21.sp,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileQuickActions extends StatelessWidget {
+  const _ProfileQuickActions({
+    required this.isInfluencer,
+    required this.profileName,
+    this.name,
+    this.bio,
+    this.onRefreshTap,
+  });
+
+  final bool isInfluencer;
+  final String profileName;
+  final String? name;
+  final String? bio;
+  final VoidCallback? onRefreshTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _RoundIconButton(
+            imagePath: 'assets/images/social/analytics.png',
+            onTap: () => context.push(AppRoutes.socialInsightAnalytics),
+          ),
+        ),
+        SizedBox(width: 8.w),
+
+        Expanded(
+          child: _RoundIconButton(
+            imagePath: 'assets/images/social/wallet.png',
+            onTap: () => context.push(AppRoutes.walletPage),
+          ),
+        ),
+        SizedBox(width: 8.w),
+
+        Expanded(
+          child: _RoundIconButton(
+            imagePath: 'assets/images/social/referral.png',
+            onTap: () {
+              // Share.share(
+              //   'Check out ${profileName.isNotEmpty ? profileName : 'my profile'} on Mr Amani!'
+              //       '${bio != null && bio!.isNotEmpty ? '\n\n$bio' : ''}',
+              // );
+              context.push(AppRoutes.referralProgram);
+            },
+          ),
+        ),
+        SizedBox(width: 8.w),
+
+        Expanded(
+          child: _RoundIconButton(
+            imagePath: 'assets/images/social/connect.png',
+            onTap: () => context.push(AppRoutes.socialConnectPage),
+          ),
+        ),
+        SizedBox(width: 8.w),
+
+        Expanded(
+          child: _RoundIconButton(
+            imagePath: 'assets/images/social/qr.png',
+            onTap: () => context.push(AppRoutes.socialQrCode),
+          ),
+        ),
+        SizedBox(width: 8.w),
+
+        Expanded(
+          child: _RoundIconButton(
+            imagePath: 'assets/images/social/setting.png',
+            onTap: () => context.push(AppRoutes.socialProfileSettings),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RoundIconButton extends StatelessWidget {
+  const _RoundIconButton({required this.imagePath, this.onTap});
+
+  final String imagePath;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 50.w,
+        decoration: BoxDecoration(
+          color: const Color(0xFF111111),
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        ),
+        child: Center(
+          child: Image.asset(
+            imagePath,
+            width: 40.w,
+            height: 40.w,
+            fit: BoxFit.contain,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileOverviewSection extends StatelessWidget {
+  const _ProfileOverviewSection({
+    this.profileImagePath,
+    this.firstName,
+    this.lastName,
+    required this.name,
+    this.bio,
+    this.persona,
+    required this.editLabel,
+    required this.shareLabel,
+    this.onEditTap,
+    this.onShareTap,
+    this.onSwitchProfilesTap,
+    this.isInfluencer = false,
+    required this.profileProvider,
+  });
+  final String? profileImagePath;
+  final String? firstName;
+  final String? lastName;
+  final String name;
+  final String? bio;
+  final String? persona;
+  final String editLabel;
+  final String shareLabel;
+  final VoidCallback? onEditTap;
+  final VoidCallback? onShareTap;
+  final VoidCallback? onSwitchProfilesTap;
+  final bool isInfluencer;
+  final ProfileProvider profileProvider;
+  @override
+  Widget build(BuildContext context) {
+    final handle =
+        '@${(firstName ?? '').toLowerCase()}${(lastName ?? '').toLowerCase()}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            GestureDetector(
+              onTap: () {
+                if (profileImagePath != null &&
+                    profileImagePath!.isNotEmpty &&
+                    profileImagePath!.startsWith('http')) {
+                  Navigator.push(
+                    context,
+                    PageRouteBuilder(
+                      opaque: false,
+                      pageBuilder: (_, __, ___) => FullImageView(
+                        imageUrl: profileImagePath!,
+                        firstName: firstName,
+                        lastName: lastName,
+                      ),
+                    ),
+                  );
+                }
+              },
+              child: UserInitialsAvatar(
+                firstName: firstName,
+                lastName: lastName,
+                size: 72.w,
+                imageUrl: profileImagePath,
+                heroTag:
+                    profileImagePath != null &&
+                        profileImagePath!.startsWith('http')
+                    ? profileImagePath
+                    : null,
+              ),
+            ),
+            SizedBox(width: 16.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: 6.0),
+                    child: Text(
+                      name,
+                      style: AppTypography.h3.copyWith(
+                        fontSize: 18.sp,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 6.0),
+                    child: Text(
+                      handle,
+                      style: AppTypography.bodySmall.copyWith(
+                        fontSize: 14.sp,
+                        color: const Color(0xFF9E9E9E),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Image.asset(
+                        'assets/icons/social/platinum_badge.webp',
+                        width: 36.w,
+                        height: 32.w,
+                        fit: BoxFit.contain,
+                      ),
+                      SizedBox(width: 2.w),
+                      Text(
+                        'Platinum',
+                        style: TextStyle(
+                          color: const Color(0xFF7984DF),
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onSwitchProfilesTap,
+              child: Container(
+                width: 36.w,
+                height: 36.w,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF111111),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.keyboard_arrow_down,
+                  color: Colors.white,
+                  size: 22.w,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ExpandableBio extends StatefulWidget {
+  const _ExpandableBio() : bio = null;
+  final String? bio;
+  @override
+  State<_ExpandableBio> createState() => _ExpandableBioState();
+}
+
+class _ExpandableBioState extends State<_ExpandableBio> {
+  bool isExpanded = false;
+  @override
+  Widget build(BuildContext context) {
+    final bio = widget.bio?.trim() ?? '';
+    if (bio.isEmpty) return const SizedBox();
+    final style = AppTypography.bodySmall.copyWith(
+      fontSize: 12.sp,
+      color: const Color(0xFF696969),
+      height: 1.4,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth;
+        final textPainter = TextPainter(
+          text: TextSpan(text: bio, style: style),
+          maxLines: 2,
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: maxWidth);
+        final isOverflowing = textPainter.didExceedMaxLines;
+        var visibleText = bio;
+        if (!isExpanded && isOverflowing) {
+          const moreText = '... more';
+          var endIndex = bio.length;
+          for (var i = bio.length; i > 0; i--) {
+            final testText = bio.substring(0, i) + moreText;
+            final tp = TextPainter(
+              text: TextSpan(text: testText, style: style),
+              maxLines: 2,
+              textDirection: TextDirection.ltr,
+            )..layout(maxWidth: maxWidth);
+            if (!tp.didExceedMaxLines) {
+              endIndex = i;
+              break;
+            }
+          }
+          visibleText = bio.substring(0, endIndex);
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(height: 6.h),
+            GestureDetector(
+              onTap: () {
+                if (isOverflowing) setState(() => isExpanded = !isExpanded);
+              },
+              child: RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: style,
+                  children: [
+                    TextSpan(
+                      text: isExpanded
+                          ? bio
+                          : (isOverflowing ? visibleText : bio),
+                    ),
+                    if (!isExpanded && isOverflowing)
+                      TextSpan(
+                        text: '... more',
+                        style: style.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    if (isExpanded && isOverflowing)
+                      TextSpan(
+                        text: ' less',
+                        style: style.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                  ],
+                ),
+                maxLines: isExpanded ? null : 2,
+                overflow: TextOverflow.clip,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ProfileStatsRow extends StatelessWidget {
+  const _ProfileStatsRow({required this.stats});
+  final List<_ProfileStatData> stats;
+  @override
+  Widget build(BuildContext context) {
+    if (stats.isEmpty) return const SizedBox.shrink();
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        for (var index = 0; index < stats.length; index++) ...[
+          Expanded(child: _StatTile(stat: stats[index])),
+          if (index < stats.length - 1)
+            Container(
+              width: 1.w,
+              height: 32.h,
+              color: Colors.white.withValues(alpha: 0.1),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ProfileStatData {
+  const _ProfileStatData({
+    required this.value,
+    required this.label,
+    this.onTap,
+  });
+  final String value;
+  final String label;
+  final VoidCallback? onTap;
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({required this.stat});
+  final _ProfileStatData stat;
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: stat.onTap,
+      borderRadius: BorderRadius.circular(8.r),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            stat.value,
+            style: AppTypography.h2.copyWith(
+              fontSize: 18.sp,
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          SizedBox(height: 4.h),
+          Text(
+            stat.label,
+            style: AppTypography.bodySmall.copyWith(
+              fontSize: 12.sp,
+              color: const Color(0xFF9E9E9E),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileStickyHeaderDelegate extends SliverPersistentHeaderDelegate {
+  _ProfileStickyHeaderDelegate({required this.tabController});
+  final TabController tabController;
+  static final double _headerHeight = 48.h;
+  @override
+  double get minExtent => _headerHeight;
+  @override
+  double get maxExtent => _headerHeight;
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) => AnimatedBuilder(
+    animation: tabController.animation ?? tabController,
+    builder: (context, _) => SizedBox.expand(
+      child: ColoredBox(
+        color: Colors.black,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: _ProfileTabBar(controller: tabController),
+        ),
+      ),
+    ),
+  );
+  @override
+  bool shouldRebuild(covariant _ProfileStickyHeaderDelegate oldDelegate) =>
+      oldDelegate.tabController != tabController;
+}
+
+class _ProfileTabBar extends StatelessWidget {
+  const _ProfileTabBar({required this.controller});
+  final TabController controller;
+  @override
+  Widget build(BuildContext context) => TabBar(
+    controller: controller,
+    isScrollable: true,
+    tabAlignment: TabAlignment.start,
+    padding: EdgeInsets.zero,
+    indicator: UnderlineTabIndicator(
+      borderSide: BorderSide(width: 2.w, color: Colors.white),
+      insets: EdgeInsets.symmetric(horizontal: 16.w),
+    ),
+    labelColor: Colors.white,
+    unselectedLabelColor: const Color(0xFF9E9E9E),
+    labelStyle: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
+    unselectedLabelStyle: TextStyle(
+      fontSize: 16.sp,
+      fontWeight: FontWeight.w400,
+    ),
+    dividerColor: Colors.transparent,
+    tabs: const [
+      Tab(text: 'Posts'),
+      Tab(text: 'Videos'),
+      Tab(text: 'Images'),
+      Tab(text: 'Audio'),
+      Tab(text: 'LIVE'),
+      Tab(text: 'Saved'),
+      Tab(text: 'Draft'),
+      Tab(text: 'Re-posts'),
+    ],
+  );
+}
+
+class ProfileGalleryGrid {
+  ProfileGalleryGrid({
+    required this.posts,
+    this.isLoading = false,
+    this.error,
+    this.onRetry,
+    this.onPostTap,
+    this.showFullCaption = false,
+  });
+  final List<ReelModel> posts;
+  final bool isLoading;
+  final String? error;
+  final VoidCallback? onRetry;
+  final void Function(ReelModel post, int index)? onPostTap;
+  final bool showFullCaption;
+  SliverGridDelegate get _gridDelegate =>
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 8.h,
+        crossAxisSpacing: 8.w,
+        childAspectRatio: 0.68,
+      );
+  Widget _buildGalleryItem(BuildContext context, int index) {
+    final post = posts[index];
+    String? imageUrl = post.coverImage.isNotEmpty
+        ? post.coverImage
+        : (post.image.isNotEmpty ? post.image.first : null);
+    final isAudioPost = AudioPostUtils.isReelAudioPost(
+      songImage: post.songImage,
+      postType: post.postType,
+      songs: post.songs,
+      videoUrls: post.videoUrl,
+      imageUrls: post.image,
+    );
+    var isVideoUrl = false;
+    String? videoUrlForThumbnail;
+    if (!isAudioPost && post.videoUrl.isNotEmpty) {
+      final hasImage = post.image.isNotEmpty && post.image.first.isNotEmpty;
+      final hasCover =
+          post.coverImage.isNotEmpty && !_isVideoUrl(post.coverImage);
+      if (hasCover)
+        imageUrl = post.coverImage;
+      else if (hasImage)
+        imageUrl = post.image.first;
+      else {
+        isVideoUrl = true;
+        videoUrlForThumbnail = post.videoUrl.first;
+        imageUrl = null;
+      }
+    }
+    return _GalleryTile(
+      imageUrl: imageUrl,
+      videoUrl: videoUrlForThumbnail,
+      isVideoThumbnail: isVideoUrl,
+      isAudioPost: isAudioPost,
+      post: post,
+      onTap: onPostTap != null ? () => onPostTap!(post, index) : null,
+      showFullCaption: showFullCaption,
+    );
+  }
+
+  List<Widget> buildSlivers(BuildContext context) {
+    if (isLoading)
+      return [
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+              (_, __) => const _ShimmerGridTile(),
+              childCount: 9,
+            ),
+            gridDelegate: _gridDelegate,
+          ),
+        ),
+      ];
+    if (error != null) return [_buildErrorSliver(error!, onRetry)];
+    if (posts.isEmpty) return [_buildEmptySliver('No posts yet')];
+    return [
+      SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        sliver: SliverGrid(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => _buildGalleryItem(context, index),
+            childCount: posts.length,
+          ),
+          gridDelegate: _gridDelegate,
+        ),
+      ),
+    ];
+  }
+}
+
+class RoomGrid {
+  RoomGrid({
+    required this.rooms,
+    this.isLoading = false,
+    this.error,
+    this.onRetry,
+  });
+  final List<RoomModel> rooms;
+  final bool isLoading;
+  final String? error;
+  final VoidCallback? onRetry;
+  SliverGridDelegate get _gridDelegate =>
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 8.h,
+        crossAxisSpacing: 8.w,
+        childAspectRatio: 0.68,
+      );
+  List<Widget> buildSlivers(BuildContext context) {
+    if (isLoading)
+      return [
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+              (_, __) => const _ShimmerGridTile(),
+              childCount: 9,
+            ),
+            gridDelegate: _gridDelegate,
+          ),
+        ),
+      ];
+    if (error != null) return [_buildErrorSliver(error!, onRetry)];
+    if (rooms.isEmpty) return [_buildEmptySliver('No Live yet')];
+    return [
+      SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        sliver: SliverGrid(
+          delegate: SliverChildBuilderDelegate(
+            (_, index) => _RoomCard(room: rooms[index]),
+            childCount: rooms.length,
+          ),
+          gridDelegate: _gridDelegate,
+        ),
+      ),
+    ];
+  }
+}
+
+class LiveGrid {
+  LiveGrid({
+    required this.savedLives,
+    required this.highlightedLives,
+    this.isLoading = false,
+    this.error,
+    this.onRetry,
+    this.onLiveTap,
+  });
+  final List<SocialMediaLive> savedLives;
+  final List<SocialMediaLive> highlightedLives;
+  final bool isLoading;
+  final String? error;
+  final VoidCallback? onRetry;
+  final void Function(SocialMediaLive)? onLiveTap;
+  SliverGridDelegate get _gridDelegate =>
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 8.h,
+        crossAxisSpacing: 8.w,
+        childAspectRatio: 0.68,
+      );
+  List<Widget> buildSlivers(BuildContext context) {
+    if (isLoading)
+      return [
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+              (_, __) => const _ShimmerGridTile(),
+              childCount: 9,
+            ),
+            gridDelegate: _gridDelegate,
+          ),
+        ),
+      ];
+    if (error != null) return [_buildErrorSliver(error!, onRetry)];
+    final combined = <SocialMediaLive>[];
+    final seenIds = <String>{};
+    for (final live in highlightedLives) {
+      if (seenIds.add(live.id))
+        combined.add(live.copyWith(isHighlighted: true));
+    }
+    for (final live in savedLives) {
+      if (seenIds.add(live.id)) combined.add(live);
+    }
+    if (combined.isEmpty) return [_buildEmptySliver('No Live yet')];
+    return [
+      SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        sliver: SliverGrid(
+          delegate: SliverChildBuilderDelegate(
+            (_, index) => _LiveCard(
+              live: combined[index],
+              onTap: onLiveTap != null
+                  ? () => onLiveTap!(combined[index])
+                  : null,
+            ),
+            childCount: combined.length,
+          ),
+          gridDelegate: _gridDelegate,
+        ),
+      ),
+    ];
+  }
+}
+
+class DraftGalleryGrid {
+  DraftGalleryGrid({
+    required this.drafts,
+    this.isLoading = false,
+    this.error,
+    this.onRetry,
+    this.onDraftTap,
+  });
+  final List<ReelDraftModel> drafts;
+  final bool isLoading;
+  final String? error;
+  final VoidCallback? onRetry;
+  final void Function(ReelDraftModel)? onDraftTap;
+  SliverGridDelegate get _gridDelegate =>
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 8.h,
+        crossAxisSpacing: 8.w,
+        childAspectRatio: 0.68,
+      );
+  Widget _buildDraftItem(BuildContext context, int index) {
+    final draft = drafts[index];
+    String? imageUrl = draft.coverImage.isNotEmpty
+        ? draft.coverImage
+        : (draft.image.isNotEmpty ? draft.image.first : null);
+    var isVideoUrl = false;
+    String? videoUrlForThumbnail;
+    if (imageUrl != null &&
+        _isVideoUrl(imageUrl) &&
+        draft.videoUrl.isNotEmpty) {
+      isVideoUrl = true;
+      videoUrlForThumbnail = draft.videoUrl.first;
+      imageUrl = null;
+    }
+    return _GalleryTile(
+      imageUrl: imageUrl,
+      videoUrl: videoUrlForThumbnail,
+      isVideoThumbnail: isVideoUrl,
+      post: draft.toPreviewReelModel(),
+      onTap: onDraftTap != null ? () => onDraftTap!(draft) : null,
+    );
+  }
+
+  List<Widget> buildSlivers(BuildContext context) {
+    if (isLoading)
+      return [
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+              (_, __) => const _ShimmerGridTile(),
+              childCount: 9,
+            ),
+            gridDelegate: _gridDelegate,
+          ),
+        ),
+      ];
+    if (error != null) return [_buildErrorSliver(error!, onRetry)];
+    if (drafts.isEmpty) return [_buildEmptySliver('No drafts yet')];
+    return [
+      SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        sliver: SliverGrid(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => _buildDraftItem(context, index),
+            childCount: drafts.length,
+          ),
+          gridDelegate: _gridDelegate,
+        ),
+      ),
+    ];
+  }
+}
+
+Widget _buildErrorSliver(String message, VoidCallback? onRetry) =>
+    SliverFillRemaining(
+      hasScrollBody: false,
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              message,
+              style: AppTypography.bodyMedium.copyWith(
+                color: Colors.white.withValues(alpha: 0.6),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            if (onRetry != null) ...[
+              SizedBox(height: 12.h),
+              ElevatedButton(
+                onPressed: onRetry,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.dashboardPink,
+                ),
+                child: const Text('Retry'),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+Widget _buildEmptySliver(String message) => SliverToBoxAdapter(
+  child: Padding(
+    padding: EdgeInsets.only(top: 40.h),
+    child: Text(
+      message,
+      textAlign: TextAlign.center,
+      style: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+    ),
+  ),
+);
+
+class _GalleryTile extends StatelessWidget {
+  const _GalleryTile({
+    this.imageUrl,
+    this.videoUrl,
+    this.isVideoThumbnail = false,
+    this.isAudioPost = false,
+    required this.post,
+    this.onTap,
+    this.showFullCaption = false,
+  });
+  final String? imageUrl;
+  final String? videoUrl;
+  final bool isVideoThumbnail;
+  final bool isAudioPost;
+  final ReelModel post;
+  final VoidCallback? onTap;
+  final bool showFullCaption;
+  String _formatCount(int count) {
+    if (count >= 1000000) return '${(count / 1000000).toStringAsFixed(1)}M';
+    if (count >= 1000) return '${(count / 1000).toStringAsFixed(1)}k';
+    return count.toString();
+  }
+
+  Widget _buildAudioGalleryTile({required ReelModel post}) {
+    final coverUrl = AudioPostUtils.resolveAudioCoverImageUrl(
+      coverImage: post.coverImage,
+      imageUrls: post.image,
+    );
+    final bgColor = AudioPostUtils.parseBackgroundColor(post.songImage);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (coverUrl != null)
+          Image.network(
+            coverUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => ColoredBox(color: bgColor),
+            loadingBuilder: (context, child, progress) =>
+                progress == null ? child : ColoredBox(color: bgColor),
+          )
+        else
+          ColoredBox(color: bgColor),
+        Center(
+          child: Container(
+            padding: EdgeInsets.all(12.r),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.25),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.mic_rounded, size: 32.sp, color: Colors.white),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasVideo = post.videoUrl.isNotEmpty;
+    return GestureDetector(
+      onTap: onTap,
+      onLongPress: () => _showPostOptions(context, post),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16.r),
+        child: Container(
+          color: const Color(0xFF1A1A1A),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (isAudioPost)
+                _buildAudioGalleryTile(post: post)
+              else if (isVideoThumbnail && videoUrl != null)
+                VideoThumbnailWidget(
+                  videoUrl: videoUrl!,
+                  fit: BoxFit.cover,
+                  placeholder: const ShimmerPlaceholder(),
+                  errorWidget: Container(
+                    color: Colors.grey.withValues(alpha: 0.1),
+                    child: Icon(
+                      Icons.broken_image,
+                      color: Colors.white.withValues(alpha: 0.2),
+                      size: 24.w,
+                    ),
+                  ),
+                )
+              else if (imageUrl != null)
+                Image.network(
+                  imageUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: Colors.grey.withValues(alpha: 0.1),
+                    child: Icon(
+                      Icons.broken_image,
+                      color: Colors.white.withValues(alpha: 0.2),
+                      size: 24.w,
+                    ),
+                  ),
+                  loadingBuilder: (context, child, progress) =>
+                      progress == null ? child : const ShimmerPlaceholder(),
+                )
+              else
+                Container(
+                  color: Colors.grey.withValues(alpha: 0.1),
+                  child: Icon(
+                    Icons.image,
+                    color: Colors.white.withValues(alpha: 0.2),
+                    size: 24.w,
+                  ),
+                ),
+              if (hasVideo)
+                Center(
+                  child: Icon(
+                    Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: 32.w,
+                  ),
+                ),
+              Positioned(
+                left: 10.w,
+                bottom: 10.h,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.visibility_outlined,
+                      color: Colors.white,
+                      size: 14.w,
+                    ),
+                    SizedBox(width: 4.w),
+                    Text(
+                      _formatCount(post.viewCount ?? 0),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (post.pinVideo == true)
+                Positioned(
+                  top: 8.h,
+                  left: 8.w,
+                  child: Icon(Icons.push_pin, size: 16.w, color: Colors.white),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showPostOptions(BuildContext context, ReelModel post) {
+    final provider = context.read<SocialReelProvider>();
+    final isPinned = post.pinVideo ?? false;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.black,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.push_pin, color: Colors.white),
+              title: Text(
+                isPinned ? 'Unpin from profile' : 'Pin to profile',
+                style: const TextStyle(color: Colors.white),
+              ),
+              onTap: () async {
+                Navigator.pop(context);
+                if (post.realPostId == null) return;
+                final success = await provider.togglePinReel(post.realPostId!);
+                if (success && context.mounted)
+                  context
+                      .findAncestorStateOfType<_SocialProfilePageState>()
+                      ?._refreshPostsIncremental();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RoomCard extends StatelessWidget {
+  const _RoomCard({required this.room});
+  final RoomModel room;
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(14.r),
+    child: Stack(
+      children: [
+        Positioned.fill(child: Container(color: Colors.white)),
+        Positioned.fill(
+          child: room.coverImage.isNotEmpty
+              ? Image.network(
+                  room.coverImage,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: Colors.grey.withValues(alpha: 0.3),
+                    child: Icon(
+                      Icons.broken_image,
+                      color: Colors.white.withValues(alpha: 0.5),
+                      size: 24.w,
+                    ),
+                  ),
+                  loadingBuilder: (context, child, progress) =>
+                      progress == null ? child : const ShimmerPlaceholder(),
+                )
+              : Container(
+                  color: Colors.grey.withValues(alpha: 0.3),
+                  child: Icon(
+                    Icons.image,
+                    color: Colors.white.withValues(alpha: 0.5),
+                    size: 24.w,
+                  ),
+                ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _LiveCard extends StatelessWidget {
+  const _LiveCard({required this.live, this.onTap});
+  final SocialMediaLive live;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(14.r),
+      child: Stack(
+        children: [
+          Positioned.fill(child: Container(color: const Color(0xFF1A1A1A))),
+          Positioned.fill(
+            child: (live.profilePic?.isNotEmpty ?? false)
+                ? Image.network(
+                    live.profilePic!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      color: Colors.grey.withValues(alpha: 0.3),
+                      child: Icon(
+                        Icons.live_tv,
+                        color: Colors.white.withValues(alpha: 0.5),
+                        size: 24.w,
+                      ),
+                    ),
+                    loadingBuilder: (context, child, progress) =>
+                        progress == null ? child : const ShimmerPlaceholder(),
+                  )
+                : Container(
+                    color: Colors.grey.withValues(alpha: 0.3),
+                    child: Icon(
+                      Icons.live_tv,
+                      color: Colors.white.withValues(alpha: 0.5),
+                      size: 24.w,
+                    ),
+                  ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.7),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (live.isHighlighted)
+            Positioned(
+              left: 8.w,
+              top: 8.h,
+              child: Container(
+                padding: EdgeInsets.all(4.w),
+                decoration: const BoxDecoration(
+                  color: Colors.black54,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.star, color: Colors.amber, size: 16.w),
+              ),
+            ),
+          Positioned(
+            left: 8.w,
+            bottom: 8.h,
+            right: 8.w,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  live.liveSubject,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.play_arrow_rounded,
+                      size: 12.w,
+                      color: Colors.white70,
+                    ),
+                    SizedBox(width: 2.w),
+                    Text(
+                      'Replay',
+                      style: TextStyle(color: Colors.white70, fontSize: 9.sp),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _DraftOptionsBottomSheet extends StatelessWidget {
+  const _DraftOptionsBottomSheet({
+    required this.draft,
+    required this.onOpen,
+    required this.onRemove,
+  });
+  final ReelDraftModel draft;
+  final VoidCallback onOpen;
+  final VoidCallback onRemove;
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF111111),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            margin: EdgeInsets.only(top: 6.5.h),
+            width: 40.w,
+            height: 4.h,
+            decoration: BoxDecoration(
+              color: const Color(0xFF9B9B9B),
+              borderRadius: BorderRadius.circular(4.r),
+            ),
+          ),
+          Container(
+            margin: EdgeInsets.only(
+              top: 15.h,
+              left: 10.w,
+              right: 10.w,
+              bottom: 10.h,
+            ),
+            decoration: BoxDecoration(
+              color: const Color(0xFF353536),
+              borderRadius: BorderRadius.circular(20.r),
+            ),
+            padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 15.h),
+            child: Column(
+              children: [
+                _BottomSheetOption(
+                  icon: Icons.open_in_new_outlined,
+                  label: localizations.translate('open') ?? 'Open',
+                  onTap: onOpen,
+                ),
+                SizedBox(height: 13.h),
+                _BottomSheetOption(
+                  icon: Icons.delete_outline,
+                  label: localizations.translate('remove') ?? 'Remove',
+                  onTap: onRemove,
+                  textColor: Colors.red,
+                  iconColor: Colors.red,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BottomSheetOption extends StatelessWidget {
+  const _BottomSheetOption({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.textColor,
+    this.iconColor,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Color? textColor;
+  final Color? iconColor;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Row(
+      children: [
+        Icon(icon, size: 18.w, color: iconColor ?? Colors.white),
+        SizedBox(width: 10.w),
+        Text(
+          label,
+          style: AppTypography.bodyMedium.copyWith(
+            fontSize: 16.sp,
+            color: textColor ?? Colors.white,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.2,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class FullImageView extends StatelessWidget {
+  const FullImageView({
+    super.key,
+    required this.imageUrl,
+    this.firstName,
+    this.lastName,
+  });
+  final String imageUrl;
+  final String? firstName;
+  final String? lastName;
+  @override
+  Widget build(BuildContext context) {
+    final name = '${firstName ?? ''} ${lastName ?? ''}'.trim();
+    return Scaffold(
+      backgroundColor: Colors.black.withValues(alpha: 0.95),
+      body: Stack(
+        children: [
+          GestureDetector(
+            onTap: () => Navigator.pop(context),
+            child: Center(
+              child: Hero(
+                tag: imageUrl,
+                child: InteractiveViewer(
+                  minScale: 0.8,
+                  maxScale: 4,
+                  child: CachedNetworkImage(
+                    imageUrl: imageUrl,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close, color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShimmerGridTile extends StatelessWidget {
+  const _ShimmerGridTile();
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(14.r),
+    child: Shimmer.fromColors(
+      baseColor: Colors.grey.shade800,
+      highlightColor: Colors.grey.shade600,
+      child: Container(color: Colors.grey.shade800),
+    ),
+  );
+}
+
+class ShimmerPlaceholder extends StatelessWidget {
+  const ShimmerPlaceholder({
+    super.key,
+    this.width,
+    this.height,
+    this.borderRadius,
+  });
+  final double? width;
+  final double? height;
+  final BorderRadius? borderRadius;
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: borderRadius ?? BorderRadius.circular(14.r),
+    child: Shimmer.fromColors(
+      baseColor: Colors.grey.shade800,
+      highlightColor: Colors.grey.shade600,
+      child: Container(
+        width: width,
+        height: height,
+        color: Colors.grey.shade800,
+      ),
+    ),
+  );
+}
