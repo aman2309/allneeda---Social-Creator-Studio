@@ -16,7 +16,10 @@ class UserBlockRemoteDataSourceImpl implements UserBlockRemoteDataSource {
     try {
       final response = await _dioClient.post(ApiEndpoints.blockUser(userId));
       if (response.statusCode != 200 && response.statusCode != 204) {
-        throw ServerException('Failed to block user', statusCode: response.statusCode);
+        throw ServerException(
+          'Failed to block user',
+          statusCode: response.statusCode,
+        );
       }
     } on DioException catch (e) {
       _handleDioError(e, 'block user');
@@ -28,7 +31,10 @@ class UserBlockRemoteDataSourceImpl implements UserBlockRemoteDataSource {
     try {
       final response = await _dioClient.post(ApiEndpoints.unblockUser(userId));
       if (response.statusCode != 200 && response.statusCode != 204) {
-        throw ServerException('Failed to unblock user', statusCode: response.statusCode);
+        throw ServerException(
+          'Failed to unblock user',
+          statusCode: response.statusCode,
+        );
       }
     } on DioException catch (e) {
       _handleDioError(e, 'unblock user');
@@ -40,7 +46,10 @@ class UserBlockRemoteDataSourceImpl implements UserBlockRemoteDataSource {
     try {
       final response = await _dioClient.post(ApiEndpoints.hideUser(userId));
       if (response.statusCode != 200 && response.statusCode != 204) {
-        throw ServerException('Failed to hide user', statusCode: response.statusCode);
+        throw ServerException(
+          'Failed to hide user',
+          statusCode: response.statusCode,
+        );
       }
     } on DioException catch (e) {
       _handleDioError(e, 'hide user');
@@ -52,7 +61,10 @@ class UserBlockRemoteDataSourceImpl implements UserBlockRemoteDataSource {
     try {
       final response = await _dioClient.post(ApiEndpoints.unhideUser(userId));
       if (response.statusCode != 200 && response.statusCode != 204) {
-        throw ServerException('Failed to unhide user', statusCode: response.statusCode);
+        throw ServerException(
+          'Failed to unhide user',
+          statusCode: response.statusCode,
+        );
       }
     } on DioException catch (e) {
       _handleDioError(e, 'unhide user');

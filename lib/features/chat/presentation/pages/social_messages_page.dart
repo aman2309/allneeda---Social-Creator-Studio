@@ -556,7 +556,10 @@ class _SearchField extends StatelessWidget {
           style: GoogleFonts.sora(fontSize: 14.sp, color: AppColors.textColor),
           decoration: InputDecoration(
             hintText: placeholder,
-            hintStyle: GoogleFonts.sora(fontSize: 14.sp, color: AppColors.textHint),
+            hintStyle: GoogleFonts.sora(
+              fontSize: 14.sp,
+              color: AppColors.textHint,
+            ),
             prefixIcon: Padding(
               padding: EdgeInsets.all(12.w),
               child: Image.asset(
@@ -741,7 +744,7 @@ class _Avatar extends StatelessWidget {
                 width: 62.w,
                 height: 62.w,
                 borderRadius: BorderRadius.circular(100.r),
-      backgroundColor: AppColors.backgroundBlack,
+                backgroundColor: AppColors.backgroundBlack,
                 textColor: AppColors.textColor,
               ),
             ),
@@ -757,9 +760,7 @@ class _Avatar extends StatelessWidget {
             height: 17.w,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isOnline
-                  ? AppColors.onlineGreen
-                  : AppColors.offlineGray,
+              color: isOnline ? AppColors.onlineGreen : AppColors.offlineGray,
               border: Border.all(color: AppColors.cardDark, width: 2.5.w),
             ),
           ),

@@ -591,7 +591,9 @@ class _SocialMoreOptionsBottomSheetState
     if (widget.realPostId != null && reelProvider != null) {
       try {
         reelProvider.toggleNotInterestedLocal(widget.realPostId!);
-        await reelProvider.markNotInterestedPost(realPostId: widget.realPostId!);
+        await reelProvider.markNotInterestedPost(
+          realPostId: widget.realPostId!,
+        );
       } catch (e) {
         debugPrint('Error marking post as not interested: $e');
       }
@@ -817,10 +819,7 @@ class _SocialMoreOptionsBottomSheetState
         color: _sectionColor,
         borderRadius: BorderRadius.circular(22.r),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: children,
-      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
     );
   }
 
@@ -837,7 +836,11 @@ class _SocialMoreOptionsBottomSheetState
         padding: EdgeInsets.symmetric(vertical: 13.h),
         child: Row(
           children: [
-            SizedBox(width: 24.w, height: 24.w, child: Center(child: leading)),
+            SizedBox(
+              width: 24.w,
+              height: 24.w,
+              child: Center(child: leading),
+            ),
 
             SizedBox(width: 14.w),
 

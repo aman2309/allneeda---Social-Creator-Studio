@@ -1493,9 +1493,7 @@ class SocialReelRemoteDataSourceImpl implements SocialReelRemoteDataSource {
         if (data is Map<String, dynamic>) {
           return CreateReelReportResponseModel.fromJson(data);
         }
-        throw const ServerException(
-          'Invalid createReelReport response format',
-        );
+        throw const ServerException('Invalid createReelReport response format');
       }
 
       throw ServerException(

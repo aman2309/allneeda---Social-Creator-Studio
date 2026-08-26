@@ -97,7 +97,9 @@ class CreateReelReportDataModel {
       updatedAt: parseDate(json['updated_at']),
       reportedUserName: parseString(reportedUser?['fullName']),
       reportedUserImage: parseString(reportedUser?['user_image']),
-      reportedUserMongoId: parseString(reportedUser?['_id'] ?? reportedUser?['id']),
+      reportedUserMongoId: parseString(
+        reportedUser?['_id'] ?? reportedUser?['id'],
+      ),
     );
   }
 }
@@ -117,9 +119,7 @@ class CreateReelReportResponseModel {
   factory CreateReelReportResponseModel.fromJson(Map<String, dynamic> json) {
     final rawData = json['data'];
     return CreateReelReportResponseModel(
-      success: json['success'] is bool
-          ? json['success'] as bool
-          : false,
+      success: json['success'] is bool ? json['success'] as bool : false,
       message: json['message']?.toString() ?? '',
       data: rawData is Map<String, dynamic>
           ? CreateReelReportDataModel.fromJson(rawData)

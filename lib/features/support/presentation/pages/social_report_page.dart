@@ -241,7 +241,8 @@ class _SocialReportPageState extends State<SocialReportPage> {
 
       final reel = _findReportedReel(provider);
 
-      final creatorMongoId = widget.creatorMongoId ??
+      final creatorMongoId =
+          widget.creatorMongoId ??
           response.data?.reportedUserMongoId ??
           reel?.creatorMongoId;
 
