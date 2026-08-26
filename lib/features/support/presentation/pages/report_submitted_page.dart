@@ -1,8 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
-
-import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
 
 import '../../../../export.dart';
 
@@ -51,8 +48,8 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
 
   bool _hidePosts = false;
   bool _blockUser = false;
-  bool _hideBusy = false;
-  bool _blockBusy = false;
+  final bool _hideBusy = false;
+  final bool _blockBusy = false;
 
   void _closeFlow() {
     Navigator.of(context)
@@ -66,21 +63,27 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
       '[ReportSubmittedPage] _onHidePostsChanged: value=$value, mongoId=$mongoId',
     );
 
+    // Toggle visually immediately as requested
+    setState(() {
+      _hidePosts = value;
+    });
+
+    /* 
+    // API logic commented out for now
     if (mongoId == null || mongoId.isEmpty) {
       AppSnackbar.showError('User ID missing. Cannot perform action.');
       return;
     }
 
     setState(() {
-      _hidePosts = value;
       _hideBusy = true;
     });
 
     try {
       final provider = di.sl<UserBlockProvider>();
       final success = value
-          ? await provider.hideUser(mongoId!)
-          : await provider.unhideUser(mongoId!);
+          ? await provider.hideUser(mongoId)
+          : await provider.unhideUser(mongoId);
 
       if (!success && mounted) {
         setState(() => _hidePosts = !value);
@@ -96,6 +99,7 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
     } finally {
       if (mounted) setState(() => _hideBusy = false);
     }
+    */
   }
 
   Future<void> _onBlockChanged(bool value) async {
@@ -104,21 +108,27 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
       '[ReportSubmittedPage] _onBlockChanged: value=$value, mongoId=$mongoId',
     );
 
+    // Toggle visually immediately as requested
+    setState(() {
+      _blockUser = value;
+    });
+
+    /* 
+    // API logic commented out for now
     if (mongoId == null || mongoId.isEmpty) {
       AppSnackbar.showError('User ID missing. Cannot perform action.');
       return;
     }
 
     setState(() {
-      _blockUser = value;
       _blockBusy = true;
     });
 
     try {
       final provider = di.sl<UserBlockProvider>();
       final success = value
-          ? await provider.blockUser(mongoId!)
-          : await provider.unblockUser(mongoId!);
+          ? await provider.blockUser(mongoId)
+          : await provider.unblockUser(mongoId);
 
       if (!success && mounted) {
         setState(() => _blockUser = !value);
@@ -134,6 +144,7 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
     } finally {
       if (mounted) setState(() => _blockBusy = false);
     }
+    */
   }
 
   @override
