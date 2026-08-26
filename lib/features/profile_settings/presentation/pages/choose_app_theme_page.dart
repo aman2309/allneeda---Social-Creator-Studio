@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
+import 'package:mr_amani_customer_app/core/widgets/inputs/radio_indicator.dart';
+import '../widgets/common/light_primary_button.dart';
+import '../widgets/common/settings_header.dart';
 
 /// Page allowing the user to select between predefined app color themes.
 class ChooseAppThemePage extends StatefulWidget {
@@ -41,39 +43,7 @@ class _ChooseAppThemePageState extends State<ChooseAppThemePage> {
           child: Column(
             children: [
               SizedBox(height: 16.h),
-              Row(
-                children: [
-                  SizedBox(
-                    width: 40.w,
-                    height: 40.w,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12.r),
-                        onTap: () => context.pop(),
-                        child: Icon(
-                          Icons.arrow_back_ios_new,
-                          size: 20.w,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        'Choose Your App Theme',
-                        style: AppTypography.h4.copyWith(
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.lightBlack,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 40.w),
-                ],
-              ),
+              const LightFormHeader(title: 'Choose Your App Theme'),
               SizedBox(height: 18.h),
               Text(
                 'Personalize your app experience by selecting a color theme.',
@@ -101,32 +71,16 @@ class _ChooseAppThemePageState extends State<ChooseAppThemePage> {
                 ),
               ),
               SizedBox(height: 32.h),
-              SizedBox(
-                width: double.infinity,
-                height: 56.h,
-                child: ElevatedButton(
-                  onPressed: () {
-                    // TODO: Integrate with theme provider/service.
-                    context.pop(_options[_selectedIndex]);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.brandRed,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15.r),
-                    ),
-                    elevation: 4,
-                    shadowColor: Colors.black.withValues(alpha: 0.25),
-                  ),
-                  child: Text(
-                    'Apply',
-                    style: AppTypography.button.copyWith(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                ),
+              LightPrimaryButton(
+                label: 'Apply',
+                height: 56,
+                borderRadius: 15,
+                elevation: 4,
+                shadowColor: Colors.black.withValues(alpha: 0.25),
+                onPressed: () {
+                  // TODO: Integrate with theme provider/service.
+                  context.pop(_options[_selectedIndex]);
+                },
               ),
               SizedBox(height: 32.h),
             ],
@@ -171,9 +125,14 @@ class _ThemeCard extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
           child: Row(
             children: [
-              _ThemeRadioIndicator(
-                isSelected: isSelected,
+              RadioIndicator(
+                selected: isSelected,
                 activeColor: option.accentColor,
+                size: 20.w,
+                dotSize: 10.w,
+                borderWidth: 1.2.w,
+                unselectedBorderColor: const Color(0xFF303030),
+                backgroundColor: Colors.white,
               ),
               SizedBox(width: 16.w),
               Expanded(
@@ -196,41 +155,6 @@ class _ThemeCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ThemeRadioIndicator extends StatelessWidget {
-  const _ThemeRadioIndicator({
-    required this.isSelected,
-    required this.activeColor,
-  });
-
-  final bool isSelected;
-  final Color activeColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 20.w,
-      height: 20.w,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFF303030), width: 1.2.w),
-        color: Colors.white,
-      ),
-      child: isSelected
-          ? Center(
-              child: Container(
-                width: 10.w,
-                height: 10.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: activeColor,
-                ),
-              ),
-            )
-          : null,
     );
   }
 }

@@ -63,6 +63,10 @@ class OfflineMediaStorageService {
   }
 
   /// Save media for offline viewing. Returns the saved item or null on failure.
+  ///
+  /// If [localFilePath] is provided and exists (e.g. the media was already
+  /// downloaded elsewhere, such as the gallery-download flow), that file is
+  /// registered directly instead of downloading [mediaUrl] again.
   Future<OfflineMediaItem?> saveForOffline({
     required int realPostId,
     required bool isVideo,
@@ -72,6 +76,7 @@ class OfflineMediaStorageService {
     required String creatorName,
     required int viewCount,
     int? durationSeconds,
+    String? localFilePath,
   }) async {
     try {
       final items = await _loadMetadata();
@@ -79,23 +84,28 @@ class OfflineMediaStorageService {
         return null; // Already saved
       }
 
-      final dir = await _offlineDirectory;
-      final extension = isVideo
-          ? (mediaUrl.contains('.mp4')
-                ? '.mp4'
-                : (mediaUrl.contains('.mov') ? '.mov' : '.mp4'))
-          : (mediaUrl.contains('.jpg') || mediaUrl.contains('.jpeg')
-                ? '.jpg'
-                : (mediaUrl.contains('.png') ? '.png' : '.jpg'));
-      final fileName =
-          'offline_${realPostId}_${DateTime.now().millisecondsSinceEpoch}$extension';
-      final filePath = '${dir.path}/$fileName';
+      String filePath;
+      if (localFilePath != null && await File(localFilePath).exists()) {
+        filePath = localFilePath;
+      } else {
+        final dir = await _offlineDirectory;
+        final extension = isVideo
+            ? (mediaUrl.contains('.mp4')
+                  ? '.mp4'
+                  : (mediaUrl.contains('.mov') ? '.mov' : '.mp4'))
+            : (mediaUrl.contains('.jpg') || mediaUrl.contains('.jpeg')
+                  ? '.jpg'
+                  : (mediaUrl.contains('.png') ? '.png' : '.jpg'));
+        final fileName =
+            'offline_${realPostId}_${DateTime.now().millisecondsSinceEpoch}$extension';
+        filePath = '${dir.path}/$fileName';
 
-      final dio = Dio();
-      await dio.download(mediaUrl, filePath);
+        final dio = Dio();
+        await dio.download(mediaUrl, filePath);
 
-      final file = File(filePath);
-      if (!await file.exists()) return null;
+        final file = File(filePath);
+        if (!await file.exists()) return null;
+      }
 
       final item = OfflineMediaItem(
         id: 'offline_$realPostId',

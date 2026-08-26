@@ -1062,7 +1062,7 @@ class _SocialProfilePageState extends State<SocialProfilePage>
                         ),
                         SizedBox(height: 24.h),
                         const _ProfileActionsRow(),
-                        SizedBox(height: 24.h),
+                        SizedBox(height: 15.h),
                       ],
                     ),
                   ),
@@ -1370,122 +1370,183 @@ class _ProfileActionsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        // ─────────────────────────────────────────────
+        // Allneeda Studio - Full Width Card
+        // ─────────────────────────────────────────────
+        _ProfileActionCard(
+          title: 'Allneeda Studio',
+          subtitle: 'Create content & earn rewards.',
+          image: 'assets/images/allneeda_studio.png',
+          gradient: const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [Color(0xFF8E123D), Color(0xFF5F0D2B)],
+          ),
+          borderColor: const Color(0xFFFFB5CE),
+          arrowColor: const Color(0xFFD83C78),
+          onTap: () {
+            context.push(AppRoutes.allneedaStudio);
+          },
+        ),
+
+        SizedBox(height: 10.h),
+
+        // ─────────────────────────────────────────────
+        // Allneeda Pro + Allneeda Promote
+        // ─────────────────────────────────────────────
         Row(
           children: [
             Expanded(
-              child: _SmallGradientPillButton(
-                label: 'Creator studio',
-                icon: Icons.person_outline,
-                backgroundColor: const Color(0xFFFF2D7A),
-                onTap: () => context.push(AppRoutes.allneedaStudio),
+              child: _ProfileActionCard(
+                title: 'Allneeda Pro',
+                subtitle: 'Business tools & analytics',
+                image: 'assets/images/allneeda_pro.png',
+                gradient: const LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [Color(0xFF0B58B8), Color(0xFF006BEA)],
+                ),
+                borderColor: const Color(0xFFB9DBFF),
+                arrowColor: const Color(0xFF318CEB),
+                onTap: () {
+                  context.push(AppRoutes.allneedaMarketingHub);
+                },
               ),
             ),
-            SizedBox(width: 12.w),
+
+            SizedBox(width: 6.w),
+
             Expanded(
-              child: _SmallGradientPillButton(
-                label: 'Business Hub',
-                icon: Icons.campaign_outlined,
-                isOutlined: true,
-                onTap: () => context.push(AppRoutes.allneedaMarketingHub),
+              child: _ProfileActionCard(
+                title: 'Allneeda Promote',
+                subtitle: 'Boost your reach\n& grow faster.',
+                image: 'assets/images/allneeda_promote.png',
+                gradient: const LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [Color(0xFF5A0871), Color(0xFF7D0696)],
+                ),
+                borderColor: const Color(0xFFE6B5F2),
+                arrowColor: const Color(0xFFB326CF),
+                onTap: () {
+                  // context.push(AppRoutes.allneedaPromote);
+                },
               ),
             ),
           ],
-        ),
-        SizedBox(height: 12.h),
-        _WideGradientButton(
-          label: 'Partnerships',
-          icon: Icons.handshake_outlined,
-          gradient: const LinearGradient(
-            colors: [Color(0xFF064E3B), Color(0xFF065F46)],
-          ),
-          onTap: () {},
         ),
       ],
     );
   }
 }
 
-class _WideGradientButton extends StatelessWidget {
-  const _WideGradientButton({
-    required this.label,
-    required this.icon,
+// ═══════════════════════════════════════════════════════
+// Profile Action Card
+// ═══════════════════════════════════════════════════════
+
+class _ProfileActionCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String image;
+  final LinearGradient gradient;
+  final Color borderColor;
+  final Color arrowColor;
+  final VoidCallback onTap;
+
+  const _ProfileActionCard({
+    required this.title,
+    required this.subtitle,
+    required this.image,
     required this.gradient,
-    this.onTap,
+    required this.borderColor,
+    required this.arrowColor,
+    required this.onTap,
   });
-  final String label;
-  final IconData icon;
-  final Gradient gradient;
-  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
       child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(vertical: 12.h),
+        height: 64.h,
         decoration: BoxDecoration(
           gradient: gradient,
-          borderRadius: BorderRadius.circular(12.r),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 20.w, color: Colors.white),
-            SizedBox(width: 8.w),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
-              ),
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: borderColor, width: 1),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x18000000),
+              blurRadius: 4,
+              offset: Offset(0, 2),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SmallGradientPillButton extends StatelessWidget {
-  const _SmallGradientPillButton({
-    required this.label,
-    required this.icon,
-    this.backgroundColor,
-    this.isOutlined = false,
-    this.onTap,
-  });
-  final String label;
-  final IconData icon;
-  final Color? backgroundColor;
-  final bool isOutlined;
-  final VoidCallback? onTap;
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: 12.h),
-        decoration: BoxDecoration(
-          color: isOutlined ? Colors.transparent : backgroundColor,
-          borderRadius: BorderRadius.circular(12.r),
-          border: isOutlined
-              ? Border.all(color: Colors.white.withValues(alpha: 0.2))
-              : null,
-        ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 20.w, color: Colors.white),
-            SizedBox(width: 8.w),
-            Flexible(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w500,
+            // ─────────────────────────────────────────
+            // Asset Image
+            // ─────────────────────────────────────────
+            SizedBox(
+              width: 50.w,
+              height: 40.h,
+              child: Image.asset(image, fit: BoxFit.contain),
+            ),
+
+            // ─────────────────────────────────────────
+            // Title + Subtitle
+            // ─────────────────────────────────────────
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(top: 1.h, right: 4.w),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w700,
+                        // height: 1.15,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.78),
+                        fontSize: 9.sp,
+                        fontWeight: FontWeight.w400,
+                        height: 1.25,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // ─────────────────────────────────────────
+            // Arrow Button
+            // ─────────────────────────────────────────
+            Padding(
+              padding: EdgeInsets.only(right: 10.w),
+              child: Container(
+                width: 29.w,
+                height: 29.w,
+                decoration: BoxDecoration(
+                  color: arrowColor,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.chevron_right_rounded,
                   color: Colors.white,
+                  size: 21.sp,
                 ),
               ),
             ),

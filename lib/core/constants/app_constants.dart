@@ -114,7 +114,6 @@ class AppConstants {
       '/api/v2/user/getAllUsersOtherThanFriends',
       '/api/v2/user/blockUser',
       '/api/v2/user/unblockUser',
-      '/api/v2/user/deactivate',
     ];
     return authUserMarkers.any(path.startsWith);
   }

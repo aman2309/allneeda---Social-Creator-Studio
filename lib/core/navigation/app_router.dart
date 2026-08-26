@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
+import 'package:mr_amani_customer_app/features/allneeda_studio/presentation/pages/allneeda_studio_page.dart';
 import 'package:mr_amani_customer_app/features/auth/presentation/auth/auth_welcome_page.dart';
 import 'package:mr_amani_customer_app/features/auth/presentation/auth/change_password_page.dart';
 import 'package:mr_amani_customer_app/features/auth/presentation/auth/change_password_new_password_page.dart';
@@ -67,6 +68,10 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/other/socia
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_downloads_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_offline_media_viewer_page.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_delete_account_page.dart';
+import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_delete_account_warning_page.dart';
+import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_delete_account_verify_email_page.dart';
+import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_delete_account_verify_code_page.dart';
+import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_delete_account_confirm_page.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/controller/challenge_controller.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/business/create_business_challenge.dart';
 import 'package:mr_amani_customer_app/features/challenges/presentation/view/challenges/local/create_local_challenge.dart';
@@ -105,7 +110,6 @@ import 'package:mr_amani_customer_app/features/referral_program/controller/refer
 import 'package:mr_amani_customer_app/features/referral_program/controller/referral_earning_history_controller.dart';
 import 'package:mr_amani_customer_app/features/referral_program/models/referral_model.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/earning_history_page.dart';
-import 'package:mr_amani_customer_app/features/referral_program/pages/new_contact_support_page.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/referral_faq_page.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/referral_how_it_works_page.dart';
 import 'package:mr_amani_customer_app/features/referral_program/pages/referral_leaderboard_page.dart';
@@ -128,9 +132,6 @@ import 'package:mr_amani_customer_app/features/social_profile/presentation/pages
 import 'package:mr_amani_customer_app/features/social_profile/presentation/pages/social_professional_profile_setup_page.dart';
 import 'package:mr_amani_customer_app/features/social_profile/presentation/pages/social_profile_edit_page.dart';
 import 'package:mr_amani_customer_app/features/social_profile/presentation/pages/social_insight_analytics_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/studio/allneeda_studio_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/studio/studio_settings_page.dart';
-import 'package:mr_amani_customer_app/core/presentation/pages/social/studio/studio_currency_page.dart';
 import 'package:mr_amani_customer_app/features/support/presentation/pages/social_contact_us_page.dart';
 import 'package:mr_amani_customer_app/features/support/presentation/pages/social_help_feedback_page.dart';
 import 'package:mr_amani_customer_app/features/social_profile/presentation/pages/social_change_dob_camera_page.dart';
@@ -152,9 +153,9 @@ import 'package:mr_amani_customer_app/core/presentation/pages/social/rooms/socia
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_account_settings_page.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_change_phone_number_page.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_deactivate_account_confirm_page.dart';
-import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_deactivate_account_otp_page.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_deactivate_account_page.dart';
-import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_deactivate_account_reason_page.dart';
+import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_deactivate_account_verify_identity_page.dart';
+import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_deactivate_account_verify_code_page.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_email_address_page.dart';
 import 'package:mr_amani_customer_app/features/profile_settings/presentation/pages/social_security_notifications_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/story/story_view_page.dart'
@@ -411,17 +412,6 @@ class AppRouter {
         name: 'allneedaMarketingHub',
         builder: (context, state) => const AllneedaMarketingHubPage(),
       ),
-      GoRoute(
-        path: AppRoutes.studioSettings,
-        name: 'studioSettings',
-        builder: (context, state) => const StudioSettingsPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.studioCurrency,
-        name: 'studioCurrency',
-        builder: (context, state) => const StudioCurrencyPage(),
-      ),
-
       GoRoute(
         path: AppRoutes.socialNavigation,
         name: 'socialNavigation',
@@ -1152,50 +1142,63 @@ class AppRouter {
         builder: (context, state) => const SocialDeactivateAccountPage(),
       ),
       GoRoute(
+        path: AppRoutes.socialDeactivateAccountVerifyIdentity,
+        name: 'socialDeactivateAccountVerifyIdentity',
+        builder: (context, state) =>
+            const SocialDeactivateAccountVerifyIdentityPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.socialDeactivateAccountVerifyCode,
+        name: 'socialDeactivateAccountVerifyCode',
+        builder: (context, state) {
+          final extra = state.extra;
+          final map = extra is Map ? extra : const {};
+          return SocialDeactivateAccountVerifyCodePage(
+            identityType: map['type'] as String? ?? 'phone',
+            target: map['target'] as String? ?? '',
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.socialDeleteAccount,
         name: 'socialDeleteAccount',
         builder: (context, state) => const DeleteAccountPage(),
       ),
       GoRoute(
-        path: AppRoutes.socialDeactivateAccountOtp,
-        name: 'socialDeactivateAccountOtp',
+        path: AppRoutes.socialDeleteAccountWarning,
+        name: 'socialDeleteAccountWarning',
+        builder: (context, state) => SocialDeleteAccountWarningPage(
+          reasonKey: state.extra as String? ?? '',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.socialDeleteAccountVerifyEmail,
+        name: 'socialDeleteAccountVerifyEmail',
+        builder: (context, state) => SocialDeleteAccountVerifyEmailPage(
+          reasonKey: state.extra as String? ?? '',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.socialDeleteAccountVerifyCode,
+        name: 'socialDeleteAccountVerifyCode',
         builder: (context, state) {
           final extra = state.extra;
-          if (extra is Map<String, dynamic>) {
-            return SocialDeactivateAccountOtpPage(
-              phoneNumber: extra['phoneNumber'] as String? ?? '',
-              countryCode: extra['countryCode'] as String? ?? '+1',
-              debugOtp: extra['debugOtp'] as String?,
-            );
-          }
-          return SocialDeactivateAccountOtpPage(
-            phoneNumber: extra is String ? extra : '',
+          final map = extra is Map ? extra : const {};
+          return SocialDeleteAccountVerifyCodePage(
+            reasonKey: map['reasonKey'] as String? ?? '',
+            maskedEmail: map['maskedEmail'] as String? ?? '',
           );
         },
       ),
       GoRoute(
-        path: AppRoutes.socialDeactivateAccountReason,
-        name: 'socialDeactivateAccountReason',
-        builder: (context, state) {
-          final phoneNumber = state.extra as String? ?? '';
-          return SocialDeactivateAccountReasonPage(phoneNumber: phoneNumber);
-        },
+        path: AppRoutes.socialDeleteAccountConfirm,
+        name: 'socialDeleteAccountConfirm',
+        builder: (context, state) => const SocialDeleteAccountConfirmPage(),
       ),
       GoRoute(
         path: AppRoutes.socialDeactivateAccountConfirm,
         name: 'socialDeactivateAccountConfirm',
-        builder: (context, state) {
-          final extra = state.extra;
-          if (extra is DeactivateConfirmExtra) {
-            return SocialDeactivateAccountConfirmPage(
-              phoneNumber: extra.phoneNumber,
-              deactivateExtra: extra,
-            );
-          }
-          return SocialDeactivateAccountConfirmPage(
-            phoneNumber: extra is String ? extra : '',
-          );
-        },
+        builder: (context, state) => const SocialDeactivateAccountConfirmPage(),
       ),
       GoRoute(
         path: AppRoutes.socialChangePhoneNumber,
@@ -1877,9 +1880,7 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.referralContactSupport,
         name: 'referralContactSupport',
-        builder: (context, state) {
-          return const NewContactSupportPage();
-        },
+        builder: (context, state) => const ContactSupportPage(),
       ),
       GoRoute(
         path: AppRoutes.faq,

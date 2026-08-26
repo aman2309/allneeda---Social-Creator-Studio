@@ -28,6 +28,7 @@ import 'package:mr_amani_customer_app/features/social_profile/presentation/provi
 import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'core/presentation/providers/services_drawer_provider.dart';
 import 'core/presentation/providers/theme_provider.dart';
+import 'package:mr_amani_customer_app/features/profile_settings/presentation/providers/locale_provider.dart';
 import 'core/themes/app_theme.dart';
 import 'core/utils/upload_notification_service.dart';
 import 'features/chat/presentation/providers/chat_provider.dart';
@@ -252,6 +253,7 @@ class MyApp extends StatelessWidget {
         return MultiProvider(
           providers: [
             ChangeNotifierProvider(create: (_) => ThemeProvider()),
+            ChangeNotifierProvider(create: (_) => di.sl<LocaleProvider>()),
             ChangeNotifierProvider(create: (_) => di.sl<ProfileProvider>()),
             ChangeNotifierProvider(
               create: (_) => di.sl<ChangeDobIdFlowProvider>(),
@@ -285,14 +287,15 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => ChallengePreviewController()),
             ChangeNotifierProvider(create: (_) => TemplateController()),
           ],
-          child: Consumer<ThemeProvider>(
-            builder: (context, themeProvider, _) {
+          child: Consumer2<ThemeProvider, LocaleProvider>(
+            builder: (context, themeProvider, localeProvider, _) {
               return MaterialApp.router(
                 title: 'Mr. Amani',
                 debugShowCheckedModeBanner: false,
                 theme: AppTheme.lightTheme,
                 darkTheme: AppTheme.darkTheme,
                 themeMode: themeProvider.themeMode,
+                locale: localeProvider.appLocale,
                 localizationsDelegates: [
                   AppLocalizations.delegate,
                   GlobalMaterialLocalizations.delegate,

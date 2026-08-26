@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mr_amani_customer_app/core/download/live_recording_download_service.dart';
+import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/features/live/domain/entities/live_session_summary_data.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/providers/social_media_live_provider.dart';
 import 'package:mr_amani_customer_app/features/live/presentation/widgets/bottom_sheets/share/live_share_bottom_sheet.dart';
@@ -35,19 +36,37 @@ class _LiveSummaryPageState extends State<LiveSummaryPage> {
 
   Future<void> _handleDownload() async {
     final provider = context.read<SocialMediaLiveProvider>();
-    final liveId = provider.liveSummary?.liveId ?? widget.data.liveId;
+    final summary = provider.liveSummary ?? widget.data;
+    final liveId = summary.liveId.isNotEmpty
+        ? summary.liveId
+        : widget.data.liveId;
     final downloadUrl = await provider.fetchLiveDownloadUrl(liveId);
 
     if (!mounted) return;
 
     if (downloadUrl == null || downloadUrl.isEmpty) {
+      AppSnackbar.showError(
+        'Live recording is not available yet. Please try again in a moment.',
+      );
       return;
     }
 
     await LiveRecordingDownloadService.download(
       context: context,
       remoteUrl: downloadUrl,
+      liveId: liveId,
+      viewCount: summary.totalViews,
+      durationSeconds: _durationToSeconds(summary.duration),
     );
+  }
+
+  int? _durationToSeconds(String raw) {
+    final parts = raw.split(':');
+    if (parts.length != 3) return null;
+    final hours = int.tryParse(parts[0]) ?? 0;
+    final minutes = int.tryParse(parts[1]) ?? 0;
+    final seconds = int.tryParse(parts[2]) ?? 0;
+    return hours * 3600 + minutes * 60 + seconds;
   }
 
   Future<void> _handleShare() async {

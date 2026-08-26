@@ -11,13 +11,14 @@ import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/features/social_profile/presentation/widgets/profile_visibility_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/localization/app_localizations.dart';
-import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/constants/toast_messages.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
+import 'package:mr_amani_customer_app/core/utils/url_util.dart';
 import 'package:mr_amani_customer_app/core/utils/validators.dart';
 import 'package:mr_amani_customer_app/core/navigation/app_routes.dart';
 import 'package:mr_amani_customer_app/core/widgets/inputs/app_phone_field.dart';
+import 'package:mr_amani_customer_app/core/widgets/system/transparent_status_bar.dart';
 import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/profile_provider.dart';
 import 'package:mr_amani_customer_app/features/file_upload/domain/usecases/upload_file.dart';
 import 'package:mr_amani_customer_app/features/hobby/presentation/providers/hobby_provider.dart';
@@ -27,11 +28,40 @@ import 'package:mr_amani_customer_app/core/widgets/loaders/themed_loader.dart';
 IconData _visibilityIcon(ProfileFieldVisibility visibility) {
   switch (visibility) {
     case ProfileFieldVisibility.everyone:
-      return Icons.public;
+      return Icons.public_outlined;
     case ProfileFieldVisibility.friends:
-      return Icons.group;
+      return Icons.group_outlined;
     case ProfileFieldVisibility.onlyYou:
-      return Icons.lock;
+      return Icons.lock_outline;
+  }
+}
+
+/// The rounded-square privacy-icon button shown next to each field.
+class _VisibilityIconButton extends StatelessWidget {
+  const _VisibilityIconButton({required this.visibility, required this.onTap});
+
+  final ProfileFieldVisibility visibility;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 52.w,
+        height: 52.h,
+        decoration: BoxDecoration(
+          color: const Color(0xFF101010),
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        alignment: Alignment.center,
+        child: Icon(
+          _visibilityIcon(visibility),
+          size: 22.w,
+          color: Colors.white,
+        ),
+      ),
+    );
   }
 }
 
@@ -173,17 +203,11 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
       }
     }
 
-    // Set profile image only if it's not the default placeholder asset
-    const defaultProfileAsset =
-        'assets/images/profile/profile_abhishek_raj.webp';
-    final providerImagePath = profileProvider.profileImagePath;
-
-    if (providerImagePath.isNotEmpty &&
-        providerImagePath != defaultProfileAsset) {
-      _profileImageUrl = providerImagePath;
-    } else {
-      _profileImageUrl = null;
-    }
+    // Read the photo straight from the backend profile, not the resolved
+    // display value (which can lag or reflect a different selected profile
+    // page) — this is what keeps the picture in sync with the server.
+    final fixedUrl = UrlUtil.fixDigitalOceanUrl(userProfile?.userImage);
+    _profileImageUrl = fixedUrl.isNotEmpty ? fixedUrl : null;
 
     setState(() {
       _isLoading = false;
@@ -202,9 +226,8 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
     ValueChanged<ProfileFieldVisibility> onChanged,
     ProfileFieldVisibility initial,
   ) async {
-    final result = await ProfileVisibilityBottomSheet.show(
+    final result = await showProfileVisibilityBottomSheet(
       context,
-      fieldLabel: fieldLabel,
       initialVisibility: initial,
     );
     if (result != null) onChanged(result);
@@ -230,395 +253,386 @@ class _SocialProfileEditPageState extends State<SocialProfileEditPage> {
     final title =
         localizations.translate('socialProfileEditTitle') ?? 'Edit Profile';
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF111111),
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            _Header(title: title),
-            Expanded(
-              child: _isLoading
-                  ? const Center(child: ThemedLoader())
-                  : SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 20.w,
-                        vertical: 16.h,
-                      ),
-                      child: Center(
-                        child: Container(
-                          width: 350.w,
-                          padding: EdgeInsets.symmetric(horizontal: 10.w),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
-                            borderRadius: BorderRadius.circular(14.r),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SizedBox(height: 16.h),
-                              _ProfilePictureSection(
-                                imagePath: _profileImageUrl,
-                                profileImageUrl: _profileImageUrl,
-                                selectedImageFile: _selectedImageFile,
-                                onTap: _pickProfileImage,
-                              ),
-                              SizedBox(height: 24.h),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: _PlainFormField(
-                                      label: 'First name',
-                                      controller: _firstNameController,
-                                    ),
-                                  ),
-                                  SizedBox(width: 12.w),
-                                  Expanded(
-                                    child: _PlainFormField(
-                                      label: 'Last name',
-                                      controller: _lastNameController,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: 24.h),
-                              _FormFieldWithPolicy(
-                                label: 'DOB',
-                                controller: _dobController,
-                                readOnly: true,
-                                policyVisibility: _dobPolicy,
-                                onPolicyTap: () => _showPolicySheet(
-                                  'Date of birth',
-                                  (v) => setState(() => _dobPolicy = v),
-                                  _dobPolicy,
+    return TransparentStatusBar(
+      child: Scaffold(
+        backgroundColor: const Color(0xFF000000),
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _Header(title: title),
+              Expanded(
+                child: _isLoading
+                    ? const Center(child: ThemedLoader())
+                    : SingleChildScrollView(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20.w,
+                          vertical: 16.h,
+                        ),
+                        child: Center(
+                          child: Container(
+                            width: 350.w,
+                            padding: EdgeInsets.symmetric(horizontal: 10.w),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(height: 16.h),
+                                _ProfilePictureSection(
+                                  imagePath: _profileImageUrl,
+                                  profileImageUrl: _profileImageUrl,
+                                  selectedImageFile: _selectedImageFile,
+                                  onTap: _pickProfileImage,
                                 ),
-                              ),
-                              SizedBox(height: 6.h),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: GestureDetector(
-                                  onTap: () =>
+                                SizedBox(height: 24.h),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: _PlainFormField(
+                                        label: 'First name',
+                                        controller: _firstNameController,
+                                      ),
+                                    ),
+                                    SizedBox(width: 12.w),
+                                    Expanded(
+                                      child: _PlainFormField(
+                                        label: 'Last name',
+                                        controller: _lastNameController,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(height: 24.h),
+                                _FormFieldWithPolicy(
+                                  label: 'Date of birth',
+                                  controller: _dobController,
+                                  readOnly: true,
+                                  hintText: 'Select your date of birth',
+                                  onFieldTap: () =>
                                       context.push(AppRoutes.socialChangeDob),
-                                  child: Text(
-                                    'Change date of birth',
-                                    style: AppTypography.bodyMedium.copyWith(
-                                      fontSize: 11.sp,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w400,
-                                      decoration: TextDecoration.underline,
-                                    ),
+                                  policyVisibility: _dobPolicy,
+                                  onPolicyTap: () => _showPolicySheet(
+                                    'Date of birth',
+                                    (v) => setState(() => _dobPolicy = v),
+                                    _dobPolicy,
                                   ),
                                 ),
-                              ),
-                              SizedBox(height: 24.h),
-                              _BioFormFieldWithPolicy(
-                                label: 'Bio',
-                                controller: _bioController,
-                                maxLength: 80,
-                                policyVisibility: _bioPolicy,
-                                onPolicyTap: () => _showPolicySheet(
-                                  'Bio',
-                                  (v) => setState(() => _bioPolicy = v),
-                                  _bioPolicy,
-                                ),
-                              ),
-                              SizedBox(height: 24.h),
-                              _FormFieldWithPolicy(
-                                label: 'Email',
-                                controller: _emailController,
-                                keyboardType: TextInputType.emailAddress,
-                                policyVisibility: _emailPolicy,
-                                onPolicyTap: () => _showPolicySheet(
-                                  'Email',
-                                  (v) => setState(() => _emailPolicy = v),
-                                  _emailPolicy,
-                                ),
-                              ),
-                              SizedBox(height: 24.h),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: AppPhoneField(
-                                      label: 'Phone number',
-                                      controller: _phoneController,
-                                      initialCountryCode: _selectedCountryCode,
-                                      onCountryCodeChanged: (code) {
-                                        setState(
-                                          () => _selectedCountryCode = code,
-                                        );
-                                      },
+                                SizedBox(height: 24.h),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: AppPhoneField(
+                                        label: 'Phone number',
+                                        controller: _phoneController,
+                                        height: 52.h,
+                                        initialCountryCode:
+                                            _selectedCountryCode,
+                                        onCountryCodeChanged: (code) {
+                                          setState(
+                                            () => _selectedCountryCode = code,
+                                          );
+                                        },
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(width: 8.w),
-                                  GestureDetector(
-                                    onTap: () => _showPolicySheet(
-                                      'Phone number',
-                                      (v) => setState(() => _phoneNoPolicy = v),
-                                      _phoneNoPolicy,
-                                    ),
-                                    child: Padding(
-                                      padding: EdgeInsets.only(top: 32.h),
-                                      child: Icon(
-                                        _visibilityIcon(_phoneNoPolicy),
-                                        size: 20.w,
-                                        color: Colors.white.withValues(
-                                          alpha: 0.8,
+                                    SizedBox(width: 12.w),
+                                    Padding(
+                                      padding: EdgeInsets.only(top: 22.h),
+                                      child: _VisibilityIconButton(
+                                        visibility: _phoneNoPolicy,
+                                        onTap: () => _showPolicySheet(
+                                          'Phone number',
+                                          (v) => setState(
+                                            () => _phoneNoPolicy = v,
+                                          ),
+                                          _phoneNoPolicy,
                                         ),
                                       ),
                                     ),
+                                  ],
+                                ),
+                                SizedBox(height: 24.h),
+                                _FormFieldWithPolicy(
+                                  label: 'Email',
+                                  controller: _emailController,
+                                  keyboardType: TextInputType.emailAddress,
+                                  hintText: 'Enter your email address',
+                                  policyVisibility: _emailPolicy,
+                                  onPolicyTap: () => _showPolicySheet(
+                                    'Email',
+                                    (v) => setState(() => _emailPolicy = v),
+                                    _emailPolicy,
                                   ),
-                                ],
-                              ),
-                              SizedBox(height: 24.h),
-                              _FormFieldWithPolicy(
-                                label: 'Address',
-                                controller: _addressController,
-                                policyVisibility: _addressPolicy,
-                                onPolicyTap: () => _showPolicySheet(
-                                  'Address',
-                                  (v) => setState(() => _addressPolicy = v),
-                                  _addressPolicy,
                                 ),
-                              ),
-                              SizedBox(height: 24.h),
-                              _PersonTypeDropdownField(
-                                selectedValue: _selectedPersonType,
-                                options: _personTypeOptions,
-                                onChanged: (value) {
-                                  setState(() => _selectedPersonType = value);
-                                },
-                                policyVisibility: _personTypePolicy,
-                                onPolicyTap: () => _showPolicySheet(
-                                  'Person type',
-                                  (v) => setState(() => _personTypePolicy = v),
-                                  _personTypePolicy,
+                                SizedBox(height: 24.h),
+                                _BioFormFieldWithPolicy(
+                                  label: 'Bio',
+                                  controller: _bioController,
+                                  maxLength: 80,
+                                  hintText: 'Tell us a little about yourself',
+                                  policyVisibility: _bioPolicy,
+                                  onPolicyTap: () => _showPolicySheet(
+                                    'Bio',
+                                    (v) => setState(() => _bioPolicy = v),
+                                    _bioPolicy,
+                                  ),
                                 ),
-                              ),
-                              SizedBox(height: 24.h),
-                              _HobbySectionWithPolicy(
-                                searchController: _hobbySearchController,
-                                selectedHobbies: _selectedHobbies,
-                                policyVisibility: _hobbyPolicy,
-                                onPolicyTap: () => _showPolicySheet(
-                                  'Hobby',
-                                  (v) => setState(() => _hobbyPolicy = v),
-                                  _hobbyPolicy,
+                                SizedBox(height: 24.h),
+                                _FormFieldWithPolicy(
+                                  label: 'Address',
+                                  controller: _addressController,
+                                  hintText: 'Enter your address',
+                                  policyVisibility: _addressPolicy,
+                                  onPolicyTap: () => _showPolicySheet(
+                                    'Address',
+                                    (v) => setState(() => _addressPolicy = v),
+                                    _addressPolicy,
+                                  ),
                                 ),
-                                onAddHobby: (hobby) {
-                                  setState(() {
-                                    if (!_selectedHobbies.contains(hobby)) {
-                                      _selectedHobbies.add(hobby);
-                                    }
-                                    _hobbySearchController.clear();
-                                  });
-                                },
-                                onRemoveHobby: (hobby) {
-                                  setState(() {
-                                    _selectedHobbies.remove(hobby);
-                                  });
-                                },
-                              ),
-                              SizedBox(height: 24.h),
-                              _SaveButton(
-                                isLoading: _isSaving,
-                                onTap: _isSaving
-                                    ? null
-                                    : () async {
-                                        if (!mounted) return;
+                                SizedBox(height: 24.h),
+                                _PersonTypeDropdownField(
+                                  selectedValue: _selectedPersonType,
+                                  options: _personTypeOptions,
+                                  onChanged: (value) {
+                                    setState(() => _selectedPersonType = value);
+                                  },
+                                  policyVisibility: _personTypePolicy,
+                                  onPolicyTap: () => _showPolicySheet(
+                                    'Person type',
+                                    (v) =>
+                                        setState(() => _personTypePolicy = v),
+                                    _personTypePolicy,
+                                  ),
+                                ),
+                                SizedBox(height: 24.h),
+                                _HobbySectionWithPolicy(
+                                  searchController: _hobbySearchController,
+                                  selectedHobbies: _selectedHobbies,
+                                  policyVisibility: _hobbyPolicy,
+                                  onPolicyTap: () => _showPolicySheet(
+                                    'Hobby',
+                                    (v) => setState(() => _hobbyPolicy = v),
+                                    _hobbyPolicy,
+                                  ),
+                                  onAddHobby: (hobby) {
+                                    setState(() {
+                                      if (!_selectedHobbies.contains(hobby)) {
+                                        _selectedHobbies.add(hobby);
+                                      }
+                                      _hobbySearchController.clear();
+                                    });
+                                  },
+                                  onRemoveHobby: (hobby) {
+                                    setState(() {
+                                      _selectedHobbies.remove(hobby);
+                                    });
+                                  },
+                                ),
+                                SizedBox(height: 24.h),
+                                _SaveButton(
+                                  isLoading: _isSaving,
+                                  onTap: _isSaving
+                                      ? null
+                                      : () async {
+                                          if (!mounted) return;
 
-                                        // Validate before save
-                                        final firstName = _firstNameController
-                                            .text
-                                            .trim();
-                                        final lastName = _lastNameController
-                                            .text
-                                            .trim();
-                                        if (firstName.isEmpty) {
-                                          AppSnackbar.showError(
-                                            'First name is required',
-                                            context: context,
-                                          );
-                                          return;
-                                        }
-                                        final email = _emailController.text
-                                            .trim();
-                                        if (email.isNotEmpty) {
-                                          final emailError =
-                                              Validators.validateEmail(email);
-                                          if (emailError != null) {
+                                          // Validate before save
+                                          final firstName = _firstNameController
+                                              .text
+                                              .trim();
+                                          final lastName = _lastNameController
+                                              .text
+                                              .trim();
+                                          if (firstName.isEmpty) {
                                             AppSnackbar.showError(
-                                              emailError,
+                                              'First name is required',
                                               context: context,
                                             );
                                             return;
                                           }
-                                        }
-
-                                        final phone = _phoneController.text
-                                            .replaceAll(' ', '')
-                                            .replaceAll('-', '')
-                                            .replaceAll('(', '')
-                                            .replaceAll(')', '');
-                                        if (phone.isNotEmpty) {
-                                          final phoneError =
-                                              Validators.validateOptionalPhone(
-                                                phone,
+                                          final email = _emailController.text
+                                              .trim();
+                                          if (email.isNotEmpty) {
+                                            final emailError =
+                                                Validators.validateEmail(email);
+                                            if (emailError != null) {
+                                              AppSnackbar.showError(
+                                                emailError,
+                                                context: context,
                                               );
-                                          if (phoneError != null) {
-                                            AppSnackbar.showError(
-                                              phoneError,
-                                              context: context,
-                                            );
-                                            return;
+                                              return;
+                                            }
                                           }
-                                        }
 
-                                        setState(() {
-                                          _isSaving = true;
-                                        });
-
-                                        final profileProvider =
-                                            Provider.of<ProfileProvider>(
-                                              context,
-                                              listen: false,
-                                            );
-                                        final selectedImageFile =
-                                            _selectedImageFile;
-
-                                        try {
-                                          var imageUrl = _profileImageUrl;
-                                          if (selectedImageFile != null) {
-                                            final uploadResult =
-                                                await _uploadFile(
-                                                  selectedImageFile.path,
+                                          final phone = _phoneController.text
+                                              .replaceAll(' ', '')
+                                              .replaceAll('-', '')
+                                              .replaceAll('(', '')
+                                              .replaceAll(')', '');
+                                          if (phone.isNotEmpty) {
+                                            final phoneError =
+                                                Validators.validateOptionalPhone(
+                                                  phone,
                                                 );
-                                            final uploadedFile = uploadResult
-                                                .fold(
-                                                  (failure) => null,
-                                                  (file) => file,
+                                            if (phoneError != null) {
+                                              AppSnackbar.showError(
+                                                phoneError,
+                                                context: context,
+                                              );
+                                              return;
+                                            }
+                                          }
+
+                                          setState(() {
+                                            _isSaving = true;
+                                          });
+
+                                          final profileProvider =
+                                              Provider.of<ProfileProvider>(
+                                                context,
+                                                listen: false,
+                                              );
+                                          final selectedImageFile =
+                                              _selectedImageFile;
+
+                                          try {
+                                            var imageUrl = _profileImageUrl;
+                                            if (selectedImageFile != null) {
+                                              final uploadResult =
+                                                  await _uploadFile(
+                                                    selectedImageFile.path,
+                                                  );
+                                              final uploadedFile = uploadResult
+                                                  .fold(
+                                                    (failure) => null,
+                                                    (file) => file,
+                                                  );
+                                              if (!context.mounted) return;
+                                              if (uploadedFile == null) {
+                                                setState(() {
+                                                  _isSaving = false;
+                                                });
+                                                AppSnackbar.showError(
+                                                  ToastMessages.uploadError,
+                                                  context: context,
                                                 );
+                                                return;
+                                              }
+                                              imageUrl =
+                                                  uploadedFile
+                                                      .location
+                                                      .isNotEmpty
+                                                  ? uploadedFile.location
+                                                  : uploadedFile.url;
+                                              if (imageUrl.isEmpty) {
+                                                setState(() {
+                                                  _isSaving = false;
+                                                });
+                                                AppSnackbar.showError(
+                                                  ToastMessages.uploadError,
+                                                  context: context,
+                                                );
+                                                return;
+                                              }
+                                            }
+
+                                            final dobToSend = _parseDob();
+                                            final success = await profileProvider
+                                                .updateProfile(
+                                                  firstName: firstName,
+                                                  lastName: lastName,
+                                                  phoneNo: phone,
+                                                  dob: dobToSend,
+                                                  bio: _bioController.text
+                                                      .trim(),
+                                                  email: email,
+                                                  address: _addressController
+                                                      .text
+                                                      .trim(),
+                                                  hobbies: _selectedHobbies,
+                                                  personType:
+                                                      _selectedPersonType,
+                                                  userImage: imageUrl,
+                                                  firstNamePolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _firstNamePolicy,
+                                                      ),
+                                                  lastNamePolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _firstNamePolicy,
+                                                      ),
+                                                  phoneNoPolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _phoneNoPolicy,
+                                                      ),
+                                                  dobPolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _dobPolicy,
+                                                      ),
+                                                  emailPolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _emailPolicy,
+                                                      ),
+                                                  addressPolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _addressPolicy,
+                                                      ),
+                                                  hobbyPolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _hobbyPolicy,
+                                                      ),
+                                                  bioPolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _bioPolicy,
+                                                      ),
+                                                  personTypePolicies:
+                                                      profileVisibilityToPolicy(
+                                                        _personTypePolicy,
+                                                      ),
+                                                );
+
                                             if (!context.mounted) return;
-                                            if (uploadedFile == null) {
-                                              setState(() {
-                                                _isSaving = false;
-                                              });
-                                              AppSnackbar.showError(
-                                                ToastMessages.uploadError,
-                                                context: context,
-                                              );
-                                              return;
-                                            }
-                                            imageUrl =
-                                                uploadedFile.location.isNotEmpty
-                                                ? uploadedFile.location
-                                                : uploadedFile.url;
-                                            if (imageUrl.isEmpty) {
-                                              setState(() {
-                                                _isSaving = false;
-                                              });
-                                              AppSnackbar.showError(
-                                                ToastMessages.uploadError,
-                                                context: context,
-                                              );
-                                              return;
-                                            }
-                                          }
-
-                                          final dobToSend = _parseDob();
-                                          final success = await profileProvider
-                                              .updateProfile(
-                                                firstName: firstName,
-                                                lastName: lastName,
-                                                phoneNo: phone,
-                                                dob: dobToSend,
-                                                bio: _bioController.text.trim(),
-                                                email: email,
-                                                address: _addressController.text
-                                                    .trim(),
-                                                hobbies: _selectedHobbies,
-                                                personType: _selectedPersonType,
-                                                userImage: imageUrl,
-                                                firstNamePolicies:
-                                                    profileVisibilityToPolicy(
-                                                      _firstNamePolicy,
-                                                    ),
-                                                lastNamePolicies:
-                                                    profileVisibilityToPolicy(
-                                                      _firstNamePolicy,
-                                                    ),
-                                                phoneNoPolicies:
-                                                    profileVisibilityToPolicy(
-                                                      _phoneNoPolicy,
-                                                    ),
-                                                dobPolicies:
-                                                    profileVisibilityToPolicy(
-                                                      _dobPolicy,
-                                                    ),
-                                                emailPolicies:
-                                                    profileVisibilityToPolicy(
-                                                      _emailPolicy,
-                                                    ),
-                                                addressPolicies:
-                                                    profileVisibilityToPolicy(
-                                                      _addressPolicy,
-                                                    ),
-                                                hobbyPolicies:
-                                                    profileVisibilityToPolicy(
-                                                      _hobbyPolicy,
-                                                    ),
-                                                bioPolicies:
-                                                    profileVisibilityToPolicy(
-                                                      _bioPolicy,
-                                                    ),
-                                                personTypePolicies:
-                                                    profileVisibilityToPolicy(
-                                                      _personTypePolicy,
-                                                    ),
-                                              );
-
-                                          if (!context.mounted) return;
-                                          setState(() {
-                                            _isSaving = false;
+                                            setState(() {
+                                              _isSaving = false;
+                                              if (success) {
+                                                _profileImageUrl = imageUrl;
+                                                _selectedImageFile = null;
+                                              }
+                                            });
                                             if (success) {
-                                              _profileImageUrl = imageUrl;
-                                              _selectedImageFile = null;
+                                              AppSnackbar.showSuccess(
+                                                ToastMessages.profileUpdated,
+                                                context: context,
+                                              );
+                                              context.pop();
+                                            } else {
+                                              AppSnackbar.showError(
+                                                profileProvider.errorMessage ??
+                                                    ToastMessages.genericError,
+                                                context: context,
+                                              );
                                             }
-                                          });
-                                          if (success) {
-                                            AppSnackbar.showSuccess(
-                                              ToastMessages.profileUpdated,
-                                              context: context,
-                                            );
-                                            context.pop();
-                                          } else {
+                                          } catch (e) {
+                                            if (!context.mounted) return;
+                                            setState(() {
+                                              _isSaving = false;
+                                            });
                                             AppSnackbar.showError(
-                                              profileProvider.errorMessage ??
-                                                  ToastMessages.genericError,
+                                              ToastMessages.genericError,
                                               context: context,
                                             );
                                           }
-                                        } catch (e) {
-                                          if (!context.mounted) return;
-                                          setState(() {
-                                            _isSaving = false;
-                                          });
-                                          AppSnackbar.showError(
-                                            ToastMessages.genericError,
-                                            context: context,
-                                          );
-                                        }
-                                      },
-                              ),
-                              SizedBox(height: 16.h),
-                            ],
+                                        },
+                                ),
+                                SizedBox(height: 16.h),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -686,47 +700,52 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 0),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () {
-              try {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go(AppRoutes.dashboard);
-                }
-              } catch (_) {
-                context.go(AppRoutes.dashboard);
-              }
-            },
-            child: Container(
-              height: 40.w,
-              width: 40.w,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.25),
-                borderRadius: BorderRadius.circular(1000.r),
-              ),
-              child: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: Colors.white,
-                size: 18.w,
-              ),
+    return Column(
+      children: [
+        SizedBox(height: 8.h),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
+          child: SizedBox(
+            height: 32.w,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: GestureDetector(
+                    onTap: () {
+                      try {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go(AppRoutes.dashboard);
+                        }
+                      } catch (_) {
+                        context.go(AppRoutes.dashboard);
+                      }
+                    },
+                    child: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: Colors.white,
+                      size: 20.w,
+                    ),
+                  ),
+                ),
+                Text(
+                  title,
+                  style: AppTypography.h5.copyWith(
+                    fontSize: 18.sp,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
             ),
           ),
-          SizedBox(width: 10.w),
-          Text(
-            title,
-            style: AppTypography.h5.copyWith(
-              fontSize: 18.sp,
-              color: Colors.white,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
+        ),
+        SizedBox(height: 16.h),
+        Divider(height: 1.h, color: Colors.white.withValues(alpha: 0.1)),
+      ],
     );
   }
 }
@@ -758,10 +777,9 @@ class _ProfilePictureSection extends StatelessWidget {
           Container(
             width: 111.w,
             height: 111.w,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFFFC00D), width: 2.w),
             ),
             child: ClipOval(
               child: selectedImageFile != null
@@ -804,20 +822,15 @@ class _ProfilePictureSection extends StatelessWidget {
               child: Container(
                 width: 36.w,
                 height: 36.w,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      AppColors.dashboardPink,
-                      AppColors.dashboardOrange,
-                    ],
-                  ),
+                decoration: const BoxDecoration(
+                  color: Colors.black,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFFFFC00D),
-                    width: 2.w,
-                  ),
                 ),
-                child: Icon(Icons.camera_alt, size: 20.w, color: Colors.white),
+                child: Icon(
+                  Icons.camera_alt_outlined,
+                  size: 18.w,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),
@@ -849,6 +862,8 @@ class _FormFieldWithPolicy extends StatelessWidget {
     required this.controller,
     this.readOnly = false,
     this.keyboardType,
+    this.onFieldTap,
+    this.hintText,
     required this.policyVisibility,
     required this.onPolicyTap,
   });
@@ -857,6 +872,11 @@ class _FormFieldWithPolicy extends StatelessWidget {
   final TextEditingController controller;
   final bool readOnly;
   final TextInputType? keyboardType;
+  final String? hintText;
+
+  /// When set, taps anywhere on the field open this instead of editing
+  /// inline (used for Date of birth, which has its own change flow).
+  final VoidCallback? onFieldTap;
   final ProfileFieldVisibility policyVisibility;
   final VoidCallback onPolicyTap;
 
@@ -878,48 +898,50 @@ class _FormFieldWithPolicy extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Container(
-                height: 42.h,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.11),
-                  borderRadius: BorderRadius.circular(14.r),
-                ),
-                child: TextField(
-                  enabled: !readOnly,
-                  controller: controller,
-                  readOnly: readOnly,
-                  keyboardType: keyboardType,
-                  maxLines: 1,
-                  textAlign: TextAlign.start,
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontSize: 12.sp,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+              child: GestureDetector(
+                onTap: onFieldTap,
+                child: Container(
+                  height: 52.h,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF101010),
+                    borderRadius: BorderRadius.circular(16.r),
                   ),
-                  decoration: InputDecoration(
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 17.w,
-                      vertical: 12.h,
+                  child: TextField(
+                    enabled: !readOnly,
+                    controller: controller,
+                    readOnly: readOnly,
+                    keyboardType: keyboardType,
+                    maxLines: 1,
+                    textAlign: TextAlign.start,
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontSize: 12.sp,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
                     ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
+                    decoration: InputDecoration(
+                      hintText: hintText,
+                      hintStyle: AppTypography.bodyMedium.copyWith(
+                        fontSize: 12.sp,
+                        color: Colors.white.withValues(alpha: 0.4),
+                        fontWeight: FontWeight.w500,
+                      ),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 20.w,
+                        vertical: 12.h,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                    ),
                   ),
                 ),
               ),
             ),
-            SizedBox(width: 8.w),
-            GestureDetector(
+            SizedBox(width: 12.w),
+            _VisibilityIconButton(
+              visibility: policyVisibility,
               onTap: onPolicyTap,
-              child: Padding(
-                padding: EdgeInsets.only(top: 11.h),
-                child: Icon(
-                  _visibilityIcon(policyVisibility),
-                  size: 20.w,
-                  color: Colors.white.withValues(alpha: 0.8),
-                ),
-              ),
             ),
           ],
         ),
@@ -951,10 +973,10 @@ class _PlainFormField extends StatelessWidget {
         ),
         SizedBox(height: 5.h),
         Container(
-          height: 42.h,
+          height: 52.h,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.11),
-            borderRadius: BorderRadius.circular(14.r),
+            color: const Color(0xFF101010),
+            borderRadius: BorderRadius.circular(16.r),
           ),
           child: TextField(
             controller: controller,
@@ -967,7 +989,7 @@ class _PlainFormField extends StatelessWidget {
             ),
             decoration: InputDecoration(
               contentPadding: EdgeInsets.symmetric(
-                horizontal: 17.w,
+                horizontal: 20.w,
                 vertical: 12.h,
               ),
               border: InputBorder.none,
@@ -987,6 +1009,7 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
     required this.label,
     required this.controller,
     this.maxLength = 80,
+    this.hintText,
     required this.policyVisibility,
     required this.onPolicyTap,
   });
@@ -994,6 +1017,7 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
   final String label;
   final TextEditingController controller;
   final int maxLength;
+  final String? hintText;
   final ProfileFieldVisibility policyVisibility;
   final VoidCallback onPolicyTap;
 
@@ -1017,8 +1041,8 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.11),
-                  borderRadius: BorderRadius.circular(14.r),
+                  color: const Color(0xFF101010),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: TextField(
                   controller: controller,
@@ -1031,8 +1055,14 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                   decoration: InputDecoration(
+                    hintText: hintText,
+                    hintStyle: AppTypography.bodyMedium.copyWith(
+                      fontSize: 12.sp,
+                      color: Colors.white.withValues(alpha: 0.4),
+                      fontWeight: FontWeight.w500,
+                    ),
                     contentPadding: EdgeInsets.symmetric(
-                      horizontal: 17.w,
+                      horizontal: 20.w,
                       vertical: 12.h,
                     ),
                     border: InputBorder.none,
@@ -1047,17 +1077,10 @@ class _BioFormFieldWithPolicy extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(width: 8.w),
-            GestureDetector(
+            SizedBox(width: 12.w),
+            _VisibilityIconButton(
+              visibility: policyVisibility,
               onTap: onPolicyTap,
-              child: Padding(
-                padding: EdgeInsets.only(top: 11.h),
-                child: Icon(
-                  _visibilityIcon(policyVisibility),
-                  size: 20.w,
-                  color: Colors.white.withValues(alpha: 0.8),
-                ),
-              ),
             ),
           ],
         ),
@@ -1098,7 +1121,7 @@ class _PersonTypeDropdownFieldState extends State<_PersonTypeDropdownField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Person Type',
+          'Person type',
           style: AppTypography.bodySmall.copyWith(
             fontSize: 13.sp,
             color: Colors.white,
@@ -1112,8 +1135,8 @@ class _PersonTypeDropdownFieldState extends State<_PersonTypeDropdownField> {
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.11),
-                  borderRadius: BorderRadius.circular(14.r),
+                  color: const Color(0xFF101010),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: Column(
                   children: [
@@ -1121,7 +1144,7 @@ class _PersonTypeDropdownFieldState extends State<_PersonTypeDropdownField> {
                       onTap: () => setState(() => _isOpen = !_isOpen),
                       child: Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 17.w,
+                          horizontal: 20.w,
                           vertical: 12.h,
                         ),
                         child: Row(
@@ -1163,7 +1186,7 @@ class _PersonTypeDropdownFieldState extends State<_PersonTypeDropdownField> {
                           child: Container(
                             width: double.infinity,
                             padding: EdgeInsets.symmetric(
-                              horizontal: 17.w,
+                              horizontal: 20.w,
                               vertical: 12.h,
                             ),
                             child: Text(
@@ -1181,17 +1204,10 @@ class _PersonTypeDropdownFieldState extends State<_PersonTypeDropdownField> {
                 ),
               ),
             ),
-            SizedBox(width: 8.w),
-            GestureDetector(
+            SizedBox(width: 12.w),
+            _VisibilityIconButton(
+              visibility: widget.policyVisibility,
               onTap: widget.onPolicyTap,
-              child: Padding(
-                padding: EdgeInsets.only(top: 11.h),
-                child: Icon(
-                  _visibilityIcon(widget.policyVisibility),
-                  size: 20.w,
-                  color: Colors.white.withValues(alpha: 0.8),
-                ),
-              ),
             ),
           ],
         ),
@@ -1241,17 +1257,10 @@ class _HobbySectionWithPolicy extends StatelessWidget {
                 onRemoveHobby: onRemoveHobby,
               ),
             ),
-            SizedBox(width: 8.w),
-            GestureDetector(
+            SizedBox(width: 12.w),
+            _VisibilityIconButton(
+              visibility: policyVisibility,
               onTap: onPolicyTap,
-              child: Padding(
-                padding: EdgeInsets.only(top: 11.h),
-                child: Icon(
-                  _visibilityIcon(policyVisibility),
-                  size: 20.w,
-                  color: Colors.white.withValues(alpha: 0.8),
-                ),
-              ),
             ),
           ],
         ),
@@ -1279,8 +1288,8 @@ class _HobbySection extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(12.h),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.11),
-        borderRadius: BorderRadius.circular(14.r),
+        color: const Color(0xFF101010),
+        borderRadius: BorderRadius.circular(16.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1435,10 +1444,16 @@ class _SaveButton extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: onTap != null
               ? const LinearGradient(
-                  colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF299FF1),
+                    Color(0xFFB33BC2),
+                    Color(0xFFF9246B),
+                  ],
                 )
               : null,
-          color: onTap == null ? Colors.white.withValues(alpha: 0.3) : null,
+          color: onTap != null ? null : Colors.white.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(12.r),
         ),
         alignment: Alignment.center,

@@ -14,12 +14,22 @@ class ApiEndpoints {
   static const String sendOTP = '/api/users/sendOTP';
   static const String resendOtp = '/auth/api/v2/auth/resendOtp';
 
-  static const String deactivateAccountInfo = '/api/v2/user/deactivate/info';
+  static const String deactivateAccountInfo =
+      '/auth/api/v2/auth/deactivate/info';
+  static const String deactivateVerify = '/auth/api/v2/auth/deactivateVerify';
   static const String sendOtpForDeactivate =
       '/auth/api/v2/auth/sendOtpForDeactivate';
   static const String verifyOTPForDeactivate =
       '/auth/api/v2/auth/verifyOTPForDeactivate';
-  static const String deactivateVerify = '/auth/api/v2/auth/deactivateVerify';
+
+  static const String deleteAccountInfo =
+      '/auth/api/v2/auth/deleteAccount/info';
+  static const String deleteAccountSendOtp =
+      '/auth/api/v2/auth/deleteAccount/sendOtp';
+  static const String deleteAccountVerifyOtp =
+      '/auth/api/v2/auth/deleteAccount/verifyOtp';
+  static const String deleteAccountConfirm =
+      '/auth/api/v2/auth/deleteAccount/confirm';
 
   static const String userProfile = '/user/profile';
   static const String updateProfile = '/user/profile';
@@ -97,7 +107,7 @@ class ApiEndpoints {
       '/api/v2/user/ChangePassword/changePassword';
   static String getPeopleYouMayKnow(String userId) =>
       '/auth/api/v2/user/getPeopleYouMayKnow/$userId';
-  static const String getAllHobbies = '/user/auth/api/v2/Hobby/getAll';
+  static const String getAllHobbies = '/user/api/v2/Hobby/getAll';
 
   // =========================================================
   // Account Center

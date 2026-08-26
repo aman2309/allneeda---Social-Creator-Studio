@@ -802,83 +802,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<OtpResponse> sendOtpForDeactivate(
-    String phoneNo,
-    String countryCode,
-  ) async {
-    try {
-      final response = await _dioClient.post(
-        ApiEndpoints.sendOtpForDeactivate,
-        data: {'countryCode': countryCode, 'phoneNo': phoneNo},
-      );
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = response.data as Map<String, dynamic>;
-        return OtpResponseModel.fromJson(data);
-      } else {
-        throw ServerException(
-          'Failed to send OTP for deactivation',
-          statusCode: response.statusCode,
-        );
-      }
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.sendTimeout ||
-          e.type == DioExceptionType.receiveTimeout ||
-          e.type == DioExceptionType.connectionError) {
-        throw NetworkException(e.message ?? 'Network error occurred');
-      }
-      throw ServerException(
-        e.response?.data?['message'] as String? ??
-            e.message ??
-            'Server error occurred',
-        statusCode: e.response?.statusCode,
-      );
-    } catch (e) {
-      if (e is ServerException || e is NetworkException) {
-        rethrow;
-      }
-      throw ServerException(e.toString());
-    }
-  }
-
-  @override
-  Future<void> verifyOTPForDeactivate(String otp) async {
-    try {
-      final response = await _dioClient.post(
-        ApiEndpoints.verifyOTPForDeactivate,
-        data: {'otp': otp},
-      );
-
-      if (response.statusCode != 200 && response.statusCode != 201) {
-        throw ServerException(
-          'Failed to verify OTP for deactivation',
-          statusCode: response.statusCode,
-        );
-      }
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.sendTimeout ||
-          e.type == DioExceptionType.receiveTimeout ||
-          e.type == DioExceptionType.connectionError) {
-        throw NetworkException(e.message ?? 'Network error occurred');
-      }
-      throw ServerException(
-        e.response?.data?['message'] as String? ??
-            e.message ??
-            'Server error occurred',
-        statusCode: e.response?.statusCode,
-      );
-    } catch (e) {
-      if (e is ServerException || e is NetworkException) {
-        rethrow;
-      }
-      throw ServerException(e.toString());
-    }
-  }
-
-  @override
-  Future<void> deactivateVerify({
+  Future<Map<String, dynamic>> deactivateVerify({
     required String howCanWeImprove,
     required String timeFrame,
     required String reason,
@@ -893,9 +817,262 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         },
       );
 
-      if (response.statusCode != 200 && response.statusCode != 201) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final raw = response.data;
+        if (raw is Map<String, dynamic>) return raw;
+        if (raw is Map) return Map<String, dynamic>.from(raw);
+        return const {};
+      } else {
         throw ServerException(
           'Failed to deactivate account',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> sendOtpForDeactivate(
+    String phoneNo,
+    String countryCode,
+  ) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.sendOtpForDeactivate,
+        data: {'phoneNo': phoneNo, 'countryCode': countryCode},
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final raw = response.data;
+        if (raw is Map<String, dynamic>) return raw;
+        if (raw is Map) return Map<String, dynamic>.from(raw);
+        return const {};
+      } else {
+        throw ServerException(
+          'Failed to send verification code',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> verifyOTPForDeactivate(String otp) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.verifyOTPForDeactivate,
+        data: {'otp': otp},
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final raw = response.data;
+        if (raw is Map<String, dynamic>) return raw;
+        if (raw is Map) return Map<String, dynamic>.from(raw);
+        return const {};
+      } else {
+        throw ServerException(
+          'Failed to verify code',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> getDeleteAccountInfo() async {
+    try {
+      final response = await _dioClient.get(ApiEndpoints.deleteAccountInfo);
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final raw = response.data;
+        if (raw is Map<String, dynamic>) {
+          return raw;
+        }
+        if (raw is Map) {
+          return Map<String, dynamic>.from(raw);
+        }
+        throw ServerException(
+          'Invalid delete account info response',
+          statusCode: response.statusCode,
+        );
+      } else {
+        throw ServerException(
+          'Failed to load delete account info',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> sendDeleteAccountOtp({
+    required String reason,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.deleteAccountSendOtp,
+        data: {'reason': reason},
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final raw = response.data;
+        if (raw is Map<String, dynamic>) return raw;
+        if (raw is Map) return Map<String, dynamic>.from(raw);
+        return const {};
+      } else {
+        throw ServerException(
+          'Failed to send verification code',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> verifyDeleteAccountOtp({
+    required String otp,
+  }) async {
+    try {
+      final response = await _dioClient.post(
+        ApiEndpoints.deleteAccountVerifyOtp,
+        data: {'otp': otp},
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final raw = response.data;
+        if (raw is Map<String, dynamic>) return raw;
+        if (raw is Map) return Map<String, dynamic>.from(raw);
+        return const {};
+      } else {
+        throw ServerException(
+          'Failed to verify code',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) {
+        rethrow;
+      }
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> confirmDeleteAccount() async {
+    try {
+      final response = await _dioClient.post(ApiEndpoints.deleteAccountConfirm);
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final raw = response.data;
+        if (raw is Map<String, dynamic>) return raw;
+        if (raw is Map) return Map<String, dynamic>.from(raw);
+        return const {};
+      } else {
+        throw ServerException(
+          'Failed to delete account',
           statusCode: response.statusCode,
         );
       }

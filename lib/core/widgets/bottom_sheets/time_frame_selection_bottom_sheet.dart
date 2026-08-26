@@ -32,13 +32,15 @@ class TimeFrameSelectionBottomSheet extends StatelessWidget {
     );
   }
 
+  /// Values must match the `timeFrame` enum accepted by the
+  /// deactivateVerify API exactly (sent verbatim as the request field).
   static final List<DeactivationTimeFrame> timeFrames = [
-    const DeactivationTimeFrame(id: '1_day', text: '1 day'),
-    const DeactivationTimeFrame(id: '1_week', text: '1 week'),
-    const DeactivationTimeFrame(id: '1_month', text: '1 month'),
-    const DeactivationTimeFrame(id: '3_months', text: '3 months'),
-    const DeactivationTimeFrame(id: '6_months', text: '6 months'),
-    const DeactivationTimeFrame(id: 'permanent', text: 'Permanent'),
+    const DeactivationTimeFrame(id: '1 day', text: '1 day'),
+    const DeactivationTimeFrame(id: '3 days', text: '3 days'),
+    const DeactivationTimeFrame(id: '1 week', text: '1 week'),
+    const DeactivationTimeFrame(id: '1 month', text: '1 month'),
+    const DeactivationTimeFrame(id: '6 months', text: '6 months'),
+    const DeactivationTimeFrame(id: 'Manual', text: "I'll reactivate myself"),
   ];
 
   @override

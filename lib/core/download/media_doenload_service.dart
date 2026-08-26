@@ -1,10 +1,13 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:mr_amani_customer_app/core/utils/app_snackbar.dart';
 import 'package:mr_amani_customer_app/core/utils/watermark_util.dart';
 import 'package:mr_amani_customer_app/core/widgets/download_progress_overlay.dart';
 import 'package:mr_amani_customer_app/core/constants/toast_messages.dart';
+import 'package:mr_amani_customer_app/features/offline_media/data/services/offline_media_storage_service.dart';
+import 'package:mr_amani_customer_app/features/offline_media/presentation/providers/offline_media_provider.dart';
 import 'package:mr_amani_customer_app/features/social_reels/domain/entities/reel.dart';
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 import 'package:mr_amani_customer_app/core/services/permission_helper.dart';
@@ -96,6 +99,35 @@ class MediaDownloadService {
 
       if (Platform.isAndroid) {
         await _notifyMediaScanner(finalFile.path);
+      }
+
+      // Register with offline storage so it also shows up on the app's
+      // Downloads screen, reusing the file that was just downloaded above.
+      try {
+        var viewCount =
+            (reel.totalLike ?? 0) +
+            (reel.totalShare ?? 0) +
+            (reel.totalComment ?? 0);
+        if (viewCount == 0) {
+          viewCount = reel.totalLike ?? 0;
+        }
+        final saved = await OfflineMediaStorageService.instance.saveForOffline(
+          realPostId: realPostId,
+          isVideo: isVideo,
+          mediaUrl: mediaUrl,
+          thumbnailUrl: reel.coverImage.isNotEmpty
+              ? reel.coverImage
+              : (reel.image.isNotEmpty ? reel.image.first : ''),
+          title: reel.caption ?? reel.title,
+          creatorName: reel.senderName ?? '',
+          viewCount: viewCount,
+          localFilePath: finalFile.path,
+        );
+        if (saved != null && context.mounted) {
+          Provider.of<OfflineMediaProvider>(context, listen: false).refresh();
+        }
+      } catch (e) {
+        debugPrint('MediaDownloadService: Error registering offline media: $e');
       }
 
       DownloadProgressOverlay.dismiss();

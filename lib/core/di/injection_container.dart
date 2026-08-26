@@ -138,6 +138,7 @@ import '../../features/profile_settings/domain/repositories/profile_setting_repo
 import '../../features/profile_settings/domain/usecases/create_profile_setting.dart';
 import '../../features/profile_settings/domain/usecases/get_profile_setting_by_auth.dart';
 import '../../features/profile_settings/domain/usecases/update_profile_setting.dart';
+import '../../features/profile_settings/presentation/providers/locale_provider.dart';
 import '../../features/profile_settings/presentation/providers/profile_settings_provider.dart';
 import '../../features/reel_draft/data/datasources/reel_draft_remote_data_source.dart';
 import '../../features/reel_draft/data/datasources/reel_draft_remote_data_source_impl.dart';
@@ -724,6 +725,7 @@ Future<void> init() async {
       sl<UpdateProfileSetting>(),
     ),
   );
+  sl.registerLazySingleton(() => LocaleProvider());
 
   // User Addresses feature - Data sources
   sl.registerLazySingleton<UserAddressRemoteDataSource>(

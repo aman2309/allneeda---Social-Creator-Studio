@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:mr_amani_customer_app/core/themes/app_colors.dart';
 import 'package:mr_amani_customer_app/core/themes/app_typography.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/country_selection_bottom_sheet.dart';
 import 'package:mr_amani_customer_app/core/widgets/bottom_sheets/email_verification_bottom_sheet.dart';
+import 'package:mr_amani_customer_app/core/widgets/system/transparent_status_bar.dart';
+import '../widgets/common/settings_action_button.dart';
+import '../widgets/common/settings_header.dart';
 
 /// Change phone number page for social messaging
 class SocialChangePhoneNumberPage extends StatefulWidget {
@@ -75,95 +77,66 @@ class _SocialChangePhoneNumberPageState
       // Email verified, proceed with phone number change
       // TODO: Implement phone number change logic
       if (mounted) {
-        context.pop();
+        Navigator.of(context).pop();
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF111111),
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            _HeaderSection(),
-            SizedBox(height: 30.h),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 17.w),
-                child: Column(
-                  children: [
-                    _PhoneInputSection(
-                      label: 'Confirm current number',
-                      hintText: 'current phone number',
-                      controller: _currentPhoneController,
-                      countryCode: _currentCountryCode,
-                      country: _currentCountry,
-                      flagAsset: _currentFlagAsset,
-                      onCountryTap: () => _showCountrySelector(isCurrent: true),
-                    ),
-                    SizedBox(height: 30.h),
-                    _PhoneInputSection(
-                      label: 'New phone number',
-                      hintText: 'new phone number',
-                      controller: _newPhoneController,
-                      countryCode: _newCountryCode,
-                      country: _newCountry,
-                      flagAsset: _newFlagAsset,
-                      onCountryTap: () =>
-                          _showCountrySelector(isCurrent: false),
-                    ),
-                  ],
+    return TransparentStatusBar(
+      child: Scaffold(
+        backgroundColor: AppColors.settingsPageBackgroundOpaque,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const SettingsHeader(
+                title: 'Change phone number',
+                circleBackground: true,
+              ),
+              SizedBox(height: 30.h),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: 17.w),
+                  child: Column(
+                    children: [
+                      _PhoneInputSection(
+                        label: 'Confirm current number',
+                        hintText: 'current phone number',
+                        controller: _currentPhoneController,
+                        countryCode: _currentCountryCode,
+                        country: _currentCountry,
+                        flagAsset: _currentFlagAsset,
+                        onCountryTap: () =>
+                            _showCountrySelector(isCurrent: true),
+                      ),
+                      SizedBox(height: 30.h),
+                      _PhoneInputSection(
+                        label: 'New phone number',
+                        hintText: 'new phone number',
+                        controller: _newPhoneController,
+                        countryCode: _newCountryCode,
+                        country: _newCountry,
+                        flagAsset: _newFlagAsset,
+                        onCountryTap: () =>
+                            _showCountrySelector(isCurrent: false),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(17.w, 0, 17.w, 34.h),
-              child: _GradientButton(label: 'Next', onTap: _onNextPressed),
-            ),
-          ],
+              Padding(
+                padding: EdgeInsets.fromLTRB(17.w, 0, 17.w, 34.h),
+                child: GradientActionButton(
+                  label: 'Next',
+                  width: 354.w,
+                  onTap: _onNextPressed,
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
-  }
-}
-
-class _HeaderSection extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(18.w, 24.h, 18.w, 0),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => context.pop(),
-            child: Container(
-              width: 40.w,
-              height: 40.w,
-              decoration: BoxDecoration(
-                color: const Color(0xFF2A2A2A),
-                borderRadius: BorderRadius.circular(1000.r),
-              ),
-              child: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: Colors.white,
-                size: 20.w,
-              ),
-            ),
-          ),
-          SizedBox(width: 20.w),
-          Text(
-            'Change phone number',
-            textAlign: TextAlign.center,
-            style: AppTypography.h3.copyWith(
-              fontSize: 18.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -329,39 +302,6 @@ class _PhoneInputSection extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _GradientButton extends StatelessWidget {
-  const _GradientButton({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 354.w,
-        height: 51.h,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.dashboardPink, AppColors.dashboardOrange],
-          ),
-          borderRadius: BorderRadius.circular(10.r),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: AppTypography.bodyMedium.copyWith(
-            fontSize: 16.sp,
-            fontWeight: FontWeight.w500,
-            color: Colors.white,
-          ),
-        ),
-      ),
     );
   }
 }
