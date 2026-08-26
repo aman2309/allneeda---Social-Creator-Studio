@@ -1810,9 +1810,26 @@ class _ShareReelBottomSheetState extends State<ShareReelBottomSheet> {
     if (widget.realPostId == null) return;
 
     Navigator.of(context).pop();
+
+    String? creatorMongoId;
+    try {
+      final reelProvider = context.read<SocialReelProvider>();
+      final inList = reelProvider.reels
+          .where((r) => r.realPostId == widget.realPostId)
+          .toList();
+      if (inList.isNotEmpty) {
+        creatorMongoId = inList.first.creatorMongoId;
+      } else if (reelProvider.singleReel?.realPostId == widget.realPostId) {
+        creatorMongoId = reelProvider.singleReel?.creatorMongoId;
+      }
+    } catch (_) {}
+
     context.push(
       AppRoutes.reportIssue,
-      extra: {'realPostId': widget.realPostId},
+      extra: {
+        'realPostId': widget.realPostId,
+        'creatorMongoId': creatorMongoId,
+      },
     );
   }
   // void _saveToFile() {

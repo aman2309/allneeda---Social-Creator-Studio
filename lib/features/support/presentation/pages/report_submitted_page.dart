@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
-// import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
+import 'package:mr_amani_customer_app/core/di/injection_container.dart' as di;
 import 'package:mr_amani_customer_app/features/social_reels/presentation/providers/social_reel_provider.dart';
 
-// import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
+import 'package:mr_amani_customer_app/features/user_profile/presentation/providers/user_block_provider.dart';
 
 import '../../../../export.dart';
 
@@ -51,8 +51,8 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
 
   bool _hidePosts = false;
   bool _blockUser = false;
-  final bool _hideBusy = false;
-  final bool _blockBusy = false;
+  bool _hideBusy = false;
+  bool _blockBusy = false;
 
   void _closeFlow() {
     Navigator.of(context)
@@ -66,20 +66,16 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
       '[ReportSubmittedPage] _onHidePostsChanged: value=$value, mongoId=$mongoId',
     );
 
-    // TODO: Re-enable API call once creatorMongoId logic is fixed
-    /*
     if (mongoId == null || mongoId.isEmpty) {
       AppSnackbar.showError('User ID missing. Cannot perform action.');
       return;
     }
-    */
 
     setState(() {
       _hidePosts = value;
-      // _hideBusy = true; // No need for busy indicator if no API call
+      _hideBusy = true;
     });
 
-    /*
     try {
       final provider = di.sl<UserBlockProvider>();
       final success = value
@@ -100,7 +96,6 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
     } finally {
       if (mounted) setState(() => _hideBusy = false);
     }
-    */
   }
 
   Future<void> _onBlockChanged(bool value) async {
@@ -109,20 +104,16 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
       '[ReportSubmittedPage] _onBlockChanged: value=$value, mongoId=$mongoId',
     );
 
-    // TODO: Re-enable API call once creatorMongoId logic is fixed
-    /*
     if (mongoId == null || mongoId.isEmpty) {
       AppSnackbar.showError('User ID missing. Cannot perform action.');
       return;
     }
-    */
 
     setState(() {
       _blockUser = value;
-      // _blockBusy = true; // No need for busy indicator if no API call
+      _blockBusy = true;
     });
 
-    /*
     try {
       final provider = di.sl<UserBlockProvider>();
       final success = value
@@ -143,7 +134,6 @@ class _ReportSubmittedPageState extends State<ReportSubmittedPage> {
     } finally {
       if (mounted) setState(() => _blockBusy = false);
     }
-    */
   }
 
   @override

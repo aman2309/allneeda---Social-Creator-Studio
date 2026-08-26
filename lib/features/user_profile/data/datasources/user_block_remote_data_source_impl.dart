@@ -101,10 +101,12 @@ class UserBlockRemoteDataSourceImpl implements UserBlockRemoteDataSource {
         e.type == DioExceptionType.connectionError) {
       throw NetworkException(e.message ?? 'Network error occurred');
     }
+    final responseData = e.response?.data;
+    final message = responseData is Map<String, dynamic>
+        ? responseData['message'] as String?
+        : responseData?.toString();
     throw ServerException(
-      e.response?.data?['message'] as String? ??
-          e.message ??
-          'Server error occurred',
+      message ?? 'Server error occurred',
       statusCode: e.response?.statusCode,
     );
   }

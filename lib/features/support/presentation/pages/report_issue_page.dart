@@ -7,10 +7,13 @@ import '../../../../export.dart';
 
 /// Full-page report form used for help/support and social reel reporting.
 class ReportIssuePage extends StatefulWidget {
-  const ReportIssuePage({super.key, this.realPostId});
+  const ReportIssuePage({super.key, this.realPostId, this.creatorMongoId});
 
   /// When set, submits via reel report API instead of help/support API.
   final int? realPostId;
+
+  /// Mongo ID of the reported user (for block/hide API).
+  final String? creatorMongoId;
 
   @override
   State<ReportIssuePage> createState() => _ReportIssuePageState();
@@ -64,7 +67,10 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
     final l10n = AppLocalizations.of(context)!;
 
     if (_isReelReport) {
-      return SocialReportPage(realPostId: widget.realPostId!);
+      return SocialReportPage(
+        realPostId: widget.realPostId!,
+        creatorMongoId: widget.creatorMongoId,
+      );
     }
 
     return ChangeNotifierProvider(

@@ -33,11 +33,14 @@ class UserBlockProvider extends ChangeNotifier {
   Future<bool> blockUser(String userId) async {
     _error = null;
     try {
+      print('[UserBlockProvider] blockUser: calling API for $userId');
       await _dataSource.blockUser(userId);
+      print('[UserBlockProvider] blockUser: success');
       _blockedUserIds.add(userId);
       notifyListeners();
       return true;
     } catch (e) {
+      print('[UserBlockProvider] blockUser ERROR: $e');
       _error = e.toString();
       notifyListeners();
       return false;
@@ -47,11 +50,14 @@ class UserBlockProvider extends ChangeNotifier {
   Future<bool> unblockUser(String userId) async {
     _error = null;
     try {
+      print('[UserBlockProvider] unblockUser: calling API for $userId');
       await _dataSource.unblockUser(userId);
+      print('[UserBlockProvider] unblockUser: success');
       _blockedUserIds.remove(userId);
       notifyListeners();
       return true;
     } catch (e) {
+      print('[UserBlockProvider] unblockUser ERROR: $e');
       _error = e.toString();
       notifyListeners();
       return false;
@@ -61,9 +67,12 @@ class UserBlockProvider extends ChangeNotifier {
   Future<bool> hideUser(String userId) async {
     _error = null;
     try {
+      print('[UserBlockProvider] hideUser: calling API for $userId');
       await _dataSource.hideUser(userId);
+      print('[UserBlockProvider] hideUser: success');
       return true;
     } catch (e) {
+      print('[UserBlockProvider] hideUser ERROR: $e');
       _error = e.toString();
       notifyListeners();
       return false;
@@ -73,9 +82,12 @@ class UserBlockProvider extends ChangeNotifier {
   Future<bool> unhideUser(String userId) async {
     _error = null;
     try {
+      print('[UserBlockProvider] unhideUser: calling API for $userId');
       await _dataSource.unhideUser(userId);
+      print('[UserBlockProvider] unhideUser: success');
       return true;
     } catch (e) {
+      print('[UserBlockProvider] unhideUser ERROR: $e');
       _error = e.toString();
       notifyListeners();
       return false;

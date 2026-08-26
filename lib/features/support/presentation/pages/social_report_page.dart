@@ -7,9 +7,14 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../export.dart';
 
 class SocialReportPage extends StatefulWidget {
-  const SocialReportPage({super.key, required this.realPostId});
+  const SocialReportPage({
+    super.key,
+    required this.realPostId,
+    this.creatorMongoId,
+  });
 
   final int realPostId;
+  final String? creatorMongoId;
 
   @override
   State<SocialReportPage> createState() => _SocialReportPageState();
@@ -236,8 +241,9 @@ class _SocialReportPageState extends State<SocialReportPage> {
 
       final reel = _findReportedReel(provider);
 
-      final creatorMongoId =
-          response.data?.reportedUserMongoId ?? reel?.creatorMongoId;
+      final creatorMongoId = widget.creatorMongoId ??
+          response.data?.reportedUserMongoId ??
+          reel?.creatorMongoId;
 
       final apiName = response.data?.reportedUserName;
 

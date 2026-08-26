@@ -1929,7 +1929,11 @@ class AppRouter {
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
           final realPostId = extra?['realPostId'] as int?;
-          return ReportIssuePage(realPostId: realPostId);
+          final creatorMongoId = extra?['creatorMongoId'] as String?;
+          return ReportIssuePage(
+            realPostId: realPostId,
+            creatorMongoId: creatorMongoId,
+          );
         },
       ),
       GoRoute(
